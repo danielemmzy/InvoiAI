@@ -4,9 +4,9 @@ import asyncio
 import threading
 
 import httpx
-from supabase import create_client
 
 from app.core.config import settings
+from app.core.supabase import create_supabase_client as create_client
 
 # One anon-key client for auth operations. Creating a client per call also
 # created a new HTTP connection pool, so every login paid a fresh DNS + TLS

@@ -27,7 +27,8 @@ from __future__ import annotations
 
 import logging
 
-from supabase import Client, create_client
+import httpx
+from supabase import Client, ClientOptions, create_client
 
 from app.core.config import settings
 
@@ -35,6 +36,33 @@ logger = logging.getLogger(__name__)
 
 _service_client: Client | None = None
 _public_client: Client | None = None
+
+# Supabase's SDK defaults to HTTP/2. Its edge closes long-lived HTTP/2
+# connections with GOAWAY; postgrest only retries 503/520 responses, not
+# transport failures, so a closed connection surfaced as an intermittent
+# 503 UPSTREAM_UNAVAILABLE on otherwise healthy endpoints. HTTP/1.1 pools
+# reconnect per request instead of sharing one multiplexed stream.
+_SUPABASE_TIMEOUT = httpx.Timeout(120.0, connect=10.0)
+
+
+def _supabase_http_client() -> httpx.Client:
+    return httpx.Client(
+        follow_redirects=True,
+        http2=False,
+        timeout=_SUPABASE_TIMEOUT,
+        limits=httpx.Limits(max_connections=32, max_keepalive_connections=16),
+    )
+
+
+def create_supabase_client(url: str, key: str) -> Client:
+    """Create a Supabase client with the shared transport policy."""
+
+    return create_client(
+        url,
+        key,
+        options=ClientOptions(httpx_client=_supabase_http_client()),
+    )
+
 
 
 # ============================================================
@@ -58,7 +86,7 @@ def get_supabase() -> Client:
     global _service_client
 
     if _service_client is None:
-        _service_client = create_client(
+        _service_client = create_supabase_client(
             settings.supabase_url,
             settings.supabase_service_key,
         )
@@ -88,7 +116,7 @@ def get_public_supabase() -> Client:
     global _public_client
 
     if _public_client is None:
-        _public_client = create_client(
+        _public_client = create_supabase_client(
             settings.supabase_url,
             settings.supabase_anon_key,
         )
@@ -100,7 +128,7 @@ def get_public_supabase() -> Client:
 
 def get_user_supabase(access_token: str) -> Client:
     """Create a request-scoped Supabase client bound to one verified user token."""
-    client = create_client(settings.supabase_url, settings.supabase_anon_key)
+    client = create_supabase_client(settings.supabase_url, settings.supabase_anon_key)
     client.auth.set_session(access_token, "")
     return client
 
