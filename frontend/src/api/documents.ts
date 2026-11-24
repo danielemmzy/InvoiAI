@@ -73,6 +73,14 @@ export interface BatchUploadResponse {
   results: BatchUploadFileResult[];
 }
 
+export interface DocumentSummary {
+  total: number;
+  accepted: number;
+  completed: number;
+  needs_attention: number;
+  processing: number;
+}
+
 export const documentsApi = {
   // =========================================================
   // Single upload
@@ -446,6 +454,27 @@ export const documentsApi = {
       offset,
       limit,
     };
+  },
+
+  getSummary: async (
+    industry?: string,
+    query?: string,
+  ): Promise<DocumentSummary> => {
+    const params: Record<string, unknown> = {};
+
+    if (industry) {
+      params.industry = industry;
+    }
+    if (query) {
+      params.query = query;
+    }
+
+    const { data } = await client.get<DocumentSummary>(
+      "/documents/summary",
+      { params },
+    );
+
+    return data;
   },
 
   // =========================================================

@@ -13,7 +13,7 @@ from app.mappers.document_mapper import DocumentMapper
 from app.models.domain.document import Document
 from app.repositories.base import BaseRepository
 from app.repositories.mixins.external_sync import ExternalSyncMixin
-from app.core.db import execute
+from app.core.db import execute, gather_queries
 
 
 logger = logging.getLogger(__name__)
@@ -341,6 +341,78 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
         )
 
         return self.raw_many(response), int(response.count or 0)
+
+    async def document_summary(
+        self,
+        org_id: UUID,
+        industry: str | None = None,
+        query: str | None = None,
+    ) -> dict[str, int]:
+        """Return workspace-wide document counters for dashboard cards.
+
+        Applies exactly the same organization, archive, industry and search
+        filters as ``list_document_rows`` so the cards can never disagree
+        with the list they sit above.
+
+        Buckets are mutually explainable but can overlap by intent:
+
+        - ``total``: every non-archived document in scope
+        - ``accepted``: approved documents
+        - ``completed``: approved, rejected or awaiting review
+        - ``needs_attention``: awaiting review, rejected, or failed
+        - ``processing``: capture or intelligence still running
+        """
+
+        if query and any(character in query for character in ",()"):
+            raise ValueError("Document search contains unsupported filter syntax.")
+
+        def filtered(columns: str):
+            document_query = (
+                self.table()
+                .select(columns, count="exact")
+                .eq("org_id", str(org_id))
+                .eq("is_archived", False)
+            )
+            if industry:
+                document_query = document_query.eq("industry", industry)
+            if query and (term := query.strip()):
+                document_query = document_query.or_(
+                    f"document_number.ilike.*{term}*,vendor_name.ilike.*{term}*"
+                )
+            return document_query
+
+        (
+            total_response,
+            accepted_response,
+            completed_response,
+            attention_response,
+            processing_response,
+        ) = await gather_queries(
+            filtered("id"),
+            filtered("id").eq("status", DocumentStatus.APPROVED.value),
+            filtered("id").in_(
+                "status",
+                [
+                    DocumentStatus.APPROVED.value,
+                    DocumentStatus.REJECTED.value,
+                    DocumentStatus.NEEDS_REVIEW.value,
+                ],
+            ),
+            filtered("id").or_(
+                "status.in.(needs_review,rejected,failed),processing_step.eq.failed"
+            ),
+            filtered("id").or_(
+                "capture_status.in.(pending,processing),intelligence_status.in.(queued,processing)"
+            ),
+        )
+
+        return {
+            "total": int(total_response.count or 0),
+            "accepted": int(accepted_response.count or 0),
+            "completed": int(completed_response.count or 0),
+            "needs_attention": int(attention_response.count or 0),
+            "processing": int(processing_response.count or 0),
+        }
 
     async def list_archived_documents(
         self,

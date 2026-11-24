@@ -16,7 +16,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading, PageError } from "@/components/ui/PageState";
 import { useAppStore } from "@/store/useAppStore";
 import PersonalDashboardPage from "./personal/page";
-import { useDocuments } from "@/hooks/useDocuments";
+import { useDocuments, useDocumentSummary } from "@/hooks/useDocuments";
 import { useWorkspaces } from "@/hooks/useWorkspaces";
 import DocumentRow from "@/components/documents/DocumentRow";
 
@@ -30,16 +30,21 @@ function money(n: number | undefined, currency = "USD") {
 }
 
 export default function DashboardPage() {
-  const { user, activeWorkspace } = useAppStore();
+  const { activeWorkspace } = useAppStore();
   if (activeWorkspace?.type === "personal") return <PersonalDashboardPage />;
+  return <BusinessDashboardPage />;
+}
 
+function BusinessDashboardPage() {
+  const { user } = useAppStore();
   const { documents, isLoading: docsLoading } = useDocuments();
+  const summary = useDocumentSummary();
   const workspaces = useWorkspaces();
   const recentDocs = documents.slice(0, 5);
   const usedPct = user?.usage ? Math.min((user.usage.used / user.usage.limit) * 100, 100) : 0;
   const businessWorkspaceCount = (workspaces.data ?? []).filter((w) => w.type === "business").length;
-  const processingCount = documents.filter((d) => ["pending", "processing", "ocr_running", "ocr_complete", "analysis_running"].includes(d.status)).length;
-  const reviewCount = documents.filter((d) => ["needs_review", "rejected"].includes(d.status)).length;
+  const processingCount = summary.data?.processing ?? 0;
+  const reviewCount = summary.data?.needs_attention ?? 0;
 
   return (
     <DashboardLayout>
@@ -53,11 +58,11 @@ export default function DashboardPage() {
       </div>
 
       {/* Fast first paint: dashboard loads documents/workspaces only. Heavy AP/insight/approval screens are opened on demand. */}
-      {docsLoading || workspaces.isLoading ? (
+      {docsLoading || summary.isLoading || workspaces.isLoading ? (
         <PageLoading variant="cards" cards={4} />
       ) : (
         <div className="ap-metric-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
-          <OverviewMetric icon={<FileStack />} label="Documents" value={documents.length} hint="All uploaded documents in this workspace." />
+          <OverviewMetric icon={<FileStack />} label="Documents" value={summary.data?.total ?? 0} hint="All uploaded documents in this workspace." />
           <OverviewMetric icon={<Building2 />} label="Workspaces" value={businessWorkspaceCount} hint="Business workspaces you can access." />
           <OverviewMetric icon={<CheckCircle2 />} label="Processing" value={processingCount} hint="Documents still being read or checked." />
           <OverviewMetric icon={<ShieldCheck />} label="Attention" value={reviewCount} hint="Documents that need a decision." tone={reviewCount ? "warn" : undefined} />
@@ -145,7 +150,7 @@ export default function DashboardPage() {
               <Link href="/dashboard/history" className="card-action">Open history →</Link>
             </div>
             <div style={{ padding: "8px 20px 18px" }}>
-              <div className="kv-row"><span className="kv-key">Completed</span><span className="kv-val">{documents.filter((d) => ["done", "needs_review", "approved", "rejected"].includes(d.status)).length}</span></div>
+              <div className="kv-row"><span className="kv-key">Completed</span><span className="kv-val">{summary.data?.completed ?? 0}</span></div>
               <div className="kv-row"><span className="kv-key">Processing</span><span className="kv-val">{processingCount}</span></div>
               <div className="kv-row"><span className="kv-key">Needs attention</span><span className="kv-val">{reviewCount}</span></div>
             </div>

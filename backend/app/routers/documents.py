@@ -487,6 +487,42 @@ async def list_documents(
     return enriched
 
 
+@router.get("/summary")
+@limiter.limit("120/minute")
+async def get_document_summary(
+    response: Response,
+    request: Request,
+    industry: str | None = None,
+    query: str | None = None,
+    user: AuthUser = Depends(get_current_user),
+    ctx: OrganizationContext = Depends(get_org_context),
+    _permission: None = Depends(
+        require_permission(VIEW_DOCUMENTS)
+    ),
+) -> dict[str, int]:
+    """Workspace-wide counters shared by the Overview and Documents pages.
+
+    The browser never receives more than one page of documents, so it cannot
+    count them accurately. This endpoint aggregates in one round trip and
+    accepts the same filters as the document list.
+    """
+    if query and any(character in query for character in ",()"):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Search cannot contain commas or parentheses.",
+        )
+
+    return await (
+        get_container()
+        .document_repository
+        .document_summary(
+            ctx.org_id,
+            industry=industry,
+            query=query,
+        )
+    )
+
+
 @router.get("/{document_id}/workflow")
 @limiter.limit("60/minute")
 async def get_document_workflow(

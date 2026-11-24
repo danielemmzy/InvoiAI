@@ -7,7 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Activity, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Filter, Loader2, Search, Upload, X } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import DocumentHistoryRow from "@/components/documents/DocumentHistoryRow";
-import { useDocuments, useIndustries } from "@/hooks/useDocuments";
+import { useDocuments, useDocumentSummary, useIndustries } from "@/hooks/useDocuments";
 
 function HistoryContent() {
   const router = useRouter();
@@ -18,6 +18,8 @@ function HistoryContent() {
   const query = searchParams.get("query") || undefined;
   const { data: industries } = useIndustries();
   const { documents, total, isLoading, isError, nextPage, prevPage, hasMore, hasPrev, offset, limit } = useDocuments(selectedIndustry, query);
+  const summary = useDocumentSummary(selectedIndustry, query);
+  const summaryTotal = summary.data?.total ?? total;
 
   const updateFilters = (nextIndustry?: string, nextQuery?: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -31,11 +33,6 @@ function HistoryContent() {
     updateFilters(selectedIndustry, searchInput);
   };
 
-  const acceptedOnPage = documents.filter((d) => d.status === "approved").length;
-  const reviewOnPage = documents.filter((d) => d.status === "needs_review").length;
-  const processingOnPage = documents.filter((d) => ["pending", "processing"].includes(String(d.capture_status)) || ["queued", "processing"].includes(String(d.intelligence_status))).length;
-  const failedOnPage = documents.filter((d) => d.status === "failed" || d.processing_step === "failed").length;
-
   return (
     <DashboardLayout>
       {/* Header */}
@@ -44,7 +41,7 @@ function HistoryContent() {
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
           <div>
             <div className="dash-title serif">Documents</div>
-            <div className="dash-subtitle">{total} document{total !== 1 ? "s" : ""} processed</div>
+            <div className="dash-subtitle">{summaryTotal} document{summaryTotal !== 1 ? "s" : ""} processed</div>
           </div>
           <Link href="/dashboard/upload" className="btn-primary" style={{ padding: "10px 20px", fontSize: 13 }}>
             <Upload size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} /> Upload new
@@ -54,10 +51,10 @@ function HistoryContent() {
 
       {/* Workflow overview */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10, marginBottom: 18 }}>
-        <div className="card" style={{ padding: 15 }}><div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".06em" }}>Total documents</div><div style={{ fontSize: 25, fontWeight: 700, marginTop: 4 }}>{total}</div><div className="muted" style={{ fontSize: 12, marginTop: 3 }}>Workspace history</div></div>
-        <div className="card" style={{ padding: 15 }}><div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".06em" }}>Accepted</div><div style={{ fontSize: 25, fontWeight: 700, marginTop: 4 }}>{acceptedOnPage}</div><div className="muted" style={{ fontSize: 12, marginTop: 3 }}><CheckCircle2 size={12} style={{ verticalAlign: "-2px" }} /> On this page</div></div>
-        <div className="card" style={{ padding: 15 }}><div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".06em" }}>Needs attention</div><div style={{ fontSize: 25, fontWeight: 700, marginTop: 4 }}>{reviewOnPage + failedOnPage}</div><div className="muted" style={{ fontSize: 12, marginTop: 3 }}><AlertTriangle size={12} style={{ verticalAlign: "-2px" }} /> Review / failed</div></div>
-        <div className="card" style={{ padding: 15 }}><div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".06em" }}>Processing</div><div style={{ fontSize: 25, fontWeight: 700, marginTop: 4 }}>{processingOnPage}</div><div className="muted" style={{ fontSize: 12, marginTop: 3 }}><Activity size={12} style={{ verticalAlign: "-2px" }} /> Active pipeline</div></div>
+        <div className="card" style={{ padding: 15 }}><div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".06em" }}>Total documents</div><div style={{ fontSize: 25, fontWeight: 700, marginTop: 4 }}>{summaryTotal}</div><div className="muted" style={{ fontSize: 12, marginTop: 3 }}>Workspace history</div></div>
+        <div className="card" style={{ padding: 15 }}><div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".06em" }}>Accepted</div><div style={{ fontSize: 25, fontWeight: 700, marginTop: 4 }}>{summary.data?.accepted ?? 0}</div><div className="muted" style={{ fontSize: 12, marginTop: 3 }}><CheckCircle2 size={12} style={{ verticalAlign: "-2px" }} /> Approved documents</div></div>
+        <div className="card" style={{ padding: 15 }}><div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".06em" }}>Needs attention</div><div style={{ fontSize: 25, fontWeight: 700, marginTop: 4 }}>{summary.data?.needs_attention ?? 0}</div><div className="muted" style={{ fontSize: 12, marginTop: 3 }}><AlertTriangle size={12} style={{ verticalAlign: "-2px" }} /> Review / rejected / failed</div></div>
+        <div className="card" style={{ padding: 15 }}><div className="muted" style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: ".06em" }}>Processing</div><div style={{ fontSize: 25, fontWeight: 700, marginTop: 4 }}>{summary.data?.processing ?? 0}</div><div className="muted" style={{ fontSize: 12, marginTop: 3 }}><Activity size={12} style={{ verticalAlign: "-2px" }} /> Active pipeline</div></div>
       </div>
 
       {/* Industry filter */}

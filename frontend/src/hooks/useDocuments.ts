@@ -41,6 +41,19 @@ export function useDocuments(industryFilter?: string, query?: string) {
   };
 }
 
+export function useDocumentSummary(industryFilter?: string, query?: string) {
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+
+  return useQuery({
+    queryKey: ["documents", ws, "summary", industryFilter, query],
+    queryFn: () => documentsApi.getSummary(industryFilter, query),
+    enabled: !!ws,
+    staleTime: 0,
+    refetchInterval: (q) =>
+      (q.state.data?.processing ?? 0) > 0 ? 3000 : false,
+  });
+}
+
 export function useDocument(invoiceId: string | null) {
   const ws = useAppStore((s) => s.activeWorkspace?.id);
   return useQuery({
