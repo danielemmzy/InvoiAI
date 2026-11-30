@@ -19,8 +19,6 @@ class FakeLineItemRepository:
     async def get_document_line_item(self, *, org_id, item_id):
         return self.item if self.item and self.item["org_id"] == str(org_id) else None
 
-    async def get_document_for_org(self, *, org_id, document_id):
-        return {"id": str(document_id), "org_id": str(org_id)}
 
     async def get_document_for_org(self, *, org_id, document_id):
         return {"id": str(document_id), "org_id": str(org_id)} if self.document_exists else None

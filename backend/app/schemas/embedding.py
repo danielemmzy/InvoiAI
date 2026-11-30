@@ -91,10 +91,6 @@ class OrganizationEmbeddingResponse(BaseModel):
 
     updated_at: datetime
 
-class DocumentEmbeddingMatch(BaseModel):
-    document_id: UUID
-    similarity: float
-    source_text: str
 
 # ============================================================
 # Semantic Search Results

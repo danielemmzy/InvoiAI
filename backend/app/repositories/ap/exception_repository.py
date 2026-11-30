@@ -5,10 +5,22 @@ from app.repositories.base import BaseRepository
 from app.mappers.ap.exception_mapper import InvoiceExceptionMapper
 from app.models.domain.ap import InvoiceException
 from app.core.db import execute
+
+
 class InvoiceExceptionRepository(BaseRepository):
-    table_name="invoice_exceptions"; mapper=InvoiceExceptionMapper
+    table_name = "invoice_exceptions"
+    mapper = InvoiceExceptionMapper
+
     async def list_open(self, org_id: UUID):
-        return self._many(await execute(self.table().select("*").eq("org_id",str(org_id)).in_("status",["open","in_review","escalated"]).order("created_at",desc=True)))
+        return self._many(
+            await execute(
+                self.table()
+                .select("*")
+                .eq("org_id", str(org_id))
+                .in_("status", ["open", "in_review", "escalated"])
+                .order("created_at", desc=True)
+            )
+        )
 
     async def list_open_page(
         self,
@@ -22,21 +34,43 @@ class InvoiceExceptionRepository(BaseRepository):
         cursor_created_at: datetime | None = None,
         cursor_id: UUID | None = None,
     ) -> tuple[list[dict], int, bool]:
-        response = await execute(self.db.rpc("ap_exception_queue_page", {
-            "p_org_id": str(org_id),
-            "p_limit": limit,
-            "p_status": status,
-            "p_exception_type": exception_type,
-            "p_severity": severity,
-            "p_vendor_id": str(vendor_id) if vendor_id else None,
-            "p_cursor_created_at": cursor_created_at.isoformat() if cursor_created_at else None,
-            "p_cursor_id": str(cursor_id) if cursor_id else None,
-        }))
+        response = await execute(
+            self.db.rpc(
+                "ap_exception_queue_page",
+                {
+                    "p_org_id": str(org_id),
+                    "p_limit": limit,
+                    "p_status": status,
+                    "p_exception_type": exception_type,
+                    "p_severity": severity,
+                    "p_vendor_id": str(vendor_id) if vendor_id else None,
+                    "p_cursor_created_at": cursor_created_at.isoformat()
+                    if cursor_created_at
+                    else None,
+                    "p_cursor_id": str(cursor_id) if cursor_id else None,
+                },
+            )
+        )
         result = (response.data or [{}])[0]
-        return result.get("items") or [], int(result.get("total") or 0), bool(result.get("has_more"))
+        return (
+            result.get("items") or [],
+            int(result.get("total") or 0),
+            bool(result.get("has_more")),
+        )
+
     async def list_by_document(self, org_id: UUID, document_id: UUID):
-        return self._many(await execute(self.table().select("*").eq("org_id",str(org_id)).eq("document_id",str(document_id)).order("created_at",desc=True)))
-    async def create_exception(self, exc: InvoiceException): return await self.create(exc)
+        return self._many(
+            await execute(
+                self.table()
+                .select("*")
+                .eq("org_id", str(org_id))
+                .eq("document_id", str(document_id))
+                .order("created_at", desc=True)
+            )
+        )
+
+    async def create_exception(self, exc: InvoiceException):
+        return await self.create(exc)
 
     async def upsert_open(self, exc: InvoiceException):
         """Create the exception, or refresh an equivalent open one.
@@ -64,12 +98,13 @@ class InvoiceExceptionRepository(BaseRepository):
         # Preserve a reviewer's in-progress status and all resolution fields.
         payload.pop("status", None)
         payload["updated_at"] = datetime.now(UTC).isoformat()
-        return self._one(await execute(
-            self.table()
-            .update(payload)
-            .eq("id", existing.data[0]["id"])
-        ))
-    async def upsert_open_many(self, exceptions: list[InvoiceException]) -> list[InvoiceException]:
+        return self._one(
+            await execute(self.table().update(payload).eq("id", existing.data[0]["id"]))
+        )
+
+    async def upsert_open_many(
+        self, exceptions: list[InvoiceException]
+    ) -> list[InvoiceException]:
         """Upsert a document's match exceptions in two batch round trips.
 
         The single-row helper costs a SELECT plus a write per exception. A
@@ -125,5 +160,25 @@ class InvoiceExceptionRepository(BaseRepository):
             saved.extend(self._one(response) for response in responses)
         return [row for row in saved if row is not None]
 
-    async def resolve(self, org_id: UUID, exception_id: UUID, user_id: UUID, note: str, status: str="resolved"):
-        return await execute(self.table().update({"status":status,"resolved_by":str(user_id),"resolved_at":datetime.now(UTC).isoformat(),"resolution_note":note,"updated_at":datetime.now(UTC).isoformat()}).eq("id",str(exception_id)).eq("org_id",str(org_id)))
+    async def resolve(
+        self,
+        org_id: UUID,
+        exception_id: UUID,
+        user_id: UUID,
+        note: str,
+        status: str = "resolved",
+    ):
+        return await execute(
+            self.table()
+            .update(
+                {
+                    "status": status,
+                    "resolved_by": str(user_id),
+                    "resolved_at": datetime.now(UTC).isoformat(),
+                    "resolution_note": note,
+                    "updated_at": datetime.now(UTC).isoformat(),
+                }
+            )
+            .eq("id", str(exception_id))
+            .eq("org_id", str(org_id))
+        )

@@ -59,36 +59,29 @@ class ExportService:
         )
 
         if not document:
-
             raise ValueError("Document not found.")
 
-        line_items = await self.documents.get_document_line_items(
+        _line_items = await self.documents.get_document_line_items(
             document_id,
         )
 
         if export_format == "excel":
-
             result = await self.export_excel(
                 document_id=document_id,
             )
 
         elif export_format == "csv":
-
             result = await self.export_csv(
                 document_id=document_id,
             )
 
         elif export_format == "google_sheets":
-
             result = await self.export_google_sheets(
                 document_id=document_id,
             )
 
         else:
-
-            raise ValueError(
-                f"Unsupported export format '{export_format}'."
-            )
+            raise ValueError(f"Unsupported export format '{export_format}'.")
 
         await self.documents.update_export(
             document_id=document_id,
@@ -113,7 +106,6 @@ class ExportService:
         )
 
         if not document:
-
             raise ValueError("Document not found.")
 
         line_items = await self.documents.get_document_line_items(
@@ -130,9 +122,7 @@ class ExportService:
             file_bytes=data,
             filename=f"{document.file_name}.xlsx",
             content_type=(
-                "application/"
-                "vnd.openxmlformats-officedocument."
-                "spreadsheetml.sheet"
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             ),
         )
 
@@ -151,7 +141,6 @@ class ExportService:
         )
 
         if not document:
-
             raise ValueError("Document not found.")
 
         line_items = await self.documents.get_document_line_items(
@@ -185,7 +174,6 @@ class ExportService:
         )
 
         if not document:
-
             raise ValueError("Document not found.")
 
         line_items = await self.documents.get_document_line_items(

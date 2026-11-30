@@ -44,6 +44,7 @@ from app.models.domain.organization import OrganizationMember
 from app.repositories.ap.rules_repository import ApprovalRuleRepository
 from app.repositories.organization.member_repository import MemberRepository
 from app.services.ap.condition_evaluator import ConditionError, evaluate as evaluate_conditions
+from app.core.db import execute
 
 MAX_ESCALATION_DEPTH = 5
 
@@ -64,7 +65,6 @@ _RULE_NON_NULLABLE = frozenset({
 })
 
 
-from app.core.db import execute
 
 def approval_rule_from_row(row: dict[str, Any]) -> ApprovalRule:
     """Convert an ``ap_approval_rules`` row into the routing domain model.

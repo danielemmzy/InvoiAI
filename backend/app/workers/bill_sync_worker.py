@@ -12,11 +12,11 @@ from app.services.payment.payment_authorization_service import (
     PaymentAuthorizationService,
 )
 from app.workers.base import BaseWorker
+from app.core.db import execute
 
 logger = logging.getLogger(__name__)
 
 
-from app.core.db import execute
 
 class BillSyncWorker(BaseWorker):
     name = "bill-sync-worker"

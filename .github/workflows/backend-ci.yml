@@ -5,9 +5,19 @@ on:
     branches:
       - main
       - feature/**
+      - feat/**
   pull_request:
     branches:
       - main
+      - feature/**
+      - feat/**
+  workflow_dispatch:
+    inputs:
+      compare_staging:
+        description: Run a read-only staging migration comparison (manual on main only)
+        required: false
+        type: boolean
+        default: false
 
 jobs:
 
@@ -47,9 +57,19 @@ jobs:
 
       - name: Migration manifest parity
         working-directory: .
+        run: python scripts/check_migration_parity.py
+
+      - name: Staging migration history comparison
+        if: github.event_name == 'workflow_dispatch' && inputs.compare_staging && github.ref == 'refs/heads/main'
+        working-directory: .
         env:
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-        run: python scripts/check_migration_parity.py
+        run: |
+          if [ -z "$STAGING_DATABASE_URL" ]; then
+            echo "::error::STAGING_DATABASE_URL is required for this manual staging comparison."
+            exit 1
+          fi
+          python scripts/check_migration_parity.py
 
       - name: Ruff
         run: ruff check .

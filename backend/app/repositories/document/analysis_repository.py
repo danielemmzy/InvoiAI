@@ -24,7 +24,6 @@ from app.repositories.base import BaseRepository
 from app.mappers.analysis_mapper import AnalysisMapper
 from app.core.enum.database import (
     RecommendationType,
-    RiskLevel,
 )
 from datetime import datetime, UTC
 from app.core.db import execute

@@ -16,7 +16,6 @@ from app.context import OrganizationContext
 from app.core.ocm import get_org_context
 from app.mappers.insight_mapper import InsightMapper
 from app.schemas.insight import InsightResponse
-from app.services.insights.insight_service import InsightService
 from app.core.container import get_container
 from app.core.cache import cache
 from app.core.cache_keys import insights as insights_cache_key

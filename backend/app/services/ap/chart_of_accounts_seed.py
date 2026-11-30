@@ -12,6 +12,7 @@ code) are left untouched, including manually renamed or deactivated rows.
 from __future__ import annotations
 
 from uuid import UUID
+from app.core.db import execute
 
 # A deliberately small, standard small-business chart. Codes follow the usual
 # US convention: 1xxx assets, 2xxx liabilities, 3xxx equity, 4xxx revenue,
@@ -45,7 +46,6 @@ STARTER_ACCOUNTS: list[dict] = [
 ]
 
 
-from app.core.db import execute
 
 def missing_starter_accounts(existing_codes: set[str]) -> list[dict]:
     """Return starter rows whose code is not already present."""

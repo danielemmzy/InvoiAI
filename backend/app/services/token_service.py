@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 Central OAuth token encryption/decryption service.
 
@@ -16,6 +14,8 @@ base64-encoded 32-byte value. Never generate a key at runtime in
 production; losing the key makes existing integration credentials
 undecryptable.
 """
+
+from __future__ import annotations
 
 import base64
 import binascii

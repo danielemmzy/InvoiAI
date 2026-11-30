@@ -1,6 +1,5 @@
 ﻿from __future__ import annotations
 
-from typing import Type
 from uuid import UUID
 
 from app.mappers.embedding_mapper import (
@@ -9,13 +8,12 @@ from app.mappers.embedding_mapper import (
     VendorEmbeddingMapper,
 )
 from app.models.domain.embedding import (
-    BaseEmbedding,
     DocumentEmbedding,
     OrganizationEmbedding,
     VendorEmbedding,
 )
 from app.repositories.base import BaseRepository
-from app.schemas.embedding import DocumentEmbeddingMatch, OrganizationEmbeddingMatch, OrganizationEmbeddingMatch, VendorEmbeddingMatch
+from app.schemas.embedding import DocumentEmbeddingMatch, OrganizationEmbeddingMatch, VendorEmbeddingMatch
 from app.core.db import execute
 
 

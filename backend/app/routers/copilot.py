@@ -20,12 +20,10 @@ from pydantic import BaseModel
 from app.context import AuthUser, OrganizationContext
 from app.core.auth import get_current_user
 from app.core.ocm import get_org_context
-from app.repositories.ai.chat_repository import ChatRepository
 from app.core.container import get_container
 from app.core.limiter import limiter
 from app.core.authorization import require_permission
 from app.core.permissions import RUN_AI, VIEW_AI
-from app.services.ai.copilot_service import CopilotService
 
 router = APIRouter(prefix="/copilot", tags=["Copilot"])
 

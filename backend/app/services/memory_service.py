@@ -14,9 +14,7 @@ No FastAPI.
 """
 
 from __future__ import annotations
-from uuid import UUID
 
-from app.models.domain.embedding import DocumentEmbedding, OrganizationEmbedding, VendorEmbedding
 from openai import AsyncOpenAI
 
 from app.core.config import settings
@@ -27,7 +25,6 @@ from app.repositories.organization.organization_repository import (
     OrganizationRepository,
 )
 from app.repositories.document.vendor_repository import VendorRepository
-from app.repositories.ai.embedding_repository import EmbeddingRepository
 from app.services.embedding_service import EmbeddingService
 
 client = AsyncOpenAI(

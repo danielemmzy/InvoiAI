@@ -37,7 +37,6 @@ from app.mappers.finance_mapper import (
     RecurringItemMapper,
 )
 from app.schemas.finance import (
-    BudgetCategoryResponse,
     BudgetSummaryResponse,
     DebtResponse,
     ExpenseCreate,
@@ -47,9 +46,6 @@ from app.schemas.finance import (
     IncomeResponse,
     RecurringItemResponse,
 )
-from app.services.finance.expense_service import ExpenseService
-from app.services.finance.income_service import IncomeService
-from app.services.finance.planning_service import PlanningService
 from app.core.container import get_container
 from app.core.authorization import require_permission
 from app.core.permissions import VIEW_FINANCE, MANAGE_FINANCE
@@ -57,11 +53,11 @@ from app.core.supabase import get_supabase
 from app.core.limiter import limiter
 from app.core.cache import cache
 import asyncio
+from app.core.db import execute, gather_queries
 
 router = APIRouter(prefix="/finance", tags=["Finance"])
 
 
-from app.core.db import execute, gather_queries
 
 def _owner(
     user: AuthUser,
@@ -201,9 +197,6 @@ async def get_latest_plan(
     user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
 ):
-    from app.repositories.finance.finance_repository import (
-        AllocationPlanRepository,
-    )
     from app.mappers.finance_mapper import AllocationPlanMapper
 
     owner_type, owner_id = _owner(user, ctx)

@@ -19,7 +19,6 @@ No repositories.
 
 from __future__ import annotations
 
-from decimal import Decimal
 
 from app.models.domain.document import (
     Document,

@@ -27,6 +27,7 @@ from app.repositories.ap.exception_repository import InvoiceExceptionRepository
 from app.services.ap.invoice_state_machine import InvoiceStateMachine
 from app.workers.ap_coding_worker import APCodingWorker
 from app.workers.ap_matching_worker import APMatchingWorker
+from app.core.db import execute
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +45,6 @@ _STATE_TTL_SECONDS = 7 * 24 * 60 * 60
 _SWEEP_LOCK = "invoiai:ap:recovery-sweep"
 
 
-from app.core.db import execute
 
 def recovery_step(status: str | None) -> str | None:
     """Return the worker that can advance this AP status, if any."""

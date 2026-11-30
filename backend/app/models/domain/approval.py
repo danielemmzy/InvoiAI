@@ -28,7 +28,6 @@ from app.core.enum.database import (
     ApprovalDecision,
     DocumentType,
     OrgRole,
-    RecommendationType,
     RiskLevel,
 )
 from app.core.enum.application import ApprovalStatus

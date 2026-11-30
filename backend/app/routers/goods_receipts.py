@@ -1,15 +1,15 @@
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from app.context import OrganizationContext
 from app.core.ocm import get_org_context
 from app.core.permissions import VIEW_FINANCE, MANAGE_FINANCE
 from app.core.authorization import require_permission
 from app.core.supabase import get_supabase
+from app.core.db import execute
 
 router = APIRouter(prefix="/goods-receipts", tags=["Goods Receipts"])
 
 
-from app.core.db import execute
 
 @router.get("/po/{purchase_order_id}")
 async def list_receipts(

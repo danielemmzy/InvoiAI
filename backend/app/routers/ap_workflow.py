@@ -32,8 +32,11 @@ from app.context import AuthUser, OrganizationContext
 from app.core.auth import get_current_user
 from app.core.authorization import require_permission
 from app.core.enum.ap import (
-    ApprovalExecutionMode, ApprovalRuleScope, ApproverType,
-    PaymentInstructionStatus, VendorDocumentRequestType,
+    ApprovalExecutionMode,
+    ApprovalRuleScope,
+    ApproverType,
+    PaymentInstructionStatus,
+    VendorDocumentRequestType,
 )
 from app.core.ocm import get_org_context
 from app.core.permissions import (
@@ -46,8 +49,11 @@ from app.core.permissions import (
 from app.services.ap.approval_group_service import ApprovalGroupService
 from app.services.ap.approval_rule_service import ApprovalRuleService
 from app.services.ap.comment_service import InvoiceCommentService
-from app.services.payment.payment_authorization_service import PaymentAuthorizationService
+from app.services.payment.payment_authorization_service import (
+    PaymentAuthorizationService,
+)
 from app.services.payment.payment_instruction_service import PaymentInstructionService
+from app.core.db import execute
 
 router = APIRouter(
     prefix="/ap",
@@ -60,7 +66,7 @@ router = APIRouter(
 # Schemas
 # ============================================================
 
-from app.core.db import execute
+
 
 class ApprovalRuleCreate(BaseModel):
     name: str
@@ -139,6 +145,7 @@ def _to_payload(model: BaseModel) -> dict:
 # Rules
 # ============================================================
 
+
 @router.get("/rules")
 async def list_rules(
     scope: ApprovalRuleScope | None = None,
@@ -196,6 +203,7 @@ async def delete_rule(
 # ============================================================
 # Groups
 # ============================================================
+
 
 @router.get("/groups")
 async def list_groups(
@@ -300,6 +308,7 @@ async def claim_step(
 # Payment authorization
 # ============================================================
 
+
 @router.get("/payments/queue")
 async def payment_queue(
     ctx: OrganizationContext = Depends(get_org_context),
@@ -343,29 +352,45 @@ async def override_payment_block(
     """
     try:
         result = await PaymentAuthorizationService().override(
-            org_id=ctx.org_id, document_id=document_id, actor_id=user.id, reason=payload.reason
+            org_id=ctx.org_id,
+            document_id=document_id,
+            actor_id=user.id,
+            reason=payload.reason,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     release_status = "not_started"
     instructions = PaymentInstructionService()
-    rows = (await execute(instructions.repository.db.table("payment_instructions").select("id,status").eq(
-        "org_id", str(ctx.org_id)
-    ).eq("document_id", str(document_id)).order("created_at", desc=True).limit(1))).data
+    rows = (
+        await execute(
+            instructions.repository.db.table("payment_instructions")
+            .select("id,status")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+            .order("created_at", desc=True)
+            .limit(1)
+        )
+    ).data
     if rows and rows[0]["status"] == PaymentInstructionStatus.BLOCKED.value:
         instruction_id = UUID(rows[0]["id"])
         try:
             await instructions.transition(
-                org_id=ctx.org_id, instruction_id=instruction_id,
+                org_id=ctx.org_id,
+                instruction_id=instruction_id,
                 to_status=PaymentInstructionStatus.AUTHORIZED,
-                actor_id=user.id, reason=f"admin override: {payload.reason}", authorized_by=str(user.id),
+                actor_id=user.id,
+                reason=f"admin override: {payload.reason}",
+                authorized_by=str(user.id),
             )
-            await instructions.execute(org_id=ctx.org_id, instruction_id=instruction_id, actor_id=user.id)
+            await instructions.execute(
+                org_id=ctx.org_id, instruction_id=instruction_id, actor_id=user.id
+            )
             release_status = "released_to_provider"
         except Exception as exc:
             logging.getLogger(__name__).exception(
-                "Payment authorization override was recorded but release failed for document %s", document_id
+                "Payment authorization override was recorded but release failed for document %s",
+                document_id,
             )
             raise HTTPException(
                 status_code=502,
@@ -379,6 +404,7 @@ async def override_payment_block(
 # ============================================================
 # Comments / tagging
 # ============================================================
+
 
 @router.get("/documents/{document_id}/comments")
 async def list_comments(
@@ -416,6 +442,7 @@ async def add_comment(
 # from the payment_authorizations compliance gate above)
 # ============================================================
 
+
 class WebhookPayload(BaseModel):
     provider_payment_id: str
     status: str
@@ -429,7 +456,10 @@ async def list_payment_instructions(
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(AUTHORIZE_PAYMENTS)),
 ):
-    from app.services.payment.payment_instruction_service import PaymentInstructionService as _PIS
+    from app.services.payment.payment_instruction_service import (
+        PaymentInstructionService as _PIS,
+    )
+
     rows = await _PIS().repository.list_for_document(ctx.org_id, document_id)
     return [r.model_dump(mode="json") for r in rows]
 
@@ -456,10 +486,13 @@ async def create_payment_instruction(
     Idempotent on document_id.
     """
     from app.services.payment.payment_approval_service import PaymentApprovalService
+
     try:
         request_data = payload or PaymentInstructionCreateRequest()
         result = await PaymentApprovalService().initiate(
-            org_id=ctx.org_id, document_id=document_id, requested_by=user.id,
+            org_id=ctx.org_id,
+            document_id=document_id,
+            requested_by=user.id,
             idempotency_key=request_data.idempotency_key,
             payment_method=request_data.payment_method,
             scheduled_date=request_data.scheduled_date,
@@ -481,6 +514,7 @@ async def payment_provider_webhook(org_id: UUID, payload: WebhookPayload):
         status_code=503,
         detail="Payment webhooks are disabled until a signature-verifying payment provider is configured.",
     )
+
 
 class PaymentCancellationRequest(BaseModel):
     reason: str = Field(min_length=3, max_length=500)
@@ -510,8 +544,10 @@ async def cancel_payment_instruction(
 ):
     try:
         result = await PaymentInstructionService().cancel(
-            org_id=ctx.org_id, instruction_id=instruction_id,
-            actor_id=user.id, reason=payload.reason,
+            org_id=ctx.org_id,
+            instruction_id=instruction_id,
+            actor_id=user.id,
+            reason=payload.reason,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -524,9 +560,14 @@ async def reconcile_payment_instruction(
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(AUTHORIZE_PAYMENTS)),
 ):
-    from app.services.payment.payment_instruction_service import PaymentInstructionService as _PIS
+    from app.services.payment.payment_instruction_service import (
+        PaymentInstructionService as _PIS,
+    )
+
     try:
-        result = await _PIS().reconcile(org_id=ctx.org_id, instruction_id=instruction_id)
+        result = await _PIS().reconcile(
+            org_id=ctx.org_id, instruction_id=instruction_id
+        )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return result.model_dump(mode="json")
@@ -537,6 +578,7 @@ async def reconcile_payment_instruction(
 # authenticated side). The vendor-facing token side lives in
 # app/routers/vendor_portal.py (no auth — token-gated).
 # ============================================================
+
 
 class VendorDocumentRequestCreate(BaseModel):
     request_type: VendorDocumentRequestType
@@ -554,6 +596,7 @@ async def list_vendor_document_requests(
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
     from app.services.vendor.vendor_controls_service import VendorControlsService
+
     rows = await VendorControlsService().list_for_vendor(ctx.org_id, vendor_id)
     return [r.model_dump(mode="json") for r in rows]
 
@@ -567,9 +610,13 @@ async def create_vendor_document_request(
     _: None = Depends(require_permission(MANAGE_AP_RULES)),
 ):
     from app.services.vendor.vendor_controls_service import VendorControlsService
+
     try:
         created = await VendorControlsService().request_document(
-            org_id=ctx.org_id, vendor_id=vendor_id, request_type=payload.request_type, requested_by=user.id,
+            org_id=ctx.org_id,
+            vendor_id=vendor_id,
+            request_type=payload.request_type,
+            requested_by=user.id,
         )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -594,10 +641,14 @@ async def verify_bank_change_request(
     thing enough to let money move" decisions.
     """
     from app.services.vendor.vendor_controls_service import VendorControlsService
+
     try:
         result = await VendorControlsService().verify_bank_change(
-            org_id=ctx.org_id, request_id=request_id, actor_id=user.id,
-            approve=payload.approve, reason=payload.reason,
+            org_id=ctx.org_id,
+            request_id=request_id,
+            actor_id=user.id,
+            approve=payload.approve,
+            reason=payload.reason,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -613,27 +664,62 @@ async def create_bill_for_document(
     """Explicitly queue ERP bill creation; this does not authorize or release payment."""
     from app.core.supabase import get_supabase
     from app.workers.bill_sync_worker import BillSyncWorker
+
     db = get_supabase()
-    rows = (await execute(db.table("documents").select("id,org_id,ap_enabled,ap_status,erp_bill_id").eq(
-        "id", str(document_id)).eq("org_id", str(ctx.org_id)).limit(1))).data or []
+    rows = (
+        await execute(
+            db.table("documents")
+            .select("id,org_id,ap_enabled,ap_status,erp_bill_id")
+            .eq("id", str(document_id))
+            .eq("org_id", str(ctx.org_id))
+            .limit(1)
+        )
+    ).data or []
     if not rows:
         raise HTTPException(status_code=404, detail="Invoice not found.")
     doc = rows[0]
     if not doc.get("ap_enabled"):
-        raise HTTPException(status_code=409, detail="Accounts payable is not enabled for this invoice.")
+        raise HTTPException(
+            status_code=409, detail="Accounts payable is not enabled for this invoice."
+        )
     if doc.get("erp_bill_id"):
-        return {"status":"already_synced", "document_id":str(document_id), "erp_bill_id":doc["erp_bill_id"]}
+        return {
+            "status": "already_synced",
+            "document_id": str(document_id),
+            "erp_bill_id": doc["erp_bill_id"],
+        }
     if doc.get("ap_status") != "approved":
-        raise HTTPException(status_code=409, detail="Invoice must be approved before creating an ERP bill.")
+        raise HTTPException(
+            status_code=409,
+            detail="Invoice must be approved before creating an ERP bill.",
+        )
     try:
         await BillSyncWorker(db=db).execute(document_id=document_id)
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"ERP bill sync failed: {str(exc)[:300]}") from exc
-    refreshed = (await execute(db.table("documents").select("ap_status,erp_bill_id,erp_sync_error").eq(
-        "id", str(document_id)).eq("org_id", str(ctx.org_id)).single())).data
+        raise HTTPException(
+            status_code=502, detail=f"ERP bill sync failed: {str(exc)[:300]}"
+        ) from exc
+    refreshed = (
+        await execute(
+            db.table("documents")
+            .select("ap_status,erp_bill_id,erp_sync_error")
+            .eq("id", str(document_id))
+            .eq("org_id", str(ctx.org_id))
+            .single()
+        )
+    ).data
     if not refreshed.get("erp_bill_id"):
-        raise HTTPException(status_code=502, detail=refreshed.get("erp_sync_error") or "ERP did not confirm bill creation.")
-    return {"status":refreshed.get("ap_status"), "document_id":str(document_id), "erp_bill_id":refreshed["erp_bill_id"], "payment_released":False}
+        raise HTTPException(
+            status_code=502,
+            detail=refreshed.get("erp_sync_error")
+            or "ERP did not confirm bill creation.",
+        )
+    return {
+        "status": refreshed.get("ap_status"),
+        "document_id": str(document_id),
+        "erp_bill_id": refreshed["erp_bill_id"],
+        "payment_released": False,
+    }
 
 
 # ============================================================
@@ -654,12 +740,22 @@ async def list_accounting_tax_mappings(
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
     from app.core.supabase import get_supabase
+
     if provider and provider not in {"quickbooks", "xero"}:
-        raise HTTPException(status_code=422, detail="Provider must be quickbooks or xero.")
-    query = get_supabase().table("accounting_tax_code_mappings").select(
-        "id,provider,source_tax_rate,source_tax_code,external_tax_code_id,external_tax_code_name,is_active,created_at,updated_at"
-    ).eq("org_id", str(ctx.org_id)).order("source_tax_rate")
-    if provider: query = query.eq("provider", provider)
+        raise HTTPException(
+            status_code=422, detail="Provider must be quickbooks or xero."
+        )
+    query = (
+        get_supabase()
+        .table("accounting_tax_code_mappings")
+        .select(
+            "id,provider,source_tax_rate,source_tax_code,external_tax_code_id,external_tax_code_name,is_active,created_at,updated_at"
+        )
+        .eq("org_id", str(ctx.org_id))
+        .order("source_tax_rate")
+    )
+    if provider:
+        query = query.eq("provider", provider)
     return (await execute(query)).data or []
 
 
@@ -671,22 +767,44 @@ async def create_accounting_tax_mapping(
     _: None = Depends(require_permission(MANAGE_AP_RULES)),
 ):
     from app.core.supabase import get_supabase
+
     if payload.provider not in {"quickbooks", "xero"}:
-        raise HTTPException(status_code=422, detail="Provider must be quickbooks or xero.")
+        raise HTTPException(
+            status_code=422, detail="Provider must be quickbooks or xero."
+        )
     db = get_supabase()
     data = {
-        "org_id": str(ctx.org_id), "provider": payload.provider,
-        "source_tax_rate": str(payload.source_tax_rate), "source_tax_code": payload.source_tax_code,
+        "org_id": str(ctx.org_id),
+        "provider": payload.provider,
+        "source_tax_rate": str(payload.source_tax_rate),
+        "source_tax_code": payload.source_tax_code,
         "external_tax_code_id": payload.external_tax_code_id.strip(),
-        "external_tax_code_name": payload.external_tax_code_name, "created_by": str(user.id), "is_active": True,
+        "external_tax_code_name": payload.external_tax_code_name,
+        "created_by": str(user.id),
+        "is_active": True,
     }
     try:
-        rows = (await execute(db.table("accounting_tax_code_mappings").upsert(
-            data, on_conflict="org_id,provider,source_tax_rate,source_tax_code"
-        ))).data or []
+        rows = (
+            await execute(
+                db.table("accounting_tax_code_mappings").upsert(
+                    data, on_conflict="org_id,provider,source_tax_rate,source_tax_code"
+                )
+            )
+        ).data or []
     except Exception as exc:
-        raise HTTPException(status_code=409, detail="Could not save mapping. Confirm the tax-mapping migration is applied and there is no conflicting mapping.") from exc
-    return rows[0] if rows else {"saved": True, "provider": payload.provider, "source_tax_rate": str(payload.source_tax_rate)}
+        raise HTTPException(
+            status_code=409,
+            detail="Could not save mapping. Confirm the tax-mapping migration is applied and there is no conflicting mapping.",
+        ) from exc
+    return (
+        rows[0]
+        if rows
+        else {
+            "saved": True,
+            "provider": payload.provider,
+            "source_tax_rate": str(payload.source_tax_rate),
+        }
+    )
 
 
 @router.delete("/accounting-tax-mappings/{mapping_id}", status_code=204)
@@ -696,7 +814,15 @@ async def deactivate_accounting_tax_mapping(
     _: None = Depends(require_permission(MANAGE_AP_RULES)),
 ):
     from app.core.supabase import get_supabase
-    rows = (await execute(get_supabase().table("accounting_tax_code_mappings").update({"is_active": False}).eq(
-        "id", str(mapping_id)).eq("org_id", str(ctx.org_id)))).data or []
+
+    rows = (
+        await execute(
+            get_supabase()
+            .table("accounting_tax_code_mappings")
+            .update({"is_active": False})
+            .eq("id", str(mapping_id))
+            .eq("org_id", str(ctx.org_id))
+        )
+    ).data or []
     if not rows:
         raise HTTPException(status_code=404, detail="Tax mapping not found.")

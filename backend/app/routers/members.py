@@ -28,11 +28,11 @@ from app.core.container import get_container
 from app.core.mfa import require_fresh_mfa
 from app.core.plan import get_plan
 from app.services.member_seats import seats_available
+from app.core.db import execute
 
 router = APIRouter(prefix="/members", tags=["Members"])
 
 
-from app.core.db import execute
 
 class InviteMemberRequest(BaseModel):
     email: str

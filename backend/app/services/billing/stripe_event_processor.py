@@ -8,7 +8,6 @@ from uuid import UUID
 from app.core.config import settings
 from app.core.enum.database import PlanType, SubscriptionStatus
 from app.core.plan import document_limit_for
-from app.models.domain.subscription import Subscription
 from app.repositories.billing.stripe_event_repository import StripeEventRepository
 from app.repositories.organization.organization_repository import OrganizationRepository
 from app.repositories.organization.subscription_repository import SubscriptionRepository

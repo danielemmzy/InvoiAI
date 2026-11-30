@@ -12,6 +12,7 @@ from app.core.container import get_container
 from app.core.ocm import get_org_context
 from app.core.permissions import UPDATE_SETTINGS, VIEW_SETTINGS
 from app.core.mfa import require_fresh_mfa
+from app.core.db import execute
 
 router = APIRouter(prefix="/organization-settings", tags=["Organization Settings"])
 
@@ -224,7 +225,6 @@ DEFAULT_POLICY: dict[str, Any] = {
 }
 
 
-from app.core.db import execute
 
 class OrganizationProfileUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=200)

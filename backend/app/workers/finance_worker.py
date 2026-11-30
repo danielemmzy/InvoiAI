@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import logging
-from calendar import monthrange
 from datetime import date, timedelta
-from typing import Iterable
 from uuid import UUID
 
 from app.core.enum.finance import OwnerType
@@ -19,11 +17,11 @@ from app.repositories.notification.notification_repository import (
 from app.repositories.organization.member_repository import MemberRepository
 from app.services.notification.notification_service import NotificationService
 from app.workers.base import BaseWorker
+from app.core.db import execute
 
 logger = logging.getLogger(__name__)
 
 
-from app.core.db import execute
 
 class FinanceWorker(BaseWorker):
     """

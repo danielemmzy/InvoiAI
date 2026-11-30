@@ -62,6 +62,7 @@ from app.workers.analysis_worker import (
 )
 
 from app.core.ai_config import EXTRACTION_MODEL
+from app.core.db import execute
 
 
 logger = logging.getLogger(__name__)
@@ -76,7 +77,6 @@ FILE_TYPE_MIME_TYPES: dict[str, str] = {
 }
 
 
-from app.core.db import execute
 
 class OCRService:
     """

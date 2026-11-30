@@ -10,11 +10,11 @@ from app.core.supabase import get_supabase
 from app.repositories.ap.payment_instruction_repository import PaymentInstructionRepository
 from app.services.payment.payment_authorization_service import PaymentAuthorizationService
 from app.services.payment.payment_instruction_service import PaymentInstructionService
+from app.core.db import execute
 
 logger = logging.getLogger(__name__)
 
 
-from app.core.db import execute
 
 class ScheduledPaymentWorker:
     """Release approved scheduled payments on/after their requested date.

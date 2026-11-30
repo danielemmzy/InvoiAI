@@ -10,8 +10,7 @@ docs in 30 days". Pure Python math. No LLM.
 
 from __future__ import annotations
 
-from collections import defaultdict
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from uuid import UUID
 
 from app.repositories.document.vendor_repository import VendorRepository

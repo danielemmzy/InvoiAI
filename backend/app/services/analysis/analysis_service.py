@@ -8,7 +8,6 @@ from app.core.enum.database import (
     DocumentStatus,
     RecommendationType,
     DocumentType,
-    PipelineStage,
 )
 
 from app.repositories.document.analysis_repository import (
@@ -37,12 +36,12 @@ from app.services.verification.engine import (
 from app.workers.embedding_worker import (
     EmbeddingWorker,
 )
+from app.core.db import execute
 
 
 logger = logging.getLogger(__name__)
 
 
-from app.core.db import execute
 
 class AnalysisService:
     """

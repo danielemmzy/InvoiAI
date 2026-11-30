@@ -21,7 +21,6 @@ whenever they want the authorization recomputed.
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from decimal import Decimal
 from uuid import UUID
 
 from app.core.enum.ap import APExceptionStatus, InvoiceAPStatus, PaymentAuthorizationStatus
@@ -30,12 +29,12 @@ from app.models.domain.ap import PaymentAuthorization
 from app.repositories.ap.exception_repository import InvoiceExceptionRepository
 from app.repositories.ap.payment_authorization_repository import PaymentAuthorizationRepository
 from app.repositories.document.vendor_repository import VendorRepository
+from app.core.db import execute
 
 # Any of these fail the payment outright, regardless of everything else.
 _HARD_BLOCK_CHECKS = {"bill_approved", "vendor_not_blocked", "w9_on_file", "bank_verified", "no_payment_hold"}
 
 
-from app.core.db import execute
 
 
 def _read(record, key, default=None):

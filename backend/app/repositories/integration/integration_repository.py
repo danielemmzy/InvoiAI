@@ -19,11 +19,9 @@ from uuid import UUID
 from app.core.enum.database import IntegrationProvider
 from app.mappers.integration_mapper import (
     IntegrationConnectionMapper,
-    IntegrationSyncMapper,
 )
 from app.models.domain.integration import (
     IntegrationConnection,
-    IntegrationSync,
 )
 from app.repositories.base import BaseRepository
 from app.core.db import execute

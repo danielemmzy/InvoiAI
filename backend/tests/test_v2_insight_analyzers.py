@@ -1,5 +1,4 @@
 import pytest
-from types import SimpleNamespace
 from uuid import uuid4
 
 from app.services.insights.analyzers.receivable_analyzer import ReceivableAnalyzer

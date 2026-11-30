@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from uuid import UUID, uuid4
 
 from app.core.enum.ap import APExceptionType, APMatchStatus
+from app.core.db import execute
 from app.core.supabase import get_supabase
 from app.repositories.ap.exception_repository import InvoiceExceptionRepository
 from app.repositories.ap.goods_receipt_repository import GoodsReceiptRepository
@@ -60,7 +61,9 @@ class MatchingService:
                     "critical",
                 )
                 await self.exceptions.upsert_open(
-                    __import__("app.models.domain.ap", fromlist=["InvoiceException"]).InvoiceException(
+                    __import__(
+                        "app.models.domain.ap", fromlist=["InvoiceException"]
+                    ).InvoiceException(
                         id=uuid4(),
                         org_id=org_id,
                         document_id=document_id,
@@ -70,15 +73,19 @@ class MatchingService:
                     )
                 )
                 await self._update_document(
-                    org_id, document_id,
+                    org_id,
+                    document_id,
                     match_status=APMatchStatus.EXCEPTION.value,
                     two_way_match_passed=False,
-                    three_way_match_passed=False if selected_mode == "three_way" else None,
+                    three_way_match_passed=False
+                    if selected_mode == "three_way"
+                    else None,
                     match_exception_count=1,
                 )
                 return MatchResult(APMatchStatus.EXCEPTION, False, [exception])
             await self._update_document(
-                org_id, document_id,
+                org_id,
+                document_id,
                 match_status=APMatchStatus.NOT_REQUIRED.value,
                 two_way_match_passed=True,
                 three_way_match_passed=None,
@@ -93,19 +100,28 @@ class MatchingService:
         inv_vendor = document.get("vendor_id")
         po_vendor = purchase_order.get("vendor_id")
         if inv_vendor and po_vendor and str(inv_vendor) != str(po_vendor):
-            exceptions.append(self._exc(
-                APExceptionType.PRICE_MISMATCH,
-                "Vendor mismatch: invoice vendor does not match PO",
-                str(po_vendor), str(inv_vendor), "critical",
-            ))
+            exceptions.append(
+                self._exc(
+                    APExceptionType.PRICE_MISMATCH,
+                    "Vendor mismatch: invoice vendor does not match PO",
+                    str(po_vendor),
+                    str(inv_vendor),
+                    "critical",
+                )
+            )
 
         inv_currency = (document.get("currency") or "").upper()
         po_currency = (purchase_order.get("currency") or "").upper()
         if inv_currency and po_currency and inv_currency != po_currency:
-            exceptions.append(self._exc(
-                APExceptionType.CURRENCY_MISMATCH, "Currency mismatch",
-                po_currency, inv_currency, "critical",
-            ))
+            exceptions.append(
+                self._exc(
+                    APExceptionType.CURRENCY_MISMATCH,
+                    "Currency mismatch",
+                    po_currency,
+                    inv_currency,
+                    "critical",
+                )
+            )
 
         po_amount = self._decimal(
             purchase_order.get("amount")
@@ -125,11 +141,16 @@ class MatchingService:
                 if inv_amount > po_amount
                 else APExceptionType.PRICE_MISMATCH
             )
-            exceptions.append(self._exc(
-                kind,
-                f"Invoice amount variance {amount_pct:.2f}% exceeds tolerance",
-                str(po_amount), str(inv_amount), "warning", f"{amount_pct:.2f}%",
-            ))
+            exceptions.append(
+                self._exc(
+                    kind,
+                    f"Invoice amount variance {amount_pct:.2f}% exceeds tolerance",
+                    str(po_amount),
+                    str(inv_amount),
+                    "warning",
+                    f"{amount_pct:.2f}%",
+                )
+            )
 
         # 2-way line matching: quantity and unit price against PO lines.
         po_lines = self._extract_po_lines(purchase_order)
@@ -150,8 +171,9 @@ class MatchingService:
             )
         three_way: bool | None = None
         selected_mode = str(document.get("ap_match_mode") or "auto")
-        requires_three_way = selected_mode == "three_way" or tol["match_mode"] == "three_way"
-        requires_two_way = selected_mode == "two_way" or tol["match_mode"] == "two_way"
+        requires_three_way = (
+            selected_mode == "three_way" or tol["match_mode"] == "three_way"
+        )
         if receipts:
             receipt_lines = self._receipt_quantities(receipts)
             if receipt_lines and line_items:
@@ -166,7 +188,11 @@ class MatchingService:
                     (
                         self._decimal(line.get("quantity_received"))
                         for r in receipts
-                        for line in (r.get("goods_receipt_lines", []) if isinstance(r, dict) else [])
+                        for line in (
+                            r.get("goods_receipt_lines", [])
+                            if isinstance(r, dict)
+                            else []
+                        )
                     ),
                     Decimal("0"),
                 )
@@ -174,26 +200,40 @@ class MatchingService:
                     (self._decimal(x.get("quantity")) for x in line_items),
                     Decimal("0"),
                 )
-                if invoiced and abs(invoiced - received) / invoiced * 100 > tol["quantity_percent"]:
-                    exceptions.append(self._exc(
-                        APExceptionType.QUANTITY_MISMATCH,
-                        "Invoice quantity differs from received quantity",
-                        str(received), str(invoiced), "warning",
-                        f"{abs(invoiced-received)/invoiced*100:.2f}%",
-                    ))
+                if (
+                    invoiced
+                    and abs(invoiced - received) / invoiced * 100
+                    > tol["quantity_percent"]
+                ):
+                    exceptions.append(
+                        self._exc(
+                            APExceptionType.QUANTITY_MISMATCH,
+                            "Invoice quantity differs from received quantity",
+                            str(received),
+                            str(invoiced),
+                            "warning",
+                            f"{abs(invoiced - received) / invoiced * 100:.2f}%",
+                        )
+                    )
                 three_way = not any(
                     e["exception_type"] == APExceptionType.QUANTITY_MISMATCH.value
                     for e in exceptions
                 )
         else:
             three_way = False if requires_three_way else None
-            line_meta["three_way"] = "required_but_missing" if requires_three_way else "not_required"
+            line_meta["three_way"] = (
+                "required_but_missing" if requires_three_way else "not_required"
+            )
             if requires_three_way:
-                exceptions.append(self._exc(
-                    APExceptionType.MISSING_RECEIPT,
-                    "Three-way match requires a confirmed goods receipt",
-                    "confirmed receipt", "none", "warning",
-                ))
+                exceptions.append(
+                    self._exc(
+                        APExceptionType.MISSING_RECEIPT,
+                        "Three-way match requires a confirmed goods receipt",
+                        "confirmed receipt",
+                        "none",
+                        "warning",
+                    )
+                )
 
         if exceptions:
             InvoiceException = __import__(
@@ -215,7 +255,8 @@ class MatchingService:
             )
 
         two_way_failed = any(
-            e["exception_type"] in {
+            e["exception_type"]
+            in {
                 APExceptionType.PRICE_MISMATCH.value,
                 APExceptionType.CURRENCY_MISMATCH.value,
                 APExceptionType.AMOUNT_EXCEEDS_PO.value,
@@ -225,7 +266,8 @@ class MatchingService:
         )
         status = APMatchStatus.EXCEPTION if exceptions else APMatchStatus.MATCHED
         await self._update_document(
-            org_id, document_id,
+            org_id,
+            document_id,
             match_status=status.value,
             two_way_match_passed=not two_way_failed,
             three_way_match_passed=three_way,
@@ -249,12 +291,23 @@ class MatchingService:
             elif scope == "org":
                 candidates.append((1, row))
         if not candidates:
-            return {"quantity_percent": self.DEFAULT_QTY_TOL, "price_percent": self.DEFAULT_PRICE_TOL, "amount_absolute": self.DEFAULT_AMOUNT_TOL, "match_mode": "auto"}
+            return {
+                "quantity_percent": self.DEFAULT_QTY_TOL,
+                "price_percent": self.DEFAULT_PRICE_TOL,
+                "amount_absolute": self.DEFAULT_AMOUNT_TOL,
+                "match_mode": "auto",
+            }
         row = max(candidates, key=lambda x: x[0])[1]
         return {
-            "quantity_percent": self._decimal(row.get("quantity_percent"), self.DEFAULT_QTY_TOL),
-            "price_percent": self._decimal(row.get("price_percent"), self.DEFAULT_PRICE_TOL),
-            "amount_absolute": self._decimal(row.get("amount_absolute"), self.DEFAULT_AMOUNT_TOL),
+            "quantity_percent": self._decimal(
+                row.get("quantity_percent"), self.DEFAULT_QTY_TOL
+            ),
+            "price_percent": self._decimal(
+                row.get("price_percent"), self.DEFAULT_PRICE_TOL
+            ),
+            "amount_absolute": self._decimal(
+                row.get("amount_absolute"), self.DEFAULT_AMOUNT_TOL
+            ),
             "match_mode": row.get("match_mode") or "auto",
         }
 
@@ -277,49 +330,78 @@ class MatchingService:
                 if i in used:
                     continue
                 sku = str(po.get("sku") or po.get("item_code") or "").strip().lower()
-                desc = str(po.get("description") or po.get("item_name") or "").strip().lower()
+                desc = (
+                    str(po.get("description") or po.get("item_name") or "")
+                    .strip()
+                    .lower()
+                )
                 if inv_sku and sku and inv_sku == sku:
                     candidates.append((2, i, po))
                 elif inv_desc and desc and (inv_desc in desc or desc in inv_desc):
                     candidates.append((1, i, po))
             if not candidates:
-                exceptions.append(self._exc(
-                    APExceptionType.PRICE_MISMATCH,
-                    "Invoice line could not be matched to a PO line",
-                    "matching PO line", inv.get("description") or inv.get("sku") or "unknown", "warning",
-                ))
+                exceptions.append(
+                    self._exc(
+                        APExceptionType.PRICE_MISMATCH,
+                        "Invoice line could not be matched to a PO line",
+                        "matching PO line",
+                        inv.get("description") or inv.get("sku") or "unknown",
+                        "warning",
+                    )
+                )
                 continue
             _, idx, po = max(candidates, key=lambda x: x[0])
             used.add(idx)
             inv_qty = self._decimal(inv.get("quantity"))
             po_qty = self._decimal(po.get("quantity") or po.get("qty"))
             if po_qty and inv_qty > po_qty * (1 + tol["quantity_percent"] / 100):
-                exceptions.append(self._exc(
-                    APExceptionType.QUANTITY_MISMATCH,
-                    "Invoice quantity exceeds PO quantity beyond tolerance",
-                    str(po_qty), str(inv_qty), "warning",
-                    f"{(inv_qty-po_qty)/po_qty*100:.2f}%",
-                ))
+                exceptions.append(
+                    self._exc(
+                        APExceptionType.QUANTITY_MISMATCH,
+                        "Invoice quantity exceeds PO quantity beyond tolerance",
+                        str(po_qty),
+                        str(inv_qty),
+                        "warning",
+                        f"{(inv_qty - po_qty) / po_qty * 100:.2f}%",
+                    )
+                )
             inv_price = self._decimal(inv.get("unit_price") or inv.get("unitPrice"))
-            po_price = self._decimal(po.get("unit_price") or po.get("unitPrice") or po.get("price"))
+            po_price = self._decimal(
+                po.get("unit_price") or po.get("unitPrice") or po.get("price")
+            )
             if po_price:
                 pct = abs(inv_price - po_price) / po_price * 100
                 if pct > tol["price_percent"]:
-                    exceptions.append(self._exc(
-                        APExceptionType.PRICE_MISMATCH,
-                        "Invoice unit price exceeds PO tolerance",
-                        str(po_price), str(inv_price), "warning", f"{pct:.2f}%",
-                    ))
-            po_line_amount = self._decimal(po.get("amount") or po.get("line_amount") or po.get("total"))
+                    exceptions.append(
+                        self._exc(
+                            APExceptionType.PRICE_MISMATCH,
+                            "Invoice unit price exceeds PO tolerance",
+                            str(po_price),
+                            str(inv_price),
+                            "warning",
+                            f"{pct:.2f}%",
+                        )
+                    )
+            po_line_amount = self._decimal(
+                po.get("amount") or po.get("line_amount") or po.get("total")
+            )
             inv_line_amount = self._decimal(inv.get("amount") or inv.get("line_total"))
             if po_line_amount and inv_line_amount:
                 pct = abs(inv_line_amount - po_line_amount) / po_line_amount * 100
-                if pct > tol["price_percent"] and abs(inv_line_amount - po_line_amount) > tol["amount_absolute"]:
-                    exceptions.append(self._exc(
-                        APExceptionType.PRICE_MISMATCH,
-                        "Invoice line amount exceeds PO tolerance",
-                        str(po_line_amount), str(inv_line_amount), "warning", f"{pct:.2f}%",
-                    ))
+                if (
+                    pct > tol["price_percent"]
+                    and abs(inv_line_amount - po_line_amount) > tol["amount_absolute"]
+                ):
+                    exceptions.append(
+                        self._exc(
+                            APExceptionType.PRICE_MISMATCH,
+                            "Invoice line amount exceeds PO tolerance",
+                            str(po_line_amount),
+                            str(inv_line_amount),
+                            "warning",
+                            f"{pct:.2f}%",
+                        )
+                    )
         return exceptions
 
     def _match_receipts(self, invoice_lines, receipt_lines, tol):
@@ -330,22 +412,43 @@ class MatchingService:
             invoiced = self._decimal(inv.get("quantity"))
             if invoiced and invoiced > received * (1 + tol["quantity_percent"] / 100):
                 pct = (invoiced - received) / invoiced * 100
-                exceptions.append(self._exc(
-                    APExceptionType.QUANTITY_MISMATCH,
-                    "Invoice quantity exceeds confirmed receipt quantity beyond tolerance",
-                    str(received), str(invoiced), "warning", f"{pct:.2f}%",
-                ))
+                exceptions.append(
+                    self._exc(
+                        APExceptionType.QUANTITY_MISMATCH,
+                        "Invoice quantity exceeds confirmed receipt quantity beyond tolerance",
+                        str(received),
+                        str(invoiced),
+                        "warning",
+                        f"{pct:.2f}%",
+                    )
+                )
         return exceptions
 
     @staticmethod
     def _receipt_quantities(receipts):
         out = {}
         for receipt in receipts:
-            lines = receipt.get("goods_receipt_lines", []) if isinstance(receipt, dict) else getattr(receipt, "lines", [])
+            lines = (
+                receipt.get("goods_receipt_lines", [])
+                if isinstance(receipt, dict)
+                else getattr(receipt, "lines", [])
+            )
             for line in lines:
-                sku = line.get("sku") if isinstance(line, dict) else getattr(line, "sku", None)
-                description = line.get("description") if isinstance(line, dict) else getattr(line, "description", None)
-                quantity = line.get("quantity_received") if isinstance(line, dict) else getattr(line, "quantity_received", None)
+                sku = (
+                    line.get("sku")
+                    if isinstance(line, dict)
+                    else getattr(line, "sku", None)
+                )
+                description = (
+                    line.get("description")
+                    if isinstance(line, dict)
+                    else getattr(line, "description", None)
+                )
+                quantity = (
+                    line.get("quantity_received")
+                    if isinstance(line, dict)
+                    else getattr(line, "quantity_received", None)
+                )
                 key = str(sku or description or "").strip().lower()
                 if key:
                     out[key] = out.get(key, Decimal("0")) + Decimal(str(quantity or 0))
@@ -364,9 +467,10 @@ class MatchingService:
 
     async def _update_document(self, org_id, document_id, **values):
         await execute(
-            self.db.table("documents").update(values).eq(
-                "id", str(document_id)
-            ).eq("org_id", str(org_id))
+            self.db.table("documents")
+            .update(values)
+            .eq("id", str(document_id))
+            .eq("org_id", str(org_id))
         )
 
     @staticmethod

@@ -1231,90 +1231,17 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
     # Export
     # =========================================================
 
-    async def update_export(
-        self,
-        document_id: UUID,
-        export_format: str,
-        exported_by: UUID,
-    ) -> Document | None:
-
-        response = await execute(
-            self.table()
-            .update(
-                {
-                    "last_exported_format": export_format,
-                    "last_exported_by": str(exported_by),
-                    "last_exported_at": datetime.now(UTC).isoformat(),
-                }
-            )
-            .eq("id", str(document_id))
-        )
-
-        return self._one(response)
 
     # =========================================================
     # Archive
     # =========================================================
 
-    async def archive_document(
-        self,
-        document_id: UUID,
-        archived_by: UUID,
-        reason: str | None = None,
-    ) -> Document | None:
 
-        response = await execute(
-            self.table()
-            .update(
-                {
-                    "is_archived": True,
-                    "archived_by": str(archived_by),
-                    "archive_reason": reason,
-                    "archived_at": "now()",
-                }
-            )
-            .eq("id", str(document_id))
-        )
-
-        return self._one(response)
-
-    async def restore_document(
-        self,
-        document_id: UUID,
-    ) -> Document | None:
-
-        response = await execute(
-            self.table()
-            .update(
-                {
-                    "is_archived": False,
-                    "archived_by": None,
-                    "archive_reason": None,
-                    "archived_at": None,
-                }
-            )
-            .eq("id", str(document_id))
-        )
-
-        return self._one(response)
 
     # =========================================================
     # Retry
     # =========================================================
 
-    async def increment_retry(
-        self,
-        document_id: UUID,
-    ) -> Document | None:
-
-        response = await execute(self.db.rpc(
-            "increment_document_retry",
-            {
-                "p_document_id": str(document_id),
-            },
-        ))
-
-        return self._one(response)
 
     # =========================================================
     # Related Records

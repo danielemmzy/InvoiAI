@@ -1,4 +1,3 @@
-import pytest
 
 import app.services.export.exporter_service as exporter_service
 

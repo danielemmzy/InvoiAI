@@ -43,8 +43,8 @@ from app.services.insights.analyzers.vendor_analyzer import VendorAnalyzer
 
 from app.core.db import execute
 
-class ToolExecutor:
 
+class ToolExecutor:
     def __init__(
         self,
         *,
@@ -64,7 +64,9 @@ class ToolExecutor:
         self.income_service = income_service or IncomeService()
         self.expense_service = expense_service or ExpenseService()
         self.planning_service = planning_service or PlanningService()
-        self.vendor_analyzer = vendor_analyzer or VendorAnalyzer(self.vendors, self.documents)
+        self.vendor_analyzer = vendor_analyzer or VendorAnalyzer(
+            self.vendors, self.documents
+        )
 
     async def execute(
         self,
@@ -103,9 +105,7 @@ class ToolExecutor:
             return await self.find_similar_vendors(org_id=org_id, **arguments)
 
         if tool_name == "generate_followup_email":
-            return await self.generate_followup_email(
-                org_id=org_id, **arguments
-            )
+            return await self.generate_followup_email(org_id=org_id, **arguments)
 
         if tool_name == "record_paycheck":
             return await self.record_paycheck(
@@ -113,9 +113,7 @@ class ToolExecutor:
             )
 
         if tool_name == "log_expense":
-            return await self.log_expense(
-                org_id=org_id, user_id=user_id, **arguments
-            )
+            return await self.log_expense(org_id=org_id, user_id=user_id, **arguments)
 
         raise ValueError(f"Unknown tool: {tool_name}")
 
@@ -153,17 +151,53 @@ class ToolExecutor:
             reason,
         )
 
-    async def get_document_workflow(self, *, org_id: UUID|None, document_id: str):
-        if org_id is None:return {"error":"org_id is required"}
-        return (await execute(self.documents.table().select("id,document_type,workflow_route,classification_confidence,classification_reason,status,pipeline_stage,ap_status,match_status,gl_coding_status").eq("id",document_id).eq("org_id",str(org_id)).single())).data or {"error":"document not found"}
+    async def get_document_workflow(self, *, org_id: UUID | None, document_id: str):
+        if org_id is None:
+            return {"error": "org_id is required"}
+        return (
+            await execute(
+                self.documents.table()
+                .select(
+                    "id,document_type,workflow_route,classification_confidence,classification_reason,status,pipeline_stage,ap_status,match_status,gl_coding_status"
+                )
+                .eq("id", document_id)
+                .eq("org_id", str(org_id))
+                .single()
+            )
+        ).data or {"error": "document not found"}
 
-    async def get_finance_snapshot(self, *, user_id: UUID|None):
-        if user_id is None:return {"error":"user_id is required"}
+    async def get_finance_snapshot(self, *, user_id: UUID | None):
+        if user_id is None:
+            return {"error": "user_id is required"}
         from app.core.supabase import get_supabase
-        db=get_supabase(); ot=OwnerType.PERSONAL.value; oid=str(user_id)
-        accounts=(await execute(db.table("financial_accounts").select("name,current_balance,currency,last_synced_at").eq("owner_type",ot).eq("owner_id",oid).eq("is_active",True))).data or []
-        latest=(await execute(db.table("statement_imports").select("created_at,statement_end,transactions_imported").eq("owner_type",ot).eq("owner_id",oid).order("created_at",desc=True).limit(1))).data or []
-        return {"accounts":accounts,"latest_statement":latest[0] if latest else None,"mode":"personal"}
+
+        db = get_supabase()
+        ot = OwnerType.PERSONAL.value
+        oid = str(user_id)
+        accounts = (
+            await execute(
+                db.table("financial_accounts")
+                .select("name,current_balance,currency,last_synced_at")
+                .eq("owner_type", ot)
+                .eq("owner_id", oid)
+                .eq("is_active", True)
+            )
+        ).data or []
+        latest = (
+            await execute(
+                db.table("statement_imports")
+                .select("created_at,statement_end,transactions_imported")
+                .eq("owner_type", ot)
+                .eq("owner_id", oid)
+                .order("created_at", desc=True)
+                .limit(1)
+            )
+        ).data or []
+        return {
+            "accounts": accounts,
+            "latest_statement": latest[0] if latest else None,
+            "mode": "personal",
+        }
 
     # =========================================================
     # Business tools (Flow 7 / Flow 10 / Flow 14)

@@ -42,6 +42,7 @@ from app.services.ap.invoice_state_machine import InvoiceStateMachine
 from app.services.payment.provider.base import PaymentProvider
 from app.services.payment.provider.mock_provider import MockPaymentProvider
 from app.services.payment.payment_state_machine import validate_transition
+from app.core.db import execute
 
 # Process-wide mock provider instance so idempotency-key lookups within
 # a single running process actually find prior "payments". A real
@@ -50,7 +51,6 @@ from app.services.payment.payment_state_machine import validate_transition
 _DEFAULT_PROVIDER = MockPaymentProvider()
 
 
-from app.core.db import execute
 
 class PaymentInstructionService:
 

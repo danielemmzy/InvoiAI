@@ -38,8 +38,16 @@ from app.core.enum.ap import APExceptionType
 from app.services.ap.invoice_state_machine import InvoiceStateMachine
 from app.workers.ap_matching_worker import APMatchingWorker
 from app.workers.ap_coding_worker import APCodingWorker
-from app.core.enum.ap import InvoiceAPStatus
-from app.services.ap.invoice_state_machine import InvoiceStateMachine
+from app.core.db import execute
+from datetime import date
+from app.services.fx.fx_service import FXRateUnavailable
+from app.schemas.ap_dashboard import (
+    APDashboardFilters,
+    APSummaryResponse,
+    APInvoiceListResponse,
+    APTopVendorResponse,
+    APAgingResponse,
+)
 
 
 async def _run_explicit_ap_workflow(document_id: UUID) -> None:
@@ -47,7 +55,10 @@ async def _run_explicit_ap_workflow(document_id: UUID) -> None:
     redis = await get_redis()
     lock = redis.lock(f"invoiai:ap:workflow:{document_id}", timeout=900, blocking=False)
     if not await lock.acquire():
-        logging.getLogger(__name__).info("AP workflow already running for %s; duplicate dispatch ignored", document_id)
+        logging.getLogger(__name__).info(
+            "AP workflow already running for %s; duplicate dispatch ignored",
+            document_id,
+        )
         return
     try:
         await APMatchingWorker().execute(document_id=document_id)
@@ -58,32 +69,80 @@ async def _run_explicit_ap_workflow(document_id: UUID) -> None:
             try:
                 await APCodingWorker().execute(document_id=document_id)
             except Exception as exc:
-                logging.getLogger(__name__).exception("AP GL coding failed for document %s", document_id)
+                logging.getLogger(__name__).exception(
+                    "AP GL coding failed for document %s", document_id
+                )
                 database = get_supabase()
-                rows = (await execute(database.table("documents").select("org_id,ap_status").eq("id", str(document_id)).limit(1))).data or []
+                rows = (
+                    await execute(
+                        database.table("documents")
+                        .select("org_id,ap_status")
+                        .eq("id", str(document_id))
+                        .limit(1)
+                    )
+                ).data or []
                 if rows:
                     org_id = UUID(rows[0]["org_id"])
                     current = await state.get_status(document_id)
                     if current == InvoiceAPStatus.CODING:
-                        await state.transition(document_id, org_id, InvoiceAPStatus.CODING_EXCEPTION, triggered_by="worker", reason="GL coding service failed")
-                    (await execute(database.table("documents").update({
-                        "status": "needs_review", "processing_step": "ap_coding_error",
-                        "processing_message": "GL coding could not finish because a service error occurred. Your invoice and saved line data were retained. Correct any missing GL assignments, then retry the exception.",
-                        "processing_progress": 85, "gl_coding_status": "needs_review",
-                        "error_message": str(exc)[:500],
-                    }).eq("id", str(document_id)).eq("org_id", str(org_id))))
-                    open_rows = (await execute(database.table("invoice_exceptions").select("id").eq("org_id", str(org_id)).eq("document_id", str(document_id)).eq("exception_type", "gl_coding_required").in_("status", ["open", "in_review", "escalated"]).limit(1))).data or []
+                        await state.transition(
+                            document_id,
+                            org_id,
+                            InvoiceAPStatus.CODING_EXCEPTION,
+                            triggered_by="worker",
+                            reason="GL coding service failed",
+                        )
+                    (
+                        await execute(
+                            database.table("documents")
+                            .update(
+                                {
+                                    "status": "needs_review",
+                                    "processing_step": "ap_coding_error",
+                                    "processing_message": "GL coding could not finish because a service error occurred. Your invoice and saved line data were retained. Correct any missing GL assignments, then retry the exception.",
+                                    "processing_progress": 85,
+                                    "gl_coding_status": "needs_review",
+                                    "error_message": str(exc)[:500],
+                                }
+                            )
+                            .eq("id", str(document_id))
+                            .eq("org_id", str(org_id))
+                        )
+                    )
+                    open_rows = (
+                        await execute(
+                            database.table("invoice_exceptions")
+                            .select("id")
+                            .eq("org_id", str(org_id))
+                            .eq("document_id", str(document_id))
+                            .eq("exception_type", "gl_coding_required")
+                            .in_("status", ["open", "in_review", "escalated"])
+                            .limit(1)
+                        )
+                    ).data or []
                     if not open_rows:
-                        await execute(database.table("invoice_exceptions").insert({
-                            "org_id": str(org_id), "document_id": str(document_id),
-                            "exception_type": "gl_coding_required", "severity": "warning",
-                            "title": "GL coding could not finish", "details": {"error": str(exc)[:500], "retryable": True},
-                        }))
+                        await execute(
+                            database.table("invoice_exceptions").insert(
+                                {
+                                    "org_id": str(org_id),
+                                    "document_id": str(document_id),
+                                    "exception_type": "gl_coding_required",
+                                    "severity": "warning",
+                                    "title": "GL coding could not finish",
+                                    "details": {
+                                        "error": str(exc)[:500],
+                                        "retryable": True,
+                                    },
+                                }
+                            )
+                        )
     finally:
         try:
             await lock.release()
         except Exception:
-            logging.getLogger(__name__).warning("Could not release AP workflow lock for %s", document_id, exc_info=True)
+            logging.getLogger(__name__).warning(
+                "Could not release AP workflow lock for %s", document_id, exc_info=True
+            )
 
 
 router = APIRouter(
@@ -114,12 +173,16 @@ async def _audit_finance_change(
             new_values=new_values,
         )
     except Exception:
-        logging.getLogger(__name__).exception("Failed to audit %s for %s", action, resource_id)
+        logging.getLogger(__name__).exception(
+            "Failed to audit %s for %s", action, resource_id
+        )
 
 
-from app.core.db import execute
 
-async def _account_code_in_use(org_id: UUID, code: str, *, exclude_id: UUID | None = None) -> bool:
+
+async def _account_code_in_use(
+    org_id: UUID, code: str, *, exclude_id: UUID | None = None
+) -> bool:
     query = (
         db()
         .table("chart_of_accounts")
@@ -132,6 +195,7 @@ async def _account_code_in_use(org_id: UUID, code: str, *, exclude_id: UUID | No
     # Offload the synchronous Supabase call; a direct execute() here blocked
     # FastAPI's event loop for every account create/update.
     return bool((await execute(query.limit(1))).data)
+
 
 class APRunRequest(BaseModel):
     purchase_order_id: UUID | None = None
@@ -166,7 +230,6 @@ class ChartOfAccountUpdate(BaseModel):
     is_postable: bool | None = None
 
 
-
 def db():
     return get_supabase()
 
@@ -180,13 +243,21 @@ async def upload_ap_reference_document(
 ):
     """Upload a PO or goods receipt as a real document, then convert it to a canonical AP record."""
     if reference_type not in {"purchase_order", "goods_receipt"}:
-        raise HTTPException(422, "reference_type must be purchase_order or goods_receipt")
+        raise HTTPException(
+            422, "reference_type must be purchase_order or goods_receipt"
+        )
     if file.content_type not in set(settings.allowed_file_types):
         raise HTTPException(400, f"Unsupported file type: {file.content_type}")
     content = await file.read()
     if len(content) > settings.max_file_size_mb * 1024 * 1024:
-        raise HTTPException(413, f"File exceeds the {settings.max_file_size_mb}MB limit.")
-    document_type = DocumentType.PURCHASE_ORDER if reference_type == "purchase_order" else DocumentType.DELIVERY_NOTE
+        raise HTTPException(
+            413, f"File exceeds the {settings.max_file_size_mb}MB limit."
+        )
+    document_type = (
+        DocumentType.PURCHASE_ORDER
+        if reference_type == "purchase_order"
+        else DocumentType.DELIVERY_NOTE
+    )
     try:
         document = await get_container().document_upload_service.upload(
             org_id=ctx.org_id,
@@ -210,15 +281,15 @@ async def upload_ap_reference_document(
             raise HTTPException(409, str(exc)) from exc
 
         existing_rows = (
-            (await execute(db()
-            .table("documents")
-            .select("id,document_type,status,processing_step,external_source_data")
-            .eq("org_id", str(ctx.org_id))
-            .eq("id", str(exc.existing_document_id))
-            .limit(1)))
-            .data
-            or []
-        )
+            await execute(
+                db()
+                .table("documents")
+                .select("id,document_type,status,processing_step,external_source_data")
+                .eq("org_id", str(ctx.org_id))
+                .eq("id", str(exc.existing_document_id))
+                .limit(1)
+            )
+        ).data or []
         if not existing_rows:
             raise HTTPException(409, str(exc)) from exc
 
@@ -226,16 +297,25 @@ async def upload_ap_reference_document(
         existing_type = existing.get("document_type")
         expected_type = document_type.value
         if existing_type not in {expected_type, None}:
-            raise HTTPException(409, "This file already exists as a different document type in this workspace.")
+            raise HTTPException(
+                409,
+                "This file already exists as a different document type in this workspace.",
+            )
 
         # Preserve the AP reference role on an existing source document so
         # conversion knows whether it represents a PO or goods receipt.
         metadata = existing.get("external_source_data") or {}
         if metadata.get("ap_reference_type") != reference_type:
             metadata = {**metadata, "ap_reference_type": reference_type}
-            (await execute(db().table("documents").update({"external_source_data": metadata}).eq(
-                "org_id", str(ctx.org_id)
-            ).eq("id", str(exc.existing_document_id))))
+            (
+                await execute(
+                    db()
+                    .table("documents")
+                    .update({"external_source_data": metadata})
+                    .eq("org_id", str(ctx.org_id))
+                    .eq("id", str(exc.existing_document_id))
+                )
+            )
 
         document_id = UUID(str(existing["id"]))
         return {
@@ -255,7 +335,11 @@ async def upload_ap_reference_document(
         name=f"ap-reference-ocr:{document.id}",
     )
     task.add_done_callback(lambda t: t.exception() if not t.cancelled() else None)
-    return {"document_id": str(document.id), "reference_type": reference_type, "status": "processing"}
+    return {
+        "document_id": str(document.id),
+        "reference_type": reference_type,
+        "status": "processing",
+    }
 
 
 @router.post("/reference-documents/{source_document_id}/convert")
@@ -267,60 +351,200 @@ async def convert_ap_reference_document(
 ):
     """Convert a processed PO/delivery-note document into a canonical selectable AP record."""
     database = db()
-    source_rows = (await execute(database.table("documents").select("*").eq("org_id", str(ctx.org_id)).eq("id", str(source_document_id)).limit(1))).data or []
+    source_rows = (
+        await execute(
+            database.table("documents")
+            .select("*")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(source_document_id))
+            .limit(1)
+        )
+    ).data or []
     if not source_rows:
         raise HTTPException(404, "Reference document not found")
     source = source_rows[0]
     reference_type = (source.get("external_source_data") or {}).get("ap_reference_type")
     if reference_type not in {"purchase_order", "goods_receipt"}:
-        reference_type = "purchase_order" if source.get("document_type") == DocumentType.PURCHASE_ORDER.value else "goods_receipt"
-    if source.get("processing_step") in {"ocr", "extraction", "reading", "classification"} or source.get("status") in {"ocr_running", "processing"}:
-        return {"ready": False, "status": "processing", "source_document_id": str(source_document_id)}
+        reference_type = (
+            "purchase_order"
+            if source.get("document_type") == DocumentType.PURCHASE_ORDER.value
+            else "goods_receipt"
+        )
+    if source.get("processing_step") in {
+        "ocr",
+        "extraction",
+        "reading",
+        "classification",
+    } or source.get("status") in {"ocr_running", "processing"}:
+        return {
+            "ready": False,
+            "status": "processing",
+            "source_document_id": str(source_document_id),
+        }
 
-    lines = (await execute(database.table("document_line_items").select("*").eq("org_id", str(ctx.org_id)).eq("document_id", str(source_document_id)).order("position"))).data or []
+    lines = (
+        await execute(
+            database.table("document_line_items")
+            .select("*")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(source_document_id))
+            .order("position")
+        )
+    ).data or []
     vendor_id = source.get("vendor_id")
     total = source.get("total_amount") or source.get("subtotal") or 0
     currency = source.get("currency") or "USD"
-    number = source.get("document_number") or source.get("file_name") or f"REF-{str(source_document_id)[:8]}"
+    number = (
+        source.get("document_number")
+        or source.get("file_name")
+        or f"REF-{str(source_document_id)[:8]}"
+    )
     if reference_type == "purchase_order":
-        existing = (await execute(database.table("purchase_orders").select("id").eq("org_id", str(ctx.org_id)).eq("po_number", str(number)).limit(1))).data or []
+        existing = (
+            await execute(
+                database.table("purchase_orders")
+                .select("id")
+                .eq("org_id", str(ctx.org_id))
+                .eq("po_number", str(number))
+                .limit(1)
+            )
+        ).data or []
         if existing:
-            return {"ready": True, "reference_type": reference_type, "source_document_id": str(source_document_id), "purchase_order_id": existing[0]["id"]}
-        metadata = {"source_document_id": str(source_document_id), "source_file_name": source.get("file_name"), "line_items": [{k: v for k, v in line.items() if k in {"description", "quantity", "unit_price", "amount", "sku", "product_code", "position"}} for line in lines]}
-        created = (await execute(database.table("purchase_orders").insert({
-            "org_id": str(ctx.org_id), "vendor_id": vendor_id, "po_number": str(number),
-            "amount": total, "currency": currency, "description": source.get("notes") or source.get("vendor_name"),
-            "issued_date": source.get("document_date"), "expiry_date": source.get("due_date"),
-            "is_open": True, "created_by": str(ctx.user_id), "metadata": metadata,
-        }))).data or []
-        if not created: raise HTTPException(500, "Could not create purchase order")
-        return {"ready": True, "reference_type": reference_type, "source_document_id": str(source_document_id), "purchase_order_id": created[0]["id"]}
+            return {
+                "ready": True,
+                "reference_type": reference_type,
+                "source_document_id": str(source_document_id),
+                "purchase_order_id": existing[0]["id"],
+            }
+        metadata = {
+            "source_document_id": str(source_document_id),
+            "source_file_name": source.get("file_name"),
+            "line_items": [
+                {
+                    k: v
+                    for k, v in line.items()
+                    if k
+                    in {
+                        "description",
+                        "quantity",
+                        "unit_price",
+                        "amount",
+                        "sku",
+                        "product_code",
+                        "position",
+                    }
+                }
+                for line in lines
+            ],
+        }
+        created = (
+            await execute(
+                database.table("purchase_orders").insert(
+                    {
+                        "org_id": str(ctx.org_id),
+                        "vendor_id": vendor_id,
+                        "po_number": str(number),
+                        "amount": total,
+                        "currency": currency,
+                        "description": source.get("notes") or source.get("vendor_name"),
+                        "issued_date": source.get("document_date"),
+                        "expiry_date": source.get("due_date"),
+                        "is_open": True,
+                        "created_by": str(ctx.user_id),
+                        "metadata": metadata,
+                    }
+                )
+            )
+        ).data or []
+        if not created:
+            raise HTTPException(500, "Could not create purchase order")
+        return {
+            "ready": True,
+            "reference_type": reference_type,
+            "source_document_id": str(source_document_id),
+            "purchase_order_id": created[0]["id"],
+        }
 
     po_id = (body or ReferenceConvertRequest()).purchase_order_id
     if not po_id:
-        raise HTTPException(422, "purchase_order_id is required when converting a goods receipt")
-    po = (await execute(database.table("purchase_orders").select("id,vendor_id").eq("org_id", str(ctx.org_id)).eq("id", str(po_id)).limit(1))).data or []
-    if not po: raise HTTPException(404, "Purchase order not found")
-    existing = (await execute(database.table("goods_receipts").select("id").eq("org_id", str(ctx.org_id)).eq("external_id", str(source_document_id)).limit(1))).data or []
+        raise HTTPException(
+            422, "purchase_order_id is required when converting a goods receipt"
+        )
+    po = (
+        await execute(
+            database.table("purchase_orders")
+            .select("id,vendor_id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(po_id))
+            .limit(1)
+        )
+    ).data or []
+    if not po:
+        raise HTTPException(404, "Purchase order not found")
+    existing = (
+        await execute(
+            database.table("goods_receipts")
+            .select("id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("external_id", str(source_document_id))
+            .limit(1)
+        )
+    ).data or []
     if existing:
-        return {"ready": True, "reference_type": reference_type, "source_document_id": str(source_document_id), "goods_receipt_id": existing[0]["id"]}
-    receipt = (await execute(database.table("goods_receipts").insert({
-        "org_id": str(ctx.org_id), "purchase_order_id": str(po_id), "vendor_id": po[0].get("vendor_id") or vendor_id,
-        "receipt_number": str(number), "received_at": source.get("document_date") or datetime.now(UTC).isoformat(),
-        "received_by": str(ctx.user_id), "status": "confirmed", "source": "uploaded_document", "external_id": str(source_document_id),
-        "notes": source.get("file_name"),
-    }))).data or []
-    if not receipt: raise HTTPException(500, "Could not create goods receipt")
+        return {
+            "ready": True,
+            "reference_type": reference_type,
+            "source_document_id": str(source_document_id),
+            "goods_receipt_id": existing[0]["id"],
+        }
+    receipt = (
+        await execute(
+            database.table("goods_receipts").insert(
+                {
+                    "org_id": str(ctx.org_id),
+                    "purchase_order_id": str(po_id),
+                    "vendor_id": po[0].get("vendor_id") or vendor_id,
+                    "receipt_number": str(number),
+                    "received_at": source.get("document_date")
+                    or datetime.now(UTC).isoformat(),
+                    "received_by": str(ctx.user_id),
+                    "status": "confirmed",
+                    "source": "uploaded_document",
+                    "external_id": str(source_document_id),
+                    "notes": source.get("file_name"),
+                }
+            )
+        )
+    ).data or []
+    if not receipt:
+        raise HTTPException(500, "Could not create goods receipt")
     receipt_id = receipt[0]["id"]
     if lines:
-        (await execute(database.table("goods_receipt_lines").insert([{
-            "goods_receipt_id": receipt_id,
-            "description": line.get("description"), "sku": line.get("sku") or line.get("product_code"),
-            "quantity_ordered": line.get("quantity"), "quantity_received": line.get("quantity") or 0,
-            "quantity_accepted": line.get("quantity") or 0, "unit_price": line.get("unit_price"),
-            "notes": f"Source document {source_document_id}",
-        } for line in lines])))
-    return {"ready": True, "reference_type": reference_type, "source_document_id": str(source_document_id), "goods_receipt_id": receipt_id}
+        (
+            await execute(
+                database.table("goods_receipt_lines").insert(
+                    [
+                        {
+                            "goods_receipt_id": receipt_id,
+                            "description": line.get("description"),
+                            "sku": line.get("sku") or line.get("product_code"),
+                            "quantity_ordered": line.get("quantity"),
+                            "quantity_received": line.get("quantity") or 0,
+                            "quantity_accepted": line.get("quantity") or 0,
+                            "unit_price": line.get("unit_price"),
+                            "notes": f"Source document {source_document_id}",
+                        }
+                        for line in lines
+                    ]
+                )
+            )
+        )
+    return {
+        "ready": True,
+        "reference_type": reference_type,
+        "source_document_id": str(source_document_id),
+        "goods_receipt_id": receipt_id,
+    }
 
 
 @router.get("/matching/receipts/{purchase_order_id}")
@@ -329,7 +553,14 @@ async def matching_receipts(
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
-    return await __import__("app.repositories.ap.goods_receipt_repository", fromlist=["GoodsReceiptRepository"]).GoodsReceiptRepository().list_by_po(ctx.org_id, purchase_order_id)
+    return (
+        await __import__(
+            "app.repositories.ap.goods_receipt_repository",
+            fromlist=["GoodsReceiptRepository"],
+        )
+        .GoodsReceiptRepository()
+        .list_by_po(ctx.org_id, purchase_order_id)
+    )
 
 
 @router.get("/matching/purchase-orders")
@@ -338,7 +569,17 @@ async def matching_purchase_orders(
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
-    rows = (await execute(db().table("purchase_orders").select("*, vendors(name)").eq("org_id", str(ctx.org_id)).eq("is_open", True).order("issued_date", desc=True).limit(100))).data or []
+    rows = (
+        await execute(
+            db()
+            .table("purchase_orders")
+            .select("*, vendors(name)")
+            .eq("org_id", str(ctx.org_id))
+            .eq("is_open", True)
+            .order("issued_date", desc=True)
+            .limit(100)
+        )
+    ).data or []
     if vendor_id:
         rows = [r for r in rows if str(r.get("vendor_id")) == str(vendor_id)]
     return rows
@@ -351,8 +592,25 @@ async def list_exceptions(
 ):
     rows = await ExceptionService().list_open(ctx.org_id)
     payload = [r.model_dump(mode="json") for r in rows]
-    document_ids = list({str(row.get("document_id")) for row in payload if row.get("document_id")})
-    documents = (await execute(db().table("documents").select("id,document_number,vendor_name,file_name,total_amount,currency,ap_status").eq("org_id", str(ctx.org_id)).in_("id", document_ids))).data or [] if document_ids else []
+    document_ids = list(
+        {str(row.get("document_id")) for row in payload if row.get("document_id")}
+    )
+    documents = (
+        (
+            await execute(
+                db()
+                .table("documents")
+                .select(
+                    "id,document_number,vendor_name,file_name,total_amount,currency,ap_status"
+                )
+                .eq("org_id", str(ctx.org_id))
+                .in_("id", document_ids)
+            )
+        ).data
+        or []
+        if document_ids
+        else []
+    )
     by_id = {str(row["id"]): row for row in documents}
     for row in payload:
         row["document"] = by_id.get(str(row.get("document_id")))
@@ -383,7 +641,9 @@ async def list_exception_queue(
             if cursor_created_at.tzinfo is None:
                 raise ValueError("Cursor timestamp must include a timezone.")
         except (ValueError, KeyError, TypeError) as exc:
-            raise HTTPException(status_code=422, detail="Invalid exception queue cursor.") from exc
+            raise HTTPException(
+                status_code=422, detail="Invalid exception queue cursor."
+            ) from exc
 
     items, total, has_more = await ExceptionService().list_open_page(
         ctx.org_id,
@@ -398,15 +658,22 @@ async def list_exception_queue(
     next_cursor = None
     if has_more and items:
         last = items[-1]
-        next_cursor = encode_cursor({
-            "v": 1,
-            "scope": scope,
-            "created_at": last["created_at"],
-            "id": str(last["id"]),
-        })
+        next_cursor = encode_cursor(
+            {
+                "v": 1,
+                "scope": scope,
+                "created_at": last["created_at"],
+                "id": str(last["id"]),
+            }
+        )
     return {
         "items": items,
-        "page": {"limit": limit, "total": total, "next_cursor": next_cursor, "has_more": has_more},
+        "page": {
+            "limit": limit,
+            "total": total,
+            "next_cursor": next_cursor,
+            "has_more": has_more,
+        },
     }
 
 
@@ -459,15 +726,15 @@ async def document_codings(
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
     rows = (
-        (await execute(db()
-        .table("invoice_codings")
-        .select("*")
-        .eq("org_id", str(ctx.org_id))
-        .eq("document_id", str(document_id))
-        .order("created_at")))
-        .data
-        or []
-    )
+        await execute(
+            db()
+            .table("invoice_codings")
+            .select("*")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+            .order("created_at")
+        )
+    ).data or []
     return rows
 
 
@@ -478,76 +745,117 @@ async def approve_codings(
     _: None = Depends(require_permission(MANAGE_FINANCE)),
 ):
     rows = (
-        (await execute(db()
-        .table("invoice_codings")
-        .select("id,status,gl_account_id,line_item_id")
-        .eq("org_id", str(ctx.org_id))
-        .eq("document_id", str(document_id))))
-        .data
-        or []
-    )
+        await execute(
+            db()
+            .table("invoice_codings")
+            .select("id,status,gl_account_id,line_item_id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+        )
+    ).data or []
     if not rows:
         raise HTTPException(404, "No codings found")
-    line_items = (await execute(db().table("document_line_items").select("id").eq(
-        "org_id", str(ctx.org_id)
-    ).eq("document_id", str(document_id)))).data or []
-    coding_line_ids = {str(row.get("line_item_id")) for row in rows if row.get("line_item_id")}
+    line_items = (
+        await execute(
+            db()
+            .table("document_line_items")
+            .select("id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+        )
+    ).data or []
+    coding_line_ids = {
+        str(row.get("line_item_id")) for row in rows if row.get("line_item_id")
+    }
     if any(str(line.get("id")) not in coding_line_ids for line in line_items):
-        raise HTTPException(409, "Assign an active postable account to every invoice line before approving coding.")
+        raise HTTPException(
+            409,
+            "Assign an active postable account to every invoice line before approving coding.",
+        )
     # Validate every referenced account in one query instead of one query per
     # coding row.
     account_ids = sorted(
-        {
-            str(row.get("gl_account_id"))
-            for row in rows
-            if row.get("gl_account_id")
-        }
+        {str(row.get("gl_account_id")) for row in rows if row.get("gl_account_id")}
     )
-    accounts_by_id = {
-        str(account["id"]): account
-        for account in (
-            (await execute(db().table("chart_of_accounts").select(
-                "id,is_active,is_postable"
-            ).eq("org_id", str(ctx.org_id)).in_("id", account_ids))).data
-            or []
-        )
-    } if account_ids else {}
+    accounts_by_id = (
+        {
+            str(account["id"]): account
+            for account in (
+                (
+                    await execute(
+                        db()
+                        .table("chart_of_accounts")
+                        .select("id,is_active,is_postable")
+                        .eq("org_id", str(ctx.org_id))
+                        .in_("id", account_ids)
+                    )
+                ).data
+                or []
+            )
+        }
+        if account_ids
+        else {}
+    )
     for row in rows:
         account = accounts_by_id.get(str(row.get("gl_account_id")))
-        if not account or not account.get("is_active") or not account.get("is_postable"):
-            raise HTTPException(409, "Assign an active postable account to every invoice line before approving coding.")
+        if (
+            not account
+            or not account.get("is_active")
+            or not account.get("is_postable")
+        ):
+            raise HTTPException(
+                409,
+                "Assign an active postable account to every invoice line before approving coding.",
+            )
     if any(
         r.get("status") not in {"needs_review", "auto_coded", "approved"} for r in rows
     ):
         raise HTTPException(409, "Coding is not ready for approval")
-    (await execute(db().table("invoice_codings").update(
-        {"status": "approved", "approved_by": str(ctx.user_id)}
-    ).eq("org_id", str(ctx.org_id)).eq("document_id", str(document_id))))
-    (await execute(db().table("documents").update({"gl_coding_status": "approved"}).eq(
-        "org_id", str(ctx.org_id)
-    ).eq("id", str(document_id))))
-    await execute(db().table("invoice_exceptions").update(
-        {
-            "status": "resolved",
-            "resolved_by": str(ctx.user_id),
-            "resolved_at": "now()",
-            "resolution_note": "Coding approved by reviewer",
-        }
-    ).eq("org_id", str(ctx.org_id)).eq("document_id", str(document_id)).eq(
-        "exception_type", "gl_coding_required"
-    ).eq(
-        "status", "open"
-    ))
-    analysis = (
-        (await execute(db()
-        .table("document_analyses")
-        .select("id")
+    (
+        await execute(
+            db()
+            .table("invoice_codings")
+            .update({"status": "approved", "approved_by": str(ctx.user_id)})
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+        )
+    )
+    (
+        await execute(
+            db()
+            .table("documents")
+            .update({"gl_coding_status": "approved"})
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(document_id))
+        )
+    )
+    await execute(
+        db()
+        .table("invoice_exceptions")
+        .update(
+            {
+                "status": "resolved",
+                "resolved_by": str(ctx.user_id),
+                "resolved_at": "now()",
+                "resolution_note": "Coding approved by reviewer",
+            }
+        )
         .eq("org_id", str(ctx.org_id))
         .eq("document_id", str(document_id))
-        .order("created_at", desc=True)
-        .limit(1)))
-        .data
+        .eq("exception_type", "gl_coding_required")
+        .eq("status", "open")
     )
+    analysis = (
+        await execute(
+            db()
+            .table("document_analyses")
+            .select("id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+            .order("created_at", desc=True)
+            .limit(1)
+        )
+    ).data
     analysis_id = UUID(analysis[0]["id"]) if analysis else None
     await APApprovalBridge().create_workflow(
         org_id=ctx.org_id,
@@ -574,14 +882,14 @@ async def save_line_coding(
     """
     database = db()
     account = (
-        (await execute(database.table("chart_of_accounts")
-        .select("id,account_code,account_name,is_postable,is_active")
-        .eq("org_id", str(ctx.org_id))
-        .eq("id", str(body.gl_account_id))
-        .limit(1)))
-        .data
-        or []
-    )
+        await execute(
+            database.table("chart_of_accounts")
+            .select("id,account_code,account_name,is_postable,is_active")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(body.gl_account_id))
+            .limit(1)
+        )
+    ).data or []
     if not account:
         raise HTTPException(404, "GL account not found")
     if not account[0].get("is_postable"):
@@ -604,15 +912,15 @@ async def save_line_coding(
     }
 
     existing = (
-        (await execute(database.table("invoice_codings")
-        .select("id,gl_account_id,status")
-        .eq("org_id", str(ctx.org_id))
-        .eq("document_id", str(document_id))
-        .eq("line_item_id", str(line_item_id))
-        .limit(1)))
-        .data
-        or []
-    )
+        await execute(
+            database.table("invoice_codings")
+            .select("id,gl_account_id,status")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+            .eq("line_item_id", str(line_item_id))
+            .limit(1)
+        )
+    ).data or []
 
     changed_approved_coding = bool(
         existing
@@ -622,21 +930,39 @@ async def save_line_coding(
     if existing:
         if changed_approved_coding:
             payload.update({"status": "needs_review", "approved_by": None})
-        await execute(database.table("invoice_codings").update(payload).eq("id", existing[0]["id"]))
+        await execute(
+            database.table("invoice_codings")
+            .update(payload)
+            .eq("id", existing[0]["id"])
+        )
     else:
         await execute(database.table("invoice_codings").insert(payload))
 
     # Also persist on the line item for immediate UI feedback
-    (await execute(database.table("document_line_items").update({
-        "gl_account_id": str(body.gl_account_id),
-        "gl_account_code": account[0]["account_code"],
-        "gl_account_name": account[0]["account_name"],
-    }).eq("org_id", str(ctx.org_id)).eq("id", str(line_item_id))))
+    (
+        await execute(
+            database.table("document_line_items")
+            .update(
+                {
+                    "gl_account_id": str(body.gl_account_id),
+                    "gl_account_code": account[0]["account_code"],
+                    "gl_account_name": account[0]["account_name"],
+                }
+            )
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(line_item_id))
+        )
+    )
 
     if changed_approved_coding:
-        workflows = (await execute(database.table("approval_workflows").select("id,status").eq(
-            "org_id", str(ctx.org_id)
-        ).eq("document_id", str(document_id)))).data or []
+        workflows = (
+            await execute(
+                database.table("approval_workflows")
+                .select("id,status")
+                .eq("org_id", str(ctx.org_id))
+                .eq("document_id", str(document_id))
+            )
+        ).data or []
         # Cancel every affected workflow in one statement rather than one
         # update per workflow.
         cancellable_ids = [
@@ -645,21 +971,38 @@ async def save_line_coding(
             if workflow.get("status") in {"pending", "in_review", "approved"}
         ]
         if cancellable_ids:
-            (await execute(database.table("approval_workflows").update({"status": "cancelled"}).eq(
-                "org_id", str(ctx.org_id)
-            ).in_("id", cancellable_ids)))
-        (await execute(database.table("documents").update({
-            "status": "needs_review",
-            "ap_status": "coding",
-            "gl_coding_status": "needs_review",
-        }).eq("org_id", str(ctx.org_id)).eq("id", str(document_id))))
+            (
+                await execute(
+                    database.table("approval_workflows")
+                    .update({"status": "cancelled"})
+                    .eq("org_id", str(ctx.org_id))
+                    .in_("id", cancellable_ids)
+                )
+            )
+        (
+            await execute(
+                database.table("documents")
+                .update(
+                    {
+                        "status": "needs_review",
+                        "ap_status": "coding",
+                        "gl_coding_status": "needs_review",
+                    }
+                )
+                .eq("org_id", str(ctx.org_id))
+                .eq("id", str(document_id))
+            )
+        )
         await _audit_finance_change(
             ctx,
             action="ap.gl_coding_changed_after_approval",
             resource_type="document",
             resource_id=document_id,
             old_values={"gl_account_id": existing[0].get("gl_account_id")},
-            new_values={"gl_account_id": str(body.gl_account_id), "approval_revoked": True},
+            new_values={
+                "gl_account_id": str(body.gl_account_id),
+                "approval_revoked": True,
+            },
         )
 
     return {"saved": True, "gl_account": account[0]}
@@ -678,14 +1021,14 @@ async def create_coding_rule(
     """
     database = db()
     account = (
-        (await execute(database.table("chart_of_accounts")
-        .select("id,is_postable,is_active")
-        .eq("org_id", str(ctx.org_id))
-        .eq("id", str(body.gl_account_id))
-        .limit(1)))
-        .data
-        or []
-    )
+        await execute(
+            database.table("chart_of_accounts")
+            .select("id,is_postable,is_active")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(body.gl_account_id))
+            .limit(1)
+        )
+    ).data or []
     if not account:
         raise HTTPException(404, "GL account not found")
     if not account[0].get("is_postable"):
@@ -740,14 +1083,14 @@ async def list_coding_rules(
 ):
     """List coding rules for the organization."""
     rules = (
-        (await execute(db()
-        .table("coding_rules")
-        .select("*")
-        .eq("org_id", str(ctx.org_id))
-        .order("priority", desc=False)))
-        .data
-        or []
-    )
+        await execute(
+            db()
+            .table("coding_rules")
+            .select("*")
+            .eq("org_id", str(ctx.org_id))
+            .order("priority", desc=False)
+        )
+    ).data or []
     return rules
 
 
@@ -757,7 +1100,9 @@ async def chart_of_accounts(
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
-    return await ChartOfAccountsService().list(ctx.org_id, active_only=not include_inactive)
+    return await ChartOfAccountsService().list(
+        ctx.org_id, active_only=not include_inactive
+    )
 
 
 @router.post("/chart-of-accounts/seed")
@@ -790,15 +1135,15 @@ async def update_account(
     _: None = Depends(require_permission(MANAGE_FINANCE)),
 ):
     current = (
-        (await execute(db()
-        .table("chart_of_accounts")
-        .select("*")
-        .eq("org_id", str(ctx.org_id))
-        .eq("id", str(account_id))
-        .limit(1)))
-        .data
-        or []
-    )
+        await execute(
+            db()
+            .table("chart_of_accounts")
+            .select("*")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(account_id))
+            .limit(1)
+        )
+    ).data or []
     if not current:
         raise HTTPException(404, "Account not found.")
 
@@ -814,21 +1159,25 @@ async def update_account(
             editable[key] = value
 
     if "account_type" in editable and editable["account_type"] not in ACCOUNT_TYPES:
-        raise HTTPException(400, "account_type must be one of: " + ", ".join(ACCOUNT_TYPES))
+        raise HTTPException(
+            400, "account_type must be one of: " + ", ".join(ACCOUNT_TYPES)
+        )
     if "account_code" in editable and await _account_code_in_use(
         ctx.org_id, editable["account_code"], exclude_id=account_id
     ):
-        raise HTTPException(409, f"Account code {editable['account_code']} already exists.")
+        raise HTTPException(
+            409, f"Account code {editable['account_code']} already exists."
+        )
 
     rows = (
-        (await execute(db()
-        .table("chart_of_accounts")
-        .update(editable)
-        .eq("org_id", str(ctx.org_id))
-        .eq("id", str(account_id))))
-        .data
-        or []
-    )
+        await execute(
+            db()
+            .table("chart_of_accounts")
+            .update(editable)
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(account_id))
+        )
+    ).data or []
     if not rows:
         raise HTTPException(404, "Account not found.")
     await ChartOfAccountsService().invalidate(ctx.org_id)
@@ -851,27 +1200,27 @@ async def deactivate_account(
 ):
     """Soft-deactivate an account; historical codings keep their reference."""
     current = (
-        (await execute(db()
-        .table("chart_of_accounts")
-        .select("id,account_code,account_name,is_active")
-        .eq("org_id", str(ctx.org_id))
-        .eq("id", str(account_id))
-        .limit(1)))
-        .data
-        or []
-    )
+        await execute(
+            db()
+            .table("chart_of_accounts")
+            .select("id,account_code,account_name,is_active")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(account_id))
+            .limit(1)
+        )
+    ).data or []
     if not current:
         raise HTTPException(404, "Account not found.")
 
     rows = (
-        (await execute(db()
-        .table("chart_of_accounts")
-        .update({"is_active": False})
-        .eq("org_id", str(ctx.org_id))
-        .eq("id", str(account_id))))
-        .data
-        or []
-    )
+        await execute(
+            db()
+            .table("chart_of_accounts")
+            .update({"is_active": False})
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(account_id))
+        )
+    ).data or []
     if not rows:
         raise HTTPException(404, "Account not found.")
     await ChartOfAccountsService().invalidate(ctx.org_id)
@@ -963,16 +1312,6 @@ async def create_account(
     return result
 
 
-@router.post("/coding-rules")
-async def create_coding_rule(
-    body: dict,
-    ctx: OrganizationContext = Depends(get_org_context),
-    _: None = Depends(require_permission(MANAGE_FINANCE)),
-):
-    payload = dict(body)
-    payload["org_id"] = str(ctx.org_id)
-    payload["created_by"] = str(ctx.user_id)
-    return (await execute(db().table("coding_rules").insert(payload))).data[0]
 
 
 @router.get("/email-address")
@@ -981,15 +1320,15 @@ async def get_email_address(
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
     rows = (
-        (await execute(db()
-        .table("ap_email_intake_addresses")
-        .select("*")
-        .eq("org_id", str(ctx.org_id))
-        .eq("is_active", True)
-        .limit(1)))
-        .data
-        or []
-    )
+        await execute(
+            db()
+            .table("ap_email_intake_addresses")
+            .select("*")
+            .eq("org_id", str(ctx.org_id))
+            .eq("is_active", True)
+            .limit(1)
+        )
+    ).data or []
     return rows[0] if rows else {"configured": False}
 
 
@@ -999,9 +1338,14 @@ async def create_email_address(
     _: None = Depends(require_permission(MANAGE_FINANCE)),
 ):
     if ctx.role not in {OrgRole.OWNER, OrgRole.ADMIN}:
-        raise HTTPException(status_code=403, detail="Only workspace administrators can manage the forwarding address.")
+        raise HTTPException(
+            status_code=403,
+            detail="Only workspace administrators can manage the forwarding address.",
+        )
     return await manage_email_address(
-        db(), org_id=ctx.org_id, user_id=ctx.user_id,
+        db(),
+        org_id=ctx.org_id,
+        user_id=ctx.user_id,
         domain=settings.ap_email_inbound_domain,
     )
 
@@ -1012,10 +1356,16 @@ async def rotate_email_address(
     _: None = Depends(require_permission(MANAGE_FINANCE)),
 ):
     if ctx.role not in {OrgRole.OWNER, OrgRole.ADMIN}:
-        raise HTTPException(status_code=403, detail="Only workspace administrators can rotate the forwarding address.")
+        raise HTTPException(
+            status_code=403,
+            detail="Only workspace administrators can rotate the forwarding address.",
+        )
     return await manage_email_address(
-        db(), org_id=ctx.org_id, user_id=ctx.user_id,
-        domain=settings.ap_email_inbound_domain, rotate=True,
+        db(),
+        org_id=ctx.org_id,
+        user_id=ctx.user_id,
+        domain=settings.ap_email_inbound_domain,
+        rotate=True,
     )
 
 
@@ -1033,12 +1383,16 @@ async def prepare_ap_document(
     """
     database = db()
     rows = (
-        (await execute(database.table("documents")
-        .select("id,document_type,intelligence_status,document_number,vendor_id,total_amount,currency")
-        .eq("org_id", str(ctx.org_id))
-        .eq("id", str(document_id))
-        .limit(1))).data or []
-    )
+        await execute(
+            database.table("documents")
+            .select(
+                "id,document_type,intelligence_status,document_number,vendor_id,total_amount,currency"
+            )
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(document_id))
+            .limit(1)
+        )
+    ).data or []
     if not rows:
         raise HTTPException(404, "Document not found")
     document = rows[0]
@@ -1046,12 +1400,14 @@ async def prepare_ap_document(
         raise HTTPException(409, "Only invoice documents can be prepared for AP.")
 
     line_rows = (
-        (await execute(database.table("document_line_items")
-        .select("id")
-        .eq("org_id", str(ctx.org_id))
-        .eq("document_id", str(document_id))
-        .limit(1))).data or []
-    )
+        await execute(
+            database.table("document_line_items")
+            .select("id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+            .limit(1)
+        )
+    ).data or []
     fields_ready = bool(
         document.get("document_number")
         and document.get("vendor_id")
@@ -1107,7 +1463,16 @@ async def select_ap_invoice(
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(MANAGE_FINANCE)),
 ):
-    row = (await execute(db().table("documents").select("id,document_type,ap_enabled,ap_status").eq("org_id", str(ctx.org_id)).eq("id", str(document_id)).limit(1))).data or []
+    row = (
+        await execute(
+            db()
+            .table("documents")
+            .select("id,document_type,ap_enabled,ap_status")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(document_id))
+            .limit(1)
+        )
+    ).data or []
     if not row:
         raise HTTPException(404, "Document not found")
     if row[0].get("document_type") != "invoice":
@@ -1115,8 +1480,19 @@ async def select_ap_invoice(
     values = {"ap_enabled": True}
     if not row[0].get("ap_status"):
         values["ap_status"] = InvoiceAPStatus.RECEIVED.value
-    await execute(db().table("documents").update(values).eq("org_id", str(ctx.org_id)).eq("id", str(document_id)))
-    return {"selected": True, "document_id": str(document_id), "ap_enabled": True, "ap_status": values.get("ap_status", row[0].get("ap_status"))}
+    await execute(
+        db()
+        .table("documents")
+        .update(values)
+        .eq("org_id", str(ctx.org_id))
+        .eq("id", str(document_id))
+    )
+    return {
+        "selected": True,
+        "document_id": str(document_id),
+        "ap_enabled": True,
+        "ap_status": values.get("ap_status", row[0].get("ap_status")),
+    }
 
 
 async def _prepare_invoice_for_ap(document_id: UUID) -> None:
@@ -1130,29 +1506,38 @@ async def _prepare_invoice_for_ap(document_id: UUID) -> None:
     await get_container().ocr_worker.execute(document_id=document_id, mode="ap")
 
     row = (
-        (await execute(db()
-        .table("documents")
-        .select("document_type")
-        .eq("id", str(document_id))
-        .limit(1)))
-        .data
-        or []
-    )
+        await execute(
+            db()
+            .table("documents")
+            .select("document_type")
+            .eq("id", str(document_id))
+            .limit(1)
+        )
+    ).data or []
     detected_type = (row[0].get("document_type") if row else None) or "unknown"
     if detected_type != "invoice":
         message = (
             f"AP automation stopped because this document was recognized as "
             f"{detected_type.replace('_', ' ')}, not an invoice."
         )
-        (await execute(db().table("documents").update({
-            "ap_enabled": False,
-            "ap_status": InvoiceAPStatus.MATCH_EXCEPTION.value,
-            "match_status": "exception",
-            "processing_step": "ap_type_check",
-            "processing_message": message,
-            "processing_progress": 100,
-            "error_message": message,
-        }).eq("id", str(document_id))))
+        (
+            await execute(
+                db()
+                .table("documents")
+                .update(
+                    {
+                        "ap_enabled": False,
+                        "ap_status": InvoiceAPStatus.MATCH_EXCEPTION.value,
+                        "match_status": "exception",
+                        "processing_step": "ap_type_check",
+                        "processing_message": message,
+                        "processing_progress": 100,
+                        "error_message": message,
+                    }
+                )
+                .eq("id", str(document_id))
+            )
+        )
         return
 
     await _run_explicit_ap_workflow(document_id)
@@ -1175,14 +1560,16 @@ async def run_ap(
     """
     database = db()
     row = (
-        (await execute(database
-        .table("documents")
-        .select("id,org_id,document_type,ap_enabled,ap_status,updated_at,purchase_order_id,goods_receipt_id,ap_match_mode,human_review_status")
-        .eq("org_id", str(ctx.org_id))
-        .eq("id", str(document_id))
-        .limit(1)))
-        .data
-    )
+        await execute(
+            database.table("documents")
+            .select(
+                "id,org_id,document_type,ap_enabled,ap_status,updated_at,purchase_order_id,goods_receipt_id,ap_match_mode,human_review_status"
+            )
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(document_id))
+            .limit(1)
+        )
+    ).data
 
     if not row:
         raise HTTPException(404, "Document not found")
@@ -1193,12 +1580,30 @@ async def run_ap(
     # extraction/classification. Known non-invoices (POs, receipts, etc.) are
     # rejected before entering the invoice AP workflow.
     if document.get("document_type") not in {"invoice", "unknown", None}:
-        raise HTTPException(409, "Only invoice documents can be processed through Accounts Payable.")
+        raise HTTPException(
+            409, "Only invoice documents can be processed through Accounts Payable."
+        )
 
     request = body or APRunRequest()
 
-    line_rows = (await execute(database.table("document_line_items").select("id").eq("org_id", str(ctx.org_id)).eq("document_id", str(document_id)).limit(1))).data or []
-    current_invoice = (await execute(database.table("documents").select("vendor_id,total_amount,currency,document_number").eq("org_id", str(ctx.org_id)).eq("id", str(document_id)).limit(1))).data or []
+    line_rows = (
+        await execute(
+            database.table("document_line_items")
+            .select("id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+            .limit(1)
+        )
+    ).data or []
+    current_invoice = (
+        await execute(
+            database.table("documents")
+            .select("vendor_id,total_amount,currency,document_number")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(document_id))
+            .limit(1)
+        )
+    ).data or []
     fields_ready = bool(
         document.get("document_type") == "invoice"
         and current_invoice
@@ -1208,45 +1613,108 @@ async def run_ap(
         and line_rows
     )
 
-    if request.match_mode == "non_po" and (request.purchase_order_id or request.goods_receipt_id):
-        raise HTTPException(422, "Non-PO processing cannot include a purchase order or goods receipt.")
+    if request.match_mode == "non_po" and (
+        request.purchase_order_id or request.goods_receipt_id
+    ):
+        raise HTTPException(
+            422, "Non-PO processing cannot include a purchase order or goods receipt."
+        )
     if request.match_mode in {"two_way", "three_way"} and not request.purchase_order_id:
-        raise HTTPException(422, "A purchase order is required for 2-way or 3-way matching.")
+        raise HTTPException(
+            422, "A purchase order is required for 2-way or 3-way matching."
+        )
     if request.match_mode == "three_way" and not request.goods_receipt_id:
         raise HTTPException(422, "A goods receipt is required for 3-way matching.")
 
     # Validate all selected AP records belong to the same workspace.
     if request.purchase_order_id:
-        po = (await execute(database.table("purchase_orders").select("id,vendor_id,currency,is_open").eq("org_id", str(ctx.org_id)).eq("id", str(request.purchase_order_id)).limit(1))).data or []
+        po = (
+            await execute(
+                database.table("purchase_orders")
+                .select("id,vendor_id,currency,is_open")
+                .eq("org_id", str(ctx.org_id))
+                .eq("id", str(request.purchase_order_id))
+                .limit(1)
+            )
+        ).data or []
         if not po:
             raise HTTPException(404, "Purchase order not found.")
     if request.goods_receipt_id:
-        receipt = (await execute(database.table("goods_receipts").select("id,purchase_order_id,status").eq("org_id", str(ctx.org_id)).eq("id", str(request.goods_receipt_id)).limit(1))).data or []
+        receipt = (
+            await execute(
+                database.table("goods_receipts")
+                .select("id,purchase_order_id,status")
+                .eq("org_id", str(ctx.org_id))
+                .eq("id", str(request.goods_receipt_id))
+                .limit(1)
+            )
+        ).data or []
         if not receipt:
             raise HTTPException(404, "Goods receipt not found.")
-        if request.purchase_order_id and str(receipt[0].get("purchase_order_id")) != str(request.purchase_order_id):
-            raise HTTPException(422, "The goods receipt does not belong to the selected purchase order.")
-        if request.match_mode == "three_way" and receipt[0].get("status") not in {"confirmed", "complete"}:
-            raise HTTPException(422, "The selected goods receipt must be confirmed or complete for 3-way matching.")
+        if request.purchase_order_id and str(
+            receipt[0].get("purchase_order_id")
+        ) != str(request.purchase_order_id):
+            raise HTTPException(
+                422, "The goods receipt does not belong to the selected purchase order."
+            )
+        if request.match_mode == "three_way" and receipt[0].get("status") not in {
+            "confirmed",
+            "complete",
+        }:
+            raise HTTPException(
+                422,
+                "The selected goods receipt must be confirmed or complete for 3-way matching.",
+            )
 
-    (await execute(database.table("documents").update({
-        "purchase_order_id": str(request.purchase_order_id) if request.purchase_order_id else None,
-        "goods_receipt_id": str(request.goods_receipt_id) if request.goods_receipt_id else None,
-        "ap_match_mode": request.match_mode,
-    }).eq("org_id", str(ctx.org_id)).eq("id", str(document_id))))
+    (
+        await execute(
+            database.table("documents")
+            .update(
+                {
+                    "purchase_order_id": str(request.purchase_order_id)
+                    if request.purchase_order_id
+                    else None,
+                    "goods_receipt_id": str(request.goods_receipt_id)
+                    if request.goods_receipt_id
+                    else None,
+                    "ap_match_mode": request.match_mode,
+                }
+            )
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(document_id))
+        )
+    )
 
     if not fields_ready:
-        (await execute(database.table("documents").update({
+        (
+            await execute(
+                database.table("documents")
+                .update(
+                    {
+                        "ap_enabled": True,
+                        "match_status": "pending",
+                        "gl_coding_status": "pending",
+                        "ap_status": InvoiceAPStatus.VALIDATING.value,
+                        "processing_step": "ap_preparing",
+                        "processing_message": "Preparing invoice data for Accounts Payable",
+                        "processing_progress": 10,
+                    }
+                )
+                .eq("org_id", str(ctx.org_id))
+                .eq("id", str(document_id))
+            )
+        )
+        asyncio.create_task(
+            _prepare_invoice_for_ap(document_id), name=f"ap-prepare:{document_id}"
+        )
+        return {
+            "queued": True,
             "ap_enabled": True,
-            "match_status": "pending",
-            "gl_coding_status": "pending",
             "ap_status": InvoiceAPStatus.VALIDATING.value,
-            "processing_step": "ap_preparing",
-            "processing_message": "Preparing invoice data for Accounts Payable",
-            "processing_progress": 10,
-        }).eq("org_id", str(ctx.org_id)).eq("id", str(document_id))))
-        asyncio.create_task(_prepare_invoice_for_ap(document_id), name=f"ap-prepare:{document_id}")
-        return {"queued": True, "ap_enabled": True, "ap_status": InvoiceAPStatus.VALIDATING.value, "document_id": str(document_id), "match_mode": request.match_mode, "preparing": True}
+            "document_id": str(document_id),
+            "match_mode": request.match_mode,
+            "preparing": True,
+        }
 
     if document.get("ap_enabled"):
         previous_mode = document.get("ap_match_mode")
@@ -1261,19 +1729,46 @@ async def run_ap(
         if context_changed:
             # Changing matching inputs is an explicit restart. Keep it auditable and
             # reset progress only for this new context, never on an accidental repeat.
-            (await execute(database.table("documents").update({
-                "ap_enabled": True, "match_status": "pending", "gl_coding_status": "pending",
+            (
+                await execute(
+                    database.table("documents")
+                    .update(
+                        {
+                            "ap_enabled": True,
+                            "match_status": "pending",
+                            "gl_coding_status": "pending",
+                            "ap_status": InvoiceAPStatus.VALIDATING.value,
+                            "processing_step": "ap_validating",
+                            "processing_message": "Validating invoice and selected matching context…",
+                            "processing_progress": 10,
+                            "error_message": None,
+                        }
+                    )
+                    .eq("org_id", str(ctx.org_id))
+                    .eq("id", str(document_id))
+                )
+            )
+            asyncio.create_task(
+                _run_explicit_ap_workflow(document_id),
+                name=f"ap-workflow:{document_id}",
+            )
+            return {
+                "queued": True,
+                "ap_enabled": True,
                 "ap_status": InvoiceAPStatus.VALIDATING.value,
-                "processing_step": "ap_validating",
-                "processing_message": "Validating invoice and selected matching context…",
-                "processing_progress": 10, "error_message": None,
-            }).eq("org_id", str(ctx.org_id)).eq("id", str(document_id))))
-            asyncio.create_task(_run_explicit_ap_workflow(document_id), name=f"ap-workflow:{document_id}")
-            return {"queued": True, "ap_enabled": True, "ap_status": InvoiceAPStatus.VALIDATING.value, "document_id": str(document_id), "purchase_order_id": request.purchase_order_id, "goods_receipt_id": request.goods_receipt_id, "match_mode": request.match_mode}
+                "document_id": str(document_id),
+                "purchase_order_id": request.purchase_order_id,
+                "goods_receipt_id": request.goods_receipt_id,
+                "match_mode": request.match_mode,
+            }
 
         # Idempotent repeat: do not clear saved state or dispatch another worker
         # unless the in-progress row is older than the recovery lease.
-        if status in {InvoiceAPStatus.VALIDATING.value, InvoiceAPStatus.MATCHING.value, InvoiceAPStatus.CODING.value}:
+        if status in {
+            InvoiceAPStatus.VALIDATING.value,
+            InvoiceAPStatus.MATCHING.value,
+            InvoiceAPStatus.CODING.value,
+        }:
             stale = is_stale(
                 status,
                 document.get("updated_at"),
@@ -1281,25 +1776,55 @@ async def run_ap(
                 lease_seconds=settings.ap_recovery_lease_seconds,
             )
             if not stale:
-                return {"queued": False, "in_progress": True, "ap_enabled": True, "ap_status": status, "document_id": str(document_id), "purchase_order_id": request.purchase_order_id, "goods_receipt_id": request.goods_receipt_id, "match_mode": request.match_mode}
+                return {
+                    "queued": False,
+                    "in_progress": True,
+                    "ap_enabled": True,
+                    "ap_status": status,
+                    "document_id": str(document_id),
+                    "purchase_order_id": request.purchase_order_id,
+                    "goods_receipt_id": request.goods_receipt_id,
+                    "match_mode": request.match_mode,
+                }
 
             # A user explicitly asked again and the row has not moved for a full
             # lease: treat it as abandoned and resume from the current step.
             await APRecoveryService(database).clear(document_id)
-            await execute(database.table("documents").update({"error_message": None}).eq("org_id", str(ctx.org_id)).eq("id", str(document_id)))
-            asyncio.create_task(_run_explicit_ap_workflow(document_id), name=f"ap-workflow:{document_id}")
-            return {"queued": True, "recovered": True, "ap_enabled": True, "ap_status": status, "document_id": str(document_id), "purchase_order_id": request.purchase_order_id, "goods_receipt_id": request.goods_receipt_id, "match_mode": request.match_mode}
-        if status in {InvoiceAPStatus.MATCH_EXCEPTION.value, InvoiceAPStatus.CODING_EXCEPTION.value, InvoiceAPStatus.ON_HOLD.value}:
-            open_exceptions = (
-                (await execute(database.table("invoice_exceptions")
-                .select("id")
+            await execute(
+                database.table("documents")
+                .update({"error_message": None})
                 .eq("org_id", str(ctx.org_id))
-                .eq("document_id", str(document_id))
-                .in_("status", ["open", "in_review", "escalated"])
-                .limit(1)))
-                .data
-                or []
+                .eq("id", str(document_id))
             )
+            asyncio.create_task(
+                _run_explicit_ap_workflow(document_id),
+                name=f"ap-workflow:{document_id}",
+            )
+            return {
+                "queued": True,
+                "recovered": True,
+                "ap_enabled": True,
+                "ap_status": status,
+                "document_id": str(document_id),
+                "purchase_order_id": request.purchase_order_id,
+                "goods_receipt_id": request.goods_receipt_id,
+                "match_mode": request.match_mode,
+            }
+        if status in {
+            InvoiceAPStatus.MATCH_EXCEPTION.value,
+            InvoiceAPStatus.CODING_EXCEPTION.value,
+            InvoiceAPStatus.ON_HOLD.value,
+        }:
+            open_exceptions = (
+                await execute(
+                    database.table("invoice_exceptions")
+                    .select("id")
+                    .eq("org_id", str(ctx.org_id))
+                    .eq("document_id", str(document_id))
+                    .in_("status", ["open", "in_review", "escalated"])
+                    .limit(1)
+                )
+            ).data or []
             # An automated recovery failure has no exception row and nothing for a
             # reviewer to correct. An explicit retry restarts the failed step
             # instead of leaving the invoice permanently blocked. Human states such
@@ -1312,14 +1837,27 @@ async def run_ap(
                     if restart_from_matching
                     else InvoiceAPStatus.CODING
                 )
-                (await execute(database.table("documents").update({
-                    "match_status": "pending",
-                    "gl_coding_status": "pending",
-                    "processing_step": "ap_validating" if restart_from_matching else "ap_coding",
-                    "processing_message": "Retrying Accounts Payable after an abandoned run…",
-                    "processing_progress": 10 if restart_from_matching else 70,
-                    "error_message": None,
-                }).eq("org_id", str(ctx.org_id)).eq("id", str(document_id))))
+                (
+                    await execute(
+                        database.table("documents")
+                        .update(
+                            {
+                                "match_status": "pending",
+                                "gl_coding_status": "pending",
+                                "processing_step": "ap_validating"
+                                if restart_from_matching
+                                else "ap_coding",
+                                "processing_message": "Retrying Accounts Payable after an abandoned run…",
+                                "processing_progress": 10
+                                if restart_from_matching
+                                else 70,
+                                "error_message": None,
+                            }
+                        )
+                        .eq("org_id", str(ctx.org_id))
+                        .eq("id", str(document_id))
+                    )
+                )
                 await InvoiceStateMachine(database).transition(
                     document_id,
                     ctx.org_id,
@@ -1328,24 +1866,61 @@ async def run_ap(
                     triggered_by="user",
                     reason="Explicit retry after an abandoned AP workflow",
                 )
-                asyncio.create_task(_run_explicit_ap_workflow(document_id), name=f"ap-workflow:{document_id}")
-                return {"queued": True, "recovered": True, "ap_enabled": True, "ap_status": target.value, "document_id": str(document_id), "purchase_order_id": request.purchase_order_id, "goods_receipt_id": request.goods_receipt_id, "match_mode": request.match_mode}
-            return {"queued": False, "requires_resolution": True, "ap_enabled": True, "ap_status": status, "document_id": str(document_id), "purchase_order_id": request.purchase_order_id, "goods_receipt_id": request.goods_receipt_id, "match_mode": request.match_mode}
-        return {"queued": False, "ap_enabled": True, "ap_status": status, "document_id": str(document_id), "purchase_order_id": request.purchase_order_id, "goods_receipt_id": request.goods_receipt_id, "match_mode": request.match_mode}
+                asyncio.create_task(
+                    _run_explicit_ap_workflow(document_id),
+                    name=f"ap-workflow:{document_id}",
+                )
+                return {
+                    "queued": True,
+                    "recovered": True,
+                    "ap_enabled": True,
+                    "ap_status": target.value,
+                    "document_id": str(document_id),
+                    "purchase_order_id": request.purchase_order_id,
+                    "goods_receipt_id": request.goods_receipt_id,
+                    "match_mode": request.match_mode,
+                }
+            return {
+                "queued": False,
+                "requires_resolution": True,
+                "ap_enabled": True,
+                "ap_status": status,
+                "document_id": str(document_id),
+                "purchase_order_id": request.purchase_order_id,
+                "goods_receipt_id": request.goods_receipt_id,
+                "match_mode": request.match_mode,
+            }
+        return {
+            "queued": False,
+            "ap_enabled": True,
+            "ap_status": status,
+            "document_id": str(document_id),
+            "purchase_order_id": request.purchase_order_id,
+            "goods_receipt_id": request.goods_receipt_id,
+            "match_mode": request.match_mode,
+        }
 
     # Mark the document as explicitly enrolled in AP first.
-    (await execute(database.table("documents").update({
-        "ap_enabled": True,
-        "match_status": "pending",
-        "gl_coding_status": "pending",
-        "processing_step": "ap_validating",
-        "processing_message": "Validating invoice and selected matching context…",
-        "processing_progress": 10,
-        "error_message": None,
-    }).eq("org_id", str(ctx.org_id)).eq("id", str(document_id))))
+    (
+        await execute(
+            database.table("documents")
+            .update(
+                {
+                    "ap_enabled": True,
+                    "match_status": "pending",
+                    "gl_coding_status": "pending",
+                    "processing_step": "ap_validating",
+                    "processing_message": "Validating invoice and selected matching context…",
+                    "processing_progress": 10,
+                    "error_message": None,
+                }
+            )
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(document_id))
+        )
+    )
 
     # Use the canonical state machine so the transition is audited.
-    
 
     state = InvoiceStateMachine(database)
     await state.transition(
@@ -1357,7 +1932,9 @@ async def run_ap(
         reason="User explicitly started Accounts Payable workflow",
     )
 
-    asyncio.create_task(_run_explicit_ap_workflow(document_id), name=f"ap-workflow:{document_id}")
+    asyncio.create_task(
+        _run_explicit_ap_workflow(document_id), name=f"ap-workflow:{document_id}"
+    )
 
     return {
         "queued": True,
@@ -1378,36 +1955,118 @@ async def submit_ap_for_approval(
 ):
     """Explicit control gate: only submit after matching and GL coding are complete."""
     database = db()
-    rows = (await execute(database.table("documents").select("id,ap_status,gl_coding_status,ap_enabled").eq("org_id", str(ctx.org_id)).eq("id", str(document_id)).limit(1))).data or []
+    rows = (
+        await execute(
+            database.table("documents")
+            .select("id,ap_status,gl_coding_status,ap_enabled")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(document_id))
+            .limit(1)
+        )
+    ).data or []
     if not rows:
         raise HTTPException(404, "Invoice not found.")
     document = rows[0]
     if not document.get("ap_enabled"):
         raise HTTPException(409, "Start AP automation before submitting this invoice.")
     if document.get("ap_status") == InvoiceAPStatus.AWAITING_APPROVAL.value:
-        return {"submitted": True, "ap_status": InvoiceAPStatus.AWAITING_APPROVAL.value, "already_submitted": True}
+        return {
+            "submitted": True,
+            "ap_status": InvoiceAPStatus.AWAITING_APPROVAL.value,
+            "already_submitted": True,
+        }
     if document.get("ap_status") != InvoiceAPStatus.CODING.value:
-        raise HTTPException(409, "The invoice is not ready to submit. Finish matching and resolve all exceptions first.")
+        raise HTTPException(
+            409,
+            "The invoice is not ready to submit. Finish matching and resolve all exceptions first.",
+        )
     if document.get("gl_coding_status") not in {"auto_coded", "approved"}:
-        raise HTTPException(409, "GL coding is not complete. Assign or review all line-item accounts first.")
-    open_exceptions = (await execute(database.table("invoice_exceptions").select("id").eq("org_id", str(ctx.org_id)).eq("document_id", str(document_id)).in_("status", ["open", "in_review", "escalated"]))).data or []
+        raise HTTPException(
+            409,
+            "GL coding is not complete. Assign or review all line-item accounts first.",
+        )
+    open_exceptions = (
+        await execute(
+            database.table("invoice_exceptions")
+            .select("id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+            .in_("status", ["open", "in_review", "escalated"])
+        )
+    ).data or []
     if open_exceptions:
-        raise HTTPException(409, "Resolve or formally waive all open AP exceptions before submitting for approval.")
-    codings = (await execute(database.table("invoice_codings").select("id,status,gl_account_id").eq("org_id", str(ctx.org_id)).eq("document_id", str(document_id)))).data or []
-    if not codings or any(not row.get("gl_account_id") or row.get("status") not in {"auto_coded", "approved"} for row in codings):
-        raise HTTPException(409, "Every invoice line must have a valid GL account before approval submission.")
-    analyses = (await execute(database.table("document_analyses").select("id").eq("org_id", str(ctx.org_id)).eq("document_id", str(document_id)).order("created_at", desc=True).limit(1))).data or []
+        raise HTTPException(
+            409,
+            "Resolve or formally waive all open AP exceptions before submitting for approval.",
+        )
+    codings = (
+        await execute(
+            database.table("invoice_codings")
+            .select("id,status,gl_account_id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+        )
+    ).data or []
+    if not codings or any(
+        not row.get("gl_account_id")
+        or row.get("status") not in {"auto_coded", "approved"}
+        for row in codings
+    ):
+        raise HTTPException(
+            409,
+            "Every invoice line must have a valid GL account before approval submission.",
+        )
+    analyses = (
+        await execute(
+            database.table("document_analyses")
+            .select("id")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+            .order("created_at", desc=True)
+            .limit(1)
+        )
+    ).data or []
     if not analyses:
-        raise HTTPException(409, "Document analysis is required before approval submission.")
+        raise HTTPException(
+            409, "Document analysis is required before approval submission."
+        )
     try:
-        await APApprovalBridge(database).create_workflow(org_id=ctx.org_id, document_id=document_id, analysis_id=UUID(analyses[0]["id"]), initiated_by=ctx.user_id)
+        await APApprovalBridge(database).create_workflow(
+            org_id=ctx.org_id,
+            document_id=document_id,
+            analysis_id=UUID(analyses[0]["id"]),
+            initiated_by=ctx.user_id,
+        )
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     current = await InvoiceStateMachine(database).get_status(document_id)
     if current == InvoiceAPStatus.CODING:
-        await InvoiceStateMachine(database).transition(document_id, ctx.org_id, InvoiceAPStatus.AWAITING_APPROVAL, actor_id=ctx.user_id, triggered_by="user", reason="User submitted completed AP workflow for approval")
-    await execute(database.table("documents").update({"processing_step": "ap_awaiting_approval", "processing_message": "Invoice submitted to the approval workflow.", "processing_progress": 100}).eq("org_id", str(ctx.org_id)).eq("id", str(document_id)))
-    return {"submitted": True, "ap_status": (await InvoiceStateMachine(database).get_status(document_id)).value}
+        await InvoiceStateMachine(database).transition(
+            document_id,
+            ctx.org_id,
+            InvoiceAPStatus.AWAITING_APPROVAL,
+            actor_id=ctx.user_id,
+            triggered_by="user",
+            reason="User submitted completed AP workflow for approval",
+        )
+    await execute(
+        database.table("documents")
+        .update(
+            {
+                "processing_step": "ap_awaiting_approval",
+                "processing_message": "Invoice submitted to the approval workflow.",
+                "processing_progress": 100,
+            }
+        )
+        .eq("org_id", str(ctx.org_id))
+        .eq("id", str(document_id))
+    )
+    return {
+        "submitted": True,
+        "ap_status": (
+            await InvoiceStateMachine(database).get_status(document_id)
+        ).value,
+    }
 
 
 @router.get("/documents/{document_id}/status")
@@ -1417,33 +2076,26 @@ async def ap_status(
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
     row = (
-        (await execute(db()
-        .table("documents")
-        .select(
-            "id,ap_enabled,ap_status,ap_match_mode,match_status,two_way_match_passed,three_way_match_passed,purchase_order_id,goods_receipt_id,gl_coding_status,erp_bill_id,payment_ready_at,processing_step,processing_message,processing_progress,error_message,updated_at"
+        await execute(
+            db()
+            .table("documents")
+            .select(
+                "id,ap_enabled,ap_status,ap_match_mode,match_status,two_way_match_passed,three_way_match_passed,purchase_order_id,goods_receipt_id,gl_coding_status,erp_bill_id,payment_ready_at,processing_step,processing_message,processing_progress,error_message,updated_at"
+            )
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(document_id))
+            .limit(1)
         )
-        .eq("org_id", str(ctx.org_id))
-        .eq("id", str(document_id))
-        .limit(1)))
-        .data
-    )
+    ).data
     if not row:
         raise HTTPException(404, "Document not found")
     return row[0]
+
 
 # ============================================================
 # AP Dashboard
 # ============================================================
 
-from datetime import date
-from app.services.fx.fx_service import FXRateUnavailable
-from app.schemas.ap_dashboard import (
-    APDashboardFilters,
-    APSummaryResponse,
-    APInvoiceListResponse,
-    APTopVendorResponse,
-    APAgingResponse,
-)
 
 
 def _dashboard_filters(
@@ -1458,12 +2110,28 @@ def _dashboard_filters(
     ap_status: str | None = None,
 ) -> APDashboardFilters:
     if date_from and date_to and date_from > date_to:
-        raise HTTPException(status_code=422, detail="date_from must be before or equal to date_to")
+        raise HTTPException(
+            status_code=422, detail="date_from must be before or equal to date_to"
+        )
     if status and status not in {
-        "received", "extracting", "validating", "matching", "coding",
-        "awaiting_approval", "approved", "syncing_to_erp", "payment_ready",
-        "paid", "reconciled", "match_exception", "coding_exception", "rejected",
-        "on_hold", "overdue", "open", "partially_paid",
+        "received",
+        "extracting",
+        "validating",
+        "matching",
+        "coding",
+        "awaiting_approval",
+        "approved",
+        "syncing_to_erp",
+        "payment_ready",
+        "paid",
+        "reconciled",
+        "match_exception",
+        "coding_exception",
+        "rejected",
+        "on_hold",
+        "overdue",
+        "open",
+        "partially_paid",
     }:
         raise HTTPException(status_code=422, detail="Unsupported AP invoice status")
     if ap_status and ap_status not in {status.value for status in InvoiceAPStatus}:
@@ -1502,7 +2170,14 @@ async def ap_dashboard_summary(
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
     filters = _dashboard_filters(
-        date_from, date_to, vendor_id, status, priority, currency, reporting_currency, search
+        date_from,
+        date_to,
+        vendor_id,
+        status,
+        priority,
+        currency,
+        reporting_currency,
+        search,
     )
     try:
         return await get_container().ap_dashboard_service.summary(ctx.org_id, filters)
@@ -1527,7 +2202,9 @@ async def ap_dashboard_invoices(
     ap_status: InvoiceAPStatus | None = None,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    sort_by: Literal["issue_date", "created_at", "due_date", "amount"] = Query(default="issue_date"),
+    sort_by: Literal["issue_date", "created_at", "due_date", "amount"] = Query(
+        default="issue_date"
+    ),
     sort_order: Literal["asc", "desc"] = Query(default="desc"),
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(VIEW_FINANCE)),
@@ -1574,10 +2251,19 @@ async def ap_dashboard_top_vendors(
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
     filters = _dashboard_filters(
-        date_from, date_to, vendor_id, status, priority, currency, reporting_currency, search
+        date_from,
+        date_to,
+        vendor_id,
+        status,
+        priority,
+        currency,
+        reporting_currency,
+        search,
     )
     try:
-        return await get_container().ap_dashboard_service.top_vendors(ctx.org_id, filters)
+        return await get_container().ap_dashboard_service.top_vendors(
+            ctx.org_id, filters
+        )
     except FXRateUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -1600,7 +2286,14 @@ async def ap_dashboard_aging(
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
     filters = _dashboard_filters(
-        date_from, date_to, vendor_id, status, priority, currency, reporting_currency, search
+        date_from,
+        date_to,
+        vendor_id,
+        status,
+        priority,
+        currency,
+        reporting_currency,
+        search,
     )
     try:
         return await get_container().ap_dashboard_service.aging(ctx.org_id, filters)

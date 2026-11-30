@@ -13,11 +13,11 @@ from app.services.ap.recovery_service import APRecoveryService
 from app.services.audit_service import AuditService
 from app.workers.ap_coding_worker import APCodingWorker
 from app.workers.ap_matching_worker import APMatchingWorker
+from app.core.db import execute
 
 logger = logging.getLogger(__name__)
 
 
-from app.core.db import execute
 
 class ExceptionService:
     def __init__(self):

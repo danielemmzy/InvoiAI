@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal
 
 from app.core.db import execute
 from app.core.supabase import get_supabase

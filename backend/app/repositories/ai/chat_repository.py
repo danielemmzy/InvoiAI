@@ -1,11 +1,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from decimal import Decimal
 from uuid import UUID
 
-from app.core.enum.application import ApprovalStatus
-from app.core.enum.database import ApprovalDecision
 
 from app.mappers.chat_mapper import (
     ChatMessageMapper,

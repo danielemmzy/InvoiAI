@@ -6,7 +6,6 @@ scatter repository/service construction throughout the application.
 from __future__ import annotations
 
 from functools import cached_property
-from typing import Any
 
 from app.core.supabase import get_supabase
 from app.integrations.openai.openai_ocr_service import (

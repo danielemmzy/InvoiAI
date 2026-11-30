@@ -42,6 +42,7 @@ from app.core.ocm import get_org_context
 from app.core.permissions import APPROVE_DOCUMENTS, VIEW_APPROVALS
 from app.schemas.approval import ApprovalQueueResponse, ApprovalQueuePageResponse
 from app.services.approval.approval_step_service import ApprovalStepService
+from app.core.db import execute
 
 
 router = APIRouter(
@@ -50,8 +51,6 @@ router = APIRouter(
     dependencies=[Depends(require_verified_user)],
 )
 
-
-from app.core.db import execute
 
 def _step_service() -> ApprovalStepService:
     return get_container().approval_step_service
@@ -94,15 +93,23 @@ async def list_pending_approvals_page(
             if not isinstance(data.get("due_is_null"), bool):
                 raise ValueError("Cursor null-order marker is invalid.")
             cursor_due_is_null = data["due_is_null"]
-            cursor_due_date = datetime.fromisoformat(data["due_date"]) if data.get("due_date") else None
+            cursor_due_date = (
+                datetime.fromisoformat(data["due_date"])
+                if data.get("due_date")
+                else None
+            )
             if cursor_due_is_null != (cursor_due_date is None):
                 raise ValueError("Cursor due-date marker is inconsistent.")
             cursor_initiated_at = datetime.fromisoformat(data["initiated_at"])
             cursor_step_id = UUID(data["step_id"])
-            if cursor_initiated_at.tzinfo is None or (cursor_due_date and cursor_due_date.tzinfo is None):
+            if cursor_initiated_at.tzinfo is None or (
+                cursor_due_date and cursor_due_date.tzinfo is None
+            ):
                 raise ValueError("Cursor timestamps must include a timezone.")
         except (ValueError, KeyError, TypeError) as exc:
-            raise HTTPException(status_code=422, detail="Invalid approval queue cursor.") from exc
+            raise HTTPException(
+                status_code=422, detail="Invalid approval queue cursor."
+            ) from exc
 
     rows, total, has_more = await _workflow_repository().approval_queue_page(
         ctx.org_id,
@@ -118,17 +125,24 @@ async def list_pending_approvals_page(
     if has_more and rows:
         last = rows[-1]
         due_date = last.get("due_date")
-        next_cursor = encode_cursor({
-            "v": 1,
-            "scope": scope,
-            "due_is_null": due_date is None,
-            "due_date": due_date,
-            "initiated_at": last["initiated_at"],
-            "step_id": str(last["step_id"]),
-        })
+        next_cursor = encode_cursor(
+            {
+                "v": 1,
+                "scope": scope,
+                "due_is_null": due_date is None,
+                "due_date": due_date,
+                "initiated_at": last["initiated_at"],
+                "step_id": str(last["step_id"]),
+            }
+        )
     return {
         "items": [ApprovalQueueResponse.model_validate(row) for row in rows],
-        "page": {"limit": limit, "total": total, "next_cursor": next_cursor, "has_more": has_more},
+        "page": {
+            "limit": limit,
+            "total": total,
+            "next_cursor": next_cursor,
+            "has_more": has_more,
+        },
     }
 
 
@@ -151,10 +165,7 @@ async def list_pending_approvals(
         user.id,
     )
 
-    return [
-        ApprovalQueueResponse.model_validate(row)
-        for row in rows
-    ]
+    return [ApprovalQueueResponse.model_validate(row) for row in rows]
 
 
 @router.get(
@@ -182,15 +193,10 @@ async def list_overdue_approvals(
         row
         for row in rows
         if row.get("due_date")
-        and datetime.fromisoformat(
-            str(row["due_date"]).replace("Z", "+00:00")
-        ) < now
+        and datetime.fromisoformat(str(row["due_date"]).replace("Z", "+00:00")) < now
     ]
 
-    return [
-        ApprovalQueueResponse.model_validate(row)
-        for row in overdue
-    ]
+    return [ApprovalQueueResponse.model_validate(row) for row in overdue]
 
 
 @router.get(
@@ -217,22 +223,22 @@ async def get_document_approval_history(
 
     container = get_container()
 
-    workflow_repo = container.approval_workflow_repository
+    _workflow_repo = container.approval_workflow_repository
     step_repo = container.approval_step_repository
     history_repo = container.approval_history_repository
 
     from app.core.supabase import get_supabase
 
     rows = (
-        (await execute(get_supabase()
-        .table("approval_workflows")
-        .select("*")
-        .eq("org_id", str(ctx.org_id))
-        .eq("document_id", str(document_id))
-        .order("initiated_at")))
-        .data
-        or []
-    )
+        await execute(
+            get_supabase()
+            .table("approval_workflows")
+            .select("*")
+            .eq("org_id", str(ctx.org_id))
+            .eq("document_id", str(document_id))
+            .order("initiated_at")
+        )
+    ).data or []
 
     result = []
 
@@ -262,10 +268,7 @@ async def get_document_approval_history(
                         key=lambda step: step.step_number,
                     )
                 ],
-                "history": [
-                    event.model_dump(mode="json")
-                    for event in history
-                ],
+                "history": [event.model_dump(mode="json") for event in history],
             }
         )
 
@@ -364,32 +367,30 @@ async def decide_approval_step(
         from app.services.ap.approval_bridge import APApprovalBridge
 
         row = (
-            (await execute(get_supabase()
-            .table("approval_steps")
-            .select("workflow_id")
-            .eq("id", str(step_id))
-            .limit(1)))
-            .data
-        )
+            await execute(
+                get_supabase()
+                .table("approval_steps")
+                .select("workflow_id")
+                .eq("id", str(step_id))
+                .limit(1)
+            )
+        ).data
 
         if row:
             workflow = (
-                (await execute(get_supabase()
-                .table("approval_workflows")
-                .select("document_id")
-                .eq("id", row[0]["workflow_id"])
-                .limit(1)))
-                .data
-            )
+                await execute(
+                    get_supabase()
+                    .table("approval_workflows")
+                    .select("document_id")
+                    .eq("id", row[0]["workflow_id"])
+                    .limit(1)
+                )
+            ).data
 
             if workflow:
                 await APApprovalBridge().sync_after_decision(
-                    workflow_id=UUID(
-                        row[0]["workflow_id"]
-                    ),
-                    document_id=UUID(
-                        workflow[0]["document_id"]
-                    ),
+                    workflow_id=UUID(row[0]["workflow_id"]),
+                    document_id=UUID(workflow[0]["document_id"]),
                     actor_id=user.id,
                 )
 

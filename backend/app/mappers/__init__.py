@@ -4,21 +4,48 @@ Mapper Package
 ============================================================
 """
 
-from .ai_mapper import *
-from .analysis_mapper import *
-from .approval_mapper import *
-from .audit_mapper import *
+from .ai_mapper import AIEventMapper, AIScoreExplanationMapper
+from .analysis_mapper import AnalysisMapper
+from .approval_mapper import (
+    ApprovalHistoryMapper,
+    ApprovalStepMapper,
+    ApprovalWorkflowMapper,
+)
+from .audit_mapper import AuditLogMapper
 from .base import BaseMapper
-from .chat_mapper import *
-from .document_mapper import *
-from .embedding_mapper import *
-from .integration_mapper import *
-from .job_mapper import *
-from .memory_mapper import *
-from .organization_mapper import *
-from .profile_mapper import *
-from .usage_mapper import *
-from .vendor_mapper import *
+from .chat_mapper import ChatMessageMapper, ChatSessionMapper, ToolCallMapper
+from .document_mapper import (
+    DocumentLineItemMapper,
+    DocumentMapper,
+    InvoiceMapper,
+    InvoiceRawTextMapper,
+    OCRResultMapper,
+    PurchaseOrderMapper,
+)
+from .embedding_mapper import (
+    DocumentEmbeddingMapper,
+    OrganizationEmbeddingMapper,
+    VendorEmbeddingMapper,
+)
+from .integration_mapper import (
+    IntegrationConnectionMapper,
+    IntegrationSyncMapper,
+    IntegrationWebhookMapper,
+)
+from .job_mapper import BackgroundJobMapper
+from .memory_mapper import (
+    DocumentMemoryMapper,
+    OrganizationMemoryMapper,
+    VendorMemoryMapper,
+)
+from .organization_mapper import (
+    OrganizationMapper,
+    OrganizationMemberMapper,
+    OrganizationSettingsMapper,
+)
+from .profile_mapper import ProfileMapper
+from .usage_mapper import UsageMapper
+from .vendor_mapper import VendorMapper
 
 __all__ = [
     "BaseMapper",

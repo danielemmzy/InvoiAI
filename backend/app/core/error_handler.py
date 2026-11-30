@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """Centralized API and platform error handling.
 
 The application talks to several external/runtime systems (Supabase,
@@ -8,6 +6,8 @@ Those failures must not be converted into random 400/401/500 responses at
 individual call sites. This module normalizes them into one safe API shape
 while keeping technical details in server logs.
 """
+
+from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any

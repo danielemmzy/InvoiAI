@@ -8,7 +8,6 @@ from io import BytesIO
 
 import httpx
 from openai import AsyncOpenAI
-from PIL import Image
 
 from app.core.ai_config import EXTRACTION_MODEL
 from app.core.config import settings
