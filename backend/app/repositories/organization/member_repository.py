@@ -70,6 +70,30 @@ class MemberRepository(BaseRepository):
     ) -> bool:
         return await self.delete(membership_id)
 
+    async def remove_membership_with_audit(
+        self,
+        *,
+        membership_id: UUID,
+        org_id: UUID,
+        actor_id: UUID,
+    ) -> bool:
+        response = await execute(
+            self.db.rpc(
+                "remove_org_member_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_membership_id": str(membership_id),
+                    "p_actor_id": str(actor_id),
+                },
+            )
+        )
+        data = response.data
+        if isinstance(data, list):
+            data = data[0] if data else False
+        if isinstance(data, dict):
+            data = data.get("remove_org_member_with_audit", False)
+        return bool(data)
+
     # --------------------------------------------------------
 
     async def get_org_member(

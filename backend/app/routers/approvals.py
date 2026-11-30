@@ -28,18 +28,19 @@ import asyncio
 from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.auth import require_verified_user
 from pydantic import BaseModel
 
 from app.context import AuthUser, OrganizationContext
 from app.core.auth import get_current_user
+from app.core.cursor import cursor_scope, decode_cursor, encode_cursor
 from app.core.container import get_container
 from app.core.enum.database import ApprovalDecision
 from app.core.ocm import get_org_context
 from app.core.permissions import APPROVE_DOCUMENTS, VIEW_APPROVALS
-from app.schemas.approval import ApprovalQueueResponse
+from app.schemas.approval import ApprovalQueueResponse, ApprovalQueuePageResponse
 from app.services.approval.approval_step_service import ApprovalStepService
 
 
@@ -63,6 +64,72 @@ def _workflow_repository():
 class ApprovalDecisionRequest(BaseModel):
     decision: str  # "approved" | "rejected"
     comment: str | None = None
+
+
+@router.get(
+    "/queue",
+    response_model=ApprovalQueuePageResponse,
+)
+async def list_pending_approvals_page(
+    limit: int = Query(default=25, ge=1, le=100),
+    cursor: str | None = Query(default=None, max_length=2048),
+    due: str = Query(default="all", pattern="^(all|overdue)$"),
+    user: AuthUser = Depends(get_current_user),
+    ctx: OrganizationContext = Depends(get_org_context),
+):
+    if VIEW_APPROVALS not in ctx.permissions:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    if due == "overdue" and APPROVE_DOCUMENTS not in ctx.permissions:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    scope = cursor_scope(ctx.org_id, user.id, due)
+    cursor_due_date = cursor_initiated_at = None
+    cursor_step_id = None
+    cursor_due_is_null = False
+    if cursor:
+        try:
+            data = decode_cursor(cursor)
+            if data.get("scope") != scope:
+                raise ValueError("Cursor does not match this approval queue.")
+            if not isinstance(data.get("due_is_null"), bool):
+                raise ValueError("Cursor null-order marker is invalid.")
+            cursor_due_is_null = data["due_is_null"]
+            cursor_due_date = datetime.fromisoformat(data["due_date"]) if data.get("due_date") else None
+            if cursor_due_is_null != (cursor_due_date is None):
+                raise ValueError("Cursor due-date marker is inconsistent.")
+            cursor_initiated_at = datetime.fromisoformat(data["initiated_at"])
+            cursor_step_id = UUID(data["step_id"])
+            if cursor_initiated_at.tzinfo is None or (cursor_due_date and cursor_due_date.tzinfo is None):
+                raise ValueError("Cursor timestamps must include a timezone.")
+        except (ValueError, KeyError, TypeError) as exc:
+            raise HTTPException(status_code=422, detail="Invalid approval queue cursor.") from exc
+
+    rows, total, has_more = await _workflow_repository().approval_queue_page(
+        ctx.org_id,
+        user.id,
+        limit=limit,
+        due=due,
+        now=datetime.now(timezone.utc),
+        cursor_due_date=cursor_due_date if not cursor_due_is_null else None,
+        cursor_initiated_at=cursor_initiated_at,
+        cursor_step_id=cursor_step_id,
+    )
+    next_cursor = None
+    if has_more and rows:
+        last = rows[-1]
+        due_date = last.get("due_date")
+        next_cursor = encode_cursor({
+            "v": 1,
+            "scope": scope,
+            "due_is_null": due_date is None,
+            "due_date": due_date,
+            "initiated_at": last["initiated_at"],
+            "step_id": str(last["step_id"]),
+        })
+    return {
+        "items": [ApprovalQueueResponse.model_validate(row) for row in rows],
+        "page": {"limit": limit, "total": total, "next_cursor": next_cursor, "has_more": has_more},
+    }
 
 
 @router.get(

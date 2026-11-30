@@ -303,6 +303,33 @@ class ApprovalWorkflowRepository(BaseRepository):
             })
         return result
 
+    async def approval_queue_page(
+        self,
+        org_id: UUID,
+        user_id: UUID,
+        *,
+        limit: int,
+        due: str,
+        now: datetime,
+        cursor_due_date: datetime | None = None,
+        cursor_initiated_at: datetime | None = None,
+        cursor_step_id: UUID | None = None,
+    ) -> tuple[list[dict], int, bool]:
+        """Read one user-visible, group-aware approval page in PostgreSQL."""
+        response = await execute(self.db.rpc("approval_queue_page_for_user", {
+            "p_org_id": str(org_id),
+            "p_user_id": str(user_id),
+            "p_limit": limit,
+            "p_due": due,
+            "p_now": now.isoformat(),
+            "p_cursor_due_is_null": cursor_step_id is not None and cursor_due_date is None,
+            "p_cursor_due": cursor_due_date.isoformat() if cursor_due_date else None,
+            "p_cursor_initiated_at": cursor_initiated_at.isoformat() if cursor_initiated_at else None,
+            "p_cursor_step_id": str(cursor_step_id) if cursor_step_id else None,
+        }))
+        result = (response.data or [{}])[0]
+        return result.get("items") or [], int(result.get("total") or 0), bool(result.get("has_more"))
+
     # =========================================================
     # Helpers
     # =========================================================

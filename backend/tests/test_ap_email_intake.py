@@ -4,7 +4,7 @@ import hmac
 import time
 from types import SimpleNamespace
 from datetime import datetime, timezone
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -134,6 +134,62 @@ async def test_repeated_provider_message_is_idempotent(intake):
     assert len(first["documents"]) == 1
     assert second == {"duplicate": True, "documents": []}
     assert len(upload.calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_email_attachment_uses_shared_hash_duplicate_detection():
+    from app.services.document.document_upload_service import (
+        DocumentUploadService,
+        DuplicateDocumentError,
+    )
+
+    class Documents:
+        duplicate = SimpleNamespace(id=uuid4(), file_name="already-uploaded.pdf")
+        duplicate_query = None
+
+        async def find_duplicate(self, org_id, file_hash):
+            self.duplicate_query = (org_id, file_hash)
+            return self.duplicate
+
+        async def create_document(self, *_args, **_kwargs):
+            raise AssertionError("Duplicate content must not create another document")
+
+    class Storage:
+        async def upload_document(self, **_kwargs):
+            raise AssertionError("Duplicate content must not be stored again")
+
+        async def delete_document(self, _path):
+            pass
+
+    documents = Documents()
+    upload_service = DocumentUploadService(
+        document_service=documents,
+        storage_service=Storage(),
+    )
+    org_id = str(uuid4())
+    db = DB({
+        "ap_email_intake_addresses": [{
+            "id": str(uuid4()),
+            "org_id": org_id,
+            "email_address": "ap+workspace@inbound.invoiai.com",
+            "created_by": str(uuid4()),
+            "is_active": True,
+        }]
+    })
+    service = EmailIntakeService(upload_service, db)
+    content = b"%PDF-1.7\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"
+    payload = message(attachments=[{
+        "filename": "invoice.pdf",
+        "content_type": "application/pdf",
+        "content_base64": base64.b64encode(content).decode(),
+    }])
+
+    with pytest.raises(DuplicateDocumentError):
+        await service.ingest(**payload)
+
+    assert documents.duplicate_query is not None
+    assert documents.duplicate_query[0] == UUID(org_id)
+    assert documents.duplicate_query[1] == hashlib.sha256(content).hexdigest()
 
 
 def test_webhook_signature_requires_fresh_timestamp(monkeypatch):

@@ -23,6 +23,7 @@ Loaded once and cached for the lifetime of the application.
 """
 
 from functools import lru_cache
+import os
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -289,7 +290,11 @@ def get_settings() -> Settings:
     This ensures environment variables are parsed only once
     during application startup.
     """
-    return Settings()
+    # A runtime can opt into an isolated environment file (for example,
+    # `.env.staging.local`) without changing or falling back to the default
+    # source `.env` file. Process environment variables retain normal priority.
+    env_file = os.environ.get("INVOIA_ENV_FILE", ".env")
+    return Settings(_env_file=env_file)
 
 
 settings = get_settings()

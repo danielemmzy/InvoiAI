@@ -26,4 +26,10 @@
 --   20261111_atomic_member_seat_capacity.sql
 --   20261111_document_match_allocations.sql
 --   20261116_coding_rule_match_counts_batch.sql
+--   20261125_ap_dashboard_invoice_query.sql
+--   20261125_work_queue_exception_approval_pagination.sql
+--   20261129_onboarding_workspace_atomic_completion.sql
+--   20261129_org_member_rls_recursion.sql
+--   20261129_same_org_foreign_keys.sql
+--   20261130_atomic_member_removal_audit.sql
 -- Keep this manifest synchronized whenever a migration is added.

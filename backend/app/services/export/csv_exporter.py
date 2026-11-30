@@ -50,15 +50,18 @@ class CSVExporter:
         summary = [
             ("Document Number", document.document_number),
             ("Vendor", document.vendor_name),
-            ("Document Type", document.document_type.value),
-            ("Status", document.status.value),
+            (
+                "Document Type",
+                getattr(document.document_type, "value", document.document_type),
+            ),
+            ("Status", getattr(document.status, "value", document.status)),
             ("Currency", document.currency),
             ("Subtotal", document.subtotal),
             ("Tax", document.tax_amount),
             ("Discount", document.discount_amount),
             ("Total", document.total_amount),
-            ("Amount Paid", document.amount_paid),
-            ("Amount Due", document.amount_due),
+            ("Amount Paid", document.paid_amount),
+            ("Amount Due", document.balance_due),
             ("Document Date", document.document_date),
             ("Due Date", document.due_date),
         ]

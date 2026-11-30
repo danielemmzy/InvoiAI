@@ -183,9 +183,9 @@ class APDashboardService:
             item = dict(row)
             vendor = vendor_map.get(str(row.get("vendor_id")), {})
             analysis = latest.get(str(row.get("id")), {})
-            status = self._status(row, today)
+            status = row.get("computed_status") or self._status(row, today)
             item["computed_status"] = status
-            item["computed_priority"] = self._priority(row, today)
+            item["computed_priority"] = row.get("computed_priority") or self._priority(row, today)
             item["tags"] = self._tags(row, status)
             item["health_score"] = analysis.get("health_score")
             item["risk_level"] = analysis.get("risk_level") or vendor.get("risk_level")
@@ -213,33 +213,39 @@ class APDashboardService:
         except FXRateUnavailable:
             raise
 
-    async def list_invoices(self, org_id: UUID, filters, limit: int, offset: int) -> dict:
+    async def list_invoices(
+        self,
+        org_id: UUID,
+        filters,
+        limit: int,
+        offset: int,
+        sort_by: str = "issue_date",
+        sort_order: str = "desc",
+    ) -> dict:
         org_currency = await self.repository.get_organization_currency(org_id)
         reporting_currency = (filters.reporting_currency or org_currency).upper()
         today = date.today()
         date_from = filters.date_from or self._add_months(self._month_start(today), -11)
         date_to = filters.date_to or today
 
-        rows, _ = await self.repository.list_invoices(
+        rows, total = await self.repository.list_invoices(
             org_id,
-            date_from=filters.date_from,
-            date_to=filters.date_to,
-            vendor_id=filters.vendor_id,
-            currency=filters.currency,
-            limit=1000,
-            offset=0,
+            filters=filters,
+            as_of_date=today,
+            limit=limit,
+            offset=offset,
+            sort_by=sort_by,
+            sort_order=sort_order,
         )
         rows, _vendors = await self._enrich(org_id, rows)
-        filtered = [row for row in rows if self._matches(row, filters)]
 
         # Keep the original invoice currency/amount intact while also exposing
-        # a reporting amount when a reporting currency is selected.
-        filtered = await self._with_reporting_currency(
-            filtered, filters, reporting_currency, date_from, date_to
+        # a reporting amount when a reporting currency is selected. Convert
+        # only the selected database page, after filtering and pagination.
+        rows = await self._with_reporting_currency(
+            rows, filters, reporting_currency, date_from, date_to
         )
 
-        total = len(filtered)
-        page = filtered[offset : offset + limit]
         items = [
             {
                 "id": str(row["id"]),
@@ -253,6 +259,7 @@ class APDashboardService:
                 "fx_rate": self._round(self._money(row.get("fx_rate"))) if row.get("fx_rate") is not None else None,
                 "fx_rate_date": row.get("fx_rate_date"),
                 "status": row["computed_status"],
+                "ap_status": row.get("ap_status"),
                 "priority": row["computed_priority"],
                 "tags": row["tags"],
                 "issue_date": row.get("document_date"),
@@ -261,7 +268,7 @@ class APDashboardService:
                 "risk_level": row.get("risk_level"),
                 "document_id": str(row["id"]),
             }
-            for row in page
+            for row in rows
         ]
         return {"items": items, "total": total, "limit": limit, "offset": offset}
 

@@ -18,7 +18,8 @@ class APDashboardRepository:
         document_analyses
         organizations
 
-    Business calculations remain in APDashboardService.
+    Dashboard list filtering and its status/priority projection are performed
+    by the tenant-scoped PostgreSQL function; Python enriches the selected page.
 
     Every read goes through ``execute`` so the synchronous Supabase client is
     not called directly on the event loop thread.
@@ -73,54 +74,35 @@ class APDashboardRepository:
         self,
         org_id: UUID,
         *,
-        date_from: date | None = None,
-        date_to: date | None = None,
-        vendor_id: UUID | None = None,
-        currency: str | None = None,
+        filters,
+        as_of_date: date,
         limit: int = 50,
         offset: int = 0,
+        sort_by: str = "issue_date",
+        sort_order: str = "desc",
     ) -> tuple[list[dict], int]:
-
-        query = self.invoice_query(org_id)
-
-        if date_from:
-            query = query.gte(
-                "document_date",
-                date_from.isoformat(),
-            )
-
-        if date_to:
-            query = query.lte(
-                "document_date",
-                date_to.isoformat(),
-            )
-
-        if vendor_id:
-            query = query.eq(
-                "vendor_id",
-                str(vendor_id),
-            )
-
-        if currency:
-            query = query.eq(
-                "currency",
-                currency.upper(),
-            )
-
-        response = await execute(
-            query
-            .order("document_date", desc=True)
-            .order("created_at", desc=True)
-            .range(
-                offset,
-                offset + limit - 1,
-            )
+        query = self.db.rpc(
+            "ap_dashboard_invoice_query",
+            {
+                "p_org_id": str(org_id),
+                "p_date_from": filters.date_from.isoformat() if filters.date_from else None,
+                "p_date_to": filters.date_to.isoformat() if filters.date_to else None,
+                "p_vendor_id": str(filters.vendor_id) if filters.vendor_id else None,
+                "p_currency": filters.currency.upper() if filters.currency else None,
+                "p_today": as_of_date.isoformat(),
+                "p_status": filters.status,
+                "p_ap_status": filters.ap_status,
+                "p_priority": filters.priority,
+                "p_search": filters.search,
+                "p_limit": limit,
+                "p_offset": offset,
+                "p_sort_by": sort_by,
+                "p_sort_order": sort_order,
+            },
         )
-
-        return (
-            response.data or [],
-            response.count or 0,
-        )
+        response = await execute(query)
+        result = (response.data or [{}])[0]
+        return result.get("items") or [], int(result.get("total") or 0)
 
     # ============================================================
     # Dashboard projection

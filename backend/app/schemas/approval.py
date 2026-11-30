@@ -25,6 +25,7 @@ from app.core.enum.database import (
     
 )
 from app.core.enum.application import ApprovalStatus
+from app.schemas.pagination import CursorPage
 
 # ============================================================
 # Approval Decision Request
@@ -268,3 +269,8 @@ class ApprovalQueueListResponse(BaseModel):
     items: list[ApprovalQueueResponse] = Field(default_factory=list)
 
     total: int
+
+
+class ApprovalQueuePageResponse(BaseModel):
+    items: list[ApprovalQueueResponse] = Field(default_factory=list)
+    page: CursorPage

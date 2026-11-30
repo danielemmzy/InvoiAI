@@ -61,3 +61,14 @@ Thumbs.db
 structure.txt
 .aider*
 .agent-checkpoints/
+
+# Local runtime, database exports/backups, and test artifacts
+*.log
+*.dump
+*.pgdump
+*.backup
+*.bak
+*.sql.gz
+backend/baselines/
+backend/workspace_mapping.txt
+backend/app/routers/ap_reference_patch.txt

@@ -3,7 +3,7 @@ import re
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.workspace import CompanySize, WorkspaceSummary
 
@@ -43,6 +43,36 @@ class OnboardingComplete(BaseModel):
     accounting_software: AccountingSoftware
     invite_emails: list[str] = Field(default_factory=list, max_length=10)
     approver_email: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def suggest_market_currency(cls, value):
+        if not isinstance(value, dict) or value.get("currency"):
+            return value
+        currency = {
+            "GB": "GBP",
+            "US": "USD",
+            "NG": "NGN",
+        }.get(str(value.get("country") or "").strip().upper())
+        if currency is None:
+            return value
+        return {**value, "currency": currency}
+
+    @field_validator("country")
+    @classmethod
+    def normalize_country(cls, value: str) -> str:
+        normalized = value.strip().upper()
+        if not re.fullmatch(r"[A-Z]{2}", normalized):
+            raise ValueError("Country must be a two-letter ISO code")
+        return normalized
+
+    @field_validator("currency")
+    @classmethod
+    def normalize_currency(cls, value: str) -> str:
+        normalized = value.strip().upper()
+        if not re.fullmatch(r"[A-Z]{3}", normalized):
+            raise ValueError("Currency must be a three-letter ISO code")
+        return normalized
 
     @field_validator("invite_emails")
     @classmethod

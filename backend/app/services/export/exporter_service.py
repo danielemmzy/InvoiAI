@@ -40,7 +40,7 @@ class ExportService:
 
         self.csv = CSVExporter()
 
-        self.sheets = GoogleSheetsExporter()
+        self.sheets: GoogleSheetsExporter | None = None
 
     # =====================================================
     # Generic Export
@@ -191,6 +191,9 @@ class ExportService:
         line_items = await self.documents.get_document_line_items(
             document_id,
         )
+
+        if self.sheets is None:
+            self.sheets = GoogleSheetsExporter()
 
         url = await self.sheets.export(
             document=document,

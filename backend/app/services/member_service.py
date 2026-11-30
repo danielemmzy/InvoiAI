@@ -328,9 +328,21 @@ class MemberService:
                 member.org_id,
             )
 
-        return await self.members.delete_membership(
-            membership_id,
+        removed = await self.members.remove_membership_with_audit(
+            membership_id=membership_id,
+            org_id=member.org_id,
+            actor_id=actor.id,
         )
+        if not removed:
+            # Re-check owner count to preserve the established last-owner error
+            # if another concurrent request changed the organization state.
+            if member.role == OrgRole.OWNER:
+                await self.ensure_not_last_owner(member.org_id)
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Member not found.",
+            )
+        return True
 
         # =====================================================
     # Ownership

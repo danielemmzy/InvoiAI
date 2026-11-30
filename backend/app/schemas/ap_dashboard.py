@@ -11,6 +11,8 @@ class APDashboardFilters(BaseModel):
     date_to: date | None = None
     vendor_id: UUID | None = None
     status: str | None = None
+    # Stored AP workflow state, separate from the computed display status.
+    ap_status: str | None = None
     priority: str | None = None
     # Legacy transaction-currency filter. It only includes invoices whose original currency matches.
     currency: str | None = Field(default=None, min_length=3, max_length=3)
@@ -59,6 +61,7 @@ class APInvoiceRowResponse(BaseModel):
     amount: float
     currency: str
     status: str
+    ap_status: str | None = None
     priority: str
     tags: list[str]
     issue_date: date | None

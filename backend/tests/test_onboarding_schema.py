@@ -29,6 +29,34 @@ def test_onboarding_accepts_unregistered_manual_business():
     assert onboarding.invite_emails == []
 
 
+@pytest.mark.parametrize(
+    ("country", "expected_currency"),
+    [("gb", "GBP"), ("US", "USD"), ("ng", "NGN")],
+)
+def test_onboarding_suggests_market_currency_and_allows_override(
+    country, expected_currency
+):
+    data = valid_onboarding_data()
+    data.pop("currency")
+    data["country"] = country
+
+    assert OnboardingComplete(**data).currency == expected_currency
+
+    data["currency"] = "EUR"
+    assert OnboardingComplete(**data).currency == "EUR"
+
+
+def test_onboarding_requires_currency_for_unmapped_market():
+    from pydantic import ValidationError
+
+    data = valid_onboarding_data()
+    data.pop("currency")
+    data["country"] = "CA"
+
+    with pytest.raises(ValidationError):
+        OnboardingComplete(**data)
+
+
 def test_onboarding_rejects_unsupported_accounting_choice():
     with pytest.raises(ValidationError):
         OnboardingComplete(**{**valid_onboarding_data(), "accounting_software": "freshbooks"})
@@ -50,47 +78,51 @@ async def test_onboarding_invite_preview_is_saved_without_sending_invites(monkey
         "STRIPE_WEBHOOK_SECRET": "whsec_placeholder",
     }.items():
         monkeypatch.setenv(key, value)
-    from app.schemas.workspace import WorkspaceSummary
     from app.services.organization_service import OrganizationService
 
     user_id, workspace_id = uuid4(), uuid4()
-    saved = {}
+    captured = {}
 
     class Drafts:
         async def get(self, requested_user_id):
             return None
 
-        async def save(self, requested_user_id, *, step, data):
-            saved.update(data)
-            return {}
-
-        async def claim_workspace_id(self, requested_user_id):
+    class Organizations:
+        async def complete_onboarding_workspace(self, **kwargs):
+            captured.update(kwargs)
             return workspace_id
 
-        async def mark_completed(self, requested_user_id, requested_workspace_id):
+        async def get_organization(self, requested_workspace_id):
             assert requested_workspace_id == workspace_id
+            return SimpleNamespace(
+                id=workspace_id,
+                name="Northstar Studio",
+                slug="northstar",
+                created_by=user_id,
+                plan="free",
+                currency="GBP",
+                created_at=datetime.now(UTC),
+            )
 
     service = OrganizationService.__new__(OrganizationService)
     service.onboarding_drafts = Drafts()
-
-    async def create_workspace(**kwargs):
-        assert kwargs["workspace_id"] == workspace_id
-        return WorkspaceSummary(
-            id=workspace_id, name="Northstar Studio", slug="northstar", type="business",
-            role="owner", plan="free", currency="GBP", created_at=datetime.now(UTC),
-        )
-
-    service.create_workspace = create_workspace
+    service.organizations = Organizations()
+    service.usage = SimpleNamespace(current_month=lambda: datetime(2026, 11, 1, tzinfo=UTC).date())
     data = OnboardingComplete(**{
         **valid_onboarding_data(),
         "invite_emails": ["teammate@example.test"],
         "approver_email": "approver@example.test",
     })
 
-    await service.complete_onboarding(user=AuthUser(id=user_id, email="owner@example.test"), data=data)
+    result = await service.complete_onboarding(
+        user=AuthUser(id=user_id, email="owner@example.test"), data=data
+    )
 
-    assert saved["invite_emails"] == ["teammate@example.test"]
-    assert saved["approver_email"] == "approver@example.test"
+    assert result.id == workspace_id
+    assert captured["onboarding_data"]["invite_emails"] == ["teammate@example.test"]
+    assert captured["onboarding_data"]["approver_email"] == "approver@example.test"
+    assert captured["organization"]["country"] == "GB"
+    assert captured["organization"]["currency"] == "GBP"
 
 
 @pytest.mark.asyncio

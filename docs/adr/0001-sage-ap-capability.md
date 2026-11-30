@@ -53,9 +53,21 @@ trial business account. **No production Sage code is shipped in this ticket.**
 
 ## Verified facts (official documentation)
 
+**Documentation recheck — 2026-11-28:** The current Sage Developer Portal still
+identifies the target as Sage Business Cloud Accounting API 3.1. Its API
+overview confirms trial/subscribed access, lists Purchase Transactions among
+the API resource areas, and explicitly says no development demo/sandbox is
+available. The Accounting-vs-Start guide confirms purchase-invoice,
+purchase-credit-note, and purchase-quick-entry writes are Accounting-only.
+These are documentation facts only; they do not replace any trial-business
+request/response evidence below.
+
 | Fact | Detail | Source |
 |---|---|---|
 | Product family and version | Sage Business Cloud Accounting and Sage Business Cloud Start; Accounting API v3.1 | Sage API Overview |
+| API host and regional behavior | `https://api.accounting.sage.com/v3.1` is the API 3.1 server URL; documentation uses one base URL rather than region-specific hosts | Sage API Overview; Sage API Reference |
+| Trial requirement | Sage's current overview continues to state that there is no development sandbox; trials must be created for each region and expire after 30 days | Sage API Overview / FAQ |
+| Start product boundary | Purchase-invoice, purchase-credit-note, and purchase-quick-entry POST/PUT/DELETE are documented as Accounting-only | Sage Accounting vs Start |
 | No sandbox | "At present there is no demo/sandbox environment for development purposes." Trials are created per region and expire after 30 days | Sage API Overview / FAQ |
 | Trial availability | Trial businesses: United Kingdom (Start, Standard, Plus). Canada and Ireland marked currently unavailable. US is not listed in the trial table | Sage Quick Start |
 | OAuth flow | Authorization Code Flow only; three-legged user consent | Sage Authentication |

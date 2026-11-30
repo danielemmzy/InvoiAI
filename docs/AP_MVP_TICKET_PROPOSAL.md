@@ -1,11 +1,17 @@
 # InvoiAI AP MVP — Revised Ticket Proposal
 
-> **Status:** Proposal only. **Not published.** No ticket has been created in a tracker.
+> **Status:** Awaiting product-owner approval. Local Markdown backlog; not published to an external tracker.
 > **Date:** 2026-11-08 (supersedes the 2026-11-07 draft)
 > **Source of truth:** `docs/PRODUCTION_ROADMAP.md` (including the 2026-11-07 Sage amendment and the 2026-11-08 signup, team-pricing, and frontend-direction amendment) and the reconciled `docs/AP_MVP_IMPLEMENTATION_SPEC.md`.
-> **Change from the earlier draft:** Sage work is retained, not removed. Sage is retargeted from a product-family selection to a fixed Sage Accounting AP scope. Four user-visible slices are added: AP roles and seat usage, pricing/trial/billing, the design foundation, and the public landing/pricing journey. The former tickets 11–29 shift to 15–33.
+> **Change from the earlier draft:** Sage work is retained, not removed. Sage is retargeted from a product-family selection to a fixed Sage Accounting AP scope. Tickets 11–14 remain numbered; their backend role/billing contracts stay in this phase, while design foundation and public landing/pricing UI are deferred. The former tickets 11–29 shift to 15–33.
 
-## Why there are 33 tickets
+## Current implementation phase: BACKEND/API ONLY
+
+Acceptance criteria in Tickets 1–39 must describe backend, API, worker, persistence, security, or integration behavior for this phase. Frontend-only criteria are moved to the clearly marked **Deferred Frontend Phase** below. When a criterion combines client presentation with a backend contract, the API/data requirement remains in the numbered ticket and only the presentation requirement is deferred. Ticket numbers and dependency edges remain unchanged.
+
+## Why there are 39 core tickets
+
+The initial core proposal had 33 tickets. Six supplemental backend/API tickets (34–39) are appended while unresolved product decisions remain explicit blockers. Conditional Stitch workflows in Tickets 40–44 remain in `docs/engineering/tickets/REVIEW_DRAFT.md` and are not part of this core proposal.
 
 The earlier draft had 29 tickets. The product-owner direction adds four reviewable slices and keeps signup and onboarding separate:
 
@@ -47,24 +53,30 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 | 17 | Extraction evidence, deterministic validation, and duplicate review | 15, 16 |
 | 18 | Single document review surface | 17 |
 | 19 | Vendors and provider-neutral supplier import seam | 4, 7 |
-| 20 | Chart of accounts, GL coding, and provider-neutral COA import seam | 19 |
+| 20 | Chart of accounts, GL coding, coding rules, and provider-neutral COA sync | 19 |
 | 21 | Purchase orders, goods receipts, and CSV import | 19 |
-| 22 | Two-way and three-way matching with line allocation and tolerances | 20, 21 |
+| 22 | Two-way and three-way matching with line allocation and tolerances | 20, 21, 35 |
 | 23 | Approval workflow, limits, separation of duties, and reapproval | 22 |
 | 24 | Provider connection lifecycle and organization selection (Xero and QuickBooks Online) | 4, 6, 23 |
 | 25 | Provider-neutral approved-bill write-back foundation | 24 |
-| 26 | Xero vertical slice | 2, 19, 20, 23, 25 |
-| 27 | QuickBooks Online vertical slice | 2, 19, 20, 23, 25 |
+| 26 | Xero vertical slice | 2, 19, 20, 23, 25, 39 |
+| 27 | QuickBooks Online vertical slice | 2, 19, 20, 23, 25, 39 |
 | 28 | Sage connection, business selection, and reference-data reads | 1, 2, 19, 20, 24 |
-| 29 | Sage Purchase Transactions write-back and boundary enforcement | 2, 25, 28 |
+| 29 | Sage Purchase Transactions write-back and boundary enforcement | 2, 25, 28, 39 |
 | 30 | Cross-provider duplicate, retry, and currency verification | 26, 27, 29 |
 | 31 | Payment instruction CSV/PDF export and customer-reported status | 23 |
 | 32 | AP dashboard, search, quota behavior, billing surface, and cleanup | 18, 23, 31 |
 | 33 | Launch hardening and pilot readiness | 5, 6, 30, 31, 32 |
+| 34 | Verify matching schema and allocation runtime state | None |
+| 35 | Add tenant-scoped matching-tolerance storage and API | 34; D1, D2 |
+| 36 | Align approval due dates and escalation behavior | 23; D9 |
+| 37 | Add tenant-scoped intake security, allowlist, and quarantine APIs | 5, 16; D5 |
+| 38 | Add durable batch progress and retry status | 15; D6 |
+| 39 | Add accounting sync history and recovery APIs | 25 |
 
 ### Suggested first wave
 
-- Start **1** (Sage verification), **3** (migration/CI), and **13** (design foundation) immediately.
+- Start **1** (Sage verification) and **3** (migration/CI) immediately. Ticket 13 is deferred frontend work and does not block backend/API tickets.
 - After 3: **2**, **4**, **5**, and **7** can proceed in parallel.
 - After 7 and 8: **10**. After 10: **11**. After 10 and 11: **12**. After 12 and 13: **14**.
 - After 4 and 7: **19** can start; after 5 and 7: **15**.
@@ -130,6 +142,8 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] Workers derive the organization from the record, not from a job payload.
 - [ ] Audit indexes support querying by organization, actor, resource, event, and time.
 - [ ] Cross-tenant attempts return a safe denial without leaking record existence.
+- [ ] Access-control and financial-authority mutations use durable audit events; a request cannot report success while silently losing a required audit event. Use the existing audit architecture and select transaction/outbox semantics during implementation based on current persistence seams.
+- [ ] Tests prove same-organization references for memberships, groups, delegations, authorities and their audit rows; cross-tenant IDs do not disclose existence.
 
 ### 5. Private storage, quarantine, attachment scanning, and restore
 
@@ -165,15 +179,12 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 **Blocked by:** 3.
 
-- [ ] Registration collects and validates first name, surname, business email, and password. Mobile with country code is optional.
-- [ ] No company registration number, tax ID, or payment card is requested.
-- [ ] The OTP screen supports paste, auto-advance, expiry countdown, resend cooldown, attempt limits, and locked/expired recovery.
-- [ ] Codes are hashed, single-use, and never logged or stored client-side.
+- [ ] Registration API accepts and validates first name, surname, business email, password, and optional mobile with country code; it does not require company registration number, tax ID, or payment card.
+- [ ] Email OTP codes are hashed, single-use, never logged, and never returned in API responses.
 - [ ] Unverified users receive a server-side denial on dashboard, documents, AP, approvals, integrations, and exports.
 - [ ] Resend and verification are rate-limited and non-enumerating.
 - [ ] Email OTP works with no SMS dependency; a user in Nigeria or anywhere SMS is unavailable can finish signup.
-- [ ] Signup, verification, and denial paths have backend and frontend tests.
-- [ ] The current link-based verification screen is replaced or clearly reduced to a migration alias.
+- [ ] Backend tests cover signup, verification, rate limits, enumeration resistance, and server-side denial.
 
 ### 8. Google sign-in, sessions, and password recovery
 
@@ -183,9 +194,9 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 - [ ] Google uses the server-side authorization-code flow with state and nonce; provider tokens never reach browser storage.
 - [ ] An existing account is linked only when the provider email is verified; no silent merge occurs.
-- [ ] Login, logout, refresh, forgot-password, and reset-password work end to end.
+- [ ] Server-side login, logout, refresh, forgot-password, and reset-password contracts work without account enumeration.
 - [ ] Sessions rotate on refresh and are revoked on logout, password change, and membership removal.
-- [ ] Cancelled or denied Google consent is handled as a normal user outcome.
+- [ ] OAuth callback safely records/returns a cancelled or denied consent outcome without creating or linking an account.
 
 ### 9. Administrator MFA and step-up
 
@@ -193,7 +204,7 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 **Blocked by:** 7.
 
-- [ ] TOTP enrollment and verification work, with ten single-use recovery codes shown once.
+- [ ] TOTP enrollment and verification APIs work; ten recovery codes are generated, hashed, and single-use.
 - [ ] An owner/admin without a factor is restricted to MFA setup, logout, and support.
 - [ ] Step-up is enforced server-side for organization settings, role changes, provider connect/reconnect/switch, seat changes, exports, and future bank-detail actions.
 - [ ] Recovery codes are hashed and single-use; regeneration requires step-up.
@@ -201,20 +212,19 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 ### 10. Resumable business onboarding, workspace creation, market currency, and cache isolation
 
-**What it delivers:** A verified user completes a short, resumable onboarding wizard, gets a workspace with the creator as owner, and sees the correct default currency by market. The wizard can be left and resumed without losing answers.
+**What it delivers:** Onboarding APIs persist resumable workspace setup, create the initial organization and owner, enforce the approved market/currency rules, and isolate workspace data.
 
 **Blocked by:** 7, 8.
 
-- [ ] Onboarding saves a draft after each step and resumes on the same step.
-- [ ] It collects business/workspace name, country, currency with override, business type/registration status (including “not yet registered”), industry, team size, monthly invoice volume, and accounting software.
+- [ ] Onboarding APIs save and retrieve a draft and current step; a client can resume without losing answers.
+- [ ] The typed API accepts business/workspace name, country, currency override, business type/registration status, industry, team size, monthly invoice volume, and accounting software.
 - [ ] “No accounting software” and “not sure” are accepted and lead to manual AP.
 - [ ] UK defaults to GBP, US defaults to USD, Nigeria may suggest NGN, and the currency remains editable.
-- [ ] The Sage choice explains that the supported product/edition is verified during connection setup; no quotes-only edition is promised as AP-compatible.
-- [ ] Optional teammate invitations and approver assignment are offered, with seat impact previewed and deferred to ticket 11 enforcement.
-- [ ] Referral-code collection is omitted unless an existing launch purpose is confirmed; it is not part of the default flow.
-- [ ] Company registration number and tax ID are not requested.
+- [ ] The API returns supported accounting-provider/capability information without claiming a quotes-only Sage edition is AP-compatible.
+- [ ] Optional teammate invitations and approver assignment are accepted through the approved membership contract; seat enforcement belongs to ticket 11.
+- [ ] The API does not require referral code, company registration number, or tax ID.
 - [ ] The first workspace, owner membership, settings, and usage row are created atomically; completion is idempotent.
-- [ ] Logout and workspace switch clear organization-scoped business data; a second member sees only the active workspace.
+- [ ] Every workspace-scoped API derives the active organization from authorized server context; cross-tenant access is denied.
 - [ ] Cross-tenant workspace access is denied.
 
 **Implementation gate:** The current `OrganizationService.create_workspace` bootstraps the organization, owner membership, settings, and usage through separate Supabase requests and compensates by deleting the organization if setup fails. This is not a database transaction. Do not mark the atomic-creation acceptance item complete until a transaction-backed database RPC is designed against the deployed core schema and verified; that schema is not fully represented in this checkout.
@@ -229,27 +239,30 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 **Blocked by:** 4, 10.
 
-- [ ] The invite UI exposes the three AP roles — **Workspace Admin**, **Invoice Reviewer**, **Approver** — plus owner where appropriate, mapped to the existing permission set.
-- [ ] The owner can invite by email, resend or cancel an invitation, change a role, and remove access.
+- [ ] The membership API accepts only the three AP roles — **Workspace Admin**, **Invoice Reviewer**, **Approver** — plus owner where appropriate, mapped to the existing permission set.
+- [ ] Authorized owners can create, resend, cancel, change-role and remove-member operations through tenant-scoped APIs.
 - [ ] An approver can be assigned during onboarding or later.
 - [ ] Seat usage counts each unique active membership once; a member with several roles still counts once.
 - [ ] Pending invitations, revoked invitations, removed members, and disabled members do not consume a seat.
 - [ ] `GET /api/v2/billing/seats` (or equivalent) returns included, used, pending, available, and the plan's additional-seat rate.
-- [ ] An invitation that would exceed the seat limit is blocked server-side with `SEAT_LIMIT_REACHED`; the UI explains “add seats or remove access.”
+- [ ] An invitation that would exceed the seat limit is blocked server-side with `SEAT_LIMIT_REACHED`.
 - [ ] Changing a role never changes the seat count.
 - [ ] Removing a member releases the seat immediately; the last-owner rule still applies.
-- [ ] The onboarding invite step previews seat impact before sending.
+- [ ] The seat API returns enough information to calculate and preview seat impact.
 - [ ] Downgrading below the active member count keeps existing members but blocks new invitations until the count fits or seats are added.
 - [ ] Tests cover multi-role member, pending invitation, removal, limit, downgrade, and cross-tenant denial.
 - [ ] The seat-usage endpoint is the single source ticket 12 uses for add-on pricing and next-charge estimates.
+- [ ] Member approval limits and authority limits use Decimal-safe request, storage and comparison behavior end-to-end; no float conversion changes a limit at currency precision boundaries.
+- [ ] Authority/delegation create, update, role change and revoke operations produce durable audit events with actor, target, scope, before/after, time and outcome.
+- [ ] Access changes do not rewrite pending approval history; approval and claim actions re-evaluate current effective membership and authority.
 
 ### 12. Pricing, trial, invoice allowance, seats, and GBP/USD billing
 
-**What it delivers:** The workspace has an approved plan catalog, a time-limited trial, a monthly invoice allowance separate from seats, correct GBP/USD checkout, and a billing surface that shows plan, trial, allowance, seats, and next charge. There is no permanent free plan.
+**What it delivers:** Backend billing APIs provide an approved plan catalog, time-limited trial, monthly invoice allowance separate from seats, and correct GBP/USD checkout and entitlement state.
 
 **Blocked by:** 10, 11.
 
-**Approval gate:** The **Solo/Duo/Team seat structure** (1/2/5 active seats plus paid additional seats) and the **14-day, 25-invoice, no-card trial with read-only plus export at the end** are approved. Still require product-owner approval: **final GBP/USD prices, monthly invoice allowances, additional-seat rate, and proration**. This ticket builds the catalog shape, configuration, and UI; it must not hardcode invented values. If those amounts are missing, keep paid checkout gated off.
+**Approval gate:** The **Solo/Duo/Team seat structure** (1/2/5 active seats plus paid additional seats) and the **14-day, 25-invoice, no-card trial with read-only plus export at the end** are approved. Still require product-owner approval: **final GBP/USD prices, monthly invoice allowances, additional-seat rate, and proration**. This ticket builds backend catalog/configuration/checkout contracts only; it must not hardcode invented values. If those amounts are missing, keep paid checkout gated off.
 
 - [ ] The plan catalog stores name, GBP price, USD price, monthly invoice allowance, included seats, additional-seat rate, and feature list.
 - [ ] The approved structure is represented: **Solo** (1 seat), **Duo** (2 seats), **Team** (5 seats), plus paid additional seats.
@@ -258,23 +271,37 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] Stripe checkout sends the correct currency price and the seat quantity; it does not hardcode `quantity: 1`.
 - [ ] A trial starts without a card; one trial per workspace.
 - [ ] The invoice allowance counts documents entering the AP pipeline only. Approvals, exports, sync attempts, and supplier-payment instructions do not consume it.
-- [ ] At 80% and 100%, show a persistent warning; at the cap, pause only new AI/OCR extraction. Manual work, review, approval, sync, export, and existing records continue.
-- [ ] At trial end without a plan, the workspace becomes read-only plus export; a banner shows days left, invoices used, and the exact end behavior.
-- [ ] The billing page shows current plan, trial state, invoice allowance meter, seat meter, next charge, currency, invoices, payment method/portal, and cancel/renew.
-- [ ] UK workspaces display GBP and US workspaces display USD; no silent currency fallback.
-- [ ] Nigeria billing eligibility is surfaced as a separate item and never blocks AP.
+- [ ] Backend exposes allowance thresholds/state at 80% and 100%; at the cap, only new AI/OCR extraction pauses. Manual work, review, approval, sync, export, and existing records continue.
+- [ ] At trial end without a plan, server-side access becomes read-only plus export and exposes days left, invoices used, and end behavior.
+- [ ] Billing APIs expose plan, trial, allowance, seat, next-charge, currency, invoice and payment-portal state plus cancellation/renewal actions.
+- [ ] Backend returns GBP for UK workspaces and USD for US workspaces without silent currency fallback.
+- [ ] Backend returns billing eligibility separately and never blocks Nigerian workspaces from AP.
 - [ ] Supplier-payment count never affects billing.
 - [ ] Tests cover trial start/end, cap pause, seat quantity, GBP/USD selection, no free plan, and allowance separation.
 
 ---
 
-## Design and public surface
+## Deferred Frontend Phase — UI implementation and design (Tickets 7–33)
+
+The following existing ticket numbers and dependency edges are preserved, but these deliverables do not belong to the current BACKEND/API ONLY phase. They remain deferred frontend work; no new tickets are created here. The numbered tickets retain backend/API contracts in this proposal. Implement backend requirements without waiting for deferred presentation, except where an existing dependency is explicitly preserved.
+
+| Existing ticket(s) | Deferred frontend deliverables |
+|---|---|
+| 7–9 | Registration and OTP interactions/screens; Google login/consent screens; MFA enrollment/challenge and one-time recovery-code presentation. Backend identity, verification, sessions, MFA and step-up APIs remain in scope. |
+| 10–11 | Resumable onboarding wizard and workspace switch/cache behavior; member invite/role management screens, approver assignment controls and seat-impact preview. Backend draft/workspace, membership, role, authority, seat and tenant contracts remain in scope. |
+| 12 | Billing/settings page, allowance and seat meters, warnings, trial banner, locale-specific plan display and billing portal interactions. Backend catalog, pricing configuration, checkout, entitlement, allowance and seat APIs remain in scope. |
+| 13–14 | Entire design/token system, visual primitives, motion/Lottie implementation, representative screen styling, visual/accessibility checks, public landing/pricing page and its storytelling. Ticket 14 continues to depend on backend Ticket 12 and deferred design Ticket 13. |
+| 15–18 | Upload form/errors and processing timeline; forwarding address controls; extraction evidence and duplicate-review presentation; unified invoice review surface, loading/empty/error states, keyboard/responsive behavior. Backend upload, state, extraction, correction, duplicate, exception and waiver contracts remain in scope. |
+| 19–23 | Supplier counts/last-sync/error presentation; coding suggestions and simulator UI; PO/receipt forms and registers; matching allocation/tolerance presentation; approval queues, history, claim/reassignment actions and decision controls. Backend contracts and decisions remain governed by their ticket acceptance criteria. |
+| 24–30 | Provider cards, connect/organization selection, confirmation/reconnect/disconnect screens, capability/status/error recovery, sync progress and provider-facing status presentation. Backend OAuth, organization selection, provider adapters, shared Ticket 39 retry/history, provider evidence and recovery contracts remain in scope. |
+| 31–32 | Export/status controls and visual status distinctions; dashboard queue, search/filter controls, URL state, empty/loading/error states, quota warnings, billing links/meters, navigation and integrations page. Backend export, status boundaries, dashboard/search/quota/billing and feature-gating contracts remain in scope. |
+| 33 | Frontend staging walkthrough, UI accessibility/responsive checks, pilot-facing onboarding materials and visual release checks. Backend/API staging, security, migration, worker, provider evidence and runbook gates remain in scope. |
 
 ### 13. Design foundation, tokens, and product UI system
 
 **What it delivers:** The product has one semantic token layer and a small set of premium, accessible primitives: restrained glass, glossy accents, a few dimensional moments, purposeful motion, and a clear Lottie policy. The direction applies to the authenticated product and must not reduce contrast on financial work.
 
-**Blocked by:** None. Land before ticket 14 and before new product surfaces are styled ad hoc.
+**Phase:** Deferred frontend. **Blocked by:** None. Keep as a prerequisite to ticket 14 and new product surfaces; it does not block backend/API work.
 
 - [ ] Consolidate the competing `:root` blocks in `frontend/src/app/globals.css` into one semantic token layer: surface, ink, muted, accent, border, danger, focus, radius, elevation, and motion.
 - [ ] Keep the implemented DM Sans (UI) and Playfair Display (display) pairing; add no new font without a design review.
@@ -290,7 +317,7 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 **What it delivers:** A public landing/pricing page driven by the live catalog, showing approved Solo/Duo/Team plans in GBP or USD, a trial call to action, and no permanent free plan. Scroll Craft storytelling lives here only.
 
-**Blocked by:** 12, 13.
+**Phase:** Deferred frontend. **Blocked by:** 12, 13. Ticket 12's backend plan catalog remains in the current phase; this public UI work waits for it and the deferred design foundation.
 
 - [ ] Pricing reads the live plan catalog; no hardcoded USD prices, no “Free” card, and no “Start free” claim.
 - [ ] Approved plan names, prices, invoice allowances, included seats, and the additional-seat note are shown for the visitor's currency/region.
@@ -307,15 +334,15 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 ### 15. Upload intake and processing timeline
 
-**What it delivers:** An AP clerk can upload one or many invoices and follow each file from upload through processing, duplicate review, or retry.
+**What it delivers:** The document API accepts single and batch uploads and returns durable per-document validation, processing, duplicate and retry state.
 
 **Blocked by:** 5, 7.
 
-- [x] PDF and image uploads are accepted; unsupported, oversized, and spoofed files show a clear per-file error.
+- [x] PDF and image uploads are accepted; unsupported, oversized, and spoofed files return stable per-file validation errors.
 - [x] Batch upload returns per-file success/failure and does not fail the whole batch for one bad file.
 - [x] The original file is immutable and stored privately with a content hash.
 - [x] Duplicate hashes create a reviewable prompt, not a silent delete or overwrite.
-- [x] The timeline shows queued, reading, extracting, needs review, failed, and retry.
+- [x] Document status returns queued, reading, extracting, needs-review, failed, and retryable states.
 - [x] Failed processing can be retried without re-upload.
 
 ### 16. Forwarding-email intake with quarantine and scanning
@@ -324,7 +351,7 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 **Blocked by:** 5, 15.
 
-- [ ] One forwarding address exists per organization, can be rotated by an administrator, and is shown in the UI.
+- [ ] Tenant-scoped APIs return one forwarding address per organization and allow an authorized administrator to rotate it.
 - [ ] The inbound webhook verifies signature, timestamp, recipient, and replay window.
 - [ ] SPF, DKIM, and DMARC failures quarantine the message and attachments for human review instead of silent acceptance or rejection.
 - [ ] Attachments pass the same type, size, hash, storage, and duplicate checks as uploads.
@@ -333,7 +360,7 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 ### 17. Extraction evidence, deterministic validation, and duplicate review
 
-**What it delivers:** A reviewer sees header and line values with confidence and source evidence, deterministic validation results, and a duplicate queue that never silently deletes an invoice.
+**What it delivers:** Extraction/review APIs return header and line values with confidence and source evidence, deterministic validation results, and duplicate candidates that are never silently deleted.
 
 **Blocked by:** 15, 16.
 
@@ -346,16 +373,16 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 ### 18. Single document review surface
 
-**What it delivers:** A reviewer can compare the source with extracted values, correct header and lines, resolve validation and duplicate prompts, and continue to coding on one surface.
+**What it delivers:** Document APIs expose source references, extracted values and correction operations, and typed exception actions needed by the deferred review surface.
 
 **Blocked by:** 17.
 
-- [ ] The source, header, lines, confidence, validation summary, duplicate prompts, and vendor match are visible together.
-- [ ] There is one editing surface; the AP-processing page does not compete with a second document editor.
+- [ ] Review APIs return the source reference, header, lines, confidence, validation summary, duplicate candidates and vendor match in a tenant-scoped contract.
+- [ ] AP processing reuses the canonical document-review API contract; a second competing document-editing contract is not introduced.
 - [ ] Save and continue persists corrections and recalculates totals.
-- [ ] Loading, empty, error, and processing states are explicit.
-- [ ] The surface is keyboard usable, labelled, responsive, and respects reduced motion.
-- [ ] The surface follows the high-contrast table/form rules from ticket 13; no glass sits behind values.
+- [ ] Exception resolve/waive requests use typed schemas. A waiver requires a nonblank reason; resolve and waive return distinct resulting states and stable validation/conflict errors.
+- [ ] Mutations verify document/exception organization ownership and expected state/version; retries do not duplicate events or erase exception history.
+- [ ] Route tests cover malformed bodies, empty waiver reason, stale state and same/cross-tenant identifiers.
 
 ---
 
@@ -373,10 +400,10 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] Sage supplier mapping is limited to **Contacts** fields needed for matching; unnecessary personal and bank details are never requested or stored.
 - [ ] An unknown extracted supplier must be linked or created before bill sync.
 - [ ] Creating a supplier in the accounting system is an explicit, audited action, never a silent side effect.
-- [ ] The UI shows counts, last sync, and per-resource errors.
+- [ ] Supplier import APIs return counts, last-sync timestamps and per-resource safe errors.
 - [ ] Real Xero, QuickBooks, and Sage supplier imports are proven in tickets 26–28, not asserted here.
 
-### 20. Chart of accounts, GL coding, and provider-neutral COA import seam
+### 20. Chart of accounts, GL coding, coding rules, and provider-neutral COA sync
 
 **What it delivers:** An AP clerk can code invoice lines against a seeded manual chart or a chart imported from the connected provider.
 
@@ -390,6 +417,10 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] A human approves line coding; a line without an active account is a blocking exception.
 - [ ] A coding change after approval revokes approval.
 - [ ] Real Xero, QuickBooks, and Sage COA imports are proven in tickets 26–28.
+- [ ] Coding-rule update/deactivation and a bounded, deterministic `POST /api/v2/ap/coding-rules/simulate` dry-run are available; simulation returns matching rules/order, proposed coding and conflicts without persisting, approving or posting an invoice.
+- [ ] Rule conditions use an allowlisted schema, are bounded and non-executable; account/rule references are tenant-scoped and simulation is side-effect-free.
+- [ ] COA sync conflicts preserve local and provider references and remain unresolved until a human chooses a provider-supported resolution; no silent overwrite occurs. Unsupported provider resolution returns an explicit conflict outcome and does not mutate external data.
+- [ ] Tests cover simulation determinism/no-write behavior, invalid or unsafe conditions, account conflicts, stale resolution, unsupported provider actions, permissions, audit and tenant isolation.
 
 ### 21. Purchase orders, goods receipts, and CSV import
 
@@ -405,28 +436,34 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] Goods receipts can be entered manually or by CSV and accumulate partially against PO lines.
 - [ ] An allocated receipt cannot be silently edited; void requires a reason and audit event.
 - [ ] A PO change after allocation flags the match for review without rewriting the allocation.
+- [ ] Goods-receipt requests use typed schemas and validate PO/line ownership, organization, positive Decimal quantities and available allocation.
+- [ ] Receipt header and every receipt line commit atomically; failure leaves neither a partial header nor partial lines.
+- [ ] Repeated receipt requests are idempotent or conflict explicitly; partial receipts preserve remaining quantities and edits/voids are audited.
+- [ ] Migration-backed integration tests cover line-insert failure, cross-org PO/line IDs, over-receipt, concurrent receipt writes and retry.
 
 ### 22. Two-way and three-way matching with line allocation and tolerances
 
 **What it delivers:** An invoice can be matched to zero, one, or many POs and receipts, with line-level partial allocation and configurable tolerances.
 
-**Blocked by:** 20, 21.
+**Blocked by:** 20, 21, 35.
 
 - [ ] Two-way and three-way matching modes work with partial invoices and partial deliveries.
 - [ ] An invoice may reference zero, one, or many POs/receipts.
-- [ ] Line-level allocations persist, prevent over-allocation, and show remaining quantity and amount.
+- [ ] Line-level allocations persist, prevent over-allocation, and return remaining quantity and amount in the API contract.
 - [ ] Price, quantity, and tax tolerances are configurable per organization and per transaction.
 - [ ] A mismatch or missing PO/receipt blocks approval unless an authorized approver waives it with a reason and audit event.
 - [ ] A successful match never auto-approves.
 - [ ] A PO change after allocation flags the match without silently rewriting it.
+- [ ] The matcher consumes the single effective-tolerance storage/API contract from Ticket 35; it does not create a second tolerance store or precedence resolver.
+- [ ] Tests cover configured tolerance boundaries, allocation conservation, source changes and re-match behavior using Ticket 35's effective-rule version/source.
 
 ### 23. Approval workflow, limits, separation of duties, and reapproval
 
-**What it delivers:** An approver sees a clear queue, decisions respect authority and limits, and a critical change after approval forces a new approval.
+**What it delivers:** Approval APIs return actionable queue state and enforce authority, limits, segregation of duties, decision history and reapproval on critical changes.
 
 **Blocked by:** 22.
 
-- [ ] The approval queue shows amount, supplier, due date, coding, matching result, exceptions, and authority context.
+- [ ] Approval queue APIs return amount, supplier, due date, coding, matching result, exceptions, authority context and pagination.
 - [ ] Approve, request changes, and reject require a reason where the workflow requires one.
 - [ ] Limits are enforced in workspace currency; foreign-currency invoices use the invoice-date rate for comparison only and are flagged for FX review.
 - [ ] The submitter cannot approve above the configured self-approval threshold; owner/admin self-approval below it is audited.
@@ -435,6 +472,10 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] Delegations expire and overdue steps escalate.
 - [ ] Approval works with no accounting connection.
 - [ ] Every decision records actor, time, amount, currency, authority, and reason.
+- [ ] Waiver requires a currently authorized approver, a nonblank reason, configured SOD checks and durable audit; general `MANAGE_FINANCE` access alone is not approval authority.
+- [ ] Approval-limit comparisons use Decimal and explicit currency; tests cover just below, at and above limits, including supported FX comparison behavior.
+- [ ] Ticket 23 supplies the approval workflow/step data consumed by Ticket 36; Ticket 36 owns D9-approved due-date and escalation timing. Ticket 23 does not invent a separate SLA policy.
+- [ ] Direct pending-step reassignment is included only if D4 approves it; if approved, require a typed version-checked action, eligible same-organization approver, authority/SOD checks, reason and durable audit. Delegation remains separate. If D4 rejects it, reassignment is out of scope.
 
 ---
 
@@ -442,24 +483,23 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 ### 24. Provider connection lifecycle and organization selection (Xero and QuickBooks Online)
 
-**What it delivers:** An administrator can connect Xero or QuickBooks Online, choose the correct organization explicitly, see status, reconnect, disconnect, and safely switch. The same provider-neutral contract and Sage card are in place, with Sage authorization completed in ticket 28.
+**What it delivers:** Integration APIs support explicit organization selection, connection lifecycle/status, reconnect/disconnect and safe provider switching under the provider-neutral contract.
 
 **Blocked by:** 4, 6, 23.
 
-- [ ] The integrations page lists Xero, QuickBooks Online, and Sage as required MVP choices; the Sage card shows a capability-verification state with no working-looking connect action until ticket 28 lands.
+- [ ] Integration APIs return Xero, QuickBooks Online, and Sage capability/verification states.
 - [ ] The OAuth callback never auto-selects the first organization, tenant, or realm.
-- [ ] Xero shows authorized tenants and QuickBooks shows the authorized company.
-- [ ] The administrator confirms exactly one organization; its external ID, name, and region are stored.
+- [ ] APIs return authorized Xero tenants and the QuickBooks company, and accept an explicit administrator-selected organization external ID/name/region; the server never auto-selects.
 - [ ] At most one active accounting connection exists per workspace; connecting another requires an explicit switch.
 - [ ] Reconnect updates the same row; disconnect keeps local documents, approvals, exports, and audit history.
-- [ ] Switching organization or provider requires confirmation, MFA step-up, and a check for in-flight or approved-but-unsynced bills.
+- [ ] Switching organization/provider enforces MFA step-up and checks in-flight or approved-but-unsynced bills.
 - [ ] Tokens remain encrypted and are never returned to the client or logged.
 - [ ] The provider-neutral adapter interface is extended so Sage can register without changing the worker contract.
-- [ ] The connection screen shows the supported product/edition when a provider has edition-dependent capabilities.
+- [ ] Connection APIs return the supported product/edition when a provider has edition-dependent capabilities.
 
 ### 25. Provider-neutral approved-bill write-back foundation
 
-**What it delivers:** An approved invoice is claimed once, checked, created in the selected provider, verified, and either marked synced or left visibly retryable, without duplicate bills.
+**What it delivers:** An approved invoice is claimed once, checked, created in the selected provider, verified, and stored with an accurate sync outcome and retryable state, without duplicate bills.
 
 **Blocked by:** 24.
 
@@ -470,14 +510,16 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] A pre-flight lookup adopts exactly one existing bill; zero creates; more than one or a mismatched match stops with an ambiguity error.
 - [ ] A timeout after create reconciles before retry.
 - [ ] Currency returns supported, rate-required, or unsupported before any POST; the invoice's stored amount and currency never change.
-- [ ] Failure rolls back to a visible approved state with a safe error code and retry action.
+- [ ] Failure returns the invoice to approved with a safe error code and retryable outcome; Ticket 39 supplies the shared retry action and orchestration.
 - [ ] The manual no-connection path never invokes the worker and remains fully usable.
+- [ ] Provider-neutral sync-attempt identity, idempotency, status and safe failure outcome are persisted as the single source Ticket 39 exposes; no second sync-history store is introduced.
+- [ ] Retry eligibility and orchestration are owned by Ticket 39; Ticket 25 records provider outcome and retryable state without duplicating the shared retry API or policy.
 
 ### 26. Xero vertical slice
 
 **What it delivers:** An administrator connects a chosen Xero tenant, imports suppliers/accounts/POs, and an approved invoice becomes one correct `ACCPAY` bill in a Xero sandbox.
 
-**Blocked by:** 2, 19, 20, 23, 25.
+**Blocked by:** 2, 19, 20, 23, 25, 39.
 
 - [ ] The selected Xero tenant header is correct on every request.
 - [ ] Supplier, COA, and PO imports are idempotent and map by external IDs.
@@ -487,21 +529,23 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] 5xx retries, 4xx stops with a field-level reason, 429 backs off, and 401/403 prompts reconnect.
 - [ ] Unsupported currency blocks auto-post but keeps the invoice approved and exportable.
 - [ ] A Xero sandbox proof is recorded before this ticket is accepted.
+- [ ] Xero-specific adapter behavior consumes Ticket 39's shared sync history/retry orchestration; this ticket adds provider mapping and contract evidence, not a second retry policy, state machine, or retry API.
 
 ### 27. QuickBooks Online vertical slice
 
 **What it delivers:** The existing QuickBooks integration is reused safely, with correct currency and audited duplicate protection, and an approved invoice becomes one correct bill in a QuickBooks sandbox.
 
-**Blocked by:** 2, 19, 20, 23, 25.
+**Blocked by:** 2, 19, 20, 23, 25, 39.
 
 - [ ] Existing OAuth, realm storage, client, sync classes, and provider adapter are reused, not rebuilt.
-- [ ] The connected company name is visible.
+- [ ] The selected QuickBooks company name is stored and returned by the connection API.
 - [ ] Supplier and COA imports work; PO sync coverage is verified or explicitly marked unavailable.
 - [ ] The hardcoded USD default is removed; the document currency is passed.
 - [ ] Duplicate protection follows the common `erp_sync_key` plus pre-flight lookup contract.
 - [ ] A timeout reconciles to the existing bill; ambiguity stops without a second POST.
-- [ ] Failure stays visible and retryable.
+- [ ] Failures return a safe error and retryable status through the shared Ticket 39 contract.
 - [ ] A QuickBooks sandbox proof is recorded before this ticket is accepted.
+- [ ] QuickBooks-specific adapter behavior consumes Ticket 39's shared sync history/retry orchestration; this ticket adds provider mapping and contract evidence, not a second retry policy, state machine, or retry API.
 
 ### 28. Sage connection, business selection, and reference-data reads
 
@@ -510,7 +554,7 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 **Blocked by:** 1, 2, 19, 20, 24.
 
 - [ ] The verified Sage authorization flow, regional endpoints, scopes, and business-selection mechanism from the ticket 1 ADR are used on **Sage Accounting API 3.1**. No endpoint or header is inferred.
-- [ ] The connection screen names the supported Sage Accounting product/edition and never presents a quotes-and-invoicing-only edition as AP-compatible.
+- [ ] Connection responses identify the supported Sage Accounting product/edition and never label a quotes-only edition AP-compatible.
 - [ ] The callback does not auto-select; the administrator chooses exactly one business returned by **User Accounts**, and its external ID, name, and region are stored.
 - [ ] **Contacts** are used for supplier matching only; unnecessary personal and bank details are not imported.
 - [ ] **Chart of Accounts** imports active postable accounts idempotently.
@@ -525,16 +569,17 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 
 **What it delivers:** An approved invoice becomes one correct purchase transaction in the selected Sage business, with retry, duplicate protection, and a proven boundary that excludes every unapproved Sage resource.
 
-**Blocked by:** 2, 25, 28.
+**Blocked by:** 2, 25, 28, 39.
 
 - [ ] An approved invoice creates one purchase transaction with the original supplier, reference, dates, currency, lines, account references, and existing tax references.
 - [ ] The provider status/type is read back and reconciles supplier, reference, amount, currency, date, and line count before the bill is marked synced.
-- [ ] Relevant credit notes are created/updated only if ticket 1 verified the capability; otherwise they stay local and are labelled.
+- [ ] Relevant credit notes are created/updated only if ticket 1 verified the capability; otherwise they remain local with an explicit local-only state.
 - [ ] A rate-required currency needs a human-confirmed rate before retry; an unsupported currency sets `blocked_currency` and keeps the invoice approved and exportable.
 - [ ] A timeout reconciles to the existing transaction; a retry cannot create a duplicate; multiple or mismatched matches stop with an ambiguity error.
 - [ ] 401/403 prompts reconnect, 429 backs off, 4xx stops with a safe field-level reason, and 5xx retries.
 - [ ] The adapter calls no excluded Sage resource, and the negative contract test fails the build if it does.
 - [ ] A Sage trial-business proof for one write on API 3.1, timeout reconciliation, duplicate prevention, currency decisions, and excluded resources is recorded before acceptance.
+- [ ] Sage-specific adapter behavior consumes Ticket 39's shared sync history/retry orchestration; this ticket adds provider mapping and evidence, not a second retry policy, state machine, or retry API.
 
 ### 30. Cross-provider duplicate, retry, and currency verification
 
@@ -548,7 +593,7 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] GBP, USD, and NGN results are recorded per provider as posted, rate-required, or blocked.
 - [ ] Unsupported-currency and rate-required paths keep the invoice approved and exportable.
 - [ ] Sage proves its negative boundary: no Banking, Payments & Receipts, bank-account, journal/ledger, Sales, Opening Balances, Products & Services, or Reporting calls.
-- [ ] Failure states for 401/403, 429, 4xx, 5xx, and timeout are visible and recoverable in the UI.
+- [ ] The shared API distinguishes 401/403, 429, 4xx, 5xx, and timeout as recoverable/non-recoverable outcomes.
 - [ ] The evidence matrix distinguishes Xero/QuickBooks sandbox evidence from Sage trial-business evidence on API 3.1 and is attached to the release record.
 
 ---
@@ -565,48 +610,134 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 - [ ] CSV uses fixed decimal formatting, RFC 4180 quoting, and formula-injection protection.
 - [ ] PDF or print-optimized output shows the same fields, totals, and a “customer-reported, not bank-verified” label.
 - [ ] Exports are organization- and role-scoped and contain no bank credentials.
-- [ ] Users can record paid, partially paid, failed, returned, or unknown with date, amount, reference, and note.
+- [ ] Users can record only the D7-approved customer-reported statuses with date, amount, reference, and note; all remain explicitly unverified.
 - [ ] Status history is append-only, idempotent, and audited.
-- [ ] Approved, exported, and customer-reported-paid states are visibly separate.
+- [ ] The API keeps approved, exported, and customer-reported-paid states distinct.
 - [ ] Export works when accounting sync is missing, failed, or blocked by currency.
 - [ ] No supplier payment is initiated, executed, or settled.
+- [ ] D12 interim boundary: payment exports may use deterministic groupings only. No persistent batch resource, lifecycle, membership management or batch history is allowed unless D12 Option B is approved; Ticket 44 remains conditional and owns that work only after separate approval.
+- [ ] Payment execution/provider paths remain disabled or guarded in MVP. No webhook changes status unless D7 approves a status-only provider boundary and signature verification, replay/idempotency protection, tenant/instruction binding and source-attributed audit are implemented.
+- [ ] Tests prove disallowed provider events cannot change status and no path initiates or confirms money movement.
 
 ### 32. AP dashboard, search, quota behavior, billing surface, and cleanup
 
-**What it delivers:** A user lands on an operational AP queue with one clear next action, can search and filter reliably, sees trial/allowance/seat state without it crowding the queue, and never sees personal-finance or free-tier surfaces in the business workspace.
+**What it delivers:** Dashboard APIs provide tenant-scoped counts, next-action state, filters and paginated results, and enforce business-workspace quota, billing and feature boundaries.
 
 **Blocked by:** 18, 23, 31.
 
-- [ ] The dashboard shows counts and one prioritized next action: Review invoice, Resolve exception, Approve bill, Sync to accounting, Review currency, Export payment instructions, or Report payment.
-- [ ] Search and filters cover number, supplier, amount, currency, date, status, and assignee, with URL-persisted state and server pagination.
-- [ ] Empty, loading, and error states explain the next step.
-- [ ] The manual no-connection state is visible and usable.
-- [ ] Quota warns at 80% and 100%; at the limit only new AI/OCR extraction pauses, while manual work, approvals, sync, export, and existing records continue.
-- [ ] The dashboard and settings link to the billing surface for trial, invoice allowance, and seats, without duplicating billing controls.
-- [ ] The invoice allowance and seat count are shown as separate meters; neither is implied by the other.
-- [ ] Personal finance is removed from navigation and redirected; its APIs are not exposed in the business workspace.
-- [ ] The vendor portal and bank-change collection are disabled but the code remains gated.
-- [ ] The Free plan card and Free price ID are removed; a trial state replaces them.
-- [ ] The integrations page shows all three providers, organization/business selection, status, capabilities, edition limits, currency limits, and the Sage verification state.
+- [ ] Dashboard summary APIs return tenant-scoped counts and a stable next-action code for review, exception, approval, sync, currency review, payment export or status reporting.
+- [ ] Server-side search/filter contracts cover number, supplier, amount, currency, date, status and assignee with bounded pagination.
+- [ ] APIs return safe, stable validation and failure responses.
+- [ ] Connection APIs expose the no-accounting-connection state while preserving manual AP behavior.
+- [ ] Quota APIs expose 80%/100% thresholds and state; at the cap only new AI/OCR extraction pauses, while manual work, approvals, sync, export and existing records continue.
+- [ ] Billing and seat APIs return separate allowance/seat values and permitted actions.
+- [ ] Personal-finance APIs are unavailable in the business workspace.
+- [ ] Vendor-portal and bank-change collection endpoints remain disabled or gated server-side.
+- [ ] Backend plan catalog has no permanent Free plan or Free price ID.
+- [ ] Integration APIs return supported providers, organization/business selection state, status, capabilities, edition/currency limits and Sage verification state.
 
 ### 33. Launch hardening and pilot readiness
 
-**What it delivers:** The complete AP MVP passes its acceptance gates in staging with real provider test invoices (Xero/QuickBooks sandbox and a Sage trial business), and the team has the runbooks and pilot onboarding needed to start.
+**What it delivers:** Backend/API, migration, security, worker and provider acceptance gates pass in staging with evidence from Xero/QuickBooks sandboxes and a Sage trial business.
 
 **Blocked by:** 5, 6, 30, 31, 32.
 
 - [ ] Every acceptance criterion in section 7 of the spec is green in staging.
 - [ ] Cross-tenant, RLS, decimal, duplicate-bill, webhook-replay, migration, and backup-restore tests pass in CI.
 - [ ] Each provider has recorded evidence for organization selection, imports, approved write, timeout reconciliation, and duplicate prevention: Xero and QuickBooks from their sandboxes, Sage from a trial business account on API 3.1.
-- [ ] The manual AP path is demonstrated end to end with no accounting connection, including an NGN invoice.
-- [ ] Signup completes with email OTP only; optional mobile/SMS does not gate any supported country.
-- [ ] Pricing, trial, seat, and allowance acceptance checks pass with approved values; no permanent free plan is present.
-- [ ] Public pricing and the authenticated billing surface show the correct GBP/USD values and no invented price.
-- [ ] Design and accessibility checks pass for keyboard, screen reader, reduced motion, mobile, and high-contrast AP work screens.
+- [ ] Backend manual AP APIs work end to end with no accounting connection and preserve NGN invoice amounts.
+- [ ] Signup/verification APIs support email OTP; optional mobile/SMS does not gate supported countries.
+- [ ] Backend pricing, trial, seat, and allowance contracts pass with approved values; no permanent Free plan is returned.
 - [ ] Supplier payment execution and bank connectivity remain disabled.
 - [ ] Operator runbooks cover stuck workers, provider outages, webhook replay, restore, customer-data deletion, and secret rotation.
-- [ ] Pilot onboarding is ready for 3–5 firms with a measured baseline and willingness-to-pay method.
 - [ ] The release record states which provider capabilities are verified and which are narrowed or unavailable.
+
+---
+
+## Supplemental backend/API tickets (34–39)
+
+These six tickets extend the proposed core backlog. Decisions D1, D2, D5, D6, D7 and D9 remain explicit implementation blockers for the affected behavior. Conditional workflows 40–44 remain only in `docs/engineering/tickets/REVIEW_DRAFT.md` and are not included here.
+
+### 34. Verify matching schema and allocation runtime state
+
+**What it delivers:** The team has source-backed evidence of the checked-in tolerance/allocation schema, the actual service read/write paths, and what remains unknown about deployed state, without changing code or data.
+
+**Blocked by:** None.
+
+- [ ] Inventory checked-in definitions, alterations, policies and indexes for matching tolerances and document-match allocations, including migration order and dependencies.
+- [ ] Trace tolerance reads and allocation writes/reads through services, repositories and tests; record fields and defaults.
+- [ ] Use only an authorized read-only non-production database connection, if available, to record catalog/RLS/migration-version evidence. If unavailable, retain deployed existence as unknown; do not infer it or query production.
+- [ ] Specify or run a migration-backed integration check for the tolerance query and allocation persistence; record the result or blocker.
+- [ ] Recommend any migration/runtime follow-up without implementing it in this investigation.
+- [ ] Record the D1/D2 decisions that source evidence cannot settle.
+
+### 35. Add tenant-scoped matching-tolerance storage and API
+
+**What it delivers:** Authorized workspace administrators can configure the approved matching policy, and the matcher can read one deterministic effective policy with its source and version.
+
+**Blocked by:** 34; decisions D1 and D2.
+
+- [ ] D1/D2 define supported scopes/precedence, transaction overrides, tax tolerance and field bounds before the persistence contract is frozen.
+- [ ] A versioned migration creates or reconciles tolerance storage, constraints, indexes and organization RLS; the canonical migration chain remains reproducible.
+- [ ] Tenant-scoped read/create/update/deactivate APIs use server-derived organization context and approved admin permission; cross-tenant identifiers fail safely.
+- [ ] Typed schemas use Decimal-safe financial values and return the configured rule plus effective rule/source/version.
+- [ ] Concurrent changes conflict rather than overwrite; all changes are durably audited.
+- [ ] The resolver is deterministic and tests cover approved precedence, defaults, invalid values, Decimal boundaries, permissions, RLS, migration behavior and integration with Ticket 22.
+- [ ] Ticket 22 consumes this single effective-policy contract; no second tolerance store or resolver is introduced.
+
+### 36. Align approval due dates and escalation behavior
+
+**What it delivers:** AP and payment approval deadlines and overdue processing follow one product-approved policy and remain consistent between queues and workers.
+
+**Blocked by:** 23; decision D9.
+
+- [ ] D9 approves due-date and escalation timing semantics, including payment-step deadlines, before behavior changes; no configurable SLA API is inferred.
+- [ ] Relevant pending steps carry the approved deadline; AP and payment flows do not silently diverge.
+- [ ] Overdue listing and scheduled escalation use the same approved boundary and handle null dates consistently.
+- [ ] Escalation records history/audit, sends the approved notification, and is idempotent under retries; it does not reassign an approver unless separately approved under D4.
+- [ ] Conflicting workflow and step deadlines are either used consistently or clearly retired from behavior.
+- [ ] Tests cover before/at/after deadline boundaries, null dates, both workflows, worker replay/concurrency, tenant scope, audit and notification failure.
+
+### 37. Add tenant-scoped intake security, allowlist, and quarantine APIs
+
+**What it delivers:** Authorized tenant users can administer sender-domain policy, inspect intake events and quarantined records, and release eligible files only after every required security gate passes.
+
+**Blocked by:** 5, 16; decision D5.
+
+- [ ] D5 defines who may administer allowlists, inspect quarantine and release items, with separate permissions and allowed states.
+- [ ] Proposed tenant-scoped APIs support allowlist read/create/update/deactivate, read-only effective authentication status, paginated quarantine/event lists, and typed release with reason and expected version. These are new APIs, not current behavior.
+- [ ] SPF/DKIM/DMARC status is derived from verified authentication/DNS observations; no API mutates DNS or accepts an unverified “verified” claim.
+- [ ] All queries/actions are organization-scoped, permission-checked, concurrency-safe and durably audited. Responses exclude raw email/document content, object paths, signed URLs and secrets.
+- [ ] Allowlisting never bypasses malware scanning, sender-authentication policy, or quarantine requirements. Allowlisted messages still pass every configured gate and remain quarantined when a gate fails.
+- [ ] Release requires a passing security rescan; scanner/policy failure leaves the item quarantined and cannot enqueue duplicate processing.
+- [ ] Tests cover upload/email origins; allowlisted malicious, unauthenticated and policy-failed messages; scanner/rescan failures; stale versions; duplicate release; permissions; pagination; RLS and tenant isolation.
+
+### 38. Add durable batch progress and retry status
+
+**What it delivers:** If D6 approves persistent batch monitoring, tenant-scoped APIs expose per-file progress and safely retry only eligible failures; batch monitor UI is deferred frontend work.
+
+**Blocked by:** 15; decision D6.
+
+- [ ] D6 defines batch persistence, states, retention, partial failure, retry eligibility and bounds before implementation.
+- [ ] Tenant-owned batch/items link to the existing upload/document lifecycle without creating a competing invoice state machine.
+- [ ] Proposed status/list response exposes safe item IDs, state, attempts, timestamps and stable error codes, never raw content or storage secrets.
+- [ ] Retry is permission-checked, idempotent, bounded and limited to approved retryable failures; concurrency/replay cannot create duplicate documents or jobs.
+- [ ] Tests cover partial failures, limits, retry exhaustion, replay/concurrency, tenant isolation, permissions and compatibility with single-document status.
+- [ ] If D6 rejects persistent customer-visible batches, retain per-document status/retry and mark these batch screens out of scope.
+
+### 39. Add accounting sync history and shared recovery contract
+
+**What it delivers:** Authorized AP users can inspect a tenant-safe history and progress timeline for provider bill syncs and retry eligible failures through one shared, idempotent contract.
+
+**Blocked by:** 25.
+
+- [ ] Ticket 25 provides the single provider-neutral sync-attempt identity, idempotency and outcome source; no competing job-history store is introduced.
+- [ ] Proposed tenant-scoped list/detail/current-status APIs expose provider, document reference, state, attempt count, safe error, retryability, timestamps and safe external reference, never credentials/raw payloads.
+- [ ] Active runs expose a bounded, sanitized, ordered progress/event timeline suitable for polling; raw provider logs/payloads are not returned.
+- [ ] Ticket 39 alone owns retry eligibility, orchestration, idempotency and retry history. Provider tickets 26, 27 and 29 supply provider-specific adapter behavior/error mapping and consume this contract; they do not implement duplicate retry policies, state machines or APIs.
+- [ ] Retry is rejected for succeeded, ambiguous, unsupported or non-retryable outcomes; preflight reconciliation prevents duplicate bills after timeout or replay.
+- [ ] Every attempt/retry records correlation ID, actor/system actor, timestamps, outcome and audit data. A response does not claim sync success until the provider outcome is confirmed.
+- [ ] Tests use fake provider transports and migration-backed tenant isolation, ordering, permission, retry and duplicate-prevention checks.
 
 ---
 
@@ -619,5 +750,6 @@ No Sage work is removed: Sage trial-business evidence, duplicate prevention, ret
 5. The approved trial terms are 14 days, 25 processed invoices, no card at signup, and read-only plus export at the end; they no longer gate publication.
 6. The optional SMS OTP decision needs provider cost/coverage/friction evidence and product-owner approval. Email OTP alone is sufficient and must remain available in Nigeria.
 7. The remaining product-owner decisions in section 9 of the spec still need sign-off; the signup field classification and frontend direction are recorded in the roadmap and spec.
-8. The product owner has not approved the 33-ticket split, including the new team/seat, pricing/billing, design, and public-pricing tickets and the separation of Sage reads (28) from Sage write-back (29).
+8. The product owner approved generation of the core 1–39 backlog. Conditional Stitch workflows 40–44 remain outside this proposal in `docs/engineering/tickets/REVIEW_DRAFT.md`.
 9. No tracker or `ready-for-agent` label has been configured, so this proposal must not be published as issues yet.
+10. Core implementation blockers remain explicit: D1/D2 for Ticket 35, D5 for Ticket 37, D6 for Ticket 38, D7 for Ticket 31's webhook/status boundary, D9 for Ticket 36, and D4 if direct reassignment is approved in Ticket 23. D3, D8, D10, D11 and D12 gate only conditional Tickets 40–44; provider-specific COA conflict resolution in Ticket 20 must be limited to verified provider capabilities.

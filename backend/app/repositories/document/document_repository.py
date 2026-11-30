@@ -800,7 +800,7 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
                 {
                     "last_exported_format": export_format,
                     "last_exported_by": str(exported_by),
-                    "last_exported_at": "now()",
+                    "last_exported_at": datetime.now(UTC).isoformat(),
                 }
             )
             .eq("id", str(document_id))
@@ -1244,7 +1244,7 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
                 {
                     "last_exported_format": export_format,
                     "last_exported_by": str(exported_by),
-                    "last_exported_at": "now()",
+                    "last_exported_at": datetime.now(UTC).isoformat(),
                 }
             )
             .eq("id", str(document_id))

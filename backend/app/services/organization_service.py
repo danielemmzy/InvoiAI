@@ -94,21 +94,103 @@ class OrganizationService:
         if draft and draft.get("completed"):
             raise HTTPException(status_code=409, detail="The completed workspace is no longer available.")
 
-        await self.onboarding_drafts.save(user.id, step=6, data=data.model_dump())
-        # The row-level RPC reserves one stable workspace ID for concurrent
-        # retries. The following organization bootstrap still uses separate
-        # Supabase calls with compensation; it is not a DB transaction.
-        workspace_id = await self.onboarding_drafts.claim_workspace_id(user.id)
-        workspace = await self.create_workspace(
-            user=user, workspace_type="business", name=data.name,
-            currency=data.currency.upper(), country=data.country.upper(),
-            company_size=data.company_size, workspace_id=workspace_id,
-            industry=data.industry, business_type=data.business_type,
-            monthly_invoice_volume=data.monthly_invoice_volume,
-            accounting_software=data.accounting_software,
+        display_name = data.name.strip()
+        country = data.country.upper()
+        currency = data.currency.upper()
+        workspace_candidate = uuid4()
+        plan = PlanType.FREE
+        features = {
+            "personal_mode": False,
+            "ai_enabled": True,
+            "copilot_enabled": True,
+            "analytics_enabled": True,
+            "embeddings_enabled": True,
+            "multi_currency": supports_feature(plan, Features.MULTI_CURRENCY),
+        }
+        organization = {
+            "name": display_name,
+            "slug": f"{self._slugify(display_name)}-{str(workspace_candidate)[:8]}",
+            "plan": plan.value,
+            "industry": data.industry,
+            "company_size": data.company_size,
+            "country": country,
+            "business_type": data.business_type,
+            "monthly_invoice_volume": data.monthly_invoice_volume,
+            "accounting_software": data.accounting_software,
+            "currency": currency,
+            "document_limit": document_limit_for(plan),
+            "features": features,
+        }
+        settings = {
+            "default_currency": currency,
+            "supported_currencies": [currency],
+            "timezone": "UTC",
+            "fiscal_year_start_month": 1,
+            "date_format": "YYYY-MM-DD",
+            "number_format": "1,234.56",
+            "default_language": "en",
+            "auto_analyze": True,
+            "ocr_language": "en",
+            "default_industry": data.industry,
+            "supported_document_types": ["invoice", "receipt"],
+            "approval_policy": {},
+            "duplicate_threshold": 85,
+            "duplicate_window_days": 90,
+            "duplicate_amount_tolerance": 0,
+            "fraud_sensitivity": "medium",
+            "auto_reject_fraud_score": 95,
+            "fraud_alert_email": None,
+            "auto_create_vendors": True,
+            "vendor_match_threshold": 85,
+            "require_vendor_verification": False,
+            "ai_enabled": True,
+            "ai_model_preference": "gpt-4o-mini",
+            "ai_temperature": 0,
+            "enable_embeddings": True,
+            "copilot_enabled": True,
+            "copilot_memory_days": 30,
+            "copilot_max_context_docs": 20,
+            "analytics_enabled": True,
+            "analytics_retention_months": 24,
+            "email_notifications": True,
+            "notification_email": None,
+            "slack_webhook_url": None,
+            "outbound_webhook_url": None,
+            "brand_color": None,
+            "custom_domain": None,
+            "sso_provider": None,
+            "sso_config": {},
+        }
+
+        try:
+            workspace_id = await self.organizations.complete_onboarding_workspace(
+                user_id=user.id,
+                workspace_candidate=workspace_candidate,
+                onboarding_data=data.model_dump(mode="json"),
+                organization=organization,
+                settings=settings,
+                month=self.usage.current_month(),
+            )
+            created = await self.organizations.get_organization(workspace_id)
+            if created is None or str(created.created_by) != str(user.id):
+                raise RuntimeError("Completed onboarding workspace could not be loaded")
+        except Exception as exc:
+            logger.exception("Atomic onboarding workspace completion failed for user_id=%s", user.id)
+            raise HTTPException(
+                status_code=500,
+                detail="Workspace setup could not be completed. Please try again.",
+            ) from exc
+
+        return WorkspaceSummary(
+            id=created.id,
+            name=created.name,
+            slug=created.slug,
+            type="business",
+            role=OrgRole.OWNER.value,
+            plan=created.plan,
+            currency=created.currency,
+            created_at=created.created_at,
         )
-        await self.onboarding_drafts.mark_completed(user.id, workspace_id)
-        return workspace
 
     # ======================================================
     # Internal helpers

@@ -29,6 +29,9 @@ class ExceptionService:
     async def list_open(self, org_id):
         return await self.repo.list_open(org_id)
 
+    async def list_open_page(self, org_id, **filters):
+        return await self.repo.list_open_page(org_id, **filters)
+
     async def list_for_document(self, org_id, document_id):
         return await self.repo.list_by_document(org_id, document_id)
 
@@ -48,7 +51,7 @@ class ExceptionService:
         document_id = UUID(exception["document_id"])
         if exception.get("exception_type") == "gl_coding_required" and not waive:
             # Acknowledge only after the actual line-level issue has been fixed.
-            lines = (await execute(self.db.table("document_line_items").select("id,metadata,gl_account").eq("org_id", str(org_id)).eq("document_id", str(document_id)))).data or []
+            lines = (await execute(self.db.table("document_line_items").select("id,metadata,gl_account,gl_account_id,gl_account_code,gl_account_name").eq("org_id", str(org_id)).eq("document_id", str(document_id)))).data or []
             if not lines:
                 raise ValueError("No invoice line items are saved. Open the source invoice, correct the lines, save, then recheck this exception.")
             accounts = (await execute(self.db.table("chart_of_accounts").select("id,account_code,account_name,is_postable,is_active").eq("org_id", str(org_id)))).data or []

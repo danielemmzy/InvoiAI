@@ -43,6 +43,39 @@ class OrganizationRepository(BaseRepository):
     ) -> Organization | None:
         return await self.create(organization)
 
+    async def complete_onboarding_workspace(
+        self,
+        *,
+        user_id: UUID,
+        workspace_candidate: UUID,
+        onboarding_data: dict,
+        organization: dict,
+        settings: dict,
+        month,
+    ) -> UUID:
+        """Atomically create or resume the first onboarding workspace."""
+        response = await execute(
+            self.db.rpc(
+                "complete_onboarding_workspace",
+                {
+                    "p_user_id": str(user_id),
+                    "p_workspace_candidate": str(workspace_candidate),
+                    "p_data": onboarding_data,
+                    "p_organization": organization,
+                    "p_settings": settings,
+                    "p_month": month.isoformat(),
+                },
+            )
+        )
+        value = getattr(response, "data", None)
+        if isinstance(value, list):
+            value = value[0] if value else None
+        if isinstance(value, dict):
+            value = value.get("complete_onboarding_workspace") or value.get("workspace_id")
+        if not value:
+            raise RuntimeError("Unable to complete onboarding workspace")
+        return UUID(str(value))
+
     async def get_organization(
     self,
     org_id: UUID,

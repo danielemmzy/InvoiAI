@@ -9,6 +9,31 @@ class InvoiceExceptionRepository(BaseRepository):
     table_name="invoice_exceptions"; mapper=InvoiceExceptionMapper
     async def list_open(self, org_id: UUID):
         return self._many(await execute(self.table().select("*").eq("org_id",str(org_id)).in_("status",["open","in_review","escalated"]).order("created_at",desc=True)))
+
+    async def list_open_page(
+        self,
+        org_id: UUID,
+        *,
+        limit: int = 25,
+        status: str | None = None,
+        exception_type: str | None = None,
+        severity: str | None = None,
+        vendor_id: UUID | None = None,
+        cursor_created_at: datetime | None = None,
+        cursor_id: UUID | None = None,
+    ) -> tuple[list[dict], int, bool]:
+        response = await execute(self.db.rpc("ap_exception_queue_page", {
+            "p_org_id": str(org_id),
+            "p_limit": limit,
+            "p_status": status,
+            "p_exception_type": exception_type,
+            "p_severity": severity,
+            "p_vendor_id": str(vendor_id) if vendor_id else None,
+            "p_cursor_created_at": cursor_created_at.isoformat() if cursor_created_at else None,
+            "p_cursor_id": str(cursor_id) if cursor_id else None,
+        }))
+        result = (response.data or [{}])[0]
+        return result.get("items") or [], int(result.get("total") or 0), bool(result.get("has_more"))
     async def list_by_document(self, org_id: UUID, document_id: UUID):
         return self._many(await execute(self.table().select("*").eq("org_id",str(org_id)).eq("document_id",str(document_id)).order("created_at",desc=True)))
     async def create_exception(self, exc: InvoiceException): return await self.create(exc)

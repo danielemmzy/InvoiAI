@@ -18,6 +18,7 @@ from app.core.authorization import require_permission
 from app.core.limiter import limiter
 from app.core.redis import get_redis
 from app.core.supabase import get_supabase
+from app.core.cursor import cursor_scope, decode_cursor, encode_cursor
 from app.services.ap.exception_service import ExceptionService
 from app.services.document.document_upload_service import DuplicateDocumentError
 from app.services.ap.approval_bridge import APApprovalBridge
@@ -30,8 +31,10 @@ from app.services.ap.provider.accounting_provider import (
     NoActiveAccountingProviderError,
     get_accounting_provider,
 )
+from app.schemas.ap_exception import APExceptionQueueResponse
 
 from app.core.enum.ap import InvoiceAPStatus
+from app.core.enum.ap import APExceptionType
 from app.services.ap.invoice_state_machine import InvoiceStateMachine
 from app.workers.ap_matching_worker import APMatchingWorker
 from app.workers.ap_coding_worker import APCodingWorker
@@ -354,6 +357,57 @@ async def list_exceptions(
     for row in payload:
         row["document"] = by_id.get(str(row.get("document_id")))
     return payload
+
+
+@router.get("/exceptions/queue", response_model=APExceptionQueueResponse)
+async def list_exception_queue(
+    limit: int = Query(default=25, ge=1, le=100),
+    cursor: str | None = Query(default=None, max_length=2048),
+    status: Literal["open", "in_review", "escalated"] | None = None,
+    exception_type: APExceptionType | None = None,
+    severity: str | None = Query(default=None, min_length=1, max_length=32),
+    vendor_id: UUID | None = None,
+    ctx: OrganizationContext = Depends(get_org_context),
+    _: None = Depends(require_permission(VIEW_FINANCE)),
+):
+    exception_type_value = exception_type.value if exception_type else None
+    scope = cursor_scope(ctx.org_id, status, exception_type_value, severity, vendor_id)
+    cursor_created_at = cursor_id = None
+    if cursor:
+        try:
+            data = decode_cursor(cursor)
+            if data.get("scope") != scope:
+                raise ValueError("Cursor does not match these filters.")
+            cursor_created_at = datetime.fromisoformat(data["created_at"])
+            cursor_id = UUID(data["id"])
+            if cursor_created_at.tzinfo is None:
+                raise ValueError("Cursor timestamp must include a timezone.")
+        except (ValueError, KeyError, TypeError) as exc:
+            raise HTTPException(status_code=422, detail="Invalid exception queue cursor.") from exc
+
+    items, total, has_more = await ExceptionService().list_open_page(
+        ctx.org_id,
+        limit=limit,
+        status=status,
+        exception_type=exception_type_value,
+        severity=severity,
+        vendor_id=vendor_id,
+        cursor_created_at=cursor_created_at,
+        cursor_id=cursor_id,
+    )
+    next_cursor = None
+    if has_more and items:
+        last = items[-1]
+        next_cursor = encode_cursor({
+            "v": 1,
+            "scope": scope,
+            "created_at": last["created_at"],
+            "id": str(last["id"]),
+        })
+    return {
+        "items": items,
+        "page": {"limit": limit, "total": total, "next_cursor": next_cursor, "has_more": has_more},
+    }
 
 
 @router.get("/exceptions/{document_id}")
@@ -1401,6 +1455,7 @@ def _dashboard_filters(
     currency: str | None = None,
     reporting_currency: str | None = None,
     search: str | None = None,
+    ap_status: str | None = None,
 ) -> APDashboardFilters:
     if date_from and date_to and date_from > date_to:
         raise HTTPException(status_code=422, detail="date_from must be before or equal to date_to")
@@ -1408,9 +1463,11 @@ def _dashboard_filters(
         "received", "extracting", "validating", "matching", "coding",
         "awaiting_approval", "approved", "syncing_to_erp", "payment_ready",
         "paid", "reconciled", "match_exception", "coding_exception", "rejected",
-        "on_hold", "overdue",
+        "on_hold", "overdue", "open", "partially_paid",
     }:
         raise HTTPException(status_code=422, detail="Unsupported AP invoice status")
+    if ap_status and ap_status not in {status.value for status in InvoiceAPStatus}:
+        raise HTTPException(status_code=422, detail="Unsupported AP workflow status")
     if priority and priority not in {"low", "medium", "high", "urgent"}:
         raise HTTPException(status_code=422, detail="Unsupported invoice priority")
 
@@ -1423,6 +1480,7 @@ def _dashboard_filters(
         currency=currency.upper() if currency else None,
         reporting_currency=reporting_currency.upper() if reporting_currency else None,
         search=search,
+        ap_status=ap_status,
     )
 
 
@@ -1466,13 +1524,24 @@ async def ap_dashboard_invoices(
     currency: str | None = None,
     reporting_currency: str | None = None,
     search: str | None = None,
+    ap_status: InvoiceAPStatus | None = None,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    sort_by: Literal["issue_date", "created_at", "due_date", "amount"] = Query(default="issue_date"),
+    sort_order: Literal["asc", "desc"] = Query(default="desc"),
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(VIEW_FINANCE)),
 ):
     filters = _dashboard_filters(
-        date_from, date_to, vendor_id, status, priority, currency, reporting_currency, search
+        date_from,
+        date_to,
+        vendor_id,
+        status,
+        priority,
+        currency,
+        reporting_currency,
+        search,
+        ap_status.value if ap_status else None,
     )
     try:
         return await get_container().ap_dashboard_service.list_invoices(
@@ -1480,6 +1549,8 @@ async def ap_dashboard_invoices(
             filters,
             limit,
             offset,
+            sort_by,
+            sort_order,
         )
     except FXRateUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

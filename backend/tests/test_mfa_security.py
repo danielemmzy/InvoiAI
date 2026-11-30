@@ -82,12 +82,12 @@ def test_access_token_validation_preserves_verified_supabase_assurance_claims(mo
 def test_user_auth_client_is_request_scoped_and_uses_only_the_verified_access_token(monkeypatch):
     clients = []
 
-    def create_client(_url, _key):
+    def create_supabase_client(_url, _key):
         client = SimpleNamespace(auth=SimpleNamespace(set_session=lambda access, refresh: (access, refresh)))
         clients.append(client)
         return client
 
-    monkeypatch.setattr(supabase_core, "create_client", create_client)
+    monkeypatch.setattr(supabase_core, "create_supabase_client", create_supabase_client)
     monkeypatch.setattr(supabase_core.settings, "supabase_url", "https://example.supabase.co")
     monkeypatch.setattr(supabase_core.settings, "supabase_anon_key", "anon")
 

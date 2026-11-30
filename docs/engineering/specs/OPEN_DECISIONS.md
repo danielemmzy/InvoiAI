@@ -1,0 +1,26 @@
+# Open product and architecture decisions
+
+These questions block final contract decisions. This document records ambiguity; it does not choose on the product owner's behalf.
+
+| ID | Decision needed | Evidence / impact | Safe interim boundary |
+|---|---|---|---|
+| D1 | Are matching tolerances organization-only or can invoice transactions override them? What scope precedence is approved? | Roadmap says per organization and transaction. MatchingService currently reads vendor/document-type/org rows with vendor > type > org precedence. No tolerance table creation migration found. | Preserve deterministic matching; do not expose tolerance admin API until semantics/schema are approved. |
+| D2 | Does launch matching require an explicit tax tolerance? | Existing ticket proposal mentions tax tolerance; service fields observed are quantity %, price %, amount absolute and match mode. | Validate extracted tax arithmetic; do not add tax match-rule semantics without decision. |
+| D3 | Is supplier statement import/reconciliation part of AP MVP? | Stitch shows it; current vendor statement endpoint is read-only and roadmap does not clearly confirm statement matching as a launch workflow. | Keep read-only statement behavior; no new import or ledger reconciliation mutation. |
+| D4 | Are direct approval-step reassignment and escalation required? | Claim and delegation routes exist, but no direct reassignment/escalation endpoint; mockups show such controls. | Claim eligible group steps and configured approvals only; no general reassignment/escalation API. |
+| D5 | Who may inspect/release quarantine and administer sender-domain allowlists? | No API/policy exists; changes affect malicious-file and sender controls. | Fail closed; authorized admin/reviewer review only after a permission matrix is approved. |
+| D6 | Are persistent upload batches customer-visible, and who can pause/resume/replay workers? | Current batch upload response exists, but no batch resource or worker controls; platform operations may be separate from customer APIs. | Per-document status/retry only; no global controls or DLQ surface. |
+| D7 | Which payment statuses are permitted as customer-reported, and should any inbound provider webhook remain enabled? | Payment code includes provider abstractions/workers/webhook routes; roadmap only approves export and customer-reported state. | Disable transfer execution; label any manually entered state unverified. |
+| D8 | Is a reporting export/audit snapshot required for MVP? | Stitch has an audit snapshot screen; roadmap defers advanced/custom reports. | Existing dashboard/aging only; no new snapshot/risk API. |
+| D9 | Is the current two-day AP approval due date and escalation behavior correct, and should payment approval steps also receive a step-level due date? | APApprovalBridge sets step due date to +2 days and workflow escalation_due +3 days; worker runs every 15 minutes and marks steps escalated based on step due_date. Payment workflow dates are set but payment steps omit due_date. No configurable SLA API exists. | Do not invent SLA settings. Resolve the +2/+3 mismatch and payment-step behavior; retain current implementation until decided and covered by tests. |
+| D10 | What operational team owns queue-health alerts, thresholds, retention, and access to cross-tenant worker diagnostics? | Workers and an observability module exist, but active exporters/alert integrations and operator policy are not verified. | Document application event/metric requirements; defer infrastructure products and numeric alert thresholds to an ops decision. |
+| D11 | Is a vendor dispute notice/response workflow part of AP scope? | A Stitch invoice screen depicts it; no dedicated backend workflow/API was found and the roadmap does not establish supplier dispute communications as an MVP capability. | Keep rejection reason/history; do not add supplier communications or dispute state until approved. |
+| D12 | Are generated payment batches only deterministic export groupings, or persistent server-side resources with lifecycle/status/history? | **Option A:** Keep batches as deterministic export groupings under Ticket 31; no persistent batch entity/API, simpler recovery and audit scope. **Option B:** Add a server-side batch resource under Ticket 44; this requires approved lifecycle states, membership/immutability rules, retention, permissions and stale-export behavior. The crosswalk does not verify an existing batch resource. A persistent lifecycle expands schema, API, audit and operational responsibilities. | Until decided, Ticket 31 owns deterministic payment-instruction export only. Do not add a persistent batch entity or management API; if Option B is approved, implement conditional Ticket 44. Remittance matching/import remains out of scope under spec 08. |
+
+## Non-negotiable constraints (not open decisions)
+
+- InvoiAI does not hold funds, initiate or execute supplier payments in MVP.
+- Humans make approval, coding, tax and payment decisions; AI does not approve or post.
+- No unsupported claim of sanctions, bank, tax or external verification.
+- Tenant isolation, role checks, segregation of duties and financial auditability apply to all capabilities.
+- Do not add auth/onboarding screen specs or unsupported ERP providers.
