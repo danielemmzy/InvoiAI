@@ -32,5 +32,6 @@
 --   20261129_org_member_rls_recursion.sql
 --   20261129_same_org_foreign_keys.sql
 --   20261130_atomic_member_removal_audit.sql
+--   20261201_atomic_approval_authority_audit.sql
 --   20261201_atomic_approval_delegation_audit.sql
 -- Keep this manifest synchronized whenever a migration is added.

@@ -43,6 +43,22 @@ class ApprovalAuthorityRepository:
             )
         ).data[0]
 
+    async def upsert_with_audit(
+        self, org_id: UUID, membership_id: UUID, data: dict, *, actor_id: UUID
+    ):
+        response = await execute(
+            self.db.rpc(
+                "upsert_approval_authority_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_membership_id": str(membership_id),
+                    "p_actor_id": str(actor_id),
+                    "p_data": {**data, "limit_amount": str(data["limit_amount"])},
+                },
+            )
+        )
+        return response.data
+
     async def deactivate(self, org_id: UUID, membership_id: UUID, approval_type: str):
         response = await execute(
             self._table()

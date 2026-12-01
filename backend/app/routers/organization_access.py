@@ -89,9 +89,12 @@ async def upsert_authority(
     data = payload.model_dump(mode="json")
     data["currency"] = data["currency"].upper()
     data["limit_amount"] = str(payload.limit_amount)
-    return await get_container().approval_authority_service.authorities.upsert(
-        ctx.org_id, payload.membership_id, data
+    result = await get_container().approval_authority_service.authorities.upsert_with_audit(
+        ctx.org_id, payload.membership_id, data, actor_id=UUID(ctx.user_id)
     )
+    if result is None:
+        raise HTTPException(status_code=404, detail="Membership not found")
+    return result
 
 
 @router.get("/delegations")
