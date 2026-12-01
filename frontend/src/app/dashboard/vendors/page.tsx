@@ -28,7 +28,7 @@ export default function VendorsPage() {
         <div>
           <div className="eyebrow">Accounts payable</div>
           <h1 className="page-title">Vendors</h1>
-          <p className="page-subtitle">Every vendor you've ever paid, with a live risk read and their open balance.</p>
+          <p className="page-subtitle">Every vendor you&apos;ve ever paid, with a live risk read and their open balance.</p>
         </div>
       </div>
 

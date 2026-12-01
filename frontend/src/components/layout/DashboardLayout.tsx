@@ -11,7 +11,7 @@
 // button, closed by a backdrop tap or by navigating), matching the
 // same pattern already used on the marketing site's mobile nav.
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Upload, Zap, LogOut, LayoutDashboard, FileText, ShieldAlert, ShoppingCart, CheckCircle2, Users, Sparkles, Settings, CreditCard, Plug, Wallet, ArrowDown, ArrowUp, Calendar, Target, Building2 } from "lucide-react";
@@ -60,8 +60,9 @@ const PERSONAL_NAV = [
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const pathname = usePathname();
+  const mobileOpen = mobileOpenPath === pathname;
   const { user, logout } = useAuth();
   const activeWorkspace = useAppStore((s) => s.activeWorkspace);
 
@@ -78,17 +79,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // Close the mobile drawer automatically whenever the route changes —
   // without this, picking a link leaves the drawer sitting open over
   // the new page underneath it.
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
   return (
     <div className="dash-layout">
       {/* Backdrop — mobile only, closes the drawer on tap */}
       {mobileOpen && (
         <div
           className="sidebar-backdrop"
-          onClick={() => setMobileOpen(false)}
+          onClick={() => setMobileOpenPath(null)}
           aria-hidden="true"
         />
       )}
@@ -109,7 +106,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </Link>
           <button
             className="sidebar-mobile-close"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => setMobileOpenPath(null)}
             aria-label="Close navigation"
           >
             <X size={18} />
@@ -181,7 +178,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="topbar-left">
             <button
               className="topbar-hamburger"
-              onClick={() => setMobileOpen(true)}
+              onClick={() => setMobileOpenPath(pathname)}
               aria-label="Open navigation"
               aria-expanded={mobileOpen}
             >

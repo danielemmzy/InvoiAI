@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Building2,
@@ -14,6 +14,7 @@ import {
   useCreateWorkspace,
   useWorkspaces,
 } from "@/hooks/useWorkspaces";
+import { useSearchParams } from "next/navigation";
 
 import type {
   CompanySize,
@@ -88,6 +89,11 @@ const COMPANY_SIZES: {
 ];
 
 export default function WorkspacePage() {
+  return <Suspense fallback={<div className="workspace-page" aria-busy="true" />}><WorkspacePageContent /></Suspense>;
+}
+
+function WorkspacePageContent() {
+  const searchParams = useSearchParams();
   const {
     data: workspaces,
     isLoading,
@@ -96,7 +102,10 @@ export default function WorkspacePage() {
 
   const createWorkspace = useCreateWorkspace();
 
-  const [type, setType] = useState<WorkspaceType | null>(null);
+  const [type, setType] = useState<WorkspaceType | null>(() => {
+    const requested = searchParams.get("create");
+    return requested === "personal" || requested === "business" ? requested : null;
+  });
   const [businessName, setBusinessName] = useState("");
   const [companySize, setCompanySize] =
     useState<CompanySize | null>(null);
@@ -119,26 +128,10 @@ export default function WorkspacePage() {
    */
 
   useEffect(() => {
-    const requested =
-      typeof window !== "undefined"
-        ? new URLSearchParams(window.location.search).get("create")
-        : null;
-
-    if (
-      requested === "personal" &&
-      personalExists
-    ) {
+    if (searchParams.get("create") === "personal" && personalExists) {
       window.location.replace("/dashboard");
-      return;
     }
-
-    if (
-      requested === "personal" ||
-      requested === "business"
-    ) {
-      setType(requested);
-    }
-  }, [personalExists]);
+  }, [personalExists, searchParams]);
 
   /*
    * ============================================================

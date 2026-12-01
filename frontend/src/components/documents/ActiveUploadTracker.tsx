@@ -3,18 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronRight, Loader2, X, XCircle } from "lucide-react";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, type Query } from "@tanstack/react-query";
 import { documentsApi } from "@/api/documents";
 import { useAppStore } from "@/store/useAppStore";
+import type { DocumentIntelligence } from "@/api/documents";
 
 const KEY = "invoiai-active-document-ids";
 const DISMISSED_KEY = "invoiai-dismissed-document-notifications";
 
 export default function ActiveUploadTracker() {
   const ws = useAppStore((s) => s.activeWorkspace?.id);
-  const [ids, setIds] = useState<string[]>([]);
-
   const readIds = () => {
+    if (typeof window === "undefined") return [];
     try {
       const active = JSON.parse(localStorage.getItem(KEY) || "[]");
       const dismissed = JSON.parse(localStorage.getItem(DISMISSED_KEY) || "[]");
@@ -24,6 +24,8 @@ export default function ActiveUploadTracker() {
       return [];
     }
   };
+
+  const [ids, setIds] = useState<string[]>(readIds);
 
   const dismiss = (id: string) => {
     try {
@@ -38,7 +40,6 @@ export default function ActiveUploadTracker() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    setIds(readIds());
     const onStorage = () => setIds(readIds());
     window.addEventListener("storage", onStorage);
     const timer = window.setInterval(onStorage, 2000);
@@ -50,7 +51,7 @@ export default function ActiveUploadTracker() {
       queryKey: ["upload-tracker", ws, id],
       queryFn: () => documentsApi.getIntelligence(id),
       enabled: !!ws,
-      refetchInterval: (q: any) => {
+      refetchInterval: (q: Query<DocumentIntelligence>) => {
         const d = q.state.data?.document;
         const intelligenceStatus = String(d?.intelligence_status || "not_requested").toLowerCase();
         const step = String(d?.processing_step || "").toLowerCase();
@@ -81,7 +82,7 @@ export default function ActiveUploadTracker() {
     const terminalIds = items
       .filter((item) => {
         if (item.isError) return true;
-        const d: any = item.document;
+        const d = item.document;
         const intelligenceStatus = String(d?.intelligence_status || "not_requested").toLowerCase();
         const step = String(d?.processing_step || "").toLowerCase();
         return (
@@ -100,7 +101,6 @@ export default function ActiveUploadTracker() {
     const terminalSet = new Set(terminalIds);
     const nextIds = ids.filter((id) => !terminalSet.has(id));
     localStorage.setItem(KEY, JSON.stringify(nextIds));
-    setIds(nextIds);
   }, [items, ids]);
 
   if (!items.length) return null;
@@ -116,7 +116,7 @@ export default function ActiveUploadTracker() {
       </div>
       <div style={{ display: "grid", gap: 10 }}>
         {items.map((item) => {
-          const d: any = item.document;
+          const d = item.document;
           const failed = d?.processing_step === "failed" || d?.status === "failed";
           const ready = !!item.ready;
           return (

@@ -117,7 +117,7 @@ export default function DocsPage() {
               Create a free account and choose a mode. Business mode is
               for teams running on QuickBooks or Xero; Personal mode
               is for individual budgeting. You can invite teammates
-              later — mode doesn't lock you in.
+              later — mode doesn&apos;t lock you in.
             </p>
             <ol>
               <li><strong>Sign up</strong> — email and password, no card required.</li>
@@ -125,7 +125,7 @@ export default function DocsPage() {
               <li><strong>Connect or upload</strong> — link QuickBooks/Xero for existing records, or start uploading documents right away.</li>
             </ol>
             <div className="docs-callout">
-              You don't need an accounting platform connected to start.
+              You don&apos;t need an accounting platform connected to start.
               Manual upload works from day one — sync is additive, not required.
             </div>
           </section>
@@ -163,7 +163,7 @@ export default function DocsPage() {
             <ul>
               <li>Pick the closest industry for sharper field extraction — 12 are supported today.</li>
               <li>Exact duplicate files are rejected automatically by content hash.</li>
-              <li>Processing is asynchronous — you'll see a status change from <em>processing</em> to <em>needs review</em> or <em>approved</em> within seconds.</li>
+              <li>Processing is asynchronous — you&apos;ll see a status change from <em>processing</em> to <em>needs review</em> or <em>approved</em> within seconds.</li>
             </ul>
           </section>
 
@@ -206,7 +206,7 @@ export default function DocsPage() {
           <section id="insights">
             <h2>Insights & the daily scan</h2>
             <p>
-              Once you're syncing real data, a daily analyzer pass looks
+              Once you&apos;re syncing real data, a daily analyzer pass looks
               for cash-runway risk, overdue receivables, vendor price
               increases, spending anomalies, and duplicate charges — pure
               computation, no AI guesswork. Findings appear as a ranked
@@ -228,9 +228,9 @@ export default function DocsPage() {
             </p>
             <p>Try asking things like:</p>
             <ul>
-              <li>"Which vendor increased prices most this month?"</li>
-              <li>"What's my cash runway right now?"</li>
-              <li>"Draft a follow-up for my most overdue customer."</li>
+              <li>&quot;Which vendor increased prices most this month?&quot;</li>
+              <li>&quot;What&apos;s my cash runway right now?&quot;</li>
+              <li>&quot;Draft a follow-up for my most overdue customer.&quot;</li>
             </ul>
           </section>
 
@@ -253,7 +253,7 @@ export default function DocsPage() {
           <section id="faq">
             <h2>FAQ</h2>
             <p><strong>Does InvoiAI replace QuickBooks or Xero?</strong> No — it sits on top of them. Your accounting platform stays the source of truth for your ledger; InvoiAI adds verification, sync, and insight on top.</p>
-            <p><strong>What happens to a rejected document?</strong> It's marked rejected with the approver's comment attached, and never syncs to your accounting platform.</p>
+            <p><strong>What happens to a rejected document?</strong> It&apos;s marked rejected with the approver&apos;s comment attached, and never syncs to your accounting platform.</p>
             <p><strong>Can I export without connecting an integration?</strong> Yes — Excel and CSV export work on every plan with no integration required.</p>
             <p><strong>Is my data used to train models?</strong> No — your documents and financial data are used only to serve your account.</p>
           </section>

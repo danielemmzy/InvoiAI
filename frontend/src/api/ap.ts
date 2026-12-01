@@ -31,6 +31,25 @@ export interface APException {
   document?: { id: string; document_number?: string | null; vendor_name?: string | null; file_name?: string | null; total_amount?: number | string | null; currency?: string | null; ap_status?: string | null } | null;
 }
 
+export interface MatchingPurchaseOrder {
+  id: string;
+  po_number?: string;
+  vendor_id?: string | null;
+  vendor_name?: string | null;
+  amount?: number;
+  currency?: string;
+  is_open?: boolean;
+}
+
+export interface MatchingReceipt {
+  id: string;
+  receipt_number?: string | null;
+  purchase_order_id?: string;
+  status?: string;
+  received_at?: string;
+  goods_receipt_lines?: Array<{ description?: string; quantity_received?: number }>;
+}
+
 export interface APStatus {
   id: string;
   ap_enabled?: boolean;
@@ -84,6 +103,11 @@ export interface InvoiceCoding {
   reasoning?: string | null;
 }
 
+export interface APLineCodingSaveResponse {
+  saved: boolean;
+  gl_account: ChartOfAccount | null;
+}
+
 export const apApi = {
   listChartOfAccounts: async (includeInactive = false) =>
     (await client.get<ChartOfAccount[]>("/ap/chart-of-accounts", { params: includeInactive ? { include_inactive: true } : undefined })).data,
@@ -101,7 +125,7 @@ export const apApi = {
   getCodings: async (documentId: string) => (await client.get<InvoiceCoding[]>(`/ap/codings/${documentId}`)).data,
   approveCodings: async (documentId: string) => (await client.post(`/ap/codings/${documentId}/approve`)).data,
   saveLineCoding: async (documentId: string, lineItemId: string, body: { gl_account_id: string; amount?: number }) =>
-    (await client.put<{ saved: boolean; gl_account: any }>(`/ap/codings/${documentId}/line/${lineItemId}`, body)).data,
+    (await client.put<APLineCodingSaveResponse>(`/ap/codings/${documentId}/line/${lineItemId}`, body)).data,
   createCodingRule: async (body: {
     name: string;
     description?: string;
@@ -119,8 +143,8 @@ export const apApi = {
   selectInvoice: async (documentId: string) => (await client.post(`/ap/documents/${documentId}/select`)).data,
   run: async (documentId: string, body: APRunRequest) => (await client.post(`/ap/documents/${documentId}/run`, body)).data,
   submitForApproval: async (documentId: string) => (await client.post(`/ap/documents/${documentId}/submit-for-approval`)).data,
-  listMatchingPurchaseOrders: async (vendorId?: string) => (await client.get(`/ap/matching/purchase-orders${vendorId ? `?vendor_id=${encodeURIComponent(vendorId)}` : ""}`)).data,
-  listMatchingReceipts: async (purchaseOrderId: string) => (await client.get(`/ap/matching/receipts/${purchaseOrderId}`)).data,
+  listMatchingPurchaseOrders: async (vendorId?: string) => (await client.get<MatchingPurchaseOrder[]>(`/ap/matching/purchase-orders${vendorId ? `?vendor_id=${encodeURIComponent(vendorId)}` : ""}`)).data,
+  listMatchingReceipts: async (purchaseOrderId: string) => (await client.get<MatchingReceipt[]>(`/ap/matching/receipts/${purchaseOrderId}`)).data,
   uploadReferenceDocument: async (file: File, referenceType: "purchase_order" | "goods_receipt") => {
     const form = new FormData();
     form.append("file", file);
@@ -357,10 +381,8 @@ export const apDashboardApi = {
   },
 };
 
-export namespace apDashboardApi {
-  export type SummaryFilters = APDashboardFilters;
-  export type InvoiceFilters = APDashboardFilters & { limit?: number; offset?: number };
-}
+export type APDashboardSummaryFilters = APDashboardFilters;
+export type APDashboardInvoiceFilters = APDashboardFilters & { limit?: number; offset?: number };
 
 /* ════════════════════════════════════════════════════════════
    AP Workflow Engine — routing rules, approval groups (pooled

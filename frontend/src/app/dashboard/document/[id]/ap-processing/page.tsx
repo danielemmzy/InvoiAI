@@ -41,9 +41,9 @@ export default function APProcessingPage() {
           const doc = await apApi.getCodings(invoiceId);
           // Actually we need a different endpoint for line items
           // For now, let's use the status endpoint which might have line items or fetch from documents
-          return [] as any[];
+          return [] as typeof lineItems;
         } catch {
-          return [] as any[];
+          return [] as typeof lineItems;
         }
       }),
     ]);

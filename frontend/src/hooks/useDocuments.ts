@@ -1,19 +1,17 @@
 "use client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { documentsApi, exportApi } from "@/api/documents";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 
 export function useDocuments(industryFilter?: string, query?: string) {
-  const [offset, setOffset] = useState(0);
+  const filterKey = `${industryFilter ?? ""}\u0000${query ?? ""}`;
+  const [page, setPage] = useState({ filterKey, offset: 0 });
+  const offset = page.filterKey === filterKey ? page.offset : 0;
   const limit = 20;
   const ws = useAppStore((s) => s.activeWorkspace?.id);
-
-  useEffect(() => {
-    setOffset(0);
-  }, [industryFilter, query]);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["documents", ws, offset, industryFilter, query],
@@ -34,8 +32,8 @@ export function useDocuments(industryFilter?: string, query?: string) {
     refetch,
     offset,
     limit,
-    nextPage: () => setOffset((o) => o + limit),
-    prevPage: () => setOffset((o) => Math.max(0, o - limit)),
+    nextPage: () => setPage((current) => ({ filterKey, offset: (current.filterKey === filterKey ? current.offset : 0) + limit })),
+    prevPage: () => setPage((current) => ({ filterKey, offset: Math.max(0, (current.filterKey === filterKey ? current.offset : 0) - limit) })),
     hasMore: (data?.count ?? 0) > offset + limit,
     hasPrev: offset > 0,
   };

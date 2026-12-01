@@ -48,7 +48,7 @@ export default function PurchaseOrdersPage() {
         <div>
           <div className="eyebrow">Procurement</div>
           <h1 className="page-title">Purchase orders</h1>
-          <p className="page-subtitle">Every PO you've issued, and how much of it has been matched to an invoice.</p>
+          <p className="page-subtitle">Every PO you&apos;ve issued, and how much of it has been matched to an invoice.</p>
         </div>
       </div>
 

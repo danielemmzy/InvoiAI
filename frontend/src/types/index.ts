@@ -99,9 +99,22 @@ export interface DocumentIntelligence {
   ocr: { raw_text?: string; pages?: Array<{ page_number?: number; text?: string }>; tables_detected?: Array<Record<string, unknown>>; key_value_pairs?: Record<string, unknown>; page_count?: number; confidence_score?: number | string; engine?: string; engine_version?: string; processing_ms?: number; } | null;
   line_items: Array<Record<string, unknown>>;
   structured_data?: Record<string, unknown> | null;
-  analysis: any | null;
+  analysis: {
+    summary?: string;
+    confidence?: number;
+    fields?: Record<string, unknown>;
+    [key: string]: unknown;
+  } | null;
   embedding: { model_used?: string; created_at?: string } | null;
-  vendor: any | null;
+  vendor: {
+    id?: string;
+    name?: string;
+    risk_score?: number;
+    risk_level?: string;
+    is_verified?: boolean;
+    is_blocked?: boolean;
+    [key: string]: unknown;
+  } | null;
   vendor_embedding_ready: boolean;
   ready: boolean;
   actions: string[];
@@ -110,6 +123,9 @@ export interface DocumentIntelligence {
 export interface Industry {
   value: string;
   label: string;
+  slug?: string;
+  id?: string;
+  name?: string;
 }
 
 export interface Subscription {

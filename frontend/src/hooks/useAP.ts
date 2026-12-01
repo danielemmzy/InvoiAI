@@ -2,7 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { apApi, apDashboardApi, integrationsApi } from "@/api/ap";
+import {
+  apApi,
+  apDashboardApi,
+  integrationsApi,
+  type APDashboardInvoiceFilters,
+  type APDashboardSummaryFilters,
+} from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 
@@ -93,7 +99,7 @@ export function useSyncSuppliers() {
 
 /* ── AP dashboard: summary, trends, invoices, aging, vendor statements ── */
 
-export function useAPSummary(filters?: apDashboardApi.SummaryFilters) {
+export function useAPSummary(filters?: APDashboardSummaryFilters) {
   const { key, enabled } = useWorkspaceKey("ap-summary", JSON.stringify(filters ?? {}));
   return useQuery({
     queryKey: key,
@@ -103,7 +109,7 @@ export function useAPSummary(filters?: apDashboardApi.SummaryFilters) {
   });
 }
 
-export function useAPInvoices(filters?: apDashboardApi.InvoiceFilters) {
+export function useAPInvoices(filters?: APDashboardInvoiceFilters) {
   const { key, enabled } = useWorkspaceKey("ap-invoices", JSON.stringify(filters ?? {}));
   return useQuery({
     queryKey: key,
@@ -113,12 +119,12 @@ export function useAPInvoices(filters?: apDashboardApi.InvoiceFilters) {
   });
 }
 
-export function useAPAging(filters?: apDashboardApi.SummaryFilters) {
+export function useAPAging(filters?: APDashboardSummaryFilters) {
   const { key, enabled } = useWorkspaceKey("ap-aging", JSON.stringify(filters ?? {}));
   return useQuery({ queryKey: key, queryFn: () => apDashboardApi.getAging(filters), enabled, staleTime: 60_000 });
 }
 
-export function useTopVendors(filters?: apDashboardApi.SummaryFilters) {
+export function useTopVendors(filters?: APDashboardSummaryFilters) {
   const { key, enabled } = useWorkspaceKey("ap-top-vendors", JSON.stringify(filters ?? {}));
   return useQuery({ queryKey: key, queryFn: () => apDashboardApi.getTopVendors(filters), enabled, staleTime: 60_000 });
 }

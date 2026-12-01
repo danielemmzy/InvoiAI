@@ -9,26 +9,39 @@
 // about this token ever touches storage.
 // ============================================================
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { KeyRound, Loader2, CheckCircle2 } from "lucide-react";
 import { authApi } from "@/api/auth";
 import { getErrorMessage } from "@/api/client";
 
+let recoveryTokenSnapshot: string | null | undefined;
+
+function readRecoveryToken() {
+  const hash = window.location.hash.replace(/^#/, "");
+  const token = new URLSearchParams(hash).get("access_token");
+  if (token) recoveryTokenSnapshot = token;
+  return token ?? recoveryTokenSnapshot ?? null;
+}
+
+function subscribeRecoveryToken(onChange: () => void) {
+  const onHashChange = () => {
+    const hash = window.location.hash.replace(/^#/, "");
+    recoveryTokenSnapshot = new URLSearchParams(hash).get("access_token");
+    onChange();
+  };
+  window.addEventListener("hashchange", onHashChange);
+  return () => window.removeEventListener("hashchange", onHashChange);
+}
+
 export default function ResetPasswordPage() {
-  const [recoveryToken, setRecoveryToken] = useState<string | null>(null);
-  const [tokenMissing, setTokenMissing] = useState(false);
+  const recoveryToken = useSyncExternalStore(subscribeRecoveryToken, readRecoveryToken, () => null);
+  const tokenMissing = !recoveryToken;
 
   useEffect(() => {
-    const hash = window.location.hash.replace(/^#/, "");
-    const params = new URLSearchParams(hash);
-    const access = params.get("access_token");
-    if (access) {
-      setRecoveryToken(access);
+    if (recoveryToken) {
       window.history.replaceState({}, document.title, window.location.pathname);
-    } else {
-      setTokenMissing(true);
     }
-  }, []);
+  }, [recoveryToken]);
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");

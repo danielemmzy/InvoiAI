@@ -5,6 +5,8 @@ import {
   HistoryResponse,
   Industry,
   SheetsExportResponse,
+  StructuredDocument,
+  HistoryItem,
 } from "@/types";
 
 
@@ -37,8 +39,21 @@ export interface DocumentIntelligence {
     gl_account_code?: string | null;
     gl_account_name?: string | null;
   };
-  ocr: any | null;
-  analysis: any | null;
+  ocr: {
+    text?: string;
+    raw_text?: string;
+    pages?: Array<{ page_number: number; text?: string; confidence?: number }>;
+    key_value_pairs?: Record<string, unknown>;
+    confidence?: number;
+    [key: string]: unknown;
+  } | null;
+  analysis: {
+    summary?: string;
+    document_type?: string;
+    confidence?: number;
+    fields?: Record<string, unknown>;
+    [key: string]: unknown;
+  } | null;
   embedding: { model_used?: string; created_at?: string } | null;
   vendor: { name?: string; risk_score?: number; risk_level?: string; is_verified?: boolean; is_blocked?: boolean; total_spend?: number | string; average_spend?: number | string; invoice_count?: number; fraud_flags?: number; anomaly_count?: number; ai_summary?: string; ai_risk_explanation?: string } | null;
   vendor_embedding_ready: boolean;
@@ -50,9 +65,39 @@ export interface DocumentIntelligence {
     expires_in?: number;
   } | null;
   ready: boolean;
-  line_items?: any[];
-  structured_data?: any;
+  line_items?: Array<Record<string, unknown>>;
+  structured_data?: StructuredDocument;
   actions: string[];
+}
+
+interface DocumentUploadPayload {
+  id: string;
+  status: string;
+  document_type?: string;
+  structured_data?: StructuredDocument;
+  validation_warnings?: string[];
+  file_name?: string;
+  industry?: string;
+  pipeline_stage?: string;
+  processing_step?: string;
+  processing_message?: string;
+  processing_progress?: number;
+  error_message?: string;
+  created_at?: string;
+}
+
+interface SheetsExportPayload {
+  sheets_url?: string;
+  url?: string;
+  message?: string;
+}
+
+interface DocumentHistoryPayload extends Partial<HistoryItem> {
+  id: string;
+  file_name: string;
+  file_type: "pdf" | "image";
+  industry: string;
+  status: string;
 }
 
 export interface BatchUploadFileResult {
@@ -134,7 +179,7 @@ export const documentsApi = {
     const {
       data,
     } =
-      await client.post<any>(
+      await client.post<DocumentUploadPayload>(
         "/documents",
         formData,
         {
@@ -201,7 +246,7 @@ export const documentsApi = {
     const {
       data,
     } =
-      await client.get<any>(
+      await client.get<DocumentUploadPayload>(
         `/documents/${invoiceId}`,
       );
 
@@ -368,14 +413,7 @@ export const documentsApi = {
       data,
       headers,
     } =
-      await client.get<
-        Array<
-          Record<
-            string,
-            unknown
-          >
-        >
-      >(
+      await client.get<DocumentHistoryPayload[]>(
         "/documents",
         {
           params,
@@ -395,10 +433,7 @@ export const documentsApi = {
       documents:
         filtered.map(
           (
-            item: Record<
-              string,
-              any
-            >,
+            item,
           ) => ({
             id: item.id,
             file_name:
@@ -421,9 +456,7 @@ export const documentsApi = {
               item.processing_progress,
             error_message:
               item.error_message,
-            validation_warnings:
-              item.validation_warnings ||
-              [],
+            validation_warnings: Array.isArray(item.validation_warnings) ? item.validation_warnings : [],
             created_at:
               item.created_at,
             sheets_url:
@@ -616,14 +649,14 @@ export const exportApi = {
       const {
         data,
       } =
-        await client.post<any>(
+        await client.post<SheetsExportPayload>(
           `/export/${invoiceId}/sheets`,
         );
 
+      const sheetsUrl = data.sheets_url || data.url;
+      if (!sheetsUrl) throw new Error("Spreadsheet export did not return a URL.");
       return {
-        sheets_url:
-          data.sheets_url ||
-          data.url,
+        sheets_url: sheetsUrl,
         message:
           data.message ||
           "Spreadsheet created",

@@ -27,6 +27,7 @@ import {
   Sparkles,
   ArrowRight,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 import DashboardLayout from "@/components/layout/DashboardLayout";
 
@@ -388,7 +389,7 @@ export default function UploadPage() {
             marginBottom: 18,
           }}
         >
-          {[
+          {([
             [
               FileText,
               "Invoice / AP",
@@ -405,11 +406,11 @@ export default function UploadPage() {
               ScanLine,
               "Other documents",
             ],
-          ].map(
+          ] as Array<[LucideIcon, string]>).map(
             ([
               Icon,
               title,
-            ]: any) => (
+            ]) => (
               <div
                 className="card"
                 style={{

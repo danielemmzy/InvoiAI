@@ -54,7 +54,7 @@ export default function VendorStatementPage() {
       {statement.isLoading ? (
         <PageLoading />
       ) : statement.isError ? (
-        <PageError title="Couldn't load this vendor's statement" onRetry={statement.refetch} />
+        <PageError title="Couldn't load this vendor&apos;s statement" onRetry={statement.refetch} />
       ) : !statement.data ? (
         <EmptyState title="Vendor not found" />
       ) : (
@@ -64,7 +64,7 @@ export default function VendorStatementPage() {
               <div className="eyebrow">Vendor statement</div>
               <h1 className="page-title">{statement.data.vendor_name}</h1>
               <p className="page-subtitle">
-                Everything owed, everything paid, and how this vendor's risk profile has trended.
+                Everything owed, everything paid, and how this vendor&apos;s risk profile has trended.
               </p>
             </div>
             <div className={`drawer-risk-note ${statement.data.risk_level}`} style={{ marginBottom: 0 }}>

@@ -7,13 +7,13 @@ import { documentsApi } from "@/api/documents";
 import { getErrorMessage } from "@/api/client";
 
 type Option = { value: string; label: string; source: string; id?: string; code?: string };
-type Line = Record<string, any>;
+type Line = Record<string, unknown>;
 
 type Props = {
   documentId: string;
-  documentData: Record<string, any>;
+  documentData: Record<string, unknown>;
   lineItems: Line[];
-  ocrFields: Record<string, any>;
+  ocrFields: Record<string, unknown>;
   sourceUrl?: string;
   sourceMimeType?: string;
   documentType?: string;
@@ -35,8 +35,8 @@ function labelize(value: string) { return value.replace(/_/g, " ").replace(/\b\w
 function inputValue(value: unknown): string { return value == null ? "" : String(value); }
 
 export default function DocumentCaptureEditor({ documentId, documentData, lineItems, ocrFields, sourceUrl, sourceMimeType, documentType, currency, onSaved, onCancel }: Props) {
-  const initialOverrides = (documentData.capture_overrides || {}) as Record<string, any>;
-  const [values, setValues] = useState<Record<string, any>>(() => ({ ...documentData, ...initialOverrides }));
+  const initialOverrides = (documentData.capture_overrides || {}) as Record<string, unknown>;
+  const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...documentData, ...initialOverrides }));
   const [lines, setLines] = useState<Line[]>(() => lineItems.map((item) => ({ ...item })));
   const [openField, setOpenField] = useState<string | null>(null);
   const [options, setOptions] = useState<Option[]>([]);
@@ -47,7 +47,7 @@ export default function DocumentCaptureEditor({ documentId, documentData, lineIt
   const knownKeys = useMemo(() => new Set<string>(coreFields.map(([key]) => key)), []);
   const otherFields = Object.entries(ocrFields || {}).filter(([key, value]) => !knownKeys.has(key) && key !== "line_items" && key !== "reconciliation" && value != null && value !== "");
 
-  const setValue = (field: string, value: any) => setValues((prev) => ({ ...prev, [field]: value }));
+  const setValue = (field: string, value: unknown) => setValues((prev) => ({ ...prev, [field]: value }));
 
   // The OCR service and structured extractor may expose the same field under different names.
   // Offer every scalar captured value, not only the single server-side suggestion.
@@ -136,7 +136,7 @@ export default function DocumentCaptureEditor({ documentId, documentData, lineIt
   const save = async () => {
     setSaving(true);
     try {
-      const overrides: Record<string, any> = {};
+      const overrides: Record<string, unknown> = {};
       for (const [key] of otherFields) {
         if (values[key] !== undefined) overrides[key] = values[key];
       }
@@ -174,7 +174,7 @@ export default function DocumentCaptureEditor({ documentId, documentData, lineIt
     } finally { setSaving(false); }
   };
 
-  const updateLine = (index: number, field: string, value: any) => setLines((prev) => prev.map((line, i) => i === index ? { ...line, [field]: value } : line));
+  const updateLine = (index: number, field: string, value: unknown) => setLines((prev) => prev.map((line, i) => i === index ? { ...line, [field]: value } : line));
   const addLine = () => setLines((prev) => [...prev, { description: "", quantity: 1, unit_price: 0, amount: 0 }]);
   const removeLine = (index: number) => setLines((prev) => prev.filter((_, i) => i !== index));
 

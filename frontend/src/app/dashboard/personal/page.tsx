@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useFinance } from "@/hooks/useFinance";
+import type { FinanceAccount, FinanceGoal } from "@/api/finance";
 
 const money = (n: number | undefined | null) =>
   new Intl.NumberFormat(undefined, {
@@ -28,9 +29,9 @@ type FinanceData = {
   income?: number;
   spending?: number;
   cash_flow?: number;
-  active_goals?: any[];
+  active_goals?: FinanceGoal[];
   spending_by_category?: Record<string, number>;
-  accounts?: any[];
+  accounts?: FinanceAccount[];
 };
 
 export default function Page() {
@@ -60,7 +61,7 @@ export default function Page() {
     return (
       <DashboardLayout>
         <div className="card" style={{ padding: 32 }}>
-          <b>We couldn't load your finances.</b>
+          <b>We couldn&apos;t load your finances.</b>
 
           <p style={{ margin: "8px 0 16px" }}>
             Your data is safe. Try again.
@@ -88,7 +89,7 @@ export default function Page() {
 
         <div className="dash-subtitle">
           See what you have, what you spend, what is coming next,
-          and where you're heading.
+          and where you&apos;re heading.
         </div>
       </div>
 
@@ -254,7 +255,7 @@ export default function Page() {
 
           <div style={{ padding: 18 }}>
             {d.accounts?.length ? (
-              d.accounts.slice(0, 5).map((a: any) => (
+              d.accounts.slice(0, 5).map((a) => (
                 <div
                   key={a.id}
                   style={{
@@ -324,7 +325,7 @@ export default function Page() {
           </div>
 
           <div style={{ padding: 18 }}>
-            {alerts.data.slice(0, 4).map((a: any) => (
+            {alerts.data.slice(0, 4).map((a) => (
               <div
                 key={a.id}
                 style={{ padding: "10px 0" }}

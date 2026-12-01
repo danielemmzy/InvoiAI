@@ -111,16 +111,22 @@ export default function SettingsPage() {
 
   const canUpdate = useMemo(() => Boolean(data?.permissions.includes("settings:update")), [data]);
 
-  const load = async () => {
-    setLoading(true); setError(null);
-    try {
-      const result = await settingsApi.get();
-      setData(result); setDraft(clone(result));
-    } catch (e) { setError(getErrorMessage(e, "Unable to load organization settings.")); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    settingsApi.get()
+      .then((result) => {
+        if (!active) return;
+        setData(result);
+        setDraft(clone(result));
+      })
+      .catch((e: unknown) => {
+        if (active) setError(getErrorMessage(e, "Unable to load organization settings."));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   const updateOrg = (key: string, value: unknown) => setDraft((current) => current ? ({ ...current, organization: { ...current.organization, [key]: value } }) : current);
   const updateSetting = (key: string, value: unknown) => setDraft((current) => current ? ({ ...current, settings: { ...current.settings, [key]: value } }) : current);

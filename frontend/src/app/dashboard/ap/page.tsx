@@ -3,7 +3,7 @@
 // Totals, trend charts, top vendors by risk, and the working invoice queue.
 // See BACKEND_INTEGRATION_AP_DASHBOARD.md for the endpoints this reads.
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, Building2, FileStack, Wallet,
@@ -69,15 +69,14 @@ export default function APDashboardPage() {
   const [pendingSearch, setPendingSearch] = useState("");
   const [previewId, setPreviewId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (activeWorkspace?.currency && !filters.reporting_currency) {
-      setFilters((current) => ({ ...current, reporting_currency: activeWorkspace.currency.toUpperCase() }));
-    }
-  }, [activeWorkspace?.currency, filters.reporting_currency]);
+  const effectiveFilters = useMemo(() => ({
+    ...filters,
+    reporting_currency: filters.reporting_currency ?? activeWorkspace?.currency.toUpperCase(),
+  }), [filters, activeWorkspace?.currency]);
 
-  const summary = useAPSummary(filters);
-  const invoices = useAPInvoices({ ...filters, limit: 25 });
-  const topVendors = useTopVendors(filters);
+  const summary = useAPSummary(effectiveFilters);
+  const invoices = useAPInvoices({ ...effectiveFilters, limit: 25 });
+  const topVendors = useTopVendors(effectiveFilters);
 
   const hasFilters = Object.entries(filters).some(([key, v]) => key !== "reporting_currency" && !!v);
 

@@ -1,11 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CornerUpLeft } from "lucide-react";
 
 type Destination = { href: string; label: string; explicit: boolean };
 const ROUTE_MAP_KEY = "invoiai:navigation:route-map:v1";
+const ROUTE_MAP_EVENT = "invoiai:navigation:route-map-updated";
+
+function subscribeRouteMap(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener("popstate", onChange);
+  window.addEventListener(ROUTE_MAP_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener(ROUTE_MAP_EVENT, onChange);
+  };
+}
+
+function getRouteMapSnapshot() {
+  try {
+    return `${window.history.state?.idx ?? ""}|${window.sessionStorage.getItem(ROUTE_MAP_KEY) || "{}"}`;
+  } catch {
+    return `${window.history.state?.idx ?? ""}|{}`;
+  }
+}
 
 function labelForPath(path: string): string {
   const pathname = path.split("?")[0].replace(/\/$/, "") || "/dashboard";
@@ -65,33 +85,32 @@ export default function ContextualBackButton() {
   const searchParams = useSearchParams();
   const searchKey = searchParams.toString();
   const router = useRouter();
-  const [destination, setDestination] = useState<Destination>(() => fallbackForPath("/dashboard"));
-  const [canGoBack, setCanGoBack] = useState(false);
-
-  useEffect(() => {
-    const current = `${window.location.pathname}${window.location.search}`;
-    const params = new URLSearchParams(window.location.search);
+  const routeSnapshot = useSyncExternalStore(subscribeRouteMap, getRouteMapSnapshot, () => "");
+  const { destination, canGoBack } = useMemo(() => {
+    const current = `${pathname}${searchKey ? `?${searchKey}` : ""}`;
+    const params = new URLSearchParams(searchKey);
     const requested = params.get("returnTo") || "";
     const safeInternalPath = (requested === "/dashboard" || requested.startsWith("/dashboard/") || requested.startsWith("/integrations")) && !requested.startsWith("//") && !requested.includes("\\") && !requested.includes(":");
     if (safeInternalPath) {
-      const requestedLabel = params.get("returnLabel") || labelForPath(requested);
-      setDestination({ href: requested, label: requestedLabel, explicit: true });
-    } else {
-      const historyIndex = window.history.state?.idx;
-      let routeMap: Record<string, string> = {};
-      try {
-        routeMap = JSON.parse(window.sessionStorage.getItem(ROUTE_MAP_KEY) || "{}");
-      } catch { routeMap = {}; }
-      const previous = typeof historyIndex === "number" && historyIndex > 0 ? routeMap[String(historyIndex - 1)] || "" : "";
-      const validPrevious = previous.startsWith("/dashboard") || previous.startsWith("/integrations");
-      if (typeof historyIndex === "number" && historyIndex > 0 && validPrevious && previous !== current) {
-        setDestination({ href: previous, label: labelForPath(previous), explicit: false });
-        setCanGoBack(true);
-      } else {
-        setDestination(fallbackForPath(current));
-        setCanGoBack(false);
-      }
+      return { destination: { href: requested, label: params.get("returnLabel") || labelForPath(requested), explicit: true }, canGoBack: false };
     }
+    if (typeof window === "undefined" || !routeSnapshot) {
+      return { destination: fallbackForPath(current), canGoBack: false };
+    }
+    const [index, serialized] = routeSnapshot.split("|", 2);
+    const historyIndex = Number(index);
+    let routeMap: Record<string, string> = {};
+    try { routeMap = JSON.parse(serialized || "{}"); } catch { routeMap = {}; }
+    const previous = Number.isFinite(historyIndex) && historyIndex > 0 ? routeMap[String(historyIndex - 1)] || "" : "";
+    const validPrevious = previous.startsWith("/dashboard") || previous.startsWith("/integrations");
+    if (Number.isFinite(historyIndex) && historyIndex > 0 && validPrevious && previous !== current) {
+      return { destination: { href: previous, label: labelForPath(previous), explicit: false }, canGoBack: true };
+    }
+    return { destination: fallbackForPath(current), canGoBack: false };
+  }, [pathname, searchKey, routeSnapshot]);
+
+  useEffect(() => {
+    const current = `${window.location.pathname}${window.location.search}`;
     const historyIndex = window.history.state?.idx;
     if (typeof historyIndex === "number") {
       let routeMap: Record<string, string> = {};
@@ -101,6 +120,7 @@ export default function ContextualBackButton() {
       routeMap[String(historyIndex)] = current;
       try { window.sessionStorage.setItem(ROUTE_MAP_KEY, JSON.stringify(routeMap)); } catch { /* storage may be unavailable */ }
     }
+    window.dispatchEvent(new Event(ROUTE_MAP_EVENT));
   }, [pathname, searchKey]);
 
   function goBack() {

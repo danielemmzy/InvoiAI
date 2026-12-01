@@ -32,7 +32,57 @@ type ModuleResult = {
   summary?: string;
   reasons?: unknown[];
   warnings?: unknown[];
+  errors?: unknown[];
   metadata?: Record<string, unknown>;
+};
+
+type AnalysisData = {
+  summary?: string;
+  module_results?: Record<string, unknown>;
+  overall_score?: number;
+  health_score?: number;
+  fraud_score?: number;
+  duplicate_score?: number;
+  financial_score?: number;
+  fraud_signals?: unknown[];
+  amount_anomaly?: boolean;
+  amount_vs_avg_pct?: number;
+  is_duplicate?: boolean;
+  duplicate_similarity?: number | string;
+};
+
+type VendorData = { is_blocked?: boolean; name?: string; risk_score?: number; risk_level?: string };
+type DocumentPageFields = {
+  id?: string; file_name?: string; document_type?: string; status?: string; pipeline_stage?: string;
+  processing_step?: string; processing_message?: string; processing_progress?: number; error_message?: string;
+  validation_warnings?: string[]; human_review_status?: string; intelligence_status?: string; capture_status?: string;
+  capture_progress?: number; mime_type?: string; file_type?: string; currency?: string; vendor_id?: string;
+  vendor_name?: string; subtotal?: number | string; tax_rate?: number | string; tax_amount?: number | string;
+  total_amount?: number | string; amount_due?: number | string; document_number?: string; document_date?: string;
+  due_date?: string; payment_terms?: string; payment_method?: string; capture_overrides?: Record<string, unknown>;
+  structured_data?: DocumentPageStructured; description?: string; purchase_order_number?: string;
+  account_code?: string; account_name?: string; account_id?: string; total_quantity?: number | string;
+  line_item_count?: number; amount_paid?: number | string; discount_amount?: number | string;
+  [key: string]: unknown;
+};
+type DocumentPageStructured = {
+  industry?: string;
+  extraction_confidence?: string;
+  raw_totals?: DocumentPageFields;
+  sections?: { document?: DocumentPageFields };
+  [key: string]: unknown;
+};
+type DocumentPageWorkflow = {
+  document?: DocumentPageFields;
+  analysis?: AnalysisData | null;
+  structured_data?: DocumentPageStructured;
+  ocr?: { raw_text?: string; pages?: Array<{ text?: string }>; key_value_pairs?: Record<string, unknown>; engine?: string; engine_version?: string; confidence_score?: number | string; page_count?: number; language_detected?: string; has_tables?: boolean };
+  line_items?: LineItem[];
+  source_document?: { url?: string; file_name?: string | null; mime_type?: string; file_type?: string };
+  vendor?: VendorData | null;
+  embedding?: { model_used?: string } | null;
+  vendor_embedding_ready?: boolean;
+  ready?: boolean;
 };
 
 type LineItem = {
@@ -164,8 +214,8 @@ function friendlyIssueText(issue: string, documentData: Record<string, unknown>)
 
 function collectIssues(
   warnings: string[],
-  analysis: any,
-  vendor: any,
+  analysis: AnalysisData | null | undefined,
+  vendor: VendorData | null | undefined,
   documentData: Record<string, unknown>,
 ): Issue[] {
   const issues: Issue[] = [];
@@ -178,7 +228,7 @@ function collectIssues(
   for (const warning of warnings) add("Validation", warning, true);
 
   const validation = asModuleResult(analysis?.module_results?.validation);
-  for (const error of Array.isArray((validation as any)?.errors) ? (validation as any).errors : []) {
+  for (const error of Array.isArray(validation?.errors) ? validation.errors : []) {
     add("Validation error", error, true);
   }
   for (const warning of Array.isArray(validation?.warnings) ? validation.warnings : []) {
@@ -244,15 +294,28 @@ export default function DocumentPage() {
   const [runningAnalysis, setRunningAnalysis] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [reviewState, setReviewState] = useState<string | null>(null);
-  const [apStatus, setApStatus] = useState<any | null>(null);
+  const [apStatus, setApStatus] = useState<Awaited<ReturnType<typeof apApi.getStatus>> | null>(null);
   const [apStarted, setApStarted] = useState(false);
-  const [showAPMatching, setShowAPMatching] = useState(false);
-  const [editingCapture, setEditingCapture] = useState(false);
-
-  useEffect(() => {
-    if (searchParams.get("ap") === "1") setShowAPMatching(true);
-    if (searchParams.get("edit") === "1") setEditingCapture(true);
-  }, [searchParams]);
+  const requestStateKey = `${searchParams.get("ap") ?? ""}:${searchParams.get("edit") ?? ""}`;
+  const requestedAPMatching = searchParams.get("ap") === "1";
+  const requestedCaptureEdit = searchParams.get("edit") === "1";
+  const [requestedView, setRequestedView] = useState(() => ({
+    key: requestStateKey,
+    apMatching: requestedAPMatching,
+    captureEdit: requestedCaptureEdit,
+  }));
+  const showAPMatching = requestedView.key === requestStateKey ? requestedView.apMatching : requestedAPMatching;
+  const editingCapture = requestedView.key === requestStateKey ? requestedView.captureEdit : requestedCaptureEdit;
+  const setShowAPMatching = (apMatching: boolean) => setRequestedView((view) => ({
+    key: requestStateKey,
+    apMatching,
+    captureEdit: view.key === requestStateKey ? view.captureEdit : requestedCaptureEdit,
+  }));
+  const setEditingCapture = (captureEdit: boolean) => setRequestedView((view) => ({
+    key: requestStateKey,
+    apMatching: view.key === requestStateKey ? view.apMatching : requestedAPMatching,
+    captureEdit,
+  }));
 
   useEffect(() => {
     if (!id) return;
@@ -289,12 +352,12 @@ export default function DocumentPage() {
   // richer document record (mime type, AP state, dates, totals, etc.).
   // Keeping the normalization here prevents the page from producing dozens
   // of union-property TypeScript errors.
-  const documentRecord = data as unknown as Record<string, any>;
-  const workflow = (intelligence.data ?? {}) as Record<string, any>;
-  const processing = (workflow.document ?? documentRecord) as Record<string, any>;
-  const analysis = workflow.analysis as any;
-  const structured = (workflow.structured_data ?? documentRecord.structured_data ?? {}) as Record<string, any>;
-  const documentData = (structured.sections?.document ?? {}) as Record<string, unknown>;
+  const documentRecord = data as unknown as DocumentPageFields;
+  const workflow = (intelligence.data ?? {}) as DocumentPageWorkflow;
+  const processing: DocumentPageFields = workflow.document ?? documentRecord;
+  const analysis = workflow.analysis;
+  const structured = workflow.structured_data ?? (documentRecord.structured_data as DocumentPageStructured | undefined) ?? {};
+  const documentData: DocumentPageFields = structured.sections?.document ?? {};
   const conf = getConfidenceBadge(structured?.extraction_confidence);
   const score = analysis?.overall_score ?? analysis?.health_score;
   const fraud = analysis?.fraud_score;
@@ -316,11 +379,11 @@ export default function DocumentPage() {
   const moduleResults = analysis?.module_results || {};
   const fraudAvailable = moduleAvailable(moduleResults.fraud);
   const duplicateAvailable = moduleAvailable(moduleResults.duplicate);
-  const rawOcrText = workflow?.ocr?.raw_text || (Array.isArray(workflow?.ocr?.pages) ? workflow.ocr.pages.map((page: any) => page?.text).filter(Boolean).join("\n\n") : "");
-  const lineItems = Array.isArray(workflow?.line_items) ? workflow.line_items as LineItem[] : [];
+  const rawOcrText = workflow?.ocr?.raw_text || (Array.isArray(workflow?.ocr?.pages) ? workflow.ocr.pages.map((page) => page.text).filter(Boolean).join("\n\n") : "");
+  const lineItems = workflow.line_items ?? [];
   const currency = documentData.currency ?? processing?.currency ?? documentRecord.currency;
   const issues = collectIssues(warnings, analysis, vendor, documentData);
-  const source = workflow?.source_document;
+  const source = workflow.source_document;
   const sourceUrl = source?.url as string | undefined;
   const sourceMimeType = String(source?.mime_type || processing?.mime_type || documentRecord.mime_type || "").toLowerCase();
   const isPdf = sourceMimeType === "application/pdf" || String(source?.file_type || processing?.file_type || documentRecord.file_type || "").toLowerCase() === "pdf";
@@ -415,7 +478,7 @@ export default function DocumentPage() {
       {workflowUnlocked && !isProcessing && showAPMatching && (
         <APMatchingPanel
           invoiceId={id}
-          vendorId={(documentRecord as any).vendor_id || (documentData as any).vendor_id || null}
+              vendorId={String(documentRecord.vendor_id || documentData.vendor_id || "") || null}
           initialStatus={apStatus}
           onClose={() => setShowAPMatching(false)}
           onSaved={(status) => { setApStatus(status); setApStarted(Boolean(status.ap_status && status.ap_status !== "not_started")); }}
@@ -460,8 +523,8 @@ export default function DocumentPage() {
         <DocumentCaptureEditor
           documentId={id}
           documentData={{ ...documentData, ...processing, capture_overrides: processing?.capture_overrides || documentData?.capture_overrides || {} }}
-          lineItems={lineItems as any[]}
-          ocrFields={(workflow?.ocr?.key_value_pairs || {}) as Record<string, any>}
+                lineItems={lineItems}
+                ocrFields={(workflow?.ocr?.key_value_pairs || {}) as Record<string, unknown>}
           sourceUrl={sourceUrl}
           sourceMimeType={sourceMimeType}
           documentType={processing?.document_type}

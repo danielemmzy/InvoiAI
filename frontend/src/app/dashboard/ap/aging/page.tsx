@@ -98,7 +98,7 @@ export default function AgingAnalysisPage() {
           <div>
             <div className="panel-kicker">By vendor</div>
             <h2>Aging schedule</h2>
-            <p>Each vendor's open balance, split across the same age buckets.</p>
+            <p>Each vendor&apos;s open balance, split across the same age buckets.</p>
           </div>
         </div>
         {aging.isLoading ? (

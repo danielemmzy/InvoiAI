@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, ChevronDown, FileUp, Loader2, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { CheckCircle2, FileUp, Loader2, X } from "lucide-react";
 import toast from "react-hot-toast";
-import { apApi, APMatchMode, APStatus } from "@/api/ap";
+import { apApi, APMatchMode, APStatus, type MatchingPurchaseOrder, type MatchingReceipt } from "@/api/ap";
 import { documentsApi } from "@/api/documents";
 import { useRouter } from "next/navigation";
 
@@ -14,9 +15,6 @@ interface Props {
   onClose: () => void;
   onSaved?: (status: APStatus) => void;
 }
-
-type PO = { id: string; po_number?: string; vendor_id?: string | null; vendor_name?: string | null; amount?: number; currency?: string; is_open?: boolean };
-type Receipt = { id: string; receipt_number?: string | null; purchase_order_id?: string; status?: string; received_at?: string; goods_receipt_lines?: Array<{ description?: string; quantity_received?: number }> };
 
 const MODES: Array<{ value: APMatchMode; label: string; help: string }> = [
   { value: "non_po", label: "Non-PO", help: "Invoice is processed without a purchase order or receipt." },
@@ -30,43 +28,44 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
   const [mode, setMode] = useState<APMatchMode>((initialStatus?.ap_match_mode as APMatchMode) || "two_way");
   const [poId, setPoId] = useState(initialStatus?.purchase_order_id || "");
   const [receiptId, setReceiptId] = useState(initialStatus?.goods_receipt_id || "");
-  const [pos, setPos] = useState<PO[]>([]);
-  const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState<"purchase_order" | "goods_receipt" | null>(null);
   const selectRequested = useRef(false);
   const runInFlight = useRef(false);
+  const posQuery = useQuery({
+    queryKey: ["ap-match-pos", invoiceId, vendorId],
+    queryFn: async () => {
+      const data = await apApi.listMatchingPurchaseOrders(vendorId || undefined);
+      return Array.isArray(data) ? data : [];
+    },
+    enabled: !!invoiceId,
+  });
+  const receiptsQuery = useQuery({
+    queryKey: ["ap-match-receipts", poId],
+    queryFn: async () => {
+      const data = await apApi.listMatchingReceipts(poId);
+      return Array.isArray(data) ? data : [];
+    },
+    enabled: !!poId,
+  });
+  const pos = useMemo<MatchingPurchaseOrder[]>(() => posQuery.data ?? [], [posQuery.data]);
+  const receipts = useMemo<MatchingReceipt[]>(() => receiptsQuery.data ?? [], [receiptsQuery.data]);
   const selectedPO = useMemo(() => pos.find((p) => p.id === poId), [pos, poId]);
   const router = useRouter();
 
-  const loadPOs = async () => {
-    try {
-      const data = await apApi.listMatchingPurchaseOrders(vendorId || undefined);
-      setPos(Array.isArray(data) ? data : []);
-    } catch (e) {
-      toast.error("Could not load purchase orders.");
-    }
-  };
-
-  const loadReceipts = async (id: string) => {
-    if (!id) { setReceipts([]); return; }
-    try {
-      const data = await apApi.listMatchingReceipts(id);
-      setReceipts(Array.isArray(data) ? data : []);
-    } catch {
-      toast.error("Could not load goods receipts.");
-      setReceipts([]);
-    }
-  };
+  useEffect(() => {
+    if (posQuery.isError) toast.error("Could not load purchase orders.");
+  }, [posQuery.isError]);
+  useEffect(() => {
+    if (receiptsQuery.isError) toast.error("Could not load goods receipts.");
+  }, [receiptsQuery.isError]);
 
   useEffect(() => {
     if (!selectRequested.current) {
       selectRequested.current = true;
       void apApi.selectInvoice(invoiceId).catch(() => { selectRequested.current = false; });
     }
-    void loadPOs();
   }, [invoiceId, vendorId]);
-  useEffect(() => { void loadReceipts(poId); }, [poId]);
 
   const convertUploaded = async (file: File, type: "purchase_order" | "goods_receipt") => {
     setUploading(type);
@@ -86,11 +85,11 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
       if (!converted?.ready) throw new Error("Reference document is still processing. Try again shortly.");
       if (type === "purchase_order") {
         setPoId(String(converted.purchase_order_id));
-        await loadPOs();
+        await posQuery.refetch();
         toast.success("Purchase order uploaded and added to the selectable list.");
       } else {
         setReceiptId(String(converted.goods_receipt_id));
-        await loadReceipts(poId);
+        await receiptsQuery.refetch();
         toast.success("Goods receipt uploaded and added to the selected purchase order.");
       }
     } catch (error) {

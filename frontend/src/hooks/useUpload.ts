@@ -3,12 +3,14 @@
 import {
   useMutation,
   useQueryClient,
+  type UseMutateFunction,
 } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { documentsApi } from "@/api/documents";
+import type { UploadResponse } from "@/types";
 import { useAppStore } from "@/store/useAppStore";
 
 /* ============================================================
@@ -61,9 +63,7 @@ export type UseUploadResult = {
 
   isUploading: boolean;
 
-  uploadedDoc:
-    | any
-    | undefined;
+  uploadedDoc: UploadResponse | undefined;
 
   uploadError:
     | unknown
@@ -95,10 +95,7 @@ export type BatchUploadResult = Awaited<
    ============================================================ */
 
 export type UseBatchUploadResult = {
-  uploadBatch: (
-    variables: BatchUploadVariables,
-    options?: any,
-  ) => void;
+  uploadBatch: UseMutateFunction<BatchUploadResult, unknown, BatchUploadVariables, unknown>;
 
   isUploading: boolean;
 
