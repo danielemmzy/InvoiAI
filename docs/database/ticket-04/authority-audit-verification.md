@@ -97,8 +97,14 @@ credentials are still absent, so live API/worker verification remains blocked.
 
 Independent standards/security and spec reviews of the staged diff against
 `28105c8678503b971f5bc5e312e8d461aedeb735` found no new bugs, security blockers,
-or scope violations. New-commit GitHub Actions verification is pending;
-local/staging evidence is not CI evidence.
+or scope violations. Implementation commit
+`aa3ef7cd3ee767efb9ca0c7c631b2ecb1925f59d` passed GitHub Actions run `46698352301`
+on 2026-12-01: backend, frontend and both Docker builds succeeded, without changes
+to frontend/CI files. Backend logs confirm all 23 new tests executed, including
+14 actual PostgreSQL tests: 415 collected, 414 passed, 1 opt-in live test skipped,
+1 upstream warning. Ruff and the 32-migration manifest check passed.
+`gh pr checks 9` confirmed the implementation checks passed.
+
 The clean starting checkpoint was `28105c8678503b971f5bc5e312e8d461aedeb735`, whose
 Actions run `46695004400` passed before this slice. Previous CI/frontend fixes
 and the delegation audit implementation were not repeated or undone.
