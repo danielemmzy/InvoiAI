@@ -1,6 +1,6 @@
 # Backend implementation continuation map
 
-As of 2026-11-30. Backend/API only. Statuses summarize local issue files and evidence; the ticket and its acceptance criteria remain authoritative. Last ticket marked complete: 15. Conditional Tickets 40–44 are excluded from core work.
+As of 2026-12-01. Backend/API only. Statuses summarize local issue files and evidence; the ticket and its acceptance criteria remain authoritative. Last ticket marked complete: 15. Conditional Tickets 40–44 are excluded from core work.
 
 ## Core tickets 1–39
 
@@ -8,8 +8,8 @@ As of 2026-11-30. Backend/API only. Statuses summarize local issue files and evi
 |---|---|---|---|---|---|
 | 1 | Sage capability/ADR | Deferred | Sage is explicitly out of scope | Keep Sage criteria deferred; no trial, docs, or adapter work | No dependency for unrelated work |
 | 2 | Provider contracts/evidence | Complete for Xero and QBO; Sage deferred | Shared contracts for current providers | Sage-specific criteria stay deferred | 03 |
-| 3 | Canonical migrations/CI | Complete (backend/API) | 30-migration manifest; local parity check | Hosted ledger discrepancy belongs to T4/T5 follow-up; do not rewrite history | None |
-| 4 | Tenant isolation/RLS/audit | In progress | Staging RLS/API checks, document tenant paths, durable member-removal audit; docs/database/ticket-04/staging-verification.md | Complete two-tenant background-worker isolation and remaining access-control/financial-authority audit tests; clean synthetic rows | 03; remaining checks can proceed |
+| 3 | Canonical migrations/CI | Complete (backend/API) | 31-migration manifest; local parity check | Hosted ledger discrepancy belongs to T4/T5 follow-up; do not rewrite history | None |
+| 4 | Tenant isolation/RLS/audit | In progress | Staging RLS/API checks, document tenant paths, durable member-removal audit; docs/database/ticket-04/staging-verification.md. Transactional delegation create/revoke audit and staging RPC checks: docs/database/ticket-04/delegation-audit-verification.md | Live two-tenant worker tests need staging runtime credentials. Other role/access-profile, limit/authority, group and invitation audit mutations remain; delegation slice does not complete T4 | 03; independent audit slices can proceed |
 | 5 | Storage/quarantine/scanning/restore | In progress | Real PG17 restore of empty staging snapshot; docs/database/ticket-05/restore-verification.md | Retention and populated synthetic recovery; confirm disposable DB on 55433 before cleanup | 03; independent of most feature tickets |
 | 6 | Observability/runbooks | Blocked by T4 | Foundations reviewed, no complete evidence | Metrics, alert ownership, runbooks after required tenant gates | 03,04; independent plumbing only if ticket allows |
 | 7 | Registration/email OTP | Complete | Focused auth verification recorded | None identified | 03 |
@@ -60,4 +60,4 @@ As of 2026-11-30. Backend/API only. Statuses summarize local issue files and evi
 
 Keep unresolved decisions D1, D2, D5, D6, D7, D8, D9, D10, D11, and D12 unresolved as recorded in docs/engineering/specs/OPEN_DECISIONS.md. D3/D4 also govern their explicitly conditional supplier statement/direct reassignment behavior. Do not silently choose options. Google OAuth configuration is an external verification dependency, not a product decision.
 
-Recorded local/staging evidence is not GitHub Actions evidence. T4 live API coverage includes list/search/detail/foreign-tenant 404, upload/download, CSV export metadata, durable audit write, and fixture cleanup; two-tenant worker and remaining mutation coverage remain. T5 is an actual PG17 restore of an empty snapshot, not populated recovery; retention remains open. T8 workspace-only revocation is tested; Google OAuth is unverified. T10 draft/resume/completion is tested; not-sure, invitation, provider capability and broad tenant checks remain. T16 staging webhook persistence/idempotency remains open. Check live CI and update these states only with current evidence.
+Recorded local/staging evidence is not GitHub Actions evidence. T4 live API coverage includes list/search/detail/foreign-tenant 404, upload/download, CSV export metadata, durable audit write, and fixture cleanup. Delegation create/revoke now has staging RPC audit/isolation/cleanup checks plus disposable PostgreSQL audit-failure rollback tests; these are not live FastAPI/worker checks. Two-tenant worker and other mutation coverage remain. T5 is an actual PG17 restore of an empty snapshot, not populated recovery; retention remains open. T8 workspace-only revocation is tested; Google OAuth is unverified. T10 draft/resume/completion is tested; not-sure, invitation, provider capability and broad tenant checks remain. T16 staging webhook persistence/idempotency remains open. Check live CI and update these states only with current evidence.

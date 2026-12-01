@@ -136,18 +136,8 @@ async def create_delegation(
         ctx.org_id,
         {**payload.model_dump(mode="json"), "created_by": str(UUID(ctx.user_id))},
     )
-    try:
-        await get_container().audit_service.log(
-            org_id=ctx.org_id,
-            user_id=UUID(ctx.user_id),
-            action="approval.delegation_created",
-            resource_type="approval_delegation",
-            resource_id=UUID(result["id"]),
-            old_values={},
-            new_values=result,
-        )
-    except Exception:
-        pass
+    if result is None:
+        raise HTTPException(status_code=404, detail="Membership not found")
     return result
 
 
@@ -157,20 +147,10 @@ async def revoke_delegation(
 ):
     _require(ctx, MANAGE_DELEGATIONS)
     result = await get_container().approval_authority_service.delegations.revoke(
-        ctx.org_id, delegation_id
+        ctx.org_id, delegation_id, actor_id=UUID(ctx.user_id)
     )
-    try:
-        await get_container().audit_service.log(
-            org_id=ctx.org_id,
-            user_id=UUID(ctx.user_id),
-            action="approval.delegation_revoked",
-            resource_type="approval_delegation",
-            resource_id=delegation_id,
-            old_values={},
-            new_values=result,
-        )
-    except Exception:
-        pass
+    if result is None:
+        raise HTTPException(status_code=404, detail="Delegation not found")
     return result
 
 
