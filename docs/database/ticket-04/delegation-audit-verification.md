@@ -112,8 +112,20 @@ no introduced blocker. Full local verification was repeated after the fix.
 ## CI and remaining gates
 
 Baseline `5248066efcbff13420d4546a9465c6f6261b6fb5` was confirmed successful in
-GitHub Actions run `46542061377` before implementation. New-commit CI verification
-is pending; do not treat the baseline or local results as new-commit CI evidence.
+GitHub Actions run `46542061377` before implementation.
+
+Implementation commit `539e0079bb19b82fcf7cb0d9b485219cc9105194` passed GitHub
+Actions run `46694206394` (2026-12-01). Backend, frontend and both Docker builds
+all passed without changing frontend or CI files. Backend logs confirm 392
+collected, 391 passed, 1 opt-in live test skipped, and all 21 new tests executed,
+including the ten real disposable PostgreSQL checks. Ruff and the 31-migration
+manifest check passed. `gh pr checks 9` independently reported these checks as
+passing; draft PR #9 targets `main` and remains open, not merged.
+
+PR #9 includes this integration branch's pre-existing history as well as this
+slice. GitHub reports `mergeable=CONFLICTING`, `mergeStateStatus=DIRTY` against
+`main`. No merge/rebase/force-push or unrelated conflict resolution was attempted;
+branch integration is a separate remaining gate, not evidence that CI failed.
 
 Ticket 4 stays open. Live two-tenant worker verification requires privately
 configured staging runtime credentials, which are absent from this workspace.
