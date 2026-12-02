@@ -2354,3 +2354,68 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 @media (max-width:900px) { .payment-release-row { grid-template-columns:1fr auto; gap:13px; }.payment-release-status { grid-column:1 / 2; }.payment-release-actions { grid-column:2 / 3; grid-row:2; }.payment-release-list-head { grid-template-columns:1fr; }.payment-release-list-head span:last-child { display:none; } }
 @media (max-width:620px) { .payment-queue-summary { grid-template-columns:1fr; }.payment-summary-card { min-height:98px; }.payment-release-row { padding:16px; }.payment-release-bill { grid-template-columns:1fr; gap:3px; }.payment-release-amount { align-self:start; }.payment-release-actions .btn-quiet span { display:none; }.payment-release-actions .btn-quiet { padding:8px; }.payment-release-actions .btn-danger-outline { padding:7px 9px; font-size:11px; } }
 .dash-body .ds-data-surface { background: var(--surface-raised); border: 1px solid var(--border-subtle) !important; box-shadow: var(--elevation-1); }
+
+/* AP queue cards: keep every invoice field identifiable without squeezing a
+   seven-column table onto a phone viewport. Desktop table geometry is intact. */
+.ap-table-vendor strong { display: block; min-width: 0; overflow-wrap: anywhere; font-weight: inherit; }
+.ap-table-vendor small { display: none; color: var(--ink-secondary); font-size: 11px; font-weight: 500; }
+
+@media (max-width: 860px) {
+  .ap-table { border: 0; border-radius: 0; overflow: visible; display: grid; gap: 10px; }
+  .topbar-hamburger, .sidebar-mobile-close { min-width: 44px; min-height: 44px; justify-content: center; align-items: center; }
+  .ap-subnav-item { min-height: 44px; display: inline-flex; align-items: center; }
+  .ap-filters :is(input, select, button), .ap-filter-field, .ap-filter-search { min-height: 44px; }
+  .ap-table-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    grid-template-rows: auto auto auto auto;
+    gap: 12px 16px;
+    padding: 15px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    box-shadow: var(--elevation-1);
+    text-align: left;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .ap-table-row > span[data-label] { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .ap-table-row > span[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .ap-table-vendor { grid-column: 1; grid-row: 1; gap: 4px !important; }
+  .ap-table-vendor small { display: block; }
+  .ap-table-amount { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
+  .ap-table-amount strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ap-table-amount small { color: var(--ink-secondary); font-size: 10px; font-weight: 500; }
+  .ap-table-status { grid-column: 1; grid-row: 2; }
+  .ap-table-priority { grid-column: 2; grid-row: 2; }
+  .ap-table-tags { grid-column: 1 / -1; grid-row: 3; flex-direction: row !important; flex-wrap: wrap; }
+  .ap-table-issued { grid-column: 1; grid-row: 4; }
+  .ap-table-due { grid-column: 2; grid-row: 4; }
+  .ap-table-row:focus-visible { outline-offset: 3px; }
+  .drawer-backdrop { align-items: flex-end; }
+  .drawer-panel { width: 100%; height: 100dvh; max-height: 100dvh; padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }
+}
+
+@media (max-width: 480px) {
+  .ap-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .ap-metric-card { min-width: 0; min-height: 96px; padding: 13px; gap: 9px; align-items: flex-start; }
+  .ap-metric-value { font-size: clamp(16px, 5vw, 20px); overflow-wrap: anywhere; }
+  .ap-metric-label { font-size: 9px; line-height: 1.3; }
+  .ap-metric-sub { font-size: 10px; }
+  .ap-table-row { gap: 11px 10px; padding: 14px 12px; }
+  .ap-table-amount strong { font-size: 13px; }
+  .ap-subnav { scrollbar-width: thin; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ap-table-row:hover { background: var(--surface-raised); }
+  .ap-table-row:active { background: var(--surface-sunken); }
+}

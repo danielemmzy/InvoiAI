@@ -325,22 +325,33 @@ export default function APDashboardPage() {
               <span>Due</span>
             </div>
             {invoices.data.items.map((row) => (
-              <button type="button" key={row.id} className="ap-table-row" onClick={() => setPreviewId(row.id)}>
-                <span className="ap-table-vendor">{row.vendor_name}</span>
-                <span className="ap-table-amount">
+              <button
+                type="button"
+                key={row.id}
+                className="ap-table-row"
+                onClick={() => setPreviewId(row.id)}
+              >
+                <span className="ap-table-vendor" data-label="Supplier">
+                  <span className="sr-only">Supplier</span>
+                  <strong>{row.vendor_name || "Unknown supplier"}</strong>
+                  <small>{row.invoice_number || "No invoice number"}</small>
+                </span>
+                <span className="ap-table-amount" data-label="Amount">
+                  <span className="sr-only">Amount</span>
                   <strong>{money(row.reporting_amount ?? row.amount, row.reporting_currency ?? row.currency)}</strong>
                   {row.reporting_currency && row.reporting_currency !== row.currency && (
                     <small>{money(row.amount, row.currency)} original</small>
                   )}
                 </span>
-                <span><StatusPill status={row.status} /></span>
-                <span><PriorityPill priority={row.priority} /></span>
-                <span className="ap-table-tags">
+                <span className="ap-table-status" data-label="Status"><span className="sr-only">Status</span><StatusPill status={row.status} /></span>
+                <span className="ap-table-priority" data-label="Priority"><span className="sr-only">Priority</span><PriorityPill priority={row.priority} /></span>
+                <span className="ap-table-tags" data-label="Tags">
+                  <span className="sr-only">Tags</span>
                   {row.tags.slice(0, 2).map((t) => <span key={t} className="ap-tag"><Tag size={9} />{t}</span>)}
                   {row.tags.length > 2 && <span className="ap-tag muted">+{row.tags.length - 2}</span>}
                 </span>
-                <span className="muted">{fmtDate(row.issue_date)}</span>
-                <span className="muted">{fmtDate(row.due_date)}</span>
+                <span className="ap-table-issued muted" data-label="Issued"><span className="sr-only">Issued</span>{fmtDate(row.issue_date)}</span>
+                <span className="ap-table-due muted" data-label="Due"><span className="sr-only">Due</span>{fmtDate(row.due_date)}</span>
               </button>
             ))}
           </div>

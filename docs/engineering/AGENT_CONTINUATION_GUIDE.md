@@ -1,6 +1,6 @@
 # Agent continuation guide
 
-This guide is for continuing InvoiAI work in a cloud workspace. The current phase is **BACKEND/API ONLY**. Product scope comes from docs/PRODUCTION_ROADMAP.md. Use numbered local ticket files under .scratch/invoiai-backend-api/issues/ when available, with durable scope in docs/AP_MVP_TICKET_PROPOSAL.md and docs/engineering/tickets/REVIEW_DRAFT.md. Ticket status is stored in Markdown; there is no GitHub/Linear issue tracker.
+This guide is for continuing InvoiAI work in a cloud workspace. Backend ticket implementation remains **BACKEND/API ONLY**. By explicit product-owner authorization on 2026-12-02, independent frontend work may proceed on `feat/frontend-mobile-workqueue` while the backend agent continues. Keep frontend changes isolated and coordinate API contracts before integration; this does not change the deferred status of Tickets 13–14 or the conditional status of Tickets 40–44. Product scope comes from docs/PRODUCTION_ROADMAP.md. Use numbered local ticket files under .scratch/invoiai-backend-api/issues/ when available, with durable scope in docs/AP_MVP_TICKET_PROPOSAL.md and docs/engineering/tickets/REVIEW_DRAFT.md. Ticket status is stored in Markdown; there is no GitHub/Linear issue tracker.
 
 ## Product and architecture boundaries
 
@@ -9,7 +9,7 @@ This guide is for continuing InvoiAI work in a cloud workspace. The current phas
 - Preserve organization isolation, role-based access, segregation of duties, auditability, and financial data integrity.
 - Source Supabase project lyjvctomtlqqqivjjrzc is read-only. Use staging project woobcttpojvnegwnheds for live development checks. Never copy source customer data.
 - Sage-specific Ticket 1–2 acceptance is deferred. It must not block Xero, QuickBooks Online, or unrelated work.
-- Frontend implementation is deferred, including Tickets 13–14. Do not modify frontend routes, components, styles, or Stitch assets for backend tickets.
+- Frontend implementation may proceed only as the separately authorized frontend workstream; do not modify frontend routes, components, styles, or Stitch assets while implementing backend tickets. Tickets 13–14 remain deferred ticket scope.
 - Tickets 40–44 are conditional, not ready for implementation.
 - Ticket 31 D12 interim boundary: deterministic payment export groupings only; no persistent batch resource, lifecycle, membership management, or batch history unless D12 Option B is approved. Ticket 44 remains conditional.
 - Ticket 39 owns the shared sync history/retry contract; provider tickets consume it without duplicating retry logic.

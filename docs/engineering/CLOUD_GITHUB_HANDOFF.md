@@ -27,7 +27,7 @@ The source/staging migration ledger was observed with only two entries although 
 
 ## Handoff boundaries
 
-- Current phase is BACKEND/API ONLY. Frontend changes, including Tickets 13–14, remain deferred.
+- Backend implementation remains BACKEND/API ONLY. By explicit product-owner authorization on 2026-12-02, independent frontend work may proceed on `feat/frontend-mobile-workqueue` while the backend agent continues. Keep changes in the isolated frontend worktree and reconcile API contracts before integration. This authorization does not change ticket status: Tickets 13–14 remain deferred and 40–44 remain conditional.
 - Sage-specific provider work remains deferred and must not block Xero, QuickBooks Online, or unrelated work.
 - Tickets 40–44 remain conditional and outside the core implementation backlog.
 - No production migration, deployment, or source database write is authorized.
