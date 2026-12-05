@@ -22,6 +22,38 @@
 
 The API client sends these paths to `/api/bff` with same-origin credentials. Source route declarations were checked in the backend router for the listed API families. This table records connected client operations; it does not claim a successful live provider or production verification.
 
+## Frontend integration assurance update — 2026-12-05
+
+The current source audit covers all 41 `page.tsx` routes in this worktree, including the non-AP legacy/personal routes so they are not confused with completed AP product scope. The per-route machine-readable and readable API declarations are in [FRONTEND_API_CONTRACT_MATRIX.json](FRONTEND_API_CONTRACT_MATRIX.json) and [FRONTEND_API_CONTRACT_MATRIX.md](FRONTEND_API_CONTRACT_MATRIX.md). They distinguish declared frontend types from unverified deployed VPS behavior and name the known capability gaps rather than inventing contracts.
+
+The authenticated browser scenarios and expected outcomes are prepared in [FRONTEND_BROWSER_ACCEPTANCE_PLAN.md](FRONTEND_BROWSER_ACCEPTANCE_PLAN.md). None were executed: no authorized authenticated non-production browser session or synthetic test accounts were available. There are no screenshots from this pass. The HTML export tree is also absent from this isolated worktree, so the stored desktop matrix could be consulted but its actual HTML/assets could not be reopened. Existing mobile implementations remain provisional adaptations pending dedicated Stitch exports; this pass did not add or restyle screens.
+
+Static integration review findings:
+
+- The shared Axios client uses same-origin BFF cookies, includes workspace context and request IDs, and handles 401 session expiry plus recognized MFA 403 responses. Primary AP data hooks inspected key AP list/detail/summary/aging/vendor/PO queries by active workspace and clear query cache on workspace switch. This is source evidence only; cross-tenant authorization must be verified against the deployed backend.
+- No intentional fake financial values were introduced. Work Queue views use independent API sources. PO data remains header-level; no fabricated line variance is displayed. Payment visibility is not payment execution.
+- Confirmed incomplete interaction: vendor credit apply/cancel uses `window.prompt` despite supported mutations. Do not replace it with an invented form before an approved Stitch state exists.
+- Confirmed route/API mismatch: `documentsApi.review` defines approve/reject calls, and `/dashboard/document/[id]` contains an unused review helper, but the current page renders no control that invokes it. AP approval decisions remain available in the separate AP processing/approval flow. Resolve intended ownership against the approved Stitch interaction before wiring a second decision path.
+- The landing footer links to `/business` and `/about`, which are not among the 41 app routes found in this worktree. They may require an external/rewrite destination or approved screen; browser resolution was not verified. The existing landing page also shows static example figures in its marketing control illustration. These are not AP operating data, but should not be reused as production metrics.
+- Potential signed-source URL expiry is documented but was not exercised. The browser plan includes an expiry/failure case.
+- Accessibility and responsiveness were reviewed statically only. Keyboard dialog focus, screen-reader announcements, contrast, touch target size and narrow-screen overflow remain unverified in browser. The absence of a mobile Stitch design blocks visual approval, not functional checks.
+
+### Dependency security review
+
+The full `npm audit --json` initially reported 20 vulnerabilities (2 critical, 10 high, 8 moderate); production-only reported 9 (1 critical, 7 high, 1 moderate). Compatible `npm audit fix` updates resolved transitive and direct Axios/Zod advisories. The remaining critical advisories came from the pinned Next.js 16.2.7 dependency and its PostCSS/sharp tree; npm's non-forced fix indicated Next.js 16.5.0 as the fix but required moving outside the exact pin. Next was updated to 16.5.0 within major version 16 and the lockfile now installs reproducibly. The final full and production-only audits both report zero vulnerabilities. This is a same-major framework update; a successful clean install, lint, type-check, tests and production build are recorded for this commit. Recharts 2.15.4 still emits its existing deprecation notice; it was not upgraded because that would be an unrelated major migration.
+
+### Verification update
+
+- Clean `npm ci`: passed; 459 packages audited, 0 vulnerabilities.
+- `npm audit --json`: passed, 0 advisories.
+- `npm audit --omit=dev --json`: passed, 0 advisories.
+- `npm run lint`: passed with 0 errors and 45 warnings (existing warnings, including unused declarations and raw `<img>` usage).
+- `npm run type-check`: passed.
+- `npm test`: 31 passed, 0 failed, 0 skipped. Node emitted existing `MODULE_TYPELESS_PACKAGE_JSON` performance warnings for ESM test files.
+- `npm run build`: passed on Next.js 16.5.0 with 39 static pages generated; dynamic route handlers were included.
+- `git diff --check`: passed.
+- No backend, database, Stitch, environment or application feature files changed.
+
 ## Screens materially implemented or improved in this milestone
 
 This screen inventory covers the current implementation milestone (not every pre-existing route in the application). The broader route and design inventory is linked below. Existing `/dashboard/ap` was preserved.

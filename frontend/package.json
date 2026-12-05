@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "test": "node --test src/lib/otp.test.ts src/lib/google-oauth.test.ts src/lib/uploadErrors.test.ts src/lib/mfa-redirect.test.ts src/lib/mfa-qr.test.ts src/lib/auth-routing.test.ts src/lib/supplierSync.test.ts src/lib/invitePreview.test.ts src/lib/apExceptionNavigation.test.ts src/lib/approvalNavigation.test.ts src/lib/purchaseOrderNavigation.test.ts src/lib/apReports.test.ts src/lib/apExceptionQueue.test.ts"
-},
+  },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
     "@radix-ui/react-dialog": "^1.1.16",
@@ -19,7 +19,7 @@
     "axios": "^1.17.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.17.0",
-    "next": "16.2.7",
+    "next": "16.5.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-dropzone": "^15.0.0",
