@@ -1,20 +1,22 @@
 "use client";
 // Approvals — /dashboard/approvals
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, XCircle, Clock3, ShieldAlert, ExternalLink, Loader2 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { CheckCircle2, Clock3, ShieldAlert, ExternalLink, Loader2 } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
-import { usePendingApprovals, useDecideApproval } from "@/hooks/useApprovalsInsightsPO";
+import { useOverdueApprovals, usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
 import { useClaimApprovalStep } from "@/hooks/useAP";
 import type { ApprovalQueueItem } from "@/api/approvals";
+import { buildApprovalReviewHref } from "@/lib/approvalNavigation";
 
 function money(n: number, currency = "USD") {
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
+    return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(n);
   } catch {
-    return `$${Math.round(n).toLocaleString()}`;
+    return `${currency} ${n.toLocaleString()}`;
   }
 }
 
@@ -25,16 +27,17 @@ function fmtDate(d: string | null) {
 }
 
 export default function ApprovalsPage() {
-  const [tab, setTab] = useState<"pending" | "overdue">("pending");
-  const pending = usePendingApprovals();
-  const decide = useDecideApproval();
-  const claim = useClaimApprovalStep();
-  const [comment, setComment] = useState<Record<string, string>>({});
+  return <Suspense fallback={<DashboardLayout><PageLoading variant="table" rows={6} /></DashboardLayout>}><ApprovalsContent /></Suspense>;
+}
 
-  const query = pending; // overdue reuses the same list endpoint filtered client-side for now
-  const items = tab === "overdue"
-    ? (query.data ?? []).filter((i) => i.due_date && new Date(i.due_date) < new Date())
-    : query.data ?? [];
+function ApprovalsContent() {
+  const searchParams = useSearchParams();
+  const [tab, setTab] = useState<"pending" | "overdue">(() => searchParams.get("view") === "overdue" ? "overdue" : "pending");
+  const pending = usePendingApprovals(tab === "pending");
+  const overdue = useOverdueApprovals(tab === "overdue");
+  const claim = useClaimApprovalStep();
+  const query = tab === "overdue" ? overdue : pending;
+  const items = query.data ?? [];
 
   return (
     <DashboardLayout>
@@ -66,10 +69,8 @@ export default function ApprovalsPage() {
             <ApprovalCard
               key={item.step_id}
               item={item}
-              decide={decide}
               claim={claim}
-              comment={comment[item.step_id] ?? ""}
-              setComment={(v) => setComment((c) => ({ ...c, [item.step_id]: v }))}
+              returnTo={`/dashboard/approvals?view=${tab}`}
             />
           ))}
         </div>
@@ -79,19 +80,15 @@ export default function ApprovalsPage() {
 }
 
 function ApprovalCard({
-  item, decide, claim, comment, setComment,
+  item, claim, returnTo,
 }: {
   item: ApprovalQueueItem;
-  decide: ReturnType<typeof useDecideApproval>;
   claim: ReturnType<typeof useClaimApprovalStep>;
-  comment: string;
-  setComment: (v: string) => void;
+  returnTo: string;
 }) {
   const tone = item.risk_level === "high" ? "danger" : item.risk_level === "medium" ? "warn" : item.risk_level === "low" ? "good" : "neutral";
-  const isDeciding = decide.isPending && decide.variables?.stepId === item.step_id;
   const isClaiming = claim.isPending && claim.variables === item.step_id;
   const isGroupStep = !!item.approver_group_id;
-  const canDecide = !isGroupStep || item.claimed_by != null;
   const isClaimed = isGroupStep && item.claimed_by != null;
 
   return (
@@ -117,17 +114,9 @@ function ApprovalCard({
         {item.is_urgent && <span className="status-pill danger">Urgent</span>}
       </div>
 
-      <input
-        type="text"
-        className="approval-comment-input"
-        placeholder="Add a comment (optional)"
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-      />
-
       <div className="approval-card-actions">
-        <Link href={`/dashboard/document/${item.document_id}`} className="btn-secondary">
-          <ExternalLink size={13} /> Review document
+        <Link href={buildApprovalReviewHref(item.document_id, item.step_id, returnTo)} className="btn-secondary">
+          <ExternalLink size={13} /> Review and decide
         </Link>
         {isGroupStep && !isClaimed && (
           <button
@@ -139,25 +128,7 @@ function ApprovalCard({
             {isClaiming ? <Loader2 size={14} className="spin" /> : null} Claim task
           </button>
         )}
-        {isGroupStep && isClaimed && (
-          <span className="status-pill good">Claimed</span>
-        )}
-        <button
-          type="button"
-          className="btn-danger-outline"
-          disabled={isDeciding || !canDecide}
-          onClick={() => decide.mutate({ stepId: item.step_id, decision: "rejected", comment: comment || undefined })}
-        >
-          <XCircle size={14} /> Reject
-        </button>
-        <button
-          type="button"
-          className="btn-primary"
-          disabled={isDeciding || !canDecide}
-          onClick={() => decide.mutate({ stepId: item.step_id, decision: "approved", comment: comment || undefined })}
-        >
-          {isDeciding ? <Loader2 size={14} className="spin" /> : <CheckCircle2 size={14} />} Approve
-        </button>
+        {isGroupStep && isClaimed && <span className="status-pill good">Claimed</span>}
       </div>
     </div>
   );

@@ -14,7 +14,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Upload, Zap, LogOut, LayoutDashboard, FileText, ShieldAlert, ShoppingCart, CheckCircle2, Users, Sparkles, Settings, CreditCard, Plug, Wallet, ArrowDown, ArrowUp, Calendar, Target, Building2 } from "lucide-react";
+import { Menu, X, Upload, Zap, LogOut, LayoutDashboard, FileText, ShieldAlert, ShoppingCart, CheckCircle2, Users, Sparkles, Settings, CreditCard, Plug, Wallet, ArrowDown, ArrowUp, Calendar, Target, Building2, ListTodo } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAppStore } from "@/store/useAppStore";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
@@ -27,6 +27,7 @@ const BUSINESS_NAV = [
     { href: "/dashboard/upload", label: "Receive document", icon: Upload },
   ]},
   { section: "Accounts payable", items: [
+    { href: "/dashboard/work-queue", label: "Work Queue", icon: ListTodo },
     { href: "/dashboard/ap", label: "AP control center", icon: Wallet },
     { href: "/dashboard/ap/exceptions", label: "Exceptions", icon: ShieldAlert },
     { href: "/dashboard/approvals", label: "Approvals", icon: CheckCircle2 },

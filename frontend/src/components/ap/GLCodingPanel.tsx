@@ -8,6 +8,7 @@ import { getErrorMessage } from "@/api/client";
 
 interface Props {
   invoiceId: string;
+  currency?: string | null;
   apStatus: string;
   glCodingStatus: string | null;
   lineItems: Array<{
@@ -25,6 +26,7 @@ interface Props {
 
 export default function GLCodingPanel({
   invoiceId,
+  currency,
   apStatus,
   glCodingStatus,
   lineItems,
@@ -158,6 +160,15 @@ export default function GLCodingPanel({
   };
   const codedLineCount = lineItems.filter(hasActiveAccount).length;
   const allLinesCoded = lineItems.length > 0 && codedLineCount === lineItems.length;
+  const formatAmount = (value: number | null | undefined) => {
+    if (value == null || !Number.isFinite(value)) return "—";
+    if (!currency) return value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    try {
+      return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(value);
+    } catch {
+      return `${currency} ${value.toFixed(2)}`;
+    }
+  };
 
   if (!isCodingPhase) return null;
 
@@ -205,11 +216,11 @@ export default function GLCodingPanel({
                   <td style={{ padding: "11px 10px" }}>
                     <div style={{ fontWeight: 500 }}>{line.description || "—"}</div>
                     <div style={{ fontSize: 11, color: "#6B6860" }}>
-                      Qty: {line.quantity ?? "—"} × Unit: {line.unit_price ? `$${Number(line.unit_price).toFixed(2)}` : "—"}
+                      Qty: {line.quantity ?? "—"} × Unit: {formatAmount(line.unit_price)}
                     </div>
                   </td>
                   <td style={{ padding: "11px 10px", fontVariantNumeric: "tabular-nums" }}>
-                    {line.amount ? `$${Number(line.amount).toFixed(2)}` : "—"}
+                    {formatAmount(line.amount)}
                   </td>
                   <td style={{ padding: "11px 10px" }}>
                     {hasAccount && (

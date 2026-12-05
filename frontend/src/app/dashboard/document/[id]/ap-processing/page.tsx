@@ -1,55 +1,132 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, Circle, Clock3, Loader2, Send, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText, Loader2, Send, XCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { APStatus, apApi } from "@/api/ap";
+import { APException, APStatus, MatchingReceipt, apApi } from "@/api/ap";
+import { documentsApi, type DocumentIntelligence } from "@/api/documents";
+import { purchaseOrdersApi, type PurchaseOrderDetail } from "@/api/purchase-orders";
+import type { ApprovalQueueItem, DocumentApprovalTimeline } from "@/api/approvals";
 import { getErrorMessage } from "@/api/client";
 import GLCodingPanel from "@/components/ap/GLCodingPanel";
+import APMatchingPanel from "@/components/documents/APMatchingPanel";
+import { useApprovalHistory, useOverdueApprovals, usePendingApprovals, useDecideApproval } from "@/hooks/useApprovalsInsightsPO";
+import { useClaimApprovalStep } from "@/hooks/useAP";
+import { useAppStore } from "@/store/useAppStore";
+import styles from "./APProcessingPage.module.css";
 
 const FINAL = new Set(["awaiting_approval", "approved", "rejected", "payment_ready", "paid", "reconciled"]);
+const STAGES = [
+  { label: "OCR intake", states: ["received", "extracting"] },
+  { label: "Validation", states: ["validating"] },
+  { label: "PO match", states: ["matching", "match_exception", "on_hold"] },
+  { label: "GL coding", states: ["coding", "coding_exception"] },
+  { label: "Approval", states: ["awaiting_approval", "approved", "rejected"] },
+  { label: "ERP sync", states: ["syncing_to_erp", "payment_ready", "paid", "reconciled"] },
+];
+
+type CodingLineItem = {
+  id: string;
+  description?: string | null;
+  quantity?: number | null;
+  unit_price?: number | null;
+  amount?: number | null;
+  gl_account_id?: string | null;
+  gl_account_code?: string | null;
+  gl_account_name?: string | null;
+};
+
+function parseLineItems(value: DocumentIntelligence["line_items"]): CodingLineItem[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as Record<string, unknown>;
+    if (typeof row.id !== "string" || !row.id) return [];
+    const number = (field: unknown) => {
+      if (field == null || field === "") return null;
+      const parsed = Number(field);
+      return Number.isFinite(parsed) ? parsed : null;
+    };
+    return [{
+      id: row.id,
+      description: typeof row.description === "string" ? row.description : null,
+      quantity: number(row.quantity),
+      unit_price: number(row.unit_price),
+      amount: number(row.amount),
+      gl_account_id: typeof row.gl_account_id === "string" ? row.gl_account_id : null,
+      gl_account_code: typeof row.gl_account_code === "string" ? row.gl_account_code : null,
+      gl_account_name: typeof row.gl_account_name === "string" ? row.gl_account_name : null,
+    }];
+  });
+}
+
+function money(value: number | string | null | undefined, currency?: string | null) {
+  if (value == null || value === "") return "—";
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return String(value);
+  if (!currency) return amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
+  } catch {
+    return `${currency} ${amount.toLocaleString()}`;
+  }
+}
+
+function dateTime(value?: string | null) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
 
 export default function APProcessingPage() {
-  const params = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const invoiceId = String(params.id || "");
+  const searchParams = useSearchParams();
+  const invoiceId = String(id || "");
   const [status, setStatus] = useState<APStatus | null>(null);
-  const [lineItems, setLineItems] = useState<Array<{
-    id: string;
-    description?: string | null;
-    quantity?: number | null;
-    unit_price?: number | null;
-    amount?: number | null;
-    gl_account_id?: string | null;
-    gl_account_code?: string | null;
-    gl_account_name?: string | null;
-  }>>([]);
+  const [invoice, setInvoice] = useState<DocumentIntelligence | null>(null);
+  const [lineItems, setLineItems] = useState<CodingLineItem[]>([]);
+  const [exceptions, setExceptions] = useState<APException[]>([]);
+  const [purchaseOrderResult, setPurchaseOrderResult] = useState<{ poId: string; value: PurchaseOrderDetail | null; error: boolean } | null>(null);
+  const [receiptResult, setReceiptResult] = useState<{ poId: string; value: MatchingReceipt[]; error: boolean } | null>(null);
+  const [exceptionsLoadFailed, setExceptionsLoadFailed] = useState(false);
+  const [invoiceError, setInvoiceError] = useState(false);
+  const [matchingOpen, setMatchingOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [connectionIssue, setConnectionIssue] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const approvalHistory = useApprovalHistory(invoiceId || null);
+  const isAwaitingApproval = status?.ap_status === "awaiting_approval";
+  const pendingApprovals = usePendingApprovals(isAwaitingApproval);
+  const overdueApprovals = useOverdueApprovals(isAwaitingApproval);
+  const decideApproval = useDecideApproval();
+  const claimApproval = useClaimApprovalStep();
+  const currentUserId = useAppStore((state) => state.user?.user_id);
+  const processingPath = `/dashboard/document/${invoiceId}/ap-processing${searchParams.size ? `?${searchParams.toString()}` : ""}`;
+  const selectedApprovalStep = searchParams.get("approvalStep");
+  const selectedExceptionId = searchParams.get("exceptionId");
+  const focusedExceptionRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!invoiceId) return null;
-    const [next, items] = await Promise.all([
-      apApi.getStatus(invoiceId),
-      apApi.getCodings(invoiceId).then(() => apApi.getCodings(invoiceId)).catch(() => []).then(async () => {
-        // Fetch line items from the document
-        try {
-          const doc = await apApi.getCodings(invoiceId);
-          // Actually we need a different endpoint for line items
-          // For now, let's use the status endpoint which might have line items or fetch from documents
-          return [] as typeof lineItems;
-        } catch {
-          return [] as typeof lineItems;
-        }
-      }),
-    ]);
+    const next = await apApi.getStatus(invoiceId);
     setStatus(next);
     setConnectionIssue(false);
     return next;
+  }, [invoiceId]);
+
+  useEffect(() => {
+    let disposed = false;
+    void documentsApi.getIntelligence(invoiceId).then((result) => {
+      if (disposed) return;
+      setInvoice(result);
+      setLineItems(parseLineItems(result.line_items));
+      setInvoiceError(false);
+    }).catch(() => { if (!disposed) setInvoiceError(true); });
+    return () => { disposed = true; };
   }, [invoiceId]);
 
   useEffect(() => {
@@ -77,87 +154,248 @@ export default function APProcessingPage() {
     return () => { disposed = true; if (timer) clearTimeout(timer); };
   }, [invoiceId]);
 
+  useEffect(() => {
+    let disposed = false;
+    void apApi.getExceptions(invoiceId).then((items) => { if (!disposed) { setExceptions(items); setExceptionsLoadFailed(false); } }).catch(() => { if (!disposed) { setExceptions([]); setExceptionsLoadFailed(true); } });
+    return () => { disposed = true; };
+  }, [invoiceId, status?.updated_at, status?.ap_status, status?.match_status]);
+
+  useEffect(() => {
+    if (!selectedExceptionId || focusedExceptionRef.current === selectedExceptionId) return;
+    if (!exceptions.some((item) => item.id === selectedExceptionId)) return;
+    const selected = document.getElementById(`ap-exception-${selectedExceptionId}`);
+    if (!selected) return;
+    selected.scrollIntoView({ block: "center" });
+    selected.focus({ preventScroll: true });
+    focusedExceptionRef.current = selectedExceptionId;
+  }, [exceptions, selectedExceptionId]);
+
+  useEffect(() => {
+    let disposed = false;
+    const poId = status?.purchase_order_id;
+    if (!poId) return;
+    void purchaseOrdersApi.get(poId).then((value) => {
+      if (!disposed) setPurchaseOrderResult({ poId, value, error: false });
+    }).catch(() => {
+      if (!disposed) setPurchaseOrderResult({ poId, value: null, error: true });
+    });
+    void apApi.listMatchingReceipts(poId).then((value) => {
+      if (!disposed) setReceiptResult({ poId, value: value as MatchingReceipt[], error: false });
+    }).catch(() => {
+      if (!disposed) setReceiptResult({ poId, value: [], error: true });
+    });
+    return () => { disposed = true; };
+  }, [status?.purchase_order_id]);
+
+  const apState = String(status?.ap_status || "validating");
+  const exceptionState = ["match_exception", "coding_exception", "on_hold"].includes(apState);
+  const readyToSubmit = apState === "coding" && ["auto_coded", "approved"].includes(String(status?.gl_coding_status));
+  const currentStage = Math.max(0, STAGES.findIndex((stage) => stage.states.includes(apState)));
+  const openExceptions = useMemo(() => exceptions.filter((item) => ["open", "in_review", "escalated"].includes(item.status)), [exceptions]);
+  const activePoId = status?.purchase_order_id;
+  const activePurchaseOrderResult = activePoId && purchaseOrderResult?.poId === activePoId ? purchaseOrderResult : null;
+  const activeReceiptResult = activePoId && receiptResult?.poId === activePoId ? receiptResult : null;
+  const purchaseOrder = activePurchaseOrderResult?.value ?? null;
+  const purchaseOrderError = Boolean(activePurchaseOrderResult?.error);
+  const receipts = activeReceiptResult?.value ?? [];
+  const receiptError = Boolean(activeReceiptResult?.error);
+  const selectedReceipt = receipts.find((item) => item.id === status?.goods_receipt_id);
+  const approvalItems = [...(pendingApprovals.data ?? []), ...(overdueApprovals.data ?? [])]
+    .filter((item, index, all) => item.document_id === invoiceId && all.findIndex((candidate) => candidate.step_id === item.step_id) === index)
+    .filter((item) => !selectedApprovalStep || item.step_id === selectedApprovalStep);
+  const source = invoice?.source_document;
+  const sourceType = `${source?.mime_type || source?.file_type || ""} ${source?.file_name || ""}`.toLowerCase();
+  const isPdf = sourceType.includes("pdf");
+  const isImage = sourceType.includes("image/") || /\.(png|jpe?g|webp|gif)$/.test(sourceType);
+
   const submit = async () => {
     setSubmitting(true);
     try {
       await apApi.submitForApproval(invoiceId);
-      toast.success("Invoice submitted to the approval workflow.");
+      toast.success("Invoice submitted for human approval.");
       const next = await refresh();
       if (next?.ap_status === "awaiting_approval" || next?.ap_status === "approved") {
-        router.push(`/dashboard/approvals`);
+        router.push(`/dashboard/approvals?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`);
       }
     } catch (error) {
       toast.error(getErrorMessage(error, "Could not submit this invoice for approval."));
-      try { await refresh(); } catch { /* polling will retry */ }
+      try { await refresh(); } catch { /* polling retries status refresh */ }
     } finally {
       setSubmitting(false);
     }
   };
 
-  const apState = String(status?.ap_status || "validating");
-  const exceptionState = ["match_exception", "coding_exception", "on_hold"].includes(apState);
-  const readyToSubmit = apState === "coding" && ["auto_coded", "approved"].includes(String(status?.gl_coding_status));
-  const currentStage = apState === "awaiting_approval" || apState === "approved" || apState === "rejected" || apState === "payment_ready" || apState === "paid" || apState === "reconciled" ? 3 : apState === "coding" || apState === "coding_exception" ? 2 : 1;
-  const stages = [
-    { title: "Validate invoice", detail: "Confirm invoice fields and matching context", step: 1 },
-    { title: "Match and assign GL accounts", detail: "Compare the invoice and code each line item", step: 2 },
-    { title: "Send for approval", detail: "Submit the completed invoice to the approval workflow", step: 3 },
-  ];
+  const safeReturn = searchParams.get("returnTo");
+  const returnTarget = safeReturn?.startsWith("/dashboard/") ? safeReturn : "/dashboard/work-queue";
 
   return (
     <DashboardLayout>
-      <div className="page-head" style={{ alignItems: "flex-start", gap: 20 }}>
-        <div>
-          <div className="eyebrow">Accounts payable · Invoice workflow</div>
-          <h1 className="page-title">AP processing</h1>
-          <p className="page-subtitle">Track matching and coding here. Payment is not made by submitting an invoice for approval.</p>
-        </div>
-        <span className="badge" style={{ padding: "9px 12px", borderRadius: 999 }}>{apState.replaceAll("_", " ")}</span>
-      </div>
-
-      <section className="panel" style={{ padding: 24, marginBottom: 18, border: "1px solid #E5E0D7", borderRadius: 18 }}>
-        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-          <div>
-            <div className="section-card-name">Processing progress</div>
-            <p style={{ margin: "8px 0 0", color: "#6B6860", fontSize: 13 }}>Invoice reference · {invoiceId.slice(0, 8)}</p>
+      <main className={styles.page}>
+        <header className={styles.header}>
+          <Link className={styles.backLink} href={returnTarget}><ArrowRight size={15} aria-hidden="true" />Back to queue</Link>
+          <div className={styles.invoiceHeading}>
+            <div className={styles.invoiceTitle}>
+              <span className={styles.eyebrow}>Accounts payable · Invoice workflow</span>
+              <h1>{invoice?.document.vendor_name || invoice?.vendor?.name || "Invoice"}</h1>
+              <p>{invoice?.document.file_name || source?.file_name || `Invoice ${invoiceId.slice(0, 8)}`} · {money(invoice?.document.total_amount, invoice?.document.currency)}</p>
+            </div>
+            <span className={exceptionState ? styles.statusDanger : styles.status}>{apState.replaceAll("_", " ")}</span>
           </div>
-          <strong style={{ fontSize: 24, color: "#3F6B4A" }}>{Math.max(0, Math.min(100, Number(status?.processing_progress ?? 5)))}%</strong>
-        </div>
-        <div style={{ height: 9, background: "#EEEAE2", borderRadius: 999, overflow: "hidden", marginTop: 18 }}>
-          <div style={{ height: "100%", width: `${Math.max(0, Math.min(100, Number(status?.processing_progress ?? 5)))}%`, background: exceptionState ? "#C8922A" : "#477453", borderRadius: 999, transition: "width .35s ease" }} />
-        </div>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginTop: 15, color: "#4E4A42", lineHeight: 1.6 }}>
-          {loading ? <Loader2 className="spin" size={18} /> : exceptionState ? <AlertTriangle size={18} color="#B7791F" /> : readyToSubmit ? <ShieldCheck size={18} color="#477453" /> : <Clock3 size={18} />}
-          <div>
-            <strong>{status?.processing_step?.replaceAll("_", " ") || (loading ? "Loading AP status" : "AP workflow")}</strong>
-            <div style={{ fontSize: 13, marginTop: 3 }}>{status?.processing_message || (loading ? "Checking the latest workflow status…" : "Waiting for the next workflow update.")}</div>
-          </div>
-        </div>
-        {connectionIssue && <div className="soft-notice" style={{ marginTop: 14 }}><AlertTriangle size={15} style={{ verticalAlign: "-3px", marginRight: 6 }} />Status refresh is temporarily unavailable. The page will retry automatically; this does not cancel the AP job.</div>}
-      </section>
+          <nav className={styles.stageBar} aria-label="Invoice processing progress">
+            {STAGES.map((stage, index) => {
+              const done = index < currentStage || (index === 3 && readyToSubmit) || (index === 4 && ["awaiting_approval", "approved", "payment_ready", "paid", "reconciled"].includes(apState));
+              const current = !done && index === currentStage;
+              const className = [styles.stage, done ? styles.stageDone : "", current ? styles.stageCurrent : ""].filter(Boolean).join(" ");
+              return <div key={stage.label} className={className} aria-current={current ? "step" : undefined}><span className={styles.stageDot}>{done ? <CheckCircle2 size={15} /> : current && loading ? <Loader2 size={15} /> : index + 1}</span><span>{stage.label}</span></div>;
+            })}
+          </nav>
+          <div className={styles.progressLine} aria-label={`Processing ${Math.max(0, Math.min(100, Number(status?.processing_progress ?? 0)))} percent`}><span style={{ width: `${Math.max(0, Math.min(100, Number(status?.processing_progress ?? 0)))}%` }} /></div>
+          <p className={styles.progressMessage}>{loading ? "Loading workflow…" : status?.processing_message || `Current step: ${status?.processing_step?.replaceAll("_", " ") || apState.replaceAll("_", " ")}`}{connectionIssue && <span role="status"> · Status refresh failed; retrying.</span>}</p>
+        </header>
 
-      <section className="panel" style={{ padding: 22, marginBottom: 18, borderRadius: 18 }}>
-        <div className="section-card-name" style={{ marginBottom: 18 }}>Workflow stages</div>
-        <div style={{ display: "grid", gap: 14 }}>
-          {stages.map((stage) => {
-            const done = stage.step < currentStage || (stage.step === 2 && readyToSubmit) || (stage.step === 3 && ["awaiting_approval", "approved", "payment_ready", "paid", "reconciled"].includes(apState));
-            const current = !done && stage.step === currentStage && !exceptionState;
-            return <div key={stage.step} style={{ display: "flex", gap: 13, alignItems: "flex-start", padding: 15, border: `1px solid ${done ? "#D6E6D8" : current ? "#DCCFAE" : "#EAE6DE"}`, borderRadius: 14, background: done ? "#F5FAF5" : current ? "#FFFCF5" : "#FFFFFF" }}>
-              <div style={{ marginTop: 1, color: done ? "#477453" : current ? "#B7791F" : "#A7A197" }}>{done ? <CheckCircle2 size={20} /> : current ? <Loader2 className="spin" size={20} /> : <Circle size={20} />}</div>
-              <div style={{ flex: 1 }}><div style={{ fontWeight: 700 }}>{stage.title}{current ? " · In progress" : !done ? " · Next" : " · Complete"}</div><div style={{ fontSize: 13, color: "#6B6860", marginTop: 4 }}>{stage.detail}</div></div>
-            </div>;
-          })}
+        <div className={styles.workGrid}>
+          <section className={styles.documentColumn} aria-label="Invoice document and extracted data">
+            <article className={styles.panel}>
+              <div className={styles.panelHeader}><h2><FileText size={17} aria-hidden="true" />Source document</h2><span>{source?.file_name || invoice?.document.file_name || "Original file"}</span></div>
+              <div className={styles.preview}>
+                {source?.url && isPdf ? <iframe src={source.url} title={`Source invoice ${source.file_name || "PDF"}`} loading="lazy" /> : source?.url && isImage ? <img src={source.url} alt={`Source invoice ${source.file_name || "image"}`} loading="lazy" /> : invoiceError ? <p role="status">Source document preview is unavailable. Open invoice review to retry loading the document.</p> : <p><Loader2 size={16} /> Loading source preview…</p>}
+              </div>
+              <Link className={styles.textLink} href={`/dashboard/document/${invoiceId}?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`}>Open full invoice review <ArrowRight size={15} aria-hidden="true" /></Link>
+            </article>
+
+            <article className={styles.panel}>
+              <div className={styles.panelHeader}><h2>Invoice line items</h2><span>{lineItems.length} saved lines</span></div>
+              {invoiceError ? <p className={styles.empty} role="status">Invoice data could not be loaded.</p> : !lineItems.length ? <p className={styles.empty}>No saved line items are available for this invoice.</p> : <div className={styles.tableScroll}><table className={styles.dataTable}><thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead><tbody>{lineItems.map((line) => <tr key={line.id}><td>{line.description || "—"}</td><td>{line.quantity ?? "—"}</td><td>{money(line.unit_price, invoice?.document.currency)}</td><td>{money(line.amount, invoice?.document.currency)}</td></tr>)}</tbody></table></div>}
+            </article>
+          </section>
+
+          <section className={styles.workflowColumn} aria-label="Accounts payable workflow details">
+            <article className={styles.panel}>
+              <div className={styles.panelHeader}><h2>Matching evidence</h2><span className={status?.match_status === "matched" ? styles.statusSuccess : styles.status}>{String(status?.match_status || "pending").replaceAll("_", " ")}</span></div>
+              <div className={styles.matchSummary}><div><span>Mode</span><strong>{String(status?.ap_match_mode || "Not selected").replaceAll("_", " ")}</strong></div><div><span>2-way</span><strong>{status?.two_way_match_passed == null ? "Not reported" : status.two_way_match_passed ? "Passed" : "Needs review"}</strong></div>{status?.ap_match_mode === "three_way" && <div><span>3-way</span><strong>{status.three_way_match_passed == null ? "Not reported" : status.three_way_match_passed ? "Passed" : "Needs review"}</strong></div>}</div>
+              {status?.purchase_order_id && <div className={styles.evidenceBlock}><h3>Purchase order</h3>{purchaseOrderError ? <p role="status">Purchase order details are unavailable for this user.</p> : purchaseOrder ? <dl className={styles.evidenceGrid}><div><dt>PO number</dt><dd>{purchaseOrder.po_number || "—"}</dd></div><div><dt>Amount</dt><dd>{money(purchaseOrder.amount, purchaseOrder.currency)}</dd></div><div><dt>Status</dt><dd>{purchaseOrder.is_open ? "Open" : "Closed"}</dd></div><div><dt>Issued</dt><dd>{purchaseOrder.issued_date || "—"}</dd></div></dl> : <p>Loading purchase order…</p>}<p className={styles.apiNote}>The available PO detail response is header-only; it does not expose PO lines for a direct line-by-line comparison.</p></div>}
+              {status?.goods_receipt_id && <div className={styles.evidenceBlock}><h3>Selected goods receipt</h3>{receiptError ? <p role="status">Receipt evidence could not be loaded.</p> : selectedReceipt ? <><p>{selectedReceipt.receipt_number || selectedReceipt.id} · {selectedReceipt.status || "Status unavailable"} · {dateTime(selectedReceipt.received_at)}</p>{selectedReceipt.lines?.length ? <div className={styles.tableScroll}><table className={styles.dataTable}><thead><tr><th scope="col">Receipt line</th><th scope="col">Qty received</th><th scope="col">Qty accepted</th></tr></thead><tbody>{selectedReceipt.lines.map((line) => <tr key={line.id}><td>{line.description || line.sku || "—"}</td><td>{line.quantity_received}</td><td>{line.quantity_accepted ?? "—"}</td></tr>)}</tbody></table></div> : <p>No receipt line details were returned.</p>}</> : <p>Loading receipt evidence…</p>}</div>}
+              {!FINAL.has(apState) && <button type="button" className={styles.secondaryButton} onClick={() => setMatchingOpen((open) => !open)}>{matchingOpen ? "Close matching options" : "Review matching options"}</button>}
+              {matchingOpen && <div className={styles.matchEditor}><APMatchingPanel invoiceId={invoiceId} vendorId={invoice?.document.vendor_id} initialStatus={status} redirectTo={processingPath} onClose={() => setMatchingOpen(false)} onSaved={(next) => { setStatus(next); void apApi.getExceptions(invoiceId).then(setExceptions).catch(() => undefined); }} /></div>}
+            </article>
+
+            <article className={styles.panel + (openExceptions.length ? " " + styles.exceptionPanel : "")}>
+              <div className={styles.panelHeader}><h2>Exceptions and variance</h2><span>{openExceptions.length} open</span></div>
+              {selectedExceptionId && !exceptionsLoadFailed && exceptions.length > 0 && !exceptions.some((item) => item.id === selectedExceptionId) && <p className={styles.empty} role="status">The selected exception is not present in the current invoice response.</p>}
+              {exceptionsLoadFailed ? <p className={styles.empty} role="status">Exception records could not be loaded.</p> : exceptions.length ? <div className={styles.exceptionList}>{exceptions.map((item) => <section id={`ap-exception-${item.id}`} tabIndex={-1} key={item.id} className={`${styles.exception} ${item.id === selectedExceptionId ? styles.selectedException : ""}`}><div className={styles.exceptionTitle}><strong>{item.title || item.exception_type.replaceAll("_", " ")}</strong><span>{item.severity || item.status}</span></div>{item.description && <p>{item.description}</p>}{(item.expected_value != null || item.actual_value != null || item.variance != null) && <dl className={styles.varianceGrid}>{item.expected_value != null && <div><dt>Expected</dt><dd>{item.expected_value}</dd></div>}{item.actual_value != null && <div><dt>Actual</dt><dd>{item.actual_value}</dd></div>}{item.variance != null && <div><dt>Variance</dt><dd>{item.variance}</dd></div>}</dl>}<div className={styles.exceptionFooter}><span>{item.status.replaceAll("_", " ")}</span>{item.resolution_note && <span>Reason: {item.resolution_note}</span>}</div></section>)}</div> : <p className={styles.empty}>{status?.processing_message || "No exception records were returned for this invoice."}</p>}
+              <Link className={styles.textLink} href={`/dashboard/ap/exceptions?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`}>Open exception queue <ArrowRight size={15} aria-hidden="true" /></Link>
+            </article>
+
+            <ApprovalHistoryPanel history={approvalHistory.data} loading={approvalHistory.isLoading} failed={approvalHistory.isError} processingPath={processingPath} />
+
+            {(apState === "coding" || apState === "coding_exception") && <GLCodingPanel invoiceId={invoiceId} currency={invoice?.document.currency} apStatus={apState} glCodingStatus={status?.gl_coding_status ?? null} lineItems={lineItems} onCodingSaved={() => { void refresh().catch(() => setConnectionIssue(true)); }} />}
+            {readyToSubmit && <article className={styles.readyPanel}><div><h2>Ready for approval</h2><p>Matching and GL coding are complete. Submission sends this invoice for human approval; it does not initiate payment.</p></div><button type="button" className={styles.primaryButton} onClick={() => void submit()} disabled={submitting}>{submitting ? <Loader2 size={16} /> : <Send size={16} />}{submitting ? "Submitting…" : "Submit for approval"}</button></article>}
+            {apState === "awaiting_approval" && <ApprovalDecisionPanel
+              items={approvalItems}
+              selectedStep={selectedApprovalStep}
+              loading={pendingApprovals.isLoading || overdueApprovals.isLoading}
+              failed={pendingApprovals.isError || overdueApprovals.isError}
+              currentUserId={currentUserId}
+              deciding={decideApproval.isPending}
+              decidingStep={decideApproval.variables?.stepId}
+              claiming={claimApproval.isPending}
+              claimingStep={claimApproval.variables}
+              onClaim={(stepId) => claimApproval.mutate(stepId)}
+              onDecide={async (item, decision, comment) => {
+                await decideApproval.mutateAsync({ stepId: item.step_id, documentId: invoiceId, decision, comment });
+                await refresh();
+              }}
+            />}
+            {FINAL.has(apState) && <article className={styles.panel}><h2>Workflow status</h2><p>{status?.processing_message || `This invoice is ${apState.replaceAll("_", " ")}.`}</p><Link className={styles.textLink} href={`/dashboard/document/${invoiceId}?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`}>Return to invoice review <ArrowRight size={15} aria-hidden="true" /></Link></article>}
+          </section>
         </div>
-      </section>
-
-      {exceptionState && <section className="warning-box" style={{ marginBottom: 18 }}><AlertTriangle size={18} color="#B7791F" /><div style={{ flex: 1 }}><div className="warning-title">An exception needs attention</div><p className="warning-text">{status?.processing_message || "Review the invoice-specific exception and correct the underlying issue. Returning here reloads the saved workflow state."}</p><Link className="doc-action" style={{ display: "inline-flex", marginTop: 8 }} href={`/dashboard/document/${invoiceId}?returnTo=${encodeURIComponent(`/dashboard/document/${invoiceId}/ap-processing`)}&returnLabel=AP%20processing`}>Open invoice to correct GL coding <ArrowRight size={14} /></Link><Link className="doc-action primary" style={{ display: "inline-flex", marginTop: 8 }} href={`/dashboard/ap/exceptions?returnTo=${encodeURIComponent(`/dashboard/document/${invoiceId}/ap-processing`)}&returnLabel=AP%20processing`}>Review AP exceptions <ArrowRight size={14} /></Link></div></section>}
-
-      {readyToSubmit && <section className="panel" style={{ padding: 22, borderRadius: 18, border: "1px solid #D6E6D8", background: "#F8FCF8" }}>
-        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}><div><div className="section-card-name">Ready for approval</div><p style={{ margin: "7px 0 0", fontSize: 13, color: "#5E625A", lineHeight: 1.6 }}>Matching and GL coding have finished. Review the invoice and submit it to the approval workflow when you are ready. No payment is initiated here.</p></div><button className="doc-action primary" onClick={() => void submit()} disabled={submitting}>{submitting ? <Loader2 className="spin" size={15} /> : <Send size={15} />}{submitting ? "Submitting…" : "Submit for approval"}</button></div>
-      </section>}
-
-      {apState === "awaiting_approval" && <section className="panel" style={{ padding: 22, borderRadius: 18 }}><div className="section-card-name">Submitted for approval</div><p style={{ color: "#6B6860", fontSize: 13 }}>The invoice is now in the approval queue. Payment remains a separate later step.</p><Link className="doc-action primary" href="/dashboard/approvals" style={{ display: "inline-flex" }}>Open approvals <ArrowRight size={14} /></Link></section>}
-      {FINAL.has(apState) && <section className="panel" style={{ padding: 22, borderRadius: 18 }}><div className="section-card-name">AP status: {apState.replaceAll("_", " ")}</div><p style={{ color: "#6B6860", fontSize: 13 }}>{status?.processing_message || "The workflow has reached a later state."}</p><Link className="doc-action" href={`/dashboard/document/${invoiceId}`}>Return to invoice</Link></section>}
+      </main>
     </DashboardLayout>
   );
+}
+
+function ApprovalDecisionPanel({
+  items, selectedStep, loading, failed, currentUserId, deciding, decidingStep, claiming, claimingStep, onClaim, onDecide,
+}: {
+  items: ApprovalQueueItem[];
+  selectedStep: string | null;
+  loading: boolean;
+  failed: boolean;
+  currentUserId?: string;
+  deciding: boolean;
+  decidingStep?: string;
+  claiming: boolean;
+  claimingStep?: string;
+  onClaim: (stepId: string) => void;
+  onDecide: (item: ApprovalQueueItem, decision: "approved" | "rejected", comment?: string) => Promise<void>;
+}) {
+  return <article className={styles.panel}>
+    <div className={styles.panelHeader}><h2>Human approval</h2><span>{items.length ? `${items.length} approval step${items.length === 1 ? "" : "s"}` : "Pending"}</span></div>
+    {items.length ? <div className={styles.approvalTasks}>{items.map((item) => <ApprovalDecisionCard
+      key={item.step_id}
+      item={item}
+      currentUserId={currentUserId}
+      deciding={deciding}
+      savingDecision={deciding && decidingStep === item.step_id}
+      claiming={claiming}
+      claimingThisStep={claiming && claimingStep === item.step_id}
+      onClaim={onClaim}
+      onDecide={onDecide}
+    />)}</div> : loading ? <p className={styles.empty} role="status">Checking approval access…</p> : failed ? <p className={styles.empty} role="alert">Approval access could not be verified. Retry from the Approvals queue.</p> : <p className={styles.empty} role="status">{selectedStep ? "This approval step is no longer assigned to your current workspace account." : "No approval step for this invoice is currently assigned to your account."}</p>}
+  </article>;
+}
+
+function ApprovalDecisionCard({ item, currentUserId, deciding, savingDecision, claiming, claimingThisStep, onClaim, onDecide }: {
+  item: ApprovalQueueItem;
+  currentUserId?: string;
+  deciding: boolean;
+  savingDecision: boolean;
+  claiming: boolean;
+  claimingThisStep: boolean;
+  onClaim: (stepId: string) => void;
+  onDecide: (item: ApprovalQueueItem, decision: "approved" | "rejected", comment?: string) => Promise<void>;
+}) {
+  const [comment, setComment] = useState("");
+  const [decision, setDecision] = useState<"approved" | "rejected" | null>(null);
+  const groupStep = Boolean(item.approver_group_id);
+  const claimedByMe = groupStep && Boolean(currentUserId) && item.claimed_by === currentUserId;
+  const unclaimed = groupStep && !item.claimed_by;
+  const claimedByOther = groupStep && Boolean(item.claimed_by) && Boolean(currentUserId) && !claimedByMe;
+  const claimIdentityUnknown = groupStep && Boolean(item.claimed_by) && !currentUserId;
+  const canDecide = !groupStep || claimedByMe;
+
+  return <section className={styles.approvalTask} aria-labelledby={`approval-step-${item.step_id}`}>
+    <div className={styles.approvalTaskHeader}>
+      <div><h3 id={`approval-step-${item.step_id}`}>{item.step_name} · Step {item.step_number}</h3><p>{item.document_number || "Invoice"} · {item.vendor_name || "Unknown supplier"}</p></div>
+      <span>{money(item.total_amount, item.currency)}</span>
+    </div>
+    {groupStep && <p className={styles.approvalNotice} role="status">{claimedByMe ? "Claimed by you" : unclaimed ? "Claim this group step before deciding." : claimedByOther ? "This group step is claimed by another approver." : claimIdentityUnknown ? "Claim ownership could not be verified for this account." : "Claim ownership could not be verified for this group step."}</p>}
+    {unclaimed && <button type="button" className={styles.secondaryButton} onClick={() => onClaim(item.step_id)} disabled={claiming}>{claimingThisStep ? <Loader2 size={15} /> : null}{claimingThisStep ? "Claiming…" : "Claim approval"}</button>}
+    <label className={styles.approvalComment}>Comment{decision === "rejected" ? " (required for rejection)" : " (optional)"}
+      <textarea value={comment} onChange={(event) => setComment(event.target.value)} rows={2} maxLength={2000} disabled={!canDecide || deciding} />
+    </label>
+    <div className={styles.approvalActions}>
+      <button type="button" className={styles.secondaryButton} onClick={() => setDecision("rejected")} disabled={!canDecide || deciding}><XCircle size={15} /> Reject</button>
+      <button type="button" className={styles.primaryButton} onClick={() => setDecision("approved")} disabled={!canDecide || deciding}><CheckCircle2 size={15} /> Approve</button>
+    </div>
+    {decision && <div className={styles.approvalConfirm} role="group" aria-label="Confirm approval decision">
+      <p>Confirm {decision === "approved" ? "approval" : "rejection"} for this invoice?</p>
+      <button type="button" className={styles.secondaryButton} onClick={() => setDecision(null)} disabled={deciding}>Cancel</button>
+      <button type="button" className={decision === "approved" ? styles.primaryButton : styles.dangerButton} disabled={!canDecide || deciding || (decision === "rejected" && !comment.trim())} onClick={() => { void onDecide(item, decision, comment.trim() || undefined).then(() => setDecision(null)).catch(() => undefined); }}>
+        {savingDecision ? <Loader2 size={15} /> : null}{savingDecision ? "Saving…" : `Confirm ${decision === "approved" ? "approval" : "rejection"}`}
+      </button>
+    </div>}
+  </section>;
+}
+
+function ApprovalHistoryPanel({ history, loading, failed, processingPath }: { history?: DocumentApprovalTimeline[]; loading: boolean; failed: boolean; processingPath: string }) {
+  return <article className={styles.panel}>
+    <div className={styles.panelHeader}><h2>Approval history</h2><span>{loading ? "Loading" : `${history?.length ?? 0} workflow${history?.length === 1 ? "" : "s"}`}</span></div>
+    {failed ? <p className={styles.empty} role="status">Approval history is unavailable for this user.</p> : history?.length ? <div className={styles.timeline}>{history.map((timeline) => <section key={timeline.workflow.id}>
+      <div className={styles.timelineHeading}><strong>{timeline.workflow.workflow_type.replaceAll("_", " ")}</strong><span>{timeline.workflow.status.replaceAll("_", " ")}</span></div>
+      <ol>{timeline.steps.map((step) => <li key={step.id}><strong>{step.step_name}</strong><span>{step.approver_role}{step.approver_group_id ? " · group assigned" : step.approver_id ? ` · approver ${step.approver_id.slice(0, 8)}` : " · unassigned"}</span><span>{step.decision ? `${step.decision.replaceAll("_", " ")} · ${dateTime(step.decided_at)}` : step.claimed_by ? "Claimed" : "Pending"}</span>{step.comment && <p>{step.comment}</p>}</li>)}</ol>
+      {timeline.history.length > 0 && <div className={styles.auditEvents}><h3>Recorded decision events</h3>{timeline.history.map((event) => <div key={event.id}><span>{event.action.replaceAll("_", " ")} · {event.old_status} → {event.new_status}</span><time>{dateTime(event.created_at)}</time>{event.comment && <p>{event.comment}</p>}</div>)}</div>}
+    </section>)}</div> : <p className={styles.empty}>No approval history is available. This endpoint exposes approval events; general audit-log history is not available through the current frontend API.</p>}
+    <Link className={styles.textLink} href={`/dashboard/approvals?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`}>Open approvals <ArrowRight size={15} aria-hidden="true" /></Link>
+  </article>;
 }

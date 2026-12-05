@@ -1,4 +1,5 @@
 import client from "./client";
+import { buildExceptionQueueQuery, type ExceptionQueueFilters } from "@/lib/apExceptionQueue";
 
 export interface ChartOfAccount {
   id: string;
@@ -24,11 +25,17 @@ export interface APException {
   description?: string | null;
   resolution_note?: string | null;
   created_at?: string;
+  updated_at?: string;
   expected_value?: string | null;
   actual_value?: string | null;
   variance?: string | null;
   details?: Record<string, unknown>;
   document?: { id: string; document_number?: string | null; vendor_name?: string | null; file_name?: string | null; total_amount?: number | string | null; currency?: string | null; ap_status?: string | null } | null;
+}
+
+export interface APExceptionQueueResponse {
+  items: APException[];
+  page: { limit: number; total: number; next_cursor: string | null; has_more: boolean };
 }
 
 export interface MatchingPurchaseOrder {
@@ -47,7 +54,19 @@ export interface MatchingReceipt {
   purchase_order_id?: string;
   status?: string;
   received_at?: string;
-  goods_receipt_lines?: Array<{ description?: string; quantity_received?: number }>;
+  lines?: Array<{
+    id: string;
+    purchase_order_line_id?: string | null;
+    description?: string | null;
+    sku?: string | null;
+    quantity_ordered?: number | string | null;
+    quantity_received: number | string;
+    quantity_accepted?: number | string | null;
+    quantity_rejected?: number | string;
+    unit_of_measure?: string | null;
+    unit_price?: number | string | null;
+    notes?: string | null;
+  }>;
 }
 
 export interface APStatus {
@@ -119,6 +138,10 @@ export const apApi = {
     (await client.patch<ChartOfAccount>(`/ap/chart-of-accounts/${id}`, body)).data,
   deactivateChartOfAccount: async (id: string) => (await client.delete<{ id: string; is_active: boolean }>(`/ap/chart-of-accounts/${id}`)).data,
   listExceptions: async () => (await client.get<APException[]>("/ap/exceptions")).data,
+  listExceptionQueue: async (filters: ExceptionQueueFilters = {}) => {
+    const query = buildExceptionQueueQuery(filters);
+    return (await client.get<APExceptionQueueResponse>(`/ap/exceptions/queue${query ? `?${query}` : ""}`)).data;
+  },
   getExceptions: async (documentId: string) => (await client.get<APException[]>(`/ap/exceptions/${documentId}`)).data,
   resolveException: async (id: string, note = "") => (await client.post(`/ap/exceptions/${id}/resolve`, { note })).data,
   waiveException: async (id: string, note = "") => (await client.post(`/ap/exceptions/${id}/waive`, { note })).data,
@@ -207,8 +230,13 @@ export interface IntegrationConnection {
    ════════════════════════════════════════════════════════════ */
 
 export type InvoiceStatusFilter =
-  | "awaiting_approval" | "approved" | "match_exception" | "coding_exception"
-  | "payment_ready" | "paid" | "overdue" | "rejected";
+  | "open" | "overdue" | "partially_paid" | "paid" | "rejected" | "match_exception"
+  | "coding_exception" | "awaiting_approval" | "approved" | "payment_ready";
+
+export type APWorkflowStage =
+  | "received" | "extracting" | "validating" | "matching" | "coding"
+  | "awaiting_approval" | "approved" | "syncing_to_erp" | "payment_ready"
+  | "paid" | "reconciled" | "match_exception" | "coding_exception" | "rejected" | "on_hold";
 
 export interface APDashboardFilters {
   date_from?: string;
@@ -221,6 +249,14 @@ export interface APDashboardFilters {
   // Converts dashboard aggregates into this reporting currency without changing invoice currency.
   reporting_currency?: string;
   search?: string;
+}
+
+export interface APDashboardInvoiceFilters extends APDashboardFilters {
+  ap_status?: APWorkflowStage;
+  limit?: number;
+  offset?: number;
+  sort_by?: "issue_date" | "created_at" | "due_date" | "amount";
+  sort_order?: "asc" | "desc";
 }
 
 export interface APSummary {
@@ -247,6 +283,7 @@ export interface APInvoiceRow {
   amount: number;
   currency: string;
   status: InvoiceStatusFilter | string;
+  ap_status?: APWorkflowStage | null;
   priority: "low" | "medium" | "high" | "urgent";
   tags: string[];
   issue_date: string | null;
@@ -355,7 +392,7 @@ export const apDashboardApi = {
   getSummary: async (filters?: APDashboardFilters) =>
     (await client.get<APSummary>(`/ap/dashboard/summary${toQuery(filters)}`)).data,
 
-  listInvoices: async (filters?: APDashboardFilters & { limit?: number; offset?: number }) =>
+  listInvoices: async (filters?: APDashboardInvoiceFilters) =>
     (await client.get<APInvoiceList>(`/ap/dashboard/invoices${toQuery(filters)}`)).data,
 
   getTopVendors: async (filters?: APDashboardFilters) =>
@@ -382,7 +419,6 @@ export const apDashboardApi = {
 };
 
 export type APDashboardSummaryFilters = APDashboardFilters;
-export type APDashboardInvoiceFilters = APDashboardFilters & { limit?: number; offset?: number };
 
 /* ════════════════════════════════════════════════════════════
    AP Workflow Engine — routing rules, approval groups (pooled

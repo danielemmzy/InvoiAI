@@ -1,8 +1,8 @@
 "use client";
 // Vendor statement — /dashboard/vendors/[vendorId]
 
-import { useState } from "react";
-import { useParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ShieldAlert, ShieldCheck, Clock3, Wallet, CreditCard, FileStack } from "lucide-react";
 import {
@@ -12,16 +12,19 @@ import {
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
 import { useVendorStatement, useVendorDocumentRequests, useRequestVendorDocument, useVerifyBankChange, useVendorCredits, useCreateVendorCredit, useCancelVendorCredit, useApplyVendorCredit } from "@/hooks/useAP";
+import { usePurchaseOrders } from "@/hooks/useApprovalsInsightsPO";
+import { buildPurchaseOrderDetailHref } from "@/lib/purchaseOrderNavigation";
 import type { VendorDocumentRequest } from "@/api/ap";
+import styles from "./VendorDetailPage.module.css";
 
 const STATUS_COLORS = ["#1A1916", "#C8922A", "#8B6420", "#D8CFBB"];
 
 function money(n: number | null | undefined, currency = "USD") {
   if (n === null || n === undefined) return "—";
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
+    return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(n);
   } catch {
-    return `$${Math.round(n).toLocaleString()}`;
+    return `${currency} ${n.toLocaleString()}`;
   }
 }
 
@@ -32,8 +35,14 @@ function fmtDate(d: string | null | undefined) {
 }
 
 export default function VendorStatementPage() {
+  return <Suspense fallback={<DashboardLayout><PageLoading /></DashboardLayout>}><VendorDetailContent /></Suspense>;
+}
+
+function VendorDetailContent() {
   const params = useParams<{ vendorId: string }>();
+  const searchParams = useSearchParams();
   const statement = useVendorStatement(params.vendorId);
+  const purchaseOrders = usePurchaseOrders({ vendor_id: params.vendorId, limit: 5, offset: 0 });
   const credits = useVendorCredits(params.vendorId);
   const createCredit = useCreateVendorCredit(params.vendorId);
   const cancelCredit = useCancelVendorCredit(params.vendorId);
@@ -44,11 +53,14 @@ export default function VendorStatementPage() {
   const [creditReason, setCreditReason] = useState("");
   const [creditExpiry, setCreditExpiry] = useState("");
   const [creditNotes, setCreditNotes] = useState("");
+  const requestedReturn = searchParams.get("returnTo") ?? "";
+  const returnTo = requestedReturn.startsWith("/dashboard/") && !requestedReturn.startsWith("//") ? requestedReturn : "/dashboard/vendors";
+  const vendorPath = `/dashboard/vendors/${encodeURIComponent(params.vendorId)}${searchParams.size ? `?${searchParams.toString()}` : ""}`;
 
   return (
     <DashboardLayout>
-      <Link href="/dashboard/vendors" className="text-link" style={{ marginBottom: 16 }}>
-        <ArrowLeft size={14} /> All vendors
+      <Link href={returnTo} className="text-link" style={{ marginBottom: 16 }}>
+        <ArrowLeft size={14} /> {searchParams.get("returnLabel") || "All suppliers"}
       </Link>
 
       {statement.isLoading ? (
@@ -74,7 +86,7 @@ export default function VendorStatementPage() {
             </div>
           </div>
 
-          <div className="ap-metric-grid" style={{ gridTemplateColumns: "repeat(6, 1fr)" }}>
+          <div className={`ap-metric-grid ${styles.metrics}`}>
             <ApMetric icon={<CreditCard />} label="Credit limit" value={statement.data.credit_limit ? money(statement.data.credit_limit, statement.data.currency) : "No limit set"} />
             <ApMetric icon={<Wallet />} label="Total purchases" value={money(statement.data.total_purchases, statement.data.currency)} />
             <ApMetric icon={<Wallet />} label="Total payments" value={money(statement.data.total_payments, statement.data.currency)} />
@@ -82,6 +94,19 @@ export default function VendorStatementPage() {
             <ApMetric icon={<FileStack />} label="Open invoices" value={statement.data.open_invoices} />
             <ApMetric icon={<Clock3 />} label="Avg overdue days" value={statement.data.avg_overdue_days} tone={statement.data.avg_overdue_days > 0 ? "danger" : undefined} />
           </div>
+
+          <section className="panel">
+            <div className="panel-head">
+              <div><div className="panel-kicker">Supplier records</div><h2>Purchase orders</h2></div>
+              {purchaseOrders.data && purchaseOrders.data.total > purchaseOrders.data.items.length && <Link className="text-link" href={`/dashboard/purchase-orders?${new URLSearchParams({ vendor_id: params.vendorId }).toString()}`}>View all {purchaseOrders.data.total}</Link>}
+            </div>
+            {purchaseOrders.isLoading ? <PageLoading variant="table" rows={2} /> : purchaseOrders.isError ? <PageError title="Could not load this supplier's purchase orders" onRetry={purchaseOrders.refetch} /> : !purchaseOrders.data?.items.length ? <EmptyState title="No purchase orders" message="No purchase order records are linked to this supplier." /> : <div className={styles.poTable} role="table" aria-label="Supplier purchase orders">
+              <div className={styles.poTableHead} role="row"><span role="columnheader">PO number</span><span role="columnheader">Amount</span><span role="columnheader">Match status</span><span role="columnheader">Issued</span></div>
+              {purchaseOrders.data.items.map((po) => <Link key={po.id} href={buildPurchaseOrderDetailHref(po.id, { returnTo: vendorPath })} className={styles.poRow} role="row">
+                <span role="cell" className="ap-table-vendor" data-label="PO number">{po.po_number}</span><span role="cell" className="ap-table-amount" data-label="Amount">{money(po.amount, po.currency)}</span><span role="cell" data-label="Match status">{po.status.replaceAll("_", " ")}{po.is_open ? " · Open" : " · Closed"}</span><span role="cell" className="muted" data-label="Issued">{fmtDate(po.issued_date)}</span>
+              </Link>)}
+            </div>}
+          </section>
 
           <section className="ap-chart-panel" style={{ marginTop: 20 }}>
             <div className="ap-chart-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
@@ -99,7 +124,7 @@ export default function VendorStatementPage() {
             {credits.isLoading ? <p>Loading credits…</p> : credits.isError ? <p>Could not load vendor credits. Refresh to retry.</p> : !credits.data?.length ? <EmptyState title="No vendor credits yet" message="Create a credit note to track its available balance and apply it to an open bill." /> : <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}><thead><tr><th align="left">Credit note</th><th align="left">Issued</th><th align="left">Expires</th><th align="right">Original</th><th align="right">Available</th><th align="left">Status</th><th align="left">Actions</th></tr></thead><tbody>{credits.data.map((c) => <tr key={c.id} style={{ borderTop: "1px solid var(--border, #e5e1d8)" }}><td style={{ padding: "12px 6px" }}><strong>{c.credit_number || "Credit note"}</strong><div>{c.reason || c.notes || "—"}</div></td><td>{fmtDate(c.issued_at)}</td><td>{fmtDate(c.expires_at)}</td><td align="right">{money(Number(c.amount), c.currency)}</td><td align="right">{money(Number(c.remaining_amount), c.currency)}</td><td>{c.status.replaceAll("_", " ")}</td><td>{(c.status === "open" || c.status === "partially_applied") && Number(c.remaining_amount) > 0 && <><button className="btn-secondary" disabled={applyCredit.isPending} onClick={() => { const document_id = window.prompt("Enter the bill document ID to apply this credit to:"); if (!document_id?.trim()) return; const amountText = window.prompt(`Available credit: ${money(Number(c.remaining_amount), c.currency)}. Enter amount to apply:`); const amount = Number(amountText); if (Number.isFinite(amount) && amount > 0) applyCredit.mutate({ creditId: c.id, document_id: document_id.trim(), amount }); }}>Apply to bill</button>{Number(c.remaining_amount) === Number(c.amount) && <button className="btn-secondary" disabled={cancelCredit.isPending} onClick={() => { const reason = window.prompt("Why are you cancelling this credit?"); if (reason?.trim()) cancelCredit.mutate({ creditId: c.id, reason: reason.trim() }); }}>Cancel</button>}</>}{c.applications?.length ? <details><summary>{c.applications.length} application(s)</summary>{c.applications.map((a) => <div key={a.id}>Bill {a.document_id.slice(0,8)} · {money(Number(a.amount), a.currency)} · {fmtDate(a.created_at)}</div>)}{c.events?.map((ev: {id:string;event_type:string;created_at:string;details?:Record<string,unknown>}) => <div key={ev.id}>{ev.event_type.replaceAll("_", " ")} · {fmtDate(ev.created_at)}</div>)}</details> : c.events?.length ? <details><summary>Activity ({c.events.length})</summary>{c.events.map((ev: {id:string;event_type:string;created_at:string}) => <div key={ev.id}>{ev.event_type.replaceAll("_", " ")} · {fmtDate(ev.created_at)}</div>)}</details> : null}</td></tr>)}</tbody></table></div>}
           </section>
 
-          <div className="ap-chart-grid" style={{ gridTemplateColumns: "1.6fr 1fr" }}>
+          <div className={`ap-chart-grid ${styles.charts}`}>
             <div className="ap-chart-panel wide">
               <div className="ap-chart-head">
                 <div><div className="panel-kicker">Trend</div><h2>Billed vs. paid</h2></div>
@@ -111,7 +136,7 @@ export default function VendorStatementPage() {
                   <ComposedChart data={statement.data.trend} margin={{ left: -12, right: 8, top: 8 }}>
                     <CartesianGrid stroke="#E2DDD4" vertical={false} />
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#AAA8A0" }} axisLine={{ stroke: "#E2DDD4" }} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: "#AAA8A0" }} axisLine={false} tickLine={false} width={54} tickFormatter={(v) => `$${Math.round(v / 1000)}k`} />
+                    <YAxis tick={{ fontSize: 11, fill: "#AAA8A0" }} axisLine={false} tickLine={false} width={68} tickFormatter={(v) => compactMoney(v, statement.data?.currency)} />
                     <Tooltip contentStyle={{ borderRadius: 10, border: "0.5px solid #E2DDD4", fontSize: 12 }} formatter={(v: number) => money(v, statement.data?.currency)} />
                     <Bar dataKey="billed" fill="#EFE4CC" radius={[4, 4, 0, 0]} barSize={16} />
                     <Line type="monotone" dataKey="paid" stroke="#1E7E4B" strokeWidth={2} dot={{ r: 3 }} />
@@ -152,7 +177,7 @@ export default function VendorStatementPage() {
                   <span>Invoice #</span><span>Amount</span><span>Status</span><span>Issued</span><span>Due</span>
                 </div>
                 {statement.data.recent_invoices.map((inv) => (
-                  <Link key={inv.id} href={`/dashboard/document/${inv.document_id}`} className="ap-table-row" style={{ gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr" }}>
+                  <Link key={inv.id} href={`/dashboard/document/${encodeURIComponent(inv.document_id)}?${new URLSearchParams({ returnTo: vendorPath, returnLabel: "Supplier" }).toString()}`} className="ap-table-row" style={{ gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr" }}>
                     <span className="ap-table-vendor">{inv.invoice_number || inv.id.slice(0, 8)}</span>
                     <span className="ap-table-amount">{money(inv.amount, inv.currency)}</span>
                     <span style={{ textTransform: "capitalize" }}>{inv.status.replaceAll("_", " ")}</span>
@@ -179,6 +204,12 @@ function ApMetric({ icon, label, value, tone }: { icon: React.ReactNode; label: 
       </div>
     </div>
   );
+}
+
+function compactMoney(value: number, currency?: string) {
+  if (!currency) return String(value);
+  try { return new Intl.NumberFormat(undefined, { style: "currency", currency, notation: "compact", maximumFractionDigits: 0 }).format(value); }
+  catch { return `${currency} ${Math.round(value / 1000)}k`; }
 }
 
 const REQUEST_STATUS_TONE: Record<VendorDocumentRequest["status"], string> = {

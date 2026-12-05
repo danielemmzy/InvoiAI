@@ -14,6 +14,7 @@ interface Props {
   initialStatus?: APStatus | null;
   onClose: () => void;
   onSaved?: (status: APStatus) => void;
+  redirectTo?: string;
 }
 
 const MODES: Array<{ value: APMatchMode; label: string; help: string }> = [
@@ -24,7 +25,7 @@ const MODES: Array<{ value: APMatchMode; label: string; help: string }> = [
 
 
 
-export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, onClose, onSaved }: Props) {
+export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, onClose, onSaved, redirectTo }: Props) {
   const [mode, setMode] = useState<APMatchMode>((initialStatus?.ap_match_mode as APMatchMode) || "two_way");
   const [poId, setPoId] = useState(initialStatus?.purchase_order_id || "");
   const [receiptId, setReceiptId] = useState(initialStatus?.goods_receipt_id || "");
@@ -136,7 +137,7 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
       };
       onSaved?.(status);
       toast.success(mode === "three_way" ? "3-way matching started." : mode === "two_way" ? "2-way matching started." : "Non-PO AP processing started.");
-      router.push(`/dashboard/document/${invoiceId}/ap-processing`);
+      router.push(redirectTo || `/dashboard/document/${invoiceId}/ap-processing`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not start AP matching.");
     } finally {

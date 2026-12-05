@@ -9,6 +9,7 @@ import {
   type APDashboardInvoiceFilters,
   type APDashboardSummaryFilters,
 } from "@/api/ap";
+import type { ExceptionQueueFilters } from "@/lib/apExceptionQueue";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 
@@ -42,6 +43,16 @@ export function useSyncChartOfAccounts() {
 export function useAPExceptions() {
   const { key, enabled } = useWorkspaceKey("ap-exceptions");
   return useQuery({ queryKey: key, queryFn: apApi.listExceptions, enabled, staleTime: 20_000 });
+}
+
+export function useAPExceptionQueue(filters: ExceptionQueueFilters, enabledQuery = true) {
+  const { key, enabled } = useWorkspaceKey("ap-exception-queue", JSON.stringify(filters));
+  return useQuery({
+    queryKey: key,
+    queryFn: () => apApi.listExceptionQueue(filters),
+    enabled: enabled && enabledQuery,
+    staleTime: 20_000,
+  });
 }
 
 export function useAPStatus(documentId: string | null) {
@@ -99,12 +110,12 @@ export function useSyncSuppliers() {
 
 /* ── AP dashboard: summary, trends, invoices, aging, vendor statements ── */
 
-export function useAPSummary(filters?: APDashboardSummaryFilters) {
-  const { key, enabled } = useWorkspaceKey("ap-summary", JSON.stringify(filters ?? {}));
+export function useAPSummary(filters?: APDashboardSummaryFilters, queryEnabled = true) {
+  const { key, enabled: workspaceEnabled } = useWorkspaceKey("ap-summary", JSON.stringify(filters ?? {}));
   return useQuery({
     queryKey: key,
     queryFn: () => apDashboardApi.getSummary(filters),
-    enabled,
+    enabled: workspaceEnabled && queryEnabled,
     staleTime: 30_000,
   });
 }
@@ -119,14 +130,14 @@ export function useAPInvoices(filters?: APDashboardInvoiceFilters) {
   });
 }
 
-export function useAPAging(filters?: APDashboardSummaryFilters) {
-  const { key, enabled } = useWorkspaceKey("ap-aging", JSON.stringify(filters ?? {}));
-  return useQuery({ queryKey: key, queryFn: () => apDashboardApi.getAging(filters), enabled, staleTime: 60_000 });
+export function useAPAging(filters?: APDashboardSummaryFilters, enabled = true) {
+  const { key, enabled: workspaceEnabled } = useWorkspaceKey("ap-aging", JSON.stringify(filters ?? {}));
+  return useQuery({ queryKey: key, queryFn: () => apDashboardApi.getAging(filters), enabled: workspaceEnabled && enabled, staleTime: 60_000 });
 }
 
-export function useTopVendors(filters?: APDashboardSummaryFilters) {
-  const { key, enabled } = useWorkspaceKey("ap-top-vendors", JSON.stringify(filters ?? {}));
-  return useQuery({ queryKey: key, queryFn: () => apDashboardApi.getTopVendors(filters), enabled, staleTime: 60_000 });
+export function useTopVendors(filters?: APDashboardSummaryFilters, queryEnabled = true) {
+  const { key, enabled: workspaceEnabled } = useWorkspaceKey("ap-top-vendors", JSON.stringify(filters ?? {}));
+  return useQuery({ queryKey: key, queryFn: () => apDashboardApi.getTopVendors(filters), enabled: workspaceEnabled && queryEnabled, staleTime: 60_000 });
 }
 
 export function useVendorStatement(vendorId: string | null) {
@@ -267,6 +278,8 @@ export function useClaimApprovalStep() {
     mutationFn: (stepId: string) => apGroupsApi.claimStep(stepId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["approvals-queue", ws] });
+      qc.invalidateQueries({ queryKey: ["approvals-pending", ws] });
+      qc.invalidateQueries({ queryKey: ["approvals-overdue", ws] });
       toast.success("Task claimed — it's yours to decide.");
     },
     onError: (e) => toast.error(getErrorMessage(e, "Failed to claim this task — someone may have already claimed it.")),

@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { approvalsApi } from "@/api/approvals";
+import { apApi } from "@/api/ap";
 import { insightsApi } from "@/api/insights";
 import { purchaseOrdersApi, type PurchaseOrderFilters } from "@/api/purchase-orders";
 import { getErrorMessage } from "@/api/client";
@@ -10,22 +11,22 @@ import { useAppStore } from "@/store/useAppStore";
 
 /* ── Approvals ─────────────────────────────────────────────── */
 
-export function usePendingApprovals() {
+export function usePendingApprovals(enabled = true) {
   const ws = useAppStore((s) => s.activeWorkspace?.id);
   return useQuery({
     queryKey: ["approvals-pending", ws],
     queryFn: approvalsApi.listPending,
-    enabled: !!ws,
+    enabled: !!ws && enabled,
     staleTime: 15_000,
   });
 }
 
-export function useOverdueApprovals() {
+export function useOverdueApprovals(enabled = true) {
   const ws = useAppStore((s) => s.activeWorkspace?.id);
   return useQuery({
     queryKey: ["approvals-overdue", ws],
     queryFn: approvalsApi.listOverdue,
-    enabled: !!ws,
+    enabled: !!ws && enabled,
     staleTime: 30_000,
   });
 }
@@ -34,11 +35,13 @@ export function useDecideApproval() {
   const qc = useQueryClient();
   const ws = useAppStore((s) => s.activeWorkspace?.id);
   return useMutation({
-    mutationFn: ({ stepId, decision, comment }: { stepId: string; decision: "approved" | "rejected"; comment?: string }) =>
+    mutationFn: ({ stepId, decision, comment }: { stepId: string; documentId: string; decision: "approved" | "rejected"; comment?: string }) =>
       approvalsApi.decide(stepId, decision, comment),
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ["approvals-pending", ws] });
       qc.invalidateQueries({ queryKey: ["approvals-overdue", ws] });
+      qc.invalidateQueries({ queryKey: ["approval-history", vars.documentId, ws] });
+      qc.invalidateQueries({ queryKey: ["ap-status", vars.documentId, ws] });
       qc.invalidateQueries({ queryKey: ["ap-invoices", ws] });
       qc.invalidateQueries({ queryKey: ["ap-summary", ws] });
       toast.success(vars.decision === "approved" ? "Approved." : "Rejected.");
@@ -108,6 +111,26 @@ export function usePurchaseOrders(filters?: PurchaseOrderFilters) {
     queryKey: ["purchase-orders", ws, JSON.stringify(filters ?? {})],
     queryFn: () => purchaseOrdersApi.list(filters),
     enabled: !!ws,
+    staleTime: 30_000,
+  });
+}
+
+export function usePurchaseOrder(purchaseOrderId: string | null) {
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  return useQuery({
+    queryKey: ["purchase-order-detail", purchaseOrderId, ws],
+    queryFn: () => purchaseOrdersApi.get(purchaseOrderId!),
+    enabled: !!ws && !!purchaseOrderId,
+    staleTime: 30_000,
+  });
+}
+
+export function usePurchaseOrderReceipts(purchaseOrderId: string | null, enabled = true) {
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  return useQuery({
+    queryKey: ["purchase-order-receipts", purchaseOrderId, ws],
+    queryFn: () => apApi.listMatchingReceipts(purchaseOrderId!),
+    enabled: !!ws && !!purchaseOrderId && enabled,
     staleTime: 30_000,
   });
 }

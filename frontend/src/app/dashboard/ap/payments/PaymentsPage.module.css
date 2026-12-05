@@ -1,0 +1,47 @@
+.page { min-width: 0; }
+.boundary { margin: 14px 0; padding: 11px 13px; border: 1px solid #bfcfff; border-radius: 9px; background: #eef2ff; color: #34436d; font-size: 12px; line-height: 1.5; }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin: 14px 0; }
+.summary article { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 68px; padding: 13px 15px; border: 1px solid var(--border, #dce3f7); border-radius: 11px; background: #fff; }
+.summary article > span { display: flex; align-items: center; gap: 8px; color: var(--text-secondary, #5d6886); font-size: 12px; font-weight: 600; }
+.summary strong { color: var(--text-primary, #10152d); font-size: 22px; font-variant-numeric: tabular-nums; }
+.panel { min-width: 0; margin: 14px 0; padding: 14px; border: 1px solid var(--border, #dce3f7); border-radius: 12px; background: #fff; }
+.filters { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(170px, .55fr) auto; align-items: end; gap: 12px; margin-bottom: 12px; }
+.search { position: relative; display: flex; align-items: center; color: var(--text-secondary, #5d6886); }
+.search svg { position: absolute; left: 11px; pointer-events: none; }
+.search input, .statusFilter select { width: 100%; min-height: 42px; padding: 0 10px; border: 1px solid var(--border, #dce3f7); border-radius: 8px; background: #fff; color: var(--text-primary, #10152d); font: inherit; font-size: 13px; }
+.search input { padding-left: 34px; }
+.statusFilter { display: grid; gap: 5px; color: var(--text-secondary, #5d6886); font-size: 11px; font-weight: 600; }
+.search input:focus-visible, .statusFilter select:focus-visible { outline: 2px solid #315cf6; outline-offset: 2px; }
+.resultCount { padding-bottom: 12px; color: var(--text-secondary, #5d6886); font-size: 11px; white-space: nowrap; }
+.list { min-width: 0; }
+.listHead, .row { display: grid; grid-template-columns: minmax(200px, 1.6fr) minmax(120px, .8fr) minmax(120px, .7fr) minmax(180px, 1fr); align-items: center; gap: 14px; }
+.listHead { padding: 9px 10px; border-bottom: 1px solid var(--border, #dce3f7); color: var(--text-secondary, #5d6886); font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.row { min-height: 74px; padding: 11px 10px; border-bottom: 1px solid var(--border, #dce3f7); }
+.row:last-child { border-bottom: 0; }
+.bill { min-width: 0; display: grid; gap: 3px; }
+.vendor { overflow: hidden; color: var(--text-primary, #10152d); font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.invoice { display: inline-flex; align-items: center; gap: 4px; width: fit-content; color: #315cf6; font-size: 12px; text-decoration: none; }
+.invoice:hover { color: #2447d8; text-decoration: underline; }
+.invoice:focus-visible { outline: 2px solid #315cf6; outline-offset: 2px; border-radius: 3px; }
+.bill small, .authorization small { display: block; color: var(--text-secondary, #5d6886); font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; }
+.amount { color: var(--text-primary, #10152d); font-size: 13px; font-variant-numeric: tabular-nums; }
+.due { color: var(--text-secondary, #5d6886); font-size: 12px; }
+.authorization { min-width: 0; display: grid; justify-items: start; gap: 5px; }
+
+@media (max-width: 800px) {
+  .listHead { display: none; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; gap: 9px 12px; margin: 8px 0; padding: 12px; border: 1px solid var(--border, #dce3f7); border-radius: 9px; }
+  .bill { grid-column: 1; }
+  .amount { grid-column: 2; grid-row: 1; }
+  .due { grid-column: 1; }
+  .due::before { content: "Due · "; color: var(--text-secondary, #5d6886); }
+  .authorization { grid-column: 2; grid-row: 2 / span 2; justify-items: end; text-align: right; }
+}
+@media (max-width: 560px) {
+  .summary { grid-template-columns: 1fr; gap: 8px; }
+  .summary article { min-height: 56px; }
+  .panel { padding: 10px; }
+  .filters { grid-template-columns: 1fr; gap: 9px; }
+  .resultCount { padding: 0; }
+  .search input, .statusFilter select { font-size: 16px; }
+}

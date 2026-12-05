@@ -5,8 +5,8 @@ export type PurchaseOrderStatus = "open" | "partially_matched" | "matched";
 export interface PurchaseOrderRow {
   id: string;
   po_number: string;
-  vendor_id: string;
-  vendor_name: string;
+  vendor_id: string | null;
+  vendor_name: string | null;
   amount: number;
   matched_amount: number;
   currency: string;
@@ -14,6 +14,21 @@ export interface PurchaseOrderRow {
   issued_date: string | null;
   expiry_date: string | null;
   status: PurchaseOrderStatus;
+}
+
+/** Header returned by GET /purchase-orders/{id}; unlike list rows it has no joined vendor name or calculated match status. */
+export interface PurchaseOrderDetail {
+  id: string;
+  org_id: string;
+  vendor_id: string | null;
+  po_number: string;
+  description: string | null;
+  amount: number;
+  matched_amount: number;
+  currency: string;
+  is_open: boolean;
+  issued_date: string | null;
+  expiry_date: string | null;
 }
 
 export interface PurchaseOrderList {
@@ -47,7 +62,7 @@ function toQuery(filters?: PurchaseOrderFilters) {
 export const purchaseOrdersApi = {
   list: async (filters?: PurchaseOrderFilters) =>
     (await client.get<PurchaseOrderList>(`/purchase-orders${toQuery(filters)}`)).data,
-  get: async (id: string) => (await client.get<PurchaseOrderRow>(`/purchase-orders/${id}`)).data,
+  get: async (id: string) => (await client.get<PurchaseOrderDetail>(`/purchase-orders/${id}`)).data,
   create: async (input: Partial<PurchaseOrderRow>) =>
     (await client.post<PurchaseOrderRow>("/purchase-orders", input)).data,
 };
