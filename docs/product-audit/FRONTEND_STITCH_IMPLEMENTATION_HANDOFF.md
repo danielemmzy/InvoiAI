@@ -54,6 +54,13 @@ The full `npm audit --json` initially reported 20 vulnerabilities (2 critical, 1
 - `git diff --check`: passed.
 - No backend, database, Stitch, environment or application feature files changed.
 
+### GitHub Actions evidence
+
+- Initial push commit `40003993c71f4d096dea8b2ba5749b3097db637d` failed the Frontend job at `npm ci`: GitHub Ubuntu/Node 24/npm 11.19.1 reported missing lock entries for `@emnapi/core@1.11.3` and `@emnapi/runtime@1.11.3`. Windows npm 11.6.2 had omitted platform-specific optional entries while rewriting the lock.
+- Follow-up commit `29555d7adc7af11fcb322b76d9bf1c78b7459c41` restored the optional top-level and bundled WASM runtime entries. A fresh local `npm ci` then passed with zero advisories.
+- GitHub Actions run [47528042833](https://github.com/danielemmzy/InvoiAI/actions/runs/47528042833) passed: Frontend install, ESLint, Type Check and Production Build; Backend dependency install, migration-manifest check, Ruff and tests; Backend Docker image and Frontend Docker image builds.
+- The staging migration-history comparison step was skipped by the workflow, so this CI run does not establish live staging migration parity.
+
 ## Screens materially implemented or improved in this milestone
 
 This screen inventory covers the current implementation milestone (not every pre-existing route in the application). The broader route and design inventory is linked below. Existing `/dashboard/ap` was preserved.
