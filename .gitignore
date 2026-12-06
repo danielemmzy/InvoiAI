@@ -72,3 +72,7 @@ structure.txt
 backend/baselines/
 backend/workspace_mapping.txt
 backend/app/routers/ap_reference_patch.txt
+
+# Python bytecode (a local parity run must not publish it)
+__pycache__/
+*.pyc
