@@ -229,6 +229,16 @@ export interface ErpSyncHistory {
   next_cursor: string | null;
   total: number | null;
 }
+export interface ErpSyncDocumentStatus {
+  document_id: string;
+  invoice_status: string;
+  external_bill_id: string | null;
+  latest_state: string;
+  attempt_count: number;
+  retryable: boolean;
+  terminally_failed: boolean;
+  reconciliation_required: boolean;
+}
 export interface ErpSyncRetryResult {
   document_id: string;
   requested: boolean;
@@ -239,7 +249,7 @@ export const erpSyncApi = {
   list: async (params: { document_id?: string; provider?: "xero" | "quickbooks"; state?: ErpSyncState; limit?: number; cursor?: string }) =>
     (await client.get<ErpSyncHistory>("/ap/erp-sync", { params })).data,
   get: async (attemptId: string) => (await client.get<ErpSyncAttempt>(`/ap/erp-sync/${encodeURIComponent(attemptId)}`)).data,
-  forDocument: async (documentId: string) => (await client.get<ErpSyncHistory>(`/ap/erp-sync/documents/${encodeURIComponent(documentId)}`)).data,
+  forDocument: async (documentId: string) => (await client.get<ErpSyncDocumentStatus>(`/ap/erp-sync/documents/${encodeURIComponent(documentId)}`)).data,
   retry: async (documentId: string) => (await client.post<ErpSyncRetryResult>(`/ap/erp-sync/documents/${encodeURIComponent(documentId)}/retry`)).data,
 };
 

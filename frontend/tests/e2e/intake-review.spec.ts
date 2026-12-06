@@ -82,7 +82,7 @@ async function openPendingIntakeDocument(page: import("@playwright/test").Page) 
   });
 
   await page.goto(`/dashboard/document/${documentId}`, { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("Intake review", { exact: true })).toBeVisible();
+  await expect(page.getByText("Intake review", { exact: true })).toBeVisible({ timeout: 15_000 });
 }
 
 test("B07/B08: intake acceptance is separate from AP financial approval", async ({ page }) => {

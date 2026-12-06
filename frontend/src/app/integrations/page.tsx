@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useIntegrations, useSyncChartOfAccounts, useSyncSuppliers } from "@/hooks/useAP";
 import { accountingTaxMappingsApi, integrationsApi, type AccountingTaxMapping, type IntegrationProvider } from "@/api/ap";
@@ -26,12 +26,20 @@ export default function IntegrationsPage() {
   const [busy, setBusy] = useState(false);
   const [syncProvider, setSyncProvider] = useState<"" | "xero" | "quickbooks">("");
   const [syncState, setSyncState] = useState<"" | ErpSyncState>("");
-  const [selectedAttempt, setSelectedAttempt] = useState<ErpSyncAttempt | null>(null);
-  const syncHistory = useQuery({
+  const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(null);
+  const syncAttempt = useQuery({
+    queryKey: ["erp-sync-attempt", workspaceId, selectedAttemptId],
+    queryFn: () => erpSyncApi.get(selectedAttemptId!),
+    enabled: Boolean(workspaceId && selectedAttemptId),
+  });
+  const syncHistory = useInfiniteQuery({
     queryKey: ["erp-sync-history", workspaceId, syncProvider, syncState],
-    queryFn: () => erpSyncApi.list({ provider: syncProvider || undefined, state: syncState || undefined, limit: 25 }),
+    queryFn: ({ pageParam }) => erpSyncApi.list({ provider: syncProvider || undefined, state: syncState || undefined, limit: 25, cursor: pageParam ?? undefined }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
     enabled: Boolean(workspaceId),
   });
+  const syncAttempts = Array.from(new Map((syncHistory.data?.pages.flatMap((page) => page.items) ?? []).map((attempt) => [attempt.attempt_id, attempt])).values());
   const reloadMappings = () => queryClient.invalidateQueries({ queryKey: ["accounting-tax-mappings", workspaceId] });
   async function saveMapping(e: React.FormEvent) {
     e.preventDefault(); const parsed = Number(rate);
@@ -75,17 +83,17 @@ export default function IntegrationsPage() {
         <label>Status <select className="input" value={syncState} onChange={(event) => setSyncState(event.target.value as typeof syncState)}><option value="">All statuses</option>{(["pending", "claimed", "succeeded", "failed", "ambiguous", "abandoned"] as const).map((state) => <option key={state} value={state}>{state}</option>)}</select></label>
       </div>
       {syncHistory.isLoading ? <p role="status">Loading synchronization history…</p>
-        : syncHistory.isError ? <div role="alert"><p>{getErrorMessage(syncHistory.error, "Synchronization history is unavailable.")}</p><button className="btn-secondary" onClick={() => void syncHistory.refetch()}>Try again</button></div>
-          : !syncHistory.data?.items.length ? <p role="status">No synchronization attempts match these filters.</p>
-            : <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}><thead><tr><th align="left">Provider</th><th align="left">State</th><th align="left">Document</th><th align="left">Accounting bill</th><th align="left">Attempt</th><th align="left">Created</th><th></th></tr></thead><tbody>{syncHistory.data.items.map((attempt) => <tr key={attempt.attempt_id}>
-              <td>{attempt.provider === "quickbooks" ? "QuickBooks" : "Xero"}</td><td>{attempt.state}</td><td>{attempt.document_id}</td><td>{attempt.external_bill_id || "—"}</td><td>{attempt.attempt_number}</td><td>{new Date(attempt.created_at).toLocaleString()}</td><td><button className="btn-secondary" onClick={() => setSelectedAttempt(attempt)}>Details</button></td>
+        : syncHistory.isError ? <div role="alert"><p>{(syncHistory.error as { response?: { status?: number } })?.response?.status === 403 ? "You don’t have permission to view synchronization history." : getErrorMessage(syncHistory.error, "Synchronization history is unavailable.")}</p><button className="btn-secondary" onClick={() => void syncHistory.refetch()}>Try again</button></div>
+          : !syncAttempts.length ? <p role="status">No synchronization attempts match these filters.</p>
+            : <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}><thead><tr><th align="left">Provider</th><th align="left">State</th><th align="left">Document</th><th align="left">Accounting bill</th><th align="left">Attempt</th><th align="left">Created</th><th></th></tr></thead><tbody>{syncAttempts.map((attempt) => <tr key={attempt.attempt_id}>
+              <td>{attempt.provider === "quickbooks" ? "QuickBooks" : "Xero"}</td><td>{attempt.state}</td><td>{attempt.document_id}</td><td>{attempt.external_bill_id || "—"}</td><td>{attempt.attempt_number}</td><td>{new Date(attempt.created_at).toLocaleString()}</td><td><button className="btn-secondary" onClick={() => setSelectedAttemptId(attempt.attempt_id)}>Details</button></td>
             </tr>)}</tbody></table></div>}
-      {syncHistory.data?.next_cursor && <p role="status" style={{ marginTop: 12 }}>More history is available. Cursor pagination is not enabled until the live ordering contract is verified.</p>}
+      {syncHistory.hasNextPage && <button className="btn-secondary" style={{ marginTop: 14 }} disabled={syncHistory.isFetchingNextPage} onClick={() => void syncHistory.fetchNextPage()}>{syncHistory.isFetchingNextPage ? "Loading…" : "Load more"}</button>}
     </section>
-    {selectedAttempt && <div role="dialog" aria-modal="true" aria-labelledby="sync-attempt-title" className="panel" style={{ position: "fixed", inset: "10% 5% auto auto", width: "min(560px, 90vw)", zIndex: 100, padding: 24, boxShadow: "0 18px 60px rgba(16,21,45,.2)" }}>
+    {selectedAttemptId && <div role="dialog" aria-modal="true" aria-labelledby="sync-attempt-title" className="panel" style={{ position: "fixed", inset: "10% 5% auto auto", width: "min(560px, 90vw)", zIndex: 100, padding: 24, boxShadow: "0 18px 60px rgba(16,21,45,.2)" }}>
       <h2 id="sync-attempt-title">Synchronization attempt</h2><dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "8px 16px", margin: "18px 0" }}>
-        <dt>Attempt</dt><dd>{selectedAttempt.attempt_id}</dd><dt>Provider</dt><dd>{selectedAttempt.provider}</dd><dt>State</dt><dd>{selectedAttempt.state}</dd><dt>Correlation</dt><dd>{selectedAttempt.correlation_id || "—"}</dd><dt>Message</dt><dd>{selectedAttempt.message || "No safe message provided."}</dd><dt>Reason blocked</dt><dd>{selectedAttempt.retry_blocked_reason || "—"}</dd><dt>Next attempt</dt><dd>{selectedAttempt.next_attempt_at ? new Date(selectedAttempt.next_attempt_at).toLocaleString() : "—"}</dd>
-      </dl><button className="btn-secondary" onClick={() => setSelectedAttempt(null)}>Close</button>
+        {syncAttempt.isLoading ? <dd role="status">Loading attempt…</dd> : syncAttempt.isError ? <dd role="alert">{getErrorMessage(syncAttempt.error, "Attempt details are unavailable.")}</dd> : syncAttempt.data && <><dt>Attempt</dt><dd>{syncAttempt.data.attempt_id}</dd><dt>Provider</dt><dd>{syncAttempt.data.provider}</dd><dt>State</dt><dd>{syncAttempt.data.state}</dd><dt>Correlation</dt><dd>{syncAttempt.data.correlation_id || "—"}</dd><dt>Message</dt><dd>{syncAttempt.data.message || "No safe message provided."}</dd><dt>Reason blocked</dt><dd>{syncAttempt.data.retry_blocked_reason || "—"}</dd><dt>Next attempt</dt><dd>{syncAttempt.data.next_attempt_at ? new Date(syncAttempt.data.next_attempt_at).toLocaleString() : "—"}</dd></>}
+      </dl><button className="btn-secondary" onClick={() => setSelectedAttemptId(null)}>Close</button>
     </div>}
     <section className="panel" style={{ marginTop: 24, padding: 24 }}><div className="eyebrow">Accounts payable</div><h2>Tax-code mappings</h2><p className="page-subtitle">Map the invoice tax rate/code to the corresponding tax code in each accounting provider. Use the external ID from your provider. Apply the database migration before saving.</p>
       <form onSubmit={saveMapping} style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginTop:16 }}>
