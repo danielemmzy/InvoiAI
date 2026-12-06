@@ -142,6 +142,10 @@ jobs:
           python -m pip install --quiet --disable-pip-version-check "pip-audit"
           pip-audit -r backend/requirements.txt
 
+      - name: No credentials, dumps or configuration files in the release tree
+        run: |
+          python backend/scripts/release_secret_scan.py --root .
+
   #########################################################
   # FRESH INSTALL (baseline artefact + all 35 payloads)
   #########################################################
@@ -158,6 +162,17 @@ jobs:
 
       - name: Install PostgreSQL 17 client and server
         run: |
+          # Ubuntu's own archive ships an older major version; the baseline artefact is a PG17 dump,
+          # so the PGDG repository is required for a version-matched server and client.
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends curl ca-certificates gnupg
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] \
+          https://apt.postgresql.org/pub/repos/apt $VERSION_CODENAME-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends postgresql-17
           echo "PG_BIN=/usr/lib/postgresql/17/bin" >> "$GITHUB_ENV"
