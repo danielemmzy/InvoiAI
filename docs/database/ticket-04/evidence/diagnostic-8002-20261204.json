@@ -1,0 +1,241 @@
+{
+  "run_prefix": "t4rt1204a",
+  "runtime": {
+    "api": "http://127.0.0.1:8000",
+    "frontend": "http://127.0.0.1:3000",
+    "redis": "unix socket only",
+    "smtp": "loopback non-delivering",
+    "worker": "not started",
+    "private_ingress": "not started"
+  },
+  "cases": [
+    {
+      "case": "runtime_api_health",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "runtime_no_worker_listener_8001",
+      "status": "PASS",
+      "detail": "no AP consumer/ingress"
+    },
+    {
+      "case": "runtime_no_redis_tcp_6379",
+      "status": "PASS",
+      "detail": "private unix socket only"
+    },
+    {
+      "case": "ac2_aal1_session",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "ac2_aal2_session",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "ac3_list_own_rows",
+      "status": "PASS",
+      "detail": "a=6 expected=6 b=1"
+    },
+    {
+      "case": "ac3_list_tenant_b_only_b",
+      "status": "PASS",
+      "detail": "b=1"
+    },
+    {
+      "case": "ac3_list_no_cross_tenant",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "ac3_search_own",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "ac3_search_foreign_empty",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "ac3_detail_own",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "case": "ac6_detail",
+      "status": "FAIL",
+      "detail": "foreign=500 missing=500"
+    },
+    {
+      "case": "ac6_workflow",
+      "status": "FAIL",
+      "detail": "foreign=503 missing=503"
+    },
+    {
+      "case": "ac6_intelligence",
+      "status": "PASS",
+      "detail": "foreign=404 missing=404"
+    },
+    {
+      "case": "ac6_export_csv",
+      "status": "FAIL",
+      "detail": "foreign=500 missing=500"
+    },
+    {
+      "case": "ac6_export_excel",
+      "status": "FAIL",
+      "detail": "foreign=500 missing=500"
+    },
+    {
+      "case": "ac6_ap_status",
+      "status": "PASS",
+      "detail": "foreign=404 missing=404"
+    },
+    {
+      "case": "ac6_ap_codings",
+      "status": "PASS",
+      "detail": "foreign=200 missing=200"
+    },
+    {
+      "case": "ac6_vendor_detail",
+      "status": "PASS",
+      "detail": "foreign=404 missing=404"
+    },
+    {
+      "case": "ac3_export_csv_own",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "case": "ac3_export_xlsx_own",
+      "status": "FAIL",
+      "detail": "http=500"
+    },
+    {
+      "case": "ac3_intelligence_own",
+      "status": "FAIL",
+      "detail": "http=403"
+    },
+    {
+      "case": "ac3_signed_download_bytes",
+      "status": "FAIL",
+      "detail": "no signed URL in intelligence payload"
+    },
+    {
+      "case": "ac3_storage_download_own",
+      "status": "PASS",
+      "detail": "http=200 bytes=42"
+    },
+    {
+      "case": "ac3_storage_foreign_denied",
+      "status": "PASS",
+      "detail": "foreign=400 missing=400"
+    },
+    {
+      "case": "ac3_anon_denied",
+      "status": "PASS",
+      "detail": "http=401"
+    },
+    {
+      "case": "ac2_aal1_denied_coding_approve",
+      "status": "PASS",
+      "detail": "http=403"
+    },
+    {
+      "case": "ac2_aal1_denied_export",
+      "status": "PASS",
+      "detail": "http=403"
+    },
+    {
+      "case": "ac2_aal1_denied_waive",
+      "status": "PASS",
+      "detail": "http=403"
+    },
+    {
+      "case": "ac7_coding_approve_aal2",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "case": "ac7_coding_state_readback",
+      "status": "PASS",
+      "detail": "approved|coding|ead7fac8-bc01-4796-801c-2af60368cb3a|1|1"
+    },
+    {
+      "case": "ac7_exception_resolve",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "case": "ac7_resolve_state_readback",
+      "status": "PASS",
+      "detail": "resolved|1|1"
+    },
+    {
+      "case": "ac7_exception_waive_aal2",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "case": "ac7_waive_state_readback",
+      "status": "PASS",
+      "detail": "waived|1|1"
+    },
+    {
+      "case": "ac7_run_enqueue",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "case": "ac7_run_state_readback",
+      "status": "PASS",
+      "detail": "run|queued|1|validating|1|1"
+    },
+    {
+      "case": "ac7_run_idempotent_replay",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "ac7_submit_for_approval",
+      "status": "BLOCKED",
+      "detail": "private ingress unavailable; http=503 code=TRUSTED_WORKER_UNAVAILABLE"
+    },
+    {
+      "case": "ac2_stale_aal2_denied",
+      "status": "BLOCKED",
+      "detail": "skipped in this window to protect the shutdown budget"
+    },
+    {
+      "case": "ac2_revoked_membership_denied",
+      "status": "PASS",
+      "detail": "explicit=403 implicit=403"
+    },
+    {
+      "case": "ac2_revoked_user_denied",
+      "status": "FAIL",
+      "detail": "http=503 (deleted user; expected 401)"
+    },
+    {
+      "case": "ac2_logout_refresh_revoked",
+      "status": "BLOCKED",
+      "detail": "logout delegated to trusted worker (not launched); refresh still 200; old access JWT http=403"
+    },
+    {
+      "case": "ac4_worker_dispatch_completion",
+      "status": "BLOCKED",
+      "detail": "no staging service-role credential; AP consumer deliberately not started (project-wide claim)"
+    }
+  ],
+  "details": {
+    "access_after_logout_http": 403
+  },
+  "counts": {
+    "pass": 32,
+    "fail": 8,
+    "blocked": 4
+  }
+}

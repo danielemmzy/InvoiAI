@@ -102,8 +102,8 @@ class PaymentApprovalService:
                 org_id=org_id, document_id=document_id, instruction_id=instruction.id, requested_by=requested_by,
             )
             if workflow_id is None:
-                # A rule short-circuited with block/auto_approve/auto_reject —
-                # _start_payment_workflow already applied it to the instruction.
+                # A rule short-circuited with a nonterminal review hold —
+                # _start_payment_workflow already applied it.
                 return await self.instructions.repository.get(instruction.id)
 
         return await self.instructions.transition(
@@ -180,56 +180,23 @@ class PaymentApprovalService:
 
     async def _apply_auto_decision(self, *, org_id: UUID, instruction_id: UUID, auto_decision, actor_id: UUID | None) -> None:
         """
-        A payment routing rule short-circuited with block/auto_approve/
-        auto_reject — no approval workflow needed. auto_approve still
-        goes through the compliance gate (PaymentAuthorizationService)
-        before execution; it is not a bypass of those checks, only of
-        the human approval step.
+        A payment routing rule may short-circuit to a nonterminal review
+        hold only. Financial approval and rejection always require an
+        authorised human, so any legacy approve/reject decision is refused
+        before it can touch the instruction, compliance gate, or provider.
         """
-        if auto_decision.decision == "reject":
-            await self.instructions.transition(
-                org_id=org_id, instruction_id=instruction_id,
-                to_status=PaymentInstructionStatus.CANCELLED,
-                actor_id=actor_id, reason=auto_decision.reason or f"auto-rejected (rule {auto_decision.rule_id})",
+        if auto_decision.decision != "block":
+            raise ValueError(
+                "HUMAN_DECISION_REQUIRED: financial approval and rejection "
+                "require an authorized human. Rules may only place a review "
+                "hold (block)."
             )
-            return
 
-        if auto_decision.decision == "block":
-            await self.instructions.transition(
-                org_id=org_id, instruction_id=instruction_id,
-                to_status=PaymentInstructionStatus.BLOCKED,
-                actor_id=actor_id, reason=auto_decision.reason or f"auto-blocked (rule {auto_decision.rule_id})",
-            )
-            return
-
-        # auto_approve
         await self.instructions.transition(
             org_id=org_id, instruction_id=instruction_id,
-            to_status=PaymentInstructionStatus.APPROVED_FOR_PAYMENT,
-            actor_id=actor_id, reason=f"auto-approved (rule {auto_decision.rule_id})", approved_by=str(actor_id) if actor_id else None,
+            to_status=PaymentInstructionStatus.BLOCKED,
+            actor_id=actor_id, reason=auto_decision.reason or f"auto-blocked (rule {auto_decision.rule_id})",
         )
-
-        instruction = await self.instructions.repository.get(instruction_id)
-        auth = await self.authorization.evaluate(org_id=org_id, document_id=instruction.document_id)
-
-        if auth.status == PaymentAuthorizationStatus.AUTHORIZED:
-            instruction = await self.instructions.repository.get(instruction_id)
-            scheduled = instruction.scheduled_date and instruction.scheduled_date > datetime.now(UTC).date()
-            target = PaymentInstructionStatus.SCHEDULED if scheduled else PaymentInstructionStatus.AUTHORIZED
-            await self.instructions.transition(
-                org_id=org_id, instruction_id=instruction_id,
-                to_status=target,
-                actor_id=actor_id, reason=("approved and held until scheduled date" if scheduled else "compliance checks passed"),
-                authorized_by=str(actor_id) if actor_id else None,
-            )
-            if not scheduled:
-                await self.instructions.execute(org_id=org_id, instruction_id=instruction_id, actor_id=actor_id)
-        else:
-            await self.instructions.transition(
-                org_id=org_id, instruction_id=instruction_id,
-                to_status=PaymentInstructionStatus.BLOCKED,
-                actor_id=actor_id, reason="; ".join(auth.blocked_reasons) or "blocked by compliance checks",
-            )
 
     async def on_workflow_decided(self, *, org_id: UUID, workflow_id: UUID, actor_id: UUID) -> str:
 

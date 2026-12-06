@@ -54,6 +54,15 @@ class Database:
     def table(self, name):
         return Query(self, name)
 
+    def rpc(self, name, params):
+        """The waiver-evidence digest is read from the database, one call per document.
+
+        It is a cheap single-row function, not a table scan, so it does not re-open the
+        per-row evaluation this module exists to prevent.
+        """
+        assert name == "ticket52_waiver_evidence_digest", name
+        return Rpc({"digest": "evidence"})
+
     def rows_for(self, table_name):
         if table_name == "documents":
             return self.documents
@@ -62,6 +71,14 @@ class Database:
         if table_name == "invoice_exceptions":
             return []
         raise AssertionError(f"Unexpected table queried: {table_name}")
+
+
+class Rpc:
+    def __init__(self, data):
+        self.data = data
+
+    def execute(self):
+        return SimpleNamespace(data=self.data)
 
 
 class Repository:

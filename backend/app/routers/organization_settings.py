@@ -291,63 +291,29 @@ async def update_organization_settings(
     _require(ctx, UPDATE_SETTINGS)
     service = get_container().organization_service
 
-    if payload.organization is not None:
-        org_data = payload.organization.model_dump(exclude_none=True)
-        if "currency" in org_data:
-            org_data["currency"] = str(org_data["currency"]).upper()
-        updated_org = await service.organizations.update_organization(ctx.org_id, org_data)
-        if updated_org is None:
-            raise HTTPException(status_code=404, detail="Organization not found")
-
-    current = await service.settings.get_settings(ctx.org_id)
-    if current is None:
-        raise HTTPException(status_code=404, detail="Organization settings not found")
-
-    if payload.settings is not None:
-        allowed = {
-            "default_currency", "supported_currencies", "timezone", "fiscal_year_start_month",
-            "date_format", "number_format", "default_language", "auto_analyze", "ocr_language",
-            "default_industry", "supported_document_types", "duplicate_threshold", "duplicate_window_days",
-            "duplicate_amount_tolerance", "fraud_sensitivity", "auto_reject_fraud_score", "fraud_alert_email",
-            "auto_create_vendors", "vendor_match_threshold", "require_vendor_verification", "ai_enabled",
-            "ai_model_preference", "ai_temperature", "enable_embeddings", "copilot_enabled",
-            "copilot_memory_days", "copilot_max_context_docs", "analytics_enabled", "analytics_retention_months",
-            "email_notifications", "notification_email", "slack_webhook_url", "outbound_webhook_url",
-            "brand_color", "custom_domain", "sso_provider", "sso_config",
-        }
-        data = {k: v for k, v in payload.settings.items() if k in allowed}
-        if "default_currency" in data:
-            data["default_currency"] = str(data["default_currency"]).upper()
-        if "supported_currencies" in data:
-            data["supported_currencies"] = [str(v).upper() for v in data["supported_currencies"]]
-        if data:
-            current = await service.settings.update_settings(ctx.org_id, data)
-            if current is None:
-                raise HTTPException(status_code=404, detail="Organization settings not found")
-
-    if payload.policy_settings is not None:
-        merged = _deep_merge(_effective_policy(current.approval_policy), payload.policy_settings)
-        current = await service.settings.update_settings(ctx.org_id, {"approval_policy": merged})
-        if current is None:
-            raise HTTPException(status_code=404, detail="Organization settings not found")
-
+    org_data = payload.organization.model_dump(mode="json", exclude_none=True) if payload.organization else {}
+    if "currency" in org_data:
+        org_data["currency"] = str(org_data["currency"]).upper()
+    settings_data = deepcopy(payload.settings or {})
+    if "default_currency" in settings_data:
+        settings_data["default_currency"] = str(settings_data["default_currency"]).upper()
+    if "supported_currencies" in settings_data:
+        settings_data["supported_currencies"] = [str(value).upper() for value in settings_data["supported_currencies"]]
     try:
-        await (await execute(service.organizations.db.table("organization_settings").select("id").eq("org_id", str(ctx.org_id)).limit(1)))
-        await get_container().audit_service.log(
-            org_id=ctx.org_id,
-            user_id=UUID(ctx.user_id),
-            action="organization.settings_updated",
-            resource_type="organization_settings",
-            resource_id=ctx.org_id,
-            old_values={},
-            new_values={
-                "organization": payload.organization.model_dump(exclude_none=True) if payload.organization else {},
-                "settings": payload.settings or {},
-                "policy_sections": sorted((payload.policy_settings or {}).keys()),
-            },
-        )
-    except Exception:
-        pass
+        result = await execute(service.organizations.db.rpc("update_organization_settings_with_audit", {
+            "p_org_id": str(ctx.org_id), "p_actor_id": str(UUID(ctx.user_id)),
+            "p_organization": org_data, "p_settings": settings_data,
+            "p_policy": payload.policy_settings or {},
+        }))
+    except Exception as exc:
+        code = getattr(exc, "code", None)
+        if code == "42501":
+            raise HTTPException(status_code=403, detail="Not authorized") from exc
+        if code in {"22023", "22P02", "23514"}:
+            raise HTTPException(status_code=422, detail="Invalid organization settings") from exc
+        raise
+    if not result.data:
+        raise HTTPException(status_code=404, detail="Organization settings not found")
 
     organization = await service.organizations.get_organization(ctx.org_id)
     settings = await service.settings.get_settings(ctx.org_id)

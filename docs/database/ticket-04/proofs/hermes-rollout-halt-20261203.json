@@ -1,0 +1,719 @@
+{
+  "summary": {
+    "captured_at": "2026-12-03T22:37:30.192746+00:00",
+    "staging": "woobcttpojvnegwnheds",
+    "ledger_count": 30,
+    "latest_migration": {
+      "name": "ticket4_z_caller_permissions",
+      "version": "20261203223543",
+      "payload_sha256": "380e04fc349b97023538fd16372c68ae20845f993b997c3fa36fa45cb663718f",
+      "statements_md5": "252f8c1c5ca7659982d75a6ff5ae01d6"
+    },
+    "approved_digest": "62a3f13fcdfea5a841498c17eccf198e2f756aced33364b92d74801bf18ff9c5",
+    "package_entries": 31,
+    "ledger_reconciled_entries": 13,
+    "remaining_unapplied": 18,
+    "public_tables": 91,
+    "functions": 214,
+    "foreign_keys": 164,
+    "ticket4_triggers": 2,
+    "checks": {
+      "preservation": true,
+      "public_table_owners": true,
+      "foreign_keys": true,
+      "audit_indexes": true,
+      "storage_buckets": true,
+      "rls_all_tables": true,
+      "all_foreign_keys_validated": true,
+      "no_existing_ledger_edits": true,
+      "new_payload_exact": true,
+      "storage_restrictive_ceiling": true,
+      "claim_guard_present": false
+    },
+    "table_privileges": [
+      {
+        "role": "anon",
+        "tables": 0,
+        "operation": "DELETE"
+      },
+      {
+        "role": "anon",
+        "tables": 0,
+        "operation": "INSERT"
+      },
+      {
+        "role": "anon",
+        "tables": 0,
+        "operation": "SELECT"
+      },
+      {
+        "role": "anon",
+        "tables": 0,
+        "operation": "TRUNCATE"
+      },
+      {
+        "role": "anon",
+        "tables": 0,
+        "operation": "UPDATE"
+      },
+      {
+        "role": "authenticated",
+        "tables": 0,
+        "operation": "DELETE"
+      },
+      {
+        "role": "authenticated",
+        "tables": 1,
+        "operation": "INSERT"
+      },
+      {
+        "role": "authenticated",
+        "tables": 37,
+        "operation": "SELECT"
+      },
+      {
+        "role": "authenticated",
+        "tables": 0,
+        "operation": "TRUNCATE"
+      },
+      {
+        "role": "authenticated",
+        "tables": 1,
+        "operation": "UPDATE"
+      },
+      {
+        "role": "service_role",
+        "tables": 91,
+        "operation": "DELETE"
+      },
+      {
+        "role": "service_role",
+        "tables": 91,
+        "operation": "INSERT"
+      },
+      {
+        "role": "service_role",
+        "tables": 91,
+        "operation": "SELECT"
+      },
+      {
+        "role": "service_role",
+        "tables": 91,
+        "operation": "TRUNCATE"
+      },
+      {
+        "role": "service_role",
+        "tables": 91,
+        "operation": "UPDATE"
+      }
+    ],
+    "failed_gate": {
+      "function": "claim_onboarding_workspace(uuid)",
+      "language": "sql",
+      "security_definer": true,
+      "authenticated_execute": true,
+      "anon_execute": false,
+      "guard_present": false
+    },
+    "status": "ROLLOUT_HALTED_AT_13_EFFECT_VERIFICATION"
+  },
+  "migration_reconciliation": [
+    {
+      "number": 1,
+      "file": "20261202_ticket4_ac7_approval_transactions.sql",
+      "file_sha256": "20ff974041ca99007267978debf9818c85a9ad81b9f86860587112012196d2f7",
+      "payload_sha256": "20ff974041ca99007267978debf9818c85a9ad81b9f86860587112012196d2f7",
+      "ledger": {
+        "name": "ticket4_ac7_approval_transactions",
+        "version": "20261203185208",
+        "payload_sha256": "20ff974041ca99007267978debf9818c85a9ad81b9f86860587112012196d2f7",
+        "statements_md5": "dbe7612d32ac1833bbf94fa97a61831d"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 2,
+      "file": "20261202_ticket4_ac7_atomic_workspace.sql",
+      "file_sha256": "b1b5c47c991784cf5b0b496f3453c5f23ac931a51b96096ca7eead8116e6091e",
+      "payload_sha256": "b1b5c47c991784cf5b0b496f3453c5f23ac931a51b96096ca7eead8116e6091e",
+      "ledger": {
+        "name": "ticket4_ac7_atomic_workspace",
+        "version": "20261203185209",
+        "payload_sha256": "b1b5c47c991784cf5b0b496f3453c5f23ac931a51b96096ca7eead8116e6091e",
+        "statements_md5": "a140978e6b20457bb482ef465479b45a"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 3,
+      "file": "20261202_ticket4_ac7_financial_audit.sql",
+      "file_sha256": "944732330b3e4d0b8150d97c45096b36475f04232cb9a415dc95f4b1d32b2fa1",
+      "payload_sha256": "944732330b3e4d0b8150d97c45096b36475f04232cb9a415dc95f4b1d32b2fa1",
+      "ledger": {
+        "name": "ticket4_ac7_financial_audit",
+        "version": "20261203185210",
+        "payload_sha256": "944732330b3e4d0b8150d97c45096b36475f04232cb9a415dc95f4b1d32b2fa1",
+        "statements_md5": "89d2bf807eba12111073e929f93ad530"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 4,
+      "file": "20261202_ticket4_ac7_gl_coding_audit.sql",
+      "file_sha256": "b418964c02cbac36988e75971f04e07e8b52e8fddb6dd2121bbeaf10aefa0df4",
+      "payload_sha256": "b418964c02cbac36988e75971f04e07e8b52e8fddb6dd2121bbeaf10aefa0df4",
+      "ledger": {
+        "name": "ticket4_ac7_gl_coding_audit",
+        "version": "20261203185511",
+        "payload_sha256": "b418964c02cbac36988e75971f04e07e8b52e8fddb6dd2121bbeaf10aefa0df4",
+        "statements_md5": "d4ba298e9baf76e2c9cb095922304691"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 5,
+      "file": "20261202_ticket4_ac7_payment_instruction.sql",
+      "file_sha256": "d90577827c19e22718d3b2e8577d09351ef45f2b86a2fc2c8e406fcc6de11f4d",
+      "payload_sha256": "d90577827c19e22718d3b2e8577d09351ef45f2b86a2fc2c8e406fcc6de11f4d",
+      "ledger": {
+        "name": "ticket4_ac7_payment_instruction",
+        "version": "20261203185514",
+        "payload_sha256": "d90577827c19e22718d3b2e8577d09351ef45f2b86a2fc2c8e406fcc6de11f4d",
+        "statements_md5": "d60579ca49c8449a883b2001c3db1a42"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 6,
+      "file": "20261202_ticket4_ac7_vendor_lifecycle.sql",
+      "file_sha256": "7790b6be89849e60de0f4b888eeaf1bc902e0ace365f30013434cc171daaef8b",
+      "payload_sha256": "7790b6be89849e60de0f4b888eeaf1bc902e0ace365f30013434cc171daaef8b",
+      "ledger": {
+        "name": "ticket4_ac7_vendor_lifecycle",
+        "version": "20261203185516",
+        "payload_sha256": "7790b6be89849e60de0f4b888eeaf1bc902e0ace365f30013434cc171daaef8b",
+        "statements_md5": "dbf1d0c56f1d7a7e62c33c0b04a1d163"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 7,
+      "file": "20261202_ticket4_approval_rule_audit.sql",
+      "file_sha256": "0c4b57469a31c1a63782a662ecabf73be740b430dd101ad16e1bf8f9e7992942",
+      "payload_sha256": "0c4b57469a31c1a63782a662ecabf73be740b430dd101ad16e1bf8f9e7992942",
+      "ledger": {
+        "name": "ticket4_approval_rule_audit",
+        "version": "20261203185520",
+        "payload_sha256": "0c4b57469a31c1a63782a662ecabf73be740b430dd101ad16e1bf8f9e7992942",
+        "statements_md5": "19124052c8f3766f869781af6d1abac7"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 8,
+      "file": "20261202_ticket4_audit_envelope.sql",
+      "file_sha256": "f5b649f72f31fd29b4174087304235c12547caeb0bd2451d1dbb01192a0161ed",
+      "payload_sha256": "f5b649f72f31fd29b4174087304235c12547caeb0bd2451d1dbb01192a0161ed",
+      "ledger": {
+        "name": "ticket4_audit_envelope",
+        "version": "20261203185522",
+        "payload_sha256": "f5b649f72f31fd29b4174087304235c12547caeb0bd2451d1dbb01192a0161ed",
+        "statements_md5": "d575055d0b2b1d75fee2d3939e6dd956"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 9,
+      "file": "20261202_ticket4_request_actor_guard.sql",
+      "file_sha256": "c6fa44b32db2c23afdf4a6c57470b5f81812c4d00a0de20dcabd514c37eed050",
+      "payload_sha256": "c6fa44b32db2c23afdf4a6c57470b5f81812c4d00a0de20dcabd514c37eed050",
+      "ledger": {
+        "name": "ticket4_request_actor_guard",
+        "version": "20261203185525",
+        "payload_sha256": "c6fa44b32db2c23afdf4a6c57470b5f81812c4d00a0de20dcabd514c37eed050",
+        "statements_md5": "e3d5291e67c31f2b860bb18d64f3ca83"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 10,
+      "file": "20261202_ticket4_security_events.sql",
+      "file_sha256": "cebd86378299a7348a59db18df45a11e7032d154f25f57de4334c4f353ee5e7b",
+      "payload_sha256": "cebd86378299a7348a59db18df45a11e7032d154f25f57de4334c4f353ee5e7b",
+      "ledger": {
+        "name": "ticket4_security_events",
+        "version": "20261203185527",
+        "payload_sha256": "cebd86378299a7348a59db18df45a11e7032d154f25f57de4334c4f353ee5e7b",
+        "statements_md5": "7cdbcfeec8d7a0dc2372708530185cc0"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 11,
+      "file": "20261202_ticket4_workspace_bootstrap_audit.sql",
+      "file_sha256": "e62af7aa684c49274d2aad1e076c71febd119d029c5a91da204fd2399e1fd5a3",
+      "payload_sha256": "e62af7aa684c49274d2aad1e076c71febd119d029c5a91da204fd2399e1fd5a3",
+      "ledger": {
+        "name": "ticket4_workspace_bootstrap_audit",
+        "version": "20261203185530",
+        "payload_sha256": "e62af7aa684c49274d2aad1e076c71febd119d029c5a91da204fd2399e1fd5a3",
+        "statements_md5": "f691063e70d7cd0c245e2fec86a6ba22"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 12,
+      "file": "20261202_ticket4_y_document_caller.sql",
+      "file_sha256": "6386d4bcad594c50495c33a69eabbf1d96d348cd6f3bacc18c578344957024af",
+      "payload_sha256": "6386d4bcad594c50495c33a69eabbf1d96d348cd6f3bacc18c578344957024af",
+      "ledger": {
+        "name": "ticket4_y_document_caller",
+        "version": "20261203185533",
+        "payload_sha256": "6386d4bcad594c50495c33a69eabbf1d96d348cd6f3bacc18c578344957024af",
+        "statements_md5": "241fa5d9e916a3cab64048082a002f14"
+      },
+      "status": "PREVIOUSLY_APPLIED_LEDGER_REVERIFIED"
+    },
+    {
+      "number": 13,
+      "file": "20261202_ticket4_z_caller_permissions.sql",
+      "file_sha256": "380e04fc349b97023538fd16372c68ae20845f993b997c3fa36fa45cb663718f",
+      "payload_sha256": "380e04fc349b97023538fd16372c68ae20845f993b997c3fa36fa45cb663718f",
+      "ledger": {
+        "name": "ticket4_z_caller_permissions",
+        "version": "20261203223543",
+        "payload_sha256": "380e04fc349b97023538fd16372c68ae20845f993b997c3fa36fa45cb663718f",
+        "statements_md5": "252f8c1c5ca7659982d75a6ff5ae01d6"
+      },
+      "status": "APPLIED_EFFECT_VERIFICATION_FAILED"
+    },
+    {
+      "number": 14,
+      "file": "20261202_ticket4_zz_goods_receipt_audit.sql",
+      "file_sha256": "cdf38f659705ddc39145b582821b505e91ac57b8a93e296c1f332064a73f3f99",
+      "payload_sha256": "cdf38f659705ddc39145b582821b505e91ac57b8a93e296c1f332064a73f3f99",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 15,
+      "file": "20261202_ticket4_zz_payment_event_audit.sql",
+      "file_sha256": "b7de11881005b8a672cbf75fa098707a24cb56b031a1c904de5100a94aad98c4",
+      "payload_sha256": "b7de11881005b8a672cbf75fa098707a24cb56b031a1c904de5100a94aad98c4",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 16,
+      "file": "20261202_ticket4_zz_purchase_order_audit.sql",
+      "file_sha256": "f846cc51676e43ba13349f27d5b6616939a857c3910b6566afef277690549760",
+      "payload_sha256": "f846cc51676e43ba13349f27d5b6616939a857c3910b6566afef277690549760",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 17,
+      "file": "20261202_ticket4_zz_vendor_credit_audit.sql",
+      "file_sha256": "fc2b2cdda5160b9cf342a1e33f779fb56e13a9662c65def8a50c968629aa6f1e",
+      "payload_sha256": "fc2b2cdda5160b9cf342a1e33f779fb56e13a9662c65def8a50c968629aa6f1e",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 18,
+      "file": "20261202_ticket4_zz_vendor_crud_audit.sql",
+      "file_sha256": "85e70f03b98eaf9cca5f805bf2362a4dcd8221eef72ed63dd66b6cc4bdfde535",
+      "payload_sha256": "85e70f03b98eaf9cca5f805bf2362a4dcd8221eef72ed63dd66b6cc4bdfde535",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 19,
+      "file": "20261202_ticket4_zzz_document_capture_audit.sql",
+      "file_sha256": "eec89165c2c74f28f2f5905bd090754d60d3a476fd75b4b5029f8f297700d67e",
+      "payload_sha256": "eec89165c2c74f28f2f5905bd090754d60d3a476fd75b4b5029f8f297700d67e",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 20,
+      "file": "20261202_ticket4_zzz_gl_coding_boundary.sql",
+      "file_sha256": "f8f6286af11eaa89263e9389545be2fe591fa253dc5e1b5fe9a973f6f7da1a8d",
+      "payload_sha256": "f8f6286af11eaa89263e9389545be2fe591fa253dc5e1b5fe9a973f6f7da1a8d",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 21,
+      "file": "20261202_ticket4_zzz_late_caller_guards.sql",
+      "file_sha256": "51b9312866b3f1a08a5c304ff1c43627abfc261517e46a96cbda3ecdd0b3bb09",
+      "payload_sha256": "829bebec649022dea3326d698cbe06242d3e7b757c38c17eecb4336dba9bb987",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 22,
+      "file": "20261202_ticket4_zzz_vendor_verification_boundary.sql",
+      "file_sha256": "83c9b3377bec399eb4525576704847c8a52b30fc3b45057912f8b748f0987b42",
+      "payload_sha256": "83c9b3377bec399eb4525576704847c8a52b30fc3b45057912f8b748f0987b42",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 23,
+      "file": "20261202_ticket4_zzzz_ap_line_coding.sql",
+      "file_sha256": "a260ec57337c3b3c7ce20d59e36fff417c888c912f7ceea9c986a5f2a4db19d2",
+      "payload_sha256": "a260ec57337c3b3c7ce20d59e36fff417c888c912f7ceea9c986a5f2a4db19d2",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 24,
+      "file": "20261202_ticket4_zzzz_ap_reference_conversion.sql",
+      "file_sha256": "a7ef74f7dfee6bf6d3014cef6c0d1c8d199635ac860a9a76d7148b8b796758c3",
+      "payload_sha256": "a7ef74f7dfee6bf6d3014cef6c0d1c8d199635ac860a9a76d7148b8b796758c3",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 25,
+      "file": "20261202_ticket4_zzzz_document_actions.sql",
+      "file_sha256": "fba2b78a547acfe370c1afe1457943511584f07d02a9282a35aadda69b86b068",
+      "payload_sha256": "fba2b78a547acfe370c1afe1457943511584f07d02a9282a35aadda69b86b068",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 26,
+      "file": "20261203_ticket4_approval_rule_action_guard.sql",
+      "file_sha256": "c65d5c172f2edf43e46d1eb42ec916d6bd4887710075df8485f236ed5dd076d2",
+      "payload_sha256": "c65d5c172f2edf43e46d1eb42ec916d6bd4887710075df8485f236ed5dd076d2",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 27,
+      "file": "20261203_ticket4_manual_chart_of_accounts.sql",
+      "file_sha256": "56e5fd7927eeb1f4ab79f0416ef8a9a3429b2a4c953e8e965999049612732d69",
+      "payload_sha256": "56e5fd7927eeb1f4ab79f0416ef8a9a3429b2a4c953e8e965999049612732d69",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 28,
+      "file": "20261203_ticket4_save_coding_rule.sql",
+      "file_sha256": "6fb99c4bf6ebd21f054da6b2c82b49cedae969960328e75d4ca16c4341969b28",
+      "payload_sha256": "6fb99c4bf6ebd21f054da6b2c82b49cedae969960328e75d4ca16c4341969b28",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 29,
+      "file": "20261203_ticket4_secure_email_address.sql",
+      "file_sha256": "4567522a1b3196d82d3dfdd7d0f2b71fccfe0780496fd4aaebe0558cc8f078ee",
+      "payload_sha256": "4567522a1b3196d82d3dfdd7d0f2b71fccfe0780496fd4aaebe0558cc8f078ee",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 30,
+      "file": "20261203_ticket4_seed_chart.sql",
+      "file_sha256": "06d6fe71fbb69da63bf68a02b100d28e695c978f66015a53efcdd451379cfbce",
+      "payload_sha256": "06d6fe71fbb69da63bf68a02b100d28e695c978f66015a53efcdd451379cfbce",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    },
+    {
+      "number": 31,
+      "file": "20261203_ticket4_select_invoice.sql",
+      "file_sha256": "8e725460c4df966c76fd71832264101590409e7264f5e1dee505dab9a22a79d0",
+      "payload_sha256": "8e725460c4df966c76fd71832264101590409e7264f5e1dee505dab9a22a79d0",
+      "ledger": null,
+      "status": "NOT_ATTEMPTED_GATE_HALTED"
+    }
+  ],
+  "migration_13": {
+    "number": 13,
+    "file": "20261202_ticket4_z_caller_permissions.sql",
+    "file_sha256": "380e04fc349b97023538fd16372c68ae20845f993b997c3fa36fa45cb663718f",
+    "payload_sha256": "380e04fc349b97023538fd16372c68ae20845f993b997c3fa36fa45cb663718f",
+    "version": "20261203223543",
+    "started_at": "2026-12-03T22:35:43.953522+00:00",
+    "apply_exit": 0,
+    "server_error": false,
+    "notice_count": 80,
+    "status": "APPLIED_BUT_EFFECT_VERIFICATION_FAILED",
+    "ledger_count": 30,
+    "failed_check": "claim_onboarding_workspace(uuid) did not receive caller guard; SQL function has no BEGIN for regexp injection",
+    "remaining_migrations_not_attempted": [
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "independent_readback_at": "2026-12-03T22:37:30.192746+00:00"
+  },
+  "catalog_validation": {
+    "checks": [
+      {
+        "check": "bootstrap identity guard: create_workspace_with_audit",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "bootstrap identity guard: complete_onboarding_workspace",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "bootstrap identity guard: claim_onboarding_workspace",
+        "status": "FAIL",
+        "detail": null
+      },
+      {
+        "check": "read identity guard: ap_dashboard_invoice_query",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "read identity guard: ap_exception_queue_page",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "read identity guard: approval_queue_page_for_user",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "anon table DELETE",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "anon table INSERT",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "anon table SELECT",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "anon table TRUNCATE",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "anon table UPDATE",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "authenticated table DELETE",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "authenticated table INSERT",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "authenticated table TRUNCATE",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "authenticated table UPDATE",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "safe projection exists: api_org_members",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "safe projection exists: api_organization_settings",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "safe projection exists: api_auth_email_verifications",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "roster capability redaction",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "storage policy caller scope: ticket4_caller_storage",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "storage policy caller scope: ticket4_caller_storage_ceiling",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "storage policy caller scope: ticket4_caller_storage_insert",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "storage policy caller scope: ticket4_caller_storage_update",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "storage policy caller scope: ticket4_caller_storage_delete",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "Storage RLS retained",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "exact directly defined function: ticket4_has_permission",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "direct function owner/path/anon-PUBLIC ACL: ticket4_has_permission",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "exact directly defined function: ticket4_assert_caller",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "direct function owner/path/anon-PUBLIC ACL: ticket4_assert_caller",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "exact directly defined function: ticket4_lookup_invitation",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "direct function owner/path/anon-PUBLIC ACL: ticket4_lookup_invitation",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "exact directly defined function: ticket4_storage_org",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "direct function owner/path/anon-PUBLIC ACL: ticket4_storage_org",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "all public indexes ready and valid",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "all noninternal triggers enabled",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "all foreign keys validated",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "no API sequence privileges",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "direct write exception only onboarding",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "minimal membership column projection",
+        "status": "PASS",
+        "detail": null
+      },
+      {
+        "check": "no PUBLIC-executable security definers",
+        "status": "PASS",
+        "detail": null
+      }
+    ],
+    "additional_catalog": {
+      "storage_owner": "supabase_storage_admin",
+      "membership_readable_columns": [
+        "is_active",
+        "org_id",
+        "role",
+        "user_id"
+      ],
+      "unsafe_api_sequence_privileges": 0,
+      "authenticated_direct_write_tables": [
+        "onboarding_drafts"
+      ],
+      "unsafe_security_definer_public_execute": null
+    },
+    "passed": 39,
+    "failed": 1,
+    "full_31_migration_validation": "BLOCKED: stopped at migration 13"
+  },
+  "live_function": {
+    "owner": "postgres",
+    "config": [
+      "search_path=public, pg_temp"
+    ],
+    "definer": true,
+    "language": "sql",
+    "signature": "claim_onboarding_workspace(uuid)",
+    "definition": "CREATE OR REPLACE FUNCTION public.claim_onboarding_workspace(p_user_id uuid)\n RETURNS uuid\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'public', 'pg_temp'\nAS $function$\r\n    update public.onboarding_drafts\r\n       set workspace_id = coalesce(workspace_id, gen_random_uuid()),\r\n           updated_at   = now()\r\n     where user_id = p_user_id\r\n       and completed = false\r\n    returning workspace_id;\r\n$function$\n",
+    "anon_execute": false,
+    "authenticated_execute": true
+  },
+  "recovery_gate": [
+    {
+      "manifest": "staging-20261203T194531Z-073a743009.json",
+      "ciphertext": "staging-20261203T194531Z-073a743009.dump.gpg",
+      "created_at_utc": "2026-12-03T19:45:47.651423+00:00",
+      "ledger_rows": 29,
+      "ledger_md5": "87f67666d6e99d708628fe9c824e83ba",
+      "ciphertext_intact": true,
+      "archive_checked": true,
+      "strict_restore_verified": true,
+      "restore_evidence": [
+        "staging-20261203T194531Z-073a743009.restore-attempt-6852754d.json"
+      ],
+      "custodian_decryption_attested": true
+    }
+  ]
+}

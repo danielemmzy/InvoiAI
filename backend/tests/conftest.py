@@ -1,10 +1,34 @@
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID
+import os
 
 from dotenv import load_dotenv
 import pytest
 from fastapi.testclient import TestClient
+
+# Test-only fixed-router ingress. Tests never send real credentials and no
+# worker listens on port 1; production omits these and fails closed.
+os.environ.setdefault("TRUSTED_WORKER_URL", "http://127.0.0.1:1")
+os.environ.setdefault("TRUSTED_WORKER_KEY", "local-synthetic-worker-key-32-character-minimum")
+os.environ.setdefault("PROCESS_ROLE", "worker")
+
+
+@pytest.fixture(autouse=True)
+def _test_only_worker_transport(monkeypatch):
+    """Route the fixed-router gateway to the in-process worker ASGI app.
+
+    This replaces only the test transport; identity/key, path allow-list,
+    header stripping and fail-closed behavior remain the real middleware.
+    """
+    import httpx
+    from app.core import trusted_worker
+
+    from app.trusted_worker import app as trusted_worker_app
+
+    def transport():
+        return httpx.ASGITransport(app=trusted_worker_app)
+    monkeypatch.setattr(trusted_worker, "worker_transport", transport)
 
 # Prefer an explicit test environment when present. CI can inject variables
 # directly and therefore does not need a .env.test file.
@@ -114,15 +138,45 @@ class _FakeQuery:
         return SimpleNamespace(data=matched)
 
 
+class FakeRpcError(Exception):
+    """PostgREST-style error carrying the SQLSTATE used for status mapping."""
+
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
+class _FakeRpcBuilder:
+    """Minimal PostgREST RPC builder: building does no I/O, execute returns data."""
+
+    def __init__(self, data):
+        self._data = data
+
+    def execute(self):
+        return SimpleNamespace(data=self._data)
+
+
 class FakeDatabase:
     def __init__(self):
         self.tables = {}
+        self.rpc_calls = []
+        self.rpc_results = {}
 
     def table(self, name):
         return _FakeQuery(self, name)
 
     def seed(self, name, *rows):
         self.tables.setdefault(name, []).extend(rows)
+
+    def set_rpc(self, name, result=None, error=None):
+        self.rpc_results[name] = (result, error)
+
+    def rpc(self, name, params):
+        self.rpc_calls.append((name, dict(params)))
+        result, error = self.rpc_results.get(name, (None, None))
+        if error is not None:
+            raise error
+        return _FakeRpcBuilder(result)
 
 
 @pytest.fixture

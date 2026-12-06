@@ -49,7 +49,10 @@ class DocumentCreate(BaseModel):
 
     external_source_data: dict[str, Any] = Field(default_factory=dict)
 
-    file_url: str
+    # Nullable in the authoritative table: a document row can exist before its object
+    # is stored (and a failed upload leaves one). Publishing null is honest; a required
+    # string made those rows a 500 (INV-F67).
+    file_url: str | None = None
 
     file_name: str
 
@@ -266,7 +269,9 @@ class DocumentResponse(BaseModel):
     # File information
     # ============================================================
 
-    file_url: str
+    # Nullable in the authoritative table (see INV-F67): a row can exist before its
+    # storage object does, and publishing null is honest where a required string is a 500.
+    file_url: str | None = None
 
     file_name: str
 

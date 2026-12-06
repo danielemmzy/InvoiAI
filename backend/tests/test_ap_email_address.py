@@ -26,6 +26,7 @@ class RPCDatabase:
     def rpc(self, name, params):
         self.calls.append((name, params))
         return SimpleNamespace(execute=lambda: SimpleNamespace(data=[{
+            "id": str(uuid4()),
             "org_id": params["p_org_id"],
             "email_address": params["p_email_address"],
             "is_active": True,
@@ -39,6 +40,7 @@ def setup_rpc(db):
     def rpc(name, params):
         calls.append((name, params))
         return SimpleNamespace(execute=lambda: SimpleNamespace(data=[{
+            "id": str(uuid4()),
             "org_id": params["p_org_id"],
             "email_address": params["p_email_address"],
             "is_active": True,
@@ -57,7 +59,7 @@ async def test_address_management_uses_secure_transaction_rpc(rotate):
 
     result = await manage_email_address(db, org_id=org_id, user_id=user_id, domain="inbound.example.com", rotate=rotate)
 
-    assert db.calls[0][0] == "manage_ap_email_intake_address"
+    assert db.calls[0][0] == "ticket4_manage_ap_email_address"
     params = db.calls[0][1]
     assert params["p_org_id"] == str(org_id)
     assert params["p_created_by"] == str(user_id)
@@ -76,7 +78,7 @@ def test_create_address_endpoint_uses_create_or_get_rpc(ap_api, monkeypatch):
     response = ap_api.client.post("/api/v2/ap/email-address")
 
     assert response.status_code == 200
-    assert calls[0][0] == "manage_ap_email_intake_address"
+    assert calls[0][0] == "ticket4_manage_ap_email_address"
     assert calls[0][1]["p_rotate"] is False
     assert response.json()["email_address"].endswith("@inbound.example.com")
 
@@ -89,7 +91,7 @@ def test_admin_rotation_endpoint_replaces_address_atomically(ap_api, monkeypatch
     response = ap_api.client.post("/api/v2/ap/email-address/rotate")
 
     assert response.status_code == 200
-    assert calls[0][0] == "manage_ap_email_intake_address"
+    assert calls[0][0] == "ticket4_manage_ap_email_address"
     assert calls[0][1]["p_rotate"] is True
     assert calls[0][1]["p_org_id"] == str(ap_api.org_id)
     assert calls[0][1]["p_created_by"] == str(ap_api.user_id)

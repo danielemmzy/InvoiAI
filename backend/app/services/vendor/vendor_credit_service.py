@@ -16,6 +16,33 @@ class VendorCreditService:
     def __init__(self, db=None):
         self.db = db or get_supabase()
 
+    def _rpc_available(self) -> bool:
+        """True when the bound client exposes the audited RPC surface.
+
+        Production caller/service clients do. Dependency-injected test doubles
+        may not, so the compatibility write path remains available for them.
+        """
+        return callable(getattr(self.db, "rpc", None))
+
+    @staticmethod
+    def _rpc_row(response):
+        data = response.data
+        if isinstance(data, list):
+            data = data[0] if data else None
+        if isinstance(data, dict):
+            for key in (
+                "create_vendor_credit_with_audit",
+                "apply_vendor_credit_with_audit",
+                "cancel_vendor_credit_with_audit",
+            ):
+                if key in data:
+                    data = data[key]
+                    break
+        return data if isinstance(data, dict) else None
+
+    async def _call_rpc(self, name: str, params: dict):
+        return self._rpc_row(await execute(self.db.rpc(name, params)))
+
     async def _vendor(self, org_id: UUID, vendor_id: UUID):
         rows = (
             await execute(
@@ -150,6 +177,26 @@ class VendorCreditService:
             raise ValueError(
                 "Expiry date cannot be in the past or before the issue date."
             )
+        if self._rpc_available():
+            credit = await self._call_rpc(
+                "create_vendor_credit_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_vendor_id": str(vendor_id),
+                    "p_actor_id": str(actor_id),
+                    "p_amount": str(amount),
+                    "p_currency": currency,
+                    "p_credit_number": (payload.get("credit_number") or "").strip()
+                    or None,
+                    "p_reason": (payload.get("reason") or "").strip() or None,
+                    "p_issued_at": issued.isoformat(),
+                    "p_expires_at": str(expires)[:10] if expires else None,
+                    "p_notes": (payload.get("notes") or "").strip() or None,
+                },
+            )
+            if credit is None:
+                raise ValueError("Vendor not found.")
+            return credit
         row = {
             "org_id": str(org_id),
             "vendor_id": str(vendor_id),
@@ -185,6 +232,19 @@ class VendorCreditService:
             raise ValueError(
                 "A credit with applied value cannot be cancelled; reverse its bill applications first."
             )
+        if self._rpc_available():
+            cancelled = await self._call_rpc(
+                "cancel_vendor_credit_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_credit_id": str(credit_id),
+                    "p_actor_id": str(actor_id),
+                    "p_reason": reason,
+                },
+            )
+            if cancelled is None:
+                raise ValueError("Vendor credit not found.")
+            return cancelled
         updated = (
             await execute(
                 self.db.table("vendor_credits")
@@ -282,6 +342,20 @@ class VendorCreditService:
         )
         if amount > max(balance, Decimal("0")):
             raise ValueError("Application exceeds the bill's remaining balance.")
+        if self._rpc_available():
+            application = await self._call_rpc(
+                "apply_vendor_credit_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_credit_id": str(credit_id),
+                    "p_actor_id": str(actor_id),
+                    "p_document_id": str(document_id),
+                    "p_amount": str(amount),
+                },
+            )
+            if application is None:
+                raise ValueError("Vendor credit or bill not found.")
+            return application
         now = datetime.now(UTC).isoformat()
         remaining = Decimal(str(c["remaining_amount"])) - amount
         new_status = "applied" if remaining == 0 else "partially_applied"
@@ -327,7 +401,6 @@ class VendorCreditService:
             bill_update = {"amount_due": str(new_bill_balance), "updated_at": now}
             if new_bill_balance == 0:
                 bill_update["ap_status"] = "credited"
-                bill_update["payment_status"] = "credited"
             elif new_bill_balance < Decimal(str(d.get("total_amount") or 0)):
                 bill_update["ap_status"] = "partially_paid"
             await execute(

@@ -203,7 +203,7 @@ class SubscriptionRepository(BaseRepository):
         return await self.update_subscription(
             subscription_id,
             {
-                "status": SubscriptionStatus.CANCELED.value,
+                "status": SubscriptionStatus.CANCELLED.value,
                 "cancelled_at": datetime.now(UTC),
             },
         )

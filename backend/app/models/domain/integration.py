@@ -40,7 +40,10 @@ class IntegrationConnection(DomainModel):
 
     provider: IntegrationProvider
 
-    access_token: str
+    # The column is nullable in the authoritative schema (a connection row exists before
+    # the first exchange, and after the provider revokes it). A required field here makes
+    # those rows unreadable (INV-F67).
+    access_token: str | None = None
 
     refresh_token: str | None = None
 

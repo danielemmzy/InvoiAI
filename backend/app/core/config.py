@@ -51,6 +51,8 @@ class Settings(BaseSettings):
 
     environment: str = "development"
     debug: bool = False
+    # api never receives service privilege; worker/scheduler processes opt in.
+    process_role: str = "api"
 
     secret_key: str
 
@@ -74,7 +76,10 @@ class Settings(BaseSettings):
 
     supabase_url: str
     supabase_anon_key: str
-    supabase_service_key: str
+    # Public API needs no service key. Supply this only to isolated workers.
+    supabase_service_key: str = ""
+    trusted_worker_url: str = ""
+    trusted_worker_key: str = ""
 
     # ========================================================
     # OpenAI / AI Providers (GL coding, extraction, classification)
@@ -204,6 +209,7 @@ class Settings(BaseSettings):
     # ========================================================
 
     storage_bucket: str = "documents"
+    attachment_clamd_socket: str = ""
 
     # Accepted document MIME types for the V2 intake endpoint.
     allowed_file_types: set[str] = {
@@ -260,6 +266,11 @@ class Settings(BaseSettings):
 
     # Named owner for alerts; surfaced in the operator runbook.
     alert_owner: str = "Platform on-call"
+
+    # Dedicated operator key for the /ops routes. Empty disables the entire
+    # operator surface (fail closed); it is never a substitute for a member
+    # session on any customer-facing route.
+    ops_api_key: str = ""
 
     # ========================================================
     # Google Service Account

@@ -1,0 +1,7921 @@
+{
+ "counts": {
+  "operations": 206,
+  "paths": 174,
+  "schemas": 123
+ },
+ "generated_at": "2026-12-06T17:10:24+00:00",
+ "migration_digest": "35:c362bfcfa071e357490c820c7c95428f632ea6fb9713eaba3067b4e8f991feb9",
+ "operations": [
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "root__get",
+   "parameters": [],
+   "path": "/",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [],
+   "summary": "Root",
+   "tags": [
+    "Health"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_request_api_public_vendor_portal__token__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "token",
+     "required": true,
+     "schema": "string"
+    }
+   ],
+   "path": "/api/public/vendor-portal/{token}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Get Request",
+   "tags": [
+    "Vendor Portal (public, token-gated)"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "submit_bank_verification_api_public_vendor_portal__token__submit_bank_verification_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "token",
+     "required": true,
+     "schema": "string"
+    }
+   ],
+   "path": "/api/public/vendor-portal/{token}/submit-bank-verification",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "BankVerificationSubmission"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Submit Bank Verification",
+   "tags": [
+    "Vendor Portal (public, token-gated)"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "submit_w9_api_public_vendor_portal__token__submit_w9_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "token",
+     "required": true,
+     "schema": "string"
+    }
+   ],
+   "path": "/api/public/vendor-portal/{token}/submit-w9",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "W9Submission"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Submit W9",
+   "tags": [
+    "Vendor Portal (public, token-gated)"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_accounting_tax_mappings_api_v2_ap_accounting_tax_mappings_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "provider",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/accounting-tax-mappings",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Accounting Tax Mappings",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_accounting_tax_mapping_api_v2_ap_accounting_tax_mappings_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/accounting-tax-mappings",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "AccountingTaxMappingCreate"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Accounting Tax Mapping",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "deactivate_accounting_tax_mapping_api_v2_ap_accounting_tax_mappings__mapping_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "mapping_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/accounting-tax-mappings/{mapping_id}",
+   "request_body": null,
+   "responses": {
+    "204": {
+     "content_type": null,
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Deactivate Accounting Tax Mapping",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "ap_action_access_api_v2_ap_action_access_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/action-access",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Ap Action Access",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "chart_of_accounts_api_v2_ap_chart_of_accounts_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "include_inactive",
+     "required": false,
+     "schema": "boolean"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/chart-of-accounts",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Chart Of Accounts",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_account_api_v2_ap_chart_of_accounts_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/chart-of-accounts",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "ChartOfAccountCreate"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Account",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "seed_chart_of_accounts_api_v2_ap_chart_of_accounts_seed_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/chart-of-accounts/seed",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Seed Chart Of Accounts",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "sync_chart_of_accounts_api_v2_ap_chart_of_accounts_sync_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/chart-of-accounts/sync",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Sync Chart Of Accounts",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "deactivate_account_api_v2_ap_chart_of_accounts__account_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "account_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/chart-of-accounts/{account_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Deactivate Account",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "update_account_api_v2_ap_chart_of_accounts__account_id__patch",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "account_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/chart-of-accounts/{account_id}",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "ChartOfAccountUpdate"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Update Account",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_coding_rules_api_v2_ap_coding_rules_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/coding-rules",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Coding Rules",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_coding_rule_api_v2_ap_coding_rules_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/coding-rules",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "CodingRuleCreate"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Coding Rule",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "document_codings_api_v2_ap_codings__document_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/codings/{document_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Document Codings",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "approve_codings_api_v2_ap_codings__document_id__approve_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/codings/{document_id}/approve",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Approve Codings",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PUT",
+   "operation_id": "save_line_coding_api_v2_ap_codings__document_id__line__line_item_id__put",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "path",
+     "name": "line_item_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/codings/{document_id}/line/{line_item_id}",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "LineCodingSave"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Save Line Coding",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "ap_dashboard_aging_api_v2_ap_dashboard_aging_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "date_from",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "date_to",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "vendor_id",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "status",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "priority",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "currency",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "reporting_currency",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "search",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/dashboard/aging",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "APAgingResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "AP aging analysis",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "ap_dashboard_invoices_api_v2_ap_dashboard_invoices_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "date_from",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "date_to",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "vendor_id",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "status",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "priority",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "currency",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "reporting_currency",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "search",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "ap_status",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "offset",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "sort_by",
+     "required": false,
+     "schema": "string"
+    },
+    {
+     "in": "query",
+     "name": "sort_order",
+     "required": false,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/dashboard/invoices",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "APInvoiceListResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List AP dashboard invoices",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "ap_dashboard_summary_api_v2_ap_dashboard_summary_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "date_from",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "date_to",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "vendor_id",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "status",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "priority",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "currency",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "reporting_currency",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "search",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/dashboard/summary",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "APSummaryResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "AP dashboard summary",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "ap_dashboard_top_vendors_api_v2_ap_dashboard_top_vendors_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "date_from",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "date_to",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "vendor_id",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "status",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "priority",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "currency",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "reporting_currency",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "search",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/dashboard/top-vendors",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Top AP vendors by open balance",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_comments_api_v2_ap_documents__document_id__comments_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/documents/{document_id}/comments",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Comments",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "add_comment_api_v2_ap_documents__document_id__comments_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/documents/{document_id}/comments",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "InvoiceCommentCreate"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Add Comment",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_bill_for_document_api_v2_ap_documents__document_id__create_bill_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/documents/{document_id}/create-bill",
+   "request_body": null,
+   "responses": {
+    "202": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Bill For Document",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "prepare_ap_document_api_v2_ap_documents__document_id__prepare_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/documents/{document_id}/prepare",
+   "request_body": null,
+   "responses": {
+    "202": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Prepare Ap Document",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "run_ap_api_v2_ap_documents__document_id__run_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/documents/{document_id}/run",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": null
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Run Ap",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "select_ap_invoice_api_v2_ap_documents__document_id__select_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/documents/{document_id}/select",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Select Ap Invoice",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "ap_status_api_v2_ap_documents__document_id__status_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/documents/{document_id}/status",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Ap Status",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "submit_ap_for_approval_api_v2_ap_documents__document_id__submit_for_approval_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/documents/{document_id}/submit-for-approval",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Submit Ap For Approval",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_email_address_api_v2_ap_email_address_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/email-address",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Email Address",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_email_address_api_v2_ap_email_address_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/email-address",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Email Address",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "rotate_email_address_api_v2_ap_email_address_rotate_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/email-address/rotate",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Rotate Email Address",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "inbound_email_api_v2_ap_email_inbound_post",
+   "parameters": [],
+   "path": "/api/v2/ap/email/inbound",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [],
+   "summary": "Inbound Email",
+   "tags": [
+    "AP Email Intake"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_sync_history_api_v2_ap_erp_sync_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "document_id",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "provider",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "state",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "cursor",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/erp-sync",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "HistoryPage"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Sync History",
+   "tags": [
+    "AP ERP synchronization"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "current_sync_status_api_v2_ap_erp_sync_documents__document_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/erp-sync/documents/{document_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "CurrentStatus"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Current Sync Status",
+   "tags": [
+    "AP ERP synchronization"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "request_retry_api_v2_ap_erp_sync_documents__document_id__retry_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/erp-sync/documents/{document_id}/retry",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "RetryResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Request Retry",
+   "tags": [
+    "AP ERP synchronization"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "attempt_detail_api_v2_ap_erp_sync__attempt_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "attempt_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/erp-sync/{attempt_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "AttemptView"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Attempt Detail",
+   "tags": [
+    "AP ERP synchronization"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_exceptions_api_v2_ap_exceptions_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/exceptions",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Exceptions",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_exception_queue_api_v2_ap_exceptions_queue_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "cursor",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "status",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "exception_type",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "severity",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "vendor_id",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/exceptions/queue",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "APExceptionQueueResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Exception Queue",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "document_exceptions_api_v2_ap_exceptions__document_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/exceptions/{document_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Document Exceptions",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "resolve_exception_api_v2_ap_exceptions__exception_id__resolve_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "exception_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/exceptions/{exception_id}/resolve",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "APExceptionDecision"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Resolve Exception",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "waive_exception_api_v2_ap_exceptions__exception_id__waive_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "exception_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/exceptions/{exception_id}/waive",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "APExceptionDecision"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Waive Exception",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_groups_api_v2_ap_groups_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/groups",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Groups",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_group_api_v2_ap_groups_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/groups",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "ApprovalGroupCreate"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Group",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "delete_group_api_v2_ap_groups__group_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "group_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/groups/{group_id}",
+   "request_body": null,
+   "responses": {
+    "204": {
+     "content_type": null,
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Delete Group",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_group_members_api_v2_ap_groups__group_id__members_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "group_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/groups/{group_id}/members",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Group Members",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "add_group_member_api_v2_ap_groups__group_id__members_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "group_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/groups/{group_id}/members",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "GroupMemberAdd"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Add Group Member",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "remove_group_member_api_v2_ap_groups__group_id__members__user_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "group_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "path",
+     "name": "user_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/groups/{group_id}/members/{user_id}",
+   "request_body": null,
+   "responses": {
+    "204": {
+     "content_type": null,
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Remove Group Member",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "matching_purchase_orders_api_v2_ap_matching_purchase_orders_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "vendor_id",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/matching/purchase-orders",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Matching Purchase Orders",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "matching_receipts_api_v2_ap_matching_receipts__purchase_order_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "purchase_order_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/matching/receipts/{purchase_order_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Matching Receipts",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "cancel_payment_instruction_api_v2_ap_payments_instructions__instruction_id__cancel_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "instruction_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/payments/instructions/{instruction_id}/cancel",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "PaymentCancellationRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Cancel Payment Instruction",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_payment_instruction_events_api_v2_ap_payments_instructions__instruction_id__events_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "instruction_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/payments/instructions/{instruction_id}/events",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Payment Instruction Events",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "reconcile_payment_instruction_api_v2_ap_payments_instructions__instruction_id__reconcile_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "instruction_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/payments/instructions/{instruction_id}/reconcile",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Reconcile Payment Instruction",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "payment_queue_api_v2_ap_payments_queue_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/payments/queue",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Payment Queue",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "payment_provider_webhook_api_v2_ap_payments_webhook__org_id__post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "org_id",
+     "required": true,
+     "schema": "string"
+    }
+   ],
+   "path": "/api/v2/ap/payments/webhook/{org_id}",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "WebhookPayload"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Payment Provider Webhook",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "evaluate_payment_authorization_api_v2_ap_payments__document_id__evaluate_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/payments/{document_id}/evaluate",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Evaluate Payment Authorization",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_payment_instructions_api_v2_ap_payments__document_id__instructions_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/payments/{document_id}/instructions",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Payment Instructions",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_payment_instruction_api_v2_ap_payments__document_id__instructions_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/payments/{document_id}/instructions",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": null
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Payment Instruction",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "override_payment_block_api_v2_ap_payments__document_id__override_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/payments/{document_id}/override",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "PaymentOverrideRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Override Payment Block",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "upload_ap_reference_document_api_v2_ap_reference_documents_upload_post",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "reference_type",
+     "required": false,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "Idempotency-Key",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/reference-documents/upload",
+   "request_body": {
+    "content_type": "multipart/form-data",
+    "schema": "Body_upload_ap_reference_document_api_v2_ap_reference_documents_upload_post"
+   },
+   "responses": {
+    "202": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Upload Ap Reference Document",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "convert_ap_reference_document_api_v2_ap_reference_documents__source_document_id__convert_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "source_document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/reference-documents/{source_document_id}/convert",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": null
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Convert Ap Reference Document",
+   "tags": [
+    "AP Automation"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_rules_api_v2_ap_rules_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "scope",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/rules",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Rules",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_rule_api_v2_ap_rules_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/rules",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "ApprovalRuleCreate"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Rule",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "delete_rule_api_v2_ap_rules__rule_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "rule_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/rules/{rule_id}",
+   "request_body": null,
+   "responses": {
+    "204": {
+     "content_type": null,
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Delete Rule",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "update_rule_api_v2_ap_rules__rule_id__patch",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "rule_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/rules/{rule_id}",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "ApprovalRuleUpdate"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Update Rule",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "claim_step_api_v2_ap_steps__step_id__claim_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "step_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/steps/{step_id}/claim",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Claim Step",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "verify_bank_change_request_api_v2_ap_vendors_document_requests__request_id__verify_bank_change_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "request_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/vendors/document-requests/{request_id}/verify-bank-change",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "BankVerificationDecision"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Verify Bank Change Request",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_vendor_document_requests_api_v2_ap_vendors__vendor_id__document_requests_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/vendors/{vendor_id}/document-requests",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Vendor Document Requests",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_vendor_document_request_api_v2_ap_vendors__vendor_id__document_requests_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ap/vendors/{vendor_id}/document-requests",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "VendorDocumentRequestCreate"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Vendor Document Request",
+   "tags": [
+    "AP Workflow Engine"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_pending_approvals_api_v2_approvals_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/approvals",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Pending Approvals",
+   "tags": [
+    "Approvals"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_document_approval_history_api_v2_approvals_document__document_id__history_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/approvals/document/{document_id}/history",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Document Approval History",
+   "tags": [
+    "Approvals"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_overdue_approvals_api_v2_approvals_overdue_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/approvals/overdue",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Overdue Approvals",
+   "tags": [
+    "Approvals"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_pending_approvals_page_api_v2_approvals_queue_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "cursor",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "due",
+     "required": false,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/approvals/queue",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "ApprovalQueuePageResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Pending Approvals Page",
+   "tags": [
+    "Approvals"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "decide_approval_step_api_v2_approvals__step_id__decide_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "step_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/approvals/{step_id}/decide",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "ApprovalDecisionRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Decide Approval Step",
+   "tags": [
+    "Approvals"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "forgot_password_api_v2_auth_forgot_password_post",
+   "parameters": [],
+   "path": "/api/v2/auth/forgot-password",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "object"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Forgot Password",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "google_oauth_exchange_api_v2_auth_google_exchange_post",
+   "parameters": [],
+   "path": "/api/v2/auth/google/exchange",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "object"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "AuthResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Google Oauth Exchange",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "google_oauth_start_api_v2_auth_google_start_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "redirect_uri",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "query",
+     "name": "state",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "query",
+     "name": "code_challenge",
+     "required": true,
+     "schema": "string"
+    }
+   ],
+   "path": "/api/v2/auth/google/start",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Google Oauth Start",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "login_api_v2_auth_login_post",
+   "parameters": [],
+   "path": "/api/v2/auth/login",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "LoginRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "AuthResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Login",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "logout_api_v2_auth_logout_post",
+   "parameters": [],
+   "path": "/api/v2/auth/logout",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Logout",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "me_api_v2_auth_me_get",
+   "parameters": [],
+   "path": "/api/v2/auth/me",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "UserProfileResponse"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Me",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "challenge_mfa_factor_api_v2_auth_mfa_challenge_post",
+   "parameters": [],
+   "path": "/api/v2/auth/mfa/challenge",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "MFAChallengeRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Challenge Mfa Factor",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "enroll_mfa_factor_api_v2_auth_mfa_enroll_post",
+   "parameters": [],
+   "path": "/api/v2/auth/mfa/enroll",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "MFAEnrollRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Enroll Mfa Factor",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_mfa_factors_api_v2_auth_mfa_factors_get",
+   "parameters": [],
+   "path": "/api/v2/auth/mfa/factors",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Mfa Factors",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "remove_mfa_factor_api_v2_auth_mfa_factors__factor_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "factor_id",
+     "required": true,
+     "schema": "string"
+    }
+   ],
+   "path": "/api/v2/auth/mfa/factors/{factor_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Remove Mfa Factor",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "use_mfa_recovery_code_api_v2_auth_mfa_recovery_post",
+   "parameters": [],
+   "path": "/api/v2/auth/mfa/recovery",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "MFARecoveryRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Use Mfa Recovery Code",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "regenerate_mfa_recovery_codes_api_v2_auth_mfa_recovery_codes_regenerate_post",
+   "parameters": [],
+   "path": "/api/v2/auth/mfa/recovery-codes/regenerate",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Regenerate Mfa Recovery Codes",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "verify_mfa_factor_api_v2_auth_mfa_verify_post",
+   "parameters": [],
+   "path": "/api/v2/auth/mfa/verify",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "MFAVerifyRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Verify Mfa Factor",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "refresh_api_v2_auth_refresh_post",
+   "parameters": [],
+   "path": "/api/v2/auth/refresh",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "RefreshTokenRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "AuthResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Refresh",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "resend_otp_api_v2_auth_resend_otp_post",
+   "parameters": [],
+   "path": "/api/v2/auth/resend-otp",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "ResendOtpRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Resend Otp",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "reset_password_api_v2_auth_reset_password_post",
+   "parameters": [],
+   "path": "/api/v2/auth/reset-password",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "object"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Reset Password",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "signup_api_v2_auth_signup_post",
+   "parameters": [],
+   "path": "/api/v2/auth/signup",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "SignUpRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "SignupResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Signup",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "verify_otp_api_v2_auth_verify_otp_post",
+   "parameters": [],
+   "path": "/api/v2/auth/verify-otp",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "VerifyOtpRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Verify Otp",
+   "tags": [
+    "Auth"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "cancel_api_v2_billing_cancel_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/billing/cancel",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Cancel",
+   "tags": [
+    "Billing"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "checkout_api_v2_billing_checkout_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/billing/checkout",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "CheckoutRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Checkout",
+   "tags": [
+    "Billing"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_plans_api_v2_billing_plans_get",
+   "parameters": [],
+   "path": "/api/v2/billing/plans",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [],
+   "summary": "List Plans",
+   "tags": [
+    "Billing"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "seat_usage_api_v2_billing_seats_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/billing/seats",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Seat Usage",
+   "tags": [
+    "Billing"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "subscription_api_v2_billing_subscription_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/billing/subscription",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Subscription",
+   "tags": [
+    "Billing"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "send_chat_message_api_v2_copilot_chat_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/copilot/chat",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "ChatRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Send Chat Message",
+   "tags": [
+    "Copilot"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_sessions_api_v2_copilot_sessions_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/copilot/sessions",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Sessions",
+   "tags": [
+    "Copilot"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_session_api_v2_copilot_sessions__session_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "session_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/copilot/sessions/{session_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Session",
+   "tags": [
+    "Copilot"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_documents_api_v2_documents_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "offset",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "industry",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "query",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Documents",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "upload_document_api_v2_documents_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "Idempotency-Key",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents",
+   "request_body": {
+    "content_type": "multipart/form-data",
+    "schema": "Body_upload_document_api_v2_documents_post"
+   },
+   "responses": {
+    "202": {
+     "content_type": "application/json",
+     "schema": "DocumentResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Upload Document",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "upload_documents_batch_api_v2_documents_batch_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "Idempotency-Key",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/batch",
+   "request_body": {
+    "content_type": "multipart/form-data",
+    "schema": "Body_upload_documents_batch_api_v2_documents_batch_post"
+   },
+   "responses": {
+    "202": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Upload Documents Batch",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_document_summary_api_v2_documents_summary_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "industry",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "query",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/summary",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "object"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Document Summary",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "delete_document_api_v2_documents__document_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "reason",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}",
+   "request_body": null,
+   "responses": {
+    "204": {
+     "content_type": null,
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Delete Document",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_document_api_v2_documents__document_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "DocumentResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Document",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "analyze_document_api_v2_documents__document_id__analyze_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}/analyze",
+   "request_body": null,
+   "responses": {
+    "202": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Analyze Document",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "update_document_capture_api_v2_documents__document_id__capture_patch",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}/capture",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "DocumentCaptureUpdate"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Update Document Capture",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "document_capture_options_api_v2_documents__document_id__capture_options_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "query",
+     "name": "field",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "query",
+     "name": "q",
+     "required": false,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}/capture-options",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Document Capture Options",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_document_intelligence_api_v2_documents__document_id__intelligence_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}/intelligence",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Document Intelligence",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "rerun_document_ocr_api_v2_documents__document_id__ocr_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}/ocr",
+   "request_body": null,
+   "responses": {
+    "202": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Rerun Document Ocr",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "renew_document_preview_api_v2_documents__document_id__preview_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}/preview",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Renew Document Preview",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "retry_failed_document_processing_api_v2_documents__document_id__retry_processing_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}/retry-processing",
+   "request_body": null,
+   "responses": {
+    "202": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Retry Failed Document Processing",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "review_document_api_v2_documents__document_id__review_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "decision",
+     "required": true,
+     "schema": "RecommendationType"
+    },
+    {
+     "in": "query",
+     "name": "reason",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}/review",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Review Document",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_document_workflow_api_v2_documents__document_id__workflow_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/documents/{document_id}/workflow",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Document Workflow",
+   "tags": [
+    "Documents"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "csv_api_v2_export__document_id__csv_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/export/{document_id}/csv",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Csv",
+   "tags": [
+    "Export"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "excel_api_v2_export__document_id__excel_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/export/{document_id}/excel",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Excel",
+   "tags": [
+    "Export"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "sheets_api_v2_export__document_id__sheets_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "document_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/export/{document_id}/sheets",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Sheets",
+   "tags": [
+    "Export"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_financial_accounts_api_v2_finance_accounts_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/accounts",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Financial Accounts",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_financial_account_api_v2_finance_accounts_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/accounts",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "object"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Financial Account",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_financial_alerts_api_v2_finance_alerts_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/alerts",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Financial Alerts",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_budget_api_v2_finance_budget_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/budget",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "BudgetSummaryResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Budget",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_debts_api_v2_finance_debts_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/debts",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Debts",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_expenses_api_v2_finance_expenses_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "offset",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/expenses",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Expenses",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "log_expense_api_v2_finance_expenses_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/expenses",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "ExpenseCreate"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "ExpenseResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Log Expense",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_goals_api_v2_finance_goals_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/goals",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Goals",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_income_api_v2_finance_income_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "offset",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/income",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Income",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "record_income_api_v2_finance_income_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/income",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "IncomeCreate"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "IncomeResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Record Income",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "net_worth_history_api_v2_finance_net_worth_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/net-worth",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Net Worth History",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_latest_plan_api_v2_finance_plan_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/plan",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Latest Plan",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_recurring_items_api_v2_finance_recurring_items_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/recurring-items",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Recurring Items",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "statement_reminder_api_v2_finance_statement_reminder_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/statement-reminder",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Statement Reminder",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "finance_summary_api_v2_finance_summary_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/summary",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Finance Summary",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_transactions_api_v2_finance_transactions_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "offset",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "search",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/transactions",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Transactions",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_transaction_api_v2_finance_transactions_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/finance/transactions",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "object"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Transaction",
+   "tags": [
+    "Finance"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_receipt_api_v2_goods_receipts_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/goods-receipts",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "object"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Receipt",
+   "tags": [
+    "Goods Receipts"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_receipts_api_v2_goods_receipts_po__purchase_order_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "purchase_order_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/goods-receipts/po/{purchase_order_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Receipts",
+   "tags": [
+    "Goods Receipts"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "void_receipt_api_v2_goods_receipts__receipt_id__void_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "receipt_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/goods-receipts/{receipt_id}/void",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "GoodsReceiptVoidRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Void Receipt",
+   "tags": [
+    "Goods Receipts"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_industries_api_v2_industries_get",
+   "parameters": [],
+   "path": "/api/v2/industries",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [],
+   "summary": "List Industries",
+   "tags": [
+    "Industries"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_insights_api_v2_insights_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "offset",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/insights",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Insights",
+   "tags": [
+    "Insights"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "generate_insights_now_api_v2_insights_generate_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/insights/generate",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Generate Insights Now",
+   "tags": [
+    "Insights"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "dismiss_insight_api_v2_insights__insight_id__dismiss_patch",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "insight_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/insights/{insight_id}/dismiss",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "InsightResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Dismiss Insight",
+   "tags": [
+    "Insights"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_integrations_api_v2_integrations_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/integrations",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Integrations",
+   "tags": [
+    "Integrations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "quickbooks_callback_api_v2_integrations_quickbooks_callback_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "code",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "query",
+     "name": "state",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "query",
+     "name": "realmId",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/integrations/quickbooks/callback",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Quickbooks Callback",
+   "tags": [
+    "Integrations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "connect_quickbooks_api_v2_integrations_quickbooks_connect_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/integrations/quickbooks/connect",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Connect Quickbooks",
+   "tags": [
+    "Integrations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "xero_callback_api_v2_integrations_xero_callback_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "code",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "query",
+     "name": "state",
+     "required": true,
+     "schema": "string"
+    }
+   ],
+   "path": "/api/v2/integrations/xero/callback",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Xero Callback",
+   "tags": [
+    "Integrations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "connect_xero_api_v2_integrations_xero_connect_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/integrations/xero/connect",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Connect Xero",
+   "tags": [
+    "Integrations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "disconnect_integration_api_v2_integrations__connection_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "connection_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/integrations/{connection_id}",
+   "request_body": null,
+   "responses": {
+    "204": {
+     "content_type": null,
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Disconnect Integration",
+   "tags": [
+    "Integrations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "import_vendors_api_v2_integrations__provider__sync_vendors_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "provider",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/integrations/{provider}/sync/vendors",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Import Vendors",
+   "tags": [
+    "Integrations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_members_api_v2_members_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/members",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Members",
+   "tags": [
+    "Members"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "accept_invite_api_v2_members_accept_invite_post",
+   "parameters": [],
+   "path": "/api/v2/members/accept-invite",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "AcceptInviteRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Accept Invite",
+   "tags": [
+    "Members"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "invite_member_api_v2_members_invite_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/members/invite",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "InviteMemberRequest"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Invite Member",
+   "tags": [
+    "Members"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "remove_member_api_v2_members__membership_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "membership_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/members/{membership_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Remove Member",
+   "tags": [
+    "Members"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "change_member_access_role_api_v2_members__membership_id__access_role__role_id__patch",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "membership_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "path",
+     "name": "role_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/members/{membership_id}/access-role/{role_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Change Member Access Role",
+   "tags": [
+    "Members"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "set_approval_limits_api_v2_members__membership_id__approval_limits_patch",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "membership_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/members/{membership_id}/approval-limits",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "MemberApprovalLimitsRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Set Approval Limits",
+   "tags": [
+    "Members"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "cancel_invitation_api_v2_members__membership_id__cancel_invitation_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "membership_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/members/{membership_id}/cancel-invitation",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Cancel Invitation",
+   "tags": [
+    "Members"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "resend_invitation_api_v2_members__membership_id__resend_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "membership_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/members/{membership_id}/resend",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Resend Invitation",
+   "tags": [
+    "Members"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "change_member_role_api_v2_members__membership_id__role_patch",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "membership_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/members/{membership_id}/role",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "MemberRoleRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Change Member Role",
+   "tags": [
+    "Members"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "accounting_options_api_v2_onboarding_accounting_options_get",
+   "parameters": [],
+   "path": "/api/v2/onboarding/accounting-options",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "OnboardingAccountingOptions"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Accounting Options",
+   "tags": [
+    "Onboarding"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "complete_onboarding_api_v2_onboarding_complete_post",
+   "parameters": [],
+   "path": "/api/v2/onboarding/complete",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "OnboardingComplete"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "OnboardingCompleteResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Complete Onboarding",
+   "tags": [
+    "Onboarding"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_draft_api_v2_onboarding_draft_get",
+   "parameters": [],
+   "path": "/api/v2/onboarding/draft",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "OnboardingDraftResponse"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Draft",
+   "tags": [
+    "Onboarding"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PUT",
+   "operation_id": "save_draft_api_v2_onboarding_draft_put",
+   "parameters": [],
+   "path": "/api/v2/onboarding/draft",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "OnboardingDraftUpdate"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "OnboardingDraftResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Save Draft",
+   "tags": [
+    "Onboarding"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "send_test_alert_api_v2_ops_alerts_test_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Ops-Key",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ops/alerts/test",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Send Test Alert",
+   "tags": [
+    "Operations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "metrics_snapshot_api_v2_ops_metrics_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Ops-Key",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/ops/metrics",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [],
+   "summary": "Metrics Snapshot",
+   "tags": [
+    "Operations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_authorities_api_v2_organization_access_authorities_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-access/authorities",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Authorities",
+   "tags": [
+    "Organization Access & Approval Authority"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PUT",
+   "operation_id": "upsert_authority_api_v2_organization_access_authorities_put",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-access/authorities",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "AuthorityRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Upsert Authority",
+   "tags": [
+    "Organization Access & Approval Authority"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_delegations_api_v2_organization_access_delegations_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-access/delegations",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Delegations",
+   "tags": [
+    "Organization Access & Approval Authority"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_delegation_api_v2_organization_access_delegations_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-access/delegations",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "DelegationRequest"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Delegation",
+   "tags": [
+    "Organization Access & Approval Authority"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "revoke_delegation_api_v2_organization_access_delegations__delegation_id__revoke_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "delegation_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-access/delegations/{delegation_id}/revoke",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Revoke Delegation",
+   "tags": [
+    "Organization Access & Approval Authority"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_roles_api_v2_organization_access_roles_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-access/roles",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Roles",
+   "tags": [
+    "Organization Access & Approval Authority"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_role_api_v2_organization_access_roles_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-access/roles",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "RoleRequest"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Role",
+   "tags": [
+    "Organization Access & Approval Authority"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_sod_rules_api_v2_organization_access_sod_rules_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-access/sod-rules",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Sod Rules",
+   "tags": [
+    "Organization Access & Approval Authority"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_organization_settings_api_v2_organization_settings_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-settings",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Organization Settings",
+   "tags": [
+    "Organization Settings"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "update_organization_settings_api_v2_organization_settings_patch",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organization-settings",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "SettingsUpdateRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Update Organization Settings",
+   "tags": [
+    "Organization Settings"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "current_organization_api_v2_organizations_current_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organizations/current",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Current Organization",
+   "tags": [
+    "Organizations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "organization_permissions_api_v2_organizations_permissions_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/organizations/permissions",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Organization Permissions",
+   "tags": [
+    "Organizations"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_purchase_orders_api_v2_purchase_orders_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "vendor_id",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "is_open",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "search",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "date_from",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "date_to",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "query",
+     "name": "offset",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/purchase-orders",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Purchase Orders",
+   "tags": [
+    "Purchase Orders"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_purchase_order_api_v2_purchase_orders_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/purchase-orders",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "PurchaseOrderCreateRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Purchase Order",
+   "tags": [
+    "Purchase Orders"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_purchase_order_api_v2_purchase_orders__purchase_order_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "purchase_order_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/purchase-orders/{purchase_order_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Purchase Order",
+   "tags": [
+    "Purchase Orders"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "update_purchase_order_api_v2_purchase_orders__purchase_order_id__patch",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "purchase_order_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/purchase-orders/{purchase_order_id}",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "PurchaseOrderUpdateRequest"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Update Purchase Order",
+   "tags": [
+    "Purchase Orders"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_vendors_api_v2_vendors_get",
+   "parameters": [
+    {
+     "in": "query",
+     "name": "query",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "risk_level",
+     "required": false,
+     "schema": ""
+    },
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "schema": "integer"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Vendors",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_vendor_api_v2_vendors_post",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "VendorCreate"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": "VendorResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Vendor",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "blocked_vendors_api_v2_vendors_blocked_list_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/blocked/list",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Blocked Vendors",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "apply_vendor_credit_api_v2_vendors_credits__credit_id__apply_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "credit_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/credits/{credit_id}/apply",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "CreditApply"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Apply Vendor Credit",
+   "tags": [
+    "Vendor credits"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "cancel_vendor_credit_api_v2_vendors_credits__credit_id__cancel_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "credit_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/credits/{credit_id}/cancel",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "CreditCancel"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Cancel Vendor Credit",
+   "tags": [
+    "Vendor credits"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "vendor_credit_events_api_v2_vendors_credits__credit_id__events_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "credit_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/credits/{credit_id}/events",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Vendor Credit Events",
+   "tags": [
+    "Vendor credits"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "preferred_vendors_api_v2_vendors_preferred_list_get",
+   "parameters": [
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/preferred/list",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Preferred Vendors",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "delete_vendor_api_v2_vendors__vendor_id__delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}",
+   "request_body": null,
+   "responses": {
+    "204": {
+     "content_type": null,
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Delete Vendor",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "get_vendor_api_v2_vendors__vendor_id__get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "VendorResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Get Vendor",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "PATCH",
+   "operation_id": "update_vendor_api_v2_vendors__vendor_id__patch",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "VendorUpdate"
+   },
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "VendorResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Update Vendor",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "unblock_vendor_api_v2_vendors__vendor_id__block_delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}/block",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "VendorResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Unblock Vendor",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "block_vendor_api_v2_vendors__vendor_id__block_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "query",
+     "name": "reason",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}/block",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "VendorResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Block Vendor",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_vendor_credits_api_v2_vendors__vendor_id__credits_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}/credits",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Vendor Credits",
+   "tags": [
+    "Vendor credits"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_vendor_credit_api_v2_vendors__vendor_id__credits_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}/credits",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "CreditCreate"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Vendor Credit",
+   "tags": [
+    "Vendor credits"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "DELETE",
+   "operation_id": "remove_preferred_api_v2_vendors__vendor_id__preferred_delete",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}/preferred",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "VendorResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Remove Preferred",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "mark_preferred_api_v2_vendors__vendor_id__preferred_post",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}/preferred",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "VendorResponse"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Mark Preferred",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "vendor_statement_api_v2_vendors__vendor_id__statement_get",
+   "parameters": [
+    {
+     "in": "path",
+     "name": "vendor_id",
+     "required": true,
+     "schema": "string"
+    },
+    {
+     "in": "header",
+     "name": "X-Org-Id",
+     "required": false,
+     "schema": ""
+    }
+   ],
+   "path": "/api/v2/vendors/{vendor_id}/statement",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Vendor Statement",
+   "tags": [
+    "Vendors"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "google_webhook_api_v2_webhooks_google_post",
+   "parameters": [],
+   "path": "/api/v2/webhooks/google",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [],
+   "summary": "Google Webhook",
+   "tags": [
+    "Integration Webhooks"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "quickbooks_webhook_api_v2_webhooks_quickbooks_post",
+   "parameters": [],
+   "path": "/api/v2/webhooks/quickbooks",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [],
+   "summary": "Quickbooks Webhook",
+   "tags": [
+    "Integration Webhooks"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "stripe_webhook_api_v2_webhooks_stripe_post",
+   "parameters": [],
+   "path": "/api/v2/webhooks/stripe",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [],
+   "summary": "Stripe Webhook",
+   "tags": [
+    "Integration Webhooks"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "xero_webhook_api_v2_webhooks_xero_post",
+   "parameters": [],
+   "path": "/api/v2/webhooks/xero",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [],
+   "summary": "Xero Webhook",
+   "tags": [
+    "Integration Webhooks"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "list_workspaces_api_v2_workspaces_get",
+   "parameters": [],
+   "path": "/api/v2/workspaces",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": "array"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "List Workspaces",
+   "tags": [
+    "Workspaces"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "POST",
+   "operation_id": "create_workspace_api_v2_workspaces_post",
+   "parameters": [],
+   "path": "/api/v2/workspaces",
+   "request_body": {
+    "content_type": "application/json",
+    "schema": "WorkspaceCreate"
+   },
+   "responses": {
+    "201": {
+     "content_type": "application/json",
+     "schema": "WorkspaceSummary"
+    },
+    "422": {
+     "content_type": "application/json",
+     "schema": "HTTPValidationError"
+    }
+   },
+   "security": [
+    {
+     "HTTPBearer": []
+    }
+   ],
+   "summary": "Create Workspace",
+   "tags": [
+    "Workspaces"
+   ]
+  },
+  {
+   "deprecated": false,
+   "method": "GET",
+   "operation_id": "health_health_get",
+   "parameters": [],
+   "path": "/health",
+   "request_body": null,
+   "responses": {
+    "200": {
+     "content_type": "application/json",
+     "schema": null
+    }
+   },
+   "security": [],
+   "summary": "Health",
+   "tags": [
+    "Health"
+   ]
+  }
+ ],
+ "source_fingerprint": "f64c90016a5c970f57c20489b059698aba289d3232689fd6fdecb954fdc0c060"
+}

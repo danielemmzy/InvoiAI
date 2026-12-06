@@ -31,7 +31,6 @@ from typing import Any
 from uuid import UUID
 
 from app.core.enum.ap import InvoiceAPStatus, PaymentInstructionStatus
-from app.core.config import settings
 from app.core.supabase import get_supabase
 from app.models.domain.ap import PaymentInstruction
 from app.repositories.ap.payment_instruction_repository import (
@@ -40,6 +39,7 @@ from app.repositories.ap.payment_instruction_repository import (
 )
 from app.services.ap.invoice_state_machine import InvoiceStateMachine
 from app.services.payment.provider.base import PaymentProvider
+from app.services.payment.provider.mock_provider import mock_payments_allowed
 from app.services.payment.provider.mock_provider import MockPaymentProvider
 from app.services.payment.payment_state_machine import validate_transition
 from app.core.db import execute
@@ -103,7 +103,7 @@ class PaymentInstructionService:
             return existing
 
         doc = (
-            (await execute(self.db.table("documents").select("total_amount,currency,vendor_id,ap_status")
+            (await execute(self.db.table("documents").select("total_amount,currency,vendor_id,ap_status,amount_due")
             .eq("org_id", str(org_id)).eq("id", str(document_id)).limit(1))).data
         )
         if not doc:
@@ -111,9 +111,20 @@ class PaymentInstructionService:
         doc = doc[0]
         if doc.get("ap_status") != InvoiceAPStatus.PAYMENT_READY.value:
             raise ValueError("Only bills approved and marked ready for payment can enter the payment workflow.")
-        amount = Decimal(str(doc.get("total_amount") or 0))
+        # Prepare what is actually owed (owner decision 4): the bill keeps its gross total and the
+        # credit applications stay individual records, but the instruction records the remaining
+        # payable. `amount_due` is NULL until a credit touches the bill, so a bill with no credit
+        # is unaffected. The database enforces the same rule (ticket31/ticket50 triggers), which is
+        # why this is a readable pre-check and not the fence.
+        gross = Decimal(str(doc.get("total_amount") or 0))
+        balance = doc.get("amount_due")
+        amount = gross if balance is None else Decimal(str(balance))
         if amount <= 0:
-            raise ValueError("Payment amount must be greater than zero.")
+            raise ValueError(
+                "This bill has no outstanding balance; it has been fully credited."
+                if balance is not None
+                else "Payment amount must be greater than zero."
+            )
 
         payload = {
             "org_id": str(org_id),
@@ -128,6 +139,39 @@ class PaymentInstructionService:
             "status": PaymentInstructionStatus.REQUESTED.value,
         }
 
+        atomic_create = getattr(self.repository, "create_instruction_with_event", None)
+        if callable(atomic_create):
+            try:
+                created = await atomic_create(
+                    org_id=org_id,
+                    document_id=document_id,
+                    actor_id=requested_by,
+                    idempotency_key=key,
+                    payment_method=payment_method,
+                    scheduled_date=scheduled_date,
+                )
+            except Exception as exc:
+                # A database invariant is not a server fault: translate the two
+                # financial guards so the API answers 4xx and keeps the reason.
+                message = str(exc)
+                if (
+                    "uq_payment_instruction_live_document" in message
+                    or "active payment instruction already exists" in message.lower()
+                    or ("duplicate key" in message and "payment_instruction" in message)
+                ):
+                    raise ValueError(
+                        "An active payment instruction already exists for this bill."
+                    ) from exc
+                if "reapproval is required" in message or "Approved financial version" in message:
+                    raise ValueError(
+                        "This bill changed after approval; reapprove it before payment."
+                    ) from exc
+                raise
+            if created is None:
+                raise ValueError(f"Document {document_id} was not found.")
+            return created
+
+        # Dependency-injected test doubles / older adapters use the compatibility path.
         created = await self.repository.create_instruction(payload)
         if created is None:
             raise RuntimeError("Failed to create payment instruction.")
@@ -212,7 +256,7 @@ class PaymentInstructionService:
 
         if instruction.status != PaymentInstructionStatus.AUTHORIZED:
             raise ValueError(f"Payment instruction must be AUTHORIZED before execution (currently {instruction.status}).")
-        if self.provider.name == "mock" and settings.environment.strip().lower() not in {"development", "dev", "test", "testing"}:
+        if self.provider.name == "mock" and not mock_payments_allowed():
             raise ValueError("Mock payments are disabled outside development. Configure a real payment provider before releasing funds.")
 
         result = await self.provider.create_payment(
@@ -318,7 +362,13 @@ class PaymentInstructionService:
         current = await self.repository.get(instruction_id)
         return current
 
-    async def reconcile(self, *, org_id: UUID, instruction_id: UUID) -> PaymentInstruction:
+    async def reconcile(
+        self,
+        *,
+        org_id: UUID,
+        instruction_id: UUID,
+        actor_id: UUID | None = None,
+    ) -> PaymentInstruction:
         instruction = await self.repository.get(instruction_id)
         if instruction is None or str(instruction.org_id) != str(org_id):
             raise ValueError("Payment instruction not found.")
@@ -335,7 +385,9 @@ class PaymentInstructionService:
             if instruction.status == PaymentInstructionStatus.PROCESSING:
                 instruction = await self.transition(
                     org_id=org_id, instruction_id=instruction_id,
-                    to_status=PaymentInstructionStatus.PAID, reason="provider status confirmed during reconciliation",
+                    to_status=PaymentInstructionStatus.PAID,
+                    actor_id=actor_id,
+                    reason="provider status confirmed during reconciliation",
                 )
                 await self.state_machine.transition(
                     instruction.document_id, org_id, InvoiceAPStatus.PAID,
@@ -348,20 +400,26 @@ class PaymentInstructionService:
                 )
                 return await self.transition(
                     org_id=org_id, instruction_id=instruction_id,
-                    to_status=PaymentInstructionStatus.RECONCILED, reason="reconciled against provider",
+                    to_status=PaymentInstructionStatus.RECONCILED,
+                    actor_id=actor_id,
+                    reason="reconciled against provider",
                 )
             return instruction
 
         if provider_status in {"failed", "denied"} and instruction.status == PaymentInstructionStatus.PROCESSING:
             return await self.transition(
                 org_id=org_id, instruction_id=instruction_id,
-                to_status=PaymentInstructionStatus.FAILED, reason="provider status confirmed during reconciliation",
+                to_status=PaymentInstructionStatus.FAILED,
+                actor_id=actor_id,
+                reason="provider status confirmed during reconciliation",
                 failure_reason=(result.raw or {}).get("failure_reason"),
             )
         if provider_status in {"returned", "reversed"} and instruction.status in {PaymentInstructionStatus.PROCESSING, PaymentInstructionStatus.PAID}:
             updated = await self.transition(
                 org_id=org_id, instruction_id=instruction_id,
-                to_status=PaymentInstructionStatus.RETURNED, reason="provider reports returned/reversed payment",
+                to_status=PaymentInstructionStatus.RETURNED,
+                actor_id=actor_id,
+                reason="provider reports returned/reversed payment",
                 failure_reason=(result.raw or {}).get("failure_reason"),
             )
             document = (await execute(self.db.table("documents").select("ap_status").eq(
@@ -381,6 +439,7 @@ class PaymentInstructionService:
             return await self.transition(
                 org_id=org_id, instruction_id=instruction_id,
                 to_status=PaymentInstructionStatus.CANCELLED,
+                actor_id=actor_id,
                 reason="provider confirms cancellation during reconciliation",
             )
         return instruction

@@ -23,6 +23,9 @@ class ChartOfAccount(TimestampedEntity):
     is_active: bool = True
     is_postable: bool = True
     source: str = "manual"
+    # Added by 20261206_ticket20_coa_tax_reference.sql. Accounts are read with
+    # select("*"), so an undeclared column fails every chart-of-accounts read (INV-F61).
+    tax_type: str | None = None
 
 class AccountingDimension(TimestampedEntity):
     org_id: UUID
@@ -109,6 +112,15 @@ class GoodsReceipt(TimestampedEntity):
     source: str = "manual"
     external_id: str | None = None
     notes: str | None = None
+    # Present in the authoritative staging schema; goods receipts are read with
+    # select("*"), so an undeclared column fails every receipt read (INV-F66).
+    idempotency_key: str | None = None
+    # Added by 20261110_purchase_order_lines_and_atomic_receipts.sql: a receipt can be
+    # voided, and the row then carries who voided it, when, and why. Without these the
+    # mapper rejects every receipt row the RPC returns.
+    voided_at: datetime | None = None
+    voided_by: UUID | None = None
+    void_reason: str | None = None
     lines: list[GoodsReceiptLine] = Field(default_factory=list)
 
 class MatchingTolerance(TimestampedEntity):
@@ -134,10 +146,24 @@ class InvoiceException(TimestampedEntity):
     details: dict[str, Any] = Field(default_factory=dict)
     expected_value: str | None = None
     actual_value: str | None = None
+    # Presentation-formatted, never arithmetic ("40.00%"): see ticket 42 / INV-F58.
     variance: str | None = None
     resolution_note: str | None = None
     resolved_by: UUID | None = None
     resolved_at: datetime | None = None
+    # A waiver is a decision about specific evidence (owner decision 2, ticket 52). The database
+    # stamps these when a row becomes waived/resolved; they are read-only here.
+    waiver_financial_version: str | None = None
+    waiver_processing_generation: int | None = None
+    waiver_stamped_at: datetime | None = None
+    # An over-receipt resolution covers the excess that was in front of the approver (owner
+    # decision 1, ticket 51). Stamped by a trigger; a later, larger excess is not covered.
+    over_receipt_scope: dict | None = None
+    # INV-F79: session 14 declared a `metadata` field here on the belief that the column
+    # existed. The authoritative schema export shows `invoice_exceptions` has no such
+    # column — the free-form evidence lives in `details` — so declaring it made every
+    # exception *write* fail with 42P01 while adding nothing to reads. The field is gone;
+    # `details` carries both the evidence and the waiver's input generation.
 
 # ============================================================
 # Approval Groups (pooled approvers)
@@ -154,6 +180,10 @@ class ApprovalGroupMember(DomainModel):
     group_id: UUID
     user_id: UUID
     added_at: datetime
+    # Added (NOT NULL) by 20261129_same_org_foreign_keys.sql and filled by its trigger.
+    # Membership reads use select("*"), so an undeclared column breaks approval routing
+    # (INV-F62).
+    org_id: UUID | None = None
 
 # ============================================================
 # AP Approval Rules (routing engine)
@@ -201,6 +231,8 @@ class PaymentAuthorization(TimestampedEntity):
     override_by: UUID | None = None
     override_at: datetime | None = None
     override_reason: str | None = None
+    # Approved financial digest this decision was made against (INV-F46).
+    financial_version: str | None = None
 
 # ============================================================
 # Invoice Comments (tagging / mentions)
@@ -231,6 +263,8 @@ class PaymentInstruction(TimestampedEntity):
     requested_by: UUID | None = None
     approved_by: UUID | None = None
     authorized_by: UUID | None = None
+    # Approved financial digest the instruction was created from (INV-F46).
+    financial_version: str | None = None
     approval_workflow_id: UUID | None = None
     provider: str | None = None
     provider_payment_id: str | None = None

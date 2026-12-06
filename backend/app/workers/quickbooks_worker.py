@@ -39,5 +39,5 @@ class QuickBooksWorker(BaseWorker):
                 processed += 1
             except Exception:
                 failed += 1
-                logger.exception("QuickBooks sync failed for connection %s", connection.id)
+                logger.error("QuickBooks sync failed for connection %s", connection.id)
         return {"processed": processed, "failed": failed}

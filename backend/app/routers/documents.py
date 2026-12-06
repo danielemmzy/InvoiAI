@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-import logging
 import asyncio
+import hashlib
+import logging
 from uuid import UUID
 
 from fastapi import (
@@ -9,6 +10,7 @@ from fastapi import (
     Depends,
     File,
     Form,
+    Header,
     HTTPException,
     Request,
     Response,
@@ -22,6 +24,7 @@ from app.core.authorization import require_permission
 from app.core.config import settings
 from app.core.container import get_container
 from app.core.db import execute, gather_queries
+from app.core.error_handler import PlatformError
 from app.core.enum.database import DocumentType, DocumentStatus, RecommendationType
 from app.core.limiter import limiter
 from app.core.ocm import get_org_context
@@ -34,14 +37,116 @@ from app.core.permissions import (
 from app.core.plan import batch_upload_limit_for
 from app.core.supabase import get_supabase
 from app.mappers.document_mapper import DocumentMapper
-from app.repositories.document.document_repository import ap_owns_document_progress
 from app.schemas.document import DocumentResponse, DocumentCaptureUpdate
 from app.services.document.document_upload_service import (
     DuplicateDocumentError,
 )
 from app.services.document.document_capture_service import DocumentCaptureService, DocumentNotFoundError, DocumentCaptureConflictError
+from app.services.document.document_action_service import DocumentActionService
+from app.services.document.ingestion_identity import ingestion_identity
+from app.services.storage.storage import document_path_belongs_to
+from app.services.usage_service import DocumentAllowanceExhausted
 
 logger = logging.getLogger(__name__)
+
+
+async def _reserve_document_allowance(
+    ctx: OrganizationContext,
+    user: AuthUser,
+    storage_bytes: int,
+    *,
+    identity: str,
+) -> str | None:
+    """Reserve one document slot for this ingestion operation.
+
+    Returns the attempt token that owns the reservation. The identity makes the
+    reservation replay-safe; the attempt token makes the release fenced.
+    """
+    reserved = await get_container().usage_service.reserve_document_allowance_for(
+        org_id=ctx.org_id,
+        identity=identity,
+        user_id=user.id,
+        storage_bytes=storage_bytes,
+    )
+    attempt_id = reserved.get("attempt_id") if isinstance(reserved, dict) else None
+    if not attempt_id:
+        logger.error(
+            "Document allowance reservation has no attempt token: org_id=%s",
+            ctx.org_id,
+        )
+        return None
+    return str(attempt_id)
+
+
+REPLAY_HEADER = "Idempotent-Replay"
+
+
+def _replayed_document(exc):
+    """The document an exact replay of a completed operation should answer with.
+
+    ``None`` means the key was reused for a *different* request. The upload service decides
+    this — it is the layer that holds the file hash and the requested options — so the router
+    only has to pick a status code.
+    """
+
+    if not getattr(exc, "identical_replay", False):
+        return None
+    return getattr(exc, "existing_document", None)
+
+
+async def _settle_document_allowance(
+    ctx: OrganizationContext,
+    *,
+    identity: str,
+    attempt_id: str | None,
+    document_id,
+) -> None:
+    """Bind the reservation to the document it paid for.
+
+    A failed settle leaves a durable 'reserved' row next to a document carrying
+    the same ingestion identity, which reconciliation settles. It must not fail
+    an upload whose document already exists.
+    """
+    if not attempt_id or document_id is None:
+        return
+    try:
+        result = await get_container().usage_service.settle_document_allowance_for(
+            org_id=ctx.org_id,
+            identity=identity,
+            document_id=document_id,
+            attempt_id=attempt_id,
+        )
+    except Exception:
+        logger.exception("Document allowance settle failed: org_id=%s", ctx.org_id)
+        return
+    if isinstance(result, dict) and result.get("settled") is False:
+        # The document exists but the reservation no longer accepts it (a
+        # superseded attempt, or reconciliation refunded it). Billing is now
+        # inconsistent, so it must be visible rather than silent.
+        logger.error(
+            "Document allowance settle refused: org_id=%s reason=%s",
+            ctx.org_id,
+            result.get("reason"),
+        )
+
+
+async def _release_document_allowance(
+    ctx: OrganizationContext,
+    *,
+    identity: str,
+    attempt_id: str | None,
+) -> None:
+    """Refund this attempt's reservation; a superseded attempt is refused."""
+    if not attempt_id:
+        return
+    try:
+        await get_container().usage_service.release_document_allowance_for(
+            org_id=ctx.org_id,
+            identity=identity,
+            attempt_id=attempt_id,
+        )
+    except Exception:  # a failed release must not mask the original upload error
+        logger.exception("Document allowance release failed: org_id=%s", ctx.org_id)
 
 
 async def _run_ocr_background(document_id):
@@ -81,6 +186,7 @@ async def upload_document(
     currency: str = Form("USD"),
     financial_account_id: str | None = Form(None),
     allow_duplicate: bool = Form(False),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(
@@ -107,20 +213,34 @@ async def upload_document(
             ),
         )
 
-    content = await file.read()
-
     max_bytes = (
         settings.max_file_size_mb * 1024 * 1024
     )
+    content = await file.read(max_bytes + 1)
 
     if len(content) > max_bytes:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=(
                 f"File exceeds the "
                 f"{settings.max_file_size_mb}MB limit."
             ),
         )
+
+    identity = ingestion_identity("upload", idempotency_key, scope=str(user.id))
+
+    try:
+        attempt_id = await _reserve_document_allowance(
+            ctx, user, len(content), identity=identity
+        )
+    except DocumentAllowanceExhausted as exc:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=(
+                "Monthly document limit reached. "
+                "Please upgrade your plan."
+            ),
+        ) from exc
 
     try:
         document = (
@@ -144,10 +264,42 @@ async def upload_document(
                     else {}
                 ),
                 allow_duplicate=allow_duplicate,
+                ingestion_identity=identity,
+                ingestion_attempt_id=attempt_id,
             )
         )
 
     except DuplicateDocumentError as exc:
+        if exc.same_operation and exc.existing_document_id:
+            # This operation already created the document; the allowance is
+            # spent, not refundable.
+            await _settle_document_allowance(
+                ctx,
+                identity=identity,
+                attempt_id=attempt_id,
+                document_id=exc.existing_document_id,
+            )
+            replay = _replayed_document(exc)
+            if replay is not None:
+                # An exact retry of an operation that already succeeded: answer with the
+                # document it created, so an unknown outcome is recoverable by retrying.
+                response.headers[REPLAY_HEADER] = "true"
+                return DocumentMapper.to_response(replay)
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "IDEMPOTENCY_KEY_REUSED",
+                    "message": (
+                        "This Idempotency-Key already created a different upload. "
+                        "Use a new key for a new file or new options."
+                    ),
+                    "existing_document_id": str(exc.existing_document_id),
+                    "existing_file_name": exc.existing_file_name,
+                },
+            ) from exc
+        await _release_document_allowance(
+            ctx, identity=identity, attempt_id=attempt_id
+        )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail={
@@ -163,10 +315,23 @@ async def upload_document(
         ) from exc
 
     except ValueError as exc:
+        await _release_document_allowance(
+            ctx, identity=identity, attempt_id=attempt_id
+        )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+
+    except Exception:
+        await _release_document_allowance(
+            ctx, identity=identity, attempt_id=attempt_id
+        )
+        raise
+
+    await _settle_document_allowance(
+        ctx, identity=identity, attempt_id=attempt_id, document_id=document.id
+    )
 
     if document.status != DocumentStatus.QUARANTINED:
         _schedule_ocr(document.id, mode="intake")
@@ -189,6 +354,7 @@ async def upload_documents_batch(
     document_type: DocumentType = Form(DocumentType.UNKNOWN),
     currency: str = Form("USD"),
     allow_duplicate: bool = Form(False),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(
@@ -228,8 +394,20 @@ async def upload_documents_batch(
     )
 
     results: list[dict] = []
+    # Identity is derived from the file, not its position:
+    #
+    #   scope = <user>:<content digest>:<occurrence of that digest in this batch>
+    #
+    # The batch index was stable only for a *whole-batch* retry. A client that re-sent just
+    # the failed files — or the same files in a different order — mapped a different file
+    # onto an existing identity, which could adopt someone else's document or refuse a
+    # legitimate retry (Phase I). The digest makes the identity follow the file; the
+    # occurrence counter keeps two intentionally identical files in one batch distinct.
+    occurrences: dict[str, int] = {}
 
-    for file in files:
+    for index, file in enumerate(files):
+        identity = None
+        attempt_id: str | None = None
         try:
             if file.content_type not in allowed:
                 results.append(
@@ -245,7 +423,16 @@ async def upload_documents_batch(
                 )
                 continue
 
-            content = await file.read()
+            content = await file.read(max_bytes + 1)
+
+            digest = hashlib.sha256(content).hexdigest()
+            occurrence = occurrences.get(digest, 0)
+            occurrences[digest] = occurrence + 1
+            identity = ingestion_identity(
+                "batch",
+                idempotency_key,
+                scope=f"{user.id}:{digest[:32]}:{occurrence}",
+            )
 
             if len(content) > max_bytes:
                 results.append(
@@ -262,20 +449,96 @@ async def upload_documents_batch(
                 )
                 continue
 
-            document = (
-                await get_container()
-                .document_upload_service
-                .upload(
-                    org_id=ctx.org_id,
-                    user_id=user.id,
-                    filename=file.filename or "document",
-                    content_type=file.content_type,
-                    content=content,
-                    industry=industry,
-                    document_type=document_type,
-                    currency=currency,
-                    allow_duplicate=allow_duplicate,
+            try:
+                attempt_id = await _reserve_document_allowance(
+                    ctx, user, len(content), identity=identity
                 )
+            except DocumentAllowanceExhausted:
+                results.append(
+                    {
+                        "filename": file.filename,
+                        "status": "error",
+                        "code": "DOCUMENT_ALLOWANCE_EXHAUSTED",
+                        "error": (
+                            "Monthly document limit reached."
+                        ),
+                    }
+                )
+                continue
+
+            try:
+                document = (
+                    await get_container()
+                    .document_upload_service
+                    .upload(
+                        org_id=ctx.org_id,
+                        user_id=user.id,
+                        filename=file.filename or "document",
+                        content_type=file.content_type,
+                        content=content,
+                        industry=industry,
+                        document_type=document_type,
+                        currency=currency,
+                        allow_duplicate=allow_duplicate,
+                        ingestion_identity=identity,
+                        ingestion_attempt_id=attempt_id,
+                    )
+                )
+            except DuplicateDocumentError as exc:
+                if exc.same_operation and exc.existing_document_id:
+                    await _settle_document_allowance(
+                        ctx,
+                        identity=identity,
+                        attempt_id=attempt_id,
+                        document_id=exc.existing_document_id,
+                    )
+                    replay = _replayed_document(exc)
+                    if replay is not None:
+                        # A file that already landed in an earlier attempt of this same
+                        # operation. It is accepted, not failed: a subset retry must be able
+                        # to re-send the whole selection and get the same document ids back
+                        # without a second charge.
+                        results.append(
+                            {
+                                "filename": file.filename,
+                                "status": "accepted",
+                                "replayed": True,
+                                "document": DocumentMapper.to_response(
+                                    replay
+                                ).model_dump(mode="json"),
+                                "document_id": str(replay.id),
+                            }
+                        )
+                        continue
+                    results.append(
+                        {
+                            "filename": file.filename,
+                            "status": "error",
+                            "code": "IDEMPOTENCY_KEY_REUSED",
+                            "error": (
+                                "This Idempotency-Key already created a different "
+                                "upload. Use a new key for a new file or new options."
+                            ),
+                            "existing_document_id": str(exc.existing_document_id),
+                            "existing_file_name": exc.existing_file_name,
+                        }
+                    )
+                    continue
+                await _release_document_allowance(
+                    ctx, identity=identity, attempt_id=attempt_id
+                )
+                raise
+            except Exception:
+                await _release_document_allowance(
+                    ctx, identity=identity, attempt_id=attempt_id
+                )
+                raise
+
+            await _settle_document_allowance(
+                ctx,
+                identity=identity,
+                attempt_id=attempt_id,
+                document_id=document.id,
             )
 
             if document.status != DocumentStatus.QUARANTINED:
@@ -540,8 +803,8 @@ async def get_document_workflow(
             detail="Invalid document id",
         ) from exc
 
-    row = (
-        (await execute(get_supabase()
+    response = await execute(
+        get_supabase()
         .table("documents")
         .select(
             "id,"
@@ -559,17 +822,14 @@ async def get_document_workflow(
         )
         .eq("id", str(did))
         .eq("org_id", str(ctx.org_id))
-        .single()))
-        .data
+        .limit(1)
     )
 
-    if not row:
-        raise HTTPException(
-            status_code=404,
-            detail="Document not found",
-        )
+    rows = response.data or []
+    if not rows:
+        raise DocumentNotFoundError()
 
-    return row
+    return rows[0]
 
 
 @router.get("/{document_id}/intelligence")
@@ -583,6 +843,7 @@ async def get_document_intelligence(
     _permission: None = Depends(require_permission(VIEW_DOCUMENTS)),
 ):
     """Return the complete UI-ready document intelligence payload."""
+    response.headers["Cache-Control"] = "no-store"
     try:
         did = UUID(str(document_id))
     except ValueError as exc:
@@ -744,7 +1005,13 @@ async def get_document_intelligence(
     if doc.get("error_message") and not analysis:
         ready = False
     source_document = None
-    source_path = str(doc.get("file_url") or "").strip()
+    source_path = str(doc.get("file_url") or "")
+    if source_path and (
+        doc.get("status") == DocumentStatus.QUARANTINED
+        or not document_path_belongs_to(source_path, ctx.org_id)
+    ):
+        doc = {**doc, "file_url": None}
+        source_path = ""
     if source_path:
         try:
             signed_url = await get_container().storage_service.create_signed_url(
@@ -839,51 +1106,14 @@ async def analyze_document(
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(require_permission(UPLOAD_DOCUMENTS)),
 ):
-    """Explicitly start Document Intelligence for an accepted upload.
-
-    Uploading a file only stores it. This endpoint is the sole entry point
-    for the full OCR/extraction/classification/AI-analysis pipeline.
-    """
+    """Fail closed until database/worker dispatch has a verified durable contract."""
     try:
         did = UUID(str(document_id))
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail="Invalid document id") from exc
-
-    database = get_supabase()
-    response = await execute(
-        database.table("documents")
-        .select("id,status,human_review_status,intelligence_status,processing_step,is_archived,ap_enabled,ap_status")
-        .eq("id", str(did)).eq("org_id", str(ctx.org_id)).limit(1)
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(400, "Invalid document id") from exc
+    return await DocumentActionService().perform(
+        org_id=ctx.org_id, document_id=did, actor_id=user.id, action="analyze",
     )
-    rows = response.data or []
-    if not rows or rows[0].get("is_archived"):
-        raise HTTPException(status_code=404, detail="Document not found")
-
-    document = rows[0]
-    if ap_owns_document_progress(
-        ap_enabled=document.get("ap_enabled"),
-        ap_status=document.get("ap_status"),
-    ):
-        raise HTTPException(
-            status_code=409,
-            detail="This invoice is managed by Accounts Payable. Resume or resolve the AP workflow instead of starting Document Intelligence.",
-        )
-
-    if document.get("intelligence_status") in {"queued", "processing"}:
-        return {"queued": False, "document_id": str(did), "intelligence_status": document.get("intelligence_status")}
-
-    await execute(
-        database.table("documents").update({
-            "intelligence_status": "queued",
-            "processing_step": "queued",
-            "processing_message": "Document Intelligence is queued",
-            "processing_progress": 0,
-            "error_message": None,
-        }).eq("id", str(did)).eq("org_id", str(ctx.org_id))
-    )
-
-    _schedule_ocr(did)
-    return {"queued": True, "document_id": str(did), "intelligence_status": "queued"}
 
 
 @router.post("/{document_id}/review")
@@ -893,70 +1123,27 @@ async def review_document(
     request: Request,
     response: Response,
     decision: RecommendationType,
+    reason: str | None = None,
     user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
-    _permission: None = Depends(require_permission(VIEW_DOCUMENTS)),
+    _permission: None = Depends(require_permission(EDIT_DOCUMENTS)),
 ):
     try:
         did = UUID(str(document_id))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="Invalid document id") from exc
 
-    database = get_supabase()
-    document_response, analyses_response = await asyncio.gather(
-        execute(
-            database.table("documents").select("id")
-            .eq("id", str(did)).eq("org_id", str(ctx.org_id)).limit(1)
-        ),
-        execute(
-            database.table("document_analyses").select("id")
-            .eq("document_id", str(did)).eq("org_id", str(ctx.org_id))
-            .order("created_at", desc=True).limit(1)
-        ),
+    # This endpoint acknowledges intake only, never AI/financial approval.
+    if decision not in {RecommendationType.APPROVE, RecommendationType.REJECT}:
+        raise HTTPException(409, "Review/escalation routing requires a separate financial workflow contract.")
+    declined = decision == RecommendationType.REJECT
+    await DocumentActionService().perform(
+        org_id=ctx.org_id, document_id=did, actor_id=user.id,
+        action="decline" if declined else "accept", reason=reason,
     )
-    if not (document_response.data or []):
-        raise HTTPException(status_code=404, detail="Document not found")
-
-    analyses = analyses_response.data or []
-
-    # Human intake acceptance is deliberately independent from Document
-    # Intelligence. An upload can be accepted before any AI analysis exists.
-    if decision == RecommendationType.REJECT:
-        await execute(database.table("documents").update({"human_review_status": "declined"}).eq("id", str(did)).eq("org_id", str(ctx.org_id)))
-        if analyses:
-            await get_container().analysis_repository.submit_review(
-                analysis_id=str(analyses[0]["id"]), reviewer_id=str(user.id), decision=decision,
-            )
-        await get_container().document_service.archive_document(
-            did,
-            user.id,
-            reason="human_review_declined",
-        )
-        return {
-            "ok": True,
-            "document_id": str(did),
-            "decision": decision.value,
-            "deleted": True,
-        }
-
-    # If an AI analysis exists, preserve its audit/review record as well.
-    if analyses:
-        await get_container().analysis_repository.submit_review(
-            analysis_id=str(analyses[0]["id"]), reviewer_id=str(user.id), decision=decision,
-        )
-
-    await execute(
-        database.table("documents").update({
-            "human_review_status": "accepted",
-        }).eq("id", str(did)).eq("org_id", str(ctx.org_id))
-    )
-    if not analyses:
-        await get_container().document_repository.update_document_status(did, DocumentStatus.APPROVED)
     return {
-        "ok": True,
-        "document_id": str(did),
-        "decision": decision.value,
-        "deleted": False,
+        "ok": True, "document_id": str(did), "decision": decision.value,
+        "deleted": False, "archived": declined, "financial_approval": False,
     }
 
 
@@ -974,190 +1161,14 @@ async def retry_failed_document_processing(
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(require_permission(UPLOAD_DOCUMENTS)),
 ):
-    """Retry one failed document explicitly, without a UI retry loop."""
+    """Fail closed until database/worker dispatch has a verified durable contract."""
     try:
         did = UUID(str(document_id))
     except (ValueError, TypeError, AttributeError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid document id",
-        ) from exc
-
-    database = get_supabase()
-
-    # Scope the lookup to the user's organization.
-    try:
-        rows = (
-            await asyncio.to_thread(
-                lambda: (
-                    database.table("documents")
-                    .select(
-                        "id,status,capture_status,"
-                        "intelligence_status,pipeline_stage,ap_enabled,ap_status"
-                    )
-                    .eq("id", str(did))
-                    .eq("org_id", str(ctx.org_id))
-                    .limit(1)
-                    .execute()
-                    .data
-                    or []
-                )
-            )
-        )
-    except Exception as exc:
-        logger.exception(
-            "Could not load document for retry: document_id=%s",
-            did,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Could not check document status. Please try again.",
-        ) from exc
-
-    if not rows:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Document not found",
-        )
-
-    row = rows[0]
-
-    if ap_owns_document_progress(
-        ap_enabled=row.get("ap_enabled"),
-        ap_status=row.get("ap_status"),
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="This invoice is managed by Accounts Payable. Resume or resolve the AP workflow instead of retrying Document Intelligence.",
-        )
-
-    failed = any(
-        str(row.get(field) or "").strip().lower() == "failed"
-        for field in (
-            "status",
-            "capture_status",
-            "intelligence_status",
-            "pipeline_stage",
-        )
+        raise HTTPException(400, "Invalid document id") from exc
+    return await DocumentActionService().perform(
+        org_id=ctx.org_id, document_id=did, actor_id=user.id, action="retry",
     )
-
-    if not failed:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Only failed documents can be retried.",
-        )
-
-    # Retry telemetry should not prevent recovery of the document.
-    # If the counter RPC fails, log it and continue, but do not claim
-    # that the retry counter was incremented successfully.
-    try:
-        await get_container().document_service.repository.increment_retry(did)
-    except Exception:
-        logger.exception(
-            "Retry counter increment failed; continuing with document retry: "
-            "document_id=%s",
-            did,
-        )
-
-    # Clear the previous failure before scheduling the worker.
-    try:
-        update_result = await asyncio.to_thread(
-            lambda: (
-                database.table("documents")
-                .update({
-                    "status": DocumentStatus.PENDING.value,
-                    "pipeline_stage": "intake",
-                    "capture_status": "pending",
-                    "capture_progress": 0,
-                    "capture_error": None,
-                    "intelligence_status": "not_requested",
-                    "processing_step": "intake",
-                    "processing_message": "Retry requested",
-                    "processing_progress": 0,
-                    "error_message": None,
-                })
-                .eq("id", str(did))
-                .eq("org_id", str(ctx.org_id))
-                .execute()
-            )
-        )
-    except Exception as exc:
-        logger.exception(
-            "Could not reset document state for retry: document_id=%s",
-            did,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Could not prepare this document for retry.",
-        ) from exc
-
-    # Supabase update responses normally contain the updated rows.
-    # If the API returned no updated row, do not report a successful retry.
-    if not getattr(update_result, "data", None):
-        logger.error(
-            "Document retry update affected no rows: document_id=%s org_id=%s",
-            did,
-            ctx.org_id,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="The document could not be updated for retry. Refresh and try again.",
-        )
-
-    # Schedule only after the state reset has succeeded.
-    try:
-        _schedule_ocr(did, mode="intake")
-    except Exception as exc:
-        logger.exception(
-            "Could not schedule OCR retry: document_id=%s",
-            did,
-        )
-
-        # Restore a visible failure state if task creation itself fails.
-        try:
-            await asyncio.to_thread(
-                lambda: (
-                    database.table("documents")
-                    .update({
-                        "status": DocumentStatus.FAILED.value,
-                        "pipeline_stage": "failed",
-                        "capture_status": "failed",
-                        "capture_error": "Could not start document processing. Please retry.",
-                        "processing_step": "failed",
-                        "processing_message": "Could not start document processing",
-                        "error_message": "Could not schedule OCR retry",
-                    })
-                    .eq("id", str(did))
-                    .eq("org_id", str(ctx.org_id))
-                    .execute()
-                )
-            )
-        except Exception:
-            logger.exception(
-                "Could not restore failed state after scheduling error: "
-                "document_id=%s",
-                did,
-            )
-
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Could not start document processing. Please try again.",
-        ) from exc
-
-    logger.info(
-        "Document retry scheduled: document_id=%s org_id=%s user_id=%s",
-        did,
-        ctx.org_id,
-        user.id,
-    )
-
-    return {
-        "ok": True,
-        "document_id": str(did),
-        "status": "queued",
-        "message": "Document retry started.",
-    }
-
 
 
 @router.post("/{document_id}/ocr", status_code=status.HTTP_202_ACCEPTED)
@@ -1170,38 +1181,129 @@ async def rerun_document_ocr(
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(require_permission(UPLOAD_DOCUMENTS)),
 ):
-    """Backward-compatible alias for explicitly running Document Intelligence."""
+    """Fail closed until database/worker dispatch has a verified durable contract."""
     try:
         did = UUID(str(document_id))
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail="Invalid document id") from exc
-
-    document = await get_container().document_service.get_document(did)
-    if document is None or document.org_id != ctx.org_id or getattr(document, "is_archived", False):
-        raise HTTPException(status_code=404, detail="Document not found")
-
-    row = (await execute(get_supabase().table("documents").select("human_review_status,ap_enabled,ap_status").eq("id", str(did)).eq("org_id", str(ctx.org_id)).limit(1))).data or []
-    if not row or row[0].get("human_review_status") != "accepted":
-        raise HTTPException(status_code=409, detail="Accept the document before running Document Intelligence.")
-    if ap_owns_document_progress(
-        ap_enabled=row[0].get("ap_enabled"),
-        ap_status=row[0].get("ap_status"),
-    ):
-        raise HTTPException(
-            status_code=409,
-            detail="This invoice is managed by Accounts Payable. Resume or resolve the AP workflow instead of starting Document Intelligence.",
-        )
-    await execute(
-        get_supabase().table("documents").update({
-            "intelligence_status": "queued",
-            "processing_step": "queued",
-            "processing_message": "Document Intelligence is queued",
-            "processing_progress": 0,
-            "error_message": None,
-        }).eq("id", str(did)).eq("org_id", str(ctx.org_id))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(400, "Invalid document id") from exc
+    return await DocumentActionService().perform(
+        org_id=ctx.org_id, document_id=did, actor_id=user.id, action="analyze",
     )
-    _schedule_ocr(did)
-    return {"ok": True, "document_id": str(did), "status": "queued"}
+
+
+@router.post("/{document_id}/preview")
+@limiter.limit("30/minute")
+async def renew_document_preview(
+    response: Response,
+    request: Request,
+    document_id,
+    user: AuthUser = Depends(get_current_user),
+    ctx: OrganizationContext = Depends(get_org_context),
+    _permission: None = Depends(require_permission(VIEW_DOCUMENTS)),
+):
+    """Issue a fresh short-lived URL for a document the caller may view.
+
+    A document may exist without a currently available preview (`file_url` is nullable), and a URL
+    issued at upload time expires. Renewing one must not touch the pipeline: this reads the stored
+    path, checks the states that must never be signed, and asks the storage service for a new
+    bounded-lifetime URL.
+
+    Every refusal is explicit, because the frontend has to distinguish "try again later" from
+    "this file is never coming back":
+
+    * 404 `DOCUMENT_NOT_FOUND` — not in this organization (a cross-tenant id is indistinguishable
+      from a missing one);
+    * 409 `DOCUMENT_QUARANTINED` — the scan refused it; the object is never signed;
+    * 409 `DOCUMENT_ARCHIVED` — deleted/archived by a user;
+    * 409 `PREVIEW_UNAVAILABLE` — no stored path, so there is nothing to sign;
+    * 503 `STORAGE_UNAVAILABLE` — the object store could not be reached (retryable);
+    * 503 `PREVIEW_OBJECT_MISSING` — the row has a path but the object is gone.
+    """
+    try:
+        did = UUID(str(document_id))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(400, "Invalid document id") from exc
+
+    rows = (
+        await execute(
+            get_supabase()
+            .table("documents")
+            .select("id,file_url,file_name,file_type,status,is_archived")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(did))
+            .limit(1)
+        )
+    ).data or []
+    if not rows:
+        raise HTTPException(
+            404,
+            detail={"code": "DOCUMENT_NOT_FOUND", "message": "Document not found."},
+        )
+    doc = rows[0]
+
+    if doc.get("status") == DocumentStatus.QUARANTINED.value:
+        raise HTTPException(
+            409,
+            detail={
+                "code": "DOCUMENT_QUARANTINED",
+                "message": "This document was quarantined by the security scan and cannot be previewed.",
+            },
+        )
+    if doc.get("is_archived"):
+        raise HTTPException(
+            409,
+            detail={
+                "code": "DOCUMENT_ARCHIVED",
+                "message": "This document was archived; restore it before previewing.",
+            },
+        )
+
+    path = str(doc.get("file_url") or "")
+    if not path or not document_path_belongs_to(path, ctx.org_id):
+        raise HTTPException(
+            409,
+            detail={
+                "code": "PREVIEW_UNAVAILABLE",
+                "message": "No stored file is available for this document.",
+            },
+        )
+
+    storage = get_container().storage_service
+    try:
+        # A row can outlive its object (a deleted upload, a failed copy). Saying so is more useful
+        # than signing a URL that will 404 at the browser.
+        if not await storage.exists(path):
+            raise HTTPException(
+                503,
+                detail={
+                    "code": "PREVIEW_OBJECT_MISSING",
+                    "message": "The stored file for this document is no longer available.",
+                },
+            )
+        signed_url = await storage.create_signed_url(path=path)
+    except HTTPException:
+        raise
+    except PlatformError as exc:
+        raise HTTPException(
+            exc.status_code,
+            detail={
+                "code": "PREVIEW_OBJECT_MISSING" if not exc.retryable else "STORAGE_UNAVAILABLE",
+                "message": exc.message,
+            },
+        ) from exc
+    except ValueError as exc:
+        # The storage service refuses a path outside the document namespace.
+        raise HTTPException(
+            409,
+            detail={"code": "PREVIEW_UNAVAILABLE", "message": str(exc)},
+        ) from exc
+
+    return {
+        "url": signed_url,
+        "file_name": doc.get("file_name"),
+        "file_type": doc.get("file_type"),
+        "expires_in": storage.MAX_SIGNED_URL_SECONDS,
+    }
 
 
 @router.get(
@@ -1236,10 +1338,8 @@ async def get_document(
     )
 
     if document.org_id != ctx.org_id:
-        raise HTTPException(
-            status_code=404,
-            detail="Document not found",
-        )
+        # Foreign-tenant and nonexistent resources must share one message.
+        raise DocumentNotFoundError()
 
     return DocumentMapper.to_response(
         document
@@ -1255,6 +1355,7 @@ async def delete_document(
     response: Response,
     request: Request,
     document_id,
+    reason: str | None = None,
     user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(
@@ -1271,24 +1372,7 @@ async def delete_document(
             detail="Invalid document id",
         ) from exc
 
-    document = (
-        await get_container()
-        .document_service
-        .get_document(document_uuid)
-    )
-
-    if document.org_id != ctx.org_id:
-        raise HTTPException(
-            status_code=404,
-            detail="Document not found",
-        )
-
-    await (
-        get_container()
-        .document_service
-        .archive_document(
-            document_uuid,
-            user.id,
-            reason="user_requested_delete",
-        )
+    await DocumentActionService().perform(
+        org_id=ctx.org_id, document_id=document_uuid, actor_id=user.id,
+        action="archive", reason=reason,
     )

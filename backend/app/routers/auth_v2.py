@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
+from fastapi.security.utils import get_authorization_scheme_param
 
 from app.schemas.auth import (
     SignUpRequest,
@@ -27,13 +29,16 @@ from app.core.db import run_db
 from app.core.mfa import require_recent_supabase_mfa
 from app.core.container import get_container
 from app.core.limiter import limiter
+from app.core.trusted_worker import otp_client_key
 from app.core.config import settings
-from app.core.error_handler import platform_error
+from app.core.error_handler import error_response, platform_error
 from app.services.auth.google_oauth import build_google_authorization_url
+from app.services.auth.verification_service import GENERIC_RESEND_MESSAGE, provider_email_verified, resolve_email_verified
 from app.core.supabase import get_user_supabase
 from app.services.auth import mfa_service
 from app.services.auth.mfa_security import (
     generate_recovery_codes,
+    is_fresh_session,
     is_recent_aal2,
 )
 
@@ -121,13 +126,11 @@ async def _response(r) -> AuthResponse:
             detail="Authentication failed",
         )
 
-    from app.services.auth.verification_service import resolve_email_verified
-
     verification_started = time.perf_counter()
     is_verified = await run_db(
         resolve_email_verified,
         r.user.id,
-        supabase_verified=r.user.email_confirmed_at is not None,
+        supabase_verified=provider_email_verified(r.user),
     )
     logger.info(
         "login_stage_timing stage=email_verification duration_ms=%d",
@@ -185,9 +188,9 @@ async def _mfa_login_state(
 
 
 def _request_access_token(request: Request) -> str:
-    token = request.headers.get("authorization", "").removeprefix("Bearer ")
-    if not token:
-        token = request.cookies.get("access_token", "")
+    scheme, credentials = get_authorization_scheme_param(request.headers.get("authorization"))
+    token = (credentials if scheme.lower() == "bearer" and credentials
+             else request.cookies.get("access_token"))
     if not token:
         raise HTTPException(status_code=401, detail="Authentication required.")
     return token
@@ -214,7 +217,7 @@ async def _require_recovery_or_recent_mfa(user: AuthUser) -> None:
     "/signup",
     response_model=SignupResponse,
 )
-@limiter.limit("5/minute")
+@limiter.limit("5/minute", key_func=otp_client_key)
 async def signup(
     request: Request,
     response: Response,
@@ -256,7 +259,7 @@ async def signup(
             first_name=body.first_name,
         )
     except Exception:
-        logger.exception("signup_verification_challenge_failed")
+        logger.warning("signup_verification_challenge_failed")
         # The account exists; the user can request a new code from the
         # verification screen instead of losing the signup.
         otp = None
@@ -393,29 +396,29 @@ async def google_oauth_start(
 
 @router.post("/google/exchange", response_model=AuthResponse)
 @limiter.limit("10/minute")
-async def google_oauth_exchange(request: Request, body: dict):
+async def google_oauth_exchange(request: Request, response: Response, body: dict):
     code = body.get("code")
     code_verifier = body.get("code_verifier")
     if (
         not isinstance(code, str)
         or not code
+        or len(code) > 4096
         or not isinstance(code_verifier, str)
-        or len(code_verifier) < 43
-        or len(code_verifier) > 128
+        or not re.fullmatch(r"[A-Za-z0-9._~-]{43,128}", code_verifier)
     ):
         raise HTTPException(status_code=400, detail="Invalid OAuth callback.")
 
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.post(
+            token_response = await client.post(
                 f"{settings.supabase_url.rstrip('/')}/auth/v1/token",
                 params={"grant_type": "pkce"},
                 headers={"apikey": settings.supabase_anon_key},
                 json={"auth_code": code, "code_verifier": code_verifier},
             )
-        if response.status_code >= 400:
+        if token_response.status_code >= 400:
             raise HTTPException(status_code=401, detail="Google sign-in could not be completed.")
-        tokens = response.json()
+        tokens = token_response.json()
         access_token = tokens.get("access_token")
         refresh_token = tokens.get("refresh_token")
         if not isinstance(access_token, str) or not isinstance(refresh_token, str):
@@ -432,6 +435,7 @@ async def google_oauth_exchange(request: Request, body: dict):
         mfa_enrollment_required, mfa_challenge_required = await _mfa_login_state(
             str(user.id), access_token
         )
+        response.headers["Cache-Control"] = "no-store"
         return AuthResponse(
             access_token=access_token,
             refresh_token=refresh_token,
@@ -448,7 +452,7 @@ async def google_oauth_exchange(request: Request, body: dict):
         platform_exc = platform_error(exc)
         if platform_exc is not None:
             raise platform_exc from exc
-        logger.warning("google_oauth_exchange_failed", exc_info=True)
+        logger.warning("google_oauth_exchange_failed (%s)", type(exc).__name__)
         raise HTTPException(
             status_code=401,
             detail="Google sign-in could not be completed.",
@@ -458,6 +462,17 @@ async def google_oauth_exchange(request: Request, body: dict):
 # ============================================================
 # REFRESH
 # ============================================================
+
+def _expired_refresh_response(request: Request) -> Response:
+    # A raised HTTPException builds a different Response and loses cookie
+    # deletions set on the dependency-injected Response object.
+    reply = error_response(request, HTTPException(
+        status_code=401, detail="Session expired. Please log in again.",
+    ), force_log=False)
+    _clear_auth_cookies(reply)
+    reply.headers["Cache-Control"] = "no-store"
+    return reply
+
 
 @router.post(
     "/refresh",
@@ -476,11 +491,7 @@ async def refresh(
     refresh_token = body.refresh_token or request.cookies.get("refresh_token")
 
     if not refresh_token:
-        _clear_auth_cookies(response)
-        raise HTTPException(
-            status_code=401,
-            detail="Session expired. Please log in again.",
-        )
+        return _expired_refresh_response(request)
 
     try:
         result = await get_container().auth_service.refresh(
@@ -491,21 +502,14 @@ async def refresh(
         platform_exc = platform_error(exc)
         if platform_exc is not None:
             raise platform_exc from exc
-        _clear_auth_cookies(response)
-        raise HTTPException(
-            status_code=401,
-            detail="Session expired. Please log in again.",
-        ) from exc
+        return _expired_refresh_response(request)
 
-    if not result.session:
-        _clear_auth_cookies(response)
-        raise HTTPException(
-            status_code=401,
-            detail="Session expired. Please log in again.",
-        )
+    if not result.session or not result.user:
+        return _expired_refresh_response(request)
 
     auth_response = await _response(result)
     _set_auth_cookies(response, auth_response.access_token, auth_response.refresh_token)
+    response.headers["Cache-Control"] = "no-store"
     return auth_response
 
 
@@ -557,7 +561,7 @@ async def forgot_password(
 # ============================================================
 
 @router.post("/verify-otp")
-@limiter.limit("10/minute")
+@limiter.limit("10/minute", key_func=otp_client_key)
 async def verify_otp(
     request: Request,
     response: Response,
@@ -574,47 +578,35 @@ async def verify_otp(
             "message": result.message,
         }
 
-    status_code = {
-        "locked": 423,
-        "delivery_failed": 503,
-    }.get(result.status, 400)
-
+    if result.status == "delivery_failed":
+        raise HTTPException(status_code=503, detail={"code": "OTP_DELIVERY_FAILED", "message": result.message})
     raise HTTPException(
-        status_code=status_code,
+        status_code=400,
         detail={
-            "code": f"OTP_{result.status.upper()}",
-            "message": result.message,
+            "code": "OTP_INVALID",
+            "message": "That code is invalid or has expired.",
         },
     )
 
 
 @router.post("/resend-otp")
-@limiter.limit("3/minute")
+@router.post("/resend-verification", include_in_schema=False)
+@limiter.shared_limit("3/minute", scope="email-otp-resend", key_func=otp_client_key)
 async def resend_otp(
     request: Request,
     response: Response,
     body: ResendOtpRequest,
+    background_tasks: BackgroundTasks,
 ):
-    # Always returns the same shape, whether or not the account exists.
-    return await get_container().email_verification_service.resend(
-        email=str(body.email),
-    )
+    background_tasks.add_task(_resend_email_code, str(body.email))
+    return {"message": GENERIC_RESEND_MESSAGE, "retry_after_seconds": 0, "code_sent": False}
 
 
-# ============================================================
-# RESEND VERIFICATION (migration alias for the old link flow)
-# ============================================================
-
-@router.post("/resend-verification")
-@limiter.limit("3/minute")
-async def resend_verification(
-    request: Request,
-    response: Response,
-    body: ResendOtpRequest,
-):
-    return await get_container().email_verification_service.resend(
-        email=str(body.email),
-    )
+async def _resend_email_code(email: str) -> None:
+    try:
+        await get_container().email_verification_service.resend(email=email)
+    except Exception:
+        logger.warning("verification_resend_failed")
 
 
 # ============================================================
@@ -639,9 +631,26 @@ async def reset_password(
             detail="Password must be at least 8 characters",
         )
 
+    # A credential change needs a session that started recently. A recovery link, a fresh
+    # sign-in and a re-authenticated session all qualify; a session that has been open for
+    # hours does not. Without this, any valid access token could rotate the password without
+    # knowing the current one (INV-F102).
+    if not is_fresh_session(user.token_issued_at):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "REAUTHENTICATION_REQUIRED",
+                "message": (
+                    "Sign in again before changing your password, or use the reset link "
+                    "from your email."
+                ),
+            },
+        )
+
+    token = _request_access_token(request)
     try:
         await get_container().auth_service.reset_password(
-            user.id,
+            token,
             password,
         )
 
@@ -657,14 +666,10 @@ async def reset_password(
             ),
         ) from exc
 
-    token = request.headers.get("authorization", "").removeprefix("Bearer ")
-    if not token:
-        token = request.cookies.get("access_token", "")
     try:
-        if token:
-            await get_container().auth_service.revoke_sessions(token)
+        await get_container().auth_service.revoke_sessions(token)
     except Exception as exc:
-        logger.exception("password_changed_session_revocation_failed")
+        logger.error("password_changed_session_revocation_failed exception_type=%s", type(exc).__name__)
         raise HTTPException(
             status_code=503,
             detail=(
@@ -689,14 +694,11 @@ async def logout(
     response: Response,
     user: AuthUser = Depends(get_current_user),
 ):
-    token = request.headers.get("authorization", "").removeprefix("Bearer ")
-    if not token:
-        token = request.cookies.get("access_token", "")
+    token = _request_access_token(request)
     try:
-        if token:
-            await get_container().auth_service.logout(token)
+        await get_container().auth_service.logout(token)
     except Exception as exc:
-        logger.exception("auth_session_revocation_failed")
+        logger.error("auth_session_revocation_failed exception_type=%s", type(exc).__name__)
         raise HTTPException(
             status_code=503,
             detail="Unable to safely sign out. Please try again.",

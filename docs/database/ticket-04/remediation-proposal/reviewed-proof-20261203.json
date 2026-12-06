@@ -1,0 +1,383 @@
+{
+  "scope": "INVESTIGATION_AND_DISPOSABLE_LOCAL_PROOF_ONLY",
+  "status": "FINAL_DRAFT_NOT_APPLIED_APPROVAL_REQUIRED",
+  "prior_evidence": "local-proof-20261203.json (historical initial draft and 58-case run)",
+  "staging_mutations": false,
+  "staging_ledger_mutations": false,
+  "remaining_package_migrations_attempted": false,
+  "draft_sha256": "36652d982c30d8cda7c57092c880ec2b1aaa5ca181096fa9132a9b8e720ec0ca",
+  "draft_path": "20261203_ticket4_claim_onboarding_workspace_guard.sql",
+  "original_red": {
+    "tests": 1,
+    "failures": 1,
+    "reason": "FOREIGN_SQL_BOOTSTRAP_ACCEPTED; exact captured SQL predecessor"
+  },
+  "review_red": {
+    "tests": 3,
+    "failures": 3,
+    "errors": 0,
+    "reason": "DID NOT RAISE: first draft accepted STRICT/STABLE/PARALLEL SAFE predecessor drift",
+    "earlier_harness_error": "missing separator after captured pg_get_functiondef caused syntax errors; corrected before genuine RED"
+  },
+  "final_green": {
+    "tests": 64,
+    "passed": 64,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "focused": 25,
+    "existing_related": 39,
+    "seconds": 9.63,
+    "warnings": [
+      "Existing Starlette/httpx deprecation warning"
+    ]
+  },
+  "review_disposition": [
+    {
+      "finding": "predecessor strictness/volatility/parallel drift not checked",
+      "resolution": "added explicit checks and declarations; three negative tests RED then GREEN"
+    },
+    {
+      "finding": "replay observer omitted target definition/language/path",
+      "resolution": "observer now includes all three; replay test verifies unchanged full observed target"
+    },
+    {
+      "finding": "sibling preservation proof overbroad",
+      "resolution": "renamed preservation test and narrowed documentation to loaded helpers/fixture functions; actual siblings covered separately by existing regression modules and target-only DDL inspection"
+    },
+    {
+      "finding": "legacy versus JSON conflicting claims untested",
+      "resolution": "three tests verify actual captured precedence; trust boundary explicitly remains verified PostgREST context, not arbitrary SQL GUC control"
+    }
+  ],
+  "test_cases": [
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_authenticated_foreign_existing_missing_completed_have_same_denial[victim]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_authenticated_foreign_existing_missing_completed_have_same_denial[missing]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_authenticated_foreign_existing_missing_completed_have_same_denial[completed]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_own_user_reserves_one_uuid_and_retry_preserves_other_rows[False]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_own_user_reserves_one_uuid_and_retry_preserves_other_rows[True]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_missing_identity_or_null_authenticated_target_denied[None-actor-False]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_missing_identity_or_null_authenticated_target_denied[authenticated-None-False]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_missing_identity_or_null_authenticated_target_denied[authenticated-None-True]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_missing_identity_or_null_authenticated_target_denied[authenticated-actor-True]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_anon_execution_denied_even_with_subject[None]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_anon_execution_denied_even_with_subject[actor]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_trusted_service_role_may_claim_target_without_matching_subject[None-False]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_trusted_service_role_may_claim_target_without_matching_subject[None-True]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_trusted_service_role_may_claim_target_without_matching_subject[actor-False]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_own_completed_or_missing_draft_preserves_null_noop_contract",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_target_metadata_draft_schema_and_loaded_helpers_preserved",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_direct_draft_rls_still_hides_foreign_rows",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_remediation_has_explicit_security_mode_and_pinned_path",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_remediation_rejects_replay_without_changing_anything",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_remediation_rejects_individual_predecessor_attribute_drift[STRICT]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_remediation_rejects_individual_predecessor_attribute_drift[STABLE]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_remediation_rejects_individual_predecessor_attribute_drift[PARALLEL SAFE]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_captured_helpers_keep_documented_legacy_claim_precedence[legacy_subject]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_captured_helpers_keep_documented_legacy_claim_precedence[legacy_authenticated]",
+      "status": "PASS"
+    },
+    {
+      "class": "proposal.test_claim_onboarding_workspace",
+      "name": "test_captured_helpers_keep_documented_legacy_claim_precedence[legacy_service]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_rpc_rejects_spoofed_actor_before_mutation",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_owner_rpc_requires_real_recent_mfa_claims[aal1]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_owner_rpc_requires_real_recent_mfa_claims[aal2]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_every_reviewed_rpc_gets_caller_identity_guard_and_least_privilege_acl",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_authenticated_acl_allows_guarded_rpc_not_direct_authority_writes",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_real_caller_rls_isolates_tenants_and_revoked_members",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_storage_key_path_enforces_current_tenant_and_permission[{org}/member/fixture.pdf-True]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_storage_key_path_enforces_current_tenant_and_permission[{foreign}/member/fixture.pdf-False]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_storage_key_path_enforces_current_tenant_and_permission[{org}/../{foreign}/fixture.pdf-False]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_storage_key_path_enforces_current_tenant_and_permission[not-an-org/fixture.pdf-False]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_real_storage_rows_are_tenant_isolated_and_mutation_scoped",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_caller_permissions_postgres",
+      "name": "test_roster_view_redacts_invitation_capability",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_workspace_bootstrap_postgres",
+      "name": "test_onboarding_initial_owner_grant_has_persisted_actor_attributed_audit",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_workspace_bootstrap_postgres",
+      "name": "test_audit_failure_rolls_back_complete_bootstrap",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_workspace_bootstrap_postgres",
+      "name": "test_completed_bootstrap_retry_does_not_duplicate_owner_audit",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_workspace_bootstrap_postgres",
+      "name": "test_legacy_workspace_owner_insert_is_audited",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_atomic_workspace",
+      "name": "test_legacy_bootstrap_is_atomic_and_retry_does_not_duplicate_audit",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_atomic_workspace",
+      "name": "test_failure_at_any_boundary_rolls_back_every_bootstrap_row[audit_logs]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_atomic_workspace",
+      "name": "test_failure_at_any_boundary_rolls_back_every_bootstrap_row[organization_settings]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_atomic_workspace",
+      "name": "test_failure_at_any_boundary_rolls_back_every_bootstrap_row[organization_usage]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_atomic_workspace",
+      "name": "test_retry_cannot_regrant_revoked_owner_access[missing]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_atomic_workspace",
+      "name": "test_retry_cannot_regrant_revoked_owner_access[inactive]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_atomic_workspace",
+      "name": "test_retry_cannot_regrant_revoked_owner_access[demoted]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_atomic_workspace",
+      "name": "test_retry_cannot_regrant_revoked_owner_access[foreign]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_workspace_plumbing",
+      "name": "test_workspace_bootstrap_uses_one_atomic_repository_call_without_compensation",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_ticket4_ac7_workspace_plumbing",
+      "name": "test_workspace_repository_serializes_entire_rpc_payload",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_onboarding_accepts_unregistered_manual_business",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_onboarding_suggests_market_currency_and_allows_override[gb-GBP]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_onboarding_suggests_market_currency_and_allows_override[US-USD]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_onboarding_suggests_market_currency_and_allows_override[ng-NGN]",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_onboarding_requires_currency_for_unmapped_market",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_onboarding_rejects_unsupported_accounting_choice",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_draft_step_is_bounded",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_onboarding_invite_preview_is_saved_without_sending_invites",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_completed_onboarding_retry_returns_the_original_workspace",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_retrying_reserved_workspace_does_not_duplicate_owner_membership",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_failed_retry_does_not_delete_the_existing_workspace",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_retry_does_not_promote_an_existing_non_owner_membership",
+      "status": "PASS"
+    },
+    {
+      "class": "tests.test_onboarding_schema",
+      "name": "test_draft_repository_reads_only_the_authenticated_users_row",
+      "status": "PASS"
+    }
+  ],
+  "limitations": [
+    "No hosted behavior test, exploit probe, synthetic write or deployment",
+    "Not full schema or full backend/frontend suite verification",
+    "Minimal fixture default UUID alias maps to PostgreSQL builtin; shared local owner is superuser whereas hosted owner has BYPASSRLS",
+    "Conflict tests demonstrate legacy helper precedence; they do not prove hosted GUC setup/reset cannot be influenced",
+    "Remaining migration safety and AC7 closure not established"
+  ],
+  "cleanup": "Shared disposable fixture finally/teardown assertions passed; no hosted DSN accepted by local tests."
+}

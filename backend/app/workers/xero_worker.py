@@ -39,5 +39,5 @@ class XeroWorker(BaseWorker):
                 processed += 1
             except Exception:
                 failed += 1
-                logger.exception("Xero sync failed for connection %s", connection.id)
+                logger.error("Xero sync failed for connection %s", connection.id)
         return {"processed": processed, "failed": failed}

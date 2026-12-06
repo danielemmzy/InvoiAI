@@ -1,13 +1,57 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import uuid4
 
 from app.models.domain.vendor import Vendor
 from app.models.domain.document import Document
-from app.core.enum.database import IntegrationProvider
+from app.core.enum.database import DocumentType, FileType, IntegrationProvider
 from app.models.domain.payment import Payment
 from app.models.domain.purchase_order import PurchaseOrder
+
+
+def _document_amount(value):
+    """A document total, read through the one guarded conversion.
+
+    `documents.total_amount` is `numeric(15,2)`, so a value with more significant digits than a
+    JSON number can carry is refused here with a sentence instead of failing at the insert.
+    """
+
+    from app.services.ap.money import wire_decimal
+
+    return wire_decimal(value if value is not None else 0)
+
+
+def _imported_record(
+    provider_source: str,
+    record_kind: str,
+    record_id: str,
+    payload: dict,
+) -> dict:
+    """The fields a provider record needs to satisfy the `documents` not-null contract.
+
+    An imported bill has no uploaded file: `file_name` and `file_type` are NOT NULL with no
+    default, so the honest values are the provider payload itself — JSON — named after the record
+    it came from. The timestamps come from the provider's own metadata when it sends them; using
+    "now" for an old record would make an old bill look new.
+    """
+
+    metadata = payload.get("MetaData") or {}
+    created = metadata.get("CreateTime") or payload.get("CreatedDateUTC")
+    updated = metadata.get("LastUpdatedTime") or created
+    now = datetime.now(UTC)
+    return {
+        "source": provider_source,
+        "document_type": DocumentType.INVOICE.value,
+        "industry": "general",
+        "file_name": f"{provider_source}-{record_kind}-{record_id}.json",
+        "file_type": FileType.JSON.value,
+        # A record imported from the ERP has already finished the pipeline it never ran.
+        "pipeline_stage": "complete",
+        "created_at": created or now,
+        "updated_at": updated or now,
+    }
 
 
 class QuickBooksMapper:
@@ -106,14 +150,8 @@ class QuickBooksMapper:
             external_id=str(data["Id"]),
             provider="quickbooks",
             document_number=data.get("DocNumber"),
-            total_amount=Decimal(
-                str(
-                    data.get(
-                        "TotalAmt",
-                        0,
-                    )
-                )
-            ),
+            **_imported_record("quickbooks", "bill", str(data["Id"]), data),
+            total_amount=_document_amount(data.get("TotalAmt", 0)),
             currency=data.get(
                 "CurrencyRef",
                 {},
@@ -143,14 +181,8 @@ class QuickBooksMapper:
             external_id=str(data["Id"]),
             provider="quickbooks",
             document_number=data.get("DocNumber"),
-            total_amount=Decimal(
-                str(
-                    data.get(
-                        "TotalAmt",
-                        0,
-                    )
-                )
-            ),
+            **_imported_record("quickbooks", "invoice", str(data["Id"]), data),
+            total_amount=_document_amount(data.get("TotalAmt", 0)),
             currency=data.get(
                 "CurrencyRef",
                 {},
@@ -211,7 +243,11 @@ class QuickBooksMapper:
             external_id=str(data["Id"]),
             provider=IntegrationProvider.QUICKBOOKS,
             payment_method=data.get("PaymentMethodRef", {}).get("name"),
-            amount=float(data.get("TotalAmt", 0)),
+            amount=data.get("TotalAmt", 0),
+            created_at=(data.get("MetaData") or {}).get("CreateTime") or datetime.now(UTC),
+            updated_at=(data.get("MetaData") or {}).get("LastUpdatedTime")
+            or (data.get("MetaData") or {}).get("CreateTime")
+            or datetime.now(UTC),
             currency=data.get("CurrencyRef", {}).get("value", "USD"),
             payment_date=data.get("TxnDate"),
             status="completed",

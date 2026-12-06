@@ -6,6 +6,7 @@ surface without depending on a payment provider.
 """
 
 from uuid import uuid4
+from tests.conftest import FakeRpcError
 
 
 def _account(org_id, account_id, code, name):
@@ -43,15 +44,14 @@ def test_approval_rules_initial_state_empty(ap_api, monkeypatch):
     assert rules_response.json() == []
 
 
-def test_approval_rules_create_rule_with_all_fields(ap_api):
-    org_id = ap_api.org_id
+def test_approval_rules_unverified_dimension_assignments_fail_closed(ap_api):
     gl_account_id = uuid4()
     vendor_id = uuid4()
     department_id = uuid4()
     cost_center_id = uuid4()
     project_id = uuid4()
     tax_code_id = uuid4()
-    ap_api.db.seed("chart_of_accounts", _account(org_id, gl_account_id, "1200", "Inventory"))
+    ap_api.db.set_rpc("ticket4_create_coding_rule", error=FakeRpcError("22023"))
 
     response = ap_api.client.post(
         "/api/v2/ap/coding-rules",
@@ -70,24 +70,27 @@ def test_approval_rules_create_rule_with_all_fields(ap_api):
         },
     )
 
-    assert response.status_code == 200
-    rule = response.json()
-    assert rule["name"] == "Office Supplies - Q4 2024"
-    assert rule["vendor_id"] == str(vendor_id)
-    assert rule["description_pattern"] == "Office Supplies,Stationery,Equipment"
-    assert rule["gl_account_id"] == str(gl_account_id)
-    assert rule["department_id"] == str(department_id)
-    assert rule["cost_center_id"] == str(cost_center_id)
-    assert rule["project_id"] == str(project_id)
-    assert rule["tax_code_id"] == str(tax_code_id)
-    assert rule["priority"] == 150
-    assert rule["is_active"] is True
+    # Unverified IDs must reach SQL validation and be denied, not be dropped
+    # while the API falsely reports a fully configured rule. Real SQL cases
+    # cover each dimension individually in test_ticket4_coding_rule_creation.
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "AP_MUTATION_DENIED"
+    params = ap_api.db.rpc_calls[0][1]
+    assert params["p_payload"]["department_id"] == str(department_id)
+    assert params["p_payload"]["cost_center_id"] == str(cost_center_id)
+    assert params["p_payload"]["project_id"] == str(project_id)
+    assert params["p_payload"]["tax_code_id"] == str(tax_code_id)
+    assert "coding_rules" not in ap_api.db.tables
 
 
 def test_approval_rules_create_rule_minimal_fields(ap_api):
     org_id = ap_api.org_id
     gl_account_id = uuid4()
-    ap_api.db.seed("chart_of_accounts", _account(org_id, gl_account_id, "4000", "Revenue"))
+    ap_api.db.set_rpc("ticket4_create_coding_rule", {
+        "id": str(uuid4()), "org_id": str(org_id), "created_by": str(ap_api.user_id),
+        "name": "Simple Rule", "gl_account_id": str(gl_account_id),
+        "vendor_id": None, "priority": 100, "is_active": True,
+    })
 
     response = ap_api.client.post(
         "/api/v2/ap/coding-rules",
@@ -105,6 +108,9 @@ def test_approval_rules_create_rule_minimal_fields(ap_api):
     assert rule["is_active"] is True
     assert rule["vendor_id"] is None
     assert rule["priority"] == 100
+    assert ap_api.db.rpc_calls[0][1]["p_org_id"] == str(org_id)
+    assert ap_api.db.rpc_calls[0][1]["p_actor_id"] == str(ap_api.user_id)
+    assert "coding_rules" not in ap_api.db.tables
 
 
 def test_approval_rules_validation_and_error_handling(ap_api):
@@ -114,8 +120,10 @@ def test_approval_rules_validation_and_error_handling(ap_api):
         json={"name": "Test Rule", "description": "Test without GL account"},
     )
     assert response.status_code == 422
+    assert not ap_api.db.rpc_calls
 
     # Unknown account is a 404.
+    ap_api.db.set_rpc("ticket4_create_coding_rule", error=FakeRpcError("P0002"))
     response = ap_api.client.post(
         "/api/v2/ap/coding-rules",
         json={
@@ -127,11 +135,8 @@ def test_approval_rules_validation_and_error_handling(ap_api):
     assert response.status_code == 404
 
     # Non-postable accounts cannot back a coding rule.
-    org_id = ap_api.org_id
     non_postable_id = uuid4()
-    account = _account(org_id, non_postable_id, "9900", "Non-Postable")
-    account["is_postable"] = False
-    ap_api.db.seed("chart_of_accounts", account)
+    ap_api.db.set_rpc("ticket4_create_coding_rule", error=FakeRpcError("55000"))
 
     response = ap_api.client.post(
         "/api/v2/ap/coding-rules",
@@ -142,7 +147,8 @@ def test_approval_rules_validation_and_error_handling(ap_api):
         },
     )
     assert response.status_code == 409
-    assert "not postable" in response.json()["detail"]["message"]
+    assert response.json()["detail"]["code"] == "AP_MUTATION_DENIED"
+    assert "coding_rules" not in ap_api.db.tables
 
 
 def test_approval_rules_list_pagination_and_filtering(ap_api):
@@ -203,7 +209,13 @@ def test_approval_rules_ui_data_structure(ap_api, monkeypatch):
 def test_approval_rules_configuration_workflow(ap_api):
     org_id = ap_api.org_id
     gl_account_id = uuid4()
-    ap_api.db.seed("chart_of_accounts", _account(org_id, gl_account_id, "1200", "Inventory"))
+    first_row = {
+        "id": str(uuid4()), "org_id": str(org_id), "created_by": str(ap_api.user_id),
+        "name": "Initial Rule", "gl_account_id": str(gl_account_id),
+        "vendor_id": None, "priority": 100, "is_active": True,
+    }
+    second_row = {**first_row, "id": str(uuid4()), "name": "Second Rule", "priority": 200}
+    ap_api.db.set_rpc("ticket4_create_coding_rule", first_row)
 
     create_response = ap_api.client.post(
         "/api/v2/ap/coding-rules",
@@ -216,6 +228,7 @@ def test_approval_rules_configuration_workflow(ap_api):
     )
     assert create_response.status_code == 200
 
+    ap_api.db.set_rpc("ticket4_create_coding_rule", second_row)
     second_response = ap_api.client.post(
         "/api/v2/ap/coding-rules",
         json={
@@ -227,6 +240,10 @@ def test_approval_rules_configuration_workflow(ap_api):
     )
     assert second_response.status_code == 200
 
+    assert len(ap_api.db.rpc_calls) == 2 and "coding_rules" not in ap_api.db.tables
+    # The read panel sees committed RPC rows; it does not depend on direct
+    # writes from the route. SQL tests prove the actual insert/audit transaction.
+    ap_api.db.seed("coding_rules", first_row, second_row)
     final_list_response = ap_api.client.get("/api/v2/ap/coding-rules")
     assert final_list_response.status_code == 200
     final_rules = final_list_response.json()

@@ -80,23 +80,32 @@ def test_access_token_validation_preserves_verified_supabase_assurance_claims(mo
 
 
 def test_user_auth_client_is_request_scoped_and_uses_only_the_verified_access_token(monkeypatch):
+    import jwt
+
     clients = []
 
-    def create_supabase_client(_url, _key):
-        client = SimpleNamespace(auth=SimpleNamespace(set_session=lambda access, refresh: (access, refresh)))
+    def create_client(_url, key, *, options):
+        assert key == 'anon'
+        client = SimpleNamespace(options=options, auth=SimpleNamespace())
         clients.append(client)
         return client
 
-    monkeypatch.setattr(supabase_core, "create_supabase_client", create_supabase_client)
-    monkeypatch.setattr(supabase_core.settings, "supabase_url", "https://example.supabase.co")
-    monkeypatch.setattr(supabase_core.settings, "supabase_anon_key", "anon")
-
-    first = supabase_core.get_user_supabase("first-access")
-    second = supabase_core.get_user_supabase("second-access")
-
-    assert first is clients[0] and second is clients[1] and first is not second
-    assert first.auth.set_session("first-access", "") == ("first-access", "")
-    assert second.auth.set_session("second-access", "") == ("second-access", "")
+    monkeypatch.setattr(supabase_core, 'create_client', create_client)
+    monkeypatch.setattr(supabase_core.settings, 'supabase_url', 'https://example.supabase.co')
+    monkeypatch.setattr(supabase_core.settings, 'supabase_anon_key', 'anon')
+    tokens = [jwt.encode({'sub': subject, 'role': 'authenticated'},
+                        'synthetic-only-key-at-least-32-bytes') for subject in ('first', 'second')]
+    try:
+        first = supabase_core.get_user_supabase(tokens[0])
+        second = supabase_core.get_user_supabase(tokens[1])
+        assert first is clients[0] and second is clients[1] and first is not second
+        for client, token in zip(clients, tokens, strict=True):
+            assert client.options.headers['Authorization'] == f'Bearer {token}'
+            assert client.options.persist_session is False
+            assert client.options.auto_refresh_token is False
+    finally:
+        for client in clients:
+            client.options.httpx_client.close()
 
 
 def test_recovery_consumption_is_bound_to_user_session_and_hashed_code(monkeypatch):
@@ -225,3 +234,102 @@ def test_admin_step_up_requires_recent_totp_amr_or_session_recovery_grant(monkey
         asyncio.run(mfa_guards.require_fresh_mfa(request, user, context))
     assert raised.value.status_code == 403
     assert raised.value.detail["code"] == "MFA_STEP_UP_REQUIRED"
+
+
+@pytest.mark.parametrize(
+    "role,permission",
+    [
+        ("owner", "approvals:approve"),
+        ("admin", "approvals:approve"),
+        ("approver", "approvals:approve"),
+        ("finance_manager", "approvals:approve"),
+        ("ap_manager", "ap:approve"),
+        ("payment_approver", "payments:authorize"),
+        ("custom_finance_role", "payments:approve"),
+        ("owner", "payments:override"),
+    ],
+)
+def test_every_financial_approver_permission_requires_fresh_mfa(
+    role, permission, monkeypatch
+):
+    """Permission-based, not an owner/admin name allow-list."""
+
+    user = SimpleNamespace(
+        id="user-1", aal="aal1", mfa_verified_at=None, session_id="session-1"
+    )
+    context = SimpleNamespace(role=role, permissions={permission})
+    request = Request(
+        {"type": "http", "method": "POST", "path": "/api/v2/approvals/x/decide", "headers": []}
+    )
+    monkeypatch.setattr(
+        mfa_guards.mfa_service, "has_recovery_step_up", lambda *_args: False
+    )
+
+    with pytest.raises(HTTPException) as raised:
+        asyncio.run(
+            mfa_guards.require_fresh_financial_mfa(request, user, context)
+        )
+
+    assert raised.value.status_code == 403
+    assert raised.value.detail["code"] == "MFA_STEP_UP_REQUIRED"
+
+
+def test_financial_mfa_accepts_recent_aal2_or_session_recovery(monkeypatch):
+    now = int(time.time())
+    user = SimpleNamespace(
+        id="user-1", aal="aal2", mfa_verified_at=now - 30, session_id="session-1"
+    )
+    context = SimpleNamespace(
+        role="approver", permissions={"approvals:approve"}
+    )
+    request = Request(
+        {"type": "http", "method": "POST", "path": "/api/v2/approvals/x/decide", "headers": []}
+    )
+    monkeypatch.setattr(
+        mfa_guards.mfa_service, "has_recovery_step_up", lambda *_args: False
+    )
+
+    assert (
+        asyncio.run(
+            mfa_guards.require_fresh_financial_mfa(request, user, context)
+        )
+        is None
+    )
+
+    user.aal = "aal1"
+    user.mfa_verified_at = None
+    monkeypatch.setattr(
+        mfa_guards.mfa_service, "has_recovery_step_up", lambda *_args: True
+    )
+    assert (
+        asyncio.run(
+            mfa_guards.require_fresh_financial_mfa(request, user, context)
+        )
+        is None
+    )
+
+
+def test_ordinary_finance_edit_permission_does_not_trigger_financial_mfa(
+    monkeypatch,
+):
+    user = SimpleNamespace(
+        id="user-1", aal="aal1", mfa_verified_at=None, session_id="session-1"
+    )
+    context = SimpleNamespace(role="member", permissions={"finance:manage"})
+    request = Request(
+        {"type": "http", "method": "GET", "path": "/api/v2/documents", "headers": []}
+    )
+
+    def _unexpected(*_args):
+        raise AssertionError("non-financial permissions must not query recovery state")
+
+    monkeypatch.setattr(
+        mfa_guards.mfa_service, "has_recovery_step_up", _unexpected
+    )
+
+    assert (
+        asyncio.run(
+            mfa_guards.require_fresh_financial_mfa(request, user, context)
+        )
+        is None
+    )

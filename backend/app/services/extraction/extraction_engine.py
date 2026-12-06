@@ -4,13 +4,14 @@ import base64
 import json
 import logging
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from openai import AsyncOpenAI
 
 from app.core.ai_config import EXTRACTION_MODEL
 from app.core.config import settings
 from app.models.invoice import INDUSTRY_LABELS, StructuredDocument
+from app.services.extraction.number_parsing import parse_amount
 
 logger = logging.getLogger(__name__)
 
@@ -178,12 +179,9 @@ Financial accuracy rules:
 
     @staticmethod
     def _number(value: object) -> Decimal | None:
-        if value is None or value == "":
-            return None
-        try:
-            return Decimal(str(value).replace(",", "").replace("$", "").replace("€", "").replace("£", "").replace("₦", "").strip())
-        except (InvalidOperation, TypeError, ValueError):
-            return None
+        # Localised separators are read in exactly one place (INV-F93): `1.234,56` here was
+        # previously parsed as 1.23, a thousandfold understatement of a payable.
+        return parse_amount(value)
 
     @classmethod
     def _rate(cls, value: object) -> Decimal | None:

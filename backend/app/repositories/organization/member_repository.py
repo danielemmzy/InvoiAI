@@ -47,7 +47,13 @@ class MemberRepository(BaseRepository):
     async def get_membership(
         self,
         membership_id: UUID,
+        *,
+        org_id: UUID | None = None,
     ) -> OrganizationMember | None:
+        if org_id is not None:
+            response = await execute(self.table().select("*").eq("id", str(membership_id))
+                                     .eq("org_id", str(org_id)).limit(1))
+            return self._one(response)
         return await self.get(membership_id)
 
     async def update_membership(
@@ -69,6 +75,35 @@ class MemberRepository(BaseRepository):
         membership_id: UUID,
     ) -> bool:
         return await self.delete(membership_id)
+
+    async def mutate_membership_with_audit(
+        self,
+        *,
+        org_id: UUID,
+        membership_id: UUID,
+        actor_id: UUID,
+        action: str,
+        data: dict,
+    ) -> OrganizationMember | None:
+        from decimal import Decimal
+
+        payload = {
+            key: str(value) if isinstance(value, (UUID, Decimal)) else value
+            for key, value in data.items()
+        }
+        response = await execute(
+            self.db.rpc(
+                "mutate_org_membership_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_membership_id": str(membership_id),
+                    "p_actor_id": str(actor_id),
+                    "p_action": action,
+                    "p_data": payload,
+                },
+            )
+        )
+        return self._one(response)
 
     async def remove_membership_with_audit(
         self,
@@ -118,12 +153,11 @@ class MemberRepository(BaseRepository):
     ) -> OrganizationMember | None:
 
         response = await execute(
-            self.table()
-            .select("*")
-            .eq("invite_token", token)
-            .limit(1)
+            self.db.rpc("ticket4_lookup_invitation", {"p_token": token})
         )
-
+        data = response.data
+        if isinstance(data, dict):
+            return self.mapper.to_domain(data)
         return self._one(response)
 
     async def list_organization_members(
@@ -132,10 +166,7 @@ class MemberRepository(BaseRepository):
     ) -> list[OrganizationMember]:
 
         response = await execute(
-            self.table()
-            .select("*")
-            .eq("org_id", str(org_id))
-            .order("created_at")
+            self.table().select("*").eq("org_id", str(org_id)).order("created_at")
         )
 
         return self._many(response)
@@ -145,11 +176,7 @@ class MemberRepository(BaseRepository):
         user_id: UUID,
     ) -> list[OrganizationMember]:
 
-        response = await execute(
-            self.table()
-            .select("*")
-            .eq("user_id", str(user_id))
-        )
+        response = await execute(self.table().select("*").eq("user_id", str(user_id)))
 
         return self._many(response)
 
@@ -160,10 +187,7 @@ class MemberRepository(BaseRepository):
     ) -> list[OrganizationMember]:
 
         response = await execute(
-            self.table()
-            .select("*")
-            .eq("org_id", str(org_id))
-            .eq("role", role.value)
+            self.table().select("*").eq("org_id", str(org_id)).eq("role", role.value)
         )
 
         return self._many(response)
@@ -174,95 +198,123 @@ class MemberRepository(BaseRepository):
     ) -> list[OrganizationMember]:
 
         response = await execute(
-            self.table()
-            .select("*")
-            .eq("org_id", str(org_id))
-            .eq("is_active", True)
+            self.table().select("*").eq("org_id", str(org_id)).eq("is_active", True)
         )
 
         return self._many(response)
 
     # --------------------------------------------------------
 
-    async def store_invitation(
+    async def create_invitation_with_capacity(
         self,
-        membership_id: UUID,
+        *,
+        org_id: UUID,
+        seat_limit: int | None,
+        role: OrgRole,
+        department: str | None,
+        spending_limit,
+        invited_by: UUID,
         invite_email: str,
         invite_token: str,
         expires_at: datetime,
     ) -> OrganizationMember | None:
-
-        return await self.update_membership(
-            membership_id,
-            {
-                "invite_email": invite_email,
-                "invite_token": invite_token,
-                "invite_expires_at": expires_at,
-            },
+        response = await execute(
+            self.db.rpc(
+                "mutate_org_invitation_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_actor_id": str(invited_by),
+                    "p_action": "create",
+                    "p_membership_id": None,
+                    "p_seat_limit": seat_limit,
+                    "p_data": {
+                        "role": role.value,
+                        "department": department,
+                        "spending_limit": str(spending_limit)
+                        if spending_limit is not None
+                        else None,
+                        "email": invite_email,
+                        "token": invite_token,
+                        "expires_at": expires_at.isoformat(),
+                    },
+                },
+            )
         )
-
-    async def create_invitation_with_capacity(
-        self, *, org_id: UUID, seat_limit: int | None, role: OrgRole,
-        department: str | None, spending_limit, invited_by: UUID,
-        invite_email: str, invite_token: str, expires_at: datetime,
-    ) -> OrganizationMember | None:
-        response = await execute(self.db.rpc("create_org_member_invitation", {
-            "p_org_id": str(org_id), "p_seat_limit": seat_limit,
-            "p_role": role.value, "p_department": department,
-            "p_spending_limit": spending_limit, "p_invited_by": str(invited_by),
-            "p_invite_email": invite_email, "p_invite_token": invite_token,
-            "p_expires_at": expires_at.isoformat(),
-        }))
         return self._one(response)
 
     async def accept_invitation_with_capacity(
-        self, *, token: str, user_id: UUID, seat_limit: int | None,
+        self,
+        *,
+        org_id: UUID,
+        membership_id: UUID,
+        token: str,
+        user_id: UUID,
+        seat_limit: int | None,
     ) -> OrganizationMember | None:
-        response = await execute(self.db.rpc("accept_org_member_invitation", {
-            "p_invite_token": token, "p_user_id": str(user_id),
-            "p_seat_limit": seat_limit,
-        }))
+        response = await execute(
+            self.db.rpc(
+                "mutate_org_invitation_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_actor_id": str(user_id),
+                    "p_action": "accept",
+                    "p_membership_id": str(membership_id),
+                    "p_seat_limit": seat_limit,
+                    "p_data": {"token": token},
+                },
+            )
+        )
         return self._one(response)
 
     async def resend_invitation_with_capacity(
-        self, *, membership_id: UUID, seat_limit: int | None,
-        invite_token: str, expires_at: datetime,
+        self,
+        *,
+        org_id: UUID,
+        actor_id: UUID,
+        membership_id: UUID,
+        seat_limit: int | None,
+        invite_token: str,
+        expires_at: datetime,
     ) -> OrganizationMember | None:
-        response = await execute(self.db.rpc("resend_org_member_invitation", {
-            "p_membership_id": str(membership_id), "p_seat_limit": seat_limit,
-            "p_invite_token": invite_token, "p_expires_at": expires_at.isoformat(),
-        }))
+        response = await execute(
+            self.db.rpc(
+                "mutate_org_invitation_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_actor_id": str(actor_id),
+                    "p_action": "resend",
+                    "p_membership_id": str(membership_id),
+                    "p_seat_limit": seat_limit,
+                    "p_data": {
+                        "token": invite_token,
+                        "expires_at": expires_at.isoformat(),
+                    },
+                },
+            )
+        )
         return self._one(response)
 
     async def clear_invitation(
         self,
         membership_id: UUID,
+        *,
+        org_id: UUID,
+        actor_id: UUID,
     ) -> OrganizationMember | None:
-
-        return await self.update_membership(
-            membership_id,
-            {
-                "invite_email": None,
-                "invite_token": None,
-                "invite_expires_at": None,
-            },
+        response = await execute(
+            self.db.rpc(
+                "mutate_org_invitation_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_actor_id": str(actor_id),
+                    "p_action": "cancel",
+                    "p_membership_id": str(membership_id),
+                    "p_seat_limit": None,
+                    "p_data": {},
+                },
+            )
         )
-
-    async def mark_invitation_accepted(
-        self,
-        membership_id: UUID,
-    ) -> OrganizationMember | None:
-
-        return await self.update_membership(
-            membership_id,
-            {
-                "joined_at": datetime.now(UTC),
-                "is_active": True,
-                "invite_email": None,
-                "invite_token": None,
-                "invite_expires_at": None,
-            },
-        )
+        return self._one(response)
 
     # --------------------------------------------------------
 
@@ -286,9 +338,7 @@ class MemberRepository(BaseRepository):
     ) -> int:
 
         response = await execute(
-            self.table()
-            .select("id", count="exact")
-            .eq("org_id", str(org_id))
+            self.table().select("id", count="exact").eq("org_id", str(org_id))
         )
 
         return response.count or 0
@@ -327,7 +377,6 @@ class MemberRepository(BaseRepository):
             },
         )
 
-
     async def deactivate_member(
         self,
         membership_id: UUID,
@@ -342,7 +391,6 @@ class MemberRepository(BaseRepository):
                 "deactivated_by": str(deactivated_by),
             },
         )
-
 
     # ========================================================
     # Role
@@ -361,7 +409,6 @@ class MemberRepository(BaseRepository):
             },
         )
 
-
     # ========================================================
     # Profile
     # ========================================================
@@ -379,7 +426,6 @@ class MemberRepository(BaseRepository):
             },
         )
 
-
     async def change_cost_center(
         self,
         membership_id: UUID,
@@ -393,7 +439,6 @@ class MemberRepository(BaseRepository):
             },
         )
 
-
     async def change_spending_limit(
         self,
         membership_id: UUID,
@@ -406,7 +451,6 @@ class MemberRepository(BaseRepository):
                 "spending_limit": spending_limit,
             },
         )
-
 
     # ========================================================
     # Ownership
@@ -426,7 +470,6 @@ class MemberRepository(BaseRepository):
         )
 
         return response.count or 0
-
 
     async def get_owner(
         self,

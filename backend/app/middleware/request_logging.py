@@ -2,8 +2,10 @@ import time
 
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.core.logging import logger
+from app.core.logging import logger, request_route
 from app.core.observability import record_api_request
+
+_METHODS = frozenset({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE", "CONNECT"})
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
@@ -16,13 +18,11 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         duration = round((time.perf_counter() - start) * 1000, 2)
 
-        route = request.scope.get("route")
-        # Never use the raw URL as a metric label: unmatched paths may contain
-        # customer identifiers or arbitrary attacker-controlled values.
-        route_path = getattr(route, "path", None) or "unmatched"
+        route_path = request_route(request.scope)
+        method = request.method if request.method in _METHODS else "OTHER"
 
         record_api_request(
-            method=request.method,
+            method=method,
             route=route_path,
             status=response.status_code,
             duration_ms=duration,
@@ -30,7 +30,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         logger.info(
             "request_completed",
-            method=request.method,
+            method=method,
             route=route_path,
             status=response.status_code,
             duration_ms=duration,

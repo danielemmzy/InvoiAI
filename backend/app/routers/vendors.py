@@ -16,31 +16,12 @@ from app.models.domain.vendor import Vendor
 from datetime import UTC, datetime
 from uuid import uuid4
 from app.services.vendor.vendor_statement_service import VendorStatementService
-import logging
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/vendors", tags=["Vendors"])
 
 
 def _responses(vendors):
     return [VendorResponse.model_validate(v, from_attributes=True) for v in vendors]
-
-
-async def _audit_vendor_change(*, ctx: OrganizationContext, user: AuthUser, action: str, vendor_id: UUID, outcome: str, fields: list[str] | None = None) -> None:
-    try:
-        from app.services.audit_service import AuditService
-
-        await AuditService().log(
-            org_id=ctx.org_id,
-            user_id=user.id,
-            action=action,
-            resource_type="vendor",
-            resource_id=vendor_id,
-            new_values={"outcome": outcome, "fields": fields or []},
-        )
-    except Exception:
-        logger.exception("Failed to audit vendor change %s for %s", action, vendor_id)
 
 
 @router.get("/preferred/list", response_model=list[VendorResponse])
@@ -136,10 +117,11 @@ async def create_vendor(
         created_at=now, updated_at=now, **payload.model_dump(exclude={"name"}),
     )
     try:
-        created = await get_container().vendor_service.create_vendor(vendor)
+        created = await get_container().vendor_service.create_vendor(
+            vendor, actor_id=user.id
+        )
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    await _audit_vendor_change(ctx=ctx, user=user, action="vendor.created", vendor_id=created.id, outcome="created")
     await cache.delete_prefix(f"v2:vendors:{ctx.org_id}:")
     return VendorResponse.model_validate(created, from_attributes=True)
 
@@ -157,11 +139,10 @@ async def update_vendor(
     if vendor is None or vendor.org_id != ctx.org_id:
         raise HTTPException(status_code=404, detail="Vendor not found")
     try:
-        updated = await service.update_vendor(vendor_id, payload)
+        updated = await service.update_vendor(vendor_id, payload, actor_id=user.id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     await cache.delete_prefix(f"v2:vendors:{ctx.org_id}:")
-    await _audit_vendor_change(ctx=ctx, user=user, action="vendor.updated", vendor_id=vendor_id, outcome="updated", fields=list(payload.model_dump(exclude_unset=True)))
     return VendorResponse.model_validate(updated, from_attributes=True)
 
 
@@ -176,14 +157,14 @@ async def delete_vendor(
     vendor = await service.get_vendor(vendor_id)
     if vendor is None or vendor.org_id != ctx.org_id:
         raise HTTPException(status_code=404, detail="Vendor not found")
-    await service.delete_vendor(vendor_id)
-    await _audit_vendor_change(ctx=ctx, user=user, action="vendor.deactivated", vendor_id=vendor_id, outcome="deactivated")
+    await service.delete_vendor(vendor_id, actor_id=user.id)
     await cache.delete_prefix(f"v2:vendors:{ctx.org_id}:")
 
 
 @router.post("/{vendor_id}/preferred", response_model=VendorResponse)
 async def mark_preferred(
     vendor_id: UUID,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(require_permission(MANAGE_VENDORS)),
 ):
@@ -191,7 +172,7 @@ async def mark_preferred(
     vendor = await service.get_vendor(vendor_id)
     if vendor is None or vendor.org_id != ctx.org_id:
         raise HTTPException(status_code=404, detail="Vendor not found")
-    result = await service.mark_preferred(vendor_id)
+    result = await service.mark_preferred(vendor_id, actor_id=user.id)
     await cache.delete_prefix(f"v2:vendors:{ctx.org_id}:")
     return VendorResponse.model_validate(result, from_attributes=True)
 
@@ -199,6 +180,7 @@ async def mark_preferred(
 @router.delete("/{vendor_id}/preferred", response_model=VendorResponse)
 async def remove_preferred(
     vendor_id: UUID,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(require_permission(MANAGE_VENDORS)),
 ):
@@ -206,7 +188,7 @@ async def remove_preferred(
     vendor = await service.get_vendor(vendor_id)
     if vendor is None or vendor.org_id != ctx.org_id:
         raise HTTPException(status_code=404, detail="Vendor not found")
-    result = await service.remove_preferred(vendor_id)
+    result = await service.remove_preferred(vendor_id, actor_id=user.id)
     await cache.delete_prefix(f"v2:vendors:{ctx.org_id}:")
     return VendorResponse.model_validate(result, from_attributes=True)
 
@@ -215,6 +197,7 @@ async def remove_preferred(
 async def block_vendor(
     vendor_id: UUID,
     reason: str,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(require_permission(MANAGE_VENDORS)),
 ):
@@ -222,7 +205,7 @@ async def block_vendor(
     vendor = await service.get_vendor(vendor_id)
     if vendor is None or vendor.org_id != ctx.org_id:
         raise HTTPException(status_code=404, detail="Vendor not found")
-    result = await service.block_vendor(vendor_id, reason)
+    result = await service.block_vendor(vendor_id, reason, actor_id=user.id)
     await cache.delete_prefix(f"v2:vendors:{ctx.org_id}:")
     return VendorResponse.model_validate(result, from_attributes=True)
 
@@ -230,6 +213,7 @@ async def block_vendor(
 @router.delete("/{vendor_id}/block", response_model=VendorResponse)
 async def unblock_vendor(
     vendor_id: UUID,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _permission: None = Depends(require_permission(MANAGE_VENDORS)),
 ):
@@ -237,6 +221,6 @@ async def unblock_vendor(
     vendor = await service.get_vendor(vendor_id)
     if vendor is None or vendor.org_id != ctx.org_id:
         raise HTTPException(status_code=404, detail="Vendor not found")
-    result = await service.unblock_vendor(vendor_id)
+    result = await service.unblock_vendor(vendor_id, actor_id=user.id)
     await cache.delete_prefix(f"v2:vendors:{ctx.org_id}:")
     return VendorResponse.model_validate(result, from_attributes=True)

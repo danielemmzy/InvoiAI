@@ -160,10 +160,7 @@ class ApprovalHistoryRepository(BaseRepository):
         """
 
         response = await execute(
-            self.table()
-            .select("id")
-            .eq("workflow_id", str(workflow_id))
-            .limit(1)
+            self.table().select("id").eq("workflow_id", str(workflow_id)).limit(1)
         )
 
         return bool(response.data)
@@ -215,11 +212,7 @@ class ApprovalHistoryRepository(BaseRepository):
 
         limit = self._normalize_limit(limit)
 
-        query = (
-            self.table()
-            .select("*")
-            .eq("workflow_id", str(workflow_id))
-        )
+        query = self.table().select("*").eq("workflow_id", str(workflow_id))
 
         if before_created_at is not None:
             if before_id is not None:
@@ -237,10 +230,7 @@ class ApprovalHistoryRepository(BaseRepository):
                 )
 
         response = await execute(
-            query
-            .order("created_at", desc=True)
-            .order("id", desc=True)
-            .limit(limit)
+            query.order("created_at", desc=True).order("id", desc=True).limit(limit)
         )
 
         return self._many(response)
@@ -284,11 +274,7 @@ class ApprovalHistoryRepository(BaseRepository):
 
         limit = self._normalize_limit(limit)
 
-        query = (
-            self.table()
-            .select("*")
-            .eq("step_id", str(step_id))
-        )
+        query = self.table().select("*").eq("step_id", str(step_id))
 
         query = self._apply_cursor(
             query,
@@ -297,10 +283,7 @@ class ApprovalHistoryRepository(BaseRepository):
         )
 
         response = await execute(
-            query
-            .order("created_at", desc=True)
-            .order("id", desc=True)
-            .limit(limit)
+            query.order("created_at", desc=True).order("id", desc=True).limit(limit)
         )
 
         return self._many(response)
@@ -344,11 +327,7 @@ class ApprovalHistoryRepository(BaseRepository):
 
         limit = self._normalize_limit(limit)
 
-        query = (
-            self.table()
-            .select("*")
-            .eq("actor_id", str(actor_id))
-        )
+        query = self.table().select("*").eq("actor_id", str(actor_id))
 
         query = self._apply_cursor(
             query,
@@ -357,10 +336,7 @@ class ApprovalHistoryRepository(BaseRepository):
         )
 
         response = await execute(
-            query
-            .order("created_at", desc=True)
-            .order("id", desc=True)
-            .limit(limit)
+            query.order("created_at", desc=True).order("id", desc=True).limit(limit)
         )
 
         return self._many(response)
@@ -408,11 +384,7 @@ class ApprovalHistoryRepository(BaseRepository):
 
         limit = self._normalize_limit(limit)
 
-        query = (
-            self.table()
-            .select("*")
-            .eq("org_id", str(org_id))
-        )
+        query = self.table().select("*").eq("org_id", str(org_id))
 
         query = self._apply_cursor(
             query,
@@ -421,10 +393,7 @@ class ApprovalHistoryRepository(BaseRepository):
         )
 
         response = await execute(
-            query
-            .order("created_at", desc=True)
-            .order("id", desc=True)
-            .limit(limit)
+            query.order("created_at", desc=True).order("id", desc=True).limit(limit)
         )
 
         return self._many(response)
@@ -481,12 +450,7 @@ class ApprovalHistoryRepository(BaseRepository):
 
         limit = self._normalize_limit(limit)
 
-        query = (
-            self.table()
-            .select("*")
-            .eq("org_id", str(org_id))
-            .eq("action", action)
-        )
+        query = self.table().select("*").eq("org_id", str(org_id)).eq("action", action)
 
         query = self._apply_cursor(
             query,
@@ -495,10 +459,7 @@ class ApprovalHistoryRepository(BaseRepository):
         )
 
         response = await execute(
-            query
-            .order("created_at", desc=True)
-            .order("id", desc=True)
-            .limit(limit)
+            query.order("created_at", desc=True).order("id", desc=True).limit(limit)
         )
 
         return self._many(response)
@@ -615,11 +576,7 @@ class ApprovalHistoryRepository(BaseRepository):
 
         limit = self._normalize_limit(limit)
 
-        query = (
-            self.table()
-            .select("*")
-            .eq("org_id", str(org_id))
-        )
+        query = self.table().select("*").eq("org_id", str(org_id))
 
         if action is not None:
             query = query.eq(
@@ -676,10 +633,7 @@ class ApprovalHistoryRepository(BaseRepository):
         )
 
         response = await execute(
-            query
-            .order("created_at", desc=True)
-            .order("id", desc=True)
-            .limit(limit)
+            query.order("created_at", desc=True).order("id", desc=True).limit(limit)
         )
 
         return self._many(response)

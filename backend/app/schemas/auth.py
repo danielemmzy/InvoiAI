@@ -71,7 +71,7 @@ class LoginRequest(BaseModel):
 
 class VerifyOtpRequest(BaseModel):
     email: EmailStr
-    code: str = Field(..., min_length=6, max_length=6)
+    code: str = Field(..., pattern=r"^[0-9]{6}$")
 
 
 class ResendOtpRequest(BaseModel):

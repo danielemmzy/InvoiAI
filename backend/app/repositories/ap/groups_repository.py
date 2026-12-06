@@ -8,6 +8,18 @@ class ApprovalGroupRepository(BaseRepository):
     table_name = "ap_approval_groups"
     mapper = ApprovalGroupMapper
 
+    async def mutate_with_audit(
+        self, *, org_id: UUID, actor_id: UUID, action: str,
+        group_id: UUID | None, data: dict, user_id: UUID | None,
+    ) -> dict | None:
+        response = await execute(self.db.rpc("mutate_approval_group_with_audit", {
+            "p_org_id": str(org_id), "p_actor_id": str(actor_id), "p_action": action,
+            "p_group_id": str(group_id) if group_id is not None else None,
+            "p_data": data, "p_user_id": str(user_id) if user_id is not None else None,
+        }))
+        rows = response.data
+        return (rows[0] if rows else None) if isinstance(rows, list) else rows
+
     async def list_groups(self, org_id: UUID):
         return self._many(await execute(self.table().select("*").eq("org_id", str(org_id)).order("name")))
 

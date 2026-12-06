@@ -1,0 +1,952 @@
+{
+  "worktree_integrity": {
+    "intended_documentation_inventory_proof_paths_changed": 9,
+    "deleted_files": 0,
+    "application_frontend_historical_migrations_package_and_approved_remediation_unchanged": true,
+    "unrelated_dirty_files_preserved": true
+  },
+  "status": "APPROVED_DATABASE_ROLLOUT_COMPLETE_TICKET_4_OPEN",
+  "project": "woobcttpojvnegwnheds",
+  "authorization": "User explicitly approved exact remediation hash and continuation of original corrected package 14-31",
+  "validation": {
+    "status": "PASS",
+    "project": "woobcttpojvnegwnheds",
+    "captured_at": "2026-12-03T23:27:41.511348+00:00",
+    "ledger_count": 49,
+    "latest": {
+      "name": "ticket4_select_invoice",
+      "version": "20261203231655",
+      "payload_sha256": "8e725460c4df966c76fd71832264101590409e7264f5e1dee505dab9a22a79d0",
+      "statements_md5": "7188ff89c5cda136eb271f2dc4bb1a1d"
+    },
+    "approved_package_digest": "62a3f13fcdfea5a841498c17eccf198e2f756aced33364b92d74801bf18ff9c5",
+    "remediation_digest": "36652d982c30d8cda7c57092c880ec2b1aaa5ca181096fa9132a9b8e720ec0ca",
+    "package_migrations_reconciled": 31,
+    "original_30_ledger_entries_unchanged": true,
+    "public_tables": 91,
+    "tables_without_rls": 0,
+    "public_functions": 237,
+    "all_public_function_bodies_independently_reconciled": true,
+    "changed_function_names": [
+      "apply_vendor_credit_with_audit",
+      "cancel_vendor_credit_with_audit",
+      "create_payment_instruction_with_event",
+      "create_purchase_order_with_audit",
+      "create_vendor_credit_with_audit",
+      "create_vendor_with_audit",
+      "mutate_vendor_with_audit",
+      "override_gl_coding_with_audit",
+      "record_goods_receipt_with_audit",
+      "set_vendor_preferred_with_audit",
+      "ticket4_approval_rule_actions_are_human_safe",
+      "ticket4_convert_ap_reference",
+      "ticket4_create_coding_rule",
+      "ticket4_document_action",
+      "ticket4_document_action_active_parent",
+      "ticket4_document_has_allocations",
+      "ticket4_lock_capture_document",
+      "ticket4_manage_ap_email_address",
+      "ticket4_mutate_chart_of_account",
+      "ticket4_save_ap_line_coding",
+      "ticket4_seed_chart_of_accounts",
+      "ticket4_select_ap_invoice",
+      "ticket4_update_document_capture",
+      "update_purchase_order_with_audit",
+      "update_vendor_with_audit",
+      "void_goods_receipt_with_audit"
+    ],
+    "foreign_keys": 164,
+    "indexes": 446,
+    "noninternal_triggers": 52,
+    "ticket4_triggers": 17,
+    "preservation": {
+      "documents": 0,
+      "audit_logs": 0,
+      "goods_receipts": 0,
+      "invoice_codings": 0,
+      "purchase_orders": 0,
+      "approval_workflows": 0,
+      "payment_instructions": 0,
+      "purchase_order_lines": 0,
+      "document_po_line_allocations": 0,
+      "document_receipt_line_allocations": 0,
+      "document_purchase_order_allocations": 0
+    },
+    "additional_catalog": {
+      "public_policy_count": 139,
+      "storage_objects_rls": true,
+      "payment_event_comment": "Append-only audit trail for payment instruction lifecycle transitions. This table is the AC7 durable audit event for payment status changes; a parallel audit_logs row is intentionally not written.",
+      "sequence_api_privileges": 0
+    },
+    "migration_reconciliation": [
+      {
+        "number": 1,
+        "file": "20261202_ticket4_ac7_approval_transactions.sql",
+        "file_sha256": "20ff974041ca99007267978debf9818c85a9ad81b9f86860587112012196d2f7",
+        "payload_sha256": "20ff974041ca99007267978debf9818c85a9ad81b9f86860587112012196d2f7",
+        "version": "20261203185208",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 2,
+        "file": "20261202_ticket4_ac7_atomic_workspace.sql",
+        "file_sha256": "b1b5c47c991784cf5b0b496f3453c5f23ac931a51b96096ca7eead8116e6091e",
+        "payload_sha256": "b1b5c47c991784cf5b0b496f3453c5f23ac931a51b96096ca7eead8116e6091e",
+        "version": "20261203185209",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 3,
+        "file": "20261202_ticket4_ac7_financial_audit.sql",
+        "file_sha256": "944732330b3e4d0b8150d97c45096b36475f04232cb9a415dc95f4b1d32b2fa1",
+        "payload_sha256": "944732330b3e4d0b8150d97c45096b36475f04232cb9a415dc95f4b1d32b2fa1",
+        "version": "20261203185210",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 4,
+        "file": "20261202_ticket4_ac7_gl_coding_audit.sql",
+        "file_sha256": "b418964c02cbac36988e75971f04e07e8b52e8fddb6dd2121bbeaf10aefa0df4",
+        "payload_sha256": "b418964c02cbac36988e75971f04e07e8b52e8fddb6dd2121bbeaf10aefa0df4",
+        "version": "20261203185511",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 5,
+        "file": "20261202_ticket4_ac7_payment_instruction.sql",
+        "file_sha256": "d90577827c19e22718d3b2e8577d09351ef45f2b86a2fc2c8e406fcc6de11f4d",
+        "payload_sha256": "d90577827c19e22718d3b2e8577d09351ef45f2b86a2fc2c8e406fcc6de11f4d",
+        "version": "20261203185514",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 6,
+        "file": "20261202_ticket4_ac7_vendor_lifecycle.sql",
+        "file_sha256": "7790b6be89849e60de0f4b888eeaf1bc902e0ace365f30013434cc171daaef8b",
+        "payload_sha256": "7790b6be89849e60de0f4b888eeaf1bc902e0ace365f30013434cc171daaef8b",
+        "version": "20261203185516",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 7,
+        "file": "20261202_ticket4_approval_rule_audit.sql",
+        "file_sha256": "0c4b57469a31c1a63782a662ecabf73be740b430dd101ad16e1bf8f9e7992942",
+        "payload_sha256": "0c4b57469a31c1a63782a662ecabf73be740b430dd101ad16e1bf8f9e7992942",
+        "version": "20261203185520",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 8,
+        "file": "20261202_ticket4_audit_envelope.sql",
+        "file_sha256": "f5b649f72f31fd29b4174087304235c12547caeb0bd2451d1dbb01192a0161ed",
+        "payload_sha256": "f5b649f72f31fd29b4174087304235c12547caeb0bd2451d1dbb01192a0161ed",
+        "version": "20261203185522",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 9,
+        "file": "20261202_ticket4_request_actor_guard.sql",
+        "file_sha256": "c6fa44b32db2c23afdf4a6c57470b5f81812c4d00a0de20dcabd514c37eed050",
+        "payload_sha256": "c6fa44b32db2c23afdf4a6c57470b5f81812c4d00a0de20dcabd514c37eed050",
+        "version": "20261203185525",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 10,
+        "file": "20261202_ticket4_security_events.sql",
+        "file_sha256": "cebd86378299a7348a59db18df45a11e7032d154f25f57de4334c4f353ee5e7b",
+        "payload_sha256": "cebd86378299a7348a59db18df45a11e7032d154f25f57de4334c4f353ee5e7b",
+        "version": "20261203185527",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 11,
+        "file": "20261202_ticket4_workspace_bootstrap_audit.sql",
+        "file_sha256": "e62af7aa684c49274d2aad1e076c71febd119d029c5a91da204fd2399e1fd5a3",
+        "payload_sha256": "e62af7aa684c49274d2aad1e076c71febd119d029c5a91da204fd2399e1fd5a3",
+        "version": "20261203185530",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 12,
+        "file": "20261202_ticket4_y_document_caller.sql",
+        "file_sha256": "6386d4bcad594c50495c33a69eabbf1d96d348cd6f3bacc18c578344957024af",
+        "payload_sha256": "6386d4bcad594c50495c33a69eabbf1d96d348cd6f3bacc18c578344957024af",
+        "version": "20261203185533",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 13,
+        "file": "20261202_ticket4_z_caller_permissions.sql",
+        "file_sha256": "380e04fc349b97023538fd16372c68ae20845f993b997c3fa36fa45cb663718f",
+        "payload_sha256": "380e04fc349b97023538fd16372c68ae20845f993b997c3fa36fa45cb663718f",
+        "version": "20261203223543",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 14,
+        "file": "20261202_ticket4_zz_goods_receipt_audit.sql",
+        "file_sha256": "cdf38f659705ddc39145b582821b505e91ac57b8a93e296c1f332064a73f3f99",
+        "payload_sha256": "cdf38f659705ddc39145b582821b505e91ac57b8a93e296c1f332064a73f3f99",
+        "version": "20261203231610",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 15,
+        "file": "20261202_ticket4_zz_payment_event_audit.sql",
+        "file_sha256": "b7de11881005b8a672cbf75fa098707a24cb56b031a1c904de5100a94aad98c4",
+        "payload_sha256": "b7de11881005b8a672cbf75fa098707a24cb56b031a1c904de5100a94aad98c4",
+        "version": "20261203231623",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 16,
+        "file": "20261202_ticket4_zz_purchase_order_audit.sql",
+        "file_sha256": "f846cc51676e43ba13349f27d5b6616939a857c3910b6566afef277690549760",
+        "payload_sha256": "f846cc51676e43ba13349f27d5b6616939a857c3910b6566afef277690549760",
+        "version": "20261203231625",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 17,
+        "file": "20261202_ticket4_zz_vendor_credit_audit.sql",
+        "file_sha256": "fc2b2cdda5160b9cf342a1e33f779fb56e13a9662c65def8a50c968629aa6f1e",
+        "payload_sha256": "fc2b2cdda5160b9cf342a1e33f779fb56e13a9662c65def8a50c968629aa6f1e",
+        "version": "20261203231627",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 18,
+        "file": "20261202_ticket4_zz_vendor_crud_audit.sql",
+        "file_sha256": "85e70f03b98eaf9cca5f805bf2362a4dcd8221eef72ed63dd66b6cc4bdfde535",
+        "payload_sha256": "85e70f03b98eaf9cca5f805bf2362a4dcd8221eef72ed63dd66b6cc4bdfde535",
+        "version": "20261203231629",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 19,
+        "file": "20261202_ticket4_zzz_document_capture_audit.sql",
+        "file_sha256": "eec89165c2c74f28f2f5905bd090754d60d3a476fd75b4b5029f8f297700d67e",
+        "payload_sha256": "eec89165c2c74f28f2f5905bd090754d60d3a476fd75b4b5029f8f297700d67e",
+        "version": "20261203231631",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 20,
+        "file": "20261202_ticket4_zzz_gl_coding_boundary.sql",
+        "file_sha256": "f8f6286af11eaa89263e9389545be2fe591fa253dc5e1b5fe9a973f6f7da1a8d",
+        "payload_sha256": "f8f6286af11eaa89263e9389545be2fe591fa253dc5e1b5fe9a973f6f7da1a8d",
+        "version": "20261203231633",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 21,
+        "file": "20261202_ticket4_zzz_late_caller_guards.sql",
+        "file_sha256": "51b9312866b3f1a08a5c304ff1c43627abfc261517e46a96cbda3ecdd0b3bb09",
+        "payload_sha256": "829bebec649022dea3326d698cbe06242d3e7b757c38c17eecb4336dba9bb987",
+        "version": "20261203231635",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 22,
+        "file": "20261202_ticket4_zzz_vendor_verification_boundary.sql",
+        "file_sha256": "83c9b3377bec399eb4525576704847c8a52b30fc3b45057912f8b748f0987b42",
+        "payload_sha256": "83c9b3377bec399eb4525576704847c8a52b30fc3b45057912f8b748f0987b42",
+        "version": "20261203231637",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 23,
+        "file": "20261202_ticket4_zzzz_ap_line_coding.sql",
+        "file_sha256": "a260ec57337c3b3c7ce20d59e36fff417c888c912f7ceea9c986a5f2a4db19d2",
+        "payload_sha256": "a260ec57337c3b3c7ce20d59e36fff417c888c912f7ceea9c986a5f2a4db19d2",
+        "version": "20261203231639",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 24,
+        "file": "20261202_ticket4_zzzz_ap_reference_conversion.sql",
+        "file_sha256": "a7ef74f7dfee6bf6d3014cef6c0d1c8d199635ac860a9a76d7148b8b796758c3",
+        "payload_sha256": "a7ef74f7dfee6bf6d3014cef6c0d1c8d199635ac860a9a76d7148b8b796758c3",
+        "version": "20261203231641",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 25,
+        "file": "20261202_ticket4_zzzz_document_actions.sql",
+        "file_sha256": "fba2b78a547acfe370c1afe1457943511584f07d02a9282a35aadda69b86b068",
+        "payload_sha256": "fba2b78a547acfe370c1afe1457943511584f07d02a9282a35aadda69b86b068",
+        "version": "20261203231643",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 26,
+        "file": "20261203_ticket4_approval_rule_action_guard.sql",
+        "file_sha256": "c65d5c172f2edf43e46d1eb42ec916d6bd4887710075df8485f236ed5dd076d2",
+        "payload_sha256": "c65d5c172f2edf43e46d1eb42ec916d6bd4887710075df8485f236ed5dd076d2",
+        "version": "20261203231645",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 27,
+        "file": "20261203_ticket4_manual_chart_of_accounts.sql",
+        "file_sha256": "56e5fd7927eeb1f4ab79f0416ef8a9a3429b2a4c953e8e965999049612732d69",
+        "payload_sha256": "56e5fd7927eeb1f4ab79f0416ef8a9a3429b2a4c953e8e965999049612732d69",
+        "version": "20261203231647",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 28,
+        "file": "20261203_ticket4_save_coding_rule.sql",
+        "file_sha256": "6fb99c4bf6ebd21f054da6b2c82b49cedae969960328e75d4ca16c4341969b28",
+        "payload_sha256": "6fb99c4bf6ebd21f054da6b2c82b49cedae969960328e75d4ca16c4341969b28",
+        "version": "20261203231649",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 29,
+        "file": "20261203_ticket4_secure_email_address.sql",
+        "file_sha256": "4567522a1b3196d82d3dfdd7d0f2b71fccfe0780496fd4aaebe0558cc8f078ee",
+        "payload_sha256": "4567522a1b3196d82d3dfdd7d0f2b71fccfe0780496fd4aaebe0558cc8f078ee",
+        "version": "20261203231651",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 30,
+        "file": "20261203_ticket4_seed_chart.sql",
+        "file_sha256": "06d6fe71fbb69da63bf68a02b100d28e695c978f66015a53efcdd451379cfbce",
+        "payload_sha256": "06d6fe71fbb69da63bf68a02b100d28e695c978f66015a53efcdd451379cfbce",
+        "version": "20261203231653",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      },
+      {
+        "number": 31,
+        "file": "20261203_ticket4_select_invoice.sql",
+        "file_sha256": "8e725460c4df966c76fd71832264101590409e7264f5e1dee505dab9a22a79d0",
+        "payload_sha256": "8e725460c4df966c76fd71832264101590409e7264f5e1dee505dab9a22a79d0",
+        "version": "20261203231655",
+        "status": "LEDGER_PAYLOAD_RECONCILED"
+      }
+    ]
+  },
+  "remediation": {
+    "name": "ticket4_claim_onboarding_workspace_guard",
+    "version": "20261203231308",
+    "exit_code": 0,
+    "payload_sha256": "36652d982c30d8cda7c57092c880ec2b1aaa5ca181096fa9132a9b8e720ec0ca",
+    "sqlstates": [],
+    "notices": 0,
+    "server_error": false,
+    "executed_at": "2026-12-03T23:13:09.099277+00:00",
+    "status": "APPLIED_AND_VERIFIED",
+    "ledger_count": 31,
+    "oid": "30375",
+    "behavior": "remediation-behavior.json"
+  },
+  "remediation_hosted_behavior": {
+    "scope": "hosted_staging_SQL_role_and_claim_context_not_genuine_HTTP_JWT",
+    "exit_code": 0,
+    "cleanup": {
+      "drafts": 0,
+      "auth_users": 0
+    },
+    "checks": [
+      "foreign existing/missing/completed user denied identically",
+      "denial diagnostics exclude foreign workspace UUID",
+      "denied calls leave full draft row snapshot unchanged",
+      "authenticated own-user UUID allocation and retry",
+      "trusted service-role without sub returns intended target UUID",
+      "service-role missing/completed/NULL noop preserved",
+      "anon EXECUTE denied"
+    ],
+    "sqlstates": [],
+    "status": "PASS"
+  },
+  "hosted_sql_isolation": {
+    "scope": "hosted_staging_SQL_RLS_only_not_HTTP_Auth_or_Storage_object_download",
+    "checks": [
+      "symmetric own/foreign/missing document SELECT",
+      "symmetric document filename search",
+      "symmetric own/foreign Storage metadata SELECT",
+      "same caller context loses document and Storage metadata visibility after membership deactivation"
+    ],
+    "exit_code": 0,
+    "sqlstates": [],
+    "cleanup": {
+      "users": 0,
+      "members": 0,
+      "documents": 0,
+      "organizations": 0,
+      "storage_metadata": 0
+    },
+    "status": "PASS",
+    "real_Storage_object_bodies_created": false,
+    "real_HTTP_tokens_used": false
+  },
+  "hosted_sql_mfa_denial": {
+    "scope": "hosted SQL guard denial with AAL1 claim context; not actual Auth MFA factor/session verification",
+    "status": "PASS",
+    "exit_code": 0,
+    "sqlstates": [],
+    "checks": [
+      "active admin has finance:manage permission",
+      "fresh financial caller guard rejects AAL1 before mutation"
+    ],
+    "cleanup": {
+      "users": 0,
+      "memberships": 0,
+      "organizations": 0
+    },
+    "AAL2_token_or_factor_fabricated": false
+  },
+  "hosted_reference_suites": [
+    {
+      "file": "backend/tests/sql/ticket4_new_rpcs_staging.sql",
+      "source_sha256": "94b545a143d0f440d986fafd171e45465b73d0477d261ebcad72ecd5686f367f",
+      "scope": "hosted native SQL worker claim context; not authenticated HTTP/MFA",
+      "exit_code": 0,
+      "sqlstates": [],
+      "cleanup": {
+        "users": 0,
+        "audits": 0,
+        "organizations": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "file": "backend/tests/sql/ticket4_delegation_staging.sql",
+      "source_sha256": "2c50ad864cec5da3394aa5ce60a424137d10a285766d14ebe18dd8734d252a3a",
+      "scope": "hosted native SQL worker claim context; not authenticated HTTP/MFA",
+      "exit_code": 0,
+      "sqlstates": [],
+      "cleanup": {
+        "users": 0,
+        "audits": 0,
+        "organizations": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "file": "backend/tests/sql/ticket4_authority_staging.sql",
+      "source_sha256": "04b89599c19f7cec7ac9e8e04120ce2baebea562c89467c27a934b5254848237",
+      "scope": "hosted native SQL worker claim context; not authenticated HTTP/MFA",
+      "exit_code": 0,
+      "sqlstates": [],
+      "cleanup": {
+        "users": 0,
+        "audits": 0,
+        "organizations": 0
+      },
+      "status": "PASS"
+    }
+  ],
+  "migrations_applied_this_run": [
+    {
+      "name": "ticket4_zz_goods_receipt_audit",
+      "version": "20261203231610",
+      "exit_code": 0,
+      "payload_sha256": "cdf38f659705ddc39145b582821b505e91ac57b8a93e296c1f332064a73f3f99",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:10.664246+00:00",
+      "number": 14,
+      "file": "20261202_ticket4_zz_goods_receipt_audit.sql",
+      "file_sha256": "cdf38f659705ddc39145b582821b505e91ac57b8a93e296c1f332064a73f3f99",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: record_goods_receipt_with_audit",
+        "exact function body/owner/path/anon-PUBLIC ACL: void_goods_receipt_with_audit",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 32,
+      "verified_at": "2026-12-03T23:16:11.452169+00:00"
+    },
+    {
+      "name": "ticket4_zz_payment_event_audit",
+      "version": "20261203231623",
+      "exit_code": 0,
+      "payload_sha256": "b7de11881005b8a672cbf75fa098707a24cb56b031a1c904de5100a94aad98c4",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:24.041282+00:00",
+      "number": 15,
+      "file": "20261202_ticket4_zz_payment_event_audit.sql",
+      "file_sha256": "b7de11881005b8a672cbf75fa098707a24cb56b031a1c904de5100a94aad98c4",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "two valid/ready payment event indexes"
+      ],
+      "ledger_count": 33,
+      "verified_at": "2026-12-03T23:16:24.851521+00:00"
+    },
+    {
+      "name": "ticket4_zz_purchase_order_audit",
+      "version": "20261203231625",
+      "exit_code": 0,
+      "payload_sha256": "f846cc51676e43ba13349f27d5b6616939a857c3910b6566afef277690549760",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:26.061786+00:00",
+      "number": 16,
+      "file": "20261202_ticket4_zz_purchase_order_audit.sql",
+      "file_sha256": "f846cc51676e43ba13349f27d5b6616939a857c3910b6566afef277690549760",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: create_purchase_order_with_audit",
+        "exact function body/owner/path/anon-PUBLIC ACL: update_purchase_order_with_audit",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 34,
+      "verified_at": "2026-12-03T23:16:26.869510+00:00"
+    },
+    {
+      "name": "ticket4_zz_vendor_credit_audit",
+      "version": "20261203231627",
+      "exit_code": 0,
+      "payload_sha256": "fc2b2cdda5160b9cf342a1e33f779fb56e13a9662c65def8a50c968629aa6f1e",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:28.149579+00:00",
+      "number": 17,
+      "file": "20261202_ticket4_zz_vendor_credit_audit.sql",
+      "file_sha256": "fc2b2cdda5160b9cf342a1e33f779fb56e13a9662c65def8a50c968629aa6f1e",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: create_vendor_credit_with_audit",
+        "exact function body/owner/path/anon-PUBLIC ACL: apply_vendor_credit_with_audit",
+        "exact function body/owner/path/anon-PUBLIC ACL: cancel_vendor_credit_with_audit",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 35,
+      "verified_at": "2026-12-03T23:16:28.951366+00:00"
+    },
+    {
+      "name": "ticket4_zz_vendor_crud_audit",
+      "version": "20261203231629",
+      "exit_code": 0,
+      "payload_sha256": "85e70f03b98eaf9cca5f805bf2362a4dcd8221eef72ed63dd66b6cc4bdfde535",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:30.264153+00:00",
+      "number": 18,
+      "file": "20261202_ticket4_zz_vendor_crud_audit.sql",
+      "file_sha256": "85e70f03b98eaf9cca5f805bf2362a4dcd8221eef72ed63dd66b6cc4bdfde535",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: create_vendor_with_audit",
+        "exact function body/owner/path/anon-PUBLIC ACL: update_vendor_with_audit",
+        "exact function body/owner/path/anon-PUBLIC ACL: set_vendor_preferred_with_audit",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 36,
+      "verified_at": "2026-12-03T23:16:31.056911+00:00"
+    },
+    {
+      "name": "ticket4_zzz_document_capture_audit",
+      "version": "20261203231631",
+      "exit_code": 0,
+      "payload_sha256": "eec89165c2c74f28f2f5905bd090754d60d3a476fd75b4b5029f8f297700d67e",
+      "sqlstates": [],
+      "notices": 7,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:32.312079+00:00",
+      "number": 19,
+      "file": "20261202_ticket4_zzz_document_capture_audit.sql",
+      "file_sha256": "eec89165c2c74f28f2f5905bd090754d60d3a476fd75b4b5029f8f297700d67e",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_lock_capture_document",
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_document_has_allocations",
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_update_document_capture",
+        "enabled trigger: ticket4_capture_document_lock",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match",
+        "exact parent-lock trigger coverage across 7 deployed relations"
+      ],
+      "ledger_count": 37,
+      "verified_at": "2026-12-03T23:16:33.101114+00:00"
+    },
+    {
+      "name": "ticket4_zzz_gl_coding_boundary",
+      "version": "20261203231633",
+      "exit_code": 0,
+      "payload_sha256": "f8f6286af11eaa89263e9389545be2fe591fa253dc5e1b5fe9a973f6f7da1a8d",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:34.231100+00:00",
+      "number": 20,
+      "file": "20261202_ticket4_zzz_gl_coding_boundary.sql",
+      "file_sha256": "f8f6286af11eaa89263e9389545be2fe591fa253dc5e1b5fe9a973f6f7da1a8d",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: override_gl_coding_with_audit",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 38,
+      "verified_at": "2026-12-03T23:16:35.022531+00:00"
+    },
+    {
+      "name": "ticket4_zzz_late_caller_guards",
+      "version": "20261203231635",
+      "exit_code": 0,
+      "payload_sha256": "829bebec649022dea3326d698cbe06242d3e7b757c38c17eecb4336dba9bb987",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:36.142085+00:00",
+      "number": 21,
+      "file": "20261202_ticket4_zzz_late_caller_guards.sql",
+      "file_sha256": "51b9312866b3f1a08a5c304ff1c43627abfc261517e46a96cbda3ecdd0b3bb09",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "nine guarded RPC ACLs + receipt tenant references"
+      ],
+      "ledger_count": 39,
+      "verified_at": "2026-12-03T23:16:36.921280+00:00"
+    },
+    {
+      "name": "ticket4_zzz_vendor_verification_boundary",
+      "version": "20261203231637",
+      "exit_code": 0,
+      "payload_sha256": "83c9b3377bec399eb4525576704847c8a52b30fc3b45057912f8b748f0987b42",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:37.997881+00:00",
+      "number": 22,
+      "file": "20261202_ticket4_zzz_vendor_verification_boundary.sql",
+      "file_sha256": "83c9b3377bec399eb4525576704847c8a52b30fc3b45057912f8b748f0987b42",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact verification/payment-hold guard injection; all other source retained"
+      ],
+      "ledger_count": 40,
+      "verified_at": "2026-12-03T23:16:38.803597+00:00"
+    },
+    {
+      "name": "ticket4_zzzz_ap_line_coding",
+      "version": "20261203231639",
+      "exit_code": 0,
+      "payload_sha256": "a260ec57337c3b3c7ce20d59e36fff417c888c912f7ceea9c986a5f2a4db19d2",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:39.963801+00:00",
+      "number": 23,
+      "file": "20261202_ticket4_zzzz_ap_line_coding.sql",
+      "file_sha256": "a260ec57337c3b3c7ce20d59e36fff417c888c912f7ceea9c986a5f2a4db19d2",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_save_ap_line_coding",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 41,
+      "verified_at": "2026-12-03T23:16:40.782374+00:00"
+    },
+    {
+      "name": "ticket4_zzzz_ap_reference_conversion",
+      "version": "20261203231641",
+      "exit_code": 0,
+      "payload_sha256": "a7ef74f7dfee6bf6d3014cef6c0d1c8d199635ac860a9a76d7148b8b796758c3",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:41.951597+00:00",
+      "number": 24,
+      "file": "20261202_ticket4_zzzz_ap_reference_conversion.sql",
+      "file_sha256": "a7ef74f7dfee6bf6d3014cef6c0d1c8d199635ac860a9a76d7148b8b796758c3",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_convert_ap_reference",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 42,
+      "verified_at": "2026-12-03T23:16:42.765219+00:00"
+    },
+    {
+      "name": "ticket4_zzzz_document_actions",
+      "version": "20261203231643",
+      "exit_code": 0,
+      "payload_sha256": "fba2b78a547acfe370c1afe1457943511584f07d02a9282a35aadda69b86b068",
+      "sqlstates": [],
+      "notices": 7,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:44.014107+00:00",
+      "number": 25,
+      "file": "20261202_ticket4_zzzz_document_actions.sql",
+      "file_sha256": "fba2b78a547acfe370c1afe1457943511584f07d02a9282a35aadda69b86b068",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_document_action_active_parent",
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_document_action",
+        "enabled trigger: ticket4_document_action_active_parent",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match",
+        "exact parent-lock trigger coverage across 7 deployed relations"
+      ],
+      "ledger_count": 43,
+      "verified_at": "2026-12-03T23:16:44.836467+00:00"
+    },
+    {
+      "name": "ticket4_approval_rule_action_guard",
+      "version": "20261203231645",
+      "exit_code": 0,
+      "payload_sha256": "c65d5c172f2edf43e46d1eb42ec916d6bd4887710075df8485f236ed5dd076d2",
+      "sqlstates": [],
+      "notices": 1,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:46.079159+00:00",
+      "number": 26,
+      "file": "20261203_ticket4_approval_rule_action_guard.sql",
+      "file_sha256": "c65d5c172f2edf43e46d1eb42ec916d6bd4887710075df8485f236ed5dd076d2",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_approval_rule_actions_are_human_safe",
+        "enabled trigger: ticket4_approval_rule_human_decision",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 44,
+      "verified_at": "2026-12-03T23:16:47.108162+00:00"
+    },
+    {
+      "name": "ticket4_manual_chart_of_accounts",
+      "version": "20261203231647",
+      "exit_code": 0,
+      "payload_sha256": "56e5fd7927eeb1f4ab79f0416ef8a9a3429b2a4c953e8e965999049612732d69",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:48.249868+00:00",
+      "number": 27,
+      "file": "20261203_ticket4_manual_chart_of_accounts.sql",
+      "file_sha256": "56e5fd7927eeb1f4ab79f0416ef8a9a3429b2a4c953e8e965999049612732d69",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_mutate_chart_of_account",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 45,
+      "verified_at": "2026-12-03T23:16:49.054262+00:00"
+    },
+    {
+      "name": "ticket4_save_coding_rule",
+      "version": "20261203231649",
+      "exit_code": 0,
+      "payload_sha256": "6fb99c4bf6ebd21f054da6b2c82b49cedae969960328e75d4ca16c4341969b28",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:50.196346+00:00",
+      "number": 28,
+      "file": "20261203_ticket4_save_coding_rule.sql",
+      "file_sha256": "6fb99c4bf6ebd21f054da6b2c82b49cedae969960328e75d4ca16c4341969b28",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_create_coding_rule",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 46,
+      "verified_at": "2026-12-03T23:16:51.013410+00:00"
+    },
+    {
+      "name": "ticket4_secure_email_address",
+      "version": "20261203231651",
+      "exit_code": 0,
+      "payload_sha256": "4567522a1b3196d82d3dfdd7d0f2b71fccfe0780496fd4aaebe0558cc8f078ee",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:52.249748+00:00",
+      "number": 29,
+      "file": "20261203_ticket4_secure_email_address.sql",
+      "file_sha256": "4567522a1b3196d82d3dfdd7d0f2b71fccfe0780496fd4aaebe0558cc8f078ee",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_manage_ap_email_address",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 47,
+      "verified_at": "2026-12-03T23:16:53.159731+00:00"
+    },
+    {
+      "name": "ticket4_seed_chart",
+      "version": "20261203231653",
+      "exit_code": 0,
+      "payload_sha256": "06d6fe71fbb69da63bf68a02b100d28e695c978f66015a53efcdd451379cfbce",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:54.300764+00:00",
+      "number": 30,
+      "file": "20261203_ticket4_seed_chart.sql",
+      "file_sha256": "06d6fe71fbb69da63bf68a02b100d28e695c978f66015a53efcdd451379cfbce",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_seed_chart_of_accounts",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 48,
+      "verified_at": "2026-12-03T23:16:55.120251+00:00"
+    },
+    {
+      "name": "ticket4_select_invoice",
+      "version": "20261203231655",
+      "exit_code": 0,
+      "payload_sha256": "8e725460c4df966c76fd71832264101590409e7264f5e1dee505dab9a22a79d0",
+      "sqlstates": [],
+      "notices": 0,
+      "server_error": false,
+      "executed_at": "2026-12-03T23:16:56.242744+00:00",
+      "number": 31,
+      "file": "20261203_ticket4_select_invoice.sql",
+      "file_sha256": "8e725460c4df966c76fd71832264101590409e7264f5e1dee505dab9a22a79d0",
+      "status": "APPLIED_AND_VERIFIED",
+      "checks": [
+        "exact function body/owner/path/anon-PUBLIC ACL: ticket4_select_ap_invoice",
+        "all explicitly granted/revoked API/service/PUBLIC ACLs match"
+      ],
+      "ledger_count": 49,
+      "verified_at": "2026-12-03T23:16:57.051692+00:00"
+    }
+  ],
+  "applied_operation_count_this_run": 19,
+  "target_after": {
+    "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+    "oid": "30375",
+    "body": "\ndeclare\n    v_workspace_id uuid;\nbegin\n    -- Explicitly retain trusted service-role calls without a JWT user subject.\n    if auth.role() is distinct from 'service_role' then\n        if auth.role() is distinct from 'authenticated'\n           or auth.uid() is null\n           or p_user_id is null\n           or auth.uid() is distinct from p_user_id then\n            raise exception 'Not authorized' using errcode = '42501';\n        end if;\n    end if;\n\n    update public.onboarding_drafts as d\n       set workspace_id = coalesce(d.workspace_id, pg_catalog.gen_random_uuid()),\n           updated_at = pg_catalog.now()\n     where d.user_id = p_user_id\n       and d.completed = false\n    returning d.workspace_id into v_workspace_id;\n\n    return v_workspace_id;\nend;\n",
+    "owner": "postgres",
+    "config": [
+      "search_path=pg_catalog, pg_temp"
+    ],
+    "strict": false,
+    "comment": null,
+    "definer": true,
+    "body_md5": "268bfa2958e47c0139c82a75ff9ad1f9",
+    "language": "plpgsql",
+    "parallel": "u",
+    "definition": "CREATE OR REPLACE FUNCTION public.claim_onboarding_workspace(p_user_id uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'pg_temp'\nAS $function$\ndeclare\n    v_workspace_id uuid;\nbegin\n    -- Explicitly retain trusted service-role calls without a JWT user subject.\n    if auth.role() is distinct from 'service_role' then\n        if auth.role() is distinct from 'authenticated'\n           or auth.uid() is null\n           or p_user_id is null\n           or auth.uid() is distinct from p_user_id then\n            raise exception 'Not authorized' using errcode = '42501';\n        end if;\n    end if;\n\n    update public.onboarding_drafts as d\n       set workspace_id = coalesce(d.workspace_id, pg_catalog.gen_random_uuid()),\n           updated_at = pg_catalog.now()\n     where d.user_id = p_user_id\n       and d.completed = false\n    returning d.workspace_id into v_workspace_id;\n\n    return v_workspace_id;\nend;\n$function$\n",
+    "volatility": "v"
+  },
+  "tests": {
+    "backend": {
+      "passed": 2033,
+      "skipped": 1,
+      "failures": 0,
+      "seconds": 181.33,
+      "skip": "tests/test_live_staging_ticket4_api.py:20 opt-in hosted API test",
+      "warning": "Existing Starlette/httpx deprecation warning"
+    },
+    "focused_remediation": {
+      "passed": 25,
+      "failed": 0,
+      "seconds": 2.36
+    },
+    "frontend": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "typecheck_exit": 127,
+      "lint_exit": 127,
+      "blocker": "tsc and eslint unavailable; no dependencies installed"
+    },
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "canonical_manifest": {
+      "files": 73,
+      "local": "PASS",
+      "generic_remote": "SKIPPED; native independent ledger reconciliation passed"
+    }
+  },
+  "runtime_configuration": {
+    "observed_names": [
+      "STAGING_DATABASE_URL"
+    ],
+    "missing_for_HTTP_Auth_Storage": [
+      "SUPABASE_URL",
+      "SUPABASE_ANON_KEY",
+      "SUPABASE_SERVICE_KEY",
+      "SECRET_KEY"
+    ],
+    "additional_worker_requirements": [
+      "REDIS_URL",
+      "TRUSTED_WORKER_URL",
+      "TRUSTED_WORKER_KEY"
+    ],
+    "real_MFA_session_configured": false,
+    "no_credentials_values_recorded": true
+  },
+  "acceptance": [
+    {
+      "ac": 1,
+      "status": "PASS",
+      "evidence": "Fresh hosted catalog: all 91 public tables RLS enabled; Storage RLS retained"
+    },
+    {
+      "ac": 2,
+      "status": "BLOCKED",
+      "evidence": "Remediation role-switch behavior and active-member RLS revocation pass; genuine Auth/session/MFA and runtime credential separation not verified"
+    },
+    {
+      "ac": 3,
+      "status": "BLOCKED",
+      "evidence": "Symmetric hosted SQL document/search/Storage-metadata isolation passes; HTTP export/download, physical Storage objects and hosted jobs matrix unavailable"
+    },
+    {
+      "ac": 4,
+      "status": "BLOCKED",
+      "evidence": "Local worker provenance tests in full backend suite pass; isolated hosted queue/worker/controlled-sink credentials not configured"
+    },
+    {
+      "ac": 5,
+      "status": "PASS",
+      "evidence": "Audit index definitions retained; all 446 public indexes valid/ready; payment actor/status indexes installed"
+    },
+    {
+      "ac": 6,
+      "status": "BLOCKED",
+      "evidence": "Bootstrap foreign/missing/completed denial diagnostics and document RLS non-disclosure pass; genuine HTTP/Storage signed/download denial equivalence outstanding"
+    },
+    {
+      "ac": 7,
+      "status": "FAIL",
+      "evidence": "Submission, coding approval, exception resolve/waive and durable reset/dispatch remain fail-closed; migrations do not deliver missing successful atomic workflows"
+    },
+    {
+      "ac": 8,
+      "status": "PASS",
+      "evidence": "Three hosted rollback-only membership/group/invitation, delegation and authority SQL suites passed with same-org audit/reference and foreign/missing checks; 164 FKs validated; local failure/rollback tests pass"
+    }
+  ],
+  "verifier_diagnostics": [
+    {
+      "finding": "Initial final-audit allowlist omitted approved legacy helper EXECUTE revocation",
+      "resolution": "Compared approved migration 29 line 37; included explicit ACL-only deltas, while body/owner/path remained unchanged. No database repair."
+    },
+    {
+      "finding": "Initial final-audit assertion incorrectly disallowed pre-existing PUBLIC/anon EXECUTE on invoker extension routines",
+      "resolution": "Verified identical baseline metadata; check now rejects PUBLIC/anon on SECURITY DEFINER and newly changed application functions. No grant changes or bypass of a product security failure."
+    }
+  ],
+  "transaction_convention": "New ledger rows appended atomically with approved DDL. Remediation ledger stores exact approved full file/hash; only its outer BEGIN/COMMIT were runner-managed so the ledger append shares the transaction. Migration 21 uses the established package plan wrapper-normalized payload/hash. Source files untouched.",
+  "protected_counts_after_cleanup": {
+    "documents": 0,
+    "audit_logs": 0,
+    "goods_receipts": 0,
+    "invoice_codings": 0,
+    "purchase_orders": 0,
+    "approval_workflows": 0,
+    "payment_instructions": 0,
+    "purchase_order_lines": 0,
+    "document_po_line_allocations": 0,
+    "document_receipt_line_allocations": 0,
+    "document_purchase_order_allocations": 0
+  },
+  "no_production_access": true,
+  "no_historical_replay_or_ledger_edits": true,
+  "no_backup_or_decryption_repeated": true,
+  "no_dependency_install_or_git_publication_or_deployment": true
+}

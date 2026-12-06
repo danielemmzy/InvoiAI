@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from abc import ABC
 from abc import abstractmethod
 from email.utils import parsedate_to_datetime
@@ -20,6 +21,8 @@ from app.integrations.base.exceptions import (
     RateLimitError,
     TokenExpiredError,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class BaseAPIClient(ABC):
@@ -109,17 +112,45 @@ class BaseAPIClient(ABC):
             params=params,
         )
 
+    async def request_json(
+        self,
+        method: str,
+        endpoint: str,
+        *,
+        json: dict | None = None,
+        headers: dict[str, str] | None = None,
+        idempotent: bool = False,
+    ) -> dict:
+        """Issue a request with per-call headers.
+
+        Used by providers that add a mutation idempotency header
+        (``Idempotency-Key``) instead of a query parameter.
+        """
+
+        return await self._request(
+            method, endpoint, json=json, extra_headers=headers, idempotent=idempotent
+        )
+
     async def post(
         self,
         endpoint: str,
         *,
         json: dict | None = None,
+        idempotent: bool = False,
     ) -> dict:
+        """POST an endpoint.
+
+        ``idempotent`` must only be true when the request carries a provider
+        idempotency token that makes a repeat safe. A blind retry of a create
+        call is how duplicate external financial transactions are produced, so
+        an uncertain outcome is surfaced to the durable-intent layer instead.
+        """
 
         return await self._request(
             "POST",
             endpoint,
             json=json,
+            idempotent=idempotent,
         )
 
     async def put(
@@ -162,20 +193,62 @@ class BaseAPIClient(ABC):
     # Request
     # =====================================================
 
+    async def refresh_credentials(self) -> bool:
+        """Force-refresh the provider credential after a 401.
+
+        Providers that can refresh override this. Returning True means the next
+        attempt uses a new access token. Returning False keeps the 401 fatal.
+        """
+
+        return False
+
+    async def _force_refresh(self, oauth, provider) -> bool:
+        """Refresh once through the token service, never surfacing credentials."""
+
+        tokens = getattr(self, "tokens", None)
+        org_id = getattr(self, "org_id", None)
+        if tokens is None or org_id is None:
+            return False
+        try:
+            await tokens.get_access_token(
+                org_id=org_id, provider=provider, oauth=oauth, force=True
+            )
+        except Exception:  # noqa: BLE001 - the original 401 stays the caller's error
+            logger.warning(
+                "oauth_force_refresh_failed provider=%s", provider, exc_info=False
+            )
+            return False
+        return True
+
     async def _request(
         self,
         method: str,
         endpoint: str,
+        idempotent: bool = False,
+        extra_headers: dict[str, str] | None = None,
         **kwargs: Any,
     ) -> dict:
 
         url = f"{self.base_url}{endpoint}"
 
-        headers = await self.headers()
+        # Only a safe method or an explicitly idempotent mutation may be
+        # retried automatically after an uncertain outcome.
+        retry_uncertain = method in {"GET", "HEAD"} or idempotent
 
         last_error: Exception | None = None
 
+        # A 401 rejects the request at the provider's authentication layer, so
+        # nothing was created and exactly one forced-refresh retry is safe even
+        # for a create call. It is bounded: one refresh, then the 401 is final
+        # (INV-F43: an expired or unrecorded token must not become a permanent
+        # synchronization failure).
+        auth_retries_left = 1
+
         for attempt in range(self.max_retries):
+
+            headers = await self.headers()
+            if extra_headers:
+                headers = {**headers, **extra_headers}
 
             try:
 
@@ -198,6 +271,12 @@ class BaseAPIClient(ABC):
 
                     return response.json()
 
+                if response.status_code == 401 and auth_retries_left:
+                    auth_retries_left -= 1
+                    if await self.refresh_credentials():
+                        continue
+                    self._raise_for_status(response)
+
                 if response.status_code == 429:
 
                     if attempt == self.max_retries - 1:
@@ -210,7 +289,7 @@ class BaseAPIClient(ABC):
 
                 if response.status_code >= 500:
 
-                    if attempt == self.max_retries - 1:
+                    if attempt == self.max_retries - 1 or not retry_uncertain:
                         self._raise_for_status(response)
 
                     await self._sleep(self._backoff_seconds(attempt))
@@ -226,9 +305,9 @@ class BaseAPIClient(ABC):
 
                 last_error = exc
 
-                if attempt == self.max_retries - 1:
+                if attempt == self.max_retries - 1 or not retry_uncertain:
                     raise APIError(
-                        "Network request failed."
+                        "Network request failed; the outcome is unknown."
                     ) from exc
 
                 await self._sleep(self._backoff_seconds(attempt))

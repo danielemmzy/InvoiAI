@@ -35,11 +35,11 @@ def _row(**overrides):
         "org_id": str(ORG),
         "created_at": now,
         "updated_at": now,
-        "name": "Auto approve small bills",
+        "name": "Hold small bills for review",
         "scope": "bill",
         "approver_type": "role",
         "approver_role": "approver",
-        "actions": [{"type": "auto_approve", "reason": "below threshold"}],
+        "actions": [{"type": "block", "reason": "below threshold"}],
     }
     row.update(overrides)
     return row
@@ -60,7 +60,7 @@ async def test_build_plan_loads_active_rules_for_the_scope():
     assert plan == []
     assert mode == "sequential"
     assert decision is not None
-    assert decision.decision == "approve"
+    assert decision.decision == "block"
 
 
 @pytest.mark.asyncio
@@ -86,7 +86,7 @@ async def test_null_defaulted_columns_fall_back_to_model_defaults():
     )
 
     assert decision is not None
-    assert decision.decision == "approve"
+    assert decision.decision == "block"
 
 
 @pytest.mark.asyncio

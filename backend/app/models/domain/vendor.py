@@ -15,7 +15,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import field_validator, Field
 
 from app.core.enum.database import RiskLevel
 from app.core.enum.database import IntegrationProvider
@@ -188,6 +188,9 @@ class Vendor(TimestampedEntity):
 
     rejection_count: int = 0
 
+    # The column's database default is an empty *array* (`'[]'::jsonb`) while the API
+    # publishes an object; a vendor created without statistics therefore failed every
+    # read (INV-F69). An empty array means "no trend data", which is the empty object.
     monthly_spend_trend: JsonDict = Field(default_factory=dict)
 
     spend_category_breakdown: JsonDict = Field(default_factory=dict)
@@ -236,9 +239,50 @@ class Vendor(TimestampedEntity):
 
     is_active: bool = True
 
-    synced_at: datetime | None = None
+    # The authoritative staging table names these `last_synced_at` and
+    # `external_updated_at`; the model used names that do not exist, so a write carrying
+    # them fails and the stored values were never read (INV-F68).
+    last_synced_at: datetime | None = None
 
-    last_modified_external: datetime | None = None
+    external_updated_at: datetime | None = None
+
+    # Present in the table and read with select("*"); undeclared columns fail the read.
+    credit_limit: Decimal | None = None
+
+    # The statistics columns are nullable because they are computed lazily: a supplier
+    # with no history has no median, not a median of zero. They are normalised to zero
+    # here because every consumer (vendor memory text, the vendor response schema) treats
+    # them as a number and the API contract publishes a number, not null (INV-F68).
+    @field_validator("monthly_spend_trend", mode="before")
+    @classmethod
+    def _empty_trend_is_empty_map(cls, value: Any) -> Any:
+        if isinstance(value, list) and not value:
+            return {}
+        return value
+
+    @field_validator(
+        "total_spend",
+        "average_spend",
+        "median_spend",
+        "largest_amount",
+        "smallest_amount",
+        "stddev_spend",
+        "price_volatility",
+        mode="before",
+    )
+    @classmethod
+    def _null_statistic_is_zero(cls, value: Any) -> Any:
+        return Decimal("0") if value is None else value
+
+    @property
+    def synced_at(self) -> datetime | None:
+        """Backwards-compatible name for the stored `last_synced_at`."""
+
+        return self.last_synced_at
+
+    @property
+    def last_modified_external(self) -> datetime | None:
+        return self.external_updated_at
 
     tags: list[str] = Field(default_factory=list)
 

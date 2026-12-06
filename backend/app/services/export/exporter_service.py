@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
+from app.core.error_handler import DocumentNotFoundError, ValidationError
 from app.repositories.document.document_repository import DocumentRepository
 from app.services.export.csv_exporter import CSVExporter
 from app.services.export.excel_exporter import ExcelExporter
@@ -59,7 +60,7 @@ class ExportService:
         )
 
         if not document:
-            raise ValueError("Document not found.")
+            raise DocumentNotFoundError()
 
         _line_items = await self.documents.get_document_line_items(
             document_id,
@@ -81,7 +82,10 @@ class ExportService:
             )
 
         else:
-            raise ValueError(f"Unsupported export format '{export_format}'.")
+            raise ValidationError(
+                f"Unsupported export format '{export_format}'.",
+                code="UNSUPPORTED_EXPORT_FORMAT",
+            )
 
         await self.documents.update_export(
             document_id=document_id,
@@ -106,7 +110,7 @@ class ExportService:
         )
 
         if not document:
-            raise ValueError("Document not found.")
+            raise DocumentNotFoundError()
 
         line_items = await self.documents.get_document_line_items(
             document_id,
@@ -141,7 +145,7 @@ class ExportService:
         )
 
         if not document:
-            raise ValueError("Document not found.")
+            raise DocumentNotFoundError()
 
         line_items = await self.documents.get_document_line_items(
             document_id,
@@ -174,7 +178,7 @@ class ExportService:
         )
 
         if not document:
-            raise ValueError("Document not found.")
+            raise DocumentNotFoundError()
 
         line_items = await self.documents.get_document_line_items(
             document_id,

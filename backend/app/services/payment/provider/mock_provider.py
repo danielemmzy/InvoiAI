@@ -22,6 +22,22 @@ from app.services.payment.provider.base import (
 )
 
 
+#: The only environments in which the mock rail may release funds.
+MOCK_PAYMENT_ENVIRONMENTS = frozenset({"development", "dev", "test", "testing"})
+
+
+def mock_payments_allowed() -> bool:
+    """Fail-closed guard for the mock payment rail.
+
+    ``DEBUG`` is deliberately not consulted: a truthy debug flag in a staging or
+    production process must never be enough to release funds.
+    """
+
+    from app.core.config import settings
+
+    return settings.environment.strip().lower() in MOCK_PAYMENT_ENVIRONMENTS
+
+
 class MockPaymentProvider(PaymentProvider):
     name = "mock"
 

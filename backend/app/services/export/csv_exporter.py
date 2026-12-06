@@ -16,12 +16,20 @@ No repositories.
 from __future__ import annotations
 
 import csv
+from collections.abc import Mapping
 from io import StringIO
 
 from app.models.domain.document import (
     Document,
     DocumentLineItem,
 )
+
+
+def _value(item: DocumentLineItem | Mapping[str, object], name: str):
+    """Line items arrive as domain models or raw repository rows."""
+    if isinstance(item, Mapping):
+        return item.get(name)
+    return getattr(item, name, None)
 
 
 class CSVExporter:
@@ -98,14 +106,14 @@ class CSVExporter:
 
             writer.writerow(
                 [
-                    item.description,
-                    item.quantity,
-                    item.unit_price,
-                    item.amount,
-                    item.tax_amount,
-                    item.discount,
-                    item.category,
-                    item.sku,
+                    _value(item, "description"),
+                    _value(item, "quantity"),
+                    _value(item, "unit_price"),
+                    _value(item, "amount"),
+                    _value(item, "tax_amount"),
+                    _value(item, "discount"),
+                    _value(item, "category"),
+                    _value(item, "sku"),
                 ]
             )
 

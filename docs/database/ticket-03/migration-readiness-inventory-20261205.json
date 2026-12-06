@@ -1,0 +1,743 @@
+{
+  "project": "woobcttpojvnegwnheds",
+  "live_reverified": false,
+  "recorded_latest_boundary": {
+    "rows": 53,
+    "version": "20261204102949",
+    "name": "ticket4_embedding_caller_read"
+  },
+  "manifest_count": 89,
+  "file_count": 89,
+  "manifest_parity": true,
+  "inventory": [
+    {
+      "file": "20260926_industry_standard_org_approval_controls.sql",
+      "sha256": "b4a4967f3011e95fca7dabc824ee391c516d479a14c02c43585743e23b4f9d58",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20260927_document_intake_explicit_processing.sql",
+      "sha256": "33cdf612e949299088e1cf9ae6b00c5e722036ef38fdc9bae51a32f38e29d204",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20260927_document_type_intake_recognition.sql",
+      "sha256": "84696c5018828157d83fb492345025930b075b27439abc432bbb825f7d909ed5",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20260928_document_capture_and_editing.sql",
+      "sha256": "c4d313a0f3306e21437947029af26d74bd7b1fce5f51a4fe617ee6ad1abeb8a8",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261009_vendor_credits.sql",
+      "sha256": "6aa764e58bb05d107d2c31776bb0a4dfceabc2c364694927aa8a9507529cec55",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261010_ap_bill_sync_reliability.sql",
+      "sha256": "9e821cfc35064a42b3ed7600cc2f4c0006381a5f104d7b239100371e09d57c6b",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261010_ap_email_intake_idempotency.sql",
+      "sha256": "15a64ee815fb065facb691c995766c01a6e5e987e43657dc9cc22acf40d3f17c",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261010_payment_lifecycle_hardening.sql",
+      "sha256": "b6f48b806bcade3ac0182ba3ca7a6937da3b31aff8a17f99eb8dd77578980196",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261011_accounting_tax_code_mappings.sql",
+      "sha256": "d4697840cfbaa53968a5b24a7fda7cf75b18f4d0ba2085827e0ea73093502046",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261012_tenant_isolation_rls_and_audit_indexes.sql",
+      "sha256": "6fa5867e6ddbbe5b82ab423cae9e55079dbe137b80b1e30a85344e26b9566c82",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261013_auth_email_otp_verification.sql",
+      "sha256": "1ab16dc64c4f512ab022aef6007b41a5b9e2cabd66081787a7a240cd4daa50b8",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261014_onboarding_drafts.sql",
+      "sha256": "7fea68df5ddd4aa67f14c02c802eec4f33758caa58bd35198a1e06cb741a1e7d",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261109_ap_coding_reasoning.sql",
+      "sha256": "dcb127d2722553aeb6fefa07f2f99e644f9e470e1affe1cbdcb328ac6f942c73",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261109_ap_email_address_rotation.sql",
+      "sha256": "fef765e6903e74b8bda93e5b237d80ebbe307d65a9c789b80af8c985decc8429",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261109_ap_email_intake_rate_limit.sql",
+      "sha256": "ffaf4480cff7a2cc4f99a8aa95198c1187fb1881b6fc8b86af86f64f71570af6",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261109_private_documents_bucket.sql",
+      "sha256": "6b3dc1e5ad270c693c28f99c4c2e8e362a80b4f9421d6ac89ef8736f88dd4b18",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261109_resumable_business_onboarding.sql",
+      "sha256": "141ecb80f4e695ee37580358bcaab7054663fef9e20cdd613e61051c3712fac1",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261110_admin_mfa_recovery.sql",
+      "sha256": "f954df1dcf045c09b03fcd17b11407f8921598655c8712f58d27eb7c29fa9f5d",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261110_purchase_order_00_org_number.sql",
+      "sha256": "3712855d6354e1d13870aec5317bdb017e21c98dbb67d70ba34f0a44d242eadd",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261110_purchase_order_lines_and_atomic_receipts.sql",
+      "sha256": "982af7e9aa61a577754a9967bcbfea00da7f494905b4fb3fda620dafb55cc731",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261110_vendor_supplier_lifecycle.sql",
+      "sha256": "e146c755838c2d842752c8f4effa4b3d8ba069ac2d3f8fcb341b84003def1569",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261111_atomic_member_seat_capacity.sql",
+      "sha256": "adc4e45158f51f5f893223e2bfd10ad1143f1fbe327a1eecacd14eb6c06d1caf",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261111_document_match_allocations.sql",
+      "sha256": "bff0932d9f78e649944865a5b2c9a7529243d6c5dcb39a289e4f0fce64ae0060",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261116_coding_rule_match_counts_batch.sql",
+      "sha256": "3de89e626b880cbc7ab206b7e541ca982ba0a75a31304d8a24b28b625d50f695",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261125_ap_dashboard_invoice_query.sql",
+      "sha256": "7970a92b1ff630f897d19f668266635b1d536dd7ad1856f8d988ef7b4c760fe0",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261125_work_queue_exception_approval_pagination.sql",
+      "sha256": "b968526456b94dd4d6d012b47b57595654cf7930d6f56166d9cafa573e5440d2",
+      "status": "historical_baseline_attribution_not_verified_per_file",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261129_onboarding_workspace_atomic_completion.sql",
+      "sha256": "0c39e1894b3c3eb6970870436b0547f27cbe2993d91cb61c4a53756f04535076",
+      "status": "ledger_named_variant_do_not_replay",
+      "recorded_ledger_version": "20261129170147",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261129_org_member_rls_recursion.sql",
+      "sha256": "8721e7a51da5fa158d1e7cd08b5e45864df48ba0c12420c0ced1edea031f52ee",
+      "status": "ledger_named_variant_do_not_replay",
+      "recorded_ledger_version": "20261129064330",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261129_same_org_foreign_keys.sql",
+      "sha256": "57605e17600b6f0b2b771b3a23d0d22dad6dd7d92c2965dc3f87b9f6c318ae3a",
+      "status": "ledger_named_variant_do_not_replay",
+      "recorded_ledger_version": "20261129085516",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261130_atomic_member_removal_audit.sql",
+      "sha256": "6e4b9ff6943222b05e1baee0e801f5396e760a1593ef3f332aab5a90e9817641",
+      "status": "matching_installed_effect_no_ledger_replay",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261201_atomic_approval_authority_audit.sql",
+      "sha256": "ce998e31a24987ced157256952956bf12740f9adcf3c4c8c739b1ba22e6b67e6",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261201165822",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261201_atomic_approval_delegation_audit.sql",
+      "sha256": "050b7d264203a61a37c0c57d744df052deebfa53c0f690daa90c3e8b2216a1f6",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261201162950",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261201_ticket4_00_org_role_compatibility.sql",
+      "sha256": "761fdcf5000b05f77335b0614782216c88b9271d489326004814cfdb998acbd4",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261202021754",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261201_ticket4_api_table_privileges.sql",
+      "sha256": "4660320c405f1e7138f1c42a773be7d4c2c9c1073f5bc6cb437284d95c7237ad",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261201205527",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261201_ticket4_group_role_audit.sql",
+      "sha256": "aecb3c0c1c2af9515a42ce633c8a87be465964d6ce23066f8a91acc1309872ca",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261202021852",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261201_ticket4_invitation_audit.sql",
+      "sha256": "367c5e3124bed4f87d7cbfbf40e2ea5d0ace6d5e641795863fcd6cf4bd46a350",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261202022040",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261201_ticket4_membership_audit.sql",
+      "sha256": "59a8480343fc239280779b22203f01997b604969cede1096ebc972798ae563ef",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261202021939",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261201_ticket4_role_definition_audit.sql",
+      "sha256": "fd790a61aeffe5f00b879f34e279f1a97088198eb812ac62715ab01caff650d5",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261201210122",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_ac7_approval_transactions.sql",
+      "sha256": "20ff974041ca99007267978debf9818c85a9ad81b9f86860587112012196d2f7",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185208",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_ac7_atomic_workspace.sql",
+      "sha256": "b1b5c47c991784cf5b0b496f3453c5f23ac931a51b96096ca7eead8116e6091e",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185209",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_ac7_financial_audit.sql",
+      "sha256": "944732330b3e4d0b8150d97c45096b36475f04232cb9a415dc95f4b1d32b2fa1",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185210",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_ac7_gl_coding_audit.sql",
+      "sha256": "b418964c02cbac36988e75971f04e07e8b52e8fddb6dd2121bbeaf10aefa0df4",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185511",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_ac7_payment_instruction.sql",
+      "sha256": "d90577827c19e22718d3b2e8577d09351ef45f2b86a2fc2c8e406fcc6de11f4d",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185514",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_ac7_vendor_lifecycle.sql",
+      "sha256": "7790b6be89849e60de0f4b888eeaf1bc902e0ace365f30013434cc171daaef8b",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185516",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_approval_rule_audit.sql",
+      "sha256": "0c4b57469a31c1a63782a662ecabf73be740b430dd101ad16e1bf8f9e7992942",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185520",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_audit_envelope.sql",
+      "sha256": "f5b649f72f31fd29b4174087304235c12547caeb0bd2451d1dbb01192a0161ed",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185522",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_request_actor_guard.sql",
+      "sha256": "c6fa44b32db2c23afdf4a6c57470b5f81812c4d00a0de20dcabd514c37eed050",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185525",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_security_events.sql",
+      "sha256": "cebd86378299a7348a59db18df45a11e7032d154f25f57de4334c4f353ee5e7b",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185527",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_settings_audit.sql",
+      "sha256": "8068726158006b385f5d27ecc1c42bda9b7ebc46f6c6d903b0e4caa9b0617580",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261202023319",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_workspace_bootstrap_audit.sql",
+      "sha256": "e62af7aa684c49274d2aad1e076c71febd119d029c5a91da204fd2399e1fd5a3",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185530",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_y_document_caller.sql",
+      "sha256": "6386d4bcad594c50495c33a69eabbf1d96d348cd6f3bacc18c578344957024af",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203185533",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_z_caller_permissions.sql",
+      "sha256": "0873debf36ba07ae85d63ce2671a597e4efce3555d9b4d771071693d4326a19a",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203223543",
+      "recorded_hash_matches": false,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zz_goods_receipt_audit.sql",
+      "sha256": "cdf38f659705ddc39145b582821b505e91ac57b8a93e296c1f332064a73f3f99",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231610",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zz_payment_event_audit.sql",
+      "sha256": "b7de11881005b8a672cbf75fa098707a24cb56b031a1c904de5100a94aad98c4",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231623",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zz_purchase_order_audit.sql",
+      "sha256": "f846cc51676e43ba13349f27d5b6616939a857c3910b6566afef277690549760",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231625",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zz_vendor_credit_audit.sql",
+      "sha256": "fc2b2cdda5160b9cf342a1e33f779fb56e13a9662c65def8a50c968629aa6f1e",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231627",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zz_vendor_crud_audit.sql",
+      "sha256": "85e70f03b98eaf9cca5f805bf2362a4dcd8221eef72ed63dd66b6cc4bdfde535",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231629",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zzz_document_capture_audit.sql",
+      "sha256": "eec89165c2c74f28f2f5905bd090754d60d3a476fd75b4b5029f8f297700d67e",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231631",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zzz_gl_coding_boundary.sql",
+      "sha256": "f8f6286af11eaa89263e9389545be2fe591fa253dc5e1b5fe9a973f6f7da1a8d",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231633",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zzz_late_caller_guards.sql",
+      "sha256": "51b9312866b3f1a08a5c304ff1c43627abfc261517e46a96cbda3ecdd0b3bb09",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231635",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zzz_vendor_verification_boundary.sql",
+      "sha256": "83c9b3377bec399eb4525576704847c8a52b30fc3b45057912f8b748f0987b42",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231637",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zzzz_ap_line_coding.sql",
+      "sha256": "a260ec57337c3b3c7ce20d59e36fff417c888c912f7ceea9c986a5f2a4db19d2",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231639",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zzzz_ap_reference_conversion.sql",
+      "sha256": "a7ef74f7dfee6bf6d3014cef6c0d1c8d199635ac860a9a76d7148b8b796758c3",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231641",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261202_ticket4_zzzz_document_actions.sql",
+      "sha256": "fba2b78a547acfe370c1afe1457943511584f07d02a9282a35aadda69b86b068",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231643",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261203_email_otp_hardening.sql",
+      "sha256": "43db618d8550cf6b714d8aab8b389d9ab134c1137ed262bbcc9696caa6812744",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261203090531",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261203_ticket4_approval_rule_action_guard.sql",
+      "sha256": "c65d5c172f2edf43e46d1eb42ec916d6bd4887710075df8485f236ed5dd076d2",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231645",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261203_ticket4_legacy_function_grants.sql",
+      "sha256": "30296c0885c67ed5913e041e7d0cfbd8c76adfa855a1b678e1b8967714ce2dac",
+      "status": "ledger_exact",
+      "recorded_ledger_version": "20261203083143",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261203_ticket4_manual_chart_of_accounts.sql",
+      "sha256": "56e5fd7927eeb1f4ab79f0416ef8a9a3429b2a4c953e8e965999049612732d69",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231647",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261203_ticket4_public_truncate_guard.sql",
+      "sha256": "86d743ed2fc4264d19ab1881359ac3d8442f1a28f34567dce79e13548b498d5d",
+      "status": "ledger_atomic_body_exact",
+      "recorded_ledger_version": "20261203082831",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/staging-migration-inventory-20261203.json"
+    },
+    {
+      "file": "20261203_ticket4_save_coding_rule.sql",
+      "sha256": "6fb99c4bf6ebd21f054da6b2c82b49cedae969960328e75d4ca16c4341969b28",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231649",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261203_ticket4_secure_email_address.sql",
+      "sha256": "4567522a1b3196d82d3dfdd7d0f2b71fccfe0780496fd4aaebe0558cc8f078ee",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231651",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261203_ticket4_seed_chart.sql",
+      "sha256": "06d6fe71fbb69da63bf68a02b100d28e695c978f66015a53efcdd451379cfbce",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231653",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261203_ticket4_select_invoice.sql",
+      "sha256": "8e725460c4df966c76fd71832264101590409e7264f5e1dee505dab9a22a79d0",
+      "status": "applied_recorded_payload_reconciled_do_not_replay",
+      "recorded_ledger_version": "20261203231655",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/proofs/approved-remediation-rollout-20261203.json"
+    },
+    {
+      "file": "20261204_ticket4_ac7_00_dispatch.sql",
+      "sha256": "763624ac02ed619b716ff0eef092475296945c346c7138461beb3eddf8c05bcf",
+      "status": "applied_recorded_do_not_replay",
+      "recorded_ledger_version": "20261204064828",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/ac7-staging-rollout-20261204.md"
+    },
+    {
+      "file": "20261204_ticket4_ac7_10_human_workflows.sql",
+      "sha256": "fe94fd4a0b9f0dace088cb5ad1b8f8b34acb432154400e34c3fb4c64dced7a25",
+      "status": "applied_recorded_do_not_replay",
+      "recorded_ledger_version": "20261204064920",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/ac7-staging-rollout-20261204.md"
+    },
+    {
+      "file": "20261204_ticket4_ac7_20_exception_workflows.sql",
+      "sha256": "2616f9949c40221148d6ffb1f1531dd3b6d4d38d3c03e62438adfb3d2a364309",
+      "status": "applied_recorded_do_not_replay",
+      "recorded_ledger_version": "20261204064928",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/ac7-staging-rollout-20261204.md"
+    },
+    {
+      "file": "20261204_ticket4_embedding_caller_read.sql",
+      "sha256": "e85b37fd79b65902ef5fa180db814810520cf4e6694bcc95102fc9fed7e2b971",
+      "status": "applied_recorded_do_not_replay",
+      "recorded_ledger_version": "20261204102949",
+      "recorded_hash_matches": true,
+      "evidence": "docs/database/ticket-04/ticket-04-d6-staging-apply-20261204.md"
+    },
+    {
+      "file": "20261204_ticket5_retention_boundaries.sql",
+      "sha256": "f352787a5f8e4835d52ce50594678efdd67748fcd667abd0b9fa4e4b93288729",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261204_ticket6_analysis_queue_timestamp.sql",
+      "sha256": "7fb5878794fb5a5031b7f8da4fb0d5315ff4db5f448c4b55a147e15abd99a0b9",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261205_ticket24_connection_binding.sql",
+      "sha256": "c3428bbd83a1724675e95568c321c79591bca2ab97d16e6c1383ea66de0974d3",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261205_ticket25_erp_sync_intent.sql",
+      "sha256": "4616b8a193c412d81bc5280adb8150fe5d5673e6954d0a6db3b199014fa00df9",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261206_ticket12_document_allowance.sql",
+      "sha256": "4b016453a133ff70be416cd1081b3ad9f2d4c950d1c411a8eef2c55ed04f1176",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261206_ticket20_coa_tax_reference.sql",
+      "sha256": "3101bb893ca19bfc38f5e9d0a3056ae53e93ffa635157581fc6ef2a4fa9ea037",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261207_ticket23_approval_financial_version.sql",
+      "sha256": "4b6d6d82cf5dd057344a97d86bf226ba41a6530827f678ce4ddbbd5fa334fd6e",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261208_ticket23_atomic_approval.sql",
+      "sha256": "d6101661763347ac34f06ddb602076c0d6828308854a7a63649f34c1707cee1e",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261209_ticket36_sync_binds_approved_version.sql",
+      "sha256": "2dd1a3315517577c389cb610dbe53db5e1d582b581d3be1078c23b611b57f359",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261210_ticket38_email_attachment_claim_id.sql",
+      "sha256": "c88e2bf1e4e3afe30d61498571928e83fc3ec7d5c1e2dc96cd4eb313b71e9e4d",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261211_ticket12_allowance_reservation_identity.sql",
+      "sha256": "89acc0716458a4ce3809661521707c402953947575dc67c52b0c30e7b73169b6",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    },
+    {
+      "file": "20261212_ticket12_allowance_ownership.sql",
+      "sha256": "766d1092d664da0044283d3ff06d176b8996729944b508f9244fd1091cc2b41c",
+      "status": "pending_recorded_not_live_reverified",
+      "recorded_ledger_version": "",
+      "recorded_hash_matches": null,
+      "evidence": "docs/engineering/audit/MIGRATION_VERIFICATION_REPORT.md"
+    }
+  ],
+  "candidate_order_not_authorized": [
+    "20261204_ticket5_retention_boundaries.sql",
+    "20261204_ticket6_analysis_queue_timestamp.sql",
+    "20261205_ticket25_erp_sync_intent.sql",
+    "20261205_ticket24_connection_binding.sql",
+    "20261206_ticket12_document_allowance.sql",
+    "20261206_ticket20_coa_tax_reference.sql",
+    "20261207_ticket23_approval_financial_version.sql",
+    "20261208_ticket23_atomic_approval.sql",
+    "20261209_ticket36_sync_binds_approved_version.sql",
+    "20261210_ticket38_email_attachment_claim_id.sql",
+    "20261211_ticket12_allowance_reservation_identity.sql",
+    "20261212_ticket12_allowance_ownership.sql"
+  ],
+  "candidate_order_digest_encoding": "filename<space>lowercase-sha256<LF>",
+  "candidate_order_sha256": "5bb581a69d77dd462d7abd3930d790411b20cb0897b9da4c7ab90b7e527618af",
+  "go_no_go": "NO_GO_UNRESOLVED_DEFECTS_AND_BASELINE_AUTHORIZATION"
+}

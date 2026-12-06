@@ -1,7 +1,10 @@
 from uuid import UUID
 
+from fastapi import HTTPException
+
 from app.core.enum.database import ApprovalDecision
 from app.models.domain.approval import ApprovalStep
+from app.mappers.ap.workflow_engine_mapper import ApprovalGroupMapper
 from app.repositories.ap.groups_repository import (
     ApprovalGroupMemberRepository,
     ApprovalGroupRepository,
@@ -29,6 +32,21 @@ class ApprovalGroupService:
         self.members = members or ApprovalGroupMemberRepository()
         self.steps = steps or ApprovalStepRepository()
 
+    async def _mutate(self, **kwargs):
+        try:
+            return await self.groups.mutate_with_audit(**kwargs)
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            if code == "42501":
+                raise HTTPException(status_code=403, detail="Not authorized") from exc
+            if code == "22023":
+                raise HTTPException(status_code=422, detail="Invalid approval group change") from exc
+            if code in {"23505", "23503"}:
+                raise HTTPException(status_code=409, detail="Approval group change conflicts with current state") from exc
+            # Audit/storage failures are never converted into success or retried
+            # through the legacy unaudited persistence methods.
+            raise
+
     # =========================================================
     # Groups
     # =========================================================
@@ -39,25 +57,22 @@ class ApprovalGroupService:
     async def create_group(self, org_id: UUID, name: str, description: str | None, created_by: UUID):
         if not name or not name.strip():
             raise ValueError("Group name cannot be empty.")
-        # id/created_at/updated_at are Postgres-generated; pass a dict
-        # so the repository doesn't have to construct an under-populated
-        # ApprovalGroup instance just to insert it.
-        payload = {
-            "org_id": str(org_id),
-            "name": name.strip(),
-            "description": description,
-            "created_by": str(created_by),
-        }
-        created = await self.groups.create_group(payload)
+        created = await self._mutate(
+            org_id=org_id, actor_id=created_by, action="create", group_id=None,
+            data={"name": name.strip(), "description": description}, user_id=None,
+        )
         if created is None:
             raise RuntimeError("Failed to create approval group.")
-        return created
+        return ApprovalGroupMapper.to_domain(created)
 
-    async def delete_group(self, org_id: UUID, group_id: UUID) -> bool:
-        existing = await self.groups.get_group(group_id)
-        if existing is None or str(existing.org_id) != str(org_id):
+    async def delete_group(self, org_id: UUID, group_id: UUID, *, actor_id: UUID) -> bool:
+        deleted = await self._mutate(
+            org_id=org_id, actor_id=actor_id, action="delete", group_id=group_id,
+            data={}, user_id=None,
+        )
+        if deleted is None:
             raise ValueError("Approval group not found.")
-        return await self.groups.delete_group(group_id)
+        return True
 
     # =========================================================
     # Membership
@@ -69,19 +84,23 @@ class ApprovalGroupService:
             raise ValueError("Approval group not found.")
         return await self.members.list_members(group_id)
 
-    async def add_member(self, org_id: UUID, group_id: UUID, user_id: UUID):
-        group = await self.groups.get_group(group_id)
-        if group is None or str(group.org_id) != str(org_id):
-            raise ValueError("Approval group not found.")
-        if await self.members.is_member(group_id, user_id):
-            raise ValueError("User is already a member of this group.")
-        return await self.members.add_member(group_id, user_id)
+    async def add_member(self, org_id: UUID, group_id: UUID, user_id: UUID, *, actor_id: UUID):
+        added = await self._mutate(
+            org_id=org_id, actor_id=actor_id, action="add_member", group_id=group_id,
+            data={}, user_id=user_id,
+        )
+        if added is None:
+            raise ValueError("Approval group or active member not found.")
+        return added
 
-    async def remove_member(self, org_id: UUID, group_id: UUID, user_id: UUID) -> bool:
-        group = await self.groups.get_group(group_id)
-        if group is None or str(group.org_id) != str(org_id):
+    async def remove_member(self, org_id: UUID, group_id: UUID, user_id: UUID, *, actor_id: UUID) -> bool:
+        removed = await self._mutate(
+            org_id=org_id, actor_id=actor_id, action="remove_member", group_id=group_id,
+            data={}, user_id=user_id,
+        )
+        if removed is None:
             raise ValueError("Approval group not found.")
-        return await self.members.remove_member(group_id, user_id)
+        return True
 
     # =========================================================
     # Claiming a pooled step

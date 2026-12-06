@@ -120,3 +120,25 @@ async def test_storage_errors_keep_their_platform_error_contract():
     assert raised.value.status_code == 503
     # Errors must not be silently swallowed or turned into a different type.
     assert isinstance(raised.value.__cause__, RuntimeError)
+
+
+@pytest.mark.asyncio
+async def test_upload_verification_rejects_wrong_nonempty_bytes():
+    bucket = FakeBucket(delay=0)
+    service = _service(bucket)
+    with pytest.raises(RuntimeError):
+        await service.upload_and_verify(
+            path="org/doc.pdf", content=b"different-original", content_type="application/pdf"
+        )
+    assert bucket.calls == ["upload", "download", "remove"]
+
+
+@pytest.mark.asyncio
+async def test_upload_verification_accepts_exact_bytes():
+    bucket = FakeBucket(delay=0)
+    service = _service(bucket)
+    assert await service.upload_and_verify(
+        path="org/doc.pdf", content=b"stored-bytes", content_type="application/pdf"
+    ) == "org/doc.pdf"
+    assert bucket.calls == ["upload", "download"]
+

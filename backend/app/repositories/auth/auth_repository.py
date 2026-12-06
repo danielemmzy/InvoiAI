@@ -50,17 +50,21 @@ class AuthRepository:
         password: str,
         metadata: dict | None = None,
     ):
+        from app.core.supabase import get_supabase
+
         payload: dict = {
-            "email": email,
+            "email": email.strip().lower(),
             "password": password,
+            "email_confirm": False,
+            "app_metadata": {"invoiai_otp_required": True},
         }
         if metadata:
-            payload["options"] = {"data": metadata}
+            payload["user_metadata"] = metadata
 
         # The Supabase SDK is synchronous. Calling it directly from an async
         # endpoint blocked the event loop for the whole GoTrue round trip.
         return await asyncio.to_thread(
-            lambda: self._client().auth.sign_up(payload)
+            lambda: get_supabase().auth.admin.create_user(payload)
         )
 
     async def login(self, email: str, password: str):
@@ -81,7 +85,7 @@ class AuthRepository:
         )
 
     async def logout(self, access_token: str):
-        async with httpx.AsyncClient(timeout=10) as client:
+        async with httpx.AsyncClient(timeout=10, trust_env=False) as client:
             response = await client.post(
                 f"{settings.supabase_url.rstrip('/')}/auth/v1/logout",
                 params={"scope": "global"},
@@ -120,34 +124,44 @@ class AuthRepository:
             )
         )
 
-    async def admin_update_password(
+    async def update_own_password(
         self,
-        user_id: str,
+        access_token: str,
         password: str,
     ):
-        from app.core.supabase import get_supabase
-
-        return await asyncio.to_thread(
-            lambda: get_supabase().auth.admin.update_user_by_id(
-                str(user_id),
-                {
-                    "password": password,
+        # Let Auth bind the change to the session and enforce its password policy.
+        async with httpx.AsyncClient(timeout=10, trust_env=False) as client:
+            response = await client.put(
+                f"{settings.supabase_url.rstrip('/')}/auth/v1/user",
+                headers={
+                    "apikey": settings.supabase_anon_key,
+                    "Authorization": f"Bearer {access_token}",
                 },
+                json={"password": password},
             )
-        )
+            response.raise_for_status()
 
     async def revoke_sessions(self, access_token: str):
         return await self.logout(access_token)
 
-    async def admin_confirm_email(self, user_id):
-        """Mark the identity provider email confirmed after a valid OTP."""
+    async def admin_confirm_email(self, user_id: str, email: str) -> bool:
+        """Confirm only the address bound to the challenge; never change it."""
         from app.core.supabase import get_supabase
 
-        return await asyncio.to_thread(
-            lambda: get_supabase().auth.admin.update_user_by_id(
+        def confirm():
+            admin = get_supabase().auth.admin
+            current = admin.get_user_by_id(str(user_id)).user
+            if not current or (current.email or "").strip().lower() != email:
+                return False
+            result = admin.update_user_by_id(
                 str(user_id),
                 {
                     "email_confirm": True,
+                    "app_metadata": {"invoiai_otp_required": True, "invoiai_otp_verified_email": email},
                 },
-            )
-        )
+            ).user
+            return bool(result and str(result.id) == str(user_id) and result.email_confirmed_at
+                        and (result.email or "").strip().lower() == email
+                        and (result.app_metadata or {}).get("invoiai_otp_verified_email") == email)
+
+        return await asyncio.to_thread(confirm)

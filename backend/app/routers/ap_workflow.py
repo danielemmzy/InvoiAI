@@ -38,6 +38,7 @@ from app.core.enum.ap import (
     PaymentInstructionStatus,
     VendorDocumentRequestType,
 )
+from app.core.mfa import require_fresh_financial_mfa
 from app.core.ocm import get_org_context
 from app.core.permissions import (
     AUTHORIZE_PAYMENTS,
@@ -65,7 +66,6 @@ router = APIRouter(
 # ============================================================
 # Schemas
 # ============================================================
-
 
 
 class ApprovalRuleCreate(BaseModel):
@@ -176,26 +176,29 @@ async def create_rule(
 async def update_rule(
     rule_id: UUID,
     payload: ApprovalRuleUpdate,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(MANAGE_AP_RULES)),
 ):
     try:
         updated = await ApprovalRuleService().update_rule(
-            ctx.org_id, rule_id, _to_payload(payload)
+            ctx.org_id, rule_id, _to_payload(payload), actor_id=user.id
         )
     except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
+        status_code = 404 if str(exc) == "Approval rule not found." else 422
+        raise HTTPException(status_code=status_code, detail=str(exc)) from exc
     return updated.model_dump(mode="json")
 
 
 @router.delete("/rules/{rule_id}", status_code=204)
 async def delete_rule(
     rule_id: UUID,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(MANAGE_AP_RULES)),
 ):
     try:
-        await ApprovalRuleService().delete_rule(ctx.org_id, rule_id)
+        await ApprovalRuleService().delete_rule(ctx.org_id, rule_id, actor_id=user.id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -233,11 +236,14 @@ async def create_group(
 @router.delete("/groups/{group_id}", status_code=204)
 async def delete_group(
     group_id: UUID,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(MANAGE_AP_RULES)),
 ):
     try:
-        await ApprovalGroupService().delete_group(ctx.org_id, group_id)
+        await ApprovalGroupService().delete_group(
+            ctx.org_id, group_id, actor_id=user.id
+        )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -259,11 +265,14 @@ async def list_group_members(
 async def add_group_member(
     group_id: UUID,
     payload: GroupMemberAdd,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(MANAGE_AP_RULES)),
 ):
     try:
-        await ApprovalGroupService().add_member(ctx.org_id, group_id, payload.user_id)
+        await ApprovalGroupService().add_member(
+            ctx.org_id, group_id, payload.user_id, actor_id=user.id
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"status": "added"}
@@ -273,11 +282,14 @@ async def add_group_member(
 async def remove_group_member(
     group_id: UUID,
     user_id: UUID,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(MANAGE_AP_RULES)),
 ):
     try:
-        await ApprovalGroupService().remove_member(ctx.org_id, group_id, user_id)
+        await ApprovalGroupService().remove_member(
+            ctx.org_id, group_id, user_id, actor_id=user.id
+        )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -317,7 +329,10 @@ async def payment_queue(
     return await PaymentAuthorizationService().list_queue(ctx.org_id)
 
 
-@router.post("/payments/{document_id}/evaluate")
+@router.post(
+    "/payments/{document_id}/evaluate",
+    dependencies=[Depends(require_fresh_financial_mfa)],
+)
 async def evaluate_payment_authorization(
     document_id: UUID,
     ctx: OrganizationContext = Depends(get_org_context),
@@ -332,7 +347,10 @@ async def evaluate_payment_authorization(
     return result.model_dump(mode="json")
 
 
-@router.post("/payments/{document_id}/override")
+@router.post(
+    "/payments/{document_id}/override",
+    dependencies=[Depends(require_fresh_financial_mfa)],
+)
 async def override_payment_block(
     document_id: UUID,
     payload: PaymentOverrideRequest,
@@ -470,7 +488,11 @@ class PaymentInstructionCreateRequest(BaseModel):
     idempotency_key: str | None = Field(default=None, min_length=1, max_length=200)
 
 
-@router.post("/payments/{document_id}/instructions", status_code=201)
+@router.post(
+    "/payments/{document_id}/instructions",
+    status_code=201,
+    dependencies=[Depends(require_fresh_financial_mfa)],
+)
 async def create_payment_instruction(
     document_id: UUID,
     payload: PaymentInstructionCreateRequest | None = None,
@@ -534,7 +556,10 @@ async def list_payment_instruction_events(
     return [event.model_dump(mode="json") for event in events]
 
 
-@router.post("/payments/instructions/{instruction_id}/cancel")
+@router.post(
+    "/payments/instructions/{instruction_id}/cancel",
+    dependencies=[Depends(require_fresh_financial_mfa)],
+)
 async def cancel_payment_instruction(
     instruction_id: UUID,
     payload: PaymentCancellationRequest,
@@ -554,9 +579,13 @@ async def cancel_payment_instruction(
     return result.model_dump(mode="json")
 
 
-@router.post("/payments/instructions/{instruction_id}/reconcile")
+@router.post(
+    "/payments/instructions/{instruction_id}/reconcile",
+    dependencies=[Depends(require_fresh_financial_mfa)],
+)
 async def reconcile_payment_instruction(
     instruction_id: UUID,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(AUTHORIZE_PAYMENTS)),
 ):
@@ -566,7 +595,9 @@ async def reconcile_payment_instruction(
 
     try:
         result = await _PIS().reconcile(
-            org_id=ctx.org_id, instruction_id=instruction_id
+            org_id=ctx.org_id,
+            instruction_id=instruction_id,
+            actor_id=user.id,
         )
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -783,46 +814,46 @@ async def create_accounting_tax_mapping(
         "created_by": str(user.id),
         "is_active": True,
     }
-    try:
-        rows = (
-            await execute(
-                db.table("accounting_tax_code_mappings").upsert(
-                    data, on_conflict="org_id,provider,source_tax_rate,source_tax_code"
-                )
-            )
-        ).data or []
-    except Exception as exc:
-        raise HTTPException(
-            status_code=409,
-            detail="Could not save mapping. Confirm the tax-mapping migration is applied and there is no conflicting mapping.",
-        ) from exc
-    return (
-        rows[0]
-        if rows
-        else {
-            "saved": True,
-            "provider": payload.provider,
-            "source_tax_rate": str(payload.source_tax_rate),
-        }
+    response = await execute(
+        db.rpc(
+            "mutate_accounting_tax_mapping_with_audit",
+            {
+                "p_org_id": str(ctx.org_id),
+                "p_actor_id": str(user.id),
+                "p_action": "save",
+                "p_mapping_id": None,
+                "p_data": data,
+            },
+        )
     )
+    row = response.data
+    if isinstance(row, list):
+        row = row[0] if row else None
+    if not row:
+        raise HTTPException(status_code=404, detail="Tax mapping not found.")
+    return row
 
 
 @router.delete("/accounting-tax-mappings/{mapping_id}", status_code=204)
 async def deactivate_accounting_tax_mapping(
     mapping_id: UUID,
+    user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
     _: None = Depends(require_permission(MANAGE_AP_RULES)),
 ):
     from app.core.supabase import get_supabase
 
-    rows = (
-        await execute(
-            get_supabase()
-            .table("accounting_tax_code_mappings")
-            .update({"is_active": False})
-            .eq("id", str(mapping_id))
-            .eq("org_id", str(ctx.org_id))
+    response = await execute(
+        get_supabase().rpc(
+            "mutate_accounting_tax_mapping_with_audit",
+            {
+                "p_org_id": str(ctx.org_id),
+                "p_actor_id": str(user.id),
+                "p_action": "deactivate",
+                "p_mapping_id": str(mapping_id),
+                "p_data": {},
+            },
         )
-    ).data or []
-    if not rows:
+    )
+    if not response.data:
         raise HTTPException(status_code=404, detail="Tax mapping not found.")

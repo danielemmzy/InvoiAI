@@ -1,15 +1,59 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import uuid4
 
-from app.core.enum.database import IntegrationProvider
+from app.core.enum.database import DocumentStatus, DocumentType, FileType, IntegrationProvider
 from app.integrations.base.mapper import BaseIntegrationMapper
 
 from app.models.domain.document import Document
 from app.models.domain.payment import Payment
 from app.models.domain.purchase_order import PurchaseOrder
 from app.models.domain.vendor import Vendor
+
+
+#: Xero writes its own vocabulary into `Status`. It is not our `document_status`, so it is
+#: translated at the boundary rather than written into the column (the INV-F97 rule).
+_XERO_DOCUMENT_STATUS = {
+    "DRAFT": "pending",
+    "SUBMITTED": "needs_review",
+    "AUTHORISED": "approved",
+    "PAID": "approved",
+    "VOIDED": "rejected",
+    "DELETED": "rejected",
+}
+
+
+def _document_amount(value):
+    """A document total, read through the one guarded conversion (`numeric(15,2)`)."""
+
+    from app.services.ap.money import wire_decimal
+
+    return wire_decimal(value if value is not None else 0)
+
+
+def _imported_document(provider: str, kind: str, record_id: str, payload: dict) -> dict:
+    """The not-null fields an imported record needs.
+
+    `file_name` and `file_type` are NOT NULL with no default and an imported invoice has no
+    uploaded file, so the honest values are the provider payload itself, named after the record.
+    The timestamps come from the provider when it sends them.
+    """
+
+    created = payload.get("DateString") or payload.get("Date") or payload.get("UpdatedDateUTC")
+    updated = payload.get("UpdatedDateUTC") or created
+    now = datetime.now(UTC)
+    return {
+        "source": provider,
+        "document_type": DocumentType.INVOICE.value,
+        "industry": "general",
+        "file_name": f"{provider}-{kind}-{record_id}.json",
+        "file_type": FileType.JSON.value,
+        "pipeline_stage": "complete",
+        "created_at": created or now,
+        "updated_at": updated or now,
+    }
 
 
 class XeroMapper(BaseIntegrationMapper):
@@ -37,6 +81,11 @@ class XeroMapper(BaseIntegrationMapper):
     ) -> dict:
 
         raise NotImplementedError()
+
+    @staticmethod
+    def _document_status(payload: dict) -> str:
+        raw = str(payload.get("Status") or "").upper()
+        return _XERO_DOCUMENT_STATUS.get(raw, DocumentStatus.APPROVED.value)
 
     # =====================================================
     # Contacts
@@ -112,24 +161,14 @@ class XeroMapper(BaseIntegrationMapper):
                 data,
                 "InvoiceNumber",
             ),
-            total_amount=Decimal(
-                str(
-                    self.optional(
-                        data,
-                        "Total",
-                        0,
-                    )
-                )
-            ),
+            total_amount=_document_amount(self.optional(data, "Total", 0)),
             currency=self.optional(
                 data,
                 "CurrencyCode",
                 "USD",
             ),
-            status=self.optional(
-                data,
-                "Status",
-            ),
+            status=self._document_status(data),
+            **_imported_document("xero", "invoice", self.require(data, "InvoiceID"), data),
         )
 
     invoice = bill
@@ -219,12 +258,20 @@ class XeroMapper(BaseIntegrationMapper):
                 data.get("Account", {})
                 .get("Name")
             ),
-            amount=float(
+            amount=(
                 self.optional(
                     data,
                     "Amount",
                     0,
                 )
+            ),
+            created_at=(
+                data.get("DateString") or data.get("Date") or datetime.now(UTC)
+            ),
+            updated_at=(
+                data.get("UpdatedDateUTC")
+                or data.get("Date")
+                or datetime.now(UTC)
             ),
             currency=self.optional(
                 data,

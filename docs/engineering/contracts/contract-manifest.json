@@ -1,0 +1,14 @@
+{
+ "counts": {
+  "operations": 206,
+  "paths": 174,
+  "schemas": 123
+ },
+ "files": {
+  "backend-contract-inventory.json": "603e74de5bed10de4f4d63d55852132d447971a4b67a9c75f55e0ef2a6546460",
+  "openapi.json": "8b48bfed482a8230df3b7473d9f8e7cc05c598228e058484d7980fc1a0955b1d"
+ },
+ "generated_at": "2026-12-06T17:10:24+00:00",
+ "migration_digest": "35:c362bfcfa071e357490c820c7c95428f632ea6fb9713eaba3067b4e8f991feb9",
+ "source_fingerprint": "f64c90016a5c970f57c20489b059698aba289d3232689fd6fdecb954fdc0c060"
+}

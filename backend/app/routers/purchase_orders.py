@@ -111,7 +111,8 @@ async def create_purchase_order(
             org_id=ctx.org_id,
             created_by=user.id,
             **payload.model_dump(),
-        )
+        ),
+        actor_id=user.id,
     )
 
 
@@ -130,4 +131,9 @@ async def update_purchase_order(
         raise HTTPException(status_code=404, detail="Purchase order not found")
 
     updates = {k: v for k, v in payload.model_dump().items() if v is not None}
-    return await _service().update(purchase_order_id, updates)
+    return await _service().update(
+        purchase_order_id,
+        updates,
+        actor_id=user.id,
+        org_id=ctx.org_id,
+    )

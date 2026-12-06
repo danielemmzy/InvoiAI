@@ -115,9 +115,16 @@ class APDashboardRepository:
         date_from: date | None = None,
         date_to: date | None = None,
         currency: str | None = None,
+        vendor_id: UUID | None = None,
     ) -> list[dict]:
 
         query = self.invoice_query(org_id)
+
+        if vendor_id:
+            query = query.eq(
+                "vendor_id",
+                str(vendor_id),
+            )
 
         if date_from:
             query = query.gte(

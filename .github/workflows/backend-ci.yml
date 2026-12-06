@@ -74,20 +74,122 @@ jobs:
       - name: Ruff
         run: ruff check .
 
+      - name: Install disposable PostgreSQL test binaries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-16
+
       - name: Run Tests
         env:
           OPENAI_API_KEY: test
           SECRET_KEY: test-secret-key-for-unit-tests-only
           SUPABASE_URL: https://example.supabase.co
-          SUPABASE_ANON_KEY: test
-          SUPABASE_SERVICE_KEY: test
+          SUPABASE_ANON_KEY: synthetic-anon-key
+          SUPABASE_SERVICE_KEY: synthetic-service-key
           STRIPE_SECRET_KEY: test
           STRIPE_WEBHOOK_SECRET: test
+          INVOIA_TEST_PG_BIN: /usr/lib/postgresql/16/bin
 
         run: |
           pytest \
             --cov=app \
             --cov-report=term-missing
+
+
+  #########################################################
+  # RELEASE INTEGRITY (identity, migration package, dependencies)
+  #########################################################
+
+  release-integrity:
+
+    name: Release integrity
+
+    runs-on: ubuntu-24.04
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: backend/.python-version
+
+      - name: Source fingerprints match the recorded release candidate
+        run: |
+          python backend/scripts/release_fingerprint.py \
+            --expect "app=302cc67b3eb885cba4308928ce09b26f32541ca40b1f2eb79105e41d15574769,tests=b2965136b710d31812b74b876595064473985079a8358e4c8353be9baa8590af"
+
+      - name: Migration package (35 files, source and payload hashes, ledger identity)
+        run: |
+          python backend/scripts/migration_package.py verify \
+            --out /tmp/invoiai-package \
+            --manifest docs/database/ticket-03/migration-package-20261206.json
+
+      - name: The package digest is the approved one
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          manifest = json.loads(pathlib.Path(
+              "docs/database/ticket-03/migration-package-20261206.json").read_text())
+          expected = "c362bfcfa071e357490c820c7c95428f632ea6fb9713eaba3067b4e8f991feb9"
+          assert manifest["file_count"] == 35, manifest["file_count"]
+          assert manifest["source_digest"] == expected, manifest["source_digest"]
+          print("35 files, digest", manifest["source_digest"])
+          PY
+
+      - name: Dependency security scan
+        run: |
+          python -m pip install --quiet --disable-pip-version-check "pip-audit"
+          pip-audit -r backend/requirements.txt
+
+  #########################################################
+  # FRESH INSTALL (baseline artefact + all 35 payloads)
+  #########################################################
+
+  fresh-install:
+
+    name: Fresh install (baseline + migration package)
+
+    runs-on: ubuntu-24.04
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL 17 client and server
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-17
+          echo "PG_BIN=/usr/lib/postgresql/17/bin" >> "$GITHUB_ENV"
+
+      - name: Sanitised baseline artefact
+        env:
+          BASELINE_DUMP_URL: ${{ secrets.INVOIA_BASELINE_DUMP_URL }}
+        run: |
+          if [ -z "$BASELINE_DUMP_URL" ]; then
+            echo "::notice title=Fresh install skipped::INVOIA_BASELINE_DUMP_URL is not configured for this repository, so the fresh-install rehearsal cannot run here. It runs locally against the sanitised schema-only export; see docs/database/ticket-03/staging-readiness-package-20261206.md."
+            echo "SKIP_FRESH_INSTALL=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          curl -fsSL "$BASELINE_DUMP_URL" -o /tmp/baseline.dump
+          echo "f7dfda4fb6810453b6bdf621a45a7591405bf593cdacbabcd41594a9fa1a04ab  /tmp/baseline.dump" \
+            | sha256sum -c -
+
+      - name: Start a disposable PostgreSQL cluster
+        if: env.SKIP_FRESH_INSTALL != '1'
+        run: |
+          eval "$(bash backend/tests/support/ci_disposable_cluster.sh)"
+          {
+            echo "INVOIA_REHEARSAL_SOCK=$INVOIA_REHEARSAL_SOCK"
+            echo "INVOIA_REHEARSAL_PORT=$INVOIA_REHEARSAL_PORT"
+            echo "INVOIA_REHEARSAL_PSQL=$INVOIA_REHEARSAL_PSQL"
+            echo "INVOIA_REHEARSAL_PG_RESTORE=$INVOIA_REHEARSAL_PG_RESTORE"
+          } >> "$GITHUB_ENV"
+
+      - name: Restore the baseline, apply all 35 payloads, assert the ledger and the schema
+        if: env.SKIP_FRESH_INSTALL != '1'
+        run: |
+          bash backend/tests/support/fresh_install_check.sh /tmp/baseline.dump /tmp/invoiai-package
 
   #########################################################
   # FRONTEND

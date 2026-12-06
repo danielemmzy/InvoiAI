@@ -82,21 +82,23 @@ class MemberService:
     # Invitations
     # =====================================================
 
-    async def invite_member(
-        self,
-        membership_id: UUID,
-        email: str,
-    ):
-        token = secrets.token_urlsafe(48)
 
-        expires = datetime.now(UTC) + timedelta(days=7)
-
-        return await self.members.store_invitation(
-            membership_id=membership_id,
-            invite_email=email,
-            invite_token=token,
-            expires_at=expires,
-        )
+    @staticmethod
+    def _raise_invitation_rejection(exc: Exception) -> None:
+        message = str(exc)
+        code = str(getattr(exc, "code", ""))
+        if code == "42501":
+            raise HTTPException(status_code=403, detail="Not authorized for this invitation.") from exc
+        if code in {"22023", "22P02", "22003"}:
+            raise HTTPException(status_code=422, detail="Invalid invitation or authority limit.") from exc
+        if "SEAT_LIMIT_REACHED" in message:
+            raise HTTPException(status_code=409, detail="SEAT_LIMIT_REACHED") from exc
+        if "INVITATION_ALREADY_EXISTS" in message or "MEMBERSHIP_ALREADY_EXISTS" in message:
+            raise HTTPException(status_code=409, detail="An invitation or membership already exists.") from exc
+        if "INVITATION_EXPIRED" in message:
+            raise HTTPException(status_code=400, detail="Invitation expired.") from exc
+        if "INVITATION_NOT_FOUND" in message or code == "P0002":
+            raise HTTPException(status_code=404, detail="Invitation not found.") from exc
 
     async def create_invitation(
         self, *, org_id: UUID, seat_limit: int | None, role: OrgRole,
@@ -112,33 +114,33 @@ class MemberService:
                 invite_token=token, expires_at=expires,
             )
         except Exception as exc:
-            message = str(exc)
-            if "SEAT_LIMIT_REACHED" in message:
-                raise HTTPException(status_code=409, detail="SEAT_LIMIT_REACHED") from exc
-            if "INVITATION_ALREADY_EXISTS" in message:
-                raise HTTPException(status_code=409, detail="An invitation is already pending for this email.") from exc
+            self._raise_invitation_rejection(exc)
             raise
 
-    async def resend_invitation(self, membership_id: UUID, seat_limit: int | None):
+    async def resend_invitation(self, membership_id: UUID, seat_limit: int | None, *, org_id: UUID, actor_id: UUID):
         token = secrets.token_urlsafe(48)
         expires = datetime.now(UTC) + timedelta(days=7)
         try:
             return await self.members.resend_invitation_with_capacity(
-                membership_id=membership_id, seat_limit=seat_limit,
+                membership_id=membership_id, seat_limit=seat_limit, org_id=org_id, actor_id=actor_id,
                 invite_token=token, expires_at=expires,
             )
         except Exception as exc:
-            if "SEAT_LIMIT_REACHED" in str(exc):
-                raise HTTPException(status_code=409, detail="SEAT_LIMIT_REACHED") from exc
+            self._raise_invitation_rejection(exc)
             raise
 
     async def cancel_invitation(
         self,
         membership_id: UUID,
+        *, org_id: UUID, actor_id: UUID,
     ):
-        return await self.members.clear_invitation(
-            membership_id,
-        )
+        try:
+            return await self.members.clear_invitation(
+                membership_id, org_id=org_id, actor_id=actor_id,
+            )
+        except Exception as exc:
+            self._raise_invitation_rejection(exc)
+            raise
 
     async def accept_invitation(self, token: str, user_id: UUID):
         invitation = await self.members.get_by_invite_token(
@@ -164,15 +166,10 @@ class MemberService:
         try:
             return await self.members.accept_invitation_with_capacity(
                 token=token, user_id=user_id, seat_limit=limit,
+                org_id=invitation.org_id, membership_id=invitation.id,
             )
         except Exception as exc:
-            message = str(exc)
-            if "SEAT_LIMIT_REACHED" in message:
-                raise HTTPException(status_code=409, detail="SEAT_LIMIT_REACHED") from exc
-            if "INVITATION_EXPIRED" in message:
-                raise HTTPException(status_code=400, detail="Invitation expired.") from exc
-            if "INVITATION_NOT_FOUND" in message:
-                raise HTTPException(status_code=404, detail="Invitation not found.") from exc
+            self._raise_invitation_rejection(exc)
             raise
 
         # =====================================================
@@ -202,9 +199,9 @@ class MemberService:
                 member.org_id,
             )
 
-        return await self.members.change_role(
-            membership_id,
-            role,
+        return await self.members.mutate_membership_with_audit(
+            org_id=member.org_id, membership_id=membership_id, actor_id=actor.id,
+            action="role", data={"role": role.value},
         )
 
     async def change_department(
@@ -262,9 +259,9 @@ class MemberService:
             member.org_id,
         )
 
-        return await self.members.change_spending_limit(
-            membership_id,
-            spending_limit,
+        return await self.members.mutate_membership_with_audit(
+            org_id=member.org_id, membership_id=membership_id, actor_id=actor.id,
+            action="approval_limits", data={"spending_limit": spending_limit},
         )
 
     async def deactivate_member(

@@ -118,7 +118,7 @@ def inspect_upload(
                 image.verify()
         elif b"%%EOF" not in content[-2048:]:
             raise UnsupportedFileContentError("PDF content is incomplete or malformed.")
-    except (UnidentifiedImageError, OSError, ValueError) as exc:
+    except (Image.DecompressionBombError, UnidentifiedImageError, OSError, ValueError) as exc:
         raise UnsupportedFileContentError("File content is malformed.") from exc
 
     return UploadInspection(

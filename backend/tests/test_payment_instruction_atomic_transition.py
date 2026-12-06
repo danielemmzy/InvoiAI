@@ -119,7 +119,12 @@ async def test_execute_rejects_mock_provider_outside_development(monkeypatch):
         state_machine=object(),
         provider=MockPaymentProvider(),
     )
-    monkeypatch.setattr("app.services.payment.payment_instruction_service.settings.environment", "production")
+    # INV-F08: the environment allowlist is the single guard, and it is shared
+    # with the scheduled worker.
+    monkeypatch.setattr(
+        "app.services.payment.payment_instruction_service.mock_payments_allowed",
+        lambda: False,
+    )
 
     with pytest.raises(ValueError, match="Mock payments are disabled"):
         await service.execute(org_id=org_id, instruction_id=instruction_id, actor_id=None)
@@ -136,8 +141,14 @@ async def test_execute_rejects_mock_provider_in_production_even_when_debug_is_mi
     service = PaymentInstructionService(
         db=FakeDB(), repository=ReadOnlyRepository(instruction), events=object(), state_machine=object(), provider=MockPaymentProvider(),
     )
-    monkeypatch.setattr("app.services.payment.payment_instruction_service.settings.environment", "production")
-    monkeypatch.setattr("app.services.payment.payment_instruction_service.settings.debug", True)
+    from app.core.config import settings
+
+    monkeypatch.setattr(
+        "app.services.payment.payment_instruction_service.mock_payments_allowed",
+        lambda: False,
+    )
+    # A truthy debug flag must not be able to unlock the rail (INV-F08).
+    monkeypatch.setattr(settings, "debug", True, raising=False)
 
     with pytest.raises(ValueError, match="Mock payments are disabled"):
         await service.execute(org_id=org_id, instruction_id=instruction_id, actor_id=None)

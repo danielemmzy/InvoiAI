@@ -138,6 +138,37 @@ class IntegrationConnectionRepository(BaseRepository):
             },
         )
 
+    async def update_tokens_if_current(
+        self,
+        connection_id: UUID,
+        *,
+        expected_refresh_token: str,
+        access_token: str,
+        refresh_token: str | None,
+        expires_at,
+    ) -> IntegrationConnection | None:
+        """Store rotated tokens only if the refresh token we used still stands.
+
+        Providers rotate the refresh token on every use. Two workers refreshing
+        the same connection at once would otherwise overwrite a valid, already
+        rotated credential with one the provider has just invalidated.
+        """
+
+        response = await execute(
+            self.table()
+            .update(
+                {
+                    "access_token": access_token,
+                    "refresh_token": refresh_token,
+                    "expires_at": expires_at,
+                }
+            )
+            .eq("id", str(connection_id))
+            .eq("refresh_token", expected_refresh_token)
+        )
+
+        return self._one(response)
+
     async def activate_connection(
         self,
         connection_id: UUID,

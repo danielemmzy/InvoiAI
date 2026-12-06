@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 from uuid import UUID
 
 from app.services.analysis.analysis_service import AnalysisService
 from app.core.error_handler import classify_exception, safe_user_message
 from app.repositories.document.document_repository import DocumentRepository
 from app.workers.base import BaseWorker
+from app.workers._queue_age import QueueAge
 
 logger = logging.getLogger(__name__)
 
@@ -77,10 +79,10 @@ class AnalysisWorker(BaseWorker):
                         {"status": "failed", "error_message": message, "intelligence_status": "failed"},
                     )
                 except Exception:
-                    logger.exception("Could not persist analysis failure state for %s", document_id)
+                    logger.error("Could not persist analysis failure state for %s", document_id)
             logger.error(
                 "Analysis failed for document %s: code=%s service=%s retryable=%s",
-                document_id, descriptor.code, descriptor.service, descriptor.retryable, exc_info=True,
+                document_id, descriptor.code, descriptor.service, descriptor.retryable,
             )
             raise
 
@@ -95,6 +97,10 @@ class AnalysisWorker(BaseWorker):
 
     async def run_pending(self, *, limit: int = 50) -> dict[str, int]:
         documents = await self.documents.list_pending_analysis(limit=limit)
+        scanned_at = datetime.now(UTC)
+        queue_age = QueueAge("analysis")
+        for document in documents:
+            queue_age.observe(queued_at=document.analysis_queued_at, observed_at=scanned_at)
         processed = 0
         failed = 0
         for document in documents:
@@ -103,5 +109,5 @@ class AnalysisWorker(BaseWorker):
                 processed += 1
             except Exception:
                 failed += 1
-                logger.exception("Analysis failed for document %s", document.id)
+                logger.error("Analysis failed for document %s", document.id)
         return {"processed": processed, "failed": failed}

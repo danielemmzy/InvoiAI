@@ -24,7 +24,6 @@ from __future__ import annotations
 import asyncio
 from uuid import UUID, uuid4
 import re
-from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
 import logging
@@ -51,13 +50,16 @@ from app.repositories.organization.usage_repository import (
 from app.core.permissions import get_permissions
 from app.schemas.workspace import WorkspaceSummary
 from app.schemas.onboarding import OnboardingComplete
-from app.repositories.organization.onboarding_draft_repository import OnboardingDraftRepository
+from app.repositories.organization.onboarding_draft_repository import (
+    OnboardingDraftRepository,
+)
 from app.core.enum.database import OrgRole, PlanType
 from app.core.plan import document_limit_for, supports_feature
 from app.core.features import Features
 
 
 logger = logging.getLogger(__name__)
+
 
 class OrganizationService:
     """
@@ -78,21 +80,40 @@ class OrganizationService:
         self.usage = UsageRepository()
         self.onboarding_drafts = OnboardingDraftRepository()
 
-    async def complete_onboarding(self, *, user: AuthUser, data: OnboardingComplete) -> WorkspaceSummary:
+    async def complete_onboarding(
+        self, *, user: AuthUser, data: OnboardingComplete
+    ) -> WorkspaceSummary:
         draft = await self.onboarding_drafts.get(user.id)
         if draft and draft.get("completed") and draft.get("workspace_id"):
-            existing = await self.organizations.get_organization(UUID(str(draft["workspace_id"])))
+            existing = await self.organizations.get_organization(
+                UUID(str(draft["workspace_id"]))
+            )
             if existing and str(existing.created_by) == str(user.id):
                 membership = await self.members.get_org_member(existing.id, user.id)
-                if membership is None or not membership.is_active or membership.role != OrgRole.OWNER.value:
-                    raise HTTPException(status_code=403, detail="Workspace is not available to this user.")
+                if (
+                    membership is None
+                    or not membership.is_active
+                    or membership.role != OrgRole.OWNER.value
+                ):
+                    raise HTTPException(
+                        status_code=403,
+                        detail="Workspace is not available to this user.",
+                    )
                 return WorkspaceSummary(
-                    id=existing.id, name=existing.name, slug=existing.slug, type="business",
-                    role=OrgRole.OWNER.value, plan=existing.plan, currency=existing.currency,
+                    id=existing.id,
+                    name=existing.name,
+                    slug=existing.slug,
+                    type="business",
+                    role=OrgRole.OWNER.value,
+                    plan=existing.plan,
+                    currency=existing.currency,
                     created_at=existing.created_at,
                 )
         if draft and draft.get("completed"):
-            raise HTTPException(status_code=409, detail="The completed workspace is no longer available.")
+            raise HTTPException(
+                status_code=409,
+                detail="The completed workspace is no longer available.",
+            )
 
         display_name = data.name.strip()
         country = data.country.upper()
@@ -175,7 +196,9 @@ class OrganizationService:
             if created is None or str(created.created_by) != str(user.id):
                 raise RuntimeError("Completed onboarding workspace could not be loaded")
         except Exception as exc:
-            logger.exception("Atomic onboarding workspace completion failed for user_id=%s", user.id)
+            logger.exception(
+                "Atomic onboarding workspace completion failed for user_id=%s", user.id
+            )
             raise HTTPException(
                 status_code=500,
                 detail="Workspace setup could not be completed. Please try again.",
@@ -269,8 +292,9 @@ class OrganizationService:
         )
 
         return usage
-    
+
         # ======================================================
+
     # Organization Context (OCM)
     # ======================================================
 
@@ -291,18 +315,25 @@ class OrganizationService:
         # --------------------------------------------------
 
         if org_id is None:
-
             memberships = await self.members.list_user_memberships(
                 user.id,
             )
 
-            if not memberships:
+            # A revoked membership is not a workspace. Without this filter a
+            # caller that simply omits X-Org-Id keeps a full context after
+            # removal or deactivation, so the inactive and absent cases must
+            # deny identically here as they do in _get_member.
+            active_memberships = [
+                candidate for candidate in memberships if candidate.is_active
+            ]
+
+            if not active_memberships:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="User does not belong to any organization.",
                 )
 
-            membership = memberships[0]
+            membership = active_memberships[0]
 
             org_uuid = membership.org_id
 
@@ -316,18 +347,21 @@ class OrganizationService:
             )
 
         else:
+            # A malformed header must deny like a foreign id, not raise an
+            # unhandled ValueError that surfaces as a 500 on every protected
+            # route. Parse before any tenant read and never echo the raw value.
+            try:
+                org_uuid = UUID(org_id.strip())
+            except (ValueError, AttributeError, TypeError):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="X-Org-Id must be a valid organization identifier.",
+                )
 
-            org_uuid = UUID(org_id)
-
-            # The requested organization is known from the header, and the
-            # membership, organization, settings and usage rows are independent
-            # reads. Resolving them concurrently keeps context building to one
-            # round-trip worth of latency instead of four.
-            membership, organization, settings, usage = await asyncio.gather(
-                self._get_member(
-                    org_id=org_uuid,
-                    user_id=user.id,
-                ),
+            # Authorize membership before reading tenant resources. Foreign and
+            # nonexistent organization IDs must not race different lookup errors.
+            membership = await self._get_member(org_id=org_uuid, user_id=user.id)
+            organization, settings, usage = await asyncio.gather(
                 self._get_organization(org_uuid),
                 self._get_settings(org_uuid),
                 self._get_usage(org_uuid),
@@ -343,7 +377,6 @@ class OrganizationService:
         ai_cost = 0
 
         if usage:
-
             documents_used = usage.documents_processed
 
             storage_bytes = usage.storage_used_bytes
@@ -374,63 +407,42 @@ class OrganizationService:
         )
 
         return OrganizationContext(
-
             user_id=str(user.id),
-
             org_id=organization.id,
-
             name=organization.name,
-
             slug=organization.slug,
-
             plan=organization.plan,
-
             role=membership.role,
             permissions=effective_permissions,
-
             document_limit=organization.document_limit,
-
             documents_used=documents_used,
-
             remaining_documents=remaining,
-
             ai_enabled=features.get(
                 "ai_enabled",
                 True,
             ),
-
             copilot_enabled=features.get(
                 "copilot_enabled",
                 True,
             ),
-
             analytics_enabled=features.get(
                 "analytics_enabled",
                 True,
             ),
-
             embeddings_enabled=features.get(
                 "embeddings_enabled",
                 True,
             ),
-
             default_currency=settings.default_currency,
-
             timezone=settings.timezone,
-
             feature_flags=features,
-
             metadata={
                 "role": membership.role,
             },
-
             storage_bytes=storage_bytes,
-
             ai_tokens_used=ai_tokens,
-
             ai_cost_usd=ai_cost,
         )
-
 
     # ======================================================
     # Workspace lifecycle
@@ -456,12 +468,23 @@ class OrganizationService:
             org = organizations.get(str(membership.org_id))
             if org is None:
                 continue
-            workspace_type = "personal" if bool((org.features or {}).get("personal_mode")) else "business"
-            result.append(WorkspaceSummary(
-                id=org.id, name=org.name, slug=org.slug, type=workspace_type,
-                role=membership.role, plan=org.plan, currency=org.currency,
-                created_at=org.created_at,
-            ))
+            workspace_type = (
+                "personal"
+                if bool((org.features or {}).get("personal_mode"))
+                else "business"
+            )
+            result.append(
+                WorkspaceSummary(
+                    id=org.id,
+                    name=org.name,
+                    slug=org.slug,
+                    type=workspace_type,
+                    role=membership.role,
+                    plan=org.plan,
+                    currency=org.currency,
+                    created_at=org.created_at,
+                )
+            )
         return result
 
     async def create_workspace(
@@ -536,10 +559,7 @@ class OrganizationService:
 
         org_id = workspace_id or uuid4()
 
-        slug = (
-            f"{self._slugify(display_name)}-"
-            f"{str(org_id)[:8]}"
-        )
+        slug = f"{self._slugify(display_name)}-{str(org_id)[:8]}"
 
         plan = PlanType.FREE
 
@@ -559,178 +579,114 @@ class OrganizationService:
             ),
         }
 
-        organization = await self.organizations.get_organization(org_id) if workspace_id else None
+        organization = (
+            await self.organizations.get_organization(org_id) if workspace_id else None
+        )
         organization_was_existing = organization is not None
         if organization and str(organization.created_by) != str(user.id):
-            raise HTTPException(status_code=403, detail="Workspace is not available to this user.")
+            raise HTTPException(
+                status_code=403, detail="Workspace is not available to this user."
+            )
         membership = None
         if organization_was_existing:
             membership = await self.members.get_org_member(org_id, user.id)
-            if membership and membership.role != OrgRole.OWNER.value:
-                raise HTTPException(status_code=403, detail="Workspace is not available to this user.")
-        if organization is None:
-            organization = await self.organizations.create_organization({
-                "id": org_id,
-                "name": display_name,
-                "slug": slug,
-                "plan": plan.value,
-                "industry": None if workspace_type == "personal" else (industry or "general"),
-                "company_size": (
-                    company_size
-                    if workspace_type == "business"
-                    else None
-                ),
-                "country": country,
-                "business_type": business_type if workspace_type == "business" else None,
-                "monthly_invoice_volume": monthly_invoice_volume if workspace_type == "business" else None,
-                "accounting_software": accounting_software if workspace_type == "business" else None,
-                "currency": currency,
-                "tax_id": None,
-                "logo_url": None,
-                "website": None,
-                "stripe_customer_id": None,
-                "document_limit": document_limit_for(
-                    plan
-                ),
-                "features": features,
-                "created_by": user.id,
-            })
-
-        if organization is None:
-            raise HTTPException(
-                status_code=500,
-                detail="Unable to create workspace.",
-            )
-
-        # --------------------------------------------------
-        # Bootstrap workspace resources
-        # --------------------------------------------------
-
-        try:
-            if membership is None:
-                membership = await self.members.get_org_member(org_id, user.id)
-            if membership is None:
-                await self.members.create_membership(
-                    {
-                        "org_id": org_id,
-                        "user_id": user.id,
-                        "role": OrgRole.OWNER.value,
-                        "is_active": True,
-                        "joined_at": datetime.now(UTC),
-                    }
-                )
-            elif not membership.is_active:
-                await self.members.update_membership(
-                    membership.id,
-                    {"is_active": True, "joined_at": datetime.now(UTC)},
-                )
-
-            month = self.usage.current_month()
-
-            # --------------------------------------------------
-            # Organization settings
-            # --------------------------------------------------
-
-            if not await self.settings.settings_exist(org_id):
-                await self.settings.create_settings(
-                    {
-                        "org_id": org_id,
-                        "default_currency": currency,
-                        "supported_currencies": [currency],
-                        "timezone": "UTC",
-                        "fiscal_year_start_month": 1,
-                        "date_format": "YYYY-MM-DD",
-                        "number_format": "1,234.56",
-                        "default_language": "en",
-                        "auto_analyze": True,
-                        "ocr_language": "en",
-                        "default_industry": industry or "general",
-                        "supported_document_types": [
-                            "invoice",
-                            "receipt",
-                        ],
-                        "approval_policy": {},
-                        "duplicate_threshold": 85,
-                        "duplicate_window_days": 90,
-                        "duplicate_amount_tolerance": 0,
-                        "fraud_sensitivity": "medium",
-                        "auto_reject_fraud_score": 95,
-                        "fraud_alert_email": None,
-                        "auto_create_vendors": True,
-                        "vendor_match_threshold": 85,
-                        "require_vendor_verification": False,
-                        "ai_enabled": True,
-                        "ai_model_preference": "gpt-4o-mini",
-                        "ai_temperature": 0,
-                        "enable_embeddings": True,
-                        "copilot_enabled": True,
-                        "copilot_memory_days": 30,
-                        "copilot_max_context_docs": 20,
-                        "analytics_enabled": True,
-                        "analytics_retention_months": 24,
-                        "email_notifications": True,
-                        "notification_email": None,
-                        "slack_webhook_url": None,
-                        "outbound_webhook_url": None,
-                        "brand_color": None,
-                        "custom_domain": None,
-                        "sso_provider": None,
-                        "sso_config": {},
-                    }
-                )
-
-            # --------------------------------------------------
-            # Organization usage
-            # --------------------------------------------------
-
-            if not await self.usage.usage_exists(
-                org_id,
-                month,
+            if (
+                membership is None
+                or not membership.is_active
+                or membership.role != OrgRole.OWNER.value
             ):
-                await self.usage.create_usage(
-                    {
-                        "org_id": org_id,
-                        "month": month,
-                        "documents_processed": 0,
-                        "storage_used_bytes": 0,
-                        "ai_tokens_used": 0,
-                        "api_calls": 0,
-                        "ai_cost_usd": 0,
-                        "created_by": user.id,
-                    }
+                # Creation provenance is not authority: a removed or disabled
+                # creator must not regain access by replaying workspace setup.
+                raise HTTPException(
+                    status_code=403, detail="Workspace is not available to this user."
                 )
-
-        except Exception:
-            # Compensation keeps the multi-step bootstrap from
-            # leaving an orphaned workspace. It must only remove what this
-            # call created: a repeated completion reserves the same id, so
-            # the organization can already exist here, and deleting it would
-            # destroy a workspace this request did not create.
-            if not organization_was_existing:
-                try:
-                    memberships = (
-                        await self.members.list_organization_members(
-                            org_id
-                        )
-                    )
-
-                    for membership in memberships:
-                        await self.members.delete_membership(
-                            membership.id
-                        )
-
-                finally:
-                    await self.organizations.delete_organization(
-                        org_id
-                    )
-
+        # No persistence precedes this RPC. A failed owner audit/settings/usage
+        # write aborts the entire bootstrap; never delete through compensation.
+        organization_payload = {
+            "id": org_id,
+            "name": display_name,
+            "slug": slug,
+            "plan": plan.value,
+            "industry": None
+            if workspace_type == "personal"
+            else (industry or "general"),
+            "company_size": (company_size if workspace_type == "business" else None),
+            "country": country,
+            "business_type": business_type if workspace_type == "business" else None,
+            "monthly_invoice_volume": monthly_invoice_volume
+            if workspace_type == "business"
+            else None,
+            "accounting_software": accounting_software
+            if workspace_type == "business"
+            else None,
+            "currency": currency,
+            "tax_id": None,
+            "logo_url": None,
+            "website": None,
+            "stripe_customer_id": None,
+            "document_limit": document_limit_for(plan),
+            "features": features,
+            "created_by": user.id,
+        }
+        settings_payload = {
+            "org_id": org_id,
+            "default_currency": currency,
+            "supported_currencies": [currency],
+            "timezone": "UTC",
+            "fiscal_year_start_month": 1,
+            "date_format": "YYYY-MM-DD",
+            "number_format": "1,234.56",
+            "default_language": "en",
+            "auto_analyze": True,
+            "ocr_language": "en",
+            "default_industry": industry or "general",
+            "supported_document_types": [
+                "invoice",
+                "receipt",
+            ],
+            "approval_policy": {},
+            "duplicate_threshold": 85,
+            "duplicate_window_days": 90,
+            "duplicate_amount_tolerance": 0,
+            "fraud_sensitivity": "medium",
+            "auto_reject_fraud_score": 95,
+            "fraud_alert_email": None,
+            "auto_create_vendors": True,
+            "vendor_match_threshold": 85,
+            "require_vendor_verification": False,
+            "ai_enabled": True,
+            "ai_model_preference": "gpt-4o-mini",
+            "ai_temperature": 0,
+            "enable_embeddings": True,
+            "copilot_enabled": True,
+            "copilot_memory_days": 30,
+            "copilot_max_context_docs": 20,
+            "analytics_enabled": True,
+            "analytics_retention_months": 24,
+            "email_notifications": True,
+            "notification_email": None,
+            "slack_webhook_url": None,
+            "outbound_webhook_url": None,
+            "brand_color": None,
+            "custom_domain": None,
+            "sso_provider": None,
+            "sso_config": {},
+        }
+        try:
+            organization = await self.organizations.create_workspace_with_audit(
+                actor_id=user.id,
+                workspace_id=org_id,
+                organization=organization_payload,
+                settings=settings_payload,
+                month=self.usage.current_month(),
+            )
+        except Exception as exc:
             raise HTTPException(
                 status_code=500,
-                detail=(
-                    "Workspace setup could not be completed. "
-                    "Please try again."
-                ),
-            )
+                detail="Workspace setup could not be completed. Please try again.",
+            ) from exc
+        if organization is None:
+            raise HTTPException(status_code=500, detail="Unable to create workspace.")
 
         # --------------------------------------------------
         # Final response
@@ -746,6 +702,7 @@ class OrganizationService:
             currency=organization.currency,
             created_at=organization.created_at,
         )
+
     # ======================================================
     # Permission Helpers
     # ======================================================
@@ -774,20 +731,30 @@ class OrganizationService:
         # migration has not been installed yet, fall back to legacy RBAC.
         try:
             row = (
-                await execute(
-                    self.organizations.db.table("organization_roles")
-                    .select("permissions")
-                    .eq("org_id", str(org_id))
-                    .eq("id", str(member.access_role_id))
-                    .limit(1)
-                )
-            ).data if member.access_role_id else []
+                (
+                    await execute(
+                        self.organizations.db.table("organization_roles")
+                        .select("permissions")
+                        .eq("org_id", str(org_id))
+                        .eq("id", str(member.access_role_id))
+                        .eq("is_active", True)
+                        .limit(1)
+                    )
+                ).data
+                if member.access_role_id
+                else []
+            )
             if row:
-                permissions.update(str(p) for p in (row[0].get("permissions") or []) if p != "*")
+                permissions.update(
+                    str(p) for p in (row[0].get("permissions") or []) if p != "*"
+                )
                 if "*" in (row[0].get("permissions") or []):
                     permissions.update(get_permissions("owner"))
         except Exception:
-            logger.debug("Normalized organization role lookup unavailable; using legacy RBAC", exc_info=True)
+            logger.debug(
+                "Normalized organization role lookup unavailable; using legacy RBAC",
+                exc_info=True,
+            )
         return permissions
 
     async def has_permission(

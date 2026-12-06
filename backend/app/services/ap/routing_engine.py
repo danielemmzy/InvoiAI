@@ -137,6 +137,7 @@ class APRoutingEngine:
         requires_po: bool | None = None,
         scope: ApprovalRuleScope = ApprovalRuleScope.BILL,
         extra_context: dict[str, Any] | None = None,
+        rules_snapshot: list[dict[str, Any]] | None = None,
     ) -> tuple[list[PlannedStep], str, AutoDecision | None]:
         """
         Returns (plan, execution_mode, auto_decision).
@@ -156,11 +157,10 @@ class APRoutingEngine:
         decision directly instead.
         """
 
-        rule_rows = await self.rules.list(
-            org_id,
-            scope=scope.value,
-            active_only=True,
-        )
+        if rules_snapshot is None:
+            rule_rows = await self.rules.list(org_id, scope=scope.value, active_only=True)
+        else:
+            rule_rows = [row for row in rules_snapshot if row.get("scope") == scope.value and row.get("is_active") is True]
         rules = [approval_rule_from_row(row) for row in rule_rows]
 
         context: dict[str, Any] = {
@@ -223,6 +223,10 @@ class APRoutingEngine:
         for rule in matched:
             for action in rule.actions or []:
                 action_type = action.get("type")
+                if action_type in {"auto_approve", "auto_reject"}:
+                    raise ValueError(
+                        "HUMAN_DECISION_REQUIRED: financial approval and rejection require an authorized human."
+                    )
                 if action_type in TERMINAL_ACTION_TYPES:
                     decision = {"block": "block", "auto_approve": "approve", "auto_reject": "reject"}[action_type]
                     return AutoDecision(decision=decision, reason=action.get("reason"), rule_id=rule.id)
@@ -302,7 +306,7 @@ class APRoutingEngine:
                     continue
 
                 if action_type == "escalate" and member.supervisor_id is not None:
-                    supervisor = await self.members.get_membership(member.supervisor_id)
+                    supervisor = await self.members.get_membership(member.supervisor_id, org_id=org_id)
                     if supervisor is not None and supervisor.is_active:
                         member = supervisor
 
@@ -413,7 +417,7 @@ class APRoutingEngine:
                 break
             if current.supervisor_id is None:
                 break
-            supervisor = await self.members.get_membership(current.supervisor_id)
+            supervisor = await self.members.get_membership(current.supervisor_id, org_id=org_id)
             if supervisor is None or str(supervisor.id) in seen or not supervisor.is_active:
                 break
             chain.append(supervisor)

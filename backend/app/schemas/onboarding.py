@@ -99,3 +99,16 @@ class OnboardingComplete(BaseModel):
 class OnboardingCompleteResponse(BaseModel):
     workspace: WorkspaceSummary
     completed: bool = True
+
+
+class AccountingOption(BaseModel):
+    selection: AccountingSoftware
+    # Describes product scope, not credential configuration, market/edition
+    # eligibility, or a claim that the provider is connected to a workspace.
+    connection: Literal["supported_provider", "deferred", "manual_only"]
+    manual_ap_available: Literal[True] = True
+    provider_has_purchase_order_resource: bool | None = None
+
+
+class OnboardingAccountingOptions(BaseModel):
+    options: list[AccountingOption]

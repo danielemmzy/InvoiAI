@@ -23,18 +23,30 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID
 
-from app.core.enum.ap import APExceptionStatus, InvoiceAPStatus, PaymentAuthorizationStatus
+from app.core.enum.ap import (
+    APExceptionStatus,
+    InvoiceAPStatus,
+    PaymentAuthorizationStatus,
+)
 from app.core.supabase import get_supabase
 from app.models.domain.ap import PaymentAuthorization
 from app.repositories.ap.exception_repository import InvoiceExceptionRepository
-from app.repositories.ap.payment_authorization_repository import PaymentAuthorizationRepository
+from app.repositories.ap.payment_authorization_repository import (
+    PaymentAuthorizationRepository,
+)
 from app.repositories.document.vendor_repository import VendorRepository
 from app.core.db import execute
 
 # Any of these fail the payment outright, regardless of everything else.
-_HARD_BLOCK_CHECKS = {"bill_approved", "vendor_not_blocked", "w9_on_file", "bank_verified", "no_payment_hold"}
-
-
+_HARD_BLOCK_CHECKS = {
+    "bill_approved",
+    "vendor_not_blocked",
+    "w9_on_file",
+    "bank_verified",
+    "no_payment_hold",
+    # A waiver made about evidence that has since changed must never authorise a payment.
+    "waivers_current",
+}
 
 
 def _read(record, key, default=None):
@@ -51,7 +63,6 @@ def _status_value(status):
 
 
 class PaymentAuthorizationService:
-
     def __init__(
         self,
         db=None,
@@ -68,21 +79,30 @@ class PaymentAuthorizationService:
     # Evaluate
     # =========================================================
 
-    async def evaluate(self, *, org_id: UUID, document_id: UUID) -> PaymentAuthorization:
+    async def evaluate(
+        self, *, org_id: UUID, document_id: UUID
+    ) -> PaymentAuthorization:
 
         doc = (
-            (await execute(self.db.table("documents")
-            .select("id,ap_status,total_amount,vendor_id,currency")
-            .eq("org_id", str(org_id))
-            .eq("id", str(document_id))
-            .limit(1)))
-            .data
-        )
+            await execute(
+                self.db.table("documents")
+                .select(
+                    "id,ap_status,total_amount,vendor_id,currency,"
+                    "approved_financial_version,ap_processing_generation"
+                )
+                .eq("org_id", str(org_id))
+                .eq("id", str(document_id))
+                .limit(1)
+            )
+        ).data
 
         if not doc:
             raise ValueError(f"Document {document_id} was not found.")
 
         doc = doc[0]
+        doc["waiver_evidence_digest"] = await self._waiver_evidence_digest(
+            org_id, document_id
+        )
 
         vendor = None
         if doc.get("vendor_id"):
@@ -95,8 +115,14 @@ class PaymentAuthorizationService:
             if _status_value(_read(exception, "status"))
             in (APExceptionStatus.OPEN.value, APExceptionStatus.IN_REVIEW.value)
         ]
+        # A waiver is a decision about specific evidence (owner decision 2). If the bill, its lines,
+        # its codings or its allocations changed after the waiver, that decision no longer covers
+        # what is being authorized — say so instead of counting a stale waive as "no exceptions".
+        stale_waivers = self._stale_waiver_rows(doc, open_exceptions)
 
-        status, reasons, checks = self._evaluate_checks(doc, vendor, exception_statuses)
+        status, reasons, checks = self._evaluate_checks(
+            doc, vendor, exception_statuses, stale_waivers
+        )
 
         payload = {
             "status": status.value,
@@ -108,11 +134,71 @@ class PaymentAuthorizationService:
 
         updated = await self.repository.upsert(org_id, document_id, payload)
         if updated is None:
-            raise RuntimeError(f"Failed to record payment authorization for {document_id}.")
+            raise RuntimeError(
+                f"Failed to record payment authorization for {document_id}."
+            )
         return updated
 
+    async def _waiver_evidence_digest(self, org_id: UUID, document_id: UUID) -> str:
+        """The evidence a waiver is bound to (header + line items), read from the database.
+
+        Deliberately not the approval digest: that one also covers codings and allocations, which
+        legitimately change after a reviewer waives a price or quantity variance.
+        """
+
+        try:
+            result = await execute(
+                self.db.rpc(
+                    "ticket52_waiver_evidence_digest",
+                    {"p_org_id": str(org_id), "p_document_id": str(document_id)},
+                )
+            )
+        except Exception as exc:  # noqa: BLE001 - the function may predate this release
+            if getattr(exc, "code", None) in {"42883", "PGRST202"} or "does not exist" in str(exc):
+                # Older schema: there is no evidence digest, so a waiver cannot be proven current.
+                return ""
+            raise
+        data = result.data
+        if isinstance(data, list):
+            data = data[0] if data else None
+        if isinstance(data, dict):
+            return str(data.get("digest") or "")
+        return ""
+
     @staticmethod
-    def _evaluate_checks(doc, vendor, exception_statuses: list[str]):
+    def _stale_waiver_rows(doc, exceptions) -> list[object]:
+        """Reasons for waivers whose reviewed evidence is no longer the current evidence.
+
+        The database stamps `waiver_financial_version` / `waiver_processing_generation` when an
+        exception becomes `waived` or `resolved` (ticket52). Comparing them here means the
+        authorization screen and the payment-readiness gate agree, and neither has to trust a
+        caller-supplied claim.
+        """
+
+        # The waiver is bound to the evidence it was about (header + line items), not to the wider
+        # approval digest: codings and allocations legitimately change after a review.
+        current_version = str(doc.get("waiver_evidence_digest") or "")
+        current_generation = doc.get("ap_processing_generation")
+        stale: list[object] = []
+        for exception in exceptions or []:
+            if _status_value(_read(exception, "status")) not in (
+                APExceptionStatus.WAIVED.value,
+                APExceptionStatus.RESOLVED.value,
+            ):
+                continue
+            waived_version = str(_read(exception, "waiver_financial_version") or "")
+            waived_generation = _read(exception, "waiver_processing_generation")
+            version_moved = bool(current_version) and waived_version != current_version
+            generation_moved = (
+                current_generation is not None and waived_generation is not None
+                and int(waived_generation) != int(current_generation)
+            )
+            if version_moved or generation_moved:
+                stale.append(exception)
+        return stale
+
+    @staticmethod
+    def _evaluate_checks(doc, vendor, exception_statuses: list[str], stale_waivers=()):
         """Compute the authorization decision from already-loaded data.
 
         Shared by the single-document ``evaluate`` and the batched queue so both
@@ -143,7 +229,9 @@ class PaymentAuthorizationService:
 
         requires_w9 = bool(_read(vendor, "requires_w9"))
         w9_on_file = bool(_read(vendor, "w9_on_file"))
-        checks["w9_on_file"] = not (vendor is not None and requires_w9 and not w9_on_file)
+        checks["w9_on_file"] = not (
+            vendor is not None and requires_w9 and not w9_on_file
+        )
         if vendor is not None and requires_w9 and not w9_on_file:
             reasons.append("Vendor W-9 is required and not on file.")
 
@@ -157,8 +245,14 @@ class PaymentAuthorizationService:
                 (_read(vendor, "bank_provider_account_id") and verified_at)
                 or (_read(vendor, "bank_account_hash") and verified_at)
                 or (
-                    (vendor_metadata.get("bank_provider_account_id") or vendor_metadata.get("provider_account_id"))
-                    and (vendor_metadata.get("payment_verified_at") or vendor_metadata.get("bank_change_verified_at"))
+                    (
+                        vendor_metadata.get("bank_provider_account_id")
+                        or vendor_metadata.get("provider_account_id")
+                    )
+                    and (
+                        vendor_metadata.get("payment_verified_at")
+                        or vendor_metadata.get("bank_change_verified_at")
+                    )
                 )
             )
             and not _read(vendor, "bank_change_pending")
@@ -173,13 +267,23 @@ class PaymentAuthorizationService:
         checks["no_payment_hold"] = not payment_hold
         if payment_hold:
             reasons.append(
-                _read(vendor, "payment_hold_reason") or "Vendor is on a manual payment hold."
+                _read(vendor, "payment_hold_reason")
+                or "Vendor is on a manual payment hold."
             )
 
         checks["exceptions_cleared"] = not exception_statuses
         if exception_statuses:
             reasons.append(
                 f"{len(exception_statuses)} unresolved invoice exception(s)."
+            )
+
+        # A stale waiver is a decision about evidence that no longer exists. It is reported as its
+        # own reason, and it fails the same check an open exception fails — never silently ignored.
+        checks["waivers_current"] = not stale_waivers
+        if stale_waivers:
+            reasons.append(
+                f"{len(stale_waivers)} exception waiver(s) were made about different evidence; "
+                "review the exception again."
             )
 
         failed_checks = {name for name, passed in checks.items() if not passed}
@@ -217,23 +321,17 @@ class PaymentAuthorizationService:
         if existing.status == PaymentAuthorizationStatus.AUTHORIZED:
             raise ValueError("This payment is already authorized; no override needed.")
 
-        now = datetime.now(UTC).isoformat()
-
-        updated = await self.repository.upsert(
-            org_id,
-            document_id,
-            {
-                "status": PaymentAuthorizationStatus.AUTHORIZED.value,
-                "override_by": str(actor_id),
-                "override_at": now,
-                "override_reason": reason.strip(),
-                "authorized_by": str(actor_id),
-                "authorized_at": now,
-            },
+        updated = await self.repository.override_with_audit(
+            org_id=org_id,
+            document_id=document_id,
+            actor_id=actor_id,
+            reason=reason.strip(),
         )
 
         if updated is None:
-            raise RuntimeError(f"Failed to override payment authorization for {document_id}.")
+            raise RuntimeError(
+                f"Failed to override payment authorization for {document_id}."
+            )
 
         return updated
 
@@ -254,59 +352,79 @@ class PaymentAuthorizationService:
         """
 
         rows = (
-            (await execute(self.db.table("documents")
-            .select("id,vendor_id,vendor_name,total_amount,currency,document_number,due_date,ap_status,erp_bill_id")
-            .eq("org_id", str(org_id))
-            .eq("ap_status", InvoiceAPStatus.PAYMENT_READY.value)
-            .order("due_date")))
-            .data or []
-        )
+            await execute(
+                self.db.table("documents")
+                .select(
+                    "id,vendor_id,vendor_name,total_amount,currency,document_number,due_date,ap_status,erp_bill_id"
+                )
+                .eq("org_id", str(org_id))
+                .eq("ap_status", InvoiceAPStatus.PAYMENT_READY.value)
+                .order("due_date")
+            )
+        ).data or []
 
         if not rows:
             return []
 
         document_ids = [str(row["id"]) for row in rows]
         authorizations = await self.repository.list_by_documents(org_id, document_ids)
-        auth_by_document = {
-            str(auth.document_id): auth for auth in authorizations
-        }
+        auth_by_document = {str(auth.document_id): auth for auth in authorizations}
 
-        missing = [
-            row for row in rows
-            if str(row["id"]) not in auth_by_document
-        ]
+        missing = [row for row in rows if str(row["id"]) not in auth_by_document]
         if missing:
-            vendor_ids = sorted({
-                str(row.get("vendor_id")) for row in missing if row.get("vendor_id")
-            })
+            vendor_ids = sorted(
+                {str(row.get("vendor_id")) for row in missing if row.get("vendor_id")}
+            )
             vendor_rows = []
             if vendor_ids:
                 vendor_rows = (
-                    (await execute(self.db.table("vendors")
-                    .select("*")
-                    .eq("org_id", str(org_id))
-                    .in_("id", vendor_ids)))
-                    .data or []
-                )
+                    await execute(
+                        self.db.table("vendors")
+                        .select("*")
+                        .eq("org_id", str(org_id))
+                        .in_("id", vendor_ids)
+                    )
+                ).data or []
             vendors_by_id = {str(vendor["id"]): vendor for vendor in vendor_rows}
 
             missing_ids = [str(row["id"]) for row in missing]
+            # Open exceptions block; waived/resolved ones must still be current, so their evidence
+            # columns come back with them and the same rule as `evaluate` is applied here — the
+            # queue writes authorizations too, so it cannot be the lenient path.
             exception_rows = (
-                (await execute(self.db.table("invoice_exceptions")
-                .select("document_id,status")
-                .eq("org_id", str(org_id))
-                .in_("document_id", missing_ids)
-                .in_("status", [
+                await execute(
+                    self.db.table("invoice_exceptions")
+                    .select("document_id,status,exception_type,waiver_financial_version,"
+                            "waiver_processing_generation")
+                    .eq("org_id", str(org_id))
+                    .in_("document_id", missing_ids)
+                )
+            ).data or []
+            exceptions_by_document: dict[str, list[str]] = {}
+            stale_by_document: dict[str, list[object]] = {}
+            for exception in exception_rows:
+                document_key = str(exception.get("document_id"))
+                status_value = str(exception.get("status"))
+                if status_value in (
                     APExceptionStatus.OPEN.value,
                     APExceptionStatus.IN_REVIEW.value,
-                ])))
-                .data or []
-            )
-            exceptions_by_document: dict[str, list[str]] = {}
-            for exception in exception_rows:
-                exceptions_by_document.setdefault(
-                    str(exception.get("document_id")), []
-                ).append(str(exception.get("status")))
+                ):
+                    exceptions_by_document.setdefault(document_key, []).append(status_value)
+            for row in missing:
+                document_key = str(row["id"])
+                stale_by_document[document_key] = self._stale_waiver_rows(
+                    row,
+                    [
+                        exception
+                        for exception in exception_rows
+                        if str(exception.get("document_id")) == document_key
+                    ],
+                )
+
+            for row in missing:
+                row["waiver_evidence_digest"] = await self._waiver_evidence_digest(
+                    org_id, UUID(str(row["id"]))
+                )
 
             now = datetime.now(UTC).isoformat()
             pending: list[tuple[str, dict]] = []
@@ -316,6 +434,7 @@ class PaymentAuthorizationService:
                     row,
                     vendors_by_id.get(str(row.get("vendor_id") or "")),
                     exceptions_by_document.get(document_id, []),
+                    stale_by_document.get(document_id, []),
                 )
                 payload = {
                     "status": status.value,

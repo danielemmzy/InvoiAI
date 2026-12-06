@@ -92,6 +92,13 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
         document: Document,
     ) -> Document:
 
+        from app.core.supabase import request_uses_caller
+        if request_uses_caller():
+            response = await execute(self.db.rpc("ticket4_intake_document", {
+                "p_org_id": str(document.org_id), "p_actor_id": str(document.created_by),
+                "p_data": self.mapper.to_insert(document),
+            }))
+            return self._one(response)
         return await self.create(document)
 
     # =========================================================
@@ -157,6 +164,23 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
             )
 
         response = await execute(query.limit(1))
+
+        return self._one(response)
+
+    async def get_document_by_ingestion_identity(
+        self,
+        org_id: UUID,
+        identity: str,
+    ) -> Document | None:
+        """The document created by this ingestion operation, if any."""
+
+        response = await execute(
+            self.table()
+            .select("*")
+            .eq("org_id", str(org_id))
+            .eq("ingestion_identity", identity)
+            .limit(1)
+        )
 
         return self._one(response)
 
@@ -650,6 +674,114 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
 
         return self._one(response)
 
+    async def human_capture_edit_since(
+        self,
+        document_id: UUID,
+        since,
+    ) -> bool:
+        """True when a person corrected this document's capture after ``since``.
+
+        A background extraction that started before a human correction must not
+        overwrite it: the person is looking at the document, the worker is not. The
+        correction is recorded by ``ticket4_update_document_capture`` as a
+        ``document.capture_edited`` audit row, with the old and new values.
+        """
+
+        from app.core.db import execute
+
+        response = await execute(
+            self.db.table("audit_logs")
+            .select("id")
+            .eq("resource_type", "document")
+            .eq("resource_id", str(document_id))
+            .eq("action", "document.capture_edited")
+            .gte("created_at", since.isoformat())
+            .limit(1)
+        )
+        return bool(response.data or [])
+
+    async def ap_financial_state(
+        self,
+        document_id: UUID,
+    ) -> tuple[bool, str | None]:
+        """Return ``(ap_enabled, ap_status)`` for a document.
+
+        A re-run of OCR on a document that has already become financially
+        authoritative (approved and beyond) must not rewrite the amounts an
+        approval, an ERP bill or a payment depends on. The caller needs the AP
+        state to decide that, and the ``Document`` row model does not carry it.
+        """
+
+        from app.core.db import execute
+
+        response = await execute(
+            self.table()
+            .select("ap_enabled,ap_status")
+            .eq("id", str(document_id))
+            .limit(1)
+        )
+        rows = response.data or []
+        if not rows:
+            return False, None
+        return bool(rows[0].get("ap_enabled")), rows[0].get("ap_status")
+
+    async def capture_version(self, document_id: UUID) -> int | None:
+        """The document's capture fence value, or ``None`` when the column is absent.
+
+        ``None`` means this deployment predates ticket 44 and the caller keeps the
+        older check-then-write behaviour with the audit check in front of it.
+        """
+
+        from app.core.db import execute
+
+        try:
+            response = await execute(
+                self.table()
+                .select("capture_version")
+                .eq("id", str(document_id))
+                .limit(1)
+            )
+        except Exception as exc:  # noqa: BLE001 - a missing column is a legacy schema
+            if "capture_version" in str(exc).lower():
+                return None
+            raise
+        rows = response.data or []
+        if not rows:
+            return None
+        value = rows[0].get("capture_version")
+        return 0 if value is None else int(value)
+
+    async def update_capture_if_current(
+        self,
+        document_id: UUID,
+        *,
+        expected_version: int,
+        payload: dict,
+        blocked_statuses: frozenset[str] | set[str] | None = None,
+    ) -> bool:
+        """Write an extraction only if nothing superseded the read that produced it.
+
+        One conditional UPDATE carries every fence: the capture version a human
+        correction bumps (ticket 44) and the AP status that makes the amounts
+        authoritative. A correction or an approval that commits between the read and
+        this write makes the statement match zero rows instead of overwriting review
+        work or an approved record.
+        """
+
+        from app.core.db import execute
+
+        query = (
+            self.table()
+            .update(payload)
+            .eq("id", str(document_id))
+            .eq("capture_version", expected_version)
+        )
+        if blocked_statuses:
+            # supabase-py spells negation as a call that flips the following filter.
+            query = query.not_().in_("ap_status", sorted(blocked_statuses))
+        response = await execute(query)
+        return bool(response.data or [])
+
     async def update_document_status(
         self,
         document_id: UUID,
@@ -755,7 +887,7 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
                     "is_archived": True,
                     "archived_by": str(archived_by),
                     "archive_reason": reason,
-                    "archived_at": "now()",
+                    "archived_at": datetime.now(UTC).isoformat(),
                 }
             )
             .eq("id", str(document_id))
@@ -794,17 +926,10 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
         exported_by: UUID,
     ) -> Document | None:
 
-        response = await execute(
-            self.table()
-            .update(
-                {
-                    "last_exported_format": export_format,
-                    "last_exported_by": str(exported_by),
-                    "last_exported_at": datetime.now(UTC).isoformat(),
-                }
-            )
-            .eq("id", str(document_id))
-        )
+        response = await execute(self.db.rpc("ticket4_record_document_export", {
+            "p_document_id": str(document_id), "p_actor_id": str(exported_by),
+            "p_format": export_format,
+        }))
 
         return self._one(response)
 
@@ -1246,6 +1371,102 @@ class DocumentRepository(BaseRepository, ExternalSyncMixin):
     # =========================================================
     # Related Records
     # =========================================================
+
+    async def persist_capture_atomically(
+        self,
+        document_id: UUID,
+        *,
+        org_id: UUID,
+        expected_version: int,
+        header: dict,
+        lines: list[dict] | None,
+    ) -> bool:
+        """Persist the header and its line items as one fenced write (ticket 44).
+
+        The header UPDATE and the line replacement are two statements on their own, so a
+        failure between them leaves a document whose amounts come from the new extraction and
+        whose lines come from the previous one. The deployed function performs both under one
+        row lock and one version check, so the material capture is either wholly new or
+        wholly unchanged.
+        """
+
+        from app.core.db import execute
+
+        response = await execute(
+            self.db.rpc(
+                "ticket44_persist_capture",
+                {
+                    "p_org_id": str(org_id),
+                    "p_document_id": str(document_id),
+                    "p_expected_version": expected_version,
+                    # The mapper is the JSON boundary the ordinary update uses: it turns
+                    # Decimal, UUID, datetime and enums into wire values. Passing the raw
+                    # extraction here fails to serialize at the transport.
+                    "p_header": self.mapper.to_update(header),
+                    "p_lines": None
+                    if lines is None
+                    else [
+                        {
+                            "description": item.get("description"),
+                            "quantity": str(item.get("quantity")),
+                            "unit_price": str(item.get("unit_price")),
+                            "amount": str(item.get("amount")),
+                        }
+                        for item in lines
+                    ],
+                },
+            )
+        )
+        payload = response.data
+        if isinstance(payload, list):
+            payload = payload[0] if payload else None
+        if isinstance(payload, dict):
+            return bool(payload.get("stored"))
+        return True
+
+    async def replace_capture_lines_if_current(
+        self,
+        document_id: UUID,
+        *,
+        org_id: UUID,
+        expected_version: int,
+        items: list[dict],
+    ) -> bool:
+        """Replace extracted lines only while the capture version a run read still stands.
+
+        The header write is already fenced by `capture_version`; without this the children
+        were replaced unconditionally afterwards, so a correction that committed between the
+        two writes kept its header but lost its lines. ``False`` means the run was superseded
+        and nothing was written.
+        """
+
+        from app.core.db import execute
+
+        response = await execute(
+            self.db.rpc(
+                "ticket44_replace_capture_lines",
+                {
+                    "p_org_id": str(org_id),
+                    "p_document_id": str(document_id),
+                    "p_expected_version": expected_version,
+                    "p_lines": [
+                        {
+                            "description": item.get("description"),
+                            "quantity": str(item.get("quantity")),
+                            "unit_price": str(item.get("unit_price")),
+                            "amount": str(item.get("amount")),
+                        }
+                        for item in items
+                    ],
+                },
+            )
+        )
+        payload = response.data
+        if isinstance(payload, list):
+            payload = payload[0] if payload else None
+        if isinstance(payload, dict):
+            return bool(payload.get("stored"))
+        return True
 
     async def replace_document_line_items(
         self,

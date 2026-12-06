@@ -128,6 +128,7 @@ def postgres(hostile_libpq_environment):
                 "-A",
                 "trust",
                 "--no-locale",
+                "--encoding=UTF8",
                 "-U",
                 "postgres",
             ]

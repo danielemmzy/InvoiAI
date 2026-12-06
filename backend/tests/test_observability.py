@@ -45,6 +45,13 @@ def test_redaction_removes_secrets_and_otps_recursively():
     assert cleaned["list"][1]["password"] == "[redacted]"
 
 
+def test_redaction_covers_common_credential_key_variants():
+    payload = {"accessToken": "private-a", "X-API-Key": "private-b",
+               "Cookie": "private-c", "clientSecret": "private-d",
+               "nested": ({"refreshToken": "private-e"},)}
+    assert "private-" not in repr(redact(payload))
+
+
 def test_metrics_registry_accumulates_and_summarises():
     registry = MetricsRegistry()
     registry.increment("requests", method="GET")

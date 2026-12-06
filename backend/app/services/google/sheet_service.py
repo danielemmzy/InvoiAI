@@ -93,7 +93,7 @@ class SheetsService:
             [],
             ["Document Number", document.document_number],
             ["Vendor", document.vendor_name],
-            ["Document Type", document.document_type.value],
+            ["Document Type", getattr(document.document_type, "value", document.document_type)],
             ["Currency", document.currency],
             ["Subtotal", str(document.subtotal or "")],
             ["Tax", str(document.tax_amount or "")],

@@ -63,6 +63,40 @@ class QuickBooksAccountingProvider(AccountingProvider):
     async def update_bill(self, *, org_id: UUID, document_id: UUID) -> str:
         return await self.bill_sync.push_to_quickbooks(org_id=org_id, document_id=document_id)
 
+    async def build_bill(self, *, org_id: UUID, document_id: UUID) -> dict[str, Any]:
+        return await self.bill_sync.build_payload(org_id=org_id, document_id=document_id)
+
+    async def submit_bill(
+        self,
+        *,
+        org_id: UUID,
+        document_id: UUID,
+        built: dict[str, Any],
+        idempotency_key: str,
+        external_bill_id: str | None = None,
+    ) -> str:
+        return await self.bill_sync.submit_bill(
+            org_id=org_id,
+            document_id=document_id,
+            payload=built["payload"],
+            request_id=idempotency_key,
+            external_bill_id=external_bill_id,
+        )
+
+    async def find_bills(
+        self,
+        *,
+        org_id: UUID,
+        document_id: UUID,
+        built: dict[str, Any],
+    ) -> list[str]:
+        return await self.bill_sync.find_bill(
+            org_id=org_id,
+            document_id=document_id,
+            document_number=built.get("document_number"),
+            vendor_external_id=built.get("vendor_external_id"),
+        )
+
     async def get_bill(self, *, org_id: UUID, external_bill_id: str) -> dict[str, Any]:
         realm_id = await self._realm_id()
         client = QuickBooksClient(org_id=org_id, realm_id=realm_id)

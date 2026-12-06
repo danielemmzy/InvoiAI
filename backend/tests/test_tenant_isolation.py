@@ -9,6 +9,8 @@ safe 404 instead of leaking record existence.
 
 from __future__ import annotations
 
+from unittest.mock import AsyncMock
+
 from time import time
 from types import SimpleNamespace
 from uuid import UUID, uuid4
@@ -47,6 +49,12 @@ def make_context(org_id: UUID) -> OrganizationContext:
 def tenant_client(fake_db, monkeypatch):
     from app.main import app
     import app.routers.ap as ap_router
+
+    # Rate limits are process-wide and real; another module's requests must not decide whether
+    # this module's requests are allowed. Each module starts from a clean window.
+    from app.core.limiter import limiter
+
+    limiter.reset()
 
     monkeypatch.setattr(ap_router, "db", lambda: fake_db)
 
@@ -151,17 +159,33 @@ async def test_worker_derives_organization_from_record_not_job(monkeypatch):
             "ap_enabled": True,
             "ap_status": "approved",
             "erp_bill_id": None,
+            "approved_financial_version": "v1",
         },
     )
 
     seen_orgs: list[UUID] = []
 
     class Provider:
-        async def create_bill(self, *, org_id, document_id):
+        name = "fake-accounting"
+        connection_id = "00000000-0000-0000-0000-0000000000c1"
+
+        async def build_bill(self, *, org_id, document_id):
+            return {"payload": {"Line": []}, "realm_id": "realm-1"}
+
+        async def find_bills(self, *, org_id, document_id, built):
+            return []
+
+        async def get_bill(self, *, org_id, external_bill_id):
+            return {
+                "Id": external_bill_id,
+                "TotalAmt": "0.00",
+                "CurrencyRef": {"value": "GBP"},
+                "VendorRef": {"value": "vendor-1"},
+            }
+
+        async def submit_bill(self, *, org_id, document_id, built, idempotency_key, external_bill_id=None):
+            # The worker passes only the tenant it resolved from the stored row.
             seen_orgs.append(org_id)
-            database.table("documents").update(
-                {"erp_bill_id": "ERP-1", "ap_status": "payment_ready"}
-            ).eq("id", str(document_id)).execute()
             return "ERP-1"
 
     async def fake_provider(org_id, _db=None):
@@ -172,12 +196,21 @@ async def test_worker_derives_organization_from_record_not_job(monkeypatch):
             self.db = db
 
         async def evaluate(self, **_kwargs):
-            return None
+            from types import SimpleNamespace
+
+            return SimpleNamespace(status="authorized", blocked_reasons=[])
 
     monkeypatch.setattr(worker_module, "get_accounting_provider", fake_provider)
     monkeypatch.setattr(worker_module, "PaymentAuthorizationService", FakePaymentAuthorizationService)
+    monkeypatch.setattr(
+        worker_module.BillSyncWorker,
+        "_current_financial_version",
+        AsyncMock(return_value="v1"),
+    )
 
-    result = await worker_module.BillSyncWorker(db=database).run(document_id=document_id)
+    worker = worker_module.BillSyncWorker(db=database)
+    worker.sync = _SyncRecorder()
+    result = await worker.run(document_id=document_id)
 
     assert result["status"] == "payment_ready"
     assert seen_orgs == [document_org]
@@ -323,3 +356,33 @@ def test_foreign_document_does_not_create_a_signed_download(
     assert response.status_code == 404
     assert "Document not found" in response.text
     assert signed == []
+
+
+class _SyncRecorder:
+    """Minimal durable-intent seam; the RPC contract is tested against PostgreSQL."""
+
+    async def enqueue(self, **_kwargs):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(attempt_id=uuid4(), external_bill_id=None)
+
+    async def claim(self, _attempt_id, **_kwargs):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(sync_key="k", attempt_id=None)
+
+    async def mark_submission(self, claim):
+        return True
+
+    async def settle_success(self, claim, *, external_bill_id, payment_ready):
+        return {"settled": True, "external_bill_id": external_bill_id}
+
+    async def settle_failure(self, claim, **_kwargs):
+        return {"settled": True}
+
+    async def settle_ambiguous(self, claim, **_kwargs):
+        return {"settled": True}
+
+    async def grant_payment_ready(self, claim):
+        return True
+

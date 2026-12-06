@@ -94,10 +94,10 @@ class EmbeddingWorker(BaseWorker):
                         {"status": "failed", "error_message": message},
                     )
                 except Exception:
-                    logger.exception("Could not persist embedding failure state for %s", document_id)
+                    logger.error("Could not persist embedding failure state for %s", document_id)
             logger.error(
                 "Embedding failed for document %s: code=%s service=%s retryable=%s",
-                document_id, descriptor.code, descriptor.service, descriptor.retryable, exc_info=True,
+                document_id, descriptor.code, descriptor.service, descriptor.retryable,
             )
             raise
 
@@ -131,7 +131,7 @@ class EmbeddingWorker(BaseWorker):
                 processed += 1
             except Exception:
                 failed += 1
-                logger.exception("Embedding failed for document %s", document.id)
+                logger.error("Embedding failed for document %s", document.id)
         return {"processed": processed, "skipped": skipped, "failed": failed}
 
     async def embedding_exists(self, document_id: UUID) -> bool:

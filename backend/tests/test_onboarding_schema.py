@@ -59,7 +59,9 @@ def test_onboarding_requires_currency_for_unmapped_market():
 
 def test_onboarding_rejects_unsupported_accounting_choice():
     with pytest.raises(ValidationError):
-        OnboardingComplete(**{**valid_onboarding_data(), "accounting_software": "freshbooks"})
+        OnboardingComplete(
+            **{**valid_onboarding_data(), "accounting_software": "freshbooks"}
+        )
 
 
 def test_draft_step_is_bounded():
@@ -68,7 +70,8 @@ def test_draft_step_is_bounded():
 
 
 @pytest.mark.asyncio
-async def test_onboarding_invite_preview_is_saved_without_sending_invites(monkeypatch):
+@pytest.mark.parametrize("accounting_choice", ["none", "not_sure"])
+async def test_onboarding_invite_preview_is_saved_without_sending_invites(monkeypatch, accounting_choice):
     for key, value in {
         "SECRET_KEY": "test-secret-key-for-unit-tests-only",
         "SUPABASE_URL": "https://example.supabase.co",
@@ -107,12 +110,17 @@ async def test_onboarding_invite_preview_is_saved_without_sending_invites(monkey
     service = OrganizationService.__new__(OrganizationService)
     service.onboarding_drafts = Drafts()
     service.organizations = Organizations()
-    service.usage = SimpleNamespace(current_month=lambda: datetime(2026, 11, 1, tzinfo=UTC).date())
-    data = OnboardingComplete(**{
-        **valid_onboarding_data(),
-        "invite_emails": ["teammate@example.test"],
-        "approver_email": "approver@example.test",
-    })
+    service.usage = SimpleNamespace(
+        current_month=lambda: datetime(2026, 11, 1, tzinfo=UTC).date()
+    )
+    data = OnboardingComplete(
+        **{
+            **valid_onboarding_data(),
+            "accounting_software": accounting_choice,
+            "invite_emails": ["teammate@example.test"],
+            "approver_email": "approver@example.test",
+        }
+    )
 
     result = await service.complete_onboarding(
         user=AuthUser(id=user_id, email="owner@example.test"), data=data
@@ -123,6 +131,7 @@ async def test_onboarding_invite_preview_is_saved_without_sending_invites(monkey
     assert captured["onboarding_data"]["approver_email"] == "approver@example.test"
     assert captured["organization"]["country"] == "GB"
     assert captured["organization"]["currency"] == "GBP"
+    assert captured["organization"]["accounting_software"] == accounting_choice
 
 
 @pytest.mark.asyncio
@@ -142,8 +151,13 @@ async def test_completed_onboarding_retry_returns_the_original_workspace(monkeyp
 
     user_id, workspace_id = uuid4(), uuid4()
     organization = SimpleNamespace(
-        id=workspace_id, name="Northstar Studio", slug="northstar", created_by=user_id,
-        plan="free", currency="GBP", created_at=datetime.now(UTC),
+        id=workspace_id,
+        name="Northstar Studio",
+        slug="northstar",
+        created_by=user_id,
+        plan="free",
+        currency="GBP",
+        created_at=datetime.now(UTC),
     )
 
     class Drafts:
@@ -151,7 +165,9 @@ async def test_completed_onboarding_retry_returns_the_original_workspace(monkeyp
             return {"completed": True, "workspace_id": str(workspace_id)}
 
         async def claim_workspace_id(self, requested_user_id):
-            raise AssertionError("a completed onboarding must not claim another workspace")
+            raise AssertionError(
+                "a completed onboarding must not claim another workspace"
+            )
 
     class Organizations:
         async def get_organization(self, requested_id):
@@ -177,7 +193,9 @@ async def test_completed_onboarding_retry_returns_the_original_workspace(monkeyp
 
 
 @pytest.mark.asyncio
-async def test_retrying_reserved_workspace_does_not_duplicate_owner_membership(monkeypatch):
+async def test_retrying_reserved_workspace_does_not_duplicate_owner_membership(
+    monkeypatch,
+):
     for key, value in {
         "SECRET_KEY": "test-secret-key-for-unit-tests-only",
         "SUPABASE_URL": "https://example.supabase.co",
@@ -202,14 +220,26 @@ async def test_retrying_reserved_workspace_does_not_duplicate_owner_membership(m
         async def create_organization(self, payload):
             self.creates += 1
             self.org = SimpleNamespace(
-                id=payload["id"], name=payload["name"], slug=payload["slug"],
-                plan=PlanType.FREE, currency=payload["currency"], created_at=datetime.now(UTC),
+                id=payload["id"],
+                name=payload["name"],
+                slug=payload["slug"],
+                plan=PlanType.FREE,
+                currency=payload["currency"],
+                created_at=datetime.now(UTC),
                 created_by=user_id,
             )
             return self.org
 
         async def delete_organization(self, requested_id):
             self.org = None
+
+        async def create_workspace_with_audit(
+            self, *, actor_id, workspace_id, organization, settings, month
+        ):
+            if self.org is None:
+                await self.create_organization(organization)
+                await service.members.create_membership({})
+            return self.org
 
     class Members:
         membership = None
@@ -220,7 +250,9 @@ async def test_retrying_reserved_workspace_does_not_duplicate_owner_membership(m
 
         async def create_membership(self, payload):
             self.creates += 1
-            self.membership = SimpleNamespace(id=uuid4(), role=OrgRole.OWNER, is_active=True)
+            self.membership = SimpleNamespace(
+                id=uuid4(), role=OrgRole.OWNER, is_active=True
+            )
             return self.membership
 
         async def list_organization_members(self, org_id):
@@ -254,7 +286,14 @@ async def test_retrying_reserved_workspace_does_not_duplicate_owner_membership(m
     service.organizations, service.members = Organizations(), Members()
     service.settings, service.usage = Settings(), Usage()
     user = AuthUser(id=user_id, email="owner@example.test")
-    args = dict(user=user, workspace_type="business", name="Northstar Studio", currency="GBP", country="GB", workspace_id=workspace_id)
+    args = dict(
+        user=user,
+        workspace_type="business",
+        name="Northstar Studio",
+        currency="GBP",
+        country="GB",
+        workspace_id=workspace_id,
+    )
 
     first = await service.create_workspace(**args)
     second = await service.create_workspace(**args)
@@ -283,8 +322,13 @@ async def test_failed_retry_does_not_delete_the_existing_workspace(monkeypatch):
 
     user_id, workspace_id = uuid4(), uuid4()
     organization = SimpleNamespace(
-        id=workspace_id, name="Northstar Studio", slug="northstar", created_by=user_id,
-        plan="free", currency="GBP", created_at=datetime.now(UTC),
+        id=workspace_id,
+        name="Northstar Studio",
+        slug="northstar",
+        created_by=user_id,
+        plan="free",
+        currency="GBP",
+        created_at=datetime.now(UTC),
     )
     membership = SimpleNamespace(id=uuid4(), role=OrgRole.OWNER, is_active=True)
 
@@ -296,6 +340,9 @@ async def test_failed_retry_does_not_delete_the_existing_workspace(monkeypatch):
 
         async def delete_organization(self, requested_id):
             self.deleted = True
+
+        async def create_workspace_with_audit(self, **kwargs):
+            raise RuntimeError("settings backend unavailable")
 
     class Members:
         deleted = []
@@ -319,12 +366,16 @@ async def test_failed_retry_does_not_delete_the_existing_workspace(monkeypatch):
     service = OrganizationService.__new__(OrganizationService)
     service.organizations, service.members = Organizations(), Members()
     service.settings = Settings()
+    service.usage = SimpleNamespace(current_month=lambda: "2026-11-01")
 
     with pytest.raises(HTTPException) as raised:
         await service.create_workspace(
             user=AuthUser(id=user_id, email="owner@example.test"),
-            workspace_type="business", name="Northstar Studio", currency="GBP",
-            country="GB", workspace_id=workspace_id,
+            workspace_type="business",
+            name="Northstar Studio",
+            currency="GBP",
+            country="GB",
+            workspace_id=workspace_id,
         )
 
     assert raised.value.status_code == 500
@@ -370,7 +421,10 @@ async def test_retry_does_not_promote_an_existing_non_owner_membership(monkeypat
     with pytest.raises(HTTPException) as raised:
         await service.create_workspace(
             user=AuthUser(id=user_id, email="owner@example.test"),
-            workspace_type="business", name="Northstar Studio", currency="GBP", country="GB",
+            workspace_type="business",
+            name="Northstar Studio",
+            currency="GBP",
+            country="GB",
             workspace_id=workspace_id,
         )
 
@@ -389,7 +443,9 @@ async def test_draft_repository_reads_only_the_authenticated_users_row(monkeypat
         "STRIPE_WEBHOOK_SECRET": "whsec_placeholder",
     }.items():
         monkeypatch.setenv(key, value)
-    from app.repositories.organization.onboarding_draft_repository import OnboardingDraftRepository
+    from app.repositories.organization.onboarding_draft_repository import (
+        OnboardingDraftRepository,
+    )
 
     user_id = uuid4()
 

@@ -17,9 +17,11 @@ POST /api/v2/webhooks/stripe
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, HTTPException, Request
 
-from app.core.observability import record_webhook
+from app.core.observability import record_webhook, record_webhook_lag
 from app.webhooks.google import GoogleWebhookHandler
 from app.webhooks.quickbooks import QuickBooksWebhookHandler
 from app.webhooks.stripe import StripeWebhookHandler
@@ -28,8 +30,33 @@ from app.webhooks.xero import XeroWebhookHandler
 
 router = APIRouter(prefix="/webhooks", tags=["Integration Webhooks"])
 
+_EVENT_TIME_FIELDS = {
+    "stripe": "created",
+    "xero": "timestamp",
+    "quickbooks": "last_updated",
+    "google": "publish_time",
+}
+
+
+def _record_verified_event_lag(provider: str, event: dict, received_at: datetime) -> None:
+    value = event.get(_EVENT_TIME_FIELDS[provider])
+    try:
+        if provider == "stripe" and type(value) is int:
+            occurred_at = datetime.fromtimestamp(value, tz=UTC)
+        elif provider != "stripe" and isinstance(value, str):
+            occurred_at = datetime.fromisoformat(value)
+        else:
+            return
+        if occurred_at.utcoffset() is None or occurred_at > received_at:
+            return
+        record_webhook_lag(provider=provider, seconds=(received_at - occurred_at).total_seconds())
+    except (ValueError, OverflowError, OSError):
+        # A missing or malformed source timestamp is not evidence of zero lag.
+        return
+
 
 async def _handle(request: Request, handler, provider: str) -> dict:
+    received_at = datetime.now(UTC)
     body = await request.body()
     headers = dict(request.headers)
 
@@ -43,6 +70,7 @@ async def _handle(request: Request, handler, provider: str) -> dict:
 
         dispatcher = WebhookDispatcher()
         for event in events:
+            _record_verified_event_lag(provider, event, received_at)
             await dispatcher.dispatch(event=event)
     except Exception:
         record_webhook(provider=provider, result="failed")

@@ -68,26 +68,11 @@ class OrganizationSettingsRepository(
 
         row = dict(rows[0])
 
-        # ----------------------------------------------------
-        # Legacy data repair
-        # ----------------------------------------------------
-
+        # A read is strictly a read. Callers such as the redacted
+        # api_organization_settings view legitimately expose sso_config as
+        # NULL, so a NULL value must be treated as an empty object rather than
+        # triggering a repair write that the caller is not allowed to perform.
         if row.get("sso_config") is None:
-
-            await execute(self.table().update(
-                {
-                    "sso_config": {},
-                    "updated_at": (
-                        datetime.now(
-                            UTC
-                        ).isoformat()
-                    ),
-                }
-            ).eq(
-                "org_id",
-                str(org_id),
-            ))
-
             row["sso_config"] = {}
 
         return self.mapper.to_domain(

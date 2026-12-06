@@ -9,7 +9,8 @@ from uuid import UUID, uuid4
 from app.core.enum.ap import APExceptionType, APMatchStatus
 from app.core.db import execute
 from app.core.supabase import get_supabase
-from app.repositories.ap.exception_repository import InvoiceExceptionRepository
+from app.mappers.ap.exception_mapper import InvoiceExceptionMapper
+from app.repositories.ap.exception_repository import InvoiceExceptionRepository, same_exception_finding
 from app.repositories.ap.goods_receipt_repository import GoodsReceiptRepository
 
 logger = logging.getLogger(__name__)
@@ -31,9 +32,11 @@ class MatchingService:
     Tolerances are tenant-configurable and are never decided by an LLM.
     """
 
-    DEFAULT_QTY_TOL = Decimal("5")
-    DEFAULT_PRICE_TOL = Decimal("2")
-    DEFAULT_AMOUNT_TOL = Decimal("50")
+    # Exact matching is always safe. No percentage tolerance is applied unless the
+    # organization configured one (D1/D2 stay unresolved product decisions).
+    DEFAULT_QTY_TOL = Decimal("0")
+    DEFAULT_PRICE_TOL = Decimal("0")
+    DEFAULT_AMOUNT_TOL = Decimal("0")
 
     def __init__(self, db=None):
         self.db = db or get_supabase()
@@ -176,6 +179,11 @@ class MatchingService:
         )
         if receipts:
             receipt_lines = self._receipt_quantities(receipts)
+            # Physical receipt beyond the order is a discrepancy in its own right: the invoice can
+            # match what arrived perfectly and still be paying for goods nobody ordered (owner
+            # decision 1). The receipt keeps the true quantity; this is what makes the excess
+            # visible and what the payment-readiness gate refuses to ignore.
+            exceptions.extend(self._over_receipt(receipts, po_lines))
             if receipt_lines and line_items:
                 qty_exceptions = self._match_receipts(line_items, receipt_lines, tol)
                 exceptions.extend(qty_exceptions)
@@ -235,12 +243,13 @@ class MatchingService:
                     )
                 )
 
+        outstanding = exceptions
         if exceptions:
             InvoiceException = __import__(
                 "app.models.domain.ap", fromlist=["InvoiceException"]
             ).InvoiceException
             # One batched upsert instead of a SELECT+write per finding.
-            await self.exceptions.upsert_open_many(
+            saved = await self.exceptions.upsert_open_many(
                 [
                     InvoiceException(
                         id=uuid4(),
@@ -253,6 +262,9 @@ class MatchingService:
                     for data in exceptions
                 ]
             )
+            waived = [InvoiceExceptionMapper.to_insert(row) for row in saved if row.status == "waived"]
+            outstanding = [finding for finding in exceptions
+                           if not any(same_exception_finding(finding, waiver) for waiver in waived)]
 
         two_way_failed = any(
             e["exception_type"]
@@ -264,16 +276,16 @@ class MatchingService:
             or e["exception_type"] == APExceptionType.QUANTITY_MISMATCH.value
             for e in exceptions
         )
-        status = APMatchStatus.EXCEPTION if exceptions else APMatchStatus.MATCHED
+        status = APMatchStatus.EXCEPTION if outstanding else APMatchStatus.MATCHED
         await self._update_document(
             org_id,
             document_id,
             match_status=status.value,
             two_way_match_passed=not two_way_failed,
             three_way_match_passed=three_way,
-            match_exception_count=len(exceptions),
+            match_exception_count=len(outstanding),
         )
-        return MatchResult(status, not exceptions, exceptions, line_meta)
+        return MatchResult(status, not outstanding, outstanding, line_meta)
 
     async def _get_tolerance(self, org_id: UUID, document: dict, po: dict) -> dict:
         # Most specific scope wins: vendor -> document type -> org.
@@ -291,25 +303,41 @@ class MatchingService:
             elif scope == "org":
                 candidates.append((1, row))
         if not candidates:
+            # D1/D2 tolerances are an unresolved product decision, so an
+            # unconfigured organization gets exact matching only. Any real
+            # variance becomes a reviewable exception instead of being silently
+            # accepted against an invented percentage.
             return {
-                "quantity_percent": self.DEFAULT_QTY_TOL,
-                "price_percent": self.DEFAULT_PRICE_TOL,
-                "amount_absolute": self.DEFAULT_AMOUNT_TOL,
-                "match_mode": "auto",
+                "quantity_percent": Decimal("0"),
+                "price_percent": Decimal("0"),
+                "amount_absolute": Decimal("0"),
+                "match_mode": "review",
+                "configured": False,
             }
         row = max(candidates, key=lambda x: x[0])[1]
         return {
             "quantity_percent": self._decimal(
-                row.get("quantity_percent"), self.DEFAULT_QTY_TOL
+                row.get("quantity_percent"), Decimal("0")
             ),
             "price_percent": self._decimal(
-                row.get("price_percent"), self.DEFAULT_PRICE_TOL
+                row.get("price_percent"), Decimal("0")
             ),
             "amount_absolute": self._decimal(
-                row.get("amount_absolute"), self.DEFAULT_AMOUNT_TOL
+                row.get("amount_absolute"), Decimal("0")
             ),
             "match_mode": row.get("match_mode") or "auto",
+            "configured": True,
         }
+
+    @staticmethod
+    def _first_decimal(record: dict, keys: tuple[str, ...]) -> Decimal:
+        """Return the first present numeric field, honouring a real zero."""
+
+        for key in keys:
+            value = record.get(key)
+            if value is not None and value != "":
+                return MatchingService._decimal(value)
+        return Decimal("0")
 
     @staticmethod
     def _extract_po_lines(po: dict) -> list[dict]:
@@ -353,7 +381,11 @@ class MatchingService:
             _, idx, po = max(candidates, key=lambda x: x[0])
             used.add(idx)
             inv_qty = self._decimal(inv.get("quantity"))
-            po_qty = self._decimal(po.get("quantity") or po.get("qty"))
+            # The deployed `purchase_order_lines` column is `quantity_ordered`; reading only
+            # `quantity`/`qty` produced a zero ordered quantity on the authoritative schema,
+            # which silently disabled the "invoice exceeds the PO quantity" control
+            # (INV-F80). The first present value wins, and a genuine zero is honoured.
+            po_qty = self._first_decimal(po, ("quantity_ordered", "quantity", "qty"))
             if po_qty and inv_qty > po_qty * (1 + tol["quantity_percent"] / 100):
                 exceptions.append(
                     self._exc(
@@ -420,6 +452,66 @@ class MatchingService:
                         str(invoiced),
                         "warning",
                         f"{pct:.2f}%",
+                    )
+                )
+        return exceptions
+
+    def _over_receipt(self, receipts, po_lines):
+        """Quantity received in excess of the quantity ordered, aggregated per order line.
+
+        Aggregation matters: two receipts of 60 against an order of 100 are fine on their own and
+        wrong together, so the comparison is against the sum, never against one receipt.
+        """
+
+        ordered: dict[str, Decimal] = {}
+        for line in po_lines or []:
+            key = self._line_key(line)
+            if not key:
+                continue
+            ordered[key] = ordered.get(key, Decimal("0")) + self._decimal(
+                line.get("quantity_ordered", line.get("quantity"))
+            )
+
+        received: dict[str, Decimal] = {}
+        for receipt in receipts or []:
+            lines = (
+                receipt.get("goods_receipt_lines", [])
+                if isinstance(receipt, dict)
+                else getattr(receipt, "lines", [])
+            )
+            for line in lines:
+                get = line.get if isinstance(line, dict) else (lambda k, d=None: getattr(line, k, d))
+                # A cancelled receipt is evidence of nothing.
+                status = receipt.get("status") if isinstance(receipt, dict) else getattr(receipt, "status", None)
+                if str(status or "").lower() in {"cancelled", "voided"}:
+                    continue
+                key = self._line_key(
+                    {
+                        "sku": get("sku"),
+                        "description": get("description"),
+                    }
+                )
+                if not key:
+                    continue
+                received[key] = received.get(key, Decimal("0")) + self._decimal(
+                    get("quantity_received")
+                )
+
+        exceptions = []
+        for key, received_quantity in received.items():
+            ordered_quantity = ordered.get(key)
+            if ordered_quantity is None or ordered_quantity <= 0:
+                continue
+            if received_quantity > ordered_quantity:
+                excess = received_quantity - ordered_quantity
+                exceptions.append(
+                    self._exc(
+                        APExceptionType.OVER_RECEIPT,
+                        "Goods received exceed the quantity ordered",
+                        str(ordered_quantity),
+                        str(received_quantity),
+                        "warning",
+                        str(excess),
                     )
                 )
         return exceptions

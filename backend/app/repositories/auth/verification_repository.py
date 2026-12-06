@@ -39,10 +39,17 @@ class EmailVerificationRepository:
     def _table(self):
         return self.db.table(TABLE)
 
-    async def create(self, row: dict[str, Any]) -> dict[str, Any]:
-        response = await execute(self._table().insert(row))
-        data = response.data or []
-        return data[0] if isinstance(data, list) else data
+    async def reserve(
+        self, *, user_id: UUID | str | None, email: str, code_hash: str,
+        expiry_seconds: int, max_attempts: int, cooldown: int, hourly_limit: int, confirmation_lease: int,
+    ) -> dict[str, Any] | None:
+        rows = (await execute(self.db.rpc("reserve_auth_email_otp", {
+            "p_user_id": str(user_id) if user_id else None,
+            "p_email": email, "p_code_hash": code_hash, "p_expiry_seconds": expiry_seconds,
+            "p_max_attempts": max_attempts, "p_cooldown": cooldown, "p_hourly_limit": hourly_limit,
+            "p_confirmation_lease": confirmation_lease,
+        }))).data or []
+        return rows[0] if rows else None
 
     async def latest_for_email(
         self,
@@ -62,38 +69,6 @@ class EmailVerificationRepository:
         ).data or []
         return rows[0] if rows else None
 
-    async def recent_for_email(
-        self,
-        email: str,
-        *,
-        purpose: str = "email_verification",
-        limit: int = 50,
-    ) -> list[dict[str, Any]]:
-        return (
-            await execute(
-                self._table()
-                .select("created_at")
-                .eq("email", email.strip().lower())
-                .eq("purpose", purpose)
-                .order("created_at", desc=True)
-                .limit(limit)
-            )
-        ).data or []
-
-    async def latest_for_user(
-        self,
-        user_id: UUID | str,
-    ) -> dict[str, Any] | None:
-        rows = (
-            await execute(
-                self._table()
-                .select("*")
-                .eq("user_id", str(user_id))
-                .order("created_at", desc=True)
-                .limit(1)
-            )
-        ).data or []
-        return rows[0] if rows else None
 
     def latest_status_for_user_sync(
         self,
@@ -118,61 +93,17 @@ class EmailVerificationRepository:
             return None
         return rows[0].get("status")
 
-    async def invalidate_pending(
-        self,
-        *,
-        user_id: UUID | str,
-        email: str,
-        purpose: str = "email_verification",
-    ) -> None:
-        await execute(
-            self._table()
-            .update({"status": "expired", "updated_at": datetime.now(UTC).isoformat()})
-            .eq("user_id", str(user_id))
-            .eq("email", email.strip().lower())
-            .eq("purpose", purpose)
-            .eq("status", "pending")
-        )
 
-    async def update(
-        self,
-        challenge_id: UUID | str,
-        values: dict[str, Any],
-    ) -> dict[str, Any] | None:
-        values = {**values, "updated_at": datetime.now(UTC).isoformat()}
-        rows = (
-            await execute(
-                self._table()
-                .update(values)
-                .eq("id", str(challenge_id))
-            )
-        ).data or []
-        return rows[0] if rows else None
-
-    async def mark_verified(self, challenge_id: UUID | str) -> None:
-        now = datetime.now(UTC).isoformat()
-        await self.update(
-            challenge_id,
-            {"status": "verified", "verified_at": now},
-        )
-
-    async def increment_attempts(
-        self,
-        challenge_id: UUID | str,
-        attempts: int,
-        *,
-        locked: bool,
-    ) -> None:
-        await self.update(
-            challenge_id,
-            {
-                "attempts": attempts,
-                "status": "locked" if locked else "pending",
-            },
-        )
-
-    async def expire(self, challenge_id: UUID | str) -> None:
-        await self.update(challenge_id, {"status": "expired"})
+    async def transition(self, snapshot: dict[str, Any], values: dict[str, Any]) -> dict[str, Any] | None:
+        """The write is conditional on the exact challenge version read by the verifier."""
+        rows = (await execute(
+            self._table().update(values)
+            .eq("id", snapshot["id"])
+            .eq("status", snapshot["status"])
+            .eq("attempts", snapshot["attempts"])
+            .eq("updated_at", snapshot["updated_at"])
+        )).data or []
+        return dict(rows[0]) if rows else None
 
 
 def latest_verification_status(user_id: UUID | str) -> str | None:

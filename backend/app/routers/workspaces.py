@@ -3,12 +3,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Request, Response
 
 from app.context import AuthUser
-from app.core.auth import get_current_user
+from app.core.auth import get_current_user, require_verified_user
 from app.core.container import get_container
 from app.core.limiter import limiter
 from app.schemas.workspace import WorkspaceCreate, WorkspaceSummary
 
-router = APIRouter(prefix="/workspaces", tags=["Workspaces"])
+router = APIRouter(prefix="/workspaces", tags=["Workspaces"], dependencies=[Depends(require_verified_user)])
 
 
 @router.get("", response_model=list[WorkspaceSummary])

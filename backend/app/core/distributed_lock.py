@@ -70,9 +70,11 @@ class DistributedLock:
             return False
 
     async def release(self) -> None:
-        if not self.acquired or self._redis is None:
-            return
+        # The flag is cleared on every path, including a lock that was admitted
+        # while the lock was disabled (no Redis handle) or that was refused.
         try:
+            if not self.acquired or self._redis is None:
+                return
             await self._redis.eval(
                 _RELEASE_SCRIPT,
                 1,

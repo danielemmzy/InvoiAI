@@ -105,7 +105,7 @@ async def test_vendor_deactivation_is_a_soft_update():
     assert repository.updated == (vendor_id, {"is_active": False})
 
 
-async def test_vendor_rename_updates_normalized_name():
+async def test_vendor_rename_leaves_the_derived_name_to_the_database():
     vendor_id = uuid4()
 
     class Repository:
@@ -120,4 +120,8 @@ async def test_vendor_rename_updates_normalized_name():
         VendorUpdate(name="  Acme Supplies  "),
     )
 
-    assert updated == {"name": "Acme Supplies", "normalized_name": "acme supplies"}
+    # `vendors.normalized_name` is `GENERATED ALWAYS AS (normalize_vendor_name(name))` in
+    # the deployed schema. The database refuses an explicit value on insert (428C9) and any
+    # SET at all, so a rename must send the name and nothing else: the derived column follows
+    # automatically. Sending it was the defect (INV-F75), not the expectation.
+    assert updated == {"name": "Acme Supplies"}

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 from uuid import UUID
 
 from app.repositories.document.document_repository import (
@@ -13,6 +14,7 @@ from app.services.ocr.ocr_service import (
     OCRService,
 )
 
+from app.workers._queue_age import QueueAge
 from app.workers.base import (
     BaseWorker,
 )
@@ -109,7 +111,7 @@ class OCRWorker(BaseWorker):
                         },
                     )
                 except Exception:
-                    logger.exception(
+                    logger.error(
                         "Could not persist OCR failure state for %s",
                         document_id,
                     )
@@ -135,6 +137,13 @@ class OCRWorker(BaseWorker):
                 limit=limit
             )
         )
+        scanned_at = datetime.now(UTC)
+        queue_age = QueueAge("ocr")
+        for document in documents:
+            # Pending intake is enqueued on insert. Do not use the model's
+            # constructor default if the durable creation time was not returned.
+            if "created_at" in document.model_fields_set:
+                queue_age.observe(queued_at=document.created_at, observed_at=scanned_at)
 
         processed = 0
         failed = 0

@@ -178,25 +178,26 @@ async def create_role(
     payload: RoleRequest, ctx: OrganizationContext = Depends(get_org_context)
 ):
     _require(ctx, MANAGE_ROLES)
-    db = get_supabase()
-    existing = (
-        await execute(
-            db.table("organization_roles")
-            .select("id")
-            .eq("org_id", str(ctx.org_id))
-            .eq("role_key", payload.role_key)
-            .limit(1)
-        )
-    ).data or []
-    if existing:
-        raise HTTPException(status_code=409, detail="Role key already exists")
-    return (
-        await execute(
-            db.table("organization_roles").insert(
-                {**payload.model_dump(), "org_id": str(ctx.org_id), "is_system": False}
-            )
-        )
-    ).data[0]
+    try:
+        result = await execute(get_supabase().rpc("create_organization_role_with_audit", {
+            "p_org_id": str(ctx.org_id), "p_actor_id": str(UUID(ctx.user_id)),
+            "p_data": payload.model_dump(mode="json"),
+        }))
+    except Exception as exc:
+        code = getattr(exc, "code", None)
+        if code == "42501":
+            raise HTTPException(status_code=403, detail="Not authorized") from exc
+        if code == "23505":
+            raise HTTPException(status_code=409, detail="Role key already exists") from exc
+        if code == "22023":
+            raise HTTPException(status_code=422, detail="Invalid role definition") from exc
+        raise
+    row = result.data
+    if isinstance(row, list):
+        row = row[0] if row else None
+    if row is None:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    return row
 
 
 @router.get("/sod-rules")

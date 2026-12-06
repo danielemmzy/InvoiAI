@@ -1,0 +1,434 @@
+{
+  "ac7": {
+    "project": "woobcttpojvnegwnheds",
+    "run": "t4hermes-21f0e26e0641",
+    "cleanup": {
+      "auth.users": 0,
+      "auth.sessions": 0,
+      "public.vendors": 0,
+      "auth.identities": 0,
+      "storage.objects": 0,
+      "auth.mfa_factors": 0,
+      "public.documents": 0,
+      "public.audit_logs": 0,
+      "public.org_members": 0,
+      "public.organizations": 0,
+      "public.approval_steps": 0,
+      "public.invoice_codings": 0,
+      "public.approval_history": 0,
+      "public.chart_of_accounts": 0,
+      "public.document_analyses": 0,
+      "public.approval_workflows": 0,
+      "public.invoice_exceptions": 0,
+      "public.invoice_status_log": 0,
+      "public.document_line_items": 0,
+      "public.approval_authorities": 0,
+      "public.organization_settings": 0,
+      "public.ap_processing_requests": 0,
+      "public.ap_approval_plan_attestations": 0
+    },
+    "ledger_entries": 53,
+    "ledger_fingerprint": "0e0b0a46cb3e3e95a09cb32a3f512609",
+    "passed_count": 27,
+    "checks": [
+      "native staging target",
+      "no competing local listeners",
+      "TLS, ledger and empty preflight",
+      "split runtime secret roles and staging URL",
+      "private Redis socket ready",
+      "coding requires AAL2",
+      "fresh genuine AAL2 coding approval",
+      "submission denies unauthorised and inactive",
+      "submission foreign and missing equal 404",
+      "submission rejects foreign organisation selection",
+      "AC7 actual submit",
+      "AC7 submit replay same workflow",
+      "AC7 durable workflow, coding, timeline and audit",
+      "resolve denies viewer",
+      "waiver requires AAL2",
+      "exception resolved",
+      "exception waived",
+      "resolved persisted with audit and outbox",
+      "waived persisted with audit and outbox",
+      "AP run requires permission",
+      "AP run foreign record denied",
+      "hosted reset, outbox, history and audit roll back together",
+      "AP reset and enqueue via HTTP",
+      "durable AP reset, history, audit and idempotent enqueue",
+      "independent fixture residue equals zero",
+      "runtime listener cleanup",
+      "staging baseline restored and ledger unchanged"
+    ],
+    "responses": [
+      {
+        "path": "approve",
+        "status": 403,
+        "code": "MFA_STEP_UP_REQUIRED"
+      },
+      {
+        "path": "approve",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "submit-for-approval",
+        "status": 403,
+        "code": "HTTP_403"
+      },
+      {
+        "path": "submit-for-approval",
+        "status": 403,
+        "code": "HTTP_403"
+      },
+      {
+        "path": "submit-for-approval",
+        "status": 404,
+        "code": "AP_HUMAN_WORKFLOW_DENIED"
+      },
+      {
+        "path": "submit-for-approval",
+        "status": 404,
+        "code": "AP_HUMAN_WORKFLOW_DENIED"
+      },
+      {
+        "path": "submit-for-approval",
+        "status": 403,
+        "code": "HTTP_403"
+      },
+      {
+        "path": "submit-for-approval",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "submit-for-approval",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "resolve",
+        "status": 403,
+        "code": "HTTP_403"
+      },
+      {
+        "path": "waive",
+        "status": 403,
+        "code": "MFA_STEP_UP_REQUIRED"
+      },
+      {
+        "path": "resolve",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "waive",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "run",
+        "status": 403,
+        "code": "HTTP_403"
+      },
+      {
+        "path": "run",
+        "status": 404,
+        "code": "AP_MUTATION_DENIED"
+      },
+      {
+        "path": "run",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "run",
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  "ac4": {
+    "project": "woobcttpojvnegwnheds",
+    "run": "t4hermes-4ad5c10c5cd3",
+    "cleanup": {
+      "auth.users": 0,
+      "auth.sessions": 0,
+      "public.vendors": 0,
+      "auth.identities": 0,
+      "storage.objects": 0,
+      "auth.mfa_factors": 0,
+      "public.documents": 0,
+      "public.audit_logs": 0,
+      "public.org_members": 0,
+      "public.organizations": 0,
+      "public.approval_steps": 0,
+      "public.invoice_codings": 0,
+      "public.approval_history": 0,
+      "public.chart_of_accounts": 0,
+      "public.document_analyses": 0,
+      "public.approval_workflows": 0,
+      "public.invoice_exceptions": 0,
+      "public.invoice_status_log": 0,
+      "public.document_line_items": 0,
+      "public.approval_authorities": 0,
+      "public.organization_settings": 0,
+      "public.ap_processing_requests": 0,
+      "public.ap_approval_plan_attestations": 0
+    },
+    "ledger_entries": 53,
+    "ledger_fingerprint": "0e0b0a46cb3e3e95a09cb32a3f512609",
+    "passed_count": 33,
+    "checks": [
+      "native staging target",
+      "no competing local listeners",
+      "TLS, ledger and empty preflight",
+      "split runtime secret roles and staging URL",
+      "private Redis socket ready",
+      "unauthorised and foreign job requests denied",
+      "success created through real caller API without OCR",
+      "caller cannot claim or finish worker requests",
+      "exclusive staging queue contains only the expected claim target",
+      "actual staged worker processed valid job",
+      "completed persisted with scoped actor, timestamps, generation and cleared lease",
+      "exactly one request, claim and terminal audit for fixture job",
+      "matching and coding reached human review with durable history",
+      "exclusive staging queue contains only the expected claim target",
+      "second worker claim did not replay the completed job",
+      "completed request replay uses the same durable key and row",
+      "failure created through real caller API without OCR",
+      "exclusive staging queue contains only the expected claim target",
+      "actual staged worker reports a controlled business failure",
+      "failed persisted with scoped actor, timestamps, generation and cleared lease",
+      "exactly one request, claim and terminal audit for fixture job",
+      "failed job safely enters human recovery with a redacted error",
+      "replaying failed request preserves history and does not enqueue",
+      "explicit-retry created through real caller API without OCR",
+      "exclusive staging queue contains only the expected claim target",
+      "explicit fresh retry completes once after correcting fixture",
+      "completed persisted with scoped actor, timestamps, generation and cleared lease",
+      "exactly one request, claim and terminal audit for fixture job",
+      "retry preserves failed job and clears recovery error",
+      "foreign tenant control wholly unchanged",
+      "independent fixture residue equals zero",
+      "runtime listener cleanup",
+      "staging baseline restored and ledger unchanged"
+    ],
+    "consumer": [
+      {
+        "outcome": {
+          "completed": 1,
+          "failed": 0
+        },
+        "error_types": [],
+        "database_codes": []
+      },
+      {
+        "outcome": {
+          "completed": 0,
+          "failed": 0
+        },
+        "error_types": [],
+        "database_codes": []
+      },
+      {
+        "outcome": {
+          "completed": 0,
+          "failed": 1
+        },
+        "error_types": [
+          "RuntimeError"
+        ],
+        "database_codes": []
+      },
+      {
+        "outcome": {
+          "completed": 1,
+          "failed": 0
+        },
+        "error_types": [],
+        "database_codes": []
+      }
+    ],
+    "responses": [
+      {
+        "path": "run",
+        "status": 403,
+        "code": "HTTP_403"
+      },
+      {
+        "path": "run",
+        "status": 404,
+        "code": "AP_MUTATION_DENIED"
+      },
+      {
+        "path": "run",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "run",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "run",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "run",
+        "status": 200,
+        "code": null
+      },
+      {
+        "path": "run",
+        "status": 200,
+        "code": null
+      }
+    ],
+    "job_readback": [
+      {
+        "status": "completed",
+        "generation": 1,
+        "audit_actions": [
+          "ap.processing_completed",
+          "ap.processing_requested",
+          "ap.processing_started"
+        ],
+        "document_status": "coding_exception",
+        "transitions": [
+          [
+            "coding",
+            "coding_exception",
+            "worker"
+          ],
+          [
+            "matching",
+            "coding",
+            "worker"
+          ],
+          [
+            "received",
+            "validating",
+            "user"
+          ],
+          [
+            "validating",
+            "matching",
+            "worker"
+          ]
+        ]
+      },
+      {
+        "status": "failed",
+        "generation": 1,
+        "audit_actions": [
+          "ap.processing_failed",
+          "ap.processing_requested",
+          "ap.processing_started"
+        ],
+        "document_status": "match_exception",
+        "transitions": [
+          [
+            "received",
+            "validating",
+            "user"
+          ]
+        ]
+      },
+      {
+        "status": "completed",
+        "generation": 2,
+        "audit_actions": [
+          "ap.processing_completed",
+          "ap.processing_requested",
+          "ap.processing_started"
+        ],
+        "document_status": "coding_exception",
+        "transitions": [
+          [
+            "coding",
+            "coding_exception",
+            "worker"
+          ],
+          [
+            "match_exception",
+            "validating",
+            "user"
+          ],
+          [
+            "matching",
+            "coding",
+            "worker"
+          ],
+          [
+            "received",
+            "validating",
+            "user"
+          ],
+          [
+            "validating",
+            "matching",
+            "worker"
+          ]
+        ]
+      }
+    ]
+  },
+  "outage": {
+    "project": "woobcttpojvnegwnheds",
+    "run": "t4hermes-72fc2fa9e833",
+    "cleanup": {
+      "auth.users": 0,
+      "auth.sessions": 0,
+      "public.vendors": 0,
+      "auth.identities": 0,
+      "storage.objects": 0,
+      "auth.mfa_factors": 0,
+      "public.documents": 0,
+      "public.audit_logs": 0,
+      "public.org_members": 0,
+      "public.organizations": 0,
+      "public.approval_steps": 0,
+      "public.invoice_codings": 0,
+      "public.approval_history": 0,
+      "public.chart_of_accounts": 0,
+      "public.document_analyses": 0,
+      "public.approval_workflows": 0,
+      "public.invoice_exceptions": 0,
+      "public.invoice_status_log": 0,
+      "public.document_line_items": 0,
+      "public.approval_authorities": 0,
+      "public.organization_settings": 0,
+      "public.ap_processing_requests": 0,
+      "public.ap_approval_plan_attestations": 0
+    },
+    "ledger_entries": 53,
+    "ledger_fingerprint": "0e0b0a46cb3e3e95a09cb32a3f512609",
+    "passed_count": 15,
+    "checks": [
+      "native staging target",
+      "no competing local listeners",
+      "TLS, ledger and empty preflight",
+      "split runtime secret roles and staging URL",
+      "private Redis socket ready",
+      "staging-backed healthy workflow baseline",
+      "database injection reports retryable correlated 503 without leaking diagnostic",
+      "auth injection reports retryable correlated 503 without leaking diagnostic",
+      "connection injection reports retryable correlated 503 without leaking diagnostic",
+      "same unmodified session recovers once the fault clears",
+      "staging-backed API fails closed with private worker unavailable",
+      "provider diagnostic absent from process log",
+      "independent fixture residue equals zero",
+      "runtime listener cleanup",
+      "staging baseline restored and ledger unchanged"
+    ],
+    "responses": [
+      {
+        "path": "submit-for-approval",
+        "status": 503,
+        "code": null
+      }
+    ]
+  }
+}

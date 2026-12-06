@@ -54,7 +54,10 @@ async def inbound_email(request: Request, response: Response):
     if not isinstance(body, dict):
         raise HTTPException(400, "Email webhook payload must be a JSON object")
     try:
-        return await EmailIntakeService(get_container().document_upload_service).ingest(
+        return await EmailIntakeService(
+            get_container().document_upload_service,
+            usage=get_container().usage_service,
+        ).ingest(
             to_address=body["to"],
             sender=body.get("from"),
             subject=body.get("subject"),

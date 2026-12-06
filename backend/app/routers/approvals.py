@@ -31,6 +31,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.auth import require_verified_user
+from app.core.mfa import require_fresh_financial_mfa
 from pydantic import BaseModel
 
 from app.context import AuthUser, OrganizationContext
@@ -38,9 +39,14 @@ from app.core.auth import get_current_user
 from app.core.cursor import cursor_scope, decode_cursor, encode_cursor
 from app.core.container import get_container
 from app.core.enum.database import ApprovalDecision
+from app.core.observability import record_approval_bridge
 from app.core.ocm import get_org_context
 from app.core.permissions import APPROVE_DOCUMENTS, VIEW_APPROVALS
 from app.schemas.approval import ApprovalQueueResponse, ApprovalQueuePageResponse
+from app.services.ap.financial_record import (
+    IncompleteFinancialRecord,
+    assert_document_is_approvable,
+)
 from app.services.approval.approval_step_service import ApprovalStepService
 from app.core.db import execute
 
@@ -277,6 +283,7 @@ async def get_document_approval_history(
 
 @router.post(
     "/{step_id}/decide",
+    dependencies=[Depends(require_fresh_financial_mfa)],
 )
 async def decide_approval_step(
     step_id: UUID,
@@ -334,6 +341,27 @@ async def decide_approval_step(
             detail="Approval step not found.",
         )
 
+    from app.core.supabase import get_supabase
+
+    validated: dict | None = None
+
+    if decision is ApprovalDecision.APPROVED:
+        # Approving authorizes the stored amounts, so the financial record must be
+        # complete and reconcile before the decision is recorded at all.
+        workflow = await container.approval_workflow_repository.get_workflow(
+            existing_step.workflow_id,
+        )
+        if workflow is None or str(workflow.org_id) != str(ctx.org_id):
+            raise HTTPException(status_code=404, detail="Approval workflow not found.")
+        try:
+            validated = await assert_document_is_approvable(
+                get_supabase(),
+                org_id=ctx.org_id,
+                document_id=workflow.document_id,
+            )
+        except IncompleteFinancialRecord as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
     try:
         await container.approval_engine.process_decision(
             workflow_id=existing_step.workflow_id,
@@ -341,6 +369,9 @@ async def decide_approval_step(
             actor_id=user.id,
             decision=decision,
             comment=payload.comment,
+            sync_ap=True,
+            # Verified (and stored) inside the authoritative transaction.
+            financial_version=validated["version"] if validated else None,
         )
 
     except PermissionError as exc:
@@ -359,9 +390,8 @@ async def decide_approval_step(
         step_id,
     )
 
-    # Keep the legacy approval response unchanged, but synchronize
-    # the AP state machine when this step belongs to an
-    # AP-automation document.
+    # Workflow, step, document AP state, history and audit committed together.
+    # Only external ERP bill sync remains a post-commit side effect.
     try:
         from app.core.supabase import get_supabase
         from app.services.ap.approval_bridge import APApprovalBridge
@@ -375,29 +405,40 @@ async def decide_approval_step(
                 .limit(1)
             )
         ).data
-
         if row:
             workflow = (
                 await execute(
                     get_supabase()
                     .table("approval_workflows")
-                    .select("document_id")
+                    .select("document_id,status")
                     .eq("id", row[0]["workflow_id"])
                     .limit(1)
                 )
             ).data
-
-            if workflow:
+            if workflow and workflow[0].get("status") == "approved":
                 await APApprovalBridge().sync_after_decision(
                     workflow_id=UUID(row[0]["workflow_id"]),
                     document_id=UUID(workflow[0]["document_id"]),
                     actor_id=user.id,
+                    expected_financial_version=(
+                        validated["version"] if validated else None
+                    ),
                 )
-
+            else:
+                # Rejected or still-pending workflows have no AP approval to apply.
+                record_approval_bridge(result="completed")
+        else:
+            record_approval_bridge(result="completed")
     except Exception:
-        # Do not break the existing approval endpoint if AP
-        # metadata is not installed.
-        pass
+        import logging
+
+        # The workflow decision is already committed, so the approval happened; the
+        # AP side effect did not. Record it for operators and let the
+        # `approval-ap-state-repair` sweep replay the interrupted write (INV-F32).
+        record_approval_bridge(result="failed")
+        logging.getLogger(__name__).exception(
+            "Post-approval ERP sync failed for step %s", step_id
+        )
 
     if step is None:
         raise HTTPException(

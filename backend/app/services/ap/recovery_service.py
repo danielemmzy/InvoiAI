@@ -169,6 +169,17 @@ class APRecoveryService:
         if step is None:
             return "skipped"
 
+        # A committed request is owned by the outbox consumer, even after a
+        # crash or a failure to persist completion. Age is not a fencing token.
+        try:
+            tracked = (await execute(self.db.table("ap_processing_requests").select("id")
+                                     .eq("org_id", str(org_id)).eq("document_id", str(document_id)).limit(1))).data
+        except Exception as exc:
+            if str(getattr(exc, "code", "")) not in {"PGRST205", "42P01"}:
+                raise
+            tracked = []  # Transitional schema: no outbox can exist yet.
+        if tracked:
+            return "skipped"
         key = self._state_key(document_id)
         state = await self._read_state(key)
         if state.get("dead"):

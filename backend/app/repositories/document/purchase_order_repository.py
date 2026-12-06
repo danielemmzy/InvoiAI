@@ -34,6 +34,65 @@ class PurchaseOrderRepository(BaseRepository):
 
         return await self.create(purchase_order)
 
+    @staticmethod
+    def _rpc_row(response) -> dict | None:
+        data = response.data
+        if isinstance(data, list):
+            data = data[0] if data else None
+        if isinstance(data, dict):
+            for key in (
+                "create_purchase_order_with_audit",
+                "update_purchase_order_with_audit",
+            ):
+                if key in data:
+                    data = data[key]
+                    break
+        return data if isinstance(data, dict) else None
+
+    async def create_purchase_order_with_audit(
+        self,
+        *,
+        org_id: UUID,
+        actor_id: UUID,
+        payload: dict,
+    ) -> PurchaseOrder | None:
+        """Create the PO and its audit row in one caller-bound transaction."""
+        response = await execute(
+            self.db.rpc(
+                "create_purchase_order_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_actor_id": str(actor_id),
+                    "p_payload": payload,
+                },
+            )
+        )
+        row = self._rpc_row(response)
+        return self.mapper.to_domain(row) if row else None
+
+    async def update_purchase_order_with_audit(
+        self,
+        *,
+        org_id: UUID,
+        purchase_order_id: UUID,
+        actor_id: UUID,
+        changes: dict,
+    ) -> PurchaseOrder | None:
+        """Update the PO and persist its audit row in one transaction."""
+        response = await execute(
+            self.db.rpc(
+                "update_purchase_order_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_purchase_order_id": str(purchase_order_id),
+                    "p_actor_id": str(actor_id),
+                    "p_changes": changes,
+                },
+            )
+        )
+        row = self._rpc_row(response)
+        return self.mapper.to_domain(row) if row else None
+
     async def get_purchase_order(
         self,
         purchase_order_id: UUID,

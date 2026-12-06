@@ -142,3 +142,24 @@ def test_exception_queue_rejects_malformed_and_filter_mismatched_cursors(ap_api)
     })
     response = ap_api.client.get(f"/api/v2/ap/exceptions/queue?cursor={mismatched_cursor}")
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("action", ["resolve", "waive"])
+def test_exception_mutation_uses_rpc_or_denies_without_writes(ap_api, action):
+    from tests.conftest import FakeRpcError
+
+    ap_api.db.set_rpc("ticket4_transition_ap_exception", error=FakeRpcError("P0002"))
+    statuses = []
+    for exception_id in (EXCEPTION_ID, VENDOR_ID):
+        response = ap_api.client.post(
+            f"/api/v2/ap/exceptions/{exception_id}/{action}", json={"note": "Correction evidence"},
+        )
+        detail = response.json()["detail"]
+        statuses.append((response.status_code, detail["code"], detail["message"]))
+    assert statuses[0] == statuses[1]
+    if action == "resolve":
+        assert statuses[0][:2] == (404, "AP_MUTATION_DENIED")
+        assert [name for name, _ in ap_api.db.rpc_calls] == ["ticket4_transition_ap_exception"] * 2
+    else:
+        assert statuses[0][:2] == (403, "HTTP_403")
+        assert not ap_api.db.rpc_calls

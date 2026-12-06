@@ -1,12 +1,33 @@
 from __future__ import annotations
 
 from pathlib import Path
+from uuid import UUID
 
 from supabase import Client
 
 from app.core.db import run_db
 from app.core.supabase import get_supabase
 from app.core.error_handler import PlatformError
+from app.services.storage.attachment_scanner import QUARANTINE_PREFIX
+
+
+def storage_path_segment_is_safe(segment: str) -> bool:
+    # Validate the exact key sent to Storage, not a decoded or trimmed alias.
+    return (
+        segment not in {"", ".", ".."}
+        and segment == segment.strip()
+        and not any(ch in "/\\%?#" or ord(ch) < 32 or ord(ch) == 127 for ch in segment)
+    )
+
+
+def document_path_belongs_to(path: str, org_id: UUID, *, allow_quarantine: bool = False) -> bool:
+    """Check the stored bucket-relative key before issuing a capability or reading bytes."""
+    parts = path.split("/")
+    if allow_quarantine and parts[0] == QUARANTINE_PREFIX:
+        parts = parts[1:]
+    if len(parts) < 2 or parts[0] != str(org_id):
+        return False
+    return all(storage_path_segment_is_safe(part) for part in parts)
 
 
 class StorageService:
@@ -163,7 +184,7 @@ class StorageService:
         try:
             stored_content = await self.download_document(path)
 
-            if not stored_content:
+            if stored_content != content:
                 raise RuntimeError(
                     "Storage upload completed but the stored document "
                     "could not be verified."
@@ -233,8 +254,9 @@ class StorageService:
         Create a temporary signed URL.
         """
 
-        if not path.strip():
-            raise ValueError("Storage path cannot be empty.")
+        parts = path.split("/")
+        if parts[0] == QUARANTINE_PREFIX or not all(storage_path_segment_is_safe(part) for part in parts):
+            raise ValueError("Storage path cannot be signed.")
 
         if not 0 < expires_in <= self.MAX_SIGNED_URL_SECONDS:
             raise ValueError(

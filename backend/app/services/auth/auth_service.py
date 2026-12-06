@@ -39,8 +39,8 @@ class AuthService:
     async def resend_signup_confirmation(self, email: str):
         return await self.auth.resend_signup_confirmation(email)
 
-    async def reset_password(self, user_id, password: str):
-        return await self.auth.admin_update_password(user_id, password)
+    async def reset_password(self, access_token: str, password: str):
+        await self.auth.update_own_password(access_token, password)
 
     async def profile(self, user):
         """

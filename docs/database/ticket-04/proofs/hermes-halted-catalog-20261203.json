@@ -1,0 +1,4328 @@
+{
+  "ledger": [
+    {
+      "name": "invoiai_source_schema_baseline_20261129",
+      "version": "20261129063805",
+      "payload_sha256": "80b937695a7bd76d7b4ba340d89423641cde2b793d33da6de13e905dc4178b6e",
+      "statements_md5": "828d9218461dc5e29c1eac8bba0fb99f"
+    },
+    {
+      "name": "invoiai_staging_storage_bucket_config",
+      "version": "20261129063908",
+      "payload_sha256": "af0568520af7e215d14665de27cce652490863e20249d6d5b8546ac064cfced4",
+      "statements_md5": "2e96ef7a599e08bc994bc3879292ed73"
+    },
+    {
+      "name": "org_member_rls_recursion_fix_20261129",
+      "version": "20261129064330",
+      "payload_sha256": "7292f35b59a9ae9a6d83477e1398dd29eb5ce641c6482e4cae98fbaa99360f02",
+      "statements_md5": "fde45fa17aec1a45aee01e2e83f281b5"
+    },
+    {
+      "name": "same_org_tenant_foreign_keys_20261129",
+      "version": "20261129085516",
+      "payload_sha256": "5238313027758dbd22d334a723b125c4851f2d932b56a428bb95ffbb6cc802db",
+      "statements_md5": "2cac380491e412a13e255713ec7e0699"
+    },
+    {
+      "name": "onboarding_workspace_atomic_completion",
+      "version": "20261129170147",
+      "payload_sha256": "30b395db755df1dc37600db8401495f00161e89bb6deeb28f882762d25c5f2fe",
+      "statements_md5": "6d6d27e10f3063d68a36aa71463f6aea"
+    },
+    {
+      "name": "atomic_approval_delegation_audit",
+      "version": "20261201162950",
+      "payload_sha256": "050b7d264203a61a37c0c57d744df052deebfa53c0f690daa90c3e8b2216a1f6",
+      "statements_md5": "0c94fa6cf148004bbc08014fa03fc395"
+    },
+    {
+      "name": "atomic_approval_authority_audit",
+      "version": "20261201165822",
+      "payload_sha256": "ce998e31a24987ced157256952956bf12740f9adcf3c4c8c739b1ba22e6b67e6",
+      "statements_md5": "3cb12d7a285335a5e6356737144df1c0"
+    },
+    {
+      "name": "ticket4_api_table_privileges",
+      "version": "20261201205527",
+      "payload_sha256": "4660320c405f1e7138f1c42a773be7d4c2c9c1073f5bc6cb437284d95c7237ad",
+      "statements_md5": "4ae7b2c6092ef4d65f5e1d6b923b58a9"
+    },
+    {
+      "name": "ticket4_role_definition_audit",
+      "version": "20261201210122",
+      "payload_sha256": "fd790a61aeffe5f00b879f34e279f1a97088198eb812ac62715ab01caff650d5",
+      "statements_md5": "f968ce61dc0a1eabc13b7289ab52d5d4"
+    },
+    {
+      "name": "ticket4_00_org_role_compatibility",
+      "version": "20261202021754",
+      "payload_sha256": "761fdcf5000b05f77335b0614782216c88b9271d489326004814cfdb998acbd4",
+      "statements_md5": "bdd3432679050c028a81787a236c5940"
+    },
+    {
+      "name": "ticket4_group_role_audit",
+      "version": "20261202021852",
+      "payload_sha256": "aecb3c0c1c2af9515a42ce633c8a87be465964d6ce23066f8a91acc1309872ca",
+      "statements_md5": "290f4fda1da3f02a24224d5bee2209cc"
+    },
+    {
+      "name": "ticket4_membership_audit",
+      "version": "20261202021939",
+      "payload_sha256": "59a8480343fc239280779b22203f01997b604969cede1096ebc972798ae563ef",
+      "statements_md5": "ba37b01338cfdf41dc78904a34bbeed2"
+    },
+    {
+      "name": "ticket4_invitation_audit",
+      "version": "20261202022040",
+      "payload_sha256": "367c5e3124bed4f87d7cbfbf40e2ea5d0ace6d5e641795863fcd6cf4bd46a350",
+      "statements_md5": "26e22cad5f3871b5014975db3b111ae6"
+    },
+    {
+      "name": "ticket4_settings_audit",
+      "version": "20261202023319",
+      "payload_sha256": "8068726158006b385f5d27ecc1c42bda9b7ebc46f6c6d903b0e4caa9b0617580",
+      "statements_md5": "5d248a82af39ca0b62d5dfc259336ca8"
+    },
+    {
+      "name": "ticket4_public_truncate_guard",
+      "version": "20261203082831",
+      "payload_sha256": "3a1220b3de6a6bdab581940f71b366d6d26176e8d9bd661ea18b99b4e6257576",
+      "statements_md5": "31e04f3b21337defcbc19cc9984d1dad"
+    },
+    {
+      "name": "ticket4_legacy_function_grants",
+      "version": "20261203083143",
+      "payload_sha256": "30296c0885c67ed5913e041e7d0cfbd8c76adfa855a1b678e1b8967714ce2dac",
+      "statements_md5": "9136f6aaeef38e18edf10e948ee46fd6"
+    },
+    {
+      "name": "email_otp_hardening",
+      "version": "20261203090531",
+      "payload_sha256": "43db618d8550cf6b714d8aab8b389d9ab134c1137ed262bbcc9696caa6812744",
+      "statements_md5": "b241312333f813e1b8b7fb7bce3a3dc7"
+    },
+    {
+      "name": "ticket4_ac7_approval_transactions",
+      "version": "20261203185208",
+      "payload_sha256": "20ff974041ca99007267978debf9818c85a9ad81b9f86860587112012196d2f7",
+      "statements_md5": "dbe7612d32ac1833bbf94fa97a61831d"
+    },
+    {
+      "name": "ticket4_ac7_atomic_workspace",
+      "version": "20261203185209",
+      "payload_sha256": "b1b5c47c991784cf5b0b496f3453c5f23ac931a51b96096ca7eead8116e6091e",
+      "statements_md5": "a140978e6b20457bb482ef465479b45a"
+    },
+    {
+      "name": "ticket4_ac7_financial_audit",
+      "version": "20261203185210",
+      "payload_sha256": "944732330b3e4d0b8150d97c45096b36475f04232cb9a415dc95f4b1d32b2fa1",
+      "statements_md5": "89d2bf807eba12111073e929f93ad530"
+    },
+    {
+      "name": "ticket4_ac7_gl_coding_audit",
+      "version": "20261203185511",
+      "payload_sha256": "b418964c02cbac36988e75971f04e07e8b52e8fddb6dd2121bbeaf10aefa0df4",
+      "statements_md5": "d4ba298e9baf76e2c9cb095922304691"
+    },
+    {
+      "name": "ticket4_ac7_payment_instruction",
+      "version": "20261203185514",
+      "payload_sha256": "d90577827c19e22718d3b2e8577d09351ef45f2b86a2fc2c8e406fcc6de11f4d",
+      "statements_md5": "d60579ca49c8449a883b2001c3db1a42"
+    },
+    {
+      "name": "ticket4_ac7_vendor_lifecycle",
+      "version": "20261203185516",
+      "payload_sha256": "7790b6be89849e60de0f4b888eeaf1bc902e0ace365f30013434cc171daaef8b",
+      "statements_md5": "dbf1d0c56f1d7a7e62c33c0b04a1d163"
+    },
+    {
+      "name": "ticket4_approval_rule_audit",
+      "version": "20261203185520",
+      "payload_sha256": "0c4b57469a31c1a63782a662ecabf73be740b430dd101ad16e1bf8f9e7992942",
+      "statements_md5": "19124052c8f3766f869781af6d1abac7"
+    },
+    {
+      "name": "ticket4_audit_envelope",
+      "version": "20261203185522",
+      "payload_sha256": "f5b649f72f31fd29b4174087304235c12547caeb0bd2451d1dbb01192a0161ed",
+      "statements_md5": "d575055d0b2b1d75fee2d3939e6dd956"
+    },
+    {
+      "name": "ticket4_request_actor_guard",
+      "version": "20261203185525",
+      "payload_sha256": "c6fa44b32db2c23afdf4a6c57470b5f81812c4d00a0de20dcabd514c37eed050",
+      "statements_md5": "e3d5291e67c31f2b860bb18d64f3ca83"
+    },
+    {
+      "name": "ticket4_security_events",
+      "version": "20261203185527",
+      "payload_sha256": "cebd86378299a7348a59db18df45a11e7032d154f25f57de4334c4f353ee5e7b",
+      "statements_md5": "7cdbcfeec8d7a0dc2372708530185cc0"
+    },
+    {
+      "name": "ticket4_workspace_bootstrap_audit",
+      "version": "20261203185530",
+      "payload_sha256": "e62af7aa684c49274d2aad1e076c71febd119d029c5a91da204fd2399e1fd5a3",
+      "statements_md5": "f691063e70d7cd0c245e2fec86a6ba22"
+    },
+    {
+      "name": "ticket4_y_document_caller",
+      "version": "20261203185533",
+      "payload_sha256": "6386d4bcad594c50495c33a69eabbf1d96d348cd6f3bacc18c578344957024af",
+      "statements_md5": "241fa5d9e916a3cab64048082a002f14"
+    },
+    {
+      "name": "ticket4_z_caller_permissions",
+      "version": "20261203223543",
+      "payload_sha256": "380e04fc349b97023538fd16372c68ae20845f993b997c3fa36fa45cb663718f",
+      "statements_md5": "252f8c1c5ca7659982d75a6ff5ae01d6"
+    }
+  ],
+  "functions": [
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "ac9c82a51b2ece200f3c08186743376a",
+      "signature": "ap_dashboard_invoice_query(uuid,date,date,uuid,text,date,text,text,text,text,integer,integer,text,text)",
+      "search_path": "search_path=public, pg_temp",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "0176ecd6b103ae046ec6630bb2d8bb79",
+      "signature": "ap_exception_queue_page(uuid,integer,text,text,text,uuid,timestamp with time zone,uuid)",
+      "search_path": "search_path=public, pg_temp",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "d63a25987950fd2fab458787aeebef07",
+      "signature": "apply_approval_auto_decision_with_audit(uuid,uuid,uuid,text,text,uuid,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "3cce7302c0cbe949096f4a4630294957",
+      "signature": "approval_queue_page_for_user(uuid,uuid,integer,text,timestamp with time zone,boolean,timestamp with time zone,timestamp with time zone,uuid)",
+      "search_path": "search_path=public, pg_temp",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "f197a8b4e6d4fcec8d6ec2b7ea146833",
+      "signature": "array_to_halfvec(double precision[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "f197a8b4e6d4fcec8d6ec2b7ea146833",
+      "signature": "array_to_halfvec(integer[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "f197a8b4e6d4fcec8d6ec2b7ea146833",
+      "signature": "array_to_halfvec(numeric[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "f197a8b4e6d4fcec8d6ec2b7ea146833",
+      "signature": "array_to_halfvec(real[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "46287b30c09930284d5cdb22bbf0eefb",
+      "signature": "array_to_sparsevec(double precision[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "46287b30c09930284d5cdb22bbf0eefb",
+      "signature": "array_to_sparsevec(integer[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "46287b30c09930284d5cdb22bbf0eefb",
+      "signature": "array_to_sparsevec(numeric[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "46287b30c09930284d5cdb22bbf0eefb",
+      "signature": "array_to_sparsevec(real[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "453949bf80899261e73a6c16482b4491",
+      "signature": "array_to_vector(double precision[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "453949bf80899261e73a6c16482b4491",
+      "signature": "array_to_vector(integer[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "453949bf80899261e73a6c16482b4491",
+      "signature": "array_to_vector(numeric[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "453949bf80899261e73a6c16482b4491",
+      "signature": "array_to_vector(real[],integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "83ad82f6f17ea17a3bde28559b8141e3",
+      "signature": "audit_workspace_initial_owner()",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": false,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "53aaa20f0c8d46a79857d0d263b6b99e",
+      "signature": "binary_quantize(halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "5eaa802d3821174d8abd8814d249b6d9",
+      "signature": "binary_quantize(vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "862d5548a5ef6be0f3cf50feffbde983",
+      "signature": "claim_notification_deliveries(integer)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "07f696474ecf614015deb9fa5254d5a1",
+      "signature": "claim_notification_deliveries(text,integer)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "d9d3585875152e4e4747b3f311b78f4b",
+      "signature": "claim_onboarding_workspace(uuid)",
+      "search_path": "search_path=public, pg_temp",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "d26e0b2ae37c5cd4fb515a157143fe8a",
+      "signature": "complete_onboarding_workspace(uuid,uuid,jsonb,jsonb,jsonb,date)",
+      "search_path": "search_path=pg_catalog, public, extensions",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "c309174d0fd91e61382d1900a1b86e1b",
+      "signature": "complete_security_audit_envelope()",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": false,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "2ed332dfd011fe5c0f020b1600202f6b",
+      "signature": "consume_auth_mfa_recovery_code(uuid,uuid,text)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "ae02126ba2759a393ee931855f469c5c",
+      "signature": "cosine_distance(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "69af33c2aec90cecfce83589d6359a7d",
+      "signature": "cosine_distance(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "5c2667e37866764f77d3399dd1abe742",
+      "signature": "cosine_distance(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "28e7cf9069f3d20d6cbd62214c23d258",
+      "signature": "create_approval_delegation_with_audit(uuid,uuid,uuid,uuid,jsonb,timestamp with time zone,timestamp with time zone,text)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "b4400bb494d6e5240fda6dea80a3a5c5",
+      "signature": "create_goods_receipt_atomic(uuid,uuid,uuid,text,text,timestamp with time zone,text,jsonb)",
+      "search_path": "search_path=public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "b6c58ffb6fba5b978db3f36a96215909",
+      "signature": "create_organization_role_with_audit(uuid,uuid,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "19ae9deea994c26c59c171151e76e022",
+      "signature": "create_payment_instruction_with_event(uuid,uuid,uuid,text,text,date)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "0f26df2c4911422e75858679ebd8229e",
+      "signature": "create_workspace_with_audit(uuid,uuid,jsonb,jsonb,date)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "80f8eff3a75d33bd1df11788431f8c70",
+      "signature": "expire_approval_delegations_with_audit(uuid)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "b34d44d8c6c53d77040040d9779b8387",
+      "signature": "get_org_context(uuid,uuid)",
+      "search_path": "search_path=pg_catalog, public, auth",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "bcc3d1b35e67c79fdd7743051b5bb54e",
+      "signature": "gin_extract_query_trgm(text,internal,smallint,internal,internal,internal,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "c75ed6efb95d6922885e652c3b1ae63f",
+      "signature": "gin_extract_value_trgm(text,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "1a51ef4f90da1f8206849b90da034f15",
+      "signature": "gin_trgm_consistent(internal,smallint,text,integer,internal,internal,internal,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "2042fbe8e50aa61204b33362850572be",
+      "signature": "gin_trgm_triconsistent(internal,smallint,text,integer,internal,internal,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "0c5e51542dfa58ac5c28c29a37958c04",
+      "signature": "gtrgm_compress(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "520315289c6207994f47bd6b574fcbe2",
+      "signature": "gtrgm_consistent(internal,text,smallint,oid,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "92fd74d4efb9a0f25dd35b9b75f71a6b",
+      "signature": "gtrgm_decompress(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "96b6ebcb046f8c4a69cbe07f341d676e",
+      "signature": "gtrgm_distance(internal,text,smallint,oid,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "af406f0d6fd3f9f056beb474dc267883",
+      "signature": "gtrgm_in(cstring)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "e959830838e9384393160a2b19d70bb7",
+      "signature": "gtrgm_options(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "809b516b4474d75b7ea2606e56263a8b",
+      "signature": "gtrgm_out(gtrgm)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "78a76e7fec267214504a675b59c13d82",
+      "signature": "gtrgm_penalty(internal,internal,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "c2073eb2953664de02fe1c5070a2c0e3",
+      "signature": "gtrgm_picksplit(internal,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "5b60e89adb1cae9e6b7e3b9e7512a859",
+      "signature": "gtrgm_same(gtrgm,gtrgm,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "ac59a0687df15075468862ca946ee148",
+      "signature": "gtrgm_union(internal,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "3d89111233c04ed77479bd5be1bb99ac",
+      "signature": "halfvec_accum(double precision[],halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "5dd87f8a7ee62dfa577f7b4e4857d8a5",
+      "signature": "halfvec_add(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "533bac855868e7f82bc5d517467b9141",
+      "signature": "halfvec_avg(double precision[])",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "d8bf0c48833cee46870478cdea34c96f",
+      "signature": "halfvec_cmp(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "3d24a6b6dd157a7fbaa26ac67722bfbd",
+      "signature": "halfvec_combine(double precision[],double precision[])",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "2663dc52dce742d7f5d1ce63a3944706",
+      "signature": "halfvec_concat(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "863494d0d405a35d09db19388b6de213",
+      "signature": "halfvec_eq(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "507179a04609f56d2867f4068f6b1a11",
+      "signature": "halfvec_ge(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "43c445dd6f56811ee5f1a4ae355b6b73",
+      "signature": "halfvec_gt(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "bcc13f9e9d5eeca853c63268f180213d",
+      "signature": "halfvec_in(cstring,oid,integer)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "0e5bbaf825fa789cc0f59886c85dc879",
+      "signature": "halfvec_l2_squared_distance(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "6916cde1cf23dd3e707e3a84d88f50eb",
+      "signature": "halfvec_le(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "b40e18777670c4cc332f780d7605b8c1",
+      "signature": "halfvec_lt(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "e58fa10f3c9f84f40e2a339c36270b83",
+      "signature": "halfvec_mul(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "ed9fde290e4de1c91eb41512c0d1c5fc",
+      "signature": "halfvec_ne(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "9cdf9b22b41bf1e915e9b134d7d63740",
+      "signature": "halfvec_negative_inner_product(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "1a3a9e37a9ac3247459d46a2e131b761",
+      "signature": "halfvec_out(halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "6d1250ca2e2a21eeb00cac50af7fc610",
+      "signature": "halfvec_recv(internal,oid,integer)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "8bb84fbcefd20e505b34af0a7975a101",
+      "signature": "halfvec_send(halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "317e820ca6ffc3d7a48a22621c5b5906",
+      "signature": "halfvec_spherical_distance(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "69f80cd9e6edd8bffe4b4031bb1b8872",
+      "signature": "halfvec_sub(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "89d3d8c907a69e31e14da3b43d9b04c3",
+      "signature": "halfvec_to_float4(halfvec,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "1d12eb8200d29ac4a4b01514e76f888f",
+      "signature": "halfvec_to_sparsevec(halfvec,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "b1fe8adbcceaa578ca0449c0a8b71f3d",
+      "signature": "halfvec_to_vector(halfvec,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "59b9588ac9e9cb0e32ec082193523fd5",
+      "signature": "halfvec_typmod_in(cstring[])",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "a788be2ec6c71c3cc2a0b8aed8fdf2c6",
+      "signature": "halfvec(halfvec,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "a66b5a1f71566a0e6a59a1d10a2ec172",
+      "signature": "hamming_distance(bit,bit)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "b61e1b90935e2281182a8119477e83c0",
+      "signature": "handle_new_user()",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "28b82774222dc168533ab6d42559cc5c",
+      "signature": "hnsw_bit_support(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "a2dffd54cc2ef4c9f8ecb7b519ba8945",
+      "signature": "hnsw_halfvec_support(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "77de6b151de8117e2ef5f339fd0fae30",
+      "signature": "hnsw_sparsevec_support(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "5ba5c903b051cc4cc6d3750799df72af",
+      "signature": "hnswhandler(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,supabase_auth_admin=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "5b69f9aaabf0a3ec6fe025612f17a1d5",
+      "signature": "hook_invoiai_gate_signup(jsonb)",
+      "search_path": "search_path=pg_catalog",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": false,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "9fdade5c2d4dbd187c28dc5e3cc4fc57",
+      "signature": "increment_coding_rule_match(uuid)",
+      "search_path": "search_path=public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "2893191d248b5ba731620977540cf52e",
+      "signature": "increment_coding_rule_matches(jsonb)",
+      "search_path": "search_path=public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "4aa8f382df0dd6dd95b0ee5db3d3fb01",
+      "signature": "inner_product(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "05689132039763385bd28c53135e4932",
+      "signature": "inner_product(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "30813812e3beef3eefcc2b97dc2e0783",
+      "signature": "inner_product(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "96c6e983424b383dde13c951f88ed65b",
+      "signature": "is_active_org_member(uuid)",
+      "search_path": "search_path=pg_catalog, public, auth",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "1f46bb1c2f3135a09ecf6001078b7866",
+      "signature": "is_org_admin(uuid)",
+      "search_path": "search_path=pg_catalog, public, auth",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "d623ee662388fb99e0fa6c27247a1d64",
+      "signature": "ivfflat_bit_support(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "de881578090bebcd2b4f05e6ac3655e2",
+      "signature": "ivfflat_halfvec_support(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "553f6304a81ba52305626d8b87107e13",
+      "signature": "ivfflathandler(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "81e4fcb158c75b909f25ef676a882d63",
+      "signature": "jaccard_distance(bit,bit)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "803929c539b5c20876eacb006f4c4777",
+      "signature": "l1_distance(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "95cffbb15d257b7764fddef44ef94524",
+      "signature": "l1_distance(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "b6f1895e932097d8ac811597cf620bd5",
+      "signature": "l1_distance(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "2946698f38367dea9bda7d81a66a50ae",
+      "signature": "l2_distance(halfvec,halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "e73ffd3c5b6d40a31dd13465be7f5f76",
+      "signature": "l2_distance(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "df0e3b21a9cebe4d6fe183f21a6cb364",
+      "signature": "l2_distance(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "db86b0fdbe3c2a33cb08a2c6a943d554",
+      "signature": "l2_norm(halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "af5b5f9a1b85f0dfccdf15c2ffcf436e",
+      "signature": "l2_norm(sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "8965f5f017ec80ba3c42d2550dcf1215",
+      "signature": "l2_normalize(halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "e38ce3deff8c3ae3524f3bb705510d91",
+      "signature": "l2_normalize(sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "5432aa23b7a410364c9f96ebbdcfa55b",
+      "signature": "l2_normalize(vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "393b106057e22d57c0e4d71ae5bdc856",
+      "signature": "manage_ap_email_intake_address(uuid,uuid,text,boolean)",
+      "search_path": "search_path=public, pg_temp",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "c226552ca976dee4ea0b087341d5966b",
+      "signature": "match_document_embeddings(uuid,vector,integer)",
+      "search_path": null,
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "403fba8adafba017bcbd19f9fd31a5df",
+      "signature": "match_organization_embeddings(uuid,vector,integer)",
+      "search_path": null,
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "bbe4a1acbd724db4b61a2cc43c6175ec",
+      "signature": "match_vendor_embeddings(uuid,vector,integer)",
+      "search_path": null,
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "b1822c918039ee34ffc9ec3ec29eb380",
+      "signature": "mutate_accounting_tax_mapping_with_audit(uuid,uuid,text,uuid,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "b31f6cb86c1bb1960b0dd1952b7802b8",
+      "signature": "mutate_approval_group_with_audit(uuid,uuid,text,uuid,jsonb,uuid)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "fe47526bdd43c92b5b75eeba431be6ab",
+      "signature": "mutate_approval_rule_with_audit(uuid,uuid,text,uuid,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "f4936714b9739f29b840c3658f6f8ec3",
+      "signature": "mutate_approval_workflow_with_audit(uuid,uuid,uuid,text,uuid,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "e1f9a2a49d019127ac1e468acd859e59",
+      "signature": "mutate_org_invitation_with_audit(uuid,uuid,text,uuid,jsonb,integer)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "1f4dac9d48b4ba5b00c79fd6114c0d00",
+      "signature": "mutate_org_membership_with_audit(uuid,uuid,uuid,text,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "2ccb080be64b738b3324f4336f1f163b",
+      "signature": "mutate_vendor_with_audit(uuid,uuid,uuid,text,text)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "ca0b228b5b60b39da6309c9897b317ae",
+      "signature": "normalize_vendor_name(text)",
+      "search_path": null,
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "5011845426553c4411e2556629147914",
+      "signature": "override_gl_coding_with_audit(uuid,uuid,uuid,uuid,uuid,text,text,text)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "0227773fbaf68ffb5e0a64268516131a",
+      "signature": "override_payment_authorization_with_audit(uuid,uuid,uuid,text)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "79cdb815efbed46a931b982a2c318a43",
+      "signature": "record_approval_sod_denial_with_audit(uuid,uuid,uuid,text)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "eff07edbeb7396c86279dbb3e49f27c9",
+      "signature": "recover_stale_notification_deliveries(integer,integer)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "5e088f0781b6c834211e839cc13f187f",
+      "signature": "remove_org_member_with_audit(uuid,uuid,uuid)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "9bf28d4150bd433521eaebd972aba0c1",
+      "signature": "replace_auth_mfa_recovery_codes(uuid,text[])",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "aafa45d74cb2e59ae33a66a26787980d",
+      "signature": "replace_document_match_allocations(uuid,uuid,uuid,jsonb,jsonb,jsonb)",
+      "search_path": "search_path=public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "c8697825c435e2524167ed7ae30e7525",
+      "signature": "reserve_auth_email_otp(uuid,text,text,integer,integer,integer,integer,integer)",
+      "search_path": "search_path=pg_catalog",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "9cb22feb48ca2aeee217956affb4e238",
+      "signature": "revoke_approval_delegation_with_audit(uuid,uuid,uuid)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "c07406897b1321fdeccfec09504f2f84",
+      "signature": "save_purchase_order_with_lines(jsonb,jsonb)",
+      "search_path": "search_path=public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "8c19f93bbf511a6feace23a5ce93185d",
+      "signature": "set_approval_group_member_org_id()",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": false,
+      "security_definer": true,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "79156a0336c67021d9428bff7da30542",
+      "signature": "set_limit(real)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "585f333e13bdb0b12bed31b52f9a8b1e",
+      "signature": "set_organization_usage_updated_at()",
+      "search_path": null,
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "f8e60420464fcae4aadb3052672979ef",
+      "signature": "set_updated_at()",
+      "search_path": null,
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "3ab6c68b603f0310182efe3695d82a92",
+      "signature": "show_limit()",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "bb20c15988887dca8023fcdec2e15705",
+      "signature": "show_trgm(text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "ace88dc523cc3a38ee252b232a6f3233",
+      "signature": "similarity_dist(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "4317659571d5d65d8c2c051c25c0cecd",
+      "signature": "similarity_op(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "a65b94a37c1cfdf8414dc6e5180328ee",
+      "signature": "similarity(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "4f44d328c66e2c4c5001ca0108dffcaa",
+      "signature": "sparsevec_cmp(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "6f663f5c2c451eca9aa8a22bb5f5049f",
+      "signature": "sparsevec_eq(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "029cafa5a6c337764f2d09f924e480f4",
+      "signature": "sparsevec_ge(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "fb7c3f70be7396c3c4291f6ca28e59cc",
+      "signature": "sparsevec_gt(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "7c94b2810bae64441630446ef5792e30",
+      "signature": "sparsevec_in(cstring,oid,integer)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "59f0447c9c560ac446eb10d194f11339",
+      "signature": "sparsevec_l2_squared_distance(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "3d36b39ee63d3c44b8ac3a6b23f6fef5",
+      "signature": "sparsevec_le(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "f2dfce1affa90284e75250fe8fe7d8cd",
+      "signature": "sparsevec_lt(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "60e0588ef72c49d0569b8951489e4e96",
+      "signature": "sparsevec_ne(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "1af2d20ce62e99e961f341d6a77f719e",
+      "signature": "sparsevec_negative_inner_product(sparsevec,sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "6c17aef8b608277c93b874cb47397b65",
+      "signature": "sparsevec_out(sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "e3da6eb80cb04e594ce48df681015ba8",
+      "signature": "sparsevec_recv(internal,oid,integer)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "d2ccf3ac881f9fd622e5527e1a797390",
+      "signature": "sparsevec_send(sparsevec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "2186b8df750540ab947bf424bfd8835c",
+      "signature": "sparsevec_to_halfvec(sparsevec,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "edae362071756a197fe37218e73a1af3",
+      "signature": "sparsevec_to_vector(sparsevec,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "c32df2cc36ff5a13f97ad7aecfde04e3",
+      "signature": "sparsevec_typmod_in(cstring[])",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "e413ed156fb4d21400a55a7ad4762613",
+      "signature": "sparsevec(sparsevec,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "2a8c5d9b0672a2a2234a6bae46261780",
+      "signature": "start_approval_workflow_with_audit(uuid,uuid,jsonb,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "d06f5838b6234053cb93ddd82002f172",
+      "signature": "strict_word_similarity_commutator_op(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "21d307ff0ca968d7cb12e9ecdf15ed5e",
+      "signature": "strict_word_similarity_dist_commutator_op(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "4a6a81f56250df9a7e29bb72de12835f",
+      "signature": "strict_word_similarity_dist_op(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "04fed7fd0767165a07b85c5ec4fd59a1",
+      "signature": "strict_word_similarity_op(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "658697160f2064b47734aebdbd38425f",
+      "signature": "strict_word_similarity(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "ebc41748d75eb097b09ce5c42a1daa17",
+      "signature": "subvector(halfvec,integer,integer)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "b63304446b89df3f9c132e4bdfd01749",
+      "signature": "subvector(vector,integer,integer)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "0e872540613998d4bd344e301a4a106a",
+      "signature": "ticket4_assert_caller(uuid,uuid,text,boolean)",
+      "search_path": "search_path=pg_catalog, public, auth",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "fae06a89ec77e2ea63b6cca5edc5027d",
+      "signature": "ticket4_has_permission(uuid,text)",
+      "search_path": "search_path=pg_catalog, public, auth",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "b6e19ea31518ab8c52037c28d6927618",
+      "signature": "ticket4_intake_document(uuid,uuid,jsonb)",
+      "search_path": "search_path=pg_catalog, public, auth",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "20b10f852e2367a928e85cba797c7a7d",
+      "signature": "ticket4_lookup_invitation(text)",
+      "search_path": "search_path=pg_catalog, public, auth",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "f5a1b9e5a8a09746eb895483535870d4",
+      "signature": "ticket4_policy_merge(jsonb,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "dcdf9886fbd3fc60a11f910149169e26",
+      "signature": "ticket4_record_document_export(uuid,uuid,text)",
+      "search_path": "search_path=pg_catalog, public, auth",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "d2bdc85cbeb7ae04a52630fdedb63d35",
+      "signature": "ticket4_require_request_actor(uuid)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": false,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "25df0bbe5710cc95e5207d430ae800a6",
+      "signature": "ticket4_storage_org(text)",
+      "search_path": "search_path=pg_catalog",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": false,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "46030c434af2ea44df7aef95c607af08",
+      "signature": "transition_payment_instruction_with_event(uuid,uuid,text,text,uuid,text,jsonb)",
+      "search_path": "search_path=public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "c6e36297e2acf527f1d99c82244c9033",
+      "signature": "unaccent_init(internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "a2c719ce86175b3b995e7e18bf5edd89",
+      "signature": "unaccent_lexize(internal,internal,internal,internal)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "26018d65d186aaf6b4c5c0c20984ff03",
+      "signature": "unaccent(regdictionary,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "26018d65d186aaf6b4c5c0c20984ff03",
+      "signature": "unaccent(text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "f81af92ff4aab7f3befcc3f23137b03d",
+      "signature": "update_organization_settings_with_audit(uuid,uuid,jsonb,jsonb,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "204b9b9355e61b7541bc0633bbc9294c",
+      "signature": "update_updated_at()",
+      "search_path": null,
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "1992997ad9c9b6a1e4c4490e881116e2",
+      "signature": "update_usage_timestamp()",
+      "search_path": null,
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "49ba274b58c723b2f02a5661da4f5737",
+      "signature": "upsert_approval_authority_with_audit(uuid,uuid,uuid,jsonb)",
+      "search_path": "search_path=pg_catalog, public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": true,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "d4cad9e5cc7e7504dd2915c2cc69d600",
+      "signature": "usage_update_metrics(uuid,text,integer,bigint,bigint,integer,numeric,uuid)",
+      "search_path": null,
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "b63a7991daf657ad4f5fe8733e5dd176",
+      "signature": "vector_accum(double precision[],vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "621e63163f158ca2b28b610114df918b",
+      "signature": "vector_add(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "1a56d8d9f056d9ba72ed9b5abbe55deb",
+      "signature": "vector_avg(double precision[])",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "1df0df55a912bf27171e52a132c40737",
+      "signature": "vector_cmp(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "3d24a6b6dd157a7fbaa26ac67722bfbd",
+      "signature": "vector_combine(double precision[],double precision[])",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "6ce910b9531e0d3ce58c7dedbd7def4e",
+      "signature": "vector_concat(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "c41ef380e6d683ca134f047ccb553bc3",
+      "signature": "vector_dims(halfvec)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "0d012c00130d3108552f5df1c3d639fb",
+      "signature": "vector_dims(vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "15b8eec35de4d3d1cfa4d490c04e8041",
+      "signature": "vector_eq(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "cd3f313bc9680512855af6ced329c236",
+      "signature": "vector_ge(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "a9120874923c9472866bc3df9c75c408",
+      "signature": "vector_gt(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "ea403dd0df8a389a12f141a7d701a4b1",
+      "signature": "vector_in(cstring,oid,integer)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "6992f7d6b8ccc6283d2426b3f4685809",
+      "signature": "vector_l2_squared_distance(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "748c00e03ac02f0f4e5f60b61a1cc351",
+      "signature": "vector_le(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "0b71f058e32bc5ea3d83997be6d3f42c",
+      "signature": "vector_lt(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "183d8306a1502ce6730169a33eb56c28",
+      "signature": "vector_mul(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "8f704aa72f4305ee6c6813cea25f3a32",
+      "signature": "vector_ne(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "50de9b160578d41cbec049e7b72434ba",
+      "signature": "vector_negative_inner_product(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "d1584d8c5fa4f01b24b5619a43678d81",
+      "signature": "vector_norm(vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "5f4d50d401aa87ccc426fc3fe750918e",
+      "signature": "vector_out(vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "4bf1b7d16af9f7bcd0a4b2bd8ad54166",
+      "signature": "vector_recv(internal,oid,integer)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "b6d2b67016bec0327a2444b3ac8e1718",
+      "signature": "vector_send(vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "52594375eda5f248f8cf4128a93e2d09",
+      "signature": "vector_spherical_distance(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "72b55ef782435927912d0d1a3175a532",
+      "signature": "vector_sub(vector,vector)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "67f0d50568935f1b93e686330003af6d",
+      "signature": "vector_to_float4(vector,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "b4ca12c0850ac798b4c3988783037be8",
+      "signature": "vector_to_halfvec(vector,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "845dea18a2bc145234cb73cfa47c3e55",
+      "signature": "vector_to_sparsevec(vector,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "f0e52d3477ce4ab6db149745c391b790",
+      "signature": "vector_typmod_in(cstring[])",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "6ba8844da718b4a65f60dbfd0d92d6ef",
+      "signature": "vector(vector,integer,boolean)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "body_md5": "a60d49050a38df4945a42b5c156b3018",
+      "signature": "void_goods_receipt_atomic(uuid,uuid,uuid,text)",
+      "search_path": "search_path=public",
+      "anon_execute": false,
+      "public_execute": false,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": false
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "02611902707b5de0d52c0f6a91da6218",
+      "signature": "word_similarity_commutator_op(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "d3dad69b1ecbf95b0cd4ad9d0b898eca",
+      "signature": "word_similarity_dist_commutator_op(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "ba8863f446eceb450a04b6c324db7419",
+      "signature": "word_similarity_dist_op(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "5412212962db1aa604d6b20bbcf89c75",
+      "signature": "word_similarity_op(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    },
+    {
+      "acl": "{=X/supabase_admin,supabase_admin=X/supabase_admin,postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "owner": "supabase_admin",
+      "body_md5": "b9d296bc7ed64b19e32192351e9b284f",
+      "signature": "word_similarity(text,text)",
+      "search_path": null,
+      "anon_execute": true,
+      "public_execute": true,
+      "service_execute": true,
+      "security_definer": false,
+      "authenticated_execute": true
+    }
+  ],
+  "current_role": "postgres",
+  "foreign_keys": [
+    {
+      "name": "accounting_dimensions_parent_id_fkey",
+      "table": "accounting_dimensions",
+      "validated": true,
+      "definition": "FOREIGN KEY (parent_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "accounting_tax_code_mappings_org_id_fkey",
+      "table": "accounting_tax_code_mappings",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "ai_events_job_id_fkey",
+      "table": "ai_events",
+      "validated": true,
+      "definition": "FOREIGN KEY (job_id) REFERENCES background_jobs(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "ai_events_org_id_fkey",
+      "table": "ai_events",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "ai_score_explanations_analysis_id_fkey",
+      "table": "ai_score_explanations",
+      "validated": true,
+      "definition": "FOREIGN KEY (analysis_id) REFERENCES document_analyses(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "ai_score_explanations_org_id_fkey",
+      "table": "ai_score_explanations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "ap_approval_group_members_group_id_fkey",
+      "table": "ap_approval_group_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (group_id) REFERENCES ap_approval_groups(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "ap_approval_group_members_org_group_fkey",
+      "table": "ap_approval_group_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, group_id) REFERENCES ap_approval_groups(org_id, id)",
+      "same_org_composite": true
+    },
+    {
+      "name": "ap_approval_group_members_org_user_fkey",
+      "table": "ap_approval_group_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, user_id) REFERENCES org_members(org_id, user_id)",
+      "same_org_composite": true
+    },
+    {
+      "name": "ap_approval_rules_approver_group_id_fkey",
+      "table": "ap_approval_rules",
+      "validated": true,
+      "definition": "FOREIGN KEY (approver_group_id) REFERENCES ap_approval_groups(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "ap_email_intake_attachments_document_id_fkey",
+      "table": "ap_email_intake_attachments",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "ap_email_intake_attachments_event_id_fkey",
+      "table": "ap_email_intake_attachments",
+      "validated": true,
+      "definition": "FOREIGN KEY (event_id) REFERENCES ap_email_intake_events(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "ap_email_intake_attachments_org_id_fkey",
+      "table": "ap_email_intake_attachments",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "ap_email_intake_events_intake_address_id_fkey",
+      "table": "ap_email_intake_events",
+      "validated": true,
+      "definition": "FOREIGN KEY (intake_address_id) REFERENCES ap_email_intake_addresses(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_authorities_membership_id_fkey",
+      "table": "approval_authorities",
+      "validated": true,
+      "definition": "FOREIGN KEY (membership_id) REFERENCES org_members(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_authorities_org_id_fkey",
+      "table": "approval_authorities",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_authorities_org_membership_fkey",
+      "table": "approval_authorities",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, membership_id) REFERENCES org_members(org_id, id)",
+      "same_org_composite": true
+    },
+    {
+      "name": "approval_delegations_delegatee_membership_id_fkey",
+      "table": "approval_delegations",
+      "validated": true,
+      "definition": "FOREIGN KEY (delegatee_membership_id) REFERENCES org_members(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_delegations_delegator_membership_id_fkey",
+      "table": "approval_delegations",
+      "validated": true,
+      "definition": "FOREIGN KEY (delegator_membership_id) REFERENCES org_members(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_delegations_org_delegatee_fkey",
+      "table": "approval_delegations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, delegatee_membership_id) REFERENCES org_members(org_id, id)",
+      "same_org_composite": true
+    },
+    {
+      "name": "approval_delegations_org_delegator_fkey",
+      "table": "approval_delegations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, delegator_membership_id) REFERENCES org_members(org_id, id)",
+      "same_org_composite": true
+    },
+    {
+      "name": "approval_delegations_org_id_fkey",
+      "table": "approval_delegations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_history_actor_id_fkey",
+      "table": "approval_history",
+      "validated": true,
+      "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_history_org_id_fkey",
+      "table": "approval_history",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_history_step_id_fkey",
+      "table": "approval_history",
+      "validated": true,
+      "definition": "FOREIGN KEY (step_id) REFERENCES approval_steps(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_history_workflow_id_fkey",
+      "table": "approval_history",
+      "validated": true,
+      "definition": "FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_steps_approver_group_id_fkey",
+      "table": "approval_steps",
+      "validated": true,
+      "definition": "FOREIGN KEY (approver_group_id) REFERENCES ap_approval_groups(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_steps_approver_id_fkey",
+      "table": "approval_steps",
+      "validated": true,
+      "definition": "FOREIGN KEY (approver_id) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_steps_delegated_to_fkey",
+      "table": "approval_steps",
+      "validated": true,
+      "definition": "FOREIGN KEY (delegated_to) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_steps_org_id_fkey",
+      "table": "approval_steps",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_steps_workflow_id_fkey",
+      "table": "approval_steps",
+      "validated": true,
+      "definition": "FOREIGN KEY (workflow_id) REFERENCES approval_workflows(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_workflows_analysis_id_fkey",
+      "table": "approval_workflows",
+      "validated": true,
+      "definition": "FOREIGN KEY (analysis_id) REFERENCES document_analyses(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_workflows_document_id_fkey",
+      "table": "approval_workflows",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_workflows_initiated_by_fkey",
+      "table": "approval_workflows",
+      "validated": true,
+      "definition": "FOREIGN KEY (initiated_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "approval_workflows_org_id_fkey",
+      "table": "approval_workflows",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "audit_logs_org_actor_membership_fkey",
+      "table": "audit_logs",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, user_id) REFERENCES org_members(org_id, user_id) ON DELETE SET NULL (user_id)",
+      "same_org_composite": true
+    },
+    {
+      "name": "audit_logs_org_id_fkey",
+      "table": "audit_logs",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "audit_logs_user_id_fkey",
+      "table": "audit_logs",
+      "validated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "auth_mfa_recovery_codes_user_id_fkey",
+      "table": "auth_mfa_recovery_codes",
+      "validated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "auth_mfa_recovery_step_ups_user_id_fkey",
+      "table": "auth_mfa_recovery_step_ups",
+      "validated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "background_jobs_org_id_fkey",
+      "table": "background_jobs",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "background_jobs_triggered_by_fkey",
+      "table": "background_jobs",
+      "validated": true,
+      "definition": "FOREIGN KEY (triggered_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "background_jobs_triggered_by_job_fkey",
+      "table": "background_jobs",
+      "validated": true,
+      "definition": "FOREIGN KEY (triggered_by_job) REFERENCES background_jobs(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "chart_of_accounts_parent_account_id_fkey",
+      "table": "chart_of_accounts",
+      "validated": true,
+      "definition": "FOREIGN KEY (parent_account_id) REFERENCES chart_of_accounts(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "chat_messages_org_id_fkey",
+      "table": "chat_messages",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "chat_messages_session_id_fkey",
+      "table": "chat_messages",
+      "validated": true,
+      "definition": "FOREIGN KEY (session_id) REFERENCES chat_sessions(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "chat_messages_user_id_fkey",
+      "table": "chat_messages",
+      "validated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "chat_sessions_org_id_fkey",
+      "table": "chat_sessions",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "chat_sessions_user_id_fkey",
+      "table": "chat_sessions",
+      "validated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "coding_rules_cost_center_id_fkey",
+      "table": "coding_rules",
+      "validated": true,
+      "definition": "FOREIGN KEY (cost_center_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "coding_rules_department_id_fkey",
+      "table": "coding_rules",
+      "validated": true,
+      "definition": "FOREIGN KEY (department_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "coding_rules_gl_account_id_fkey",
+      "table": "coding_rules",
+      "validated": true,
+      "definition": "FOREIGN KEY (gl_account_id) REFERENCES chart_of_accounts(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "coding_rules_project_id_fkey",
+      "table": "coding_rules",
+      "validated": true,
+      "definition": "FOREIGN KEY (project_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "coding_rules_tax_code_id_fkey",
+      "table": "coding_rules",
+      "validated": true,
+      "definition": "FOREIGN KEY (tax_code_id) REFERENCES tax_codes(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_analyses_document_id_fkey",
+      "table": "document_analyses",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_analyses_duplicate_of_fkey",
+      "table": "document_analyses",
+      "validated": true,
+      "definition": "FOREIGN KEY (duplicate_of) REFERENCES documents(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_analyses_org_id_fkey",
+      "table": "document_analyses",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_analyses_po_id_fkey",
+      "table": "document_analyses",
+      "validated": true,
+      "definition": "FOREIGN KEY (po_id) REFERENCES purchase_orders(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_analyses_reviewed_by_fkey",
+      "table": "document_analyses",
+      "validated": true,
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_embeddings_document_id_fkey",
+      "table": "document_embeddings",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_embeddings_org_id_fkey",
+      "table": "document_embeddings",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_line_items_cost_center_id_fkey",
+      "table": "document_line_items",
+      "validated": true,
+      "definition": "FOREIGN KEY (cost_center_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_line_items_department_id_fkey",
+      "table": "document_line_items",
+      "validated": true,
+      "definition": "FOREIGN KEY (department_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_line_items_document_id_fkey",
+      "table": "document_line_items",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_line_items_gl_account_id_fkey",
+      "table": "document_line_items",
+      "validated": true,
+      "definition": "FOREIGN KEY (gl_account_id) REFERENCES chart_of_accounts(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_line_items_org_id_fkey",
+      "table": "document_line_items",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_line_items_project_id_fkey",
+      "table": "document_line_items",
+      "validated": true,
+      "definition": "FOREIGN KEY (project_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_line_items_tax_code_id_fkey",
+      "table": "document_line_items",
+      "validated": true,
+      "definition": "FOREIGN KEY (tax_code_id) REFERENCES tax_codes(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_memory_document_id_fkey",
+      "table": "document_memory",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_memory_org_id_fkey",
+      "table": "document_memory",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "document_po_line_allocations_invoice_line_fk",
+      "table": "document_po_line_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, document_line_item_id) REFERENCES document_line_items(org_id, id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "document_po_line_allocations_invoice_po_fk",
+      "table": "document_po_line_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, document_id, purchase_order_id) REFERENCES document_purchase_order_allocations(org_id, document_id, purchase_order_id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "document_po_line_allocations_po_line_fk",
+      "table": "document_po_line_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (purchase_order_line_id, org_id, purchase_order_id) REFERENCES purchase_order_lines(id, org_id, purchase_order_id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "document_purchase_order_allocatio_org_id_purchase_order_id_fkey",
+      "table": "document_purchase_order_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, purchase_order_id) REFERENCES purchase_orders(org_id, id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "document_purchase_order_allocations_org_id_document_id_fkey",
+      "table": "document_purchase_order_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, document_id) REFERENCES documents(org_id, id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "document_receipt_allocations_doc_fk",
+      "table": "document_receipt_line_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, document_id) REFERENCES documents(org_id, id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "document_receipt_allocations_invoice_line_fk",
+      "table": "document_receipt_line_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, document_line_item_id) REFERENCES document_line_items(org_id, id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "document_receipt_allocations_receipt_fk",
+      "table": "document_receipt_line_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (goods_receipt_id, org_id) REFERENCES goods_receipts(id, org_id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "document_receipt_allocations_receipt_line_fk",
+      "table": "document_receipt_line_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (goods_receipt_line_id, org_id, goods_receipt_id, purchase_order_line_id) REFERENCES goods_receipt_lines(id, org_id, goods_receipt_id, purchase_order_line_id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "documents_ap_processed_by_fkey",
+      "table": "documents",
+      "validated": true,
+      "definition": "FOREIGN KEY (ap_processed_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "documents_archived_by_fkey",
+      "table": "documents",
+      "validated": true,
+      "definition": "FOREIGN KEY (archived_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "documents_created_by_fkey",
+      "table": "documents",
+      "validated": true,
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "documents_last_exported_by_fkey",
+      "table": "documents",
+      "validated": true,
+      "definition": "FOREIGN KEY (last_exported_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "documents_org_id_fkey",
+      "table": "documents",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "documents_purchase_order_id_fkey",
+      "table": "documents",
+      "validated": true,
+      "definition": "FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "documents_vendor_id_fkey",
+      "table": "documents",
+      "validated": true,
+      "definition": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "financial_transactions_account_id_fkey",
+      "table": "financial_transactions",
+      "validated": true,
+      "definition": "FOREIGN KEY (account_id) REFERENCES financial_accounts(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "financial_transactions_document_id_fkey",
+      "table": "financial_transactions",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "goods_receipt_lines_goods_receipt_id_fkey",
+      "table": "goods_receipt_lines",
+      "validated": true,
+      "definition": "FOREIGN KEY (goods_receipt_id) REFERENCES goods_receipts(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "goods_receipt_lines_order_line_fk",
+      "table": "goods_receipt_lines",
+      "validated": true,
+      "definition": "FOREIGN KEY (purchase_order_line_id, org_id, purchase_order_id) REFERENCES purchase_order_lines(id, org_id, purchase_order_id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "goods_receipt_lines_po_org_fk",
+      "table": "goods_receipt_lines",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, purchase_order_id) REFERENCES purchase_orders(org_id, id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "goods_receipts_location_id_fkey",
+      "table": "goods_receipts",
+      "validated": true,
+      "definition": "FOREIGN KEY (location_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "integration_connections_connected_by_fkey",
+      "table": "integration_connections",
+      "validated": true,
+      "definition": "FOREIGN KEY (connected_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "integration_connections_org_id_fkey",
+      "table": "integration_connections",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "integration_syncs_connection_id_fkey",
+      "table": "integration_syncs",
+      "validated": true,
+      "definition": "FOREIGN KEY (connection_id) REFERENCES integration_connections(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "integration_syncs_org_id_fkey",
+      "table": "integration_syncs",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "integration_webhooks_connection_id_fkey",
+      "table": "integration_webhooks",
+      "validated": true,
+      "definition": "FOREIGN KEY (connection_id) REFERENCES integration_connections(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "integration_webhooks_document_id_fkey",
+      "table": "integration_webhooks",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "integration_webhooks_org_id_fkey",
+      "table": "integration_webhooks",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoice_codings_class_id_fkey",
+      "table": "invoice_codings",
+      "validated": true,
+      "definition": "FOREIGN KEY (class_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoice_codings_coding_rule_id_fkey",
+      "table": "invoice_codings",
+      "validated": true,
+      "definition": "FOREIGN KEY (coding_rule_id) REFERENCES coding_rules(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoice_codings_cost_center_id_fkey",
+      "table": "invoice_codings",
+      "validated": true,
+      "definition": "FOREIGN KEY (cost_center_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoice_codings_department_id_fkey",
+      "table": "invoice_codings",
+      "validated": true,
+      "definition": "FOREIGN KEY (department_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoice_codings_gl_account_id_fkey",
+      "table": "invoice_codings",
+      "validated": true,
+      "definition": "FOREIGN KEY (gl_account_id) REFERENCES chart_of_accounts(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoice_codings_location_id_fkey",
+      "table": "invoice_codings",
+      "validated": true,
+      "definition": "FOREIGN KEY (location_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoice_codings_project_id_fkey",
+      "table": "invoice_codings",
+      "validated": true,
+      "definition": "FOREIGN KEY (project_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoice_codings_tax_code_id_fkey",
+      "table": "invoice_codings",
+      "validated": true,
+      "definition": "FOREIGN KEY (tax_code_id) REFERENCES tax_codes(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoice_raw_text_invoice_id_fkey",
+      "table": "invoice_raw_text",
+      "validated": true,
+      "definition": "FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "invoices_user_id_fkey",
+      "table": "invoices",
+      "validated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "notification_deliveries_notification_id_fkey",
+      "table": "notification_deliveries",
+      "validated": true,
+      "definition": "FOREIGN KEY (notification_id) REFERENCES notifications(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "ocr_results_document_id_fkey",
+      "table": "ocr_results",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "ocr_results_org_id_fkey",
+      "table": "ocr_results",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "onboarding_drafts_user_id_fkey",
+      "table": "onboarding_drafts",
+      "validated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "org_members_access_role_id_fkey",
+      "table": "org_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (access_role_id) REFERENCES organization_roles(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "org_members_deactivated_by_fkey",
+      "table": "org_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (deactivated_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "org_members_invited_by_fkey",
+      "table": "org_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (invited_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "org_members_org_id_fkey",
+      "table": "org_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "org_members_org_supervisor_fkey",
+      "table": "org_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, supervisor_id) REFERENCES org_members(org_id, id)",
+      "same_org_composite": true
+    },
+    {
+      "name": "org_members_supervisor_id_fkey",
+      "table": "org_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (supervisor_id) REFERENCES org_members(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "org_members_user_id_fkey",
+      "table": "org_members",
+      "validated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "organization_embeddings_org_id_fkey",
+      "table": "organization_embeddings",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "organization_memory_org_id_fkey",
+      "table": "organization_memory",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "organization_roles_org_id_fkey",
+      "table": "organization_roles",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "organization_settings_org_id_fkey",
+      "table": "organization_settings",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "organization_usage_org_id_fkey",
+      "table": "organization_usage",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "organizations_created_by_fkey",
+      "table": "organizations",
+      "validated": true,
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "payment_allocations_document_id_fkey",
+      "table": "payment_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "payment_allocations_payment_id_fkey",
+      "table": "payment_allocations",
+      "validated": true,
+      "definition": "FOREIGN KEY (payment_id) REFERENCES payments(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "payment_instruction_events_payment_instruction_id_fkey",
+      "table": "payment_instruction_events",
+      "validated": true,
+      "definition": "FOREIGN KEY (payment_instruction_id) REFERENCES payment_instructions(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "payment_instructions_approval_workflow_id_fkey",
+      "table": "payment_instructions",
+      "validated": true,
+      "definition": "FOREIGN KEY (approval_workflow_id) REFERENCES approval_workflows(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "payments_document_id_fkey",
+      "table": "payments",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "payments_org_id_fkey",
+      "table": "payments",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "payments_vendor_id_fkey",
+      "table": "payments",
+      "validated": true,
+      "definition": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "profiles_id_fkey",
+      "table": "profiles",
+      "validated": true,
+      "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "purchase_order_lines_order_org_fk",
+      "table": "purchase_order_lines",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id, purchase_order_id) REFERENCES purchase_orders(org_id, id) ON DELETE RESTRICT",
+      "same_org_composite": true
+    },
+    {
+      "name": "purchase_orders_created_by_fkey",
+      "table": "purchase_orders",
+      "validated": true,
+      "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "purchase_orders_org_id_fkey",
+      "table": "purchase_orders",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "purchase_orders_vendor_id_fkey",
+      "table": "purchase_orders",
+      "validated": true,
+      "definition": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "sod_rules_org_id_fkey",
+      "table": "sod_rules",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "statement_imports_account_id_fkey",
+      "table": "statement_imports",
+      "validated": true,
+      "definition": "FOREIGN KEY (account_id) REFERENCES financial_accounts(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "statement_imports_document_id_fkey",
+      "table": "statement_imports",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "subscriptions_org_id_fkey",
+      "table": "subscriptions",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "tool_calls_message_id_fkey",
+      "table": "tool_calls",
+      "validated": true,
+      "definition": "FOREIGN KEY (message_id) REFERENCES chat_messages(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "tool_calls_org_id_fkey",
+      "table": "tool_calls",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "tool_calls_session_id_fkey",
+      "table": "tool_calls",
+      "validated": true,
+      "definition": "FOREIGN KEY (session_id) REFERENCES chat_sessions(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "usage_org_id_fkey",
+      "table": "usage",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_credit_applications_document_id_fkey",
+      "table": "vendor_credit_applications",
+      "validated": true,
+      "definition": "FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE RESTRICT",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_credit_applications_org_id_fkey",
+      "table": "vendor_credit_applications",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_credit_applications_vendor_credit_id_fkey",
+      "table": "vendor_credit_applications",
+      "validated": true,
+      "definition": "FOREIGN KEY (vendor_credit_id) REFERENCES vendor_credits(id) ON DELETE RESTRICT",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_credit_applications_vendor_id_fkey",
+      "table": "vendor_credit_applications",
+      "validated": true,
+      "definition": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_credit_events_org_id_fkey",
+      "table": "vendor_credit_events",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_credit_events_vendor_credit_id_fkey",
+      "table": "vendor_credit_events",
+      "validated": true,
+      "definition": "FOREIGN KEY (vendor_credit_id) REFERENCES vendor_credits(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_credits_org_id_fkey",
+      "table": "vendor_credits",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_credits_vendor_id_fkey",
+      "table": "vendor_credits",
+      "validated": true,
+      "definition": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_embeddings_org_id_fkey",
+      "table": "vendor_embeddings",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_embeddings_vendor_id_fkey",
+      "table": "vendor_embeddings",
+      "validated": true,
+      "definition": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_memory_org_id_fkey",
+      "table": "vendor_memory",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendor_memory_vendor_id_fkey",
+      "table": "vendor_memory",
+      "validated": true,
+      "definition": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendors_blocked_by_fkey",
+      "table": "vendors",
+      "validated": true,
+      "definition": "FOREIGN KEY (blocked_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendors_default_cost_center_id_fkey",
+      "table": "vendors",
+      "validated": true,
+      "definition": "FOREIGN KEY (default_cost_center_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendors_default_department_id_fkey",
+      "table": "vendors",
+      "validated": true,
+      "definition": "FOREIGN KEY (default_department_id) REFERENCES accounting_dimensions(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendors_default_gl_account_id_fkey",
+      "table": "vendors",
+      "validated": true,
+      "definition": "FOREIGN KEY (default_gl_account_id) REFERENCES chart_of_accounts(id)",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendors_org_id_fkey",
+      "table": "vendors",
+      "validated": true,
+      "definition": "FOREIGN KEY (org_id) REFERENCES organizations(id) ON DELETE CASCADE",
+      "same_org_composite": false
+    },
+    {
+      "name": "vendors_verified_by_fkey",
+      "table": "vendors",
+      "validated": true,
+      "definition": "FOREIGN KEY (verified_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+      "same_org_composite": false
+    }
+  ],
+  "preservation": {
+    "documents": 0,
+    "audit_logs": 0,
+    "goods_receipts": 0,
+    "invoice_codings": 0,
+    "purchase_orders": 0,
+    "approval_workflows": 0,
+    "payment_instructions": 0,
+    "purchase_order_lines": 0,
+    "document_po_line_allocations": 0,
+    "document_receipt_line_allocations": 0,
+    "document_purchase_order_allocations": 0
+  },
+  "session_role": "postgres",
+  "audit_indexes": {
+    "idx_audit_org": "CREATE INDEX idx_audit_org ON public.audit_logs USING btree (org_id, created_at DESC)",
+    "idx_audit_user": "CREATE INDEX idx_audit_user ON public.audit_logs USING btree (user_id, created_at DESC)",
+    "audit_logs_pkey": "CREATE UNIQUE INDEX audit_logs_pkey ON public.audit_logs USING btree (id)",
+    "idx_audit_action": "CREATE INDEX idx_audit_action ON public.audit_logs USING btree (org_id, action, created_at DESC)",
+    "idx_audit_request": "CREATE INDEX idx_audit_request ON public.audit_logs USING btree (request_id) WHERE (request_id IS NOT NULL)",
+    "idx_audit_resource": "CREATE INDEX idx_audit_resource ON public.audit_logs USING btree (org_id, resource_type, resource_id)"
+  },
+  "storage_buckets": {
+    "invoices": false,
+    "documents": false
+  },
+  "public_relations": [
+    "accounting_dimensions",
+    "accounting_tax_code_mappings",
+    "ai_events",
+    "ai_score_explanations",
+    "allocation_plans",
+    "ap_approval_group_members",
+    "ap_approval_groups",
+    "ap_approval_rules",
+    "ap_email_intake_addresses",
+    "ap_email_intake_attachments",
+    "ap_email_intake_events",
+    "api_auth_email_verifications",
+    "api_org_members",
+    "api_organization_settings",
+    "approval_authorities",
+    "approval_delegations",
+    "approval_history",
+    "approval_queue",
+    "approval_steps",
+    "approval_workflows",
+    "audit_logs",
+    "auth_email_verifications",
+    "auth_mfa_recovery_codes",
+    "auth_mfa_recovery_step_ups",
+    "background_jobs",
+    "budget_categories",
+    "chart_of_accounts",
+    "chat_messages",
+    "chat_sessions",
+    "coding_rules",
+    "debts",
+    "document_analyses",
+    "document_embeddings",
+    "document_line_items",
+    "document_memory",
+    "document_po_line_allocations",
+    "document_purchase_order_allocations",
+    "document_receipt_line_allocations",
+    "documents",
+    "duplicate_pairs",
+    "expenses",
+    "financial_accounts",
+    "financial_alerts",
+    "financial_transactions",
+    "fx_rates",
+    "goals",
+    "goods_receipt_lines",
+    "goods_receipts",
+    "income_entries",
+    "insights",
+    "integration_connections",
+    "integration_syncs",
+    "integration_webhooks",
+    "invoice_codings",
+    "invoice_comments",
+    "invoice_exceptions",
+    "invoice_raw_text",
+    "invoice_status_log",
+    "invoices",
+    "matching_tolerances",
+    "monthly_spend_trend",
+    "net_worth_snapshots",
+    "notification_deliveries",
+    "notification_preferences",
+    "notifications",
+    "ocr_results",
+    "onboarding_drafts",
+    "org_analytics_summary",
+    "org_members",
+    "organization_embeddings",
+    "organization_memory",
+    "organization_roles",
+    "organization_settings",
+    "organization_usage",
+    "organizations",
+    "payment_allocations",
+    "payment_authorizations",
+    "payment_instruction_events",
+    "payment_instructions",
+    "payments",
+    "pending_approvals",
+    "profiles",
+    "purchase_order_line_balances",
+    "purchase_order_lines",
+    "purchase_orders",
+    "recurring_items",
+    "sod_rules",
+    "statement_imports",
+    "stripe_events",
+    "subscriptions",
+    "tax_codes",
+    "tool_calls",
+    "usage",
+    "vendor_credit_applications",
+    "vendor_credit_events",
+    "vendor_credits",
+    "vendor_document_requests",
+    "vendor_embeddings",
+    "vendor_memory",
+    "vendor_spend_summary",
+    "vendors"
+  ],
+  "storage_policies": [
+    {
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'invoices'::text) AND (( SELECT (auth.uid())::text AS uid) = (storage.foldername(name))[1]))",
+      "roles": [
+        "public"
+      ],
+      "tablename": "objects",
+      "permissive": "PERMISSIVE",
+      "policyname": "Give users access to own folder aj13hi_0",
+      "schemaname": "storage",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "public"
+      ],
+      "tablename": "objects",
+      "permissive": "PERMISSIVE",
+      "policyname": "Give users access to own folder aj13hi_1",
+      "schemaname": "storage",
+      "with_check": "((bucket_id = 'invoices'::text) AND (( SELECT (auth.uid())::text AS uid) = (storage.foldername(name))[1]))"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "((bucket_id = 'invoices'::text) AND (( SELECT (auth.uid())::text AS uid) = (storage.foldername(name))[1]))",
+      "roles": [
+        "public"
+      ],
+      "tablename": "objects",
+      "permissive": "PERMISSIVE",
+      "policyname": "Give users access to own folder aj13hi_2",
+      "schemaname": "storage",
+      "with_check": null
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'invoices'::text) AND (( SELECT (auth.uid())::text AS uid) = (storage.foldername(name))[1]))",
+      "roles": [
+        "public"
+      ],
+      "tablename": "objects",
+      "permissive": "PERMISSIVE",
+      "policyname": "Give users access to own folder aj13hi_3",
+      "schemaname": "storage",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'documents'::text) AND ticket4_has_permission(ticket4_storage_org(name), 'documents:view'::text))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "objects",
+      "permissive": "PERMISSIVE",
+      "policyname": "ticket4_caller_storage",
+      "schemaname": "storage",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "((bucket_id = 'documents'::text) AND ticket4_has_permission(ticket4_storage_org(name), 'documents:view'::text))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "objects",
+      "permissive": "RESTRICTIVE",
+      "policyname": "ticket4_caller_storage_ceiling",
+      "schemaname": "storage",
+      "with_check": null
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "((bucket_id = 'documents'::text) AND ticket4_has_permission(ticket4_storage_org(name), 'documents:delete'::text))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "objects",
+      "permissive": "PERMISSIVE",
+      "policyname": "ticket4_caller_storage_delete",
+      "schemaname": "storage",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "objects",
+      "permissive": "PERMISSIVE",
+      "policyname": "ticket4_caller_storage_insert",
+      "schemaname": "storage",
+      "with_check": "((bucket_id = 'documents'::text) AND ticket4_has_permission(ticket4_storage_org(name), 'documents:upload'::text))"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "((bucket_id = 'documents'::text) AND ticket4_has_permission(ticket4_storage_org(name), 'documents:edit'::text))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "objects",
+      "permissive": "PERMISSIVE",
+      "policyname": "ticket4_caller_storage_update",
+      "schemaname": "storage",
+      "with_check": "((bucket_id = 'documents'::text) AND ticket4_has_permission(ticket4_storage_org(name), 'documents:edit'::text))"
+    }
+  ],
+  "table_privileges": [
+    {
+      "role": "anon",
+      "tables": 0,
+      "operation": "DELETE"
+    },
+    {
+      "role": "anon",
+      "tables": 0,
+      "operation": "INSERT"
+    },
+    {
+      "role": "anon",
+      "tables": 0,
+      "operation": "SELECT"
+    },
+    {
+      "role": "anon",
+      "tables": 0,
+      "operation": "TRUNCATE"
+    },
+    {
+      "role": "anon",
+      "tables": 0,
+      "operation": "UPDATE"
+    },
+    {
+      "role": "authenticated",
+      "tables": 0,
+      "operation": "DELETE"
+    },
+    {
+      "role": "authenticated",
+      "tables": 1,
+      "operation": "INSERT"
+    },
+    {
+      "role": "authenticated",
+      "tables": 37,
+      "operation": "SELECT"
+    },
+    {
+      "role": "authenticated",
+      "tables": 0,
+      "operation": "TRUNCATE"
+    },
+    {
+      "role": "authenticated",
+      "tables": 1,
+      "operation": "UPDATE"
+    },
+    {
+      "role": "service_role",
+      "tables": 91,
+      "operation": "DELETE"
+    },
+    {
+      "role": "service_role",
+      "tables": 91,
+      "operation": "INSERT"
+    },
+    {
+      "role": "service_role",
+      "tables": 91,
+      "operation": "SELECT"
+    },
+    {
+      "role": "service_role",
+      "tables": 91,
+      "operation": "TRUNCATE"
+    },
+    {
+      "role": "service_role",
+      "tables": 91,
+      "operation": "UPDATE"
+    }
+  ],
+  "ticket4_triggers": [
+    {
+      "name": "ticket4_security_audit_envelope",
+      "table": "audit_logs",
+      "enabled": "O"
+    },
+    {
+      "name": "ticket4_workspace_initial_owner_audit",
+      "table": "org_members",
+      "enabled": "O"
+    }
+  ],
+  "public_table_count": 91,
+  "public_table_owners": {
+    "debts": "postgres",
+    "goals": "postgres",
+    "usage": "postgres",
+    "vendors": "postgres",
+    "expenses": "postgres",
+    "fx_rates": "postgres",
+    "insights": "postgres",
+    "invoices": "postgres",
+    "payments": "postgres",
+    "profiles": "postgres",
+    "ai_events": "postgres",
+    "documents": "postgres",
+    "sod_rules": "postgres",
+    "tax_codes": "postgres",
+    "audit_logs": "postgres",
+    "tool_calls": "postgres",
+    "ocr_results": "postgres",
+    "org_members": "postgres",
+    "coding_rules": "postgres",
+    "chat_messages": "postgres",
+    "chat_sessions": "postgres",
+    "notifications": "postgres",
+    "organizations": "postgres",
+    "stripe_events": "postgres",
+    "subscriptions": "postgres",
+    "vendor_memory": "postgres",
+    "approval_steps": "postgres",
+    "goods_receipts": "postgres",
+    "income_entries": "postgres",
+    "vendor_credits": "postgres",
+    "background_jobs": "postgres",
+    "document_memory": "postgres",
+    "invoice_codings": "postgres",
+    "purchase_orders": "postgres",
+    "recurring_items": "postgres",
+    "allocation_plans": "postgres",
+    "approval_history": "postgres",
+    "financial_alerts": "postgres",
+    "invoice_comments": "postgres",
+    "invoice_raw_text": "postgres",
+    "ap_approval_rules": "postgres",
+    "budget_categories": "postgres",
+    "chart_of_accounts": "postgres",
+    "document_analyses": "postgres",
+    "integration_syncs": "postgres",
+    "onboarding_drafts": "postgres",
+    "statement_imports": "postgres",
+    "vendor_embeddings": "postgres",
+    "ap_approval_groups": "postgres",
+    "approval_workflows": "postgres",
+    "financial_accounts": "postgres",
+    "invoice_exceptions": "postgres",
+    "invoice_status_log": "postgres",
+    "organization_roles": "postgres",
+    "organization_usage": "postgres",
+    "document_embeddings": "postgres",
+    "document_line_items": "postgres",
+    "goods_receipt_lines": "postgres",
+    "matching_tolerances": "postgres",
+    "net_worth_snapshots": "postgres",
+    "organization_memory": "postgres",
+    "payment_allocations": "postgres",
+    "approval_authorities": "postgres",
+    "approval_delegations": "postgres",
+    "integration_webhooks": "postgres",
+    "payment_instructions": "postgres",
+    "purchase_order_lines": "postgres",
+    "vendor_credit_events": "postgres",
+    "accounting_dimensions": "postgres",
+    "ai_score_explanations": "postgres",
+    "organization_settings": "postgres",
+    "ap_email_intake_events": "postgres",
+    "financial_transactions": "postgres",
+    "payment_authorizations": "postgres",
+    "auth_mfa_recovery_codes": "postgres",
+    "integration_connections": "postgres",
+    "notification_deliveries": "postgres",
+    "organization_embeddings": "postgres",
+    "auth_email_verifications": "postgres",
+    "notification_preferences": "postgres",
+    "vendor_document_requests": "postgres",
+    "ap_approval_group_members": "postgres",
+    "ap_email_intake_addresses": "postgres",
+    "auth_mfa_recovery_step_ups": "postgres",
+    "payment_instruction_events": "postgres",
+    "vendor_credit_applications": "postgres",
+    "ap_email_intake_attachments": "postgres",
+    "accounting_tax_code_mappings": "postgres",
+    "document_po_line_allocations": "postgres",
+    "document_receipt_line_allocations": "postgres",
+    "document_purchase_order_allocations": "postgres"
+  },
+  "public_tables_without_rls": 0
+}

@@ -18,13 +18,15 @@ from __future__ import annotations
 
 from datetime import date
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from app.core.enum.database import IntegrationProvider
 from app.models.domain.base import TimestampedEntity
+from app.services.ap.money import wire_decimal
 
 JsonDict = dict[str, Any]
 
@@ -48,7 +50,18 @@ class Payment(TimestampedEntity):
 
     payment_method: str | None = None
 
-    amount: float
+    # A payment is money. Storing it as a float meant the binary value the provider's JSON
+    # decoder produced became the recorded amount (INV-F104); this is the same guard the
+    # document amounts use.
+    amount: Decimal
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def _exact_amount(cls, value: Any) -> Any:
+        parsed = wire_decimal(value)
+        if parsed is None:
+            raise ValueError("A payment must have an amount.")
+        return parsed
 
     currency: str = "USD"
 

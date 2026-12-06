@@ -1,0 +1,590 @@
+{
+ "current_staging_rollout": {
+  "status": "approved_database_rollout_complete_ticket_4_open",
+  "verified_at_utc": "2026-12-03T23:27:41.511348+00:00",
+  "ledger_rows": 49,
+  "latest_version": "20261203231655",
+  "latest_name": "ticket4_select_invoice",
+  "corrected_package_sha256": "62a3f13fcdfea5a841498c17eccf198e2f756aced33364b92d74801bf18ff9c5",
+  "package_migrations_reconciled": 31,
+  "separate_remediation_name": "ticket4_claim_onboarding_workspace_guard",
+  "separate_remediation_version": "20261203231308",
+  "separate_remediation_sha256": "36652d982c30d8cda7c57092c880ec2b1aaa5ca181096fa9132a9b8e720ec0ca",
+  "original_30_ledger_entries_unchanged": true,
+  "evidence": "ticket-04/approved-remediation-rollout-20261203.md",
+  "proof": "ticket-04/proofs/approved-remediation-rollout-20261203.json",
+  "historical_fields_below": "Prior ledger counts, pending arrays and preflight statuses are preserved historical/package-definition evidence, not the current live state. Do not replay any of the 31 package entries or the remediation."
+ },
+ "project": "woobcttpojvnegwnheds",
+ "source_head": "a9caf8958ba6dc68a615fbd93df3321ca09249ee",
+ "checked_at_utc": "2026-12-03T09:19:59.552185Z",
+ "original_ledger_rows": 14,
+ "original_rows_fingerprint_md5": "8a44a860ef42d2c836f64ff36d33dae8",
+ "final_ledger_rows": 17,
+ "ticket_04_recovery_preflight": {
+  "ledger_fingerprint_md5": "5bba0e2ca12ddefcf45786b99ad6ea42",
+  "ledger_reobserved_at_utc": "2026-12-03T10:20:01.182249Z",
+  "source_postgresql_version": "17.12",
+  "ordered_pending_digest_sha256": "b8a75f57cab4c20544f840082a58c9272695e6d228b9d25a2b10ebbc005db522",
+  "ordered_pending_digest_sha256_superseded": "7f254ac0c0f89949314340383842142b1c608edb9e2615b76a2832d2f993589b",
+  "ordered_pending_digest_revision": "2026-12-03 (later still): ticket4_update_document_capture still contained one unguarded static reference to the repo-only public.document_match_allocations relation in its capture-conflict guard; the migration applied but the RPC would raise 42P01 on first call on the deployed design. It now calls ticket4_document_has_allocations(). Found by scripts/ticket4_migration_audit.py relation probe. Previous revision: the same three Ticket 4 migrations stopped hard-referencing that table, added the helper and to_regclass guards. Nothing was applied to staging.",
+  "ordered_pending_digest_encoding": "filename<space>lowercase-sha256<LF>",
+  "recovery_status": "native_tls_snapshot_verified_vps_destination_ready_awaiting_external_recipient_and_canary",
+  "rehearsed_against_staging_restore": 31,
+  "pending_rehearsal": 0,
+  "rehearsal_status": "31 of 31 applied in order on an isolated PostgreSQL 17.12 restore of the staging snapshot with NO manually supplied prerequisite; two migrations corrected before they applied (z_caller_permissions trailing-whitespace body rebuild; document capture/action allocation-table guard)",
+  "rehearsal_evidence": "ticket-04/isolated-recovery-rehearsal-20261203.md",
+  "staging_rollout_blocked_by": "owner approval for the staging apply; the earlier document_match_allocations / purchase_order_lines.line_number schema-drift blocker is resolved in the migration set, not by replaying Ticket 21/22",
+  "evidence": "ticket-04/recovery-rehearsal-preflight-20261203.md",
+  "latest_access_and_closure_evidence": "ticket-04/recovery-access-and-closure-20261203.md",
+  "latest_vps_recovery_evidence": "ticket-04/vps-recovery-20261203.md",
+  "recovery_recipient_fingerprint": "5A6A47F2C58D8251D640AE197218FDB5A3223BE3",
+  "recovery_canary": {
+   "manifest": "canary-20261203T110350Z-3ff4a33e7d.json",
+   "ciphertext_sha256": "fc6d357703c0d9436d5b6b1454c442e47384e1be9d58e87f17928444c304142d",
+   "created_at_utc": "2026-12-03T11:03:50Z",
+   "externally_verified": true,
+   "verified_at_utc": "2026-12-03T11:23:05Z",
+   "verified_on": "custodian iPhone / PGPony, primary fingerprint matched"
+  }
+ },
+ "direct_repo_file_status_counts": {
+  "historical_baseline_attribution_not_verified_per_file": 26,
+  "ledger_named_variant_do_not_replay": 3,
+  "matching_installed_effect_no_ledger_replay": 1,
+  "ledger_exact": 11,
+  "ticket_04_pending_review_not_approved_for_execution_by_this_artifact": 31,
+  "ticket_07_pending": 0,
+  "ledger_atomic_body_exact": 1
+ },
+ "staging_only_ledger_rows": [
+  {
+   "version": "20261129063805",
+   "name": "invoiai_source_schema_baseline_20261129",
+   "statement_sha256": "80b937695a7bd76d7b4ba340d89423641cde2b793d33da6de13e905dc4178b6e"
+  },
+  {
+   "version": "20261129063908",
+   "name": "invoiai_staging_storage_bucket_config",
+   "statement_sha256": "af0568520af7e215d14665de27cce652490863e20249d6d5b8546ac064cfced4"
+  }
+ ],
+ "ordered_pending_ticket_04": [
+  "20261202_ticket4_ac7_approval_transactions.sql",
+  "20261202_ticket4_ac7_atomic_workspace.sql",
+  "20261202_ticket4_ac7_financial_audit.sql",
+  "20261202_ticket4_ac7_gl_coding_audit.sql",
+  "20261202_ticket4_ac7_payment_instruction.sql",
+  "20261202_ticket4_ac7_vendor_lifecycle.sql",
+  "20261202_ticket4_approval_rule_audit.sql",
+  "20261202_ticket4_audit_envelope.sql",
+  "20261202_ticket4_request_actor_guard.sql",
+  "20261202_ticket4_security_events.sql",
+  "20261202_ticket4_workspace_bootstrap_audit.sql",
+  "20261202_ticket4_y_document_caller.sql",
+  "20261202_ticket4_z_caller_permissions.sql",
+  "20261202_ticket4_zz_goods_receipt_audit.sql",
+  "20261202_ticket4_zz_payment_event_audit.sql",
+  "20261202_ticket4_zz_purchase_order_audit.sql",
+  "20261202_ticket4_zz_vendor_credit_audit.sql",
+  "20261202_ticket4_zz_vendor_crud_audit.sql",
+  "20261202_ticket4_zzz_document_capture_audit.sql",
+  "20261202_ticket4_zzz_gl_coding_boundary.sql",
+  "20261202_ticket4_zzz_late_caller_guards.sql",
+  "20261202_ticket4_zzz_vendor_verification_boundary.sql",
+  "20261202_ticket4_zzzz_ap_line_coding.sql",
+  "20261202_ticket4_zzzz_ap_reference_conversion.sql",
+  "20261202_ticket4_zzzz_document_actions.sql",
+  "20261203_ticket4_approval_rule_action_guard.sql",
+  "20261203_ticket4_manual_chart_of_accounts.sql",
+  "20261203_ticket4_save_coding_rule.sql",
+  "20261203_ticket4_secure_email_address.sql",
+  "20261203_ticket4_seed_chart.sql",
+  "20261203_ticket4_select_invoice.sql"
+ ],
+ "ordered_pending_ticket_07": [],
+ "canonical_inventory": [
+  {
+   "file": "20260926_industry_standard_org_approval_controls.sql",
+   "file_sha256": "b4a4967f3011e95fca7dabc824ee391c516d479a14c02c43585743e23b4f9d58",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20260927_document_intake_explicit_processing.sql",
+   "file_sha256": "33cdf612e949299088e1cf9ae6b00c5e722036ef38fdc9bae51a32f38e29d204",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20260927_document_type_intake_recognition.sql",
+   "file_sha256": "84696c5018828157d83fb492345025930b075b27439abc432bbb825f7d909ed5",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20260928_document_capture_and_editing.sql",
+   "file_sha256": "c4d313a0f3306e21437947029af26d74bd7b1fce5f51a4fe617ee6ad1abeb8a8",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261009_vendor_credits.sql",
+   "file_sha256": "6aa764e58bb05d107d2c31776bb0a4dfceabc2c364694927aa8a9507529cec55",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261010_ap_bill_sync_reliability.sql",
+   "file_sha256": "9e821cfc35064a42b3ed7600cc2f4c0006381a5f104d7b239100371e09d57c6b",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261010_ap_email_intake_idempotency.sql",
+   "file_sha256": "15a64ee815fb065facb691c995766c01a6e5e987e43657dc9cc22acf40d3f17c",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261010_payment_lifecycle_hardening.sql",
+   "file_sha256": "b6f48b806bcade3ac0182ba3ca7a6937da3b31aff8a17f99eb8dd77578980196",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261011_accounting_tax_code_mappings.sql",
+   "file_sha256": "d4697840cfbaa53968a5b24a7fda7cf75b18f4d0ba2085827e0ea73093502046",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261012_tenant_isolation_rls_and_audit_indexes.sql",
+   "file_sha256": "6fa5867e6ddbbe5b82ab423cae9e55079dbe137b80b1e30a85344e26b9566c82",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261013_auth_email_otp_verification.sql",
+   "file_sha256": "1ab16dc64c4f512ab022aef6007b41a5b9e2cabd66081787a7a240cd4daa50b8",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261014_onboarding_drafts.sql",
+   "file_sha256": "7fea68df5ddd4aa67f14c02c802eec4f33758caa58bd35198a1e06cb741a1e7d",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261109_ap_coding_reasoning.sql",
+   "file_sha256": "dcb127d2722553aeb6fefa07f2f99e644f9e470e1affe1cbdcb328ac6f942c73",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261109_ap_email_address_rotation.sql",
+   "file_sha256": "fef765e6903e74b8bda93e5b237d80ebbe307d65a9c789b80af8c985decc8429",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261109_ap_email_intake_rate_limit.sql",
+   "file_sha256": "ffaf4480cff7a2cc4f99a8aa95198c1187fb1881b6fc8b86af86f64f71570af6",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261109_private_documents_bucket.sql",
+   "file_sha256": "6b3dc1e5ad270c693c28f99c4c2e8e362a80b4f9421d6ac89ef8736f88dd4b18",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261109_resumable_business_onboarding.sql",
+   "file_sha256": "141ecb80f4e695ee37580358bcaab7054663fef9e20cdd613e61051c3712fac1",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261110_admin_mfa_recovery.sql",
+   "file_sha256": "f954df1dcf045c09b03fcd17b11407f8921598655c8712f58d27eb7c29fa9f5d",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261110_purchase_order_00_org_number.sql",
+   "file_sha256": "3712855d6354e1d13870aec5317bdb017e21c98dbb67d70ba34f0a44d242eadd",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261110_purchase_order_lines_and_atomic_receipts.sql",
+   "file_sha256": "982af7e9aa61a577754a9967bcbfea00da7f494905b4fb3fda620dafb55cc731",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261110_vendor_supplier_lifecycle.sql",
+   "file_sha256": "e146c755838c2d842752c8f4effa4b3d8ba069ac2d3f8fcb341b84003def1569",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261111_atomic_member_seat_capacity.sql",
+   "file_sha256": "adc4e45158f51f5f893223e2bfd10ad1143f1fbe327a1eecacd14eb6c06d1caf",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261111_document_match_allocations.sql",
+   "file_sha256": "bff0932d9f78e649944865a5b2c9a7529243d6c5dcb39a289e4f0fce64ae0060",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261116_coding_rule_match_counts_batch.sql",
+   "file_sha256": "3de89e626b880cbc7ab206b7e541ca982ba0a75a31304d8a24b28b625d50f695",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261125_ap_dashboard_invoice_query.sql",
+   "file_sha256": "7970a92b1ff630f897d19f668266635b1d536dd7ad1856f8d988ef7b4c760fe0",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261125_work_queue_exception_approval_pagination.sql",
+   "file_sha256": "b968526456b94dd4d6d012b47b57595654cf7930d6f56166d9cafa573e5440d2",
+   "status": "historical_baseline_attribution_not_verified_per_file",
+   "baseline_ledger_version": "20261129063805"
+  },
+  {
+   "file": "20261129_onboarding_workspace_atomic_completion.sql",
+   "file_sha256": "0c39e1894b3c3eb6970870436b0547f27cbe2993d91cb61c4a53756f04535076",
+   "status": "ledger_named_variant_do_not_replay",
+   "ledger": {
+    "version": "20261129170147",
+    "name": "onboarding_workspace_atomic_completion",
+    "statement_sha256": "30b395db755df1dc37600db8401495f00161e89bb6deeb28f882762d25c5f2fe"
+   }
+  },
+  {
+   "file": "20261129_org_member_rls_recursion.sql",
+   "file_sha256": "8721e7a51da5fa158d1e7cd08b5e45864df48ba0c12420c0ced1edea031f52ee",
+   "status": "ledger_named_variant_do_not_replay",
+   "ledger": {
+    "version": "20261129064330",
+    "name": "org_member_rls_recursion_fix_20261129",
+    "statement_sha256": "7292f35b59a9ae9a6d83477e1398dd29eb5ce641c6482e4cae98fbaa99360f02"
+   }
+  },
+  {
+   "file": "20261129_same_org_foreign_keys.sql",
+   "file_sha256": "57605e17600b6f0b2b771b3a23d0d22dad6dd7d92c2965dc3f87b9f6c318ae3a",
+   "status": "ledger_named_variant_do_not_replay",
+   "ledger": {
+    "version": "20261129085516",
+    "name": "same_org_tenant_foreign_keys_20261129",
+    "statement_sha256": "5238313027758dbd22d334a723b125c4851f2d932b56a428bb95ffbb6cc802db"
+   }
+  },
+  {
+   "file": "20261130_atomic_member_removal_audit.sql",
+   "file_sha256": "6e4b9ff6943222b05e1baee0e801f5396e760a1593ef3f332aab5a90e9817641",
+   "status": "matching_installed_effect_no_ledger_replay",
+   "installed_function_body_md5": "9e7504b599c552f75ef5aedfd647d2c1"
+  },
+  {
+   "file": "20261201_atomic_approval_authority_audit.sql",
+   "file_sha256": "ce998e31a24987ced157256952956bf12740f9adcf3c4c8c739b1ba22e6b67e6",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261201165822",
+    "name": "atomic_approval_authority_audit",
+    "statement_sha256": "ce998e31a24987ced157256952956bf12740f9adcf3c4c8c739b1ba22e6b67e6"
+   }
+  },
+  {
+   "file": "20261201_atomic_approval_delegation_audit.sql",
+   "file_sha256": "050b7d264203a61a37c0c57d744df052deebfa53c0f690daa90c3e8b2216a1f6",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261201162950",
+    "name": "atomic_approval_delegation_audit",
+    "statement_sha256": "050b7d264203a61a37c0c57d744df052deebfa53c0f690daa90c3e8b2216a1f6"
+   }
+  },
+  {
+   "file": "20261201_ticket4_00_org_role_compatibility.sql",
+   "file_sha256": "761fdcf5000b05f77335b0614782216c88b9271d489326004814cfdb998acbd4",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261202021754",
+    "name": "ticket4_00_org_role_compatibility",
+    "statement_sha256": "761fdcf5000b05f77335b0614782216c88b9271d489326004814cfdb998acbd4"
+   }
+  },
+  {
+   "file": "20261201_ticket4_api_table_privileges.sql",
+   "file_sha256": "4660320c405f1e7138f1c42a773be7d4c2c9c1073f5bc6cb437284d95c7237ad",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261201205527",
+    "name": "ticket4_api_table_privileges",
+    "statement_sha256": "4660320c405f1e7138f1c42a773be7d4c2c9c1073f5bc6cb437284d95c7237ad"
+   }
+  },
+  {
+   "file": "20261201_ticket4_group_role_audit.sql",
+   "file_sha256": "aecb3c0c1c2af9515a42ce633c8a87be465964d6ce23066f8a91acc1309872ca",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261202021852",
+    "name": "ticket4_group_role_audit",
+    "statement_sha256": "aecb3c0c1c2af9515a42ce633c8a87be465964d6ce23066f8a91acc1309872ca"
+   }
+  },
+  {
+   "file": "20261201_ticket4_invitation_audit.sql",
+   "file_sha256": "367c5e3124bed4f87d7cbfbf40e2ea5d0ace6d5e641795863fcd6cf4bd46a350",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261202022040",
+    "name": "ticket4_invitation_audit",
+    "statement_sha256": "367c5e3124bed4f87d7cbfbf40e2ea5d0ace6d5e641795863fcd6cf4bd46a350"
+   }
+  },
+  {
+   "file": "20261201_ticket4_membership_audit.sql",
+   "file_sha256": "59a8480343fc239280779b22203f01997b604969cede1096ebc972798ae563ef",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261202021939",
+    "name": "ticket4_membership_audit",
+    "statement_sha256": "59a8480343fc239280779b22203f01997b604969cede1096ebc972798ae563ef"
+   }
+  },
+  {
+   "file": "20261201_ticket4_role_definition_audit.sql",
+   "file_sha256": "fd790a61aeffe5f00b879f34e279f1a97088198eb812ac62715ab01caff650d5",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261201210122",
+    "name": "ticket4_role_definition_audit",
+    "statement_sha256": "fd790a61aeffe5f00b879f34e279f1a97088198eb812ac62715ab01caff650d5"
+   }
+  },
+  {
+   "file": "20261202_ticket4_ac7_approval_transactions.sql",
+   "file_sha256": "20ff974041ca99007267978debf9818c85a9ad81b9f86860587112012196d2f7",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_ac7_atomic_workspace.sql",
+   "file_sha256": "b1b5c47c991784cf5b0b496f3453c5f23ac931a51b96096ca7eead8116e6091e",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_ac7_financial_audit.sql",
+   "file_sha256": "944732330b3e4d0b8150d97c45096b36475f04232cb9a415dc95f4b1d32b2fa1",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_ac7_gl_coding_audit.sql",
+   "file_sha256": "b418964c02cbac36988e75971f04e07e8b52e8fddb6dd2121bbeaf10aefa0df4",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_ac7_payment_instruction.sql",
+   "file_sha256": "d90577827c19e22718d3b2e8577d09351ef45f2b86a2fc2c8e406fcc6de11f4d",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_ac7_vendor_lifecycle.sql",
+   "file_sha256": "7790b6be89849e60de0f4b888eeaf1bc902e0ace365f30013434cc171daaef8b",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_approval_rule_audit.sql",
+   "file_sha256": "0c4b57469a31c1a63782a662ecabf73be740b430dd101ad16e1bf8f9e7992942",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_audit_envelope.sql",
+   "file_sha256": "f5b649f72f31fd29b4174087304235c12547caeb0bd2451d1dbb01192a0161ed",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_request_actor_guard.sql",
+   "file_sha256": "c6fa44b32db2c23afdf4a6c57470b5f81812c4d00a0de20dcabd514c37eed050",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_security_events.sql",
+   "file_sha256": "cebd86378299a7348a59db18df45a11e7032d154f25f57de4334c4f353ee5e7b",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_settings_audit.sql",
+   "file_sha256": "8068726158006b385f5d27ecc1c42bda9b7ebc46f6c6d903b0e4caa9b0617580",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261202023319",
+    "name": "ticket4_settings_audit",
+    "statement_sha256": "8068726158006b385f5d27ecc1c42bda9b7ebc46f6c6d903b0e4caa9b0617580"
+   }
+  },
+  {
+   "file": "20261202_ticket4_workspace_bootstrap_audit.sql",
+   "file_sha256": "e62af7aa684c49274d2aad1e076c71febd119d029c5a91da204fd2399e1fd5a3",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_y_document_caller.sql",
+   "file_sha256": "6386d4bcad594c50495c33a69eabbf1d96d348cd6f3bacc18c578344957024af",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_z_caller_permissions.sql",
+   "file_sha256": "0873debf36ba07ae85d63ce2671a597e4efce3555d9b4d771071693d4326a19a",
+   "file_sha256_superseded": "7d1cca390360b79d4b5d183ec09be9bab03d801bad3f18dae265c29a43f166fc",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zz_goods_receipt_audit.sql",
+   "file_sha256": "cdf38f659705ddc39145b582821b505e91ac57b8a93e296c1f332064a73f3f99",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zz_payment_event_audit.sql",
+   "file_sha256": "b7de11881005b8a672cbf75fa098707a24cb56b031a1c904de5100a94aad98c4",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zz_purchase_order_audit.sql",
+   "file_sha256": "f846cc51676e43ba13349f27d5b6616939a857c3910b6566afef277690549760",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zz_vendor_credit_audit.sql",
+   "file_sha256": "fc2b2cdda5160b9cf342a1e33f779fb56e13a9662c65def8a50c968629aa6f1e",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zz_vendor_crud_audit.sql",
+   "file_sha256": "85e70f03b98eaf9cca5f805bf2362a4dcd8221eef72ed63dd66b6cc4bdfde535",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zzz_document_capture_audit.sql",
+   "file_sha256": "eec89165c2c74f28f2f5905bd090754d60d3a476fd75b4b5029f8f297700d67e",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zzz_gl_coding_boundary.sql",
+   "file_sha256": "f8f6286af11eaa89263e9389545be2fe591fa253dc5e1b5fe9a973f6f7da1a8d",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zzz_late_caller_guards.sql",
+   "file_sha256": "51b9312866b3f1a08a5c304ff1c43627abfc261517e46a96cbda3ecdd0b3bb09",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zzz_vendor_verification_boundary.sql",
+   "file_sha256": "83c9b3377bec399eb4525576704847c8a52b30fc3b45057912f8b748f0987b42",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zzzz_ap_line_coding.sql",
+   "file_sha256": "a260ec57337c3b3c7ce20d59e36fff417c888c912f7ceea9c986a5f2a4db19d2",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zzzz_ap_reference_conversion.sql",
+   "file_sha256": "a7ef74f7dfee6bf6d3014cef6c0d1c8d199635ac860a9a76d7148b8b796758c3",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261202_ticket4_zzzz_document_actions.sql",
+   "file_sha256": "fba2b78a547acfe370c1afe1457943511584f07d02a9282a35aadda69b86b068",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261203_email_otp_hardening.sql",
+   "file_sha256": "43db618d8550cf6b714d8aab8b389d9ab134c1137ed262bbcc9696caa6812744",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261203090531",
+    "name": "email_otp_hardening",
+    "statement_count": 1,
+    "statement_sha256": "43db618d8550cf6b714d8aab8b389d9ab134c1137ed262bbcc9696caa6812744"
+   },
+   "applied_at_utc": "2026-12-03T09:05:31Z",
+   "verified_at_utc": "2026-12-03T09:05:50.741938Z",
+   "verification": {
+    "predecessor_ledger_rows": 16,
+    "predecessor_ledger_md5": "3b21d40ab59fa23a99bfa52410c6ea98",
+    "outcome": "PASS: exact ledger bytes and both function body digests; validated check includes confirming; empty OTP table unchanged (0 rows before and after), with same OID, RLS, base ACLs, indexes and trigger/policy counts; caller status view and role-specific function EXECUTE verified.",
+    "hosted_sql_smoke": "PASS as postgres: hook function allows Google and backend-marked email, and denies ordinary email. This does not exercise GoTrue.",
+    "verification_limitations": [
+     "Managed postgres cannot SET ROLE supabase_auth_admin (42501); effective function EXECUTE was verified from the catalog."
+    ],
+    "failures": [],
+    "runtime_not_certified": "Auth hook activation, application SMTP, and controlled-inbox runtime are separate from SQL installation."
+   }
+  },
+  {
+   "file": "20261203_ticket4_approval_rule_action_guard.sql",
+   "file_sha256": "c65d5c172f2edf43e46d1eb42ec916d6bd4887710075df8485f236ed5dd076d2",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261203_ticket4_legacy_function_grants.sql",
+   "file_sha256": "30296c0885c67ed5913e041e7d0cfbd8c76adfa855a1b678e1b8967714ce2dac",
+   "status": "ledger_exact",
+   "ledger": {
+    "version": "20261203083143",
+    "name": "ticket4_legacy_function_grants",
+    "statement_sha256": "30296c0885c67ed5913e041e7d0cfbd8c76adfa855a1b678e1b8967714ce2dac"
+   }
+  },
+  {
+   "file": "20261203_ticket4_manual_chart_of_accounts.sql",
+   "file_sha256": "56e5fd7927eeb1f4ab79f0416ef8a9a3429b2a4c953e8e965999049612732d69",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261203_ticket4_public_truncate_guard.sql",
+   "file_sha256": "86d743ed2fc4264d19ab1881359ac3d8442f1a28f34567dce79e13548b498d5d",
+   "status": "ledger_atomic_body_exact",
+   "ledger": {
+    "version": "20261203082831",
+    "name": "ticket4_public_truncate_guard",
+    "statement_sha256": "3a1220b3de6a6bdab581940f71b366d6d26176e8d9bd661ea18b99b4e6257576"
+   }
+  },
+  {
+   "file": "20261203_ticket4_save_coding_rule.sql",
+   "file_sha256": "6fb99c4bf6ebd21f054da6b2c82b49cedae969960328e75d4ca16c4341969b28",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261203_ticket4_secure_email_address.sql",
+   "file_sha256": "4567522a1b3196d82d3dfdd7d0f2b71fccfe0780496fd4aaebe0558cc8f078ee",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261203_ticket4_seed_chart.sql",
+   "file_sha256": "06d6fe71fbb69da63bf68a02b100d28e695c978f66015a53efcdd451379cfbce",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  },
+  {
+   "file": "20261203_ticket4_select_invoice.sql",
+   "file_sha256": "8e725460c4df966c76fd71832264101590409e7264f5e1dee505dab9a22a79d0",
+   "status": "ticket_04_pending_review_not_approved_for_execution_by_this_artifact"
+  }
+ ]
+}

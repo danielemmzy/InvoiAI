@@ -46,6 +46,89 @@ class ApprovalWorkflowRepository(BaseRepository):
     # CRUD
     # =========================================================
 
+    async def auto_decide_with_audit(
+        self,
+        *,
+        org_id: UUID,
+        document_id: UUID,
+        actor_id: UUID,
+        decision: str,
+        reason: str,
+        rule_id: UUID | None,
+        metadata: dict,
+    ):
+        response = await execute(
+            self.db.rpc(
+                "apply_approval_auto_decision_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_document_id": str(document_id),
+                    "p_actor_id": str(actor_id),
+                    "p_decision": decision,
+                    "p_reason": reason,
+                    "p_rule_id": str(rule_id) if rule_id else None,
+                    "p_metadata": metadata,
+                },
+            )
+        )
+        return response.data
+
+    async def start_with_audit(
+        self, *, workflow: ApprovalWorkflow, steps: list
+    ) -> ApprovalWorkflow:
+        from app.mappers.approval_mapper import ApprovalStepMapper
+
+        response = await execute(
+            self.db.rpc(
+                "start_approval_workflow_with_audit",
+                {
+                    "p_org_id": str(workflow.org_id),
+                    "p_actor_id": str(workflow.initiated_by),
+                    "p_workflow": self.mapper.to_insert(workflow),
+                    "p_steps": [ApprovalStepMapper.to_insert(step) for step in steps],
+                },
+            )
+        )
+        row = response.data
+        if isinstance(row, list):
+            row = row[0] if row else None
+        if not row:
+            raise ValueError("Unable to start approval workflow.")
+        return self.mapper.to_domain(row)
+
+    async def mutate_with_audit(
+        self,
+        *,
+        org_id: UUID,
+        workflow_id: UUID,
+        actor_id: UUID,
+        action: str,
+        step_id: UUID | None,
+        data: dict,
+    ) -> ApprovalWorkflow:
+        response = await execute(
+            self.db.rpc(
+                "mutate_approval_workflow_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_workflow_id": str(workflow_id),
+                    "p_actor_id": str(actor_id),
+                    "p_action": action,
+                    "p_step_id": str(step_id) if step_id else None,
+                    "p_data": data,
+                },
+            )
+        )
+        row = response.data
+        if isinstance(row, list):
+            row = row[0] if row else None
+        if isinstance(row, dict) and row.get("denied"):
+            # RPC committed the denied event without mutating authority/state.
+            raise PermissionError("Segregation-of-duties policy prevents approval.")
+        if not row:
+            raise ValueError("Approval workflow not found.")
+        return self.mapper.to_domain(row)
+
     async def create_workflow(
         self,
         workflow: ApprovalWorkflow | dict,
@@ -131,10 +214,7 @@ class ApprovalWorkflowRepository(BaseRepository):
     ) -> ApprovalWorkflow | None:
 
         response = await execute(
-            self.table()
-            .select("*")
-            .eq("document_id", str(document_id))
-            .limit(1)
+            self.table().select("*").eq("document_id", str(document_id)).limit(1)
         )
 
         return self._one(response)
@@ -177,11 +257,7 @@ class ApprovalWorkflowRepository(BaseRepository):
         org_id: UUID,
     ):
 
-        response = await execute(
-            self.pending()
-            .select("*")
-            .eq("org_id", str(org_id))
-        )
+        response = await execute(self.pending().select("*").eq("org_id", str(org_id)))
 
         return response.data or []
 
@@ -190,11 +266,7 @@ class ApprovalWorkflowRepository(BaseRepository):
         org_id: UUID,
     ):
 
-        response = await execute(
-            self.queue()
-            .select("*")
-            .eq("org_id", str(org_id))
-        )
+        response = await execute(self.queue().select("*").eq("org_id", str(org_id)))
 
         return response.data or []
 
@@ -243,28 +315,39 @@ class ApprovalWorkflowRepository(BaseRepository):
         workflow_ids = list({str(r["workflow_id"]) for r in visible})
         workflows = (
             await execute(
-                self.db.table("approval_workflows").select(
-                    "id,document_id,initiated_at,due_date,is_urgent,status"
-                ).eq("org_id", str(org_id)).in_("id", workflow_ids)
+                self.db.table("approval_workflows")
+                .select("id,document_id,initiated_at,due_date,is_urgent,status")
+                .eq("org_id", str(org_id))
+                .in_("id", workflow_ids)
             )
         ).data or []
         workflow_map = {str(r["id"]): r for r in workflows}
 
-        document_ids = list({str(workflow_map[str(r["workflow_id"])]["document_id"]) for r in visible if str(r["workflow_id"]) in workflow_map})
+        document_ids = list(
+            {
+                str(workflow_map[str(r["workflow_id"])]["document_id"])
+                for r in visible
+                if str(r["workflow_id"]) in workflow_map
+            }
+        )
         documents = (
             await execute(
-                self.db.table("documents").select(
+                self.db.table("documents")
+                .select(
                     "id,document_number,vendor_name,total_amount,currency,document_type"
-                ).eq("org_id", str(org_id)).in_("id", document_ids)
+                )
+                .eq("org_id", str(org_id))
+                .in_("id", document_ids)
             )
         ).data or []
         document_map = {str(r["id"]): r for r in documents}
 
         analyses = (
             await execute(
-                self.db.table("document_analyses").select(
-                    "document_id,health_score,risk_level,recommendation,created_at"
-                ).eq("org_id", str(org_id)).in_("document_id", document_ids)
+                self.db.table("document_analyses")
+                .select("document_id,health_score,risk_level,recommendation,created_at")
+                .eq("org_id", str(org_id))
+                .in_("document_id", document_ids)
                 .order("created_at", desc=True)
             )
         ).data or []
@@ -279,28 +362,30 @@ class ApprovalWorkflowRepository(BaseRepository):
                 continue
             document = document_map.get(str(workflow["document_id"]), {})
             analysis = analysis_map.get(str(workflow["document_id"]), {})
-            result.append({
-                "approver_id": step.get("approver_id"),
-                "approver_group_id": step.get("approver_group_id"),
-                "claimed_by": step.get("claimed_by"),
-                "org_id": str(org_id),
-                "workflow_id": step["workflow_id"],
-                "step_id": step["id"],
-                "step_name": step["step_name"],
-                "step_number": step["step_number"],
-                "due_date": step.get("due_date") or workflow.get("due_date"),
-                "document_id": workflow["document_id"],
-                "document_number": document.get("document_number"),
-                "vendor_name": document.get("vendor_name"),
-                "total_amount": document.get("total_amount") or 0,
-                "currency": document.get("currency") or "USD",
-                "document_type": document.get("document_type") or "invoice",
-                "health_score": analysis.get("health_score"),
-                "risk_level": analysis.get("risk_level"),
-                "recommendation": analysis.get("recommendation"),
-                "is_urgent": bool(workflow.get("is_urgent")),
-                "initiated_at": workflow.get("initiated_at"),
-            })
+            result.append(
+                {
+                    "approver_id": step.get("approver_id"),
+                    "approver_group_id": step.get("approver_group_id"),
+                    "claimed_by": step.get("claimed_by"),
+                    "org_id": str(org_id),
+                    "workflow_id": step["workflow_id"],
+                    "step_id": step["id"],
+                    "step_name": step["step_name"],
+                    "step_number": step["step_number"],
+                    "due_date": step.get("due_date") or workflow.get("due_date"),
+                    "document_id": workflow["document_id"],
+                    "document_number": document.get("document_number"),
+                    "vendor_name": document.get("vendor_name"),
+                    "total_amount": document.get("total_amount") or 0,
+                    "currency": document.get("currency") or "USD",
+                    "document_type": document.get("document_type") or "invoice",
+                    "health_score": analysis.get("health_score"),
+                    "risk_level": analysis.get("risk_level"),
+                    "recommendation": analysis.get("recommendation"),
+                    "is_urgent": bool(workflow.get("is_urgent")),
+                    "initiated_at": workflow.get("initiated_at"),
+                }
+            )
         return result
 
     async def approval_queue_page(
@@ -316,19 +401,33 @@ class ApprovalWorkflowRepository(BaseRepository):
         cursor_step_id: UUID | None = None,
     ) -> tuple[list[dict], int, bool]:
         """Read one user-visible, group-aware approval page in PostgreSQL."""
-        response = await execute(self.db.rpc("approval_queue_page_for_user", {
-            "p_org_id": str(org_id),
-            "p_user_id": str(user_id),
-            "p_limit": limit,
-            "p_due": due,
-            "p_now": now.isoformat(),
-            "p_cursor_due_is_null": cursor_step_id is not None and cursor_due_date is None,
-            "p_cursor_due": cursor_due_date.isoformat() if cursor_due_date else None,
-            "p_cursor_initiated_at": cursor_initiated_at.isoformat() if cursor_initiated_at else None,
-            "p_cursor_step_id": str(cursor_step_id) if cursor_step_id else None,
-        }))
+        response = await execute(
+            self.db.rpc(
+                "approval_queue_page_for_user",
+                {
+                    "p_org_id": str(org_id),
+                    "p_user_id": str(user_id),
+                    "p_limit": limit,
+                    "p_due": due,
+                    "p_now": now.isoformat(),
+                    "p_cursor_due_is_null": cursor_step_id is not None
+                    and cursor_due_date is None,
+                    "p_cursor_due": cursor_due_date.isoformat()
+                    if cursor_due_date
+                    else None,
+                    "p_cursor_initiated_at": cursor_initiated_at.isoformat()
+                    if cursor_initiated_at
+                    else None,
+                    "p_cursor_step_id": str(cursor_step_id) if cursor_step_id else None,
+                },
+            )
+        )
         result = (response.data or [{}])[0]
-        return result.get("items") or [], int(result.get("total") or 0), bool(result.get("has_more"))
+        return (
+            result.get("items") or [],
+            int(result.get("total") or 0),
+            bool(result.get("has_more")),
+        )
 
     # =========================================================
     # Helpers

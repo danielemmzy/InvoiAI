@@ -1,10 +1,11 @@
 from __future__ import annotations
 from uuid import UUID
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 
 from app.core.auth import require_verified_user
 from app.context import AuthUser, OrganizationContext
 from app.core.auth import get_current_user
+from app.core.error_handler import DocumentNotFoundError
 from app.core.ocm import get_org_context
 from app.core.container import get_container
 from app.core.limiter import limiter
@@ -22,7 +23,8 @@ router = APIRouter(
 async def _export(request, document_id, user, ctx, fmt):
     doc = await get_container().document_service.get_document(document_id)
     if doc.org_id != ctx.org_id:
-        raise HTTPException(404, "Document not found")
+        # Foreign-tenant and nonexistent resources must share one message.
+        raise DocumentNotFoundError()
     result = await get_container().export_service.export(
         document_id=document_id, exported_by=user.id, export_format=fmt
     )

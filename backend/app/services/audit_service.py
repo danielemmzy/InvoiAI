@@ -65,6 +65,27 @@ class AuditService:
         "billing.plan_changed", "member.invited", "member.removed".
         """
 
+        if action == "approval.sod_denied":
+            from app.core.db import execute
+
+            if user_id is None or resource_id is None:
+                raise ValueError("A security denial requires an actor and step")
+            response = await execute(
+                self.repository.db.rpc(
+                    "record_approval_sod_denial_with_audit",
+                    {
+                        "p_org_id": str(org_id),
+                        "p_step_id": str(resource_id),
+                        "p_actor_id": str(user_id),
+                        "p_rule": (new_values or {}).get("rule"),
+                    },
+                )
+            )
+            data = response.data
+            if isinstance(data, list):
+                data = data[0] if data else None
+            return data
+
         payload = {
             "org_id": org_id,
             "user_id": user_id,

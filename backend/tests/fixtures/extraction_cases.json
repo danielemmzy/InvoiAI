@@ -1,0 +1,1119 @@
+[
+ {
+  "id": "simple-usd",
+  "description": "One line, USD, unambiguous totals",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Northwind Supply Co",
+     "document_number": "INV-2026-001",
+     "document_date": "2026-01-15",
+     "due_date": "2026-02-14",
+     "currency": "USD",
+     "payment_terms": "Net 30"
+    },
+    "line_items": [
+     {
+      "description": "Widget assembly",
+      "quantity": "4",
+      "unit_price": "25.00",
+      "amount": "100.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "100.00",
+    "tax_amount": "8.00",
+    "total_amount": "108.00"
+   }
+  },
+  "source_text": "INVOICE INV-2026-001\nNorthwind Supply Co\nWidget assembly 4 x 25.00 = 100.00\nSubtotal 100.00\nTax 8.00\nTotal 108.00 USD",
+  "expect": {
+   "document_number": "INV-2026-001",
+   "vendor_name": "Northwind Supply Co",
+   "currency": "USD",
+   "subtotal": "100.00",
+   "tax_amount": "8.00",
+   "total_amount": "108.00",
+   "document_date": "2026-01-15",
+   "due_date": "2026-02-14"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "symbol-currency",
+  "description": "Currency given as a symbol; must normalise to its code",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "medium",
+   "sections": {
+    "document": {
+     "vendor_name": "Kestrel Ltd",
+     "document_number": "K-77",
+     "document_date": "2026-02-02",
+     "currency": "\u00a3"
+    },
+    "line_items": [
+     {
+      "description": "Consulting",
+      "quantity": "1",
+      "unit_price": "500.00",
+      "amount": "500.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "500.00",
+    "tax_amount": "100.00",
+    "total_amount": "600.00"
+   }
+  },
+  "source_text": "Invoice K-77 Kestrel Ltd\nConsulting 500.00 GBP\nVAT 100.00\nTotal 600.00",
+  "expect": {
+   "currency": "GBP",
+   "subtotal": "500.00",
+   "tax_amount": "100.00",
+   "total_amount": "600.00"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "comma-thousands",
+  "description": "Thousands separators in a provider string",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Harbour Freight",
+     "document_number": "HF-1",
+     "document_date": "2026-03-01",
+     "currency": "EUR"
+    },
+    "line_items": [
+     {
+      "description": "Container haulage",
+      "quantity": "1",
+      "unit_price": "12,500.00",
+      "amount": "12,500.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "12,500.00",
+    "tax_amount": "0",
+    "total_amount": "12,500.00"
+   }
+  },
+  "source_text": "Invoice HF-1 Harbour Freight\nContainer haulage 12,500.00 EUR\nTotal 12,500.00 EUR",
+  "expect": {
+   "currency": "EUR",
+   "subtotal": "12500.00",
+   "total_amount": "12500.00"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "discount-and-shipping",
+  "description": "Discount and shipping lines that reconcile",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Pine Office",
+     "document_number": "PO-55",
+     "document_date": "2026-03-11",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Desk",
+      "quantity": "2",
+      "unit_price": "200.00",
+      "amount": "400.00"
+     },
+     {
+      "description": "Shipping",
+      "quantity": "1",
+      "unit_price": "25.00",
+      "amount": "25.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "425.00",
+    "discount_amount": "25.00",
+    "tax_amount": "40.00",
+    "total_amount": "440.00"
+   }
+  },
+  "source_text": "Invoice PO-55 Pine Office\nDesk 2 x 200.00\nShipping 25.00\nSubtotal 425.00\nDiscount 25.00\nTax 40.00\nTotal 440.00 USD",
+  "expect": {
+   "subtotal": "425.00",
+   "discount_amount": "25.00",
+   "tax_amount": "40.00",
+   "total_amount": "440.00"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "totals-disagree",
+  "description": "Subtotal plus tax does not equal the stated total",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Broken Sums Ltd",
+     "document_number": "BS-1",
+     "document_date": "2026-04-01",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Service",
+      "quantity": "1",
+      "unit_price": "100.00",
+      "amount": "100.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "100.00",
+    "tax_amount": "10.00",
+    "total_amount": "150.00"
+   }
+  },
+  "source_text": "Invoice BS-1 Broken Sums Ltd\nService 100.00\nSubtotal 100.00\nTax 10.00\nTotal 150.00",
+  "expect": {
+   "total_amount": "150.00"
+  },
+  "expect_review": true,
+  "review_reason": "reconcile"
+ },
+ {
+  "id": "repeated-lines",
+  "description": "Three identical rows: a vision model repeating one source row",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "medium",
+   "sections": {
+    "document": {
+     "vendor_name": "Copy Paste Co",
+     "document_number": "CP-9",
+     "document_date": "2026-04-02",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Item A",
+      "quantity": "1",
+      "unit_price": "10.00",
+      "amount": "10.00"
+     },
+     {
+      "description": "Item A",
+      "quantity": "1",
+      "unit_price": "10.00",
+      "amount": "10.00"
+     },
+     {
+      "description": "Item A",
+      "quantity": "1",
+      "unit_price": "10.00",
+      "amount": "10.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "30.00",
+    "tax_amount": "0",
+    "total_amount": "30.00"
+   }
+  },
+  "source_text": "Invoice CP-9 Copy Paste Co\nItem A 10.00\nItem A 10.00\nItem A 10.00\nTotal 30.00",
+  "expect": {
+   "total_amount": "30.00"
+  },
+  "expect_review": true,
+  "review_reason": "identical"
+ },
+ {
+  "id": "credit-note",
+  "description": "A credit note must not be treated as an invoice",
+  "document_type": "credit_note",
+  "provider": {
+   "document_type": "credit_note",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Northwind Supply Co",
+     "document_number": "CN-12",
+     "document_date": "2026-05-01",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Return credit",
+      "quantity": "1",
+      "unit_price": "-50.00",
+      "amount": "-50.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "-50.00",
+    "tax_amount": "0",
+    "total_amount": "-50.00"
+   }
+  },
+  "source_text": "CREDIT NOTE CN-12 Northwind Supply Co\nReturn credit -50.00\nTotal -50.00 USD",
+  "expect": {
+   "document_type": "credit_note",
+   "total_amount": "-50.00"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "receipt-not-invoice",
+  "description": "A receipt must not enter the invoice pipeline",
+  "document_type": "receipt",
+  "provider": {
+   "document_type": "receipt",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Corner Cafe",
+     "document_number": "R-1001",
+     "document_date": "2026-05-02",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Coffee",
+      "quantity": "2",
+      "unit_price": "4.00",
+      "amount": "8.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "8.00",
+    "tax_amount": "0",
+    "total_amount": "8.00"
+   }
+  },
+  "source_text": "RECEIPT R-1001 Corner Cafe\nCoffee 8.00\nTotal 8.00 USD",
+  "expect": {
+   "document_type": "receipt",
+   "total_amount": "8.00"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "missing-total",
+  "description": "No total at all: the value must stay absent, never invented",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "low",
+   "sections": {
+    "document": {
+     "vendor_name": "Ghost Supplies",
+     "document_number": "GS-3",
+     "currency": "USD"
+    },
+    "line_items": []
+   },
+   "raw_totals": {
+    "subtotal": null,
+    "tax_amount": null,
+    "total_amount": null
+   }
+  },
+  "source_text": "Invoice GS-3 Ghost Supplies\n(amounts obscured)",
+  "expect": {
+   "total_amount": null,
+   "subtotal": null
+  },
+  "expect_review": true,
+  "review_reason": "no invoice total",
+  "why": "An invoice whose total the extraction could not read must reach a person, not be presented as a complete capture."
+ },
+ {
+  "id": "partial-line-items",
+  "description": "A line row with no amount: incomplete, so reconciliation cannot run",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "medium",
+   "sections": {
+    "document": {
+     "vendor_name": "Half Row Ltd",
+     "document_number": "HR-8",
+     "document_date": "2026-06-01",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Known",
+      "quantity": "1",
+      "unit_price": "50.00",
+      "amount": "50.00"
+     },
+     {
+      "description": "Unknown",
+      "quantity": "1",
+      "unit_price": "",
+      "amount": ""
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "50.00",
+    "tax_amount": "0",
+    "total_amount": "50.00"
+   }
+  },
+  "source_text": "Invoice HR-8 Half Row Ltd\nKnown 50.00\nUnknown ?\nSubtotal 50.00\nTotal 50.00",
+  "expect": {
+   "total_amount": "50.00"
+  },
+  "expect_review": true,
+  "review_reason": "incomplete"
+ },
+ {
+  "id": "big-amount",
+  "description": "A seven-figure amount must not lose precision",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Atlas Works",
+     "document_number": "AW-9",
+     "document_date": "2026-06-10",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Machinery",
+      "quantity": "1",
+      "unit_price": "1234567.89",
+      "amount": "1234567.89"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "1234567.89",
+    "tax_amount": "0",
+    "total_amount": "1234567.89"
+   }
+  },
+  "source_text": "Invoice AW-9 Atlas Works\nMachinery 1,234,567.89 USD\nTotal 1,234,567.89 USD",
+  "expect": {
+   "subtotal": "1234567.89",
+   "total_amount": "1234567.89"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "po-reference",
+  "description": "A purchase-order reference embedded in the source text",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Tied Supply",
+     "document_number": "TS-4",
+     "document_date": "2026-07-01",
+     "currency": "USD",
+     "purchase_order_number": "PO-7781"
+    },
+    "line_items": [
+     {
+      "description": "Fasteners",
+      "quantity": "10",
+      "unit_price": "2.50",
+      "amount": "25.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "25.00",
+    "tax_amount": "0",
+    "total_amount": "25.00"
+   }
+  },
+  "source_text": "Invoice TS-4 Tied Supply\nPO-7781\nFasteners 10 x 2.50\nTotal 25.00 USD",
+  "expect": {
+   "total_amount": "25.00"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "multi-page-invoice",
+  "description": "A four-page invoice whose line items and totals span pages",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Kestrel Ltd",
+     "document_number": "KL-9001",
+     "document_date": "2026-03-01",
+     "due_date": "2026-03-31",
+     "currency": "EUR",
+     "payment_terms": "Net 30"
+    },
+    "line_items": [
+     {
+      "description": "Page 1 line",
+      "quantity": "1",
+      "unit_price": "500.00",
+      "amount": "500.00"
+     },
+     {
+      "description": "Page 2 line",
+      "quantity": "2",
+      "unit_price": "250.00",
+      "amount": "500.00"
+     },
+     {
+      "description": "Page 3 line",
+      "quantity": "5",
+      "unit_price": "100.00",
+      "amount": "500.00"
+     },
+     {
+      "description": "Page 4 line",
+      "quantity": "10",
+      "unit_price": "50.00",
+      "amount": "500.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "2000.00",
+    "tax_amount": "400.00",
+    "total_amount": "2400.00"
+   }
+  },
+  "source_text": "INVOICE KL-9001\nKestrel Ltd\npage 1..4 lines 2000.00\nSubtotal 2000.00\nVAT 20% 400.00\nTotal 2400.00 EUR",
+  "expect": {
+   "document_number": "KL-9001",
+   "vendor_name": "Kestrel Ltd",
+   "currency": "EUR",
+   "subtotal": "2000.00",
+   "tax_amount": "400.00",
+   "total_amount": "2400.00",
+   "document_date": "2026-03-01",
+   "due_date": "2026-03-31"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "decimal-comma-amounts",
+  "description": "European decimal commas in every amount",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Berger GmbH",
+     "document_number": "RE-2026-77",
+     "document_date": "2026-02-10",
+     "due_date": "2026-03-12",
+     "currency": "EUR",
+     "payment_terms": "14 Tage"
+    },
+    "line_items": [
+     {
+      "description": "Beratung",
+      "quantity": "1",
+      "unit_price": "1.234,56",
+      "amount": "1.234,56"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "1.234,56",
+    "tax_amount": "234,56",
+    "total_amount": "1.469,12"
+   }
+  },
+  "source_text": "RECHNUNG RE-2026-77\nBerger GmbH\nBeratung 1.234,56\nZwischensumme 1.234,56\nMwSt 19% 234,56\nGesamt 1.469,12 EUR",
+  "expect": {
+   "document_number": "RE-2026-77",
+   "vendor_name": "Berger GmbH",
+   "currency": "EUR",
+   "subtotal": "1234.56",
+   "tax_amount": "234.56",
+   "total_amount": "1469.12",
+   "document_date": "2026-02-10",
+   "due_date": "2026-03-12"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "two-tax-rates",
+  "description": "Two tax rates on one invoice; the header tax is their sum",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Northwind Supply Co",
+     "document_number": "INV-2026-044",
+     "document_date": "2026-04-02",
+     "currency": "GBP"
+    },
+    "line_items": [
+     {
+      "description": "Standard rated",
+      "quantity": "1",
+      "unit_price": "100.00",
+      "amount": "100.00",
+      "tax_rate": "20",
+      "tax_amount": "20.00"
+     },
+     {
+      "description": "Zero rated",
+      "quantity": "1",
+      "unit_price": "50.00",
+      "amount": "50.00",
+      "tax_rate": "0",
+      "tax_amount": "0.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "150.00",
+    "tax_amount": "20.00",
+    "total_amount": "170.00"
+   }
+  },
+  "source_text": "INVOICE INV-2026-044\nStandard rated 100.00 VAT 20% 20.00\nZero rated 50.00 VAT 0% 0.00\nSubtotal 150.00\nVAT 20.00\nTotal 170.00 GBP",
+  "expect": {
+   "document_number": "INV-2026-044",
+   "vendor_name": "Northwind Supply Co",
+   "currency": "GBP",
+   "subtotal": "150.00",
+   "tax_amount": "20.00",
+   "total_amount": "170.00"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "negative-credit-note-eur",
+  "description": "A credit note whose amounts are negative",
+  "document_type": "credit_note",
+  "provider": {
+   "document_type": "credit_note",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Kestrel Ltd",
+     "document_number": "CN-2026-004",
+     "document_date": "2026-05-05",
+     "currency": "EUR"
+    },
+    "line_items": [
+     {
+      "description": "Returned goods",
+      "quantity": "2",
+      "unit_price": "-75.00",
+      "amount": "-150.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "-150.00",
+    "tax_amount": "-30.00",
+    "total_amount": "-180.00"
+   }
+  },
+  "source_text": "CREDIT NOTE CN-2026-004\nKestrel Ltd\nReturned goods 2 x -75.00 = -150.00\nSubtotal -150.00\nVAT -30.00\nTotal -180.00 EUR",
+  "expect": {
+   "document_number": "CN-2026-004",
+   "vendor_name": "Kestrel Ltd",
+   "currency": "EUR",
+   "subtotal": "-150.00",
+   "tax_amount": "-30.00",
+   "total_amount": "-180.00",
+   "document_date": "2026-05-05"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "partly-paid-invoice",
+  "description": "The document already records a deposit and an outstanding balance",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Northwind Supply Co",
+     "document_number": "INV-2026-077",
+     "document_date": "2026-06-01",
+     "due_date": "2026-07-01",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Deposit invoice",
+      "quantity": "1",
+      "unit_price": "1000.00",
+      "amount": "1000.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "1000.00",
+    "tax_amount": "0.00",
+    "total_amount": "1000.00",
+    "amount_paid": "400.00",
+    "amount_due": "600.00"
+   }
+  },
+  "source_text": "INVOICE INV-2026-077\nDeposit invoice 1000.00\nTotal 1000.00 USD\nPaid 400.00\nBalance due 600.00",
+  "expect": {
+   "document_number": "INV-2026-077",
+   "currency": "USD",
+   "subtotal": "1000.00",
+   "total_amount": "1000.00",
+   "document_date": "2026-06-01",
+   "due_date": "2026-07-01"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "purchase-order-document",
+  "description": "The attachment is a purchase order, not an invoice",
+  "document_type": "purchase_order",
+  "provider": {
+   "document_type": "purchase_order",
+   "extraction_confidence": "medium",
+   "sections": {
+    "document": {
+     "vendor_name": "Kestrel Ltd",
+     "document_number": "PO-2026-331",
+     "document_date": "2026-06-11",
+     "currency": "GBP"
+    },
+    "line_items": [
+     {
+      "description": "Safety gloves",
+      "quantity": "200",
+      "unit_price": "2.50",
+      "amount": "500.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "500.00",
+    "tax_amount": "100.00",
+    "total_amount": "600.00"
+   }
+  },
+  "source_text": "PURCHASE ORDER PO-2026-331\nKestrel Ltd\nSafety gloves 200 x 2.50 = 500.00\nTotal 600.00 GBP",
+  "expect": {
+   "document_number": "PO-2026-331",
+   "vendor_name": "Kestrel Ltd",
+   "currency": "GBP",
+   "total_amount": "600.00",
+   "document_type": "purchase_order"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "unreadable-total-with-lines",
+  "description": "The model read the lines but could not read the total",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "medium",
+   "sections": {
+    "document": {
+     "vendor_name": "Kestrel Ltd",
+     "document_number": "KL-8812",
+     "document_date": "2026-07-02",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Consulting",
+      "quantity": "1",
+      "unit_price": "800.00",
+      "amount": "800.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": null,
+    "tax_amount": null,
+    "total_amount": null
+   }
+  },
+  "source_text": "INVOICE KL-8812\nKestrel Ltd\nConsulting 800.00\nSubtotal ...\nTotal ########",
+  "expect": {
+   "document_number": "KL-8812",
+   "vendor_name": "Kestrel Ltd",
+   "currency": "USD",
+   "total_amount": null
+  },
+  "expect_review": true,
+  "review_reason": "no invoice total"
+ },
+ {
+  "id": "empty-extraction",
+  "description": "The model returned nothing usable at all",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "low",
+   "sections": {
+    "document": {},
+    "line_items": []
+   },
+   "raw_totals": {}
+  },
+  "source_text": "INVOICE\n (illegible scan)",
+  "expect": {
+   "currency": null,
+   "total_amount": null,
+   "vendor_name": null,
+   "document_number": null,
+   "document_date": null
+  },
+  "expect_review": true,
+  "review_reason": "no invoice total"
+ },
+ {
+  "id": "high-confidence-no-total",
+  "description": "The model is certain, and certain to have found no total",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Kestrel Ltd",
+     "document_number": "KL-7001",
+     "document_date": "2026-08-01",
+     "currency": "GBP"
+    },
+    "line_items": [
+     {
+      "description": "Site visit",
+      "quantity": "1",
+      "unit_price": "250.00",
+      "amount": "250.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": null,
+    "tax_amount": null,
+    "total_amount": null
+   }
+  },
+  "source_text": "INVOICE KL-7001\nKestrel Ltd\nSite visit 250.00\nTotal: [torn]",
+  "expect": {
+   "document_number": "KL-7001",
+   "vendor_name": "Kestrel Ltd",
+   "currency": "GBP",
+   "total_amount": null
+  },
+  "expect_review": true,
+  "review_reason": "no invoice total",
+  "why": "Confidence is the model's opinion of its reading, not evidence that the reading is complete."
+ },
+ {
+  "id": "high-confidence-conflicting-totals",
+  "description": "The model is certain and the arithmetic is wrong",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Northwind Supply Co",
+     "document_number": "INV-2026-099",
+     "document_date": "2026-09-01",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Parts",
+      "quantity": "1",
+      "unit_price": "100.00",
+      "amount": "100.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "100.00",
+    "tax_amount": "8.00",
+    "discount_amount": "0.00",
+    "total_amount": "118.00"
+   }
+  },
+  "source_text": "INVOICE INV-2026-099\nParts 100.00\nSubtotal 100.00\nTax 8.00\nTotal 118.00 USD",
+  "expect": {
+   "document_number": "INV-2026-099",
+   "currency": "USD",
+   "subtotal": "100.00",
+   "tax_amount": "8.00",
+   "total_amount": "118.00"
+  },
+  "expect_review": true,
+  "review_reason": "does not match",
+  "why": "A confident reading of amounts that contradict each other is still wrong."
+ },
+ {
+  "id": "ambiguous-grouping",
+  "description": "A total written as 12,500 with no other separator: 12500 or 12.5?",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Northwind Supply Co",
+     "document_number": "INV-AMB-1",
+     "document_date": "2026-10-01",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Bulk order",
+      "quantity": "1",
+      "unit_price": "12,500",
+      "amount": "12,500"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "12,500",
+    "tax_amount": "0.00",
+    "total_amount": "12,500"
+   }
+  },
+  "source_text": "INVOICE INV-AMB-1\nBulk order 12,500\nSubtotal 12,500\nTotal 12,500 USD",
+  "expect": {
+   "document_number": "INV-AMB-1",
+   "currency": "USD",
+   "subtotal": "12500",
+   "total_amount": "12500"
+  },
+  "expect_review": true,
+  "review_reason": "could mean two different values",
+  "why": "The parser resolves it, and says so; a guess must not reach a payable unreviewed."
+ },
+ {
+  "id": "shipping-and-service-fee",
+  "description": "Freight and a service charge sit outside the line items",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Kestrel Ltd",
+     "document_number": "KL-4402",
+     "document_date": "2026-10-05",
+     "currency": "GBP"
+    },
+    "line_items": [
+     {
+      "description": "Parts",
+      "quantity": "1",
+      "unit_price": "200.00",
+      "amount": "200.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "200.00",
+    "tax_amount": "40.00",
+    "total_amount": "255.00"
+   }
+  },
+  "source_text": "INVOICE KL-4402\nKestrel Ltd\nParts 200.00\nFreight 10.00\nService fee 5.00\nSubtotal 215.00\nVAT 40.00\nTotal 255.00 GBP",
+  "expect": {
+   "document_number": "KL-4402",
+   "currency": "GBP",
+   "subtotal": "200.00",
+   "tax_amount": "40.00",
+   "total_amount": "255.00"
+  },
+  "expect_review": true,
+  "review_reason": "cannot be fully reconciled",
+  "why": "The printed charges are not in the extracted subtotal, so the total cannot reconcile."
+ },
+ {
+  "id": "missing-currency",
+  "description": "No currency anywhere in the document",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "medium",
+   "sections": {
+    "document": {
+     "vendor_name": "Berger GmbH",
+     "document_number": "RE-900",
+     "document_date": "2026-10-09"
+    },
+    "line_items": [
+     {
+      "description": "Beratung",
+      "quantity": "1",
+      "unit_price": "500.00",
+      "amount": "500.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "500.00",
+    "tax_amount": "95.00",
+    "total_amount": "595.00"
+   }
+  },
+  "source_text": "RECHNUNG RE-900\nBerger GmbH\nBeratung 500.00\nMwSt 19% 95.00\nGesamt 595.00",
+  "expect": {
+   "document_number": "RE-900",
+   "total_amount": "595.00"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "conflicting-currency-indicators",
+  "description": "The header says EUR, the totals line is marked in USD",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Northwind Supply Co",
+     "document_number": "INV-CC-7",
+     "document_date": "2026-10-11",
+     "currency": "EUR"
+    },
+    "line_items": [
+     {
+      "description": "Licence",
+      "quantity": "1",
+      "unit_price": "100.00",
+      "amount": "100.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "100.00",
+    "tax_amount": "0.00",
+    "total_amount": "100.00 USD"
+   }
+  },
+  "source_text": "INVOICE INV-CC-7\nCurrency: EUR\nNorthwind Supply Co\nLicence 100.00\nTotal 100.00 USD",
+  "expect": {
+   "document_number": "INV-CC-7",
+   "total_amount": "100.00"
+  },
+  "expect_review": true,
+  "review_reason": "more than one currency",
+  "why": "Two currencies in one document: the stored currency may be the wrong one."
+ },
+ {
+  "id": "repeated-invoice-number-banner",
+  "description": "The invoice number is repeated in the header and the footer",
+  "document_type": "invoice",
+  "provider": {
+   "document_type": "invoice",
+   "extraction_confidence": "high",
+   "sections": {
+    "document": {
+     "vendor_name": "Kestrel Ltd",
+     "document_number": "KL-5150",
+     "document_date": "2026-10-12",
+     "currency": "USD"
+    },
+    "line_items": [
+     {
+      "description": "Repair",
+      "quantity": "1",
+      "unit_price": "75.00",
+      "amount": "75.00"
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": "75.00",
+    "tax_amount": "0.00",
+    "total_amount": "75.00"
+   }
+  },
+  "source_text": "INVOICE KL-5150\nKestrel Ltd\nRepair 75.00\nSubtotal 75.00\nTotal 75.00 USD\nInvoice KL-5150 - thank you",
+  "expect": {
+   "document_number": "KL-5150",
+   "currency": "USD",
+   "subtotal": "75.00",
+   "total_amount": "75.00"
+  },
+  "expect_review": false
+ },
+ {
+  "id": "delivery-note-not-an-invoice",
+  "description": "A delivery note with quantities but no prices",
+  "document_type": "delivery_note",
+  "provider": {
+   "document_type": "delivery_note",
+   "extraction_confidence": "medium",
+   "sections": {
+    "document": {
+     "vendor_name": "Kestrel Ltd",
+     "document_number": "DN-8811",
+     "document_date": "2026-10-14"
+    },
+    "line_items": [
+     {
+      "description": "Safety gloves",
+      "quantity": "200",
+      "unit_price": null,
+      "amount": null
+     }
+    ]
+   },
+   "raw_totals": {
+    "subtotal": null,
+    "tax_amount": null,
+    "total_amount": null
+   }
+  },
+  "source_text": "DELIVERY NOTE DN-8811\nKestrel Ltd\nSafety gloves 200\nReceived by: ______",
+  "expect": {
+   "document_number": "DN-8811",
+   "vendor_name": "Kestrel Ltd",
+   "total_amount": null
+  },
+  "expect_review": true,
+  "review_reason": "incomplete"
+ }
+]

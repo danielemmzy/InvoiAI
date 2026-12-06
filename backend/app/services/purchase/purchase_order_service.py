@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from decimal import Decimal
+from fastapi.encoders import jsonable_encoder
 from uuid import UUID
 
+from app.mappers.purchase_order_mapper import PurchaseOrderMapper
 from app.models.domain.purchase_order import PurchaseOrder
 from app.repositories.document.purchase_order_repository import (
     PurchaseOrderRepository,
@@ -35,8 +37,22 @@ class PurchaseOrderService:
     async def create(
         self,
         purchase_order: PurchaseOrder,
+        *,
+        actor_id: UUID | None = None,
     ) -> PurchaseOrder:
 
+        audited = getattr(self.repository, "create_purchase_order_with_audit", None)
+        if actor_id is not None and callable(audited):
+            created = await audited(
+                org_id=purchase_order.org_id,
+                actor_id=actor_id,
+                payload=PurchaseOrderMapper.to_row(purchase_order),
+            )
+            if created is None:
+                raise RuntimeError("Failed to create purchase order.")
+            return created
+
+        # Dependency-injected test doubles / older adapters.
         return await self.repository.create_purchase_order(
             purchase_order,
         )
@@ -105,8 +121,21 @@ class PurchaseOrderService:
         self,
         purchase_order_id: UUID,
         values: dict,
+        *,
+        actor_id: UUID | None = None,
+        org_id: UUID | None = None,
     ) -> PurchaseOrder | None:
 
+        audited = getattr(self.repository, "update_purchase_order_with_audit", None)
+        if actor_id is not None and org_id is not None and callable(audited):
+            return await audited(
+                org_id=org_id,
+                purchase_order_id=purchase_order_id,
+                actor_id=actor_id,
+                changes=jsonable_encoder(values),
+            )
+
+        # Dependency-injected test doubles / older adapters.
         return await self.repository.update_purchase_order(
             purchase_order_id,
             values,

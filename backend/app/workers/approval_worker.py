@@ -8,7 +8,7 @@ Background processing for approval workflows.
 Responsibilities:
 - Process approval workflow events asynchronously.
 - Advance workflows after decisions.
-- Handle automatic approval/rejection rules.
+- Never approve or reject financial documents automatically.
 - Create approval history events through the service layer.
 - Handle overdue and escalation processing.
 - Keep business orchestration out of repositories.
@@ -33,7 +33,6 @@ import logging
 from datetime import UTC, datetime
 from uuid import UUID
 
-from app.core.enum.database import ApprovalDecision
 from app.core.enum.application import ApprovalStatus
 from app.models.domain.approval import ApprovalWorkflow
 from app.workers.base import BaseWorker
@@ -118,19 +117,11 @@ class ApprovalWorker(BaseWorker):
         """
 
         # ----------------------------------------------------
-        # 1. Check automatic decision rules
+        # 1. Human decision only
         # ----------------------------------------------------
-
-        automatic_decision = await self._evaluate_automatic_decision(
-            workflow
-        )
-
-        if automatic_decision is not None:
-            await self._apply_automatic_decision(
-                workflow,
-                automatic_decision,
-            )
-            return
+        # Financial approval/rejection is never applied by a worker. A
+        # workflow advances only after an authorised human decision has
+        # been recorded through ApprovalEngine.process_decision.
 
         # ----------------------------------------------------
         # 2. Get current approval step
@@ -165,84 +156,6 @@ class ApprovalWorker(BaseWorker):
                 "workflow_id": str(workflow.id),
                 "step_id": str(current_step.id),
                 "step_number": current_step.step_number,
-            },
-        )
-
-    # ========================================================
-    # Automatic Decisions
-    # ========================================================
-
-    async def _evaluate_automatic_decision(
-        self,
-        workflow: ApprovalWorkflow,
-    ) -> ApprovalDecision | None:
-        """
-        Ask the approval engine whether the workflow qualifies
-        for an automatic decision.
-
-        The engine owns the business rules.
-        """
-
-        decision = await self.approval_engine.evaluate(
-            workflow
-        )
-
-        if decision in (
-            ApprovalDecision.APPROVED,
-            ApprovalDecision.REJECTED,
-        ):
-            return decision
-
-        return None
-
-    async def _apply_automatic_decision(
-        self,
-        workflow: ApprovalWorkflow,
-        decision: ApprovalDecision,
-    ) -> None:
-        """
-        Apply an automatic approval/rejection.
-        """
-
-        logger.info(
-            "Applying automatic approval decision",
-            extra={
-                "workflow_id": str(workflow.id),
-                "decision": decision.value,
-            },
-        )
-
-        if decision == ApprovalDecision.APPROVED:
-            updated = await self.workflow_service.complete_workflow(
-                workflow.id,
-                automatic=True,
-            )
-
-        elif decision == ApprovalDecision.REJECTED:
-            updated = await self.workflow_service.reject_workflow(
-                workflow.id,
-                automatic=True,
-            )
-
-        else:
-            return
-
-        if updated is None:
-            raise RuntimeError(
-                f"Unable to update workflow {workflow.id}"
-            )
-
-        await self.history_service.record_event(
-            workflow_id=workflow.id,
-            step_id=None,
-            actor_id=workflow.initiated_by,
-            action=f"automatic_{decision.value}",
-            old_status=workflow.status,
-            new_status=updated.status,
-            comment=None,
-            metadata={
-                "automatic": True,
-                "decision": decision.value,
             },
         )
 

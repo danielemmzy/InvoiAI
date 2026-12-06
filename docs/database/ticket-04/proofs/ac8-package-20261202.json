@@ -1,0 +1,248 @@
+{
+  "deployment": "NOT PERFORMED \u2014 staging approval remains required",
+  "entries": [
+    {
+      "additive_or_replace": true,
+      "bytes": 5637,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_settings_audit.sql",
+      "function_names": [
+        "ticket4_policy_merge",
+        "update_organization_settings_with_audit"
+      ],
+      "sha256": "8068726158006b385f5d27ecc1c42bda9b7ebc46f6c6d903b0e4caa9b0617580",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": false,
+      "bytes": 426,
+      "destructive_matches": [],
+      "file": "20261201_ticket4_api_table_privileges.sql",
+      "function_names": [],
+      "sha256": "4660320c405f1e7138f1c42a773be7d4c2c9c1073f5bc6cb437284d95c7237ad",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 4244,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_y_document_caller.sql",
+      "function_names": [
+        "ticket4_intake_document",
+        "ticket4_record_document_export"
+      ],
+      "sha256": "6386d4bcad594c50495c33a69eabbf1d96d348cd6f3bacc18c578344957024af",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 3557,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_ac7_gl_coding_audit.sql",
+      "function_names": [
+        "override_gl_coding_with_audit"
+      ],
+      "sha256": "b418964c02cbac36988e75971f04e07e8b52e8fddb6dd2121bbeaf10aefa0df4",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 1300,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_workspace_bootstrap_audit.sql",
+      "function_names": [
+        "audit_workspace_initial_owner"
+      ],
+      "sha256": "e62af7aa684c49274d2aad1e076c71febd119d029c5a91da204fd2399e1fd5a3",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 1059,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_request_actor_guard.sql",
+      "function_names": [
+        "ticket4_require_request_actor"
+      ],
+      "sha256": "c6fa44b32db2c23afdf4a6c57470b5f81812c4d00a0de20dcabd514c37eed050",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 13978,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_zz_vendor_credit_audit.sql",
+      "function_names": [
+        "apply_vendor_credit_with_audit",
+        "cancel_vendor_credit_with_audit",
+        "create_vendor_credit_with_audit"
+      ],
+      "sha256": "fc2b2cdda5160b9cf342a1e33f779fb56e13a9662c65def8a50c968629aa6f1e",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 8825,
+      "destructive_matches": [],
+      "file": "20261201_ticket4_membership_audit.sql",
+      "function_names": [
+        "mutate_org_membership_with_audit"
+      ],
+      "sha256": "59a8480343fc239280779b22203f01997b604969cede1096ebc972798ae563ef",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 7007,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_ac7_atomic_workspace.sql",
+      "function_names": [
+        "create_workspace_with_audit"
+      ],
+      "sha256": "b1b5c47c991784cf5b0b496f3453c5f23ac931a51b96096ca7eead8116e6091e",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 21177,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_ac7_approval_transactions.sql",
+      "function_names": [
+        "apply_approval_auto_decision_with_audit",
+        "mutate_approval_workflow_with_audit",
+        "record_approval_sod_denial_with_audit",
+        "start_approval_workflow_with_audit"
+      ],
+      "sha256": "8382c441dd7173853ed12aacdb05d1a37d09d5bde160f117442741d4e547a7f9",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": false,
+      "bytes": 428,
+      "destructive_matches": [],
+      "file": "20261201_ticket4_00_org_role_compatibility.sql",
+      "function_names": [],
+      "sha256": "761fdcf5000b05f77335b0614782216c88b9271d489326004814cfdb998acbd4",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 2046,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_audit_envelope.sql",
+      "function_names": [
+        "complete_security_audit_envelope"
+      ],
+      "sha256": "f5b649f72f31fd29b4174087304235c12547caeb0bd2451d1dbb01192a0161ed",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 6530,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_ac7_financial_audit.sql",
+      "function_names": [
+        "mutate_accounting_tax_mapping_with_audit",
+        "override_payment_authorization_with_audit"
+      ],
+      "sha256": "944732330b3e4d0b8150d97c45096b36475f04232cb9a415dc95f4b1d32b2fa1",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 11461,
+      "destructive_matches": [],
+      "file": "20261201_ticket4_invitation_audit.sql",
+      "function_names": [
+        "mutate_org_invitation_with_audit"
+      ],
+      "sha256": "367c5e3124bed4f87d7cbfbf40e2ea5d0ace6d5e641795863fcd6cf4bd46a350",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 4880,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_ac7_payment_instruction.sql",
+      "function_names": [
+        "create_payment_instruction_with_event"
+      ],
+      "sha256": "d90577827c19e22718d3b2e8577d09351ef45f2b86a2fc2c8e406fcc6de11f4d",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 1941,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_security_events.sql",
+      "function_names": [
+        "expire_approval_delegations_with_audit"
+      ],
+      "sha256": "cebd86378299a7348a59db18df45a11e7032d154f25f57de4334c4f353ee5e7b",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 3528,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_ac7_vendor_lifecycle.sql",
+      "function_names": [
+        "mutate_vendor_with_audit"
+      ],
+      "sha256": "7790b6be89849e60de0f4b888eeaf1bc902e0ace365f30013434cc171daaef8b",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 5278,
+      "destructive_matches": [],
+      "file": "20261201_ticket4_group_role_audit.sql",
+      "function_names": [
+        "mutate_approval_group_with_audit"
+      ],
+      "sha256": "aecb3c0c1c2af9515a42ce633c8a87be465964d6ce23066f8a91acc1309872ca",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 2472,
+      "destructive_matches": [],
+      "file": "20261201_ticket4_role_definition_audit.sql",
+      "function_names": [
+        "create_organization_role_with_audit"
+      ],
+      "sha256": "fd790a61aeffe5f00b879f34e279f1a97088198eb812ac62715ab01caff650d5",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 5523,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_approval_rule_audit.sql",
+      "function_names": [
+        "mutate_approval_rule_with_audit"
+      ],
+      "sha256": "22273e430a72a7d4c9c97156f304c04442215c2e93a22880d887e74f935a57c2",
+      "transactional": false
+    },
+    {
+      "additive_or_replace": true,
+      "bytes": 24096,
+      "destructive_matches": [],
+      "file": "20261202_ticket4_z_caller_permissions.sql",
+      "function_names": [
+        "ticket4_assert_caller",
+        "ticket4_has_permission",
+        "ticket4_lookup_invitation",
+        "ticket4_storage_org"
+      ],
+      "sha256": "7d1cca390360b79d4b5d183ec09be9bab03d801bad3f18dae265c29a43f166fc",
+      "transactional": false
+    }
+  ],
+  "errors": [],
+  "migration_count": 53,
+  "ordered": true,
+  "ticket": 4,
+  "ticket4_migration_count": 21
+}

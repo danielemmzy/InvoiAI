@@ -7,6 +7,16 @@ from app.models.domain.ap import InvoiceException
 from app.core.db import execute
 
 
+def same_exception_finding(first: dict, second: dict) -> bool:
+    keys = ("exception_type", "severity", "title", "description", "expected_value", "actual_value", "variance")
+    return all(first.get(key) == second.get(key) for key in keys) and (
+        {key: value for key, value in (first.get("details") or {}).items()
+         if key not in {"input_generation", "recheck_request_id"}}
+        == {key: value for key, value in (second.get("details") or {}).items()
+            if key not in {"input_generation", "recheck_request_id"}}
+    )
+
+
 class InvoiceExceptionRepository(BaseRepository):
     table_name = "invoice_exceptions"
     mapper = InvoiceExceptionMapper
@@ -72,6 +82,18 @@ class InvoiceExceptionRepository(BaseRepository):
     async def create_exception(self, exc: InvoiceException):
         return await self.create(exc)
 
+    async def _current_waivers(self, rows, org_id, document_id):
+        """Return preserved findings only for the current processing input."""
+        waived = [row for row in rows if row.get("status") == "waived"]
+        if not waived:
+            return []
+        documents = (await execute(self.db.table("documents").select("ap_processing_generation")
+                                   .eq("id", str(document_id)).eq("org_id", str(org_id)).limit(1))).data
+        if not documents or not isinstance(documents[0].get("ap_processing_generation"), int):
+            raise ValueError("Missing document processing generation")
+        generation = documents[0]["ap_processing_generation"]
+        return [row for row in waived if (row.get("details") or {}).get("input_generation") == generation]
+
     async def upsert_open(self, exc: InvoiceException):
         """Create the exception, or refresh an equivalent open one.
 
@@ -82,24 +104,29 @@ class InvoiceExceptionRepository(BaseRepository):
         exception_type = getattr(exc.exception_type, "value", exc.exception_type)
         existing = await execute(
             self.table()
-            .select("id")
+            .select("*")
             .eq("org_id", str(exc.org_id))
             .eq("document_id", str(exc.document_id))
             .eq("exception_type", str(exception_type))
-            .in_("status", ["open", "in_review", "escalated"])
-            .limit(1)
+            .in_("status", ["open", "in_review", "escalated", "waived"])
         )
-        if not existing.data:
+        rows = existing.data or []
+        waivers = await self._current_waivers(rows, exc.org_id, exc.document_id)
+        payload = InvoiceExceptionMapper.to_insert(exc)
+        waiver = next((row for row in waivers if same_exception_finding(payload, row)), None)
+        if waiver is not None:
+            return self.mapper.to_domain(waiver)
+        open_rows = [row for row in rows if row.get("status") != "waived"]
+        if not open_rows:
             return await self.create(exc)
 
-        payload = InvoiceExceptionMapper.to_insert(exc)
         payload.pop("id", None)
         payload.pop("created_at", None)
         # Preserve a reviewer's in-progress status and all resolution fields.
         payload.pop("status", None)
         payload["updated_at"] = datetime.now(UTC).isoformat()
         return self._one(
-            await execute(self.table().update(payload).eq("id", existing.data[0]["id"]))
+            await execute(self.table().update(payload).eq("id", open_rows[0]["id"]))
         )
 
     async def upsert_open_many(
@@ -117,26 +144,34 @@ class InvoiceExceptionRepository(BaseRepository):
 
         org_id = str(exceptions[0].org_id)
         document_id = str(exceptions[0].document_id)
+        if any(str(exc.org_id) != org_id or str(exc.document_id) != document_id for exc in exceptions):
+            raise ValueError("Exception batch must belong to one organization and document")
         existing = (
             await execute(
                 self.table()
-                .select("id,exception_type")
+                .select("*")
                 .eq("org_id", org_id)
                 .eq("document_id", document_id)
-                .in_("status", ["open", "in_review", "escalated"])
+                .in_("status", ["open", "in_review", "escalated", "waived"])
             )
         ).data or []
+        waivers = await self._current_waivers(existing, org_id, document_id)
         existing_by_type = {
-            str(row.get("exception_type")): row["id"] for row in existing
+            str(row.get("exception_type")): row["id"] for row in existing if row.get("status") != "waived"
         }
+        preserved = []
 
         inserts: list[dict] = []
         updates: list[tuple[str, dict]] = []
         now = datetime.now(UTC).isoformat()
         for exc in exceptions:
             exception_type = getattr(exc.exception_type, "value", exc.exception_type)
-            existing_id = existing_by_type.get(str(exception_type))
             payload = InvoiceExceptionMapper.to_insert(exc)
+            waiver = next((row for row in waivers if same_exception_finding(payload, row)), None)
+            if waiver is not None:
+                preserved.append(self.mapper.to_domain(waiver))
+                continue
+            existing_id = existing_by_type.get(str(exception_type))
             payload.pop("id", None)
             payload.pop("created_at", None)
             if existing_id:
@@ -147,7 +182,7 @@ class InvoiceExceptionRepository(BaseRepository):
             else:
                 inserts.append(payload)
 
-        saved: list[InvoiceException] = []
+        saved: list[InvoiceException] = preserved
         if inserts:
             saved.extend(self._many(await execute(self.table().insert(inserts))))
         if updates:
@@ -168,17 +203,11 @@ class InvoiceExceptionRepository(BaseRepository):
         note: str,
         status: str = "resolved",
     ):
-        return await execute(
-            self.table()
-            .update(
-                {
-                    "status": status,
-                    "resolved_by": str(user_id),
-                    "resolved_at": datetime.now(UTC).isoformat(),
-                    "resolution_note": note,
-                    "updated_at": datetime.now(UTC).isoformat(),
-                }
-            )
-            .eq("id", str(exception_id))
-            .eq("org_id", str(org_id))
-        )
+        from app.services.ap.mutation_service import APMutationService
+
+        if status not in {"resolved", "waived"}:
+            raise ValueError("Unsupported exception transition")
+        return await APMutationService(self.db)._rpc("ticket4_transition_ap_exception", {
+            "p_org_id": str(org_id), "p_exception_id": str(exception_id),
+            "p_actor_id": str(user_id), "p_note": note, "p_waive": status == "waived",
+        })

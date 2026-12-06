@@ -33,6 +33,39 @@ class PaymentInstructionRepository(BaseRepository):
     async def create_instruction(self, data: PaymentInstruction | dict):
         return await self.create(data)
 
+    async def create_instruction_with_event(
+        self,
+        *,
+        org_id: UUID,
+        document_id: UUID,
+        actor_id: UUID | None,
+        idempotency_key: str,
+        payment_method: str | None,
+        scheduled_date: str | None,
+    ) -> PaymentInstruction | None:
+        """Create the instruction, its first event and the audit row atomically."""
+        response = await execute(
+            self.db.rpc(
+                "create_payment_instruction_with_event",
+                {
+                    "p_org_id": str(org_id),
+                    "p_document_id": str(document_id),
+                    "p_actor_id": str(actor_id) if actor_id else None,
+                    "p_idempotency_key": idempotency_key,
+                    "p_payment_method": payment_method,
+                    "p_scheduled_date": scheduled_date,
+                },
+            )
+        )
+        data = response.data
+        if isinstance(data, list):
+            data = data[0] if data else None
+        if isinstance(data, dict) and "create_payment_instruction_with_event" in data:
+            data = data["create_payment_instruction_with_event"]
+        if not isinstance(data, dict):
+            return None
+        return self.mapper.to_domain(data)
+
     async def transition_with_event(
         self, *, org_id: UUID, instruction_id: UUID, expected_status: str,
         status: str, actor_id: UUID | None, reason: str | None, fields: dict | None = None,

@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from typing import Any
 from uuid import UUID
+from decimal import Decimal
+
+from fastapi.encoders import jsonable_encoder
 
 from app.core.supabase import get_supabase
 from app.core.db import execute
@@ -64,6 +67,19 @@ class ApprovalRuleRepository:
         rows = response.data or []
 
         return rows[0] if rows else None
+
+    async def mutate_with_audit(
+        self, *, org_id: UUID, actor_id: UUID, action: str,
+        rule_id: UUID | None, data: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        response = await execute(self.supabase.rpc(
+            "mutate_approval_rule_with_audit",
+            {"p_org_id": str(org_id), "p_actor_id": str(actor_id),
+             "p_action": action, "p_rule_id": str(rule_id) if rule_id else None,
+             "p_data": jsonable_encoder(data, custom_encoder={Decimal: str, UUID: str})},
+        ))
+        rows = response.data
+        return (rows[0] if rows else None) if isinstance(rows, list) else rows
 
     async def create(
         self,

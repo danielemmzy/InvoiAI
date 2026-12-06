@@ -18,3 +18,6 @@ class StripeEvent(TimestampedEntity):
     processing_started_at: datetime | None = None
     processed_at: datetime | None = None
     failed_at: datetime | None = None
+    # The deployed table carries this column as well, and the model forbids unknown fields, so
+    # omitting it made every read of a stripe_events row fail (INV-F95).
+    error_message: str | None = None

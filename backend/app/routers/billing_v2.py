@@ -71,6 +71,11 @@ async def checkout(
     body: CheckoutRequest,
     user: AuthUser = Depends(get_current_user),
     ctx: OrganizationContext = Depends(get_org_context),
+    # Starting or changing the organization's paid subscription is a billing
+    # mutation. It must require the same permission as cancelling it, otherwise
+    # any member (including a read-only viewer) could commit the business to a
+    # new plan.
+    _permission: None = Depends(require_permission(MANAGE_BILLING)),
 ):
     if body.plan not in ("starter", "pro", "business"):
         raise HTTPException(400, "Invalid plan")

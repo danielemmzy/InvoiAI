@@ -4,7 +4,7 @@ import asyncio
 import logging
 import time
 from datetime import UTC, datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from enum import Enum
 from uuid import UUID
 
@@ -49,12 +49,17 @@ from app.services.extraction.extraction_service import (
     ExtractionService,
 )
 
+from app.services.extraction.number_parsing import (
+    currencies_in_text,
+    parse_amount_detailed,
+)
 from app.services.extraction.extraction_engine import (
     ExtractionEngine,
 )
 
 from app.services.storage.storage import (
     StorageService,
+    document_path_belongs_to,
 )
 
 from app.workers.analysis_worker import (
@@ -66,6 +71,61 @@ from app.core.db import execute
 
 
 logger = logging.getLogger(__name__)
+
+# AP states in which the financial content of a document is already authoritative:
+# an approval digest, an ERP bill or a payment references these amounts. Re-running
+# extraction must not rewrite them (see ``_run_ocr``).
+# The labels must exist in ``InvoiceAPStatus`` (``app/core/enum/ap.py``): the fence is a
+# SQL filter on an enum column, so an invented label makes the write fail instead of
+# protecting it. ``syncing_to_erp`` belongs here because the ERP payload is built from the
+# approved amounts — a rewrite mid-sync would desynchronize the bill.
+ATOMIC_CAPTURE_METHOD = "persist_capture_atomically"
+
+
+def _capture_rpc_missing(exc: Exception) -> bool:
+    """True only when the failure is that the function is not deployed.
+
+    The distinction matters: falling back to the two separate writes is a *degradation*
+    (the header is still fenced, but the header and the lines are no longer atomic), so it
+    may happen only when the function genuinely does not exist. A permission denial, a
+    timeout, a serialization failure or a database outage must fail closed instead — the
+    extraction is discarded and the next run retries, rather than writing through a weaker
+    path because something unexpected went wrong.
+    """
+
+    text = str(exc).lower()
+    if "permission denied" in text or "not authorized" in text or "42501" in text:
+        return False
+    if "timeout" in text or "timed out" in text or "connection" in text:
+        return False
+    if "ticket44_persist_capture" in text and (
+        "does not exist" in text or "could not find" in text or "pgrst202" in text
+    ):
+        return True
+    # PostgREST reports a missing function as PGRST202 with the schema/function name in the
+    # message; a bare 42P01 without that name is some other missing relation.
+    return "pgrst202" in text
+
+
+def _atomic_capture_available(repository) -> bool:
+    """True when the deployed schema can persist header and lines in one statement.
+
+    A repository double (and a database without migration 20261221) only has the two
+    separate writes, which stay available as the compatibility path.
+    """
+
+    return callable(getattr(repository, ATOMIC_CAPTURE_METHOD, None))
+
+
+APPROVED_FINANCIAL_STATES = frozenset(
+    {
+        "approved",
+        "syncing_to_erp",
+        "payment_ready",
+        "paid",
+        "reconciled",
+    }
+)
 
 
 FILE_TYPE_MIME_TYPES: dict[str, str] = {
@@ -212,6 +272,12 @@ class OCRService:
         document_id: UUID,
         trigger_analysis: bool = True,
     ) -> OCRResult:
+        run_started_at = datetime.now(UTC)
+        # The fence value this run will write against. Read before any work starts, so a
+        # human correction at any point during the run invalidates the write below
+        # (ticket 44). ``None`` means the deployment predates the column.
+        capture_version = await self.document_repository.capture_version(document_id)
+
         document = await self.document_repository.get_document(
             document_id,
         )
@@ -220,6 +286,9 @@ class OCRService:
             raise ValueError(
                 "Document not found."
             )
+        source_path = document.file_url or ""
+        if not document_path_belongs_to(source_path, document.org_id):
+            raise ValueError("Document source is unavailable.")
 
         if not trigger_analysis:
             await self.document_repository.update(
@@ -254,7 +323,7 @@ class OCRService:
         )
 
         file_bytes = await self.storage.download_document(
-            document.file_url,
+            source_path,
         )
 
         if not file_bytes:
@@ -421,36 +490,18 @@ class OCRService:
 
             return text or None
 
+        #: Values whose written form admits two readings (``1,234``). The parser resolves them
+        #: the way accounting text usually means them, but a guess must not reach a payable
+        #: unreviewed, so every one of them adds a warning (Workstream B).
+        ambiguous_amounts: list[str] = []
+
         def _number(value):
-            if value is None or value == "":
-                return None
-
-            try:
-                cleaned = (
-                    str(value)
-                    .strip()
-                    .replace(",", "")
-                )
-
-                for symbol in (
-                    "$",
-                    "₦",
-                    "€",
-                    "£",
-                ):
-                    cleaned = cleaned.replace(
-                        symbol,
-                        "",
-                    )
-
-                return Decimal(cleaned)
-
-            except (
-                InvalidOperation,
-                TypeError,
-                ValueError,
-            ):
-                return None
+            # Separator handling lives in one place (INV-F93): the local parse here read
+            # `1.234,56` as 1.23 and `234,56` as 23456.
+            amount, ambiguous = parse_amount_detailed(value)
+            if ambiguous and str(value).strip() not in ambiguous_amounts:
+                ambiguous_amounts.append(str(value).strip())
+            return amount
 
         def _rate(value):
             number = _number(value)
@@ -681,6 +732,26 @@ class OCRService:
             image_disagreement_warnings
         )
 
+        # One currency per document. Two indicators mean the stored currency may be the wrong
+        # one, and no arithmetic check would catch it because the numbers still add up.
+        currencies = currencies_in_text(raw_text)
+        if len(currencies) > 1:
+            reconciliation_warnings.append(
+                "The document mentions more than one currency ("
+                + ", ".join(sorted(currencies))
+                + "); verify that "
+                + str(extracted_update.get("currency") or "the captured currency")
+                + " is the currency of the amounts."
+            )
+
+        if ambiguous_amounts:
+            reconciliation_warnings.append(
+                "An amount is written in a form that could mean two different values ("
+                + ", ".join(sorted(ambiguous_amounts))
+                + "); it was read the way accounting text usually means it and needs "
+                "verification against the original document."
+            )
+
         # Repeated identical rows are a common vision extraction failure.
         # Do not silently delete them because identical products can be real;
         # instead flag the document for human verification.
@@ -727,6 +798,15 @@ class OCRService:
         if incomplete_line_items:
             reconciliation_warnings.append(
                 "Financial reconciliation requires review because one or more extracted line items are incomplete."
+            )
+
+        # An invoice with no total is not usable AP evidence, and its absence is not a
+        # reconciliation difference that a tolerance could absorb: nothing downstream can
+        # tell whether the document is worth 5 or 5,000. It must reach a human instead of
+        # being presented as a complete capture (Phase E, INV-F85).
+        elif total_amount is None:
+            reconciliation_warnings.append(
+                "No invoice total was extracted; verify the original document before this invoice is prepared for payment."
             )
 
         elif (
@@ -790,10 +870,15 @@ class OCRService:
                             "discount"
                         )
 
+                    # Say what the gap is, not only which field was absent. A total that
+                    # exceeds subtotal+tax by 15.00 is a charge nobody extracted (freight, a
+                    # service fee), and a reviewer needs the number to find it.
+                    gap = total_amount - expected_total
                     reconciliation_warnings.append(
                         "Total cannot be fully reconciled because "
                         + " and ".join(missing)
-                        + " value(s) are missing; no missing value was calculated."
+                        + " value(s) are missing; the captured total differs from "
+                        f"subtotal plus tax by {gap:.2f}. No missing value was calculated."
                     )
 
             elif abs(
@@ -808,10 +893,154 @@ class OCRService:
         # Persist canonical fields
         # =================================================
 
-        await self.document_repository.update(
-            document.id,
-            extracted_update,
+        # A person's correction wins over a background extraction that started
+        # before it. Two queue deliveries of the same document (or a retry after a
+        # restart) reach this point with a stale extraction; writing it would replace
+        # reviewed values with old machine output.
+        superseded = await self.document_repository.human_capture_edit_since(
+            document.id, run_started_at
         )
+        if superseded:
+            logger.info(
+                "ocr_capture_superseded_by_human_edit document_id=%s",
+                document.id,
+            )
+            await self.document_repository.update_processing_state(
+                document.id,
+                step="capture_complete",
+                message="Your corrections were kept; the earlier extraction was discarded.",
+                progress=100,
+            )
+            if not trigger_analysis:
+                await self.document_repository.update(
+                    document.id,
+                    {
+                        "capture_status": "complete",
+                        "capture_progress": 100,
+                        "capture_error": None,
+                    },
+                )
+            result.key_value_pairs["superseded_by_human_edit"] = True
+            return result
+
+        # The same protection applies to an approved financial record: once the
+        # amounts an approval digest, an ERP bill and a payment depend on are
+        # settled, a re-run of extraction may not rewrite them. Refusing keeps the
+        # record valid; writing would silently change what was approved.
+        ap_enabled, ap_status = await self.document_repository.ap_financial_state(
+            document.id
+        )
+        if ap_enabled and str(ap_status or "") in APPROVED_FINANCIAL_STATES:
+            logger.info(
+                "ocr_capture_superseded_by_approved_record document_id=%s ap_status=%s",
+                document.id,
+                ap_status,
+            )
+            await self.document_repository.update_processing_state(
+                document.id,
+                step="capture_complete",
+                message="This invoice is already approved; the new extraction was discarded.",
+                progress=100,
+            )
+            if not trigger_analysis:
+                await self.document_repository.update(
+                    document.id,
+                    {
+                        "capture_status": "complete",
+                        "capture_progress": 100,
+                        "capture_error": None,
+                    },
+                )
+            result.key_value_pairs["superseded_by_approved_record"] = True
+            return result
+
+        atomic_capture_written = False
+        stored = True
+        if capture_version is None:
+            await self.document_repository.update(
+                document.id,
+                extracted_update,
+            )
+        elif _atomic_capture_available(self.document_repository):
+            # Header and children in one fenced statement: a failure cannot leave a
+            # document whose amounts are the new extraction and whose lines are the old one.
+            try:
+                stored = await self.document_repository.persist_capture_atomically(
+                    document.id,
+                    org_id=document.org_id,
+                    expected_version=capture_version,
+                    header=extracted_update,
+                    lines=normalized_items,
+                )
+            except Exception as exc:  # noqa: BLE001 - fail closed, never write blind
+                if _capture_rpc_missing(exc):
+                    # The database predates the single-statement write (a schema mid-upgrade,
+                    # or a harness). Fall back to the two separate fenced writes rather than
+                    # discarding the extraction: a missing function is not a failed write.
+                    logger.info(
+                        "ocr_capture_atomic_write_absent document_id=%s", document.id
+                    )
+                    try:
+                        stored = (
+                            await self.document_repository.update_capture_if_current(
+                                document.id,
+                                expected_version=capture_version,
+                                payload=extracted_update,
+                                blocked_statuses=APPROVED_FINANCIAL_STATES,
+                            )
+                        )
+                    except Exception:  # noqa: BLE001
+                        logger.exception(
+                            "ocr_capture_fence_unavailable document_id=%s", document.id
+                        )
+                        stored = False
+                else:
+                    logger.exception(
+                        "ocr_capture_atomic_write_failed document_id=%s", document.id
+                    )
+                    stored = False
+            else:
+                if stored:
+                    atomic_capture_written = True
+        else:
+            try:
+                stored = await self.document_repository.update_capture_if_current(
+                    document.id,
+                    expected_version=capture_version,
+                    payload=extracted_update,
+                    blocked_statuses=APPROVED_FINANCIAL_STATES,
+                )
+            except Exception:  # noqa: BLE001 - fail closed: never write blind
+                # The fence could not be evaluated (an unexpected schema, a transport
+                # failure). Refusing the write keeps whatever the record already holds
+                # rather than replacing reviewed or approved values unguarded.
+                logger.exception(
+                    "ocr_capture_fence_unavailable document_id=%s", document.id
+                )
+                stored = False
+        if not stored:
+            # A correction or an approval committed between the read and this write. The
+            # conditional update matched no row, so nothing was overwritten.
+            logger.info(
+                "ocr_capture_refused_at_write document_id=%s", document.id
+            )
+            await self.document_repository.update_processing_state(
+                document.id,
+                step="capture_complete",
+                message="A newer change to this document was kept; the extraction was discarded.",
+                progress=100,
+            )
+            if not trigger_analysis:
+                await self.document_repository.update(
+                    document.id,
+                    {
+                        "capture_status": "complete",
+                        "capture_progress": 100,
+                        "capture_error": None,
+                    },
+                )
+            result.key_value_pairs["superseded_at_write"] = True
+            return result
 
         for key, value in extracted_update.items():
             if hasattr(
@@ -899,11 +1128,33 @@ class OCRService:
             "warnings": reconciliation_warnings,
         }
 
-        await self.document_repository.replace_document_line_items(
-            document_id=document.id,
-            org_id=document.org_id,
-            items=normalized_items,
-        )
+        if capture_version is None:
+            await self.document_repository.replace_document_line_items(
+                document_id=document.id,
+                org_id=document.org_id,
+                items=normalized_items,
+            )
+        elif atomic_capture_written:
+            # The lines were replaced inside the same statement as the header.
+            pass
+        else:
+            try:
+                replaced = await self.document_repository.replace_capture_lines_if_current(
+                    document.id,
+                    org_id=document.org_id,
+                    expected_version=capture_version,
+                    items=normalized_items,
+                )
+            except Exception:  # noqa: BLE001 - fail closed, keep what is stored
+                logger.exception(
+                    "ocr_capture_lines_fence_unavailable document_id=%s", document.id
+                )
+                replaced = False
+            if not replaced:
+                logger.info(
+                    "ocr_capture_lines_refused document_id=%s", document.id
+                )
+                result.key_value_pairs["superseded_lines_at_write"] = True
 
         existing_warnings = list(
             getattr(

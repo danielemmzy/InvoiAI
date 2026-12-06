@@ -14,10 +14,11 @@ QuickBooks integration code (BillSyncService, the QuickBooks*Sync
 classes) — it does not reimplement any of that logic, only wraps
 it behind this shared shape.
 
-There is no Xero (or other) implementation yet. get_provider()
-raises NotImplementedError with a clear message for any
-unconfigured/unsupported provider rather than silently no-op'ing
-or pretending to sync.
+XeroAccountingProvider (xero_provider.py) is the second real
+implementation (Ticket 26). get_provider() raises
+NotImplementedError with a clear message for any unconfigured or
+unsupported provider (Sage remains deferred) rather than silently
+no-op'ing or pretending to sync.
 ============================================================
 """
 
@@ -56,6 +57,44 @@ class AccountingProvider(ABC):
         """Re-pushes an already-synced document (e.g. after a correction). Returns the ERP's bill id."""
         raise NotImplementedError
 
+    async def build_bill(self, *, org_id: UUID, document_id: UUID) -> dict[str, Any]:
+        """Render the bill payload and reconcile it with the approved invoice.
+
+        Must not perform any external mutation. Implementations that cannot
+        validate their payload must raise ``ErpSyncPayloadError`` rather than
+        submit an unreconciled financial document.
+        """
+
+        raise NotImplementedError
+
+    async def submit_bill(
+        self,
+        *,
+        org_id: UUID,
+        document_id: UUID,
+        built: dict[str, Any],
+        idempotency_key: str,
+        external_bill_id: str | None = None,
+    ) -> str:
+        """Perform exactly one external create/update and return the bill id.
+
+        Must not write invoice state. A key that makes a repeat safe belongs in
+        the provider request (for example QuickBooks ``requestid``).
+        """
+
+        raise NotImplementedError
+
+    async def find_bills(
+        self,
+        *,
+        org_id: UUID,
+        document_id: UUID,
+        built: dict[str, Any],
+    ) -> list[str]:
+        """Pre-flight reconciliation lookup for an existing external bill."""
+
+        raise NotImplementedError
+
     @abstractmethod
     async def get_bill(self, *, org_id: UUID, external_bill_id: str) -> dict[str, Any]:
         """Fetches a bill's current state directly from the ERP (not from InvoiAI's cached copy)."""
@@ -87,6 +126,7 @@ async def get_accounting_provider(org_id: UUID, db=None) -> AccountingProvider:
     from app.core.enum.database import IntegrationProvider
     from app.core.supabase import get_supabase
     from app.services.ap.provider.quickbooks_provider import QuickBooksAccountingProvider
+    from app.services.ap.provider.xero_provider import XeroAccountingProvider
 
     database = db or get_supabase()
 
@@ -108,6 +148,12 @@ async def get_accounting_provider(org_id: UUID, db=None) -> AccountingProvider:
         return QuickBooksAccountingProvider(
             org_id=org_id, db=database, connection_id=connection["id"]
         )
+    if provider == IntegrationProvider.XERO.value:
+        return XeroAccountingProvider(
+            org_id=org_id, db=database, connection_id=connection["id"]
+        )
+    # Sage and any future provider stay explicitly unavailable rather than
+    # silently falling back to a provider the organization did not connect.
     raise NotImplementedError(
-        f"Chart of Accounts import for {provider} is not implemented in this ticket."
+        f"Approved-bill write-back for {provider} is not implemented in this ticket."
     )

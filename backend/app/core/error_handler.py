@@ -4,7 +4,7 @@ The application talks to several external/runtime systems (Supabase,
 PostgREST/Storage, Redis, OpenAI, Stripe and generic HTTP providers).
 Those failures must not be converted into random 400/401/500 responses at
 individual call sites. This module normalizes them into one safe API shape
-while keeping technical details in server logs.
+and logs structured diagnostics without raw provider exceptions or frame locals.
 """
 
 from __future__ import annotations
@@ -16,9 +16,11 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from httpx import TransportError
+from postgrest.exceptions import APIError
 from slowapi.errors import RateLimitExceeded
 
-from app.core.logging import logger
+from app.core.logging import logger, request_route
 
 
 @dataclass(slots=True)
@@ -53,6 +55,90 @@ class AppError(Exception):
 
 class PlatformError(AppError):
     """An infrastructure/external-provider failure."""
+
+
+# ---------------------------------------------------------------------------
+# Typed client/domain errors
+#
+# Domain and service code raises these instead of building FastAPI responses.
+# The single registered handler maps them to the same public contract used by
+# every other failure, so callers never depend on a route-local shape.
+# ---------------------------------------------------------------------------
+
+
+class ClientError(AppError):
+    """A safe, non-retryable error caused by the request."""
+
+
+class NotFoundError(ClientError):
+    """The requested resource does not exist for the current caller."""
+
+    def __init__(
+        self,
+        message: str = "Resource not found.",
+        *,
+        code: str = "NOT_FOUND",
+    ) -> None:
+        super().__init__(message, code=code, status_code=404, retryable=False)
+
+
+class DocumentNotFoundError(NotFoundError):
+    """A document is absent or belongs to another tenant.
+
+    Both cases deliberately share one message and code so a caller cannot
+    distinguish an existing foreign record from a nonexistent one.
+    """
+
+    def __init__(self, message: str = "Document not found.") -> None:
+        super().__init__(message, code="DOCUMENT_NOT_FOUND")
+
+
+class ValidationError(ClientError):
+    """The request is syntactically valid but semantically rejected."""
+
+    def __init__(
+        self,
+        message: str = "The request is invalid.",
+        *,
+        code: str = "VALIDATION_ERROR",
+    ) -> None:
+        super().__init__(message, code=code, status_code=422, retryable=False)
+
+
+class ConflictError(ClientError):
+    """The request conflicts with the current state of a resource."""
+
+    def __init__(
+        self,
+        message: str = "The request conflicts with the current state.",
+        *,
+        code: str = "CONFLICT",
+    ) -> None:
+        super().__init__(message, code=code, status_code=409, retryable=False)
+
+
+class AuthenticationError(ClientError):
+    """The caller's credentials are missing, invalid or no longer valid."""
+
+    def __init__(
+        self,
+        message: str = "Authentication could not be completed.",
+        *,
+        code: str = "AUTHENTICATION_FAILED",
+    ) -> None:
+        super().__init__(message, code=code, status_code=401, retryable=False)
+
+
+class AuthorizationError(ClientError):
+    """The authenticated caller is not allowed to perform the action."""
+
+    def __init__(
+        self,
+        message: str = "You do not have permission to perform this action.",
+        *,
+        code: str = "FORBIDDEN",
+    ) -> None:
+        super().__init__(message, code=code, status_code=403, retryable=False)
 
 
 def _exception_name(exc: BaseException) -> str:
@@ -239,6 +325,12 @@ def classify_exception(exc: BaseException) -> ErrorDescriptor:
             "token has invalid claims",
             "invalid authentication credentials",
             "invalid refresh token",
+            # The user referenced by the token's `sub` claim was deleted after
+            # the token was issued. That is a dead credential, not an outage.
+            "user from sub claim in jwt does not exist",
+            "user from sub claim",
+            "user not found",
+            "user does not exist",
         )
 
         if any(marker in message for marker in expired_markers):
@@ -276,6 +368,18 @@ def classify_exception(exc: BaseException) -> ErrorDescriptor:
             "Authentication service is temporarily unavailable. Please try again shortly.",
             True,
             "supabase_auth",
+        )
+
+    # A caller that is not allowed to perform an operation must receive a
+    # denial, not a retryable availability error. PostgREST raises 42501 for
+    # revoked table grants / RLS write rejections.
+    if isinstance(exc, PermissionError) or getattr(exc, "code", None) == "42501":
+        return ErrorDescriptor(
+            403,
+            "FORBIDDEN",
+            "You do not have permission to perform this action.",
+            False,
+            "authorization",
         )
 
     # Supabase/PostgREST/Storage SDK failures.
@@ -329,6 +433,27 @@ def classify_exception(exc: BaseException) -> ErrorDescriptor:
                 504,
                 "UPSTREAM_TIMEOUT",
                 "An external service took too long to respond. Please try again.",
+                True,
+                "upstream",
+            )
+        # A provider that *answered* with a 4xx did not fail: it refused this request.
+        # Treating that as an outage told a user with an expired password-reset link that
+        # "an external service is temporarily unavailable", which retrying can never fix
+        # (INV-F84). Rate limits and timeouts stay retryable; every other 4xx is a client
+        # error the caller reports in its own words.
+        if status is not None and 400 <= status < 500 and status != 429:
+            return ErrorDescriptor(
+                400,
+                "UPSTREAM_REQUEST_REJECTED",
+                "The request was not accepted. Please check the link or the details and try again.",
+                False,
+                "upstream",
+            )
+        if status == 429:
+            return ErrorDescriptor(
+                429,
+                "UPSTREAM_RATE_LIMITED",
+                "Too many attempts in a short time. Please wait a moment and try again.",
                 True,
                 "upstream",
             )
@@ -402,13 +527,12 @@ def error_response(
             error_id=resolved_error_id,
             request_id=request_id,
             method=request.method,
-            path=request.url.path,
+            path=request_route(request.scope),
             error_type=type(exc).__name__,
             error_code=descriptor.code,
             service=descriptor.service,
             status_code=descriptor.status_code,
             retryable=descriptor.retryable,
-            exc_info=descriptor.status_code >= 500,
         )
 
     return JSONResponse(
@@ -435,7 +559,7 @@ async def handle_validation_error(request: Request, exc: RequestValidationError)
         "request_validation_error",
         error_id=error_id,
         method=request.method,
-        path=request.url.path,
+        path=request_route(request.scope),
     )
     return JSONResponse(
         status_code=422,
@@ -457,7 +581,7 @@ async def handle_rate_limit_error(request: Request, exc: RateLimitExceeded) -> J
         "rate_limit_exceeded",
         error_id=error_id,
         method=request.method,
-        path=request.url.path,
+        path=request_route(request.scope),
     )
     return JSONResponse(
         status_code=429,
@@ -505,4 +629,8 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, handle_validation_error)
     app.add_exception_handler(RateLimitExceeded, handle_rate_limit_error)
     app.add_exception_handler(AppError, handle_app_error)
+    # Handle these at the route boundary. Starlette's catch-all server handler
+    # rethrows after replying, allowing the ASGI server to log raw diagnostics.
+    app.add_exception_handler(APIError, handle_unexpected_error)
+    app.add_exception_handler(TransportError, handle_unexpected_error)
     app.add_exception_handler(Exception, handle_unexpected_error)

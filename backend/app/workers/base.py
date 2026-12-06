@@ -79,7 +79,7 @@ class BaseWorker(ABC):
                 last_exception = exc
                 descriptor = classify_exception(exc)
 
-                logger.exception(
+                logger.error(
                     "%s failed (attempt %s/%s): code=%s service=%s retryable=%s",
                     self.__class__.__name__,
                     attempt,

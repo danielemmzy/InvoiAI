@@ -283,10 +283,33 @@ class InvoiceStatus(StrEnum):
 # ============================================================
 
 class SubscriptionStatus(StrEnum):
+    """Subscription states, in the vocabulary the database stores (`sub_status`).
+
+    Stripe spells cancellation with one `l`; the deployed enum spells it with two. Both are
+    declared here: `CANCELED` is what a provider event says, `CANCELLED` is what a row holds.
+    Writing the provider's spelling straight into the column raised
+    `invalid input value for enum sub_status: "canceled"` and lost the cancellation (INV-F97),
+    and `billing_service` referenced `CANCELLED`, which did not exist at all (INV-F98).
+    """
+
     ACTIVE = "active"
     TRIALING = "trialing"
     PAST_DUE = "past_due"
+    CANCELLED = "cancelled"
+    #: The provider's own spelling, accepted on input and normalised before any write.
     CANCELED = "canceled"
     UNPAID = "unpaid"
     INCOMPLETE = "incomplete"
     INCOMPLETE_EXPIRED = "incomplete_expired"
+
+    @classmethod
+    def from_provider(cls, value: object) -> "SubscriptionStatus":
+        """Translate a provider status into the stored vocabulary, refusing the unknown."""
+
+        text = str(getattr(value, "value", value) or "").strip().lower()
+        if text in {"canceled", "cancelled"}:
+            return cls.CANCELLED
+        try:
+            return cls(text)
+        except ValueError as exc:
+            raise ValueError(f"Unknown subscription status: {value!r}") from exc

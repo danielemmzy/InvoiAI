@@ -37,7 +37,7 @@ from app.core.error_handler import classify_exception, platform_error
 from app.core.supabase import get_supabase
 from app.services.auth.mfa_security import totp_verified_at
 from app.services.auth import mfa_service
-from app.services.auth.verification_service import resolve_email_verified
+from app.services.auth.verification_service import provider_email_verified, resolve_email_verified
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +123,7 @@ def validate_token_identity(token: str) -> tuple[AuthUser, list, bool]:
         return (
             auth_user,
             list(getattr(user, "factors", None) or []),
-            user.email_confirmed_at is not None,
+            provider_email_verified(user),
         )
 
     except HTTPException:
@@ -233,8 +233,7 @@ async def require_verified_user(
     """Server-side denial for unverified accounts.
 
     Applied at router level so frontend route filters are never the only
-    control. `/auth/*` and workspace onboarding stay reachable so the user can
-    finish verification first.
+    control. The separate public auth endpoints remain reachable for verification.
     """
     if not user.is_verified:
         raise HTTPException(

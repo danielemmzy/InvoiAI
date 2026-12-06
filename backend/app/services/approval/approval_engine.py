@@ -56,35 +56,6 @@ class ApprovalEngine:
         self.history = history_repository
         self.audit_service = audit_service
 
-    async def _audit(
-        self,
-        *,
-        org_id: UUID,
-        actor_id: UUID,
-        action: str,
-        resource_id: UUID,
-        old_values: dict,
-        new_values: dict,
-    ) -> None:
-        if self.audit_service is None:
-            return
-        try:
-            await self.audit_service.log(
-                org_id=org_id,
-                user_id=actor_id,
-                action=action,
-                resource_type="approval_step",
-                resource_id=resource_id,
-                old_values=old_values,
-                new_values=new_values,
-            )
-        except Exception:
-            import logging
-
-            logging.getLogger(__name__).exception(
-                "Failed to write audit_logs entry for %s", resource_id
-            )
-
     # =========================================================
     # START WORKFLOW
     # =========================================================
@@ -112,38 +83,15 @@ class ApprovalEngine:
         workflow.current_step = 1
         workflow.status = ApprovalStatus.IN_REVIEW
 
-        created_workflow = await self.workflows.create_workflow(workflow)
-
-        if created_workflow is None:
-            raise RuntimeError("Failed to create approval workflow.")
-
         for step in steps:
-            step.workflow_id = created_workflow.id
-            step.org_id = created_workflow.org_id
-
-            if step.stage_number == 1:
-                step.decision = ApprovalDecision.PENDING
-            else:
-                step.decision = ApprovalDecision.SKIPPED
-
-        # One insert for every step instead of one per step.
-        await self.steps.create_steps(steps)
-
-        await self._record_history(
-            workflow_id=created_workflow.id,
-            step_id=steps[0].id,
-            org_id=created_workflow.org_id,
-            actor_id=created_workflow.initiated_by,
-            action="workflow_started",
-            old_status=ApprovalStatus.PENDING,
-            new_status=ApprovalStatus.IN_REVIEW,
-            comment=None,
-            metadata={
-                "total_steps": created_workflow.total_steps,
-            },
-        )
-
-        return created_workflow
+            step.workflow_id = workflow.id
+            step.org_id = workflow.org_id
+            step.decision = (
+                ApprovalDecision.PENDING
+                if step.stage_number == 1
+                else ApprovalDecision.SKIPPED
+            )
+        return await self.workflows.start_with_audit(workflow=workflow, steps=steps)
 
     # =========================================================
     # PROCESS DECISION
@@ -159,6 +107,8 @@ class ApprovalEngine:
         comment: str | None = None,
         delegated_to: UUID | None = None,
         delegation_reason: str | None = None,
+        sync_ap: bool = False,
+        financial_version: str | None = None,
     ) -> ApprovalWorkflow:
         """
         Process a decision against the current approval step.
@@ -198,159 +148,44 @@ class ApprovalEngine:
             delegation_reason=delegation_reason,
         )
 
-        old_status = workflow.status
-
         if decision == ApprovalDecision.APPROVED:
             await self._validate_industry_controls(
                 workflow=workflow, step=step, actor_id=actor_id
             )
-
-            await self.steps.approve(
-                step_id,
-                comment,
-            )
-
-            await self._record_history(
-                workflow_id=workflow.id,
-                step_id=step.id,
-                org_id=workflow.org_id,
-                actor_id=actor_id,
-                action="step_approved",
-                old_status=old_status,
-                new_status=old_status,
-                comment=comment,
-                metadata={},
-            )
-
-            await self._audit(
-                org_id=workflow.org_id,
-                actor_id=actor_id,
-                action="document.approved",
-                resource_id=step.id,
-                old_values={"decision": ApprovalDecision.PENDING.value},
-                new_values={
-                    "decision": ApprovalDecision.APPROVED.value,
-                    "comment": comment,
-                },
-            )
-
-            return await self._advance_after_approval(
-                workflow=workflow,
-                completed_step=step,
-                actor_id=actor_id,
-            )
-
-        if decision == ApprovalDecision.REJECTED:
-            await self.steps.reject(
-                step_id,
-                comment,
-            )
-
-            rejected = await self.workflows.reject_workflow(
-                workflow.id,
-            )
-
-            if rejected is None:
-                raise RuntimeError("Failed to reject approval workflow.")
-
-            await self._record_history(
-                workflow_id=workflow.id,
-                step_id=step.id,
-                org_id=workflow.org_id,
-                actor_id=actor_id,
-                action="workflow_rejected",
-                old_status=old_status,
-                new_status=ApprovalStatus.REJECTED,
-                comment=comment,
-                metadata={},
-            )
-
-            await self._audit(
-                org_id=workflow.org_id,
-                actor_id=actor_id,
-                action="document.rejected",
-                resource_id=step.id,
-                old_values={"decision": ApprovalDecision.PENDING.value},
-                new_values={
-                    "decision": ApprovalDecision.REJECTED.value,
-                    "comment": comment,
-                },
-            )
-
-            return rejected
-
+        if decision in {ApprovalDecision.SKIPPED, ApprovalDecision.PENDING}:
+            raise ValueError("An approver cannot submit a pending or skipped decision.")
+        action = "decision"
+        data = {"decision": decision.value, "comment": comment, "sync_ap": sync_ap}
+        if financial_version is not None:
+            # The database recomputes the digest under its own locks and refuses
+            # a version that does not match, so this value is a claim to verify,
+            # never evidence to trust.
+            data["financial_version"] = financial_version
         if decision == ApprovalDecision.DELEGATED:
-            await self.steps.delegate(
-                step_id=step.id,
-                delegated_to=delegated_to,
-                reason=delegation_reason,
-            )
-
-            await self._record_history(
-                workflow_id=workflow.id,
-                step_id=step.id,
-                org_id=workflow.org_id,
-                actor_id=actor_id,
-                action="step_delegated",
-                old_status=old_status,
-                new_status=old_status,
-                comment=comment,
-                metadata={
-                    "delegated_to": str(delegated_to),
-                    "delegation_reason": delegation_reason,
-                },
-            )
-
-            updated = await self.workflows.get_workflow(
-                workflow.id,
-            )
-
-            if updated is None:
-                raise RuntimeError("Workflow disappeared after delegation.")
-
-            return updated
-
-        if decision == ApprovalDecision.ESCALATED:
-            await self.steps.mark_escalated(step.id)
-
-            updated = await self.workflows.update_status(
-                workflow.id,
-                ApprovalStatus.ESCALATED,
-            )
-
-            if updated is None:
-                raise RuntimeError("Failed to escalate approval workflow.")
-
-            await self._record_history(
-                workflow_id=workflow.id,
-                step_id=step.id,
-                org_id=workflow.org_id,
-                actor_id=actor_id,
-                action="step_escalated",
-                old_status=old_status,
-                new_status=ApprovalStatus.ESCALATED,
-                comment=comment,
-                metadata={},
-            )
-
-            return updated
-
-        if decision == ApprovalDecision.SKIPPED:
-            raise ValueError("An approver cannot manually skip the current step.")
-
-        if decision == ApprovalDecision.PENDING:
-            raise ValueError("A pending decision cannot be submitted.")
-
-        raise ValueError(f"Unsupported approval decision: {decision}")
+            action = "delegate"
+            data = {"delegated_to": str(delegated_to), "reason": delegation_reason}
+        elif decision == ApprovalDecision.ESCALATED:
+            action = "escalate"
+            data = {"reason": comment or "Approver requested escalation"}
+        elif decision not in {ApprovalDecision.APPROVED, ApprovalDecision.REJECTED}:
+            raise ValueError(f"Unsupported approval decision: {decision}")
+        return await self.workflows.mutate_with_audit(
+            org_id=workflow.org_id,
+            workflow_id=workflow.id,
+            actor_id=actor_id,
+            action=action,
+            step_id=step.id,
+            data=data,
+        )
 
     async def _validate_industry_controls(
         self, *, workflow: ApprovalWorkflow, step: ApprovalStep, actor_id: UUID
     ) -> None:
         """Enforce SoD and monetary authority at the point of approval.
 
-        Routing is advisory; the final decision is always checked against
-        current authority and organization policy. Legacy installations that
-        do not yet have the new tables fall back to the existing step limit.
+        Routing is advisory; the final decision requires current membership,
+        effective authority and organization policy. Missing schema or failed
+        policy/audit persistence must never fall back to a stale routed limit.
         """
         db = get_supabase()
         try:
@@ -365,9 +200,8 @@ class ApprovalEngine:
                         .eq("id", str(workflow.document_id))
                         .limit(1)
                     )
-                ).data
-                or []
-            )
+                )
+            ).data or []
             doc = doc_rows[0] if doc_rows else {}
             sod_rows = (
                 await execute(
@@ -377,9 +211,8 @@ class ApprovalEngine:
                         .eq("org_id", str(workflow.org_id))
                         .eq("enabled", True)
                     )
-                ).data
-                or []
-            )
+                )
+            ).data or []
             sod = {r.get("rule_key") for r in sod_rows}
 
             # Approval is a decision on a specific document state. Material
@@ -414,14 +247,22 @@ class ApprovalEngine:
             if "no_self_approval" in sod and str(doc.get("created_by") or "") == str(
                 actor_id
             ):
-                raise PermissionError(
-                    "Segregation-of-duties policy prevents the requester from approving their own invoice."
+                await self._deny_sod(
+                    workflow=workflow,
+                    step=step,
+                    actor_id=actor_id,
+                    rule="no_self_approval",
+                    message="Segregation-of-duties policy prevents the requester from approving their own invoice.",
                 )
             if "processor_cannot_approve" in sod and str(
                 doc.get("ap_processed_by") or ""
             ) == str(actor_id):
-                raise PermissionError(
-                    "Segregation-of-duties policy prevents the AP processor from approving the same invoice."
+                await self._deny_sod(
+                    workflow=workflow,
+                    step=step,
+                    actor_id=actor_id,
+                    rule="processor_cannot_approve",
+                    message="Segregation-of-duties policy prevents the AP processor from approving the same invoice.",
                 )
 
             if (
@@ -437,9 +278,8 @@ class ApprovalEngine:
                             .eq("document_id", str(workflow.document_id))
                             .eq("workflow_type", "bill")
                         )
-                    ).data
-                    or []
-                )
+                    )
+                ).data or []
                 bill_ids = [str(x["id"]) for x in bill_workflows]
                 if bill_ids:
                     prior_steps = (
@@ -451,16 +291,19 @@ class ApprovalEngine:
                                 .in_("workflow_id", bill_ids)
                                 .eq("decision", "approved")
                             )
-                        ).data
-                        or []
-                    )
+                        )
+                    ).data or []
                     if any(
                         str(x.get("approver_id") or "") == str(actor_id)
                         or str(x.get("claimed_by") or "") == str(actor_id)
                         for x in prior_steps
                     ):
-                        raise PermissionError(
-                            "Segregation-of-duties policy requires a different member to authorize payment than the invoice approver."
+                        await self._deny_sod(
+                            workflow=workflow,
+                            step=step,
+                            actor_id=actor_id,
+                            rule="separate_payment_authorizer",
+                            message="Segregation-of-duties policy requires a different member to authorize payment than the invoice approver.",
                         )
 
             membership = (
@@ -473,9 +316,10 @@ class ApprovalEngine:
                         .eq("is_active", True)
                         .limit(1)
                     )
-                ).data
-                or []
-            )
+                )
+            ).data or []
+            if not membership:
+                raise PermissionError("The approver must be a current active member.")
             if membership:
                 authorities = (
                     await execute(
@@ -494,9 +338,8 @@ class ApprovalEngine:
                             )
                             .eq("is_active", True)
                         )
-                    ).data
-                    or []
-                )
+                    )
+                ).data or []
                 currency = str(doc.get("currency") or "").upper()
                 amount = Decimal(
                     str(doc.get("total_amount") or workflow.document_amount or 0)
@@ -523,16 +366,36 @@ class ApprovalEngine:
                     if Decimal(str(authority.get("limit_amount") or 0)) >= amount:
                         valid = True
                         break
-                if authorities and not valid:
+                if not valid:
                     raise PermissionError(
                         "The approver does not have sufficient current approval authority for this amount and currency."
                     )
         except PermissionError:
             raise
         except Exception:
-            # New controls are additive; do not break existing installations
-            # before the migration has been applied.
-            return
+            # Missing schema, failed reads and lost denial audits are failures,
+            # never authorization to bypass current policy.
+            raise
+
+    async def _deny_sod(self, *, workflow, step, actor_id, rule, message):
+        if self.audit_service is None:
+            raise RuntimeError("Security audit persistence is unavailable")
+        event = await self.audit_service.log(
+            org_id=workflow.org_id,
+            user_id=actor_id,
+            action="approval.sod_denied",
+            resource_type="approval_step",
+            resource_id=step.id,
+            old_values={},
+            new_values={
+                "rule": rule,
+                "outcome": "denied",
+                "document_id": str(workflow.document_id),
+            },
+        )
+        if event is None:
+            raise RuntimeError("Security audit persistence returned no event")
+        raise PermissionError(message)
 
     # =========================================================
     # ADVANCE WORKFLOW
@@ -719,31 +582,14 @@ class ApprovalEngine:
         if step.decision != ApprovalDecision.PENDING:
             raise ValueError("Only pending approval steps can be escalated.")
 
-        await self.steps.mark_escalated(step.id)
-
-        updated = await self.workflows.update_status(
-            workflow.id,
-            ApprovalStatus.ESCALATED,
-        )
-
-        if updated is None:
-            raise RuntimeError("Failed to update workflow escalation status.")
-
-        await self._record_history(
-            workflow_id=workflow.id,
-            step_id=step.id,
+        return await self.workflows.mutate_with_audit(
             org_id=workflow.org_id,
+            workflow_id=workflow.id,
             actor_id=actor_id,
-            action="workflow_escalated",
-            old_status=workflow.status,
-            new_status=ApprovalStatus.ESCALATED,
-            comment=reason,
-            metadata={
-                "reason": reason,
-            },
+            action="escalate",
+            step_id=step.id,
+            data={"reason": reason},
         )
-
-        return updated
 
     # =========================================================
     # DELEGATION
@@ -791,38 +637,14 @@ class ApprovalEngine:
         if step.decision != ApprovalDecision.PENDING:
             raise ValueError("Only pending steps can be delegated.")
 
-        delegated = await self.steps.delegate(
-            step_id=step.id,
-            delegated_to=delegated_to,
-            reason=reason,
-        )
-
-        if delegated is None:
-            raise RuntimeError("Failed to delegate approval step.")
-
-        await self._record_history(
-            workflow_id=workflow.id,
-            step_id=step.id,
+        return await self.workflows.mutate_with_audit(
             org_id=workflow.org_id,
+            workflow_id=workflow.id,
             actor_id=actor_id,
-            action="step_delegated",
-            old_status=workflow.status,
-            new_status=workflow.status,
-            comment=reason,
-            metadata={
-                "delegated_to": str(delegated_to),
-                "delegation_reason": reason,
-            },
+            action="delegate",
+            step_id=step.id,
+            data={"reason": reason, "delegated_to": str(delegated_to)},
         )
-
-        refreshed = await self.workflows.get_workflow(
-            workflow.id,
-        )
-
-        if refreshed is None:
-            raise RuntimeError("Workflow disappeared after delegation.")
-
-        return refreshed
 
     # =========================================================
     # OVERDUE PROCESSING
@@ -862,28 +684,13 @@ class ApprovalEngine:
             }:
                 continue
 
-            await self.steps.mark_escalated(step.id)
-
-            updated = await self.workflows.update_status(
-                workflow.id,
-                ApprovalStatus.ESCALATED,
-            )
-
-            if updated is None:
-                continue
-
-            await self._record_history(
-                workflow_id=workflow.id,
-                step_id=step.id,
+            await self.workflows.mutate_with_audit(
                 org_id=workflow.org_id,
+                workflow_id=workflow.id,
                 actor_id=actor_id,
-                action="step_auto_escalated",
-                old_status=workflow.status,
-                new_status=ApprovalStatus.ESCALATED,
-                comment="Approval step exceeded its due date.",
-                metadata={
-                    "due_date": (step.due_date.isoformat() if step.due_date else None),
-                },
+                action="auto_escalate",
+                step_id=step.id,
+                data={"reason": "Approval step exceeded its due date."},
             )
 
             escalated_count += 1
@@ -925,26 +732,15 @@ class ApprovalEngine:
         if step.decision != ApprovalDecision.PENDING:
             raise ValueError("Cannot remind a completed approval step.")
 
-        updated = await self.steps.send_reminder(
-            step.id,
-        )
-
-        if updated is None:
-            raise RuntimeError("Failed to record approval reminder.")
-
-        await self._record_history(
-            workflow_id=workflow.id,
-            step_id=step.id,
+        await self.workflows.mutate_with_audit(
             org_id=workflow.org_id,
+            workflow_id=workflow.id,
             actor_id=actor_id,
-            action="reminder_sent",
-            old_status=workflow.status,
-            new_status=workflow.status,
-            comment=None,
-            metadata={},
+            action="reminder",
+            step_id=step.id,
+            data={},
         )
-
-        return updated
+        return await self.steps.get_step(step.id)
 
     # =========================================================
     # AUTO APPROVAL / REJECTION
@@ -958,116 +754,25 @@ class ApprovalEngine:
         reason: str,
     ) -> ApprovalWorkflow:
         """
-        Automatically approve an entire workflow.
+        Refuse automatic financial approval.
+
+        Approval and rejection are human decisions. This legacy entry point
+        remains so no caller can silently reach an approval mutation path;
+        it always raises instead of approving.
         """
-
-        workflow = await self.workflows.get_workflow(
-            workflow_id,
+        raise ValueError(
+            "HUMAN_DECISION_REQUIRED: financial approval and rejection require "
+            "an authorized human."
         )
-
-        if workflow is None:
-            raise ValueError("Approval workflow not found.")
-
-        if workflow.auto_rejected:
-            raise ValueError("A workflow marked auto-rejected cannot be auto-approved.")
-
-        if workflow.status in {
-            ApprovalStatus.APPROVED,
-            ApprovalStatus.REJECTED,
-            ApprovalStatus.CANCELLED,
-            ApprovalStatus.EXPIRED,
-        }:
-            raise ValueError("Workflow has already reached a terminal state.")
-
-        updated = await self.workflows.update_workflow(
-            workflow.id,
-            {
-                "status": ApprovalStatus.APPROVED.value,
-                "auto_approved": True,
-                "completed_at": datetime.now(UTC),
-            },
-        )
-
-        if updated is None:
-            raise RuntimeError("Failed to auto-approve workflow.")
-
-        await self._record_history(
-            workflow_id=workflow.id,
-            step_id=workflow.id,
-            org_id=workflow.org_id,
-            actor_id=actor_id,
-            action="workflow_auto_approved",
-            old_status=workflow.status,
-            new_status=ApprovalStatus.APPROVED,
-            comment=reason,
-            metadata={
-                "automatic": True,
-                "reason": reason,
-            },
-        )
-
-        return updated
 
     async def auto_reject(
-        self,
-        *,
-        workflow_id: UUID,
-        actor_id: UUID,
-        reason: str,
+        self, *, workflow_id: UUID, actor_id: UUID, reason: str
     ) -> ApprovalWorkflow:
-        """
-        Automatically reject an entire workflow.
-        """
-
-        if not reason.strip():
-            raise ValueError("Auto-rejection reason is required.")
-
-        workflow = await self.workflows.get_workflow(
-            workflow_id,
+        """Refuse automatic financial rejection for the same reason."""
+        raise ValueError(
+            "HUMAN_DECISION_REQUIRED: financial approval and rejection require "
+            "an authorized human."
         )
-
-        if workflow is None:
-            raise ValueError("Approval workflow not found.")
-
-        if workflow.auto_approved:
-            raise ValueError("A workflow marked auto-approved cannot be auto-rejected.")
-
-        if workflow.status in {
-            ApprovalStatus.APPROVED,
-            ApprovalStatus.REJECTED,
-            ApprovalStatus.CANCELLED,
-            ApprovalStatus.EXPIRED,
-        }:
-            raise ValueError("Workflow has already reached a terminal state.")
-
-        updated = await self.workflows.update_workflow(
-            workflow.id,
-            {
-                "status": ApprovalStatus.REJECTED.value,
-                "auto_rejected": True,
-                "completed_at": datetime.now(UTC),
-            },
-        )
-
-        if updated is None:
-            raise RuntimeError("Failed to auto-reject workflow.")
-
-        await self._record_history(
-            workflow_id=workflow.id,
-            step_id=workflow.id,
-            org_id=workflow.org_id,
-            actor_id=actor_id,
-            action="workflow_auto_rejected",
-            old_status=workflow.status,
-            new_status=ApprovalStatus.REJECTED,
-            comment=reason,
-            metadata={
-                "automatic": True,
-                "reason": reason,
-            },
-        )
-
-        return updated
 
     # =========================================================
     # HISTORY

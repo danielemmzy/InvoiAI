@@ -1,21 +1,20 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
+from fastapi.encoders import jsonable_encoder
+
 from app.core.db import execute
+from app.core.error_handler import AppError, DocumentNotFoundError
 from app.core.supabase import get_supabase
 from app.repositories.audit.audit_repository import AuditRepository
 from app.services.audit_service import AuditService
-from app.services.document.workflow_router import route_for
+
 from app.repositories.document.document_repository import DocumentRepository
 from app.services.line_item_service import LineItemService
-
-
-class DocumentNotFoundError(Exception):
-    """The requested document does not exist in the current organization."""
 
 
 class DocumentCaptureConflictError(Exception):
@@ -32,84 +31,33 @@ class DocumentCaptureService:
         self.line_items = line_items or LineItemService(repository=self.documents)
 
     async def update_capture(self, *, org_id: UUID, user_id: UUID, document_id: UUID, payload: dict[str, Any]) -> dict[str, Any]:
-        current_rows = (await execute(self.db.table("documents").select("*").eq("id", str(document_id)).eq("org_id", str(org_id)).limit(1))).data or []
-        if not current_rows:
+        # Header, replacement lines, state checks and audit share one database
+        # transaction. There is deliberately no legacy direct-write fallback.
+        try:
+            response = await execute(self.db.rpc("ticket4_update_document_capture", {
+                "p_org_id": str(org_id), "p_actor_id": str(user_id),
+                "p_document_id": str(document_id),
+                "p_payload": jsonable_encoder(payload, custom_encoder={Decimal: str}),
+            }))
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            if code in {"42501", "22023", "22P02", "22003", "23514", "23502", "55000"}:
+                status = 403 if code == "42501" else 409 if code == "55000" else 422
+                raise AppError(
+                    "Not authorized" if status == 403 else
+                    "Document capture cannot be changed in its current state" if status == 409 else
+                    "Invalid document capture change",
+                    code="CAPTURE_CHANGE_DENIED", status_code=status, retryable=False,
+                ) from exc
+            raise
+        result = response.data
+        if isinstance(result, list):
+            result = result[0] if result else None
+        if isinstance(result, dict) and "ticket4_update_document_capture" in result:
+            result = result["ticket4_update_document_capture"]
+        if not isinstance(result, dict):
             raise DocumentNotFoundError("Document not found.")
-        current = current_rows[0]
-        if str(current.get("ap_status") or "") in {"approved", "syncing_to_erp", "payment_ready", "paid", "reconciled"}:
-            raise DocumentCaptureConflictError("This document has advanced too far in AP to edit captured accounting data.")
-        allowed = {
-            "document_type", "vendor_id", "purchase_order_id", "vendor_name", "document_number", "document_date", "due_date",
-            "currency", "payment_terms", "payment_method", "subtotal", "tax_rate", "tax_amount",
-            "discount_amount", "total_amount", "amount_paid", "amount_due", "gl_account_id",
-            "gl_account_code", "gl_account_name",
-        }
-        update = {k: v for k, v in payload.items() if k in allowed and v is not None}
-        # GL account selection is persisted in capture_overrides. The base
-        # documents table does not have denormalized GL code/name columns.
-        gl_override = {k: update.pop(k) for k in ("gl_account_id", "gl_account_code", "gl_account_name") if k in update}
-        if gl_override:
-            current_overrides = current.get("capture_overrides") or {}
-            if not isinstance(current_overrides, dict):
-                current_overrides = {}
-            update["capture_overrides"] = {**current_overrides, **gl_override}
-        if "document_type" in update and hasattr(update["document_type"], "value"):
-            update["document_type"] = update["document_type"].value
-        if "document_type" in update:
-            update["classification_confidence"] = 1.0
-            update["classification_reason"] = "Human correction saved during document review."
-            update["classified_at"] = datetime.now(UTC).isoformat()
-            update["workflow_route"] = route_for(str(update["document_type"]))
-        for key in ("vendor_id", "purchase_order_id"):
-            if key in update and update[key] is not None:
-                update[key] = str(update[key])
-        for key in ("document_date", "due_date"):
-            if key in update and hasattr(update[key], "isoformat"):
-                update[key] = update[key].isoformat()
-        for key in ("subtotal", "tax_rate", "tax_amount", "discount_amount", "total_amount", "amount_paid", "amount_due"):
-            if key in update and update[key] is not None:
-                update[key] = str(update[key])
-
-        overrides = payload.get("overrides") or payload.get("capture_overrides")
-        if isinstance(overrides, dict):
-            current_overrides = current.get("capture_overrides") or {}
-            if not isinstance(current_overrides, dict):
-                current_overrides = {}
-            update["capture_overrides"] = {**current_overrides, **overrides}
-        has_mutation = bool(update) or payload.get("lines") is not None
-        if has_mutation:
-            ap_status = str(current.get("ap_status") or "received")
-            ap_exception_active = bool(current.get("ap_enabled")) and ap_status in {"match_exception", "coding_exception", "on_hold"}
-            update["updated_at"] = datetime.now(UTC).isoformat()
-            update["error_message"] = None
-            if ap_exception_active:
-                # Corrections made while handling an AP exception must not silently
-                # unenroll the invoice or erase its selected PO/receipt context.
-                update["processing_step"] = current.get("processing_step") or "ap_exception_review"
-                update["processing_message"] = "Invoice corrections saved. Resolve the AP exception to re-run the affected checks."
-                update["processing_progress"] = current.get("processing_progress") or (55 if ap_status == "match_exception" else 85)
-            else:
-                update["intelligence_status"] = "not_requested"
-                update["processing_step"] = "capture_complete"
-                update["processing_message"] = "Document corrections saved; AI analysis can be run again."
-                update["processing_progress"] = 100
-                update["ap_status"] = "received"
-                update["ap_enabled"] = False
-            await execute(self.db.table("documents").update(update).eq("id", str(document_id)).eq("org_id", str(org_id)))
-
-        if payload.get("lines") is not None:
-            lines = []
-            for item in payload["lines"] or []:
-                metadata = {"human_edited": True}
-                lines.append({**item, "metadata": metadata})
-            await self.line_items.replace_items(org_id=org_id, document_id=document_id, items=lines)
-
-        await self.audit.log_document_event(
-            org_id=org_id, user_id=user_id, action="document.capture_edited", document_id=document_id,
-            changed_fields=[k for k in payload.keys() if k != "lines"], line_count=len(payload.get("lines") or []) if payload.get("lines") is not None else None,
-        )
-        result = (await execute(self.db.table("documents").select("*").eq("id", str(document_id)).eq("org_id", str(org_id)).limit(1))).data or []
-        return result[0] if result else current
+        return result
 
     async def options(self, *, org_id: UUID, document_id: UUID, field: str, query: str = "") -> list[dict[str, Any]]:
         # The document row, its OCR capture and the field's suggestion list are
@@ -131,7 +79,7 @@ class DocumentCaptureService:
         )
         doc_rows = doc_response.data or []
         if not doc_rows:
-            raise ValueError("Document not found.")
+            raise DocumentNotFoundError()
         doc = doc_rows[0]
         values: list[dict[str, Any]] = []
         ocr_rows = ocr_response.data or []

@@ -6,6 +6,11 @@ from app.core.config import settings
 from asgi_correlation_id import correlation_id
 
 
+def request_route(scope) -> str:
+    # Route templates are application-defined. Paths and queries are not.
+    return getattr(scope.get("route"), "path", None) or "unmatched"
+
+
 def configure_logging():
     timestamper = structlog.processors.TimeStamper(fmt="iso")
 
@@ -34,7 +39,9 @@ def configure_logging():
         ],
         logger_factory=structlog.stdlib.LoggerFactory(),
         wrapper_class=structlog.stdlib.BoundLogger,
-        cache_logger_on_first_use=True,
+        # All modules share this lazy logger; do not pin whichever process or
+        # test configured its processors at the first event.
+        cache_logger_on_first_use=False,
     )
 
     # Application logging level.
@@ -58,8 +65,9 @@ def configure_logging():
     logging.getLogger("google.api_core").setLevel(logging.WARNING)
     logging.getLogger("grpc").setLevel(logging.WARNING)
 
-    # Optional: keep Uvicorn useful without its internal debug noise.
-    logging.getLogger("uvicorn.access").setLevel(logging.INFO)
+    # Uvicorn access lines contain raw paths and query strings (OAuth codes,
+    # signed links, etc.). Log only route templates in application middleware.
+    logging.getLogger("uvicorn.access").disabled = True
     logging.getLogger("uvicorn.error").setLevel(logging.INFO)
 
     # Keep asyncio from becoming excessively verbose in debug mode.

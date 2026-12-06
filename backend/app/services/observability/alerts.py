@@ -27,6 +27,7 @@ class Alert:
 
 
 ALERT_RUNBOOKS: dict[str, str] = {
+    "alert_delivery": "docs/OPERATOR_RUNBOOKS.md#alert-delivery",
     "worker_stuck": "docs/OPERATOR_RUNBOOKS.md#stuck-workers",
     "provider_outage": "docs/OPERATOR_RUNBOOKS.md#provider-outage",
     "webhook_lag": "docs/OPERATOR_RUNBOOKS.md#webhook-replay",
@@ -62,14 +63,21 @@ class AlertService:
                 timeout=10, transport=self.transport
             ) as client:
                 response = await client.post(settings.alert_webhook_url, json=payload)
-            response.raise_for_status()
-        except Exception as exc:
-            logger.exception("alert_delivery_failed", alert=alert.name)
+        except (httpx.RequestError, httpx.InvalidURL) as exc:
+            # HTTPX exception strings can contain credentials embedded in a URL.
+            logger.warning("alert_delivery_failed", alert=alert.name, error_type=type(exc).__name__)
             return {
                 "delivered": False,
                 "reason": "alert_webhook_failed",
-                "error": str(exc)[:200],
                 "alert": payload,
             }
 
+        if not response.is_success:
+            logger.warning("alert_delivery_failed", alert=alert.name, status_code=response.status_code)
+            return {
+                "delivered": False,
+                "reason": "alert_webhook_failed",
+                "status_code": response.status_code,
+                "alert": payload,
+            }
         return {"delivered": True, "status_code": response.status_code, "alert": payload}

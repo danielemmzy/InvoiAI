@@ -5,11 +5,11 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from app.core.enum.ap import PaymentAuthorizationStatus, PaymentInstructionStatus
-from app.core.config import settings
 from app.core.supabase import get_supabase
 from app.repositories.ap.payment_instruction_repository import PaymentInstructionRepository
 from app.services.payment.payment_authorization_service import PaymentAuthorizationService
 from app.services.payment.payment_instruction_service import PaymentInstructionService
+from app.services.payment.provider.mock_provider import mock_payments_allowed
 from app.core.db import execute
 
 logger = logging.getLogger(__name__)
@@ -38,20 +38,22 @@ class ScheduledPaymentWorker:
             org_id = UUID(row["org_id"])
             instruction_id = UUID(row["id"])
             try:
-                if self.instructions.provider.name == "mock" and not settings.debug:
-                    await self.instructions.transition(
-                        org_id=org_id, instruction_id=instruction_id,
-                        to_status=PaymentInstructionStatus.BLOCKED, actor_id=None,
-                        reason="No production payment provider is configured; payment was not released.",
-                    )
-                    blocked += 1
-                    continue
+                # The compliance re-check runs before any provider branch, so a
+                # blocked instruction is never released by either path.
                 auth = await self.authorization.evaluate(org_id=org_id, document_id=UUID(row["document_id"]))
                 if auth.status != PaymentAuthorizationStatus.AUTHORIZED:
                     await self.instructions.transition(
                         org_id=org_id, instruction_id=instruction_id,
                         to_status=PaymentInstructionStatus.BLOCKED, actor_id=None,
                         reason="Scheduled payment blocked at release-time compliance check: " + "; ".join(auth.blocked_reasons),
+                    )
+                    blocked += 1
+                    continue
+                if self.instructions.provider.name == "mock" and not mock_payments_allowed():
+                    await self.instructions.transition(
+                        org_id=org_id, instruction_id=instruction_id,
+                        to_status=PaymentInstructionStatus.BLOCKED, actor_id=None,
+                        reason="No production payment provider is configured; payment was not released.",
                     )
                     blocked += 1
                     continue

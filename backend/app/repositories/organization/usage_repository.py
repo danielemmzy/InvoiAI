@@ -147,6 +147,141 @@ class UsageRepository(BaseRepository):
             },
         ))
 
+    async def consume_document_allowance(
+        self,
+        *,
+        org_id: UUID,
+        month: date,
+        user_id: UUID | None = None,
+        storage_bytes: int = 0,
+    ) -> dict:
+        """Check and increment the monthly document allowance atomically."""
+        response = await execute(self.db.rpc(
+            "usage_consume_document_allowance",
+            {
+                "p_org_id": str(org_id),
+                "p_month": month.isoformat(),
+                "p_user_id": str(user_id) if user_id else None,
+                "p_storage_bytes": int(storage_bytes),
+            },
+        ))
+        value = response.data
+        if isinstance(value, list):
+            value = value[0] if value else None
+        return value or {}
+
+    async def release_document_allowance(
+        self,
+        *,
+        org_id: UUID,
+        month: date,
+        storage_bytes: int = 0,
+    ) -> None:
+        """Return an unused reservation after a failed upload."""
+        await execute(self.db.rpc(
+            "usage_release_document_allowance",
+            {
+                "p_org_id": str(org_id),
+                "p_month": month.isoformat(),
+                "p_storage_bytes": int(storage_bytes),
+            },
+        ))
+
+    async def reserve_document_allowance(
+        self,
+        *,
+        org_id: UUID,
+        month: date,
+        identity: str,
+        user_id: UUID | None = None,
+        storage_bytes: int = 0,
+    ) -> dict:
+        """Consume one document for this ingestion identity, at most once."""
+        response = await execute(self.db.rpc(
+            "ticket12_reserve_document_allowance",
+            {
+                "p_org_id": str(org_id),
+                "p_identity": identity,
+                "p_month": month.isoformat(),
+                "p_user_id": str(user_id) if user_id else None,
+                "p_storage_bytes": int(storage_bytes),
+            },
+        ))
+        value = response.data
+        if isinstance(value, list):
+            value = value[0] if value else None
+        return value or {}
+
+    async def settle_document_allowance(
+        self,
+        *,
+        org_id: UUID,
+        identity: str,
+        document_id: UUID,
+        attempt_id: UUID | str,
+    ) -> dict:
+        """Record the document that consumed this reservation (idempotent).
+
+        The database refuses a document that does not exist in this
+        organization, and refuses an attempt that no longer owns the
+        reservation.
+        """
+        response = await execute(self.db.rpc(
+            "ticket12_settle_document_allowance",
+            {
+                "p_org_id": str(org_id),
+                "p_identity": identity,
+                "p_document_id": str(document_id),
+                "p_attempt_id": str(attempt_id),
+            },
+        ))
+        value = response.data
+        if isinstance(value, list):
+            value = value[0] if value else None
+        return value or {}
+
+    async def release_reserved_document_allowance(
+        self,
+        *,
+        org_id: UUID,
+        identity: str,
+        attempt_id: UUID | str,
+    ) -> dict:
+        """Refund this reservation at most once, for the owning attempt only."""
+        response = await execute(self.db.rpc(
+            "ticket12_release_document_allowance",
+            {
+                "p_org_id": str(org_id),
+                "p_identity": identity,
+                "p_attempt_id": str(attempt_id),
+            },
+        ))
+        value = response.data
+        if isinstance(value, list):
+            value = value[0] if value else None
+        return value or {}
+
+    async def reconcile_document_allowances(
+        self,
+        *,
+        org_id: UUID | None = None,
+        limit: int = 100,
+        grace_seconds: int = 3600,
+    ) -> dict:
+        """Settle provable reservations and refund abandoned ones (bounded)."""
+        response = await execute(self.db.rpc(
+            "ticket12_reconcile_document_allowances",
+            {
+                "p_org_id": str(org_id) if org_id else None,
+                "p_limit": int(limit),
+                "p_grace": f"{int(grace_seconds)} seconds",
+            },
+        ))
+        value = response.data
+        if isinstance(value, list):
+            value = value[0] if value else None
+        return value or {}
+
     # =========================================================
     # Month
     # =========================================================

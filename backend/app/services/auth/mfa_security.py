@@ -8,6 +8,14 @@ import time
 RECOVERY_CODE_COUNT = 10
 STEP_UP_MAX_AGE_SECONDS = 300
 
+#: How old a session may be and still change the account's password.
+#:
+#: A recovery link, a fresh sign-in and a re-authenticated session all satisfy this. A session
+#: that has been open for hours does not: a credential change is the one action an attacker
+#: holding a stolen access token wants, and asking for a fresh sign-in costs a legitimate user
+#: almost nothing (INV-F102).
+CREDENTIAL_CHANGE_MAX_AGE_SECONDS = 900
+
 
 def hash_recovery_code(code: str) -> str:
     normalized = code.strip().replace("-", "").upper()
@@ -20,6 +28,27 @@ def generate_recovery_codes() -> tuple[list[str], list[str]]:
         for _ in range(RECOVERY_CODE_COUNT)
     ]
     return codes, [hash_recovery_code(code) for code in codes]
+
+
+def is_fresh_session(
+    token_issued_at: int | None,
+    *,
+    now: int | None = None,
+    max_age_seconds: int = CREDENTIAL_CHANGE_MAX_AGE_SECONDS,
+) -> bool:
+    """True when the access token was issued recently enough for a credential change.
+
+    An absent `iat` is treated as "not fresh": the caller cannot prove when the session
+    started, and guessing in the permissive direction is exactly the mistake this check exists
+    to prevent.
+    """
+
+    if isinstance(token_issued_at, bool) or not isinstance(token_issued_at, int):
+        return False
+    current_time = int(time.time()) if now is None else now
+    if token_issued_at > current_time + 30:  # clock skew, as in the step-up check
+        return True
+    return (current_time - token_issued_at) <= max_age_seconds
 
 
 def is_recent_aal2(

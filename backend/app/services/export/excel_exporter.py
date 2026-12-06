@@ -18,6 +18,7 @@ No repositories.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from io import BytesIO
 
 from openpyxl import Workbook
@@ -29,6 +30,13 @@ from app.models.domain.document import (
     Document,
     DocumentLineItem,
 )
+
+
+def _value(item: DocumentLineItem | Mapping[str, object], name: str):
+    """Line items arrive as domain models or raw repository rows."""
+    if isinstance(item, Mapping):
+        return item.get(name)
+    return getattr(item, name, None)
 
 
 class ExcelExporter:
@@ -102,15 +110,15 @@ class ExcelExporter:
         rows = [
             ("Document Number", document.document_number),
             ("Vendor", document.vendor_name),
-            ("Document Type", document.document_type.value),
-            ("Status", document.status.value),
+            ("Document Type", getattr(document.document_type, "value", document.document_type)),
+            ("Status", getattr(document.status, "value", document.status)),
             ("Currency", document.currency),
             ("Subtotal", document.subtotal),
             ("Tax", document.tax_amount),
             ("Discount", document.discount_amount),
             ("Total", document.total_amount),
-            ("Amount Paid", document.amount_paid),
-            ("Amount Due", document.amount_due),
+            ("Amount Paid", document.paid_amount),
+            ("Amount Due", document.balance_due),
             ("Document Date", document.document_date),
             ("Due Date", document.due_date),
         ]
@@ -181,14 +189,14 @@ class ExcelExporter:
 
         for item in line_items:
 
-            sheet.cell(row=row, column=1).value = item.description
-            sheet.cell(row=row, column=2).value = item.quantity
-            sheet.cell(row=row, column=3).value = item.unit_price
-            sheet.cell(row=row, column=4).value = item.amount
-            sheet.cell(row=row, column=5).value = item.tax_amount
-            sheet.cell(row=row, column=6).value = item.discount
-            sheet.cell(row=row, column=7).value = item.category
-            sheet.cell(row=row, column=8).value = item.sku
+            sheet.cell(row=row, column=1).value = _value(item, "description")
+            sheet.cell(row=row, column=2).value = _value(item, "quantity")
+            sheet.cell(row=row, column=3).value = _value(item, "unit_price")
+            sheet.cell(row=row, column=4).value = _value(item, "amount")
+            sheet.cell(row=row, column=5).value = _value(item, "tax_amount")
+            sheet.cell(row=row, column=6).value = _value(item, "discount")
+            sheet.cell(row=row, column=7).value = _value(item, "category")
+            sheet.cell(row=row, column=8).value = _value(item, "sku")
 
             row += 1
 

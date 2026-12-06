@@ -12,7 +12,8 @@ code) are left untouched, including manually renamed or deactivated rows.
 from __future__ import annotations
 
 from uuid import UUID
-from app.core.db import execute
+from app.core.error_handler import AppError
+from app.services.ap.mutation_service import APMutationService
 
 # A deliberately small, standard small-business chart. Codes follow the usual
 # US convention: 1xxx assets, 2xxx liabilities, 3xxx equity, 4xxx revenue,
@@ -52,37 +53,14 @@ def missing_starter_accounts(existing_codes: set[str]) -> list[dict]:
     return [account for account in STARTER_ACCOUNTS if account["account_code"] not in existing_codes]
 
 
-async def seed_starter_chart_of_accounts(org_id: UUID, db=None) -> dict:
-    """Insert the starter chart for an organization, skipping existing codes.
-
-    `db` is injectable so the behavior can be tested without Supabase.
-    """
-    if db is None:
-        from app.core.supabase import get_supabase
-
-        db = get_supabase()
-
-    rows = (
-        (await execute(db.table("chart_of_accounts")
-        .select("account_code")
-        .eq("org_id", str(org_id))))
-        .data
-        or []
-    )
-    existing_codes = {str(row.get("account_code")) for row in rows}
-    missing = missing_starter_accounts(existing_codes)
-
-    if missing:
-        payload = [
-            {
-                **account,
-                "org_id": str(org_id),
-                "is_active": True,
-                "is_postable": True,
-                "source": "starter",
-            }
-            for account in missing
-        ]
-        await execute(db.table("chart_of_accounts").insert(payload))
-
-    return {"created": len(missing), "skipped": len(STARTER_ACCOUNTS) - len(missing)}
+async def seed_starter_chart_of_accounts(org_id: UUID, db=None, *, actor_id: UUID) -> dict:
+    """Seed and audit atomically; no table-write or older-adapter fallback."""
+    result = await APMutationService(db=db).seed_chart(org_id=org_id, actor_id=actor_id)
+    created, skipped = result.get("created"), result.get("skipped")
+    if (set(result) != {"created", "skipped"}
+            or not isinstance(created, int) or isinstance(created, bool)
+            or not isinstance(skipped, int) or isinstance(skipped, bool)
+            or created < 0 or skipped < 0 or created + skipped != len(STARTER_ACCOUNTS)):
+        raise AppError("Starter chart persistence unavailable", code="AP_MUTATION_FAILED",
+                       status_code=500, retryable=False)
+    return result

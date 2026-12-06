@@ -25,6 +25,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from functools import partial
 from typing import Any, Awaitable, TypeVar
 
@@ -61,9 +62,10 @@ async def run_db(func, /, *args, **kwargs) -> Any:
     """
 
     loop = asyncio.get_running_loop()
+    context = copy_context()
     return await loop.run_in_executor(
         _get_executor(),
-        partial(func, *args, **kwargs),
+        partial(context.run, func, *args, **kwargs),
     )
 
 

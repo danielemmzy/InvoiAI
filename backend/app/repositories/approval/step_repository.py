@@ -8,7 +8,6 @@ No business logic.
 ============================================================
 """
 
-
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -109,8 +108,10 @@ class ApprovalStepRepository(BaseRepository):
         payload = self.mapper.to_update(data)
         payload["updated_at"] = datetime.now(UTC)
 
-        query = self.table().update(payload).in_(
-            "id", [str(step_id) for step_id in step_ids]
+        query = (
+            self.table()
+            .update(payload)
+            .in_("id", [str(step_id) for step_id in step_ids])
         )
         if org_id is not None:
             query = query.eq("org_id", str(org_id))
@@ -118,21 +119,29 @@ class ApprovalStepRepository(BaseRepository):
 
         return self._many(response)
 
-    async def claim_group_step(self, step_id: UUID, user_id: UUID) -> ApprovalStep | None:
-        """Atomically claim an unclaimed pending group step."""
+    async def claim_group_step(
+        self, step_id: UUID, user_id: UUID
+    ) -> ApprovalStep | None:
+        """Claim and append history/compliance audit in one serialized transaction."""
+        step = await self.get_step(step_id)
+        if step is None:
+            return None
         response = await execute(
-            self.table()
-            .update({
-                "approver_id": str(user_id),
-                "claimed_by": str(user_id),
-                "claimed_at": datetime.now(UTC).isoformat(),
-                "updated_at": datetime.now(UTC).isoformat(),
-            })
-            .eq("id", str(step_id))
-            .eq("decision", ApprovalDecision.PENDING.value)
-            .is_("claimed_by", "null")
+            self.db.rpc(
+                "mutate_approval_workflow_with_audit",
+                {
+                    "p_org_id": str(step.org_id),
+                    "p_workflow_id": str(step.workflow_id),
+                    "p_actor_id": str(user_id),
+                    "p_action": "claim",
+                    "p_step_id": str(step_id),
+                    "p_data": {},
+                },
+            )
         )
-        return self._one(response)
+        if not response.data:
+            return None
+        return await self.get_step(step_id)
 
     async def delete_step(
         self,
@@ -297,11 +306,11 @@ class ApprovalStepRepository(BaseRepository):
         )
 
     async def delegate(
-    self,
-    step_id: UUID,
-    delegated_to: UUID,
-    reason: str | None = None,
-) -> ApprovalStep | None:
+        self,
+        step_id: UUID,
+        delegated_to: UUID,
+        reason: str | None = None,
+    ) -> ApprovalStep | None:
 
         values = {
             "decision": ApprovalDecision.DELEGATED.value,
@@ -368,6 +377,7 @@ class ApprovalStepRepository(BaseRepository):
         )
 
         return response.count or 0
+
     async def list_due_for_reminder(
         self,
         org_id: UUID,

@@ -6,6 +6,7 @@ from app.core.enum.database import (
     DocumentStatus,
     PipelineStage,
 )
+from app.core.error_handler import DocumentNotFoundError
 
 from app.models.domain.document import Document
 from app.repositories.document.document_repository import DocumentRepository
@@ -85,9 +86,7 @@ class DocumentService:
         )
 
         if document is None:
-            raise ValueError(
-                "Document not found."
-            )
+            raise DocumentNotFoundError()
 
         return document
 
@@ -425,6 +424,18 @@ class DocumentService:
         )
 
         return document is not None
+
+    async def get_by_ingestion_identity(
+        self,
+        org_id: UUID,
+        identity: str,
+    ) -> Document | None:
+        """The document created by one ingestion operation, if it exists."""
+
+        return await self.repository.get_document_by_ingestion_identity(
+            org_id,
+            identity,
+        )
 
     async def find_duplicate(
         self,

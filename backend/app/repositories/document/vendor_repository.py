@@ -32,6 +32,26 @@ class VendorRepository(BaseRepository, ExternalSyncMixin):
 
     mapper = VendorMapper
 
+    #: Columns PostgreSQL computes itself. `vendors.normalized_name` is
+    #: `GENERATED ALWAYS AS (normalize_vendor_name(name))` in the deployed schema, and the
+    #: database refuses an explicit value on insert (428C9) and any SET at all ("can only be
+    #: updated to DEFAULT"). The domain model still carries the field because reads include
+    #: it, so every write payload has to be filtered rather than the model trimmed.
+    database_derived_columns = frozenset({"normalized_name"})
+
+    def _writable(self, payload: dict) -> dict:
+        return {
+            key: value
+            for key, value in payload.items()
+            if key not in self.database_derived_columns
+        }
+
+    async def create(self, data):
+        return await super().create(self._writable(self.mapper.to_insert(data)))
+
+    async def update(self, record_id, data):
+        return await super().update(record_id, self._writable(self.mapper.to_update(data)))
+
     # =========================================================
     # Lookups
     # =========================================================
@@ -141,7 +161,7 @@ class VendorRepository(BaseRepository, ExternalSyncMixin):
                         "phone": vendor.phone,
                         "website": vendor.website,
                         "tax_id": vendor.tax_id,
-                        "normalized_name": vendor.normalized_name,
+                        # `normalized_name` is database-derived (INV-F75); never written.
                         "provider": vendor.provider.value,
                         "external_id": vendor.external_id,
                         "metadata": vendor.metadata,
@@ -159,6 +179,89 @@ class VendorRepository(BaseRepository, ExternalSyncMixin):
 
     async def create_vendor(self, vendor: Vendor) -> Vendor:
         return await self.create(vendor)
+
+    @staticmethod
+    def _rpc_row(response) -> dict | None:
+        data = response.data
+        if isinstance(data, list):
+            data = data[0] if data else None
+        if isinstance(data, dict):
+            for key in (
+                "create_vendor_with_audit",
+                "update_vendor_with_audit",
+                "set_vendor_preferred_with_audit",
+            ):
+                if key in data:
+                    data = data[key]
+                    break
+        return data if isinstance(data, dict) else None
+
+    async def create_vendor_with_audit(
+        self,
+        *,
+        org_id: UUID,
+        actor_id: UUID,
+        payload: dict,
+    ) -> Vendor | None:
+        """Create the vendor and its audit row in one caller-bound transaction."""
+        response = await execute(
+            self.db.rpc(
+                "create_vendor_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_actor_id": str(actor_id),
+                    "p_payload": payload,
+                },
+            )
+        )
+        row = self._rpc_row(response)
+        return self.mapper.to_domain(row) if row else None
+
+    async def update_vendor_with_audit(
+        self,
+        *,
+        org_id: UUID,
+        vendor_id: UUID,
+        actor_id: UUID,
+        changes: dict,
+    ) -> Vendor | None:
+        """Update the vendor and persist its audit row in one transaction."""
+        response = await execute(
+            self.db.rpc(
+                "update_vendor_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_vendor_id": str(vendor_id),
+                    "p_actor_id": str(actor_id),
+                    "p_changes": changes,
+                },
+            )
+        )
+        row = self._rpc_row(response)
+        return self.mapper.to_domain(row) if row else None
+
+    async def set_preferred_with_audit(
+        self,
+        *,
+        org_id: UUID,
+        vendor_id: UUID,
+        actor_id: UUID,
+        preferred: bool,
+    ) -> Vendor | None:
+        """Set the preferred flag and persist its audit row in one transaction."""
+        response = await execute(
+            self.db.rpc(
+                "set_vendor_preferred_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_vendor_id": str(vendor_id),
+                    "p_actor_id": str(actor_id),
+                    "p_preferred": preferred,
+                },
+            )
+        )
+        row = self._rpc_row(response)
+        return self.mapper.to_domain(row) if row else None
 
     async def create_from_integration(
         self,
@@ -242,6 +345,37 @@ class VendorRepository(BaseRepository, ExternalSyncMixin):
         )
 
         return self._many(response)
+
+    async def mutate_with_audit(
+        self,
+        *,
+        org_id: UUID,
+        vendor_id: UUID,
+        actor_id: UUID,
+        action: str,
+        reason: str | None = None,
+    ) -> Vendor | None:
+        """Deactivate/block/unblock and persist the audit row in one transaction."""
+        response = await execute(
+            self.db.rpc(
+                "mutate_vendor_with_audit",
+                {
+                    "p_org_id": str(org_id),
+                    "p_vendor_id": str(vendor_id),
+                    "p_actor_id": str(actor_id),
+                    "p_action": action,
+                    "p_reason": reason,
+                },
+            )
+        )
+        data = response.data
+        if isinstance(data, list):
+            data = data[0] if data else None
+        if isinstance(data, dict) and "mutate_vendor_with_audit" in data:
+            data = data["mutate_vendor_with_audit"]
+        if not isinstance(data, dict):
+            return None
+        return self.mapper.to_domain(data)
 
     async def set_preferred(
         self,

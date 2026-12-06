@@ -30,6 +30,7 @@ class APExceptionType(StrEnum):
     BUDGET_EXCEEDED = "budget_exceeded"
     CURRENCY_MISMATCH = "currency_mismatch"
     AMOUNT_EXCEEDS_PO = "amount_exceeds_po"
+    OVER_RECEIPT = "over_receipt"
     VENDOR_BLOCKED = "vendor_blocked"
     COMPLIANCE_VIOLATION = "compliance_violation"
 
