@@ -81,6 +81,10 @@ jobs:
 
       - name: Run Tests
         env:
+          # Every value is synthetic. The suite needs the same configuration shape a deployment
+          # has, so the settings object can be built: without TOKEN_ENCRYPTION_KEY the token
+          # service cannot seal anything and the upload/payment journeys cannot run at all.
+          ENVIRONMENT: testing
           OPENAI_API_KEY: test
           SECRET_KEY: test-secret-key-for-unit-tests-only
           SUPABASE_URL: https://example.supabase.co
@@ -88,6 +92,13 @@ jobs:
           SUPABASE_SERVICE_KEY: synthetic-service-key
           STRIPE_SECRET_KEY: test
           STRIPE_WEBHOOK_SECRET: test
+          TOKEN_ENCRYPTION_KEY: aW52b2lhaS1jaS10ZXN0LWtleS0zMi1ieXRlcy1hYmM=
+          REDIS_URL: redis://localhost:6379/0
+          SCHEDULER_LOCK_ENABLED: "false"
+          SMTP_HOST: smtp.invalid
+          SMTP_SENDER_EMAIL: test@invoiai.invalid
+          GOOGLE_LOCATION: global
+          GOOGLE_PROCESSOR_ID: synthetic
           INVOIA_TEST_PG_BIN: /usr/lib/postgresql/16/bin
 
         run: |
