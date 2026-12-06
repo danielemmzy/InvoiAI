@@ -12,6 +12,9 @@ import toast from "react-hot-toast";
 import { documentsApi } from "@/api/documents";
 import type { UploadResponse } from "@/types";
 import { useAppStore } from "@/store/useAppStore";
+import { UploadOperationRegistry } from "@/lib/upload-operation";
+
+const uploadOperations = new UploadOperationRegistry();
 
 /* ============================================================
    TYPES
@@ -161,6 +164,8 @@ export function useUpload(): UseUploadResult {
           financialAccountId,
           allowDuplicate = false,
         }) => {
+          const workspaceId = useAppStore.getState().activeWorkspace?.id;
+          const operation = { files: [file], fields: { industry, documentType, financialAccountId, allowDuplicate, workspaceId } };
           setUploadProgress(5);
 
           const result =
@@ -178,6 +183,7 @@ export function useUpload(): UseUploadResult {
               documentType,
               financialAccountId,
               allowDuplicate,
+              uploadOperations.getOrCreate(operation),
             );
 
           setUploadProgress(100);
@@ -186,7 +192,8 @@ export function useUpload(): UseUploadResult {
         },
 
       onSuccess:
-        (data) => {
+        (data, variables) => {
+          uploadOperations.complete({ files: [variables.file], fields: { industry: variables.industry, documentType: variables.documentType, financialAccountId: variables.financialAccountId, allowDuplicate: variables.allowDuplicate ?? false, workspaceId: useAppStore.getState().activeWorkspace?.id } });
           setUploadProgress(0);
 
           setDuplicate(null);
@@ -379,6 +386,8 @@ export function useBatchUpload(): UseBatchUploadResult {
           industry,
           allowDuplicate = false,
         }) => {
+          const workspaceId = useAppStore.getState().activeWorkspace?.id;
+          const operation = { files, fields: { industry, allowDuplicate, workspaceId } };
           setUploadProgress(5);
 
           const result =
@@ -394,6 +403,7 @@ export function useBatchUpload(): UseBatchUploadResult {
                 );
               },
               allowDuplicate,
+              uploadOperations.getOrCreate(operation),
             );
 
           setUploadProgress(100);
@@ -406,6 +416,7 @@ export function useBatchUpload(): UseBatchUploadResult {
           data,
           variables,
         ) => {
+          uploadOperations.complete({ files: variables.files, fields: { industry: variables.industry, allowDuplicate: variables.allowDuplicate ?? false, workspaceId: useAppStore.getState().activeWorkspace?.id } });
           setUploadProgress(0);
 
           /*

@@ -206,6 +206,43 @@ export const integrationsApi = {
   disconnect: async (id: string) => { await client.delete(`/integrations/${id}`); },
 };
 
+export type ErpSyncState = "pending" | "claimed" | "succeeded" | "failed" | "ambiguous" | "abandoned";
+export interface ErpSyncAttempt {
+  attempt_id: string;
+  provider: "xero" | "quickbooks";
+  state: ErpSyncState;
+  attempt_number: number;
+  correlation_id: string | null;
+  document_id: string;
+  external_bill_id: string | null;
+  error_code: string | null;
+  message: string | null;
+  retryable: boolean;
+  retry_blocked_reason: string | null;
+  next_attempt_at: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+export interface ErpSyncHistory {
+  items: ErpSyncAttempt[];
+  next_cursor: string | null;
+  total: number | null;
+}
+export interface ErpSyncRetryResult {
+  document_id: string;
+  requested: boolean;
+  reason: string | null;
+  attempt_id: string | null;
+}
+export const erpSyncApi = {
+  list: async (params: { document_id?: string; provider?: "xero" | "quickbooks"; state?: ErpSyncState; limit?: number; cursor?: string }) =>
+    (await client.get<ErpSyncHistory>("/ap/erp-sync", { params })).data,
+  get: async (attemptId: string) => (await client.get<ErpSyncAttempt>(`/ap/erp-sync/${encodeURIComponent(attemptId)}`)).data,
+  forDocument: async (documentId: string) => (await client.get<ErpSyncHistory>(`/ap/erp-sync/documents/${encodeURIComponent(documentId)}`)).data,
+  retry: async (documentId: string) => (await client.post<ErpSyncRetryResult>(`/ap/erp-sync/documents/${encodeURIComponent(documentId)}/retry`)).data,
+};
+
 export type IntegrationProvider = "quickbooks" | "xero" | "sage";
 export interface SupplierImportResult {
   total: number;

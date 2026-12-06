@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { readSupplierImportSummary } from "@/lib/supplierSync";
+import { erpSyncApi, type ErpSyncAttempt, type ErpSyncState } from "@/api/ap";
 
 export default function IntegrationsPage() {
   const q = useIntegrations(); const sync = useSyncChartOfAccounts(); const supplierSync = useSyncSuppliers();
@@ -23,6 +24,14 @@ export default function IntegrationsPage() {
   const [rate, setRate] = useState("0"); const [sourceCode, setSourceCode] = useState("");
   const [externalId, setExternalId] = useState(""); const [externalName, setExternalName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [syncProvider, setSyncProvider] = useState<"" | "xero" | "quickbooks">("");
+  const [syncState, setSyncState] = useState<"" | ErpSyncState>("");
+  const [selectedAttempt, setSelectedAttempt] = useState<ErpSyncAttempt | null>(null);
+  const syncHistory = useQuery({
+    queryKey: ["erp-sync-history", workspaceId, syncProvider, syncState],
+    queryFn: () => erpSyncApi.list({ provider: syncProvider || undefined, state: syncState || undefined, limit: 25 }),
+    enabled: Boolean(workspaceId),
+  });
   const reloadMappings = () => queryClient.invalidateQueries({ queryKey: ["accounting-tax-mappings", workspaceId] });
   async function saveMapping(e: React.FormEvent) {
     e.preventDefault(); const parsed = Number(rate);
@@ -59,6 +68,25 @@ export default function IntegrationsPage() {
         </div>
       )}
     </section>
+    <section className="panel" style={{ marginTop: 24, padding: 24 }} aria-labelledby="erp-sync-history-title">
+      <div className="eyebrow">Accounts payable</div><h2 id="erp-sync-history-title">ERP synchronization history</h2>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", margin: "16px 0" }}>
+        <label>Provider <select className="input" value={syncProvider} onChange={(event) => setSyncProvider(event.target.value as typeof syncProvider)}><option value="">All supported providers</option><option value="xero">Xero</option><option value="quickbooks">QuickBooks</option></select></label>
+        <label>Status <select className="input" value={syncState} onChange={(event) => setSyncState(event.target.value as typeof syncState)}><option value="">All statuses</option>{(["pending", "claimed", "succeeded", "failed", "ambiguous", "abandoned"] as const).map((state) => <option key={state} value={state}>{state}</option>)}</select></label>
+      </div>
+      {syncHistory.isLoading ? <p role="status">Loading synchronization history…</p>
+        : syncHistory.isError ? <div role="alert"><p>{getErrorMessage(syncHistory.error, "Synchronization history is unavailable.")}</p><button className="btn-secondary" onClick={() => void syncHistory.refetch()}>Try again</button></div>
+          : !syncHistory.data?.items.length ? <p role="status">No synchronization attempts match these filters.</p>
+            : <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}><thead><tr><th align="left">Provider</th><th align="left">State</th><th align="left">Document</th><th align="left">Accounting bill</th><th align="left">Attempt</th><th align="left">Created</th><th></th></tr></thead><tbody>{syncHistory.data.items.map((attempt) => <tr key={attempt.attempt_id}>
+              <td>{attempt.provider === "quickbooks" ? "QuickBooks" : "Xero"}</td><td>{attempt.state}</td><td>{attempt.document_id}</td><td>{attempt.external_bill_id || "—"}</td><td>{attempt.attempt_number}</td><td>{new Date(attempt.created_at).toLocaleString()}</td><td><button className="btn-secondary" onClick={() => setSelectedAttempt(attempt)}>Details</button></td>
+            </tr>)}</tbody></table></div>}
+      {syncHistory.data?.next_cursor && <p role="status" style={{ marginTop: 12 }}>More history is available. Cursor pagination is not enabled until the live ordering contract is verified.</p>}
+    </section>
+    {selectedAttempt && <div role="dialog" aria-modal="true" aria-labelledby="sync-attempt-title" className="panel" style={{ position: "fixed", inset: "10% 5% auto auto", width: "min(560px, 90vw)", zIndex: 100, padding: 24, boxShadow: "0 18px 60px rgba(16,21,45,.2)" }}>
+      <h2 id="sync-attempt-title">Synchronization attempt</h2><dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "8px 16px", margin: "18px 0" }}>
+        <dt>Attempt</dt><dd>{selectedAttempt.attempt_id}</dd><dt>Provider</dt><dd>{selectedAttempt.provider}</dd><dt>State</dt><dd>{selectedAttempt.state}</dd><dt>Correlation</dt><dd>{selectedAttempt.correlation_id || "—"}</dd><dt>Message</dt><dd>{selectedAttempt.message || "No safe message provided."}</dd><dt>Reason blocked</dt><dd>{selectedAttempt.retry_blocked_reason || "—"}</dd><dt>Next attempt</dt><dd>{selectedAttempt.next_attempt_at ? new Date(selectedAttempt.next_attempt_at).toLocaleString() : "—"}</dd>
+      </dl><button className="btn-secondary" onClick={() => setSelectedAttempt(null)}>Close</button>
+    </div>}
     <section className="panel" style={{ marginTop: 24, padding: 24 }}><div className="eyebrow">Accounts payable</div><h2>Tax-code mappings</h2><p className="page-subtitle">Map the invoice tax rate/code to the corresponding tax code in each accounting provider. Use the external ID from your provider. Apply the database migration before saving.</p>
       <form onSubmit={saveMapping} style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginTop:16 }}>
         <label>Provider<select className="input" value={provider} onChange={e=>setProvider(e.target.value as "quickbooks"|"xero")}><option value="quickbooks">QuickBooks</option><option value="xero">Xero</option></select></label>

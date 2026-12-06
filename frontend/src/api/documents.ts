@@ -140,6 +140,7 @@ export const documentsApi = {
     documentType?: string,
     financialAccountId?: string,
     allowDuplicate = false,
+    idempotencyKey?: string,
   ): Promise<UploadResponse> => {
     const formData =
       new FormData();
@@ -186,6 +187,7 @@ export const documentsApi = {
           headers: {
             "Content-Type":
               "multipart/form-data",
+            ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
           },
 
           onUploadProgress:
@@ -321,6 +323,7 @@ export const documentsApi = {
       progress: number,
     ) => void,
     allowDuplicate = false,
+    idempotencyKey?: string,
   ): Promise<BatchUploadResponse> => {
     const formData =
       new FormData();
@@ -361,6 +364,7 @@ export const documentsApi = {
           headers: {
             "Content-Type":
               "multipart/form-data",
+            ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
           },
 
           onUploadProgress:
