@@ -33,6 +33,8 @@ frontend/.yarn/*
 !frontend/.yarn/versions
 
 frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
 
 frontend/.env
 frontend/.env.local

@@ -14,6 +14,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { User } from "@/types";
 import type { WorkspaceSummary } from "@/types/workspace";
+import { advanceSessionEpoch } from "@/lib/request-context";
 
 interface AppState {
   user: User | null;
@@ -43,6 +44,9 @@ export const useAppStore = create<AppState>()(
       activeWorkspace: null,
 
       setAuth: (user) => {
+        if (typeof window !== "undefined") {
+          advanceSessionEpoch(localStorage);
+        }
         set({
           user,
           isAuthenticated: true,
@@ -64,6 +68,7 @@ export const useAppStore = create<AppState>()(
 
       logout: () => {
         if (typeof window !== "undefined") {
+          advanceSessionEpoch(localStorage);
           localStorage.removeItem("invoiai-store");
           localStorage.removeItem("active_workspace_id");
         }

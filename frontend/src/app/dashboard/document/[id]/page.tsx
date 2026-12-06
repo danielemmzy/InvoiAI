@@ -18,7 +18,7 @@ import DocumentProcessingTimeline from "@/components/documents/DocumentProcessin
 import { useDocument, useDocumentIntelligence } from "@/hooks/useDocuments";
 import { useExport } from "@/hooks/useExport";
 import { apApi } from "@/api/ap";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { getConfidenceBadge } from "@/lib/utils";
 import { documentsApi } from "@/api/documents";
@@ -26,6 +26,7 @@ import { getErrorMessage } from "@/api/client";
 import APMatchingPanel from "@/components/documents/APMatchingPanel";
 import PaymentLifecyclePanel from "@/components/ap/PaymentLifecyclePanel";
 import DocumentCaptureEditor from "@/components/documents/DocumentCaptureEditor";
+import { canReviewIntakeDocument, getIntakeReviewStatus, type IntakeReviewDecision } from "@/lib/intake-review";
 
 type Issue = { title: string; text: string; high: boolean };
 type ModuleResult = {
@@ -290,10 +291,11 @@ export default function DocumentPage() {
   const { data, isLoading, isError } = useDocument(id);
   const intelligence = useDocumentIntelligence(id);
   const { downloadExcel, isDownloadingExcel, downloadCsv, isDownloadingCsv, exportToSheets, isExportingToSheets } = useExport();
-  const [runningAP, setRunningAP] = useState(false);
+  const runningAP = false;
   const [runningAnalysis, setRunningAnalysis] = useState(false);
   const [reviewing, setReviewing] = useState(false);
-  const [reviewState, setReviewState] = useState<string | null>(null);
+  const reviewInFlight = useRef(false);
+  const [reviewState, setReviewState] = useState<IntakeReviewDecision | null>(null);
   const [apStatus, setApStatus] = useState<Awaited<ReturnType<typeof apApi.getStatus>> | null>(null);
   const [apStarted, setApStarted] = useState(false);
   const requestStateKey = `${searchParams.get("ap") ?? ""}:${searchParams.get("edit") ?? ""}`;
@@ -373,7 +375,9 @@ export default function DocumentPage() {
   const isProcessing = intelligenceStatus === "queued" || intelligenceStatus === "processing";
   const isCapturing = captureStatus === "pending" || captureStatus === "processing";
   const captureReady = captureStatus === "complete";
-  const isAccepted = captureReady;
+  const intakeReviewStatus = getIntakeReviewStatus(humanReviewStatus, reviewState);
+  const canSubmitIntakeReview = canReviewIntakeDocument(intakeReviewStatus, captureReady, reviewing);
+  const isAccepted = intakeReviewStatus === "accepted";
   const analysisReady = intelligenceStatus === "complete" && !!analysis;
   const workflowUnlocked = captureReady;
   const moduleResults = analysis?.module_results || {};
@@ -390,21 +394,26 @@ export default function DocumentPage() {
   const isImage = sourceMimeType.startsWith("image/") || ["png", "jpg", "jpeg", "webp", "gif"].includes(String(source?.file_type || "").toLowerCase());
 
   const review = async (decision: "approve" | "reject") => {
+    if (reviewInFlight.current) return;
+    reviewInFlight.current = true;
     setReviewing(true);
     try {
       await documentsApi.review(id, decision);
       if (decision === "reject") {
-        toast.success("Document declined and removed.");
+        toast.success("Document declined and archived.");
         router.replace("/dashboard/history");
         router.refresh();
         return;
       }
-      setReviewState("approved");
+      setReviewState("accepted");
       await intelligence.refetch();
       toast.success("Document accepted. You can now run AI Analysis or AP Automation.");
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, "Review could not be saved."));
-    } finally { setReviewing(false); }
+    } finally {
+      reviewInFlight.current = false;
+      setReviewing(false);
+    }
   };
 
   const markLiveProcessing = () => {
@@ -501,6 +510,28 @@ export default function DocumentPage() {
       />}
 
       {isFailed && <div className="warning-box"><AlertTriangle size={16} color="#C0392B"/><div><div className="warning-title">Document Intelligence failed</div><p className="warning-text">{processing?.error_message || "InvoiAI could not finish the analysis."}</p></div></div>}
+
+      {captureReady && intakeReviewStatus === "pending" && (
+        <section className="card" aria-label="Document intake review" style={{ marginBottom: 16, padding: 20, background: "#FFFFFF", borderColor: "#DCE3F7" }}>
+          <div className="section-card-header" style={{ background: "#FFFFFF", borderColor: "#DCE3F7" }}>
+            <div>
+              <div className="section-card-name">Intake review</div>
+              <div className="muted" style={{ marginTop: 4 }}>This decision is separate from invoice approval.</div>
+            </div>
+            <div className="doc-actions">
+              <button className="doc-action" onClick={() => void review("reject")} disabled={!canSubmitIntakeReview} aria-busy={reviewing}>
+                {reviewing ? "Saving…" : "Decline & archive"}
+              </button>
+              <button className="doc-action primary" onClick={() => void review("approve")} disabled={!canSubmitIntakeReview} aria-busy={reviewing}>
+                {reviewing ? "Saving…" : "Accept document"}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+      {captureReady && intakeReviewStatus === "accepted" && (
+        <div className="soft-notice" role="status" style={{ marginBottom: 16 }}>Accepted for intake. Financial approval remains a separate AP workflow.</div>
+      )}
 
       {workflowUnlocked && !isProcessing && !analysisReady && !isFailed && (
         <div className="card" style={{ marginBottom: 16, padding: 24, border: "1px solid #DDE8DF" }}>

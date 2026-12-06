@@ -8,6 +8,7 @@ import { authApi } from "@/api/auth";
 import { workspacesApi } from "@/api/workspaces";
 import { useAppStore } from "@/store/useAppStore";
 import { consumePostLoginPath, getErrorMessage, rememberPostLoginPath } from "@/api/client";
+import { advanceSessionEpoch } from "@/lib/request-context";
 
 function isEmailVerificationRequired(error: unknown): boolean {
   const detail = (
@@ -86,7 +87,7 @@ export function useAuth() {
    */
 
   const signupMutation = useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       firstName,
       lastName,
       email,
@@ -98,16 +99,22 @@ export function useAuth() {
       email: string;
       password: string;
       mobile?: string;
-    }) =>
-      authApi.signup({
+    }) => {
+      const result = await authApi.signup({
         first_name: firstName,
         last_name: lastName,
         email,
         password,
         mobile: mobile?.trim() || undefined,
-      }),
+      });
+      if (!result.requires_email_verification && typeof window !== "undefined") {
+        advanceSessionEpoch(localStorage);
+      }
+      return result;
+    },
 
     onSuccess: async (result) => {
+      queryClient.clear();
       /*
        * Normal production path.
        *
@@ -194,9 +201,15 @@ export function useAuth() {
     }: {
       email: string;
       password: string;
-    }) => authApi.login(email, password),
+    }) => authApi.login(email, password).then((result) => {
+      if (typeof window !== "undefined") {
+        advanceSessionEpoch(localStorage);
+      }
+      return result;
+    }),
 
     onSuccess: async (result) => {
+      queryClient.clear();
       if (result.mfa_enrollment_required || result.mfa_challenge_required) {
         router.replace(
           result.mfa_enrollment_required ? "/mfa?mode=enroll" : "/mfa?step_up=1",

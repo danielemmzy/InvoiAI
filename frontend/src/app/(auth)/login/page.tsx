@@ -60,8 +60,9 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="form-group">
-              <label className="form-label">Email address</label>
+              <label className="form-label" htmlFor="login-email">Email address</label>
               <input
+                id="login-email"
                 {...register("email")}
                 type="email"
                 placeholder="you@company.com"

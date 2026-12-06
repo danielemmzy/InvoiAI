@@ -4,6 +4,12 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 import { mfaRedirectFor } from "@/lib/mfa-redirect";
+import {
+  advanceSessionEpoch,
+  isRequestContextCurrent,
+  readSessionEpoch,
+  type RequestContext,
+} from "@/lib/request-context";
 
 const BASE_URL = "/api/bff";
 
@@ -44,6 +50,25 @@ function isAuthEndpoint(
 }
 
 const RETURN_TO_KEY = "invoiai:return-after-login";
+
+type ContextAxiosConfig = InternalAxiosRequestConfig & {
+  _requestContext?: RequestContext;
+};
+
+function getCurrentRequestWorkspace(): string | null {
+  return localStorage.getItem("active_workspace_id");
+}
+
+function isCurrentRequestContext(context: RequestContext | undefined): boolean {
+  return (
+    !context ||
+    isRequestContextCurrent(
+      context,
+      localStorage,
+      getCurrentRequestWorkspace(),
+    )
+  );
+}
 
 /** Remember the current protected screen before an expired session sends the user to login. */
 export function rememberPostLoginPath(): void {
@@ -160,6 +185,11 @@ client.interceptors.request.use(
         "active_workspace_id",
       );
 
+    (config as ContextAxiosConfig)._requestContext = {
+      sessionEpoch: readSessionEpoch(localStorage),
+      workspaceId,
+    };
+
     if (workspaceId) {
       config.headers[
         "X-Org-Id"
@@ -190,7 +220,13 @@ client.interceptors.request.use(
    ============================================================ */
 
 client.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const context = (response.config as ContextAxiosConfig)._requestContext;
+    if (!isCurrentRequestContext(context)) {
+      return Promise.reject(new axios.CanceledError("Request context changed while the request was in flight."));
+    }
+    return response;
+  },
 
   async (error: AxiosError) => {
     const original =
@@ -204,6 +240,10 @@ client.interceptors.response.use(
       return Promise.reject(
         error,
       );
+    }
+
+    if (!isCurrentRequestContext((original as ContextAxiosConfig)._requestContext)) {
+      return Promise.reject(error);
     }
 
     if (error.response?.status === 403) {
@@ -273,6 +313,8 @@ export function clearAuthStorage(): void {
   }
 
   removeLegacyBrowserTokens();
+
+  advanceSessionEpoch(localStorage);
 
   localStorage.removeItem(
     "invoiai-store",
