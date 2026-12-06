@@ -4,6 +4,12 @@ The current exports already cover 86 coded screens per the existing audit. The i
 
 **Priority meaning:** P0 = blocks safe essential AP workflow; P1 = coherent core workflow; P2 = operational usability; P3 = optional. Tasks marked “not ready” require a capability or product decision before Stitch work should depict the interaction.
 
+## Desktop design gap found during implementation
+
+| ID | Design task | Priority / scope | Route | Stitch generation brief and states | API limitations | Status |
+|---|---|---|---|---|---|---|
+| D-01 | Vendor credit apply and cancel dialogs | P1 / desktop; mobile design also needed | `/dashboard/vendors/[vendorId]` | Design one dialog family for choosing an invoice and applying an amount up to the credit balance, plus cancelling an unused credit with a required reason. Include loading, no eligible invoices, paging/search, invalid amount, submitting, API validation error, success, and permission-denied states. Display invoice total only; do not imply it is the outstanding balance. | `GET /ap/dashboard/invoices` supports vendor/currency/search/paging; `POST /vendors/credits/{id}/apply` and `/cancel` exist. Server validates remaining bill balance and permissions. | Provisional accessible dialogs implemented from existing components; no dedicated desktop or mobile Stitch reference. Generate design before visual approval. |
+
 ## Batch M1 — Mobile AP review and decision flow (first recommended Stitch batch)
 
 | ID | Design task | Priority / scope | Route | Why / content and interactions | Required states | Related APIs / limitations | Existing reference / readiness |

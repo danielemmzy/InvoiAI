@@ -1,6 +1,6 @@
 # Frontend route and API contract matrix
 
-**Audit date:** 2026-12-05
+**Audit date:** 2026-12-06
 **Branch:** `feat/stitch-frontend-integration`
 **Evidence:** static inspection of `frontend/src/app`, `frontend/src/api`, `frontend/src/hooks`, relevant components and the existing Stitch implementation handoff.
 **Status:** This is a source-code contract map, not live VPS/OpenAPI or authenticated-browser verification. The machine-readable record is [FRONTEND_API_CONTRACT_MATRIX.json](FRONTEND_API_CONTRACT_MATRIX.json).
@@ -35,7 +35,7 @@
 | `/dashboard/ap/exceptions` | Implemented | AP exception APIs | Exception list/queue, resolve and waive. Exact live authorization and error behavior require staging test. |
 | `/dashboard/approvals` | Implemented | `approvalsApi`, approval hooks, groups | Pending/overdue/history, human decision and group claim. No direct reassignment API is claimed. |
 | `/dashboard/vendors` | Implemented | `vendorsApi` | Search/filter against returned vendor data. Do not infer external screening or verification. |
-| `/dashboard/vendors/{vendorId}` | Implemented with incomplete mutation UX | Vendors, PO, vendor-control APIs | Statement read-only; POs/credits/vendor document requests. Credit apply/cancel still use browser prompts; statement reconciliation is unsupported. Bank-change review is not independent bank verification. |
+| `/dashboard/vendors/{vendorId}` | Implemented; vendor-credit apply/cancel use accessible dialogs | Vendor statement, AP invoice list, credit, PO and vendor-control APIs | Credit candidates use `GET /ap/dashboard/invoices?vendor_id=…&currency=…`; API page/search supports paging and search. The UI excludes only AP states the checked-in credit service explicitly rejects, caps input at the API-returned credit balance, and leaves bill-balance/eligibility enforcement to the server. Apply/cancel use existing `POST /vendors/credits/{id}/apply` and `/cancel` operations. Frontend permission availability is not authoritative; server `vendors:manage` enforcement is required. Statement reconciliation is unsupported. Bank-change review is not independent bank verification. The Stitch supplier profile is desktop-only; credit action dialogs do not yet have dedicated Stitch references, and mobile remains unapproved. |
 | `/dashboard/purchase-orders` | Implemented | `purchaseOrdersApi` | API-supported list filters and offset pagination. |
 | `/dashboard/purchase-orders/{id}` | Implemented | PO API and receipt API | PO header/detail plus receipt evidence. PO line-level matching/variance is not supported by the header response. |
 | `/dashboard/ap/aging` | Implemented | AP summary and aging APIs | Filtered summary/aging rows. No immutable point-in-time snapshot contract. |
@@ -79,7 +79,7 @@ The JSON file contains the route records and typed operation catalogue, includin
 - The VPS schema/OpenAPI, live role permissions, tenant isolation, status enums, nullable fields, and error response details were not available. Compare these source declarations to the deployed contract before declaring integration complete.
 - Workspace scoping relies on the active workspace header plus backend enforcement. Review the few older hooks whose query keys were not confirmed to include workspace context; live switch-account checks are outstanding.
 - Signed source document URLs can expire; verify the screen's error state and whether the backend can issue a fresh URL.
-- Vendor credit apply/cancel are connected to API mutations but use `window.prompt`, an incomplete interaction that needs an approved Stitch form before replacing it.
+- Vendor credit apply/cancel are connected to API mutations through invoice-selection and reason dialogs. Browser tests cover those interactions with local synthetic BFF fixtures. The dialog structure is a functional implementation using existing product components/tokens, not a product-owner-approved Stitch design; request dedicated desktop/mobile credit-action designs before visual sign-off. The backend validates tenant, vendor, currency, status, available credit and bill balance; the frontend must not imply it can determine remaining bill balance.
 - Missing or unconnected capabilities include coding-rule simulation, COA sync-conflict resolution, sender-domain allowlisting/security administration, quarantine release/DLQ controls, worker pause/resume, supplier statement reconciliation, vendor disputes, immutable aging snapshots, and general invoice audit log.
 - Payment status/instruction contracts must never be presented as payment execution. No bank custody or transfer API is inferred.
 

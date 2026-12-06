@@ -11,10 +11,11 @@ import {
 } from "recharts";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
-import { useVendorStatement, useVendorDocumentRequests, useRequestVendorDocument, useVerifyBankChange, useVendorCredits, useCreateVendorCredit, useCancelVendorCredit, useApplyVendorCredit } from "@/hooks/useAP";
+import { useVendorStatement, useVendorDocumentRequests, useRequestVendorDocument, useVerifyBankChange, useVendorCredits, useCreateVendorCredit } from "@/hooks/useAP";
 import { usePurchaseOrders } from "@/hooks/useApprovalsInsightsPO";
 import { buildPurchaseOrderDetailHref } from "@/lib/purchaseOrderNavigation";
-import type { VendorDocumentRequest } from "@/api/ap";
+import type { VendorCredit, VendorDocumentRequest } from "@/api/ap";
+import VendorCreditActionDialog from "@/components/vendors/VendorCreditActionDialog";
 import styles from "./VendorDetailPage.module.css";
 
 const STATUS_COLORS = ["#1A1916", "#C8922A", "#8B6420", "#D8CFBB"];
@@ -45,8 +46,7 @@ function VendorDetailContent() {
   const purchaseOrders = usePurchaseOrders({ vendor_id: params.vendorId, limit: 5, offset: 0 });
   const credits = useVendorCredits(params.vendorId);
   const createCredit = useCreateVendorCredit(params.vendorId);
-  const cancelCredit = useCancelVendorCredit(params.vendorId);
-  const applyCredit = useApplyVendorCredit(params.vendorId);
+  const [creditAction, setCreditAction] = useState<{ kind: "apply" | "cancel"; credit: VendorCredit } | null>(null);
   const [creditForm, setCreditForm] = useState(false);
   const [creditAmount, setCreditAmount] = useState("");
   const [creditNumber, setCreditNumber] = useState("");
@@ -121,7 +121,50 @@ function VendorDetailContent() {
               <label style={{ gridColumn: "1 / -1" }}>Notes<textarea value={creditNotes} onChange={(e) => setCreditNotes(e.target.value)} rows={2} maxLength={4000} /></label>
               <div><button className="btn-primary" type="submit" disabled={createCredit.isPending || !creditAmount}>{createCredit.isPending ? "Saving…" : "Save credit"}</button></div>
             </form>}
-            {credits.isLoading ? <p>Loading credits…</p> : credits.isError ? <p>Could not load vendor credits. Refresh to retry.</p> : !credits.data?.length ? <EmptyState title="No vendor credits yet" message="Create a credit note to track its available balance and apply it to an open bill." /> : <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse" }}><thead><tr><th align="left">Credit note</th><th align="left">Issued</th><th align="left">Expires</th><th align="right">Original</th><th align="right">Available</th><th align="left">Status</th><th align="left">Actions</th></tr></thead><tbody>{credits.data.map((c) => <tr key={c.id} style={{ borderTop: "1px solid var(--border, #e5e1d8)" }}><td style={{ padding: "12px 6px" }}><strong>{c.credit_number || "Credit note"}</strong><div>{c.reason || c.notes || "—"}</div></td><td>{fmtDate(c.issued_at)}</td><td>{fmtDate(c.expires_at)}</td><td align="right">{money(Number(c.amount), c.currency)}</td><td align="right">{money(Number(c.remaining_amount), c.currency)}</td><td>{c.status.replaceAll("_", " ")}</td><td>{(c.status === "open" || c.status === "partially_applied") && Number(c.remaining_amount) > 0 && <><button className="btn-secondary" disabled={applyCredit.isPending} onClick={() => { const document_id = window.prompt("Enter the bill document ID to apply this credit to:"); if (!document_id?.trim()) return; const amountText = window.prompt(`Available credit: ${money(Number(c.remaining_amount), c.currency)}. Enter amount to apply:`); const amount = Number(amountText); if (Number.isFinite(amount) && amount > 0) applyCredit.mutate({ creditId: c.id, document_id: document_id.trim(), amount }); }}>Apply to bill</button>{Number(c.remaining_amount) === Number(c.amount) && <button className="btn-secondary" disabled={cancelCredit.isPending} onClick={() => { const reason = window.prompt("Why are you cancelling this credit?"); if (reason?.trim()) cancelCredit.mutate({ creditId: c.id, reason: reason.trim() }); }}>Cancel</button>}</>}{c.applications?.length ? <details><summary>{c.applications.length} application(s)</summary>{c.applications.map((a) => <div key={a.id}>Bill {a.document_id.slice(0,8)} · {money(Number(a.amount), a.currency)} · {fmtDate(a.created_at)}</div>)}{c.events?.map((ev: {id:string;event_type:string;created_at:string;details?:Record<string,unknown>}) => <div key={ev.id}>{ev.event_type.replaceAll("_", " ")} · {fmtDate(ev.created_at)}</div>)}</details> : c.events?.length ? <details><summary>Activity ({c.events.length})</summary>{c.events.map((ev: {id:string;event_type:string;created_at:string}) => <div key={ev.id}>{ev.event_type.replaceAll("_", " ")} · {fmtDate(ev.created_at)}</div>)}</details> : null}</td></tr>)}</tbody></table></div>}
+            {credits.isLoading ? (
+              <p>Loading credits…</p>
+            ) : credits.isError ? (
+              <p role="alert">Could not load vendor credits. Refresh to retry.</p>
+            ) : !credits.data?.length ? (
+              <EmptyState title="No vendor credits yet" message="Create a credit note to track its available balance and apply it to an open bill." />
+            ) : (
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead><tr><th align="left">Credit note</th><th align="left">Issued</th><th align="left">Expires</th><th align="right">Original</th><th align="right">Available</th><th align="left">Status</th><th align="left">Actions</th></tr></thead>
+                  <tbody>
+                    {credits.data.map((credit) => (
+                      <tr key={credit.id} style={{ borderTop: "1px solid var(--border, #e5e1d8)" }}>
+                        <td style={{ padding: "12px 6px" }}><strong>{credit.credit_number || "Credit note"}</strong><div>{credit.reason || credit.notes || "—"}</div></td>
+                        <td>{fmtDate(credit.issued_at)}</td><td>{fmtDate(credit.expires_at)}</td>
+                        <td align="right">{money(Number(credit.amount), credit.currency)}</td>
+                        <td align="right">{money(Number(credit.remaining_amount), credit.currency)}</td>
+                        <td>{credit.status.replaceAll("_", " ")}</td>
+                        <td>
+                          {(credit.status === "open" || credit.status === "partially_applied") && Number(credit.remaining_amount) > 0 ? (
+                            <>
+                              <button type="button" className="btn-secondary" onClick={() => setCreditAction({ kind: "apply", credit })}>Apply to bill</button>
+                              {Number(credit.remaining_amount) === Number(credit.amount) ? (
+                                <button type="button" className="btn-secondary" onClick={() => setCreditAction({ kind: "cancel", credit })}>Cancel</button>
+                              ) : null}
+                            </>
+                          ) : null}
+                          {credit.applications?.length ? (
+                            <details>
+                              <summary>{credit.applications.length} application(s)</summary>
+                              {credit.applications.map((application) => <div key={application.id}>Bill {application.document_id.slice(0, 8)} · {money(Number(application.amount), application.currency)} · {fmtDate(application.created_at)}</div>)}
+                              {credit.events?.map((event) => <div key={event.id}>{event.event_type.replaceAll("_", " ")} · {fmtDate(event.created_at)}</div>)}
+                            </details>
+                          ) : credit.events?.length ? (
+                            <details><summary>Activity ({credit.events.length})</summary>{credit.events.map((event) => <div key={event.id}>{event.event_type.replaceAll("_", " ")} · {fmtDate(event.created_at)}</div>)}</details>
+                          ) : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <VendorCreditActionDialog vendorId={params.vendorId} action={creditAction} onClose={() => setCreditAction(null)} />
           </section>
 
           <div className={`ap-chart-grid ${styles.charts}`}>
