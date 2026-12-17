@@ -10,7 +10,8 @@ import toast from "react-hot-toast";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { readSupplierImportSummary } from "@/lib/supplierSync";
-import { erpSyncApi, type ErpSyncAttempt, type ErpSyncState } from "@/api/ap";
+import { erpSyncApi, type ErpSyncState } from "@/api/ap";
+import { useAPActionAccess } from "@/hooks/useAP";
 
 export default function IntegrationsPage() {
   const q = useIntegrations(); const sync = useSyncChartOfAccounts(); const supplierSync = useSyncSuppliers();
@@ -32,6 +33,32 @@ export default function IntegrationsPage() {
     queryFn: () => erpSyncApi.get(selectedAttemptId!),
     enabled: Boolean(workspaceId && selectedAttemptId),
   });
+  const access = useAPActionAccess();
+  const syncDocumentId = syncAttempt.data?.document_id ?? null;
+  const syncDocumentStatus = useQuery({
+    queryKey: ["erp-sync-document", workspaceId, syncDocumentId],
+    queryFn: () => erpSyncApi.forDocument(syncDocumentId!),
+    enabled: Boolean(workspaceId && syncDocumentId),
+  });
+  const [retrying, setRetrying] = useState(false);
+  async function requestRetry(documentId: string) {
+    if (!access.canManage || retrying) return;
+    setRetrying(true);
+    try {
+      const result = await erpSyncApi.retry(documentId);
+      toast.success(result.requested ? "Synchronization retry requested. The worker reconciles with the provider before creating any bill." : result.reason || "A retry was not requested; the current state does not allow one.");
+      await Promise.all([
+        syncHistory.refetch(),
+        syncDocumentStatus.refetch(),
+        queryClient.invalidateQueries({ queryKey: ["erp-sync-attempt", workspaceId] }),
+      ]);
+    } catch (err: unknown) {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      toast.error(status === 409 ? "This invoice is already being synchronized. Wait for the attempt to finish." : getErrorMessage(err, "Could not request a synchronization retry."));
+    } finally {
+      setRetrying(false);
+    }
+  }
   const syncHistory = useInfiniteQuery({
     queryKey: ["erp-sync-history", workspaceId, syncProvider, syncState],
     queryFn: ({ pageParam }) => erpSyncApi.list({ provider: syncProvider || undefined, state: syncState || undefined, limit: 25, cursor: pageParam ?? undefined }),
@@ -93,7 +120,15 @@ export default function IntegrationsPage() {
     {selectedAttemptId && <div role="dialog" aria-modal="true" aria-labelledby="sync-attempt-title" className="panel" style={{ position: "fixed", inset: "10% 5% auto auto", width: "min(560px, 90vw)", zIndex: 100, padding: 24, boxShadow: "0 18px 60px rgba(16,21,45,.2)" }}>
       <h2 id="sync-attempt-title">Synchronization attempt</h2><dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "8px 16px", margin: "18px 0" }}>
         {syncAttempt.isLoading ? <dd role="status">Loading attempt…</dd> : syncAttempt.isError ? <dd role="alert">{getErrorMessage(syncAttempt.error, "Attempt details are unavailable.")}</dd> : syncAttempt.data && <><dt>Attempt</dt><dd>{syncAttempt.data.attempt_id}</dd><dt>Provider</dt><dd>{syncAttempt.data.provider}</dd><dt>State</dt><dd>{syncAttempt.data.state}</dd><dt>Correlation</dt><dd>{syncAttempt.data.correlation_id || "—"}</dd><dt>Message</dt><dd>{syncAttempt.data.message || "No safe message provided."}</dd><dt>Reason blocked</dt><dd>{syncAttempt.data.retry_blocked_reason || "—"}</dd><dt>Next attempt</dt><dd>{syncAttempt.data.next_attempt_at ? new Date(syncAttempt.data.next_attempt_at).toLocaleString() : "—"}</dd></>}
-      </dl><button className="btn-secondary" onClick={() => setSelectedAttemptId(null)}>Close</button>
+        <dt>Invoice sync state</dt><dd>{syncDocumentStatus.isLoading ? "Loading…" : syncDocumentStatus.isError ? getErrorMessage(syncDocumentStatus.error, "Unavailable.") : syncDocumentStatus.data ? <>{syncDocumentStatus.data.latest_state}{syncDocumentStatus.data.external_bill_id ? ` · bill ${syncDocumentStatus.data.external_bill_id}` : " · no accounting bill"}{syncDocumentStatus.data.reconciliation_required ? " · reconcile before retrying" : ""}</> : "—"}</dd>
+      </dl>
+      {syncAttempt.data && <p style={{ fontSize: 12, opacity: .8, marginTop: -6 }}>A retry only asks the worker to run again. It cannot bypass approval, an active attempt or a terminal success, and it never creates a second bill for the same invoice.</p>}
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        {syncAttempt.data?.retryable ? <button className="btn-primary" onClick={() => void requestRetry(syncAttempt.data!.document_id)} disabled={retrying || !access.canManage}>{retrying ? "Requesting…" : "Request synchronization retry"}</button> : null}
+        {syncAttempt.data && !syncAttempt.data.retryable ? <span style={{ fontSize: 12, opacity: .8 }}>{syncAttempt.data.retry_blocked_reason || "This attempt cannot be retried."}</span> : null}
+        {!access.isLoading && !access.canManage ? <span style={{ fontSize: 12, opacity: .8 }}>Finance management permission is required to request a retry.</span> : null}
+        <button className="btn-secondary" onClick={() => setSelectedAttemptId(null)}>Close</button>
+      </div>
     </div>}
     <section className="panel" style={{ marginTop: 24, padding: 24 }}><div className="eyebrow">Accounts payable</div><h2>Tax-code mappings</h2><p className="page-subtitle">Map the invoice tax rate/code to the corresponding tax code in each accounting provider. Use the external ID from your provider. Apply the database migration before saving.</p>
       <form onSubmit={saveMapping} style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))", gap:12, marginTop:16 }}>

@@ -14,7 +14,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Upload, Zap, LogOut, LayoutDashboard, FileText, ShieldAlert, ShoppingCart, CheckCircle2, Users, Sparkles, Settings, CreditCard, Plug, Wallet, ArrowDown, ArrowUp, Calendar, Target, Building2, ListTodo } from "lucide-react";
+import { Menu, X, Upload, Zap, LogOut, LayoutDashboard, FileText, ShieldAlert, ShoppingCart, CheckCircle2, Users, Sparkles, Settings, CreditCard, Plug, Wallet, ArrowDown, ArrowUp, Calendar, Target, Building2, ListTodo, Scale } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAppStore } from "@/store/useAppStore";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
@@ -36,6 +36,7 @@ const BUSINESS_NAV = [
   ]},
   { section: "Finance", items: [
     { href: "/dashboard/insights", label: "Insights", icon: Sparkles },
+    { href: "/dashboard/ap/reconciliation", label: "Reconciliation", icon: Scale },
     { href: "/integrations", label: "Integrations", icon: Plug },
     { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
     { href: "/dashboard/settings", label: "Settings", icon: Settings },

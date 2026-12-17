@@ -495,6 +495,7 @@ async function handleLoginOrSignup(
         {
           status:
             upstream.status,
+          headers: copyResponseHeaders(upstream),
         },
       );
 
@@ -521,6 +522,7 @@ async function handleLoginOrSignup(
       {
         status:
           upstream.status,
+        headers: copyResponseHeaders(upstream),
       },
     );
 
@@ -553,6 +555,32 @@ async function handleLoginOrSignup(
    REFRESH
    ============================================================ */
 
+function requestSessionRefresh(request: Request, session: BffSession): Promise<Response> {
+  const headers = new Headers({ "Content-Type": "application/json", Accept: "application/json" });
+  const requestId = request.headers.get("X-Request-ID");
+  if (requestId) headers.set("X-Request-ID", requestId);
+
+  return fetch(`${BACKEND_API_URL}/api/v2/${AUTH_REFRESH_PATH}`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ refresh_token: session.refreshToken }),
+    redirect: "manual",
+    cache: "no-store",
+  });
+}
+
+async function forwardRefreshOutage(upstream: Response): Promise<NextResponse> {
+  // Keep the backend's public error envelope; never relay a gateway error page.
+  const data = await upstream.json().catch(() => null);
+  const response = upstream.status === 503 && data?.detail?.retryable === true
+    ? NextResponse.json(data, { status: 503, headers: copyResponseHeaders(upstream) })
+    : backendPlatformError(undefined);
+  const requestId = upstream.headers.get("X-Request-ID");
+  if (requestId) response.headers.set("X-Request-ID", requestId);
+  clearLegacyCookies(response);
+  return response;
+}
+
 async function handleRefresh(
   request: Request,
   session: BffSession | null,
@@ -570,30 +598,8 @@ async function handleRefresh(
     return response;
   }
 
-  const upstream =
-    await fetch(
-      `${BACKEND_API_URL}/api/v2/${AUTH_REFRESH_PATH}`,
-      {
-        method: "POST",
-
-        headers: {
-          "Content-Type":
-            "application/json",
-
-          Accept:
-            "application/json",
-        },
-
-        body: JSON.stringify({
-          refresh_token:
-            session.refreshToken,
-        }),
-
-        redirect: "manual",
-
-        cache: "no-store",
-      },
-    );
+  const upstream = await requestSessionRefresh(request, session);
+  if (upstream.status >= 500) return forwardRefreshOutage(upstream);
 
   const data =
     (await upstream.json()) as Record<
@@ -608,6 +614,7 @@ async function handleRefresh(
         {
           status:
             upstream.status,
+          headers: copyResponseHeaders(upstream),
         },
       );
 
@@ -651,6 +658,7 @@ async function handleRefresh(
       {
         status:
           upstream.status,
+        headers: copyResponseHeaders(upstream),
       },
     );
 
@@ -745,30 +753,8 @@ async function proxyAuthenticatedRequest(
     upstream.status === 401 &&
     path !== AUTH_REFRESH_PATH
   ) {
-    const refreshResponse =
-      await fetch(
-        `${BACKEND_API_URL}/api/v2/${AUTH_REFRESH_PATH}`,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type":
-              "application/json",
-
-            Accept:
-              "application/json",
-          },
-
-          body: JSON.stringify({
-            refresh_token:
-              session.refreshToken,
-          }),
-
-          redirect: "manual",
-
-          cache: "no-store",
-        },
-      );
+    const refreshResponse = await requestSessionRefresh(request, session);
+    if (refreshResponse.status >= 500) return forwardRefreshOutage(refreshResponse);
 
     if (refreshResponse.ok) {
       const refreshed =
@@ -981,12 +967,15 @@ async function handler(
     }>;
   },
 ): Promise<NextResponse> {
+  let response: NextResponse;
   try {
-    return await handlerInternal(request, context);
+    response = await handlerInternal(request, context);
   } catch (error) {
     console.error("BFF backend/platform error", error);
-    return backendPlatformError(error);
+    response = backendPlatformError(error);
   }
+  response.headers.set("Cache-Control", "no-store");
+  return response;
 }
 
 export const GET = handler;

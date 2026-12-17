@@ -8,7 +8,7 @@ import Link from "next/link";
 import {
   ArrowRight, Building2, FileStack, Wallet,
   Clock3, X, Search, RotateCcw, ChevronRight, ShieldAlert, ShieldCheck, ExternalLink,
-  CalendarDays, Tag, CheckCircle2, Loader2,
+  CalendarDays, Tag, CheckCircle2,
 } from "lucide-react";
 import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -16,7 +16,7 @@ import {
 } from "recharts";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
-import { useAPSummary, useAPInvoices, useTopVendors, useApproveCodings } from "@/hooks/useAP";
+import { useAPSummary, useAPInvoices, useTopVendors } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
 import type { APDashboardFilters, APInvoiceRow, InvoiceStatusFilter } from "@/api/ap";
 
@@ -412,9 +412,8 @@ function PriorityPill({ priority }: { priority: string }) {
 }
 
 function InvoicePreviewDrawer({ invoice, onClose }: { invoice: APInvoiceRow; onClose: () => void }) {
-  const approve = useApproveCodings();
-  const canApprove = invoice.status === "awaiting_approval" || invoice.status === "coding_exception";
-
+  // Coding approval has one authoritative screen: AP processing, where the invoice lines, the
+  // permission and the MFA state are all present. A second "Approve" here would bypass that.
   return (
     <div className="drawer-backdrop" onClick={onClose}>
       <aside className="drawer-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Invoice preview">
@@ -462,16 +461,9 @@ function InvoicePreviewDrawer({ invoice, onClose }: { invoice: APInvoiceRow; onC
           <Link href={`/dashboard/document/${invoice.document_id}`} className="btn-secondary">
             Full document <ExternalLink size={13} />
           </Link>
-          {canApprove && (
-            <button
-              className="btn-primary"
-              onClick={() => approve.mutate(invoice.document_id, { onSuccess: onClose })}
-              disabled={approve.isPending}
-            >
-              {approve.isPending ? <Loader2 size={14} className="spin" /> : <CheckCircle2 size={14} />}
-              Approve
-            </button>
-          )}
+          <Link href={`/dashboard/document/${invoice.document_id}/ap-processing`} className="btn-secondary">
+            Review coding <ArrowRight size={13} />
+          </Link>
         </div>
       </aside>
     </div>

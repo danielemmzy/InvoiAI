@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
-import { apApi, ChartOfAccount, InvoiceCoding } from "@/api/ap";
+import { useQueryClient } from "@tanstack/react-query";
+import { apApi } from "@/api/ap";
+import type { InvoiceCoding } from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
+import { useAPActionAccess, useApproveCodings, useChartOfAccounts, useDocumentCodings } from "@/hooks/useAP";
+import { createAPActionGate } from "@/lib/ap-actions";
 
 interface Props {
   invoiceId: string;
@@ -32,39 +36,23 @@ export default function GLCodingPanel({
   lineItems,
   onCodingSaved,
 }: Props) {
-  const [accounts, setAccounts] = useState<ChartOfAccount[]>([]);
-  const [codings, setCodings] = useState<Record<string, InvoiceCoding>>({});
-  const [loadingAccounts, setLoadingAccounts] = useState(true);
+  const access = useAPActionAccess();
+  const accountsQuery = useChartOfAccounts();
+  const codingsQuery = useDocumentCodings(invoiceId);
+  const approval = useApproveCodings();
+  const qc = useQueryClient();
+  const gate = useRef(createAPActionGate());
   const [saving, setSaving] = useState<string | null>(null);
-  const [approving, setApproving] = useState(false);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const [accts, existingCodings] = await Promise.all([
-          apApi.listChartOfAccounts(true),
-          apApi.getCodings(invoiceId),
-        ]);
-        setAccounts(accts);
-        const codingMap: Record<string, InvoiceCoding> = {};
-        for (const c of existingCodings) {
-          if (c.line_item_id) codingMap[c.line_item_id] = c;
-        }
-        setCodings(codingMap);
-      } catch (err) {
-        toast.error(getErrorMessage(err, "Could not load accounts or codings."));
-      } finally {
-        setLoadingAccounts(false);
-      }
-    }
-    if (apStatus === "coding" || apStatus === "coding_exception") {
-      load();
-    }
-  }, [invoiceId, apStatus]);
+  const codings = useMemo<Record<string, InvoiceCoding>>(
+    () => Object.fromEntries((codingsQuery.data ?? []).filter((coding) => coding.line_item_id).map((coding) => [coding.line_item_id as string, coding])),
+    [codingsQuery.data],
+  );
+  const loadingAccounts = accountsQuery.isLoading || codingsQuery.isLoading;
+  const approving = approval.isPending;
 
   const postableAccounts = useMemo(() => {
-    return accounts.filter((a) => a.is_active && a.is_postable);
-  }, [accounts]);
+    return (accountsQuery.data ?? []).filter((a) => a.is_active && a.is_postable);
+  }, [accountsQuery.data]);
 
   const accountOptions = useMemo(() => {
     return postableAccounts.map((a) => ({
@@ -76,42 +64,32 @@ export default function GLCodingPanel({
   }, [postableAccounts]);
 
   const handleSave = async (lineItemId: string, glAccountId: string, amount?: number) => {
-    if (saving === lineItemId) return;
-    setSaving(lineItemId);
-    try {
-      const account = postableAccounts.find((a) => a.id === glAccountId);
-      if (!account) throw new Error("Account not found");
+    if (!access.canManage || saving === lineItemId) return;
+    await gate.current.run(`coding:${lineItemId}`, async () => {
+      setSaving(lineItemId);
+      try {
+        const account = postableAccounts.find((a) => a.id === glAccountId);
+        if (!account) throw new Error("Account not found");
 
-      await apApi.saveLineCoding(invoiceId, lineItemId, {
-        gl_account_id: glAccountId,
-        amount,
-      });
-
-      setCodings((prev) => ({
-        ...prev,
-        [lineItemId]: {
-          id: "",
-          document_id: invoiceId,
-          line_item_id: lineItemId,
+        await apApi.saveLineCoding(invoiceId, lineItemId, {
           gl_account_id: glAccountId,
-          account_code: account.account_code,
-          account_name: account.account_name,
-          confidence: 100,
-          status: "approved",
-          source: "manual",
-        },
-      }));
+          amount,
+        });
 
-      toast.success(`Saved ${account.account_code} — ${account.account_name}`);
-      onCodingSaved();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not save coding."));
-    } finally {
-      setSaving(null);
-    }
+        // No optimistic coding: the saved line is read back from the server's own coding record.
+        await qc.invalidateQueries({ queryKey: ["ap-codings", invoiceId, access.workspace] });
+        toast.success(`Saved ${account.account_code} — ${account.account_name}`);
+        onCodingSaved();
+      } catch (err) {
+        toast.error(getErrorMessage(err, "Could not save coding."));
+      } finally {
+        setSaving(null);
+      }
+    });
   };
 
   const handleCreateRule = async (lineItemId: string, glAccountId: string, description: string) => {
+    if (!access.canManage) return;
     const account = postableAccounts.find((a) => a.id === glAccountId);
     if (!account) return;
     try {
@@ -129,17 +107,15 @@ export default function GLCodingPanel({
   };
 
   const handleApproveCodings = async () => {
-    if (approving) return;
-    setApproving(true);
-    try {
-      await apApi.approveCodings(invoiceId);
-      toast.success("Line coding approved.");
-      onCodingSaved();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not approve line coding."));
-    } finally {
-      setApproving(false);
-    }
+    if (!access.canManage || approving || saving || glCodingStatus === "approved") return;
+    await gate.current.run("coding:approve", async () => {
+      try {
+        const result = await approval.execute({ documentId: invoiceId });
+        if (result) onCodingSaved();
+      } catch {
+        // The mutation reports the server error; the coding stays editable.
+      }
+    });
   };
 
   if (loadingAccounts) {
@@ -186,6 +162,22 @@ export default function GLCodingPanel({
 
       {lineItems.length === 0 && (
         <div className="soft-notice">No line items found on this invoice.</div>
+      )}
+
+      {(accountsQuery.isError || codingsQuery.isError) && (
+        <div className="soft-notice" role="alert">
+          Could not load accounts or coding.{" "}
+          <button type="button" className="btn-quiet" onClick={() => { void accountsQuery.refetch(); void codingsQuery.refetch(); }}>Retry</button>
+        </div>
+      )}
+      {!access.isLoading && !access.canManage && (
+        <div className="soft-notice">Finance management permission is required to change or approve coding.</div>
+      )}
+      {(glCodingStatus === "approved" || approval.isSuccess) && (
+        <div className="soft-notice" role="status">Line coding approved. Submit for approval separately when the invoice is ready.</div>
+      )}
+      {approval.isError && (
+        <div className="soft-notice" role="alert">Coding approval was not confirmed. Check the invoice status before retrying.</div>
       )}
 
       <div style={{ overflowX: "auto" }}>
@@ -249,7 +241,7 @@ export default function GLCodingPanel({
                         style={{ width: "100%", maxWidth: 260 }}
                         value={currentAccountId}
                         onChange={(e) => e.target.value && handleSave(line.id, e.target.value, line.amount ?? undefined)}
-                        disabled={saving === line.id || accountOptions.length === 0}
+                        disabled={!access.canManage || saving === line.id || approving || accountOptions.length === 0}
                         aria-label={`Select GL account for ${line.description || "line"}`}
                       >
                         <option value="" disabled>
@@ -274,6 +266,7 @@ export default function GLCodingPanel({
                           className="btn-quiet"
                           style={{ minHeight: 0, padding: "6px 8px", marginRight: 6 }}
                           onClick={() => handleCreateRule(line.id, currentAccountId, line.description || "")}
+                          disabled={!access.canManage || saving === line.id || approving}
                           title="Save as coding rule for future similar lines"
                         >
                           <Sparkles size={14} /> Rule
@@ -294,8 +287,8 @@ export default function GLCodingPanel({
             <div style={{ fontSize: 13, color: allLinesCoded ? "#477453" : "#B7791F" }}>
               <strong>{allLinesCoded ? "All lines coded" : `${codedLineCount} of ${lineItems.length} lines coded`}</strong>
             </div>
-            {allLinesCoded && (
-              <button type="button" className="btn-primary" onClick={handleApproveCodings} disabled={approving}>
+            {allLinesCoded && glCodingStatus !== "approved" && (
+              <button type="button" className="btn-primary" onClick={() => void handleApproveCodings()} disabled={!access.canManage || approving || !!saving}>
                 {approving ? <Loader2 className="spin" size={15} /> : null}
                 {approving ? "Approving…" : "Approve line coding"}
               </button>

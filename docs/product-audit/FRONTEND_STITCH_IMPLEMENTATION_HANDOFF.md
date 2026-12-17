@@ -4,6 +4,55 @@
 
 **Source checkout:** isolated frontend worktree `feat/stitch-frontend-integration`. Browser data requests go through the same-origin BFF at `/api/bff`; endpoint paths below are BFF-relative unless noted. The FastAPI API prefix is `/api/v2` behind the BFF.
 
+## Frontend launch reconciliation — 2026-12-17
+
+Continues from `3adb8f6b5da2d33cc941a308fdc7445d90a1f290` in the isolated workspace
+`/home/developer/invoiai-frontend-launch`. Full inventory, provenance and merge rules:
+[FRONTEND_LAUNCH_RECONCILIATION_20261217.md](FRONTEND_LAUNCH_RECONCILIATION_20261217.md).
+
+### Added screen
+
+- **Reconciliation inbox** `/dashboard/ap/reconciliation` — FI-08 read-only evidence view over
+  `GET /ap/reconciliation`. Lanes, discrepancy kinds, persistent discrepancy keys, freshness, bounded-page
+  and `partial`-coverage disclosure. A lane that cannot be read is `unavailable`, never empty, and provider
+  coverage is displayed as unknown because no lane reads a provider back. **No resolve, retry or execute
+  control exists on this screen**, by contract. Nav entry added under Finance.
+
+### Reconciled behaviour (no layout change)
+
+- AP actions are gated by `GET /ap/action-access`, not by navigation access, and the gate fails closed with a
+  visible message. Waiving an exception additionally requires `approvals:approve` **and** a fresh financial MFA
+  check taken at the moment of the action, an eligible exception type and a reason of at least 10 characters.
+- Matching dispatch sends one idempotency key per (workspace, invoice, request) and renders the persisted status
+  instead of a locally invented "preparing" state.
+- GL coding, coding approval and submit-for-approval go through one guarded action path that invalidates the
+  authoritative read models. Submit additionally requires matching not to be outstanding.
+- The AP control-center drawer no longer offers a second "Approve" path; it links to AP processing, the
+  authoritative screen.
+- The BFF copies upstream error headers, converts a refresh-time 5xx into the backend's own error envelope
+  instead of a gateway page, and marks every response `Cache-Control: no-store`.
+- `/integrations` synchronization history now shows each invoice's ERP sync state and offers one *request*
+  retry (`POST /ap/erp-sync/documents/{id}/retry`) only when the server marks the attempt retryable and the
+  user holds `finance:manage`.
+
+### Dependency-ready handoff patch applied
+
+- `frontend/src/lib/product-analytics-availability.ts` (+ tests) from
+  `integration/hermes/customer-frontend/v1`. Availability starts false, aborts reads on workspace switch or
+  logout, and no SDK, browser event or consent mutation is added.
+
+### Verification for this milestone
+
+`npm test` 68 passed; `npm run type-check` clean; `npm run lint` 0 errors / 40 warnings; `npm run build`
+success; `npx playwright test` 15 passed (8 pre-existing + 7 new local-fixture scenarios). Layout geometry
+audited at 1440/900/390 px: no page overflow, no clipped text, no overlapping rows. No authenticated hosted
+session, live permission test, provider sync or Stitch pixel comparison was performed.
+
+### Still not claimed
+
+Broker-mediated FI-08, Campaign III/IV acceptance, the 20 routes without approved Stitch state variants, and
+mobile visual approval. No backend, migration, environment, Stitch or platform-console file was modified.
+
 ## Screens and connected API endpoints
 
 | Screen / route | Main data and mutations currently connected | Boundaries / status |

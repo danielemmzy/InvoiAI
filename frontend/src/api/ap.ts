@@ -1,5 +1,9 @@
 import client from "./client";
+import { createAPActions } from "./apActions";
+import type { APRunRequest } from "./apActions";
 import { buildExceptionQueueQuery, type ExceptionQueueFilters } from "@/lib/apExceptionQueue";
+
+export type { APMatchMode, APRunRequest } from "./apActions";
 
 export interface ChartOfAccount {
   id: string;
@@ -89,13 +93,6 @@ export interface APStatus {
   updated_at?: string | null;
 }
 
-export type APMatchMode = "auto" | "non_po" | "two_way" | "three_way";
-export interface APRunRequest {
-  match_mode: APMatchMode;
-  purchase_order_id?: string | null;
-  goods_receipt_id?: string | null;
-}
-
 export interface APReferenceUploadResponse {
   document_id: string;
   reference_type: "purchase_order" | "goods_receipt";
@@ -128,6 +125,10 @@ export interface APLineCodingSaveResponse {
 }
 
 export const apApi = {
+  // The five workflow actions live in apActions so their contracts can be tested without React or axios.
+  ...createAPActions(client),
+  /** Server-derived AP permissions for this workspace; the UI never infers them from navigation access. */
+  actionAccess: async () => (await client.get<{ permissions: string[] }>("/ap/action-access")).data,
   listChartOfAccounts: async (includeInactive = false) =>
     (await client.get<ChartOfAccount[]>("/ap/chart-of-accounts", { params: includeInactive ? { include_inactive: true } : undefined })).data,
   syncChartOfAccounts: async () => (await client.post("/ap/chart-of-accounts/sync")).data,
@@ -143,10 +144,7 @@ export const apApi = {
     return (await client.get<APExceptionQueueResponse>(`/ap/exceptions/queue${query ? `?${query}` : ""}`)).data;
   },
   getExceptions: async (documentId: string) => (await client.get<APException[]>(`/ap/exceptions/${documentId}`)).data,
-  resolveException: async (id: string, note = "") => (await client.post(`/ap/exceptions/${id}/resolve`, { note })).data,
-  waiveException: async (id: string, note = "") => (await client.post(`/ap/exceptions/${id}/waive`, { note })).data,
   getCodings: async (documentId: string) => (await client.get<InvoiceCoding[]>(`/ap/codings/${documentId}`)).data,
-  approveCodings: async (documentId: string) => (await client.post(`/ap/codings/${documentId}/approve`)).data,
   saveLineCoding: async (documentId: string, lineItemId: string, body: { gl_account_id: string; amount?: number }) =>
     (await client.put<APLineCodingSaveResponse>(`/ap/codings/${documentId}/line/${lineItemId}`, body)).data,
   createCodingRule: async (body: {
@@ -164,8 +162,6 @@ export const apApi = {
   }) => (await client.post("/ap/coding-rules", body)).data,
   getStatus: async (documentId: string) => (await client.get<APStatus>(`/ap/documents/${documentId}/status`)).data,
   selectInvoice: async (documentId: string) => (await client.post(`/ap/documents/${documentId}/select`)).data,
-  run: async (documentId: string, body: APRunRequest) => (await client.post(`/ap/documents/${documentId}/run`, body)).data,
-  submitForApproval: async (documentId: string) => (await client.post(`/ap/documents/${documentId}/submit-for-approval`)).data,
   listMatchingPurchaseOrders: async (vendorId?: string) => (await client.get<MatchingPurchaseOrder[]>(`/ap/matching/purchase-orders${vendorId ? `?vendor_id=${encodeURIComponent(vendorId)}` : ""}`)).data,
   listMatchingReceipts: async (purchaseOrderId: string) => (await client.get<MatchingReceipt[]>(`/ap/matching/receipts/${purchaseOrderId}`)).data,
   uploadReferenceDocument: async (file: File, referenceType: "purchase_order" | "goods_receipt") => {

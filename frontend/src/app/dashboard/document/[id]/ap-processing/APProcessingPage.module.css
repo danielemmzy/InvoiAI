@@ -73,6 +73,7 @@
 .auditEvents time { color: var(--ap-muted); }
 .empty { margin: 4px 0; color: var(--ap-muted); font-size: 11px; line-height: 1.5; }
 .readyPanel { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px; border: 1px solid var(--success); border-radius: 11px; background: var(--success-soft); }
+.inlineNotice { margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 9px; background: var(--surface-sunken); color: var(--ap-ink); font-size: 12px; line-height: 1.5; }
 .readyPanel h2 { margin: 0; font-size: 13px; }
 .readyPanel p { max-width: 420px; margin: 5px 0 0; color: var(--ap-muted); font-size: 11px; line-height: 1.5; }
 .approvalTasks { display: grid; gap: 10px; }

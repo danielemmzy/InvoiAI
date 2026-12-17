@@ -4,17 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText, Loader2, Send, XCircle } from "lucide-react";
-import toast from "react-hot-toast";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { APException, APStatus, MatchingReceipt, apApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import { purchaseOrdersApi, type PurchaseOrderDetail } from "@/api/purchase-orders";
 import type { ApprovalQueueItem, DocumentApprovalTimeline } from "@/api/approvals";
-import { getErrorMessage } from "@/api/client";
 import GLCodingPanel from "@/components/ap/GLCodingPanel";
 import APMatchingPanel from "@/components/documents/APMatchingPanel";
 import { useApprovalHistory, useOverdueApprovals, usePendingApprovals, useDecideApproval } from "@/hooks/useApprovalsInsightsPO";
-import { useClaimApprovalStep } from "@/hooks/useAP";
+import { useAPActionAccess, useAPWorkflowAction, useClaimApprovalStep } from "@/hooks/useAP";
+import { canSubmitAP } from "@/lib/ap-actions";
 import { useAppStore } from "@/store/useAppStore";
 import styles from "./APProcessingPage.module.css";
 
@@ -97,7 +96,9 @@ export default function APProcessingPage() {
   const [matchingOpen, setMatchingOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [connectionIssue, setConnectionIssue] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const access = useAPActionAccess();
+  const submission = useAPWorkflowAction("submit");
+  const submitting = submission.isPending;
   const approvalHistory = useApprovalHistory(invoiceId || null);
   const isAwaitingApproval = status?.ap_status === "awaiting_approval";
   const pendingApprovals = usePendingApprovals(isAwaitingApproval);
@@ -189,7 +190,8 @@ export default function APProcessingPage() {
 
   const apState = String(status?.ap_status || "validating");
   const exceptionState = ["match_exception", "coding_exception", "on_hold"].includes(apState);
-  const readyToSubmit = apState === "coding" && ["auto_coded", "approved"].includes(String(status?.gl_coding_status));
+  // Submitting is only truthful when coding is finished *and* matching is not outstanding.
+  const readyToSubmit = canSubmitAP(status);
   const currentStage = Math.max(0, STAGES.findIndex((stage) => stage.states.includes(apState)));
   const openExceptions = useMemo(() => exceptions.filter((item) => ["open", "in_review", "escalated"].includes(item.status)), [exceptions]);
   const activePoId = status?.purchase_order_id;
@@ -209,19 +211,17 @@ export default function APProcessingPage() {
   const isImage = sourceType.includes("image/") || /\.(png|jpe?g|webp|gif)$/.test(sourceType);
 
   const submit = async () => {
-    setSubmitting(true);
+    if (!access.canManage || !canSubmitAP(status)) return;
     try {
-      await apApi.submitForApproval(invoiceId);
-      toast.success("Invoice submitted for human approval.");
+      const result = await submission.execute({ documentId: invoiceId });
+      if (!result) return;
+      // Trust the persisted state, not the click: only redirect once the workflow says it moved on.
       const next = await refresh();
       if (next?.ap_status === "awaiting_approval" || next?.ap_status === "approved") {
         router.push(`/dashboard/approvals?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`);
       }
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Could not submit this invoice for approval."));
+    } catch {
       try { await refresh(); } catch { /* polling retries status refresh */ }
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -289,7 +289,10 @@ export default function APProcessingPage() {
             <ApprovalHistoryPanel history={approvalHistory.data} loading={approvalHistory.isLoading} failed={approvalHistory.isError} processingPath={processingPath} />
 
             {(apState === "coding" || apState === "coding_exception") && <GLCodingPanel invoiceId={invoiceId} currency={invoice?.document.currency} apStatus={apState} glCodingStatus={status?.gl_coding_status ?? null} lineItems={lineItems} onCodingSaved={() => { void refresh().catch(() => setConnectionIssue(true)); }} />}
-            {readyToSubmit && <article className={styles.readyPanel}><div><h2>Ready for approval</h2><p>Matching and GL coding are complete. Submission sends this invoice for human approval; it does not initiate payment.</p></div><button type="button" className={styles.primaryButton} onClick={() => void submit()} disabled={submitting}>{submitting ? <Loader2 size={16} /> : <Send size={16} />}{submitting ? "Submitting…" : "Submit for approval"}</button></article>}
+            {readyToSubmit && <article className={styles.readyPanel}><div><h2>Ready for approval</h2><p>Matching and GL coding are complete. Submission sends this invoice for human approval; it does not initiate payment.</p></div><button type="button" className={styles.primaryButton} onClick={() => void submit()} disabled={submitting || !access.canManage || connectionIssue}>{submitting ? <Loader2 size={16} /> : <Send size={16} />}{submitting ? "Submitting…" : "Submit for approval"}</button></article>}
+            {readyToSubmit && !access.isLoading && !access.canManage && <p className={styles.inlineNotice} role="status">Finance management permission is required to submit this invoice.</p>}
+            {submission.isSuccess && <p className={styles.inlineNotice} role="status">Submission recorded. The invoice status above confirms its approval workflow; payment remains a separate step.</p>}
+            {submission.isError && <p className={styles.inlineNotice} role="alert">Submission was not confirmed. Check the invoice status before retrying.</p>}
             {apState === "awaiting_approval" && <ApprovalDecisionPanel
               items={approvalItems}
               selectedStep={selectedApprovalStep}

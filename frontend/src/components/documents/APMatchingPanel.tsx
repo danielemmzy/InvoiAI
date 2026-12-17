@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { apApi, APMatchMode, APStatus, type MatchingPurchaseOrder, type MatchingReceipt } from "@/api/ap";
 import { documentsApi } from "@/api/documents";
 import { useRouter } from "next/navigation";
+import { useAPActionAccess, useAPWorkflowAction } from "@/hooks/useAP";
 
 interface Props {
   invoiceId: string;
@@ -29,25 +30,28 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
   const [mode, setMode] = useState<APMatchMode>((initialStatus?.ap_match_mode as APMatchMode) || "two_way");
   const [poId, setPoId] = useState(initialStatus?.purchase_order_id || "");
   const [receiptId, setReceiptId] = useState(initialStatus?.goods_receipt_id || "");
-  const [loading, setLoading] = useState(false);
+  const access = useAPActionAccess();
+  const dispatch = useAPWorkflowAction("run");
+  const loading = dispatch.isPending;
   const [uploading, setUploading] = useState<"purchase_order" | "goods_receipt" | null>(null);
   const selectRequested = useRef(false);
-  const runInFlight = useRef(false);
+  /** One idempotency key per (workspace, invoice, request): an ambiguous retry is the same request. */
+  const runRequest = useRef<{ context: string; key: string } | null>(null);
   const posQuery = useQuery({
-    queryKey: ["ap-match-pos", invoiceId, vendorId],
+    queryKey: ["ap-match-pos", access.workspace, invoiceId, vendorId],
     queryFn: async () => {
       const data = await apApi.listMatchingPurchaseOrders(vendorId || undefined);
       return Array.isArray(data) ? data : [];
     },
-    enabled: !!invoiceId,
+    enabled: !!invoiceId && !!access.workspace,
   });
   const receiptsQuery = useQuery({
-    queryKey: ["ap-match-receipts", poId],
+    queryKey: ["ap-match-receipts", access.workspace, poId],
     queryFn: async () => {
       const data = await apApi.listMatchingReceipts(poId);
       return Array.isArray(data) ? data : [];
     },
-    enabled: !!poId,
+    enabled: !!poId && !!access.workspace,
   });
   const pos = useMemo<MatchingPurchaseOrder[]>(() => posQuery.data ?? [], [posQuery.data]);
   const receipts = useMemo<MatchingReceipt[]>(() => receiptsQuery.data ?? [], [receiptsQuery.data]);
@@ -62,11 +66,12 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
   }, [receiptsQuery.isError]);
 
   useEffect(() => {
-    if (!selectRequested.current) {
+    // Selecting starts AP work; it must not fire for a viewer who cannot manage finance.
+    if (access.canManage && !selectRequested.current) {
       selectRequested.current = true;
       void apApi.selectInvoice(invoiceId).catch(() => { selectRequested.current = false; });
     }
-  }, [invoiceId, vendorId]);
+  }, [invoiceId, access.canManage]);
 
   const convertUploaded = async (file: File, type: "purchase_order" | "goods_receipt") => {
     setUploading(type);
@@ -101,11 +106,16 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
   };
 
   const run = async () => {
-    if (runInFlight.current) return;
+    if (!access.canManage || loading) return;
     if (mode === "two_way" && !poId) { toast.error("Select or upload a purchase order for 2-way matching."); return; }
     if (mode === "three_way" && (!poId || !receiptId)) { toast.error("Select/upload both a purchase order and a goods receipt for 3-way matching."); return; }
-    runInFlight.current = true;
-    setLoading(true);
+    const request = {
+      match_mode: mode,
+      purchase_order_id: mode === "non_po" ? null : poId,
+      goods_receipt_id: mode === "three_way" ? receiptId : null,
+    };
+    const context = JSON.stringify([access.workspace, invoiceId, request]);
+    if (runRequest.current?.context !== context) runRequest.current = { context, key: crypto.randomUUID() };
     try {
       if (typeof window !== "undefined") {
         const key = "invoiai-active-document-ids";
@@ -116,33 +126,17 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
           localStorage.setItem(key, JSON.stringify([invoiceId]));
         }
       }
-      const result = await apApi.run(invoiceId, {
-        match_mode: mode,
-        purchase_order_id: mode === "non_po" ? null : poId,
-        goods_receipt_id: mode === "three_way" ? receiptId : null,
+      const result = await dispatch.execute({
+        documentId: invoiceId,
+        request: { ...request, idempotency_key: runRequest.current.key },
       });
-      // The run endpoint has already persisted the match context and queued processing.
-      // Do not block navigation on a second status request: a transient status timeout
-      // must not make a successful start look like a failed submission.
-      const status: APStatus = {
-        id: invoiceId,
-        ap_enabled: true,
-        ap_status: result?.ap_status || "validating",
-        ap_match_mode: mode,
-        purchase_order_id: mode === "non_po" ? null : poId,
-        goods_receipt_id: mode === "three_way" ? receiptId : null,
-        processing_step: "ap_preparing",
-        processing_message: "Preparing invoice data for Accounts Payable…",
-        processing_progress: 10,
-      };
-      onSaved?.(status);
-      toast.success(mode === "three_way" ? "3-way matching started." : mode === "two_way" ? "2-way matching started." : "Non-PO AP processing started.");
+      if (!result) return;
+      runRequest.current = null;
+      // Read the persisted status back instead of rendering a locally invented "preparing" state.
+      if (onSaved) void apApi.getStatus(invoiceId).then(onSaved).catch(() => undefined);
       router.push(redirectTo || `/dashboard/document/${invoiceId}/ap-processing`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not start AP matching.");
-    } finally {
-      runInFlight.current = false;
-      setLoading(false);
+    } catch {
+      // The mutation reports the error; the key is kept so an ambiguous retry is the same request.
     }
   };
 
@@ -201,7 +195,7 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
 
       <div className="doc-actions" style={{ marginTop: 18 }}>
         <button className="doc-action" type="button" onClick={onClose} disabled={loading || !!uploading}><X size={14} /> Close</button>
-        <button className="doc-action primary" type="button" onClick={() => void run()} disabled={loading || !!uploading}>
+        <button className="doc-action primary" type="button" onClick={() => void run()} disabled={!access.canManage || loading || !!uploading}>
           {loading ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
           {loading ? "Saving…" : mode === "three_way" ? "Start 3-way match" : mode === "two_way" ? "Start 2-way match" : "Start non-PO AP"}
         </button>

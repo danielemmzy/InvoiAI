@@ -1,7 +1,19 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef } from "react";
 import toast from "react-hot-toast";
+import { authApi } from "@/api/auth";
+import type { APRunRequest } from "@/api/ap";
+import {
+  apActionAccess,
+  apActionError,
+  apActionMessage,
+  canWaiveException,
+  createAPActionGate,
+  isAPActionQuery,
+  type APAction,
+} from "@/lib/ap-actions";
 import {
   apApi,
   apDashboardApi,
@@ -9,6 +21,7 @@ import {
   type APDashboardInvoiceFilters,
   type APDashboardSummaryFilters,
 } from "@/api/ap";
+import { reconciliationApi, type ReconciliationLaneName } from "@/api/reconciliation";
 import type { ExceptionQueueFilters } from "@/lib/apExceptionQueue";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
@@ -74,19 +87,107 @@ export function useDocumentCodings(documentId: string | null) {
   return useQuery({ queryKey: key, queryFn: () => apApi.getCodings(documentId!), enabled: enabled && !!documentId, staleTime: 10_000 });
 }
 
-export function useApproveCodings() {
+/**
+ * AP permissions for this workspace, from the AP permission endpoint rather than from
+ * navigation/settings access. A failed read disables every gated control instead of
+ * assuming authority, and the screens say so.
+ */
+export function useAPActionAccess(checkMfa = false) {
+  const { ws } = useWorkspaceKey();
+  const permissions = useQuery({
+    queryKey: ["ap-action-access", ws],
+    queryFn: apApi.actionAccess,
+    enabled: !!ws,
+    staleTime: 0,
+    gcTime: 60_000,
+  });
+  const mfa = useQuery({
+    queryKey: ["ap-financial-mfa", ws],
+    queryFn: authApi.mfaFactors,
+    enabled: !!ws && checkMfa && !!permissions.data?.permissions.includes("approvals:approve"),
+    staleTime: 0,
+    gcTime: 0,
+    refetchInterval: checkMfa ? 30_000 : false,
+  });
+  return {
+    ...apActionAccess(permissions.isError ? undefined : permissions.data?.permissions, !mfa.isError && mfa.data?.step_up_fresh),
+    canApprove: !permissions.isError && !!permissions.data?.permissions.includes("approvals:approve"),
+    isLoading: permissions.isLoading,
+    isError: permissions.isError,
+    workspace: ws,
+  };
+}
+
+type APActionInput = {
+  documentId: string;
+  exceptionId?: string;
+  exceptionType?: string;
+  note?: string;
+  request?: APRunRequest;
+};
+
+/**
+ * One guarded path for every financial workflow action. No optimistic financial state:
+ * the authoritative, organization-scoped read models are invalidated instead.
+ */
+export function useAPWorkflowAction(action: APAction) {
   const qc = useQueryClient();
   const { ws } = useWorkspaceKey();
-  return useMutation({
-    mutationFn: apApi.approveCodings,
-    onSuccess: (_, id) => {
-      qc.invalidateQueries({ queryKey: ["ap-codings", id, ws] });
-      qc.invalidateQueries({ queryKey: ["ap-status", id, ws] });
-      qc.invalidateQueries({ queryKey: ["ap-invoices", ws] });
-      qc.invalidateQueries({ queryKey: ["ap-summary", ws] });
-      toast.success("Coding approved and routed to approval.");
+  const access = useAPActionAccess(action === "waive");
+  const gate = useRef(createAPActionGate());
+  const mutation = useMutation({
+    mutationFn: async (input: APActionInput) => {
+      if (!ws || (action === "waive" ? !access.canApprove : !access.canManage)) {
+        throw new Error("You do not have permission for this action in the current workspace.");
+      }
+      if (action === "waive") {
+        if (!canWaiveException(input.exceptionType ?? "", input.note ?? "")) {
+          throw new Error("Add a meaningful waiver reason (at least 10 characters). GL coding exceptions cannot be waived.");
+        }
+        // Refresh the MFA state immediately before a financial waiver, not only at render time.
+        const mfa = await authApi.mfaFactors();
+        if (!mfa.step_up_fresh) throw new Error("Verify MFA again before waiving this exception.");
+        return apApi.waiveException(input.exceptionId!, input.note);
+      }
+      if (action === "resolve") return apApi.resolveException(input.exceptionId!, input.note);
+      if (action === "coding") return apApi.approveCodings(input.documentId);
+      if (action === "submit") return apApi.submitForApproval(input.documentId);
+      return apApi.run(input.documentId, input.request!);
     },
-    onError: (e) => toast.error(getErrorMessage(e, "Coding approval failed.")),
+    onSuccess: (result) => toast.success(apActionMessage(action, result)),
+    onError: (error) => {
+      const status = (error as { response?: { status?: number } }).response?.status;
+      const fallback = error instanceof Error && !status ? error.message : getErrorMessage(error, "Could not save this AP action.");
+      toast.error(apActionError(status, fallback));
+    },
+    onSettled: (_result, _error, input) => {
+      void qc.invalidateQueries({ predicate: (query) => isAPActionQuery(query.queryKey, ws, input.documentId) });
+    },
+  });
+  return {
+    ...mutation,
+    execute: (input: APActionInput) => gate.current.run(`${ws}:${input.documentId}`, () => mutation.mutateAsync(input)),
+  };
+}
+
+export function useApproveCodings() {
+  return useAPWorkflowAction("coding");
+}
+
+/**
+ * FI-08 — the read-only reconciliation inbox.
+ *
+ * A partial answer is data, not an error: retrying would only re-ask a source that is
+ * down, so the query must not turn an `unavailable` lane into a failure state.
+ */
+export function useReconciliationInbox(lane?: ReconciliationLaneName) {
+  const { key, enabled } = useWorkspaceKey("reconciliation-inbox", lane);
+  return useQuery({
+    queryKey: key,
+    queryFn: () => reconciliationApi.inbox(lane),
+    enabled,
+    staleTime: 15_000,
+    retry: false,
   });
 }
 
