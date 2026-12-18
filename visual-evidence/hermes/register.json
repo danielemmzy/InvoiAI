@@ -79,13 +79,24 @@
       "same_title_ids": [
         "82e5c4c9cfa4488390118514a8332000"
       ],
-      "implementation_status": "pending",
-      "visual_status": "not-verified",
-      "functional_status": "not-verified",
+      "implementation_status": "partial-functional-batch-01",
+      "visual_status": "open-visual-differences",
+      "functional_status": "fixture-backed-browser-evidence-only",
       "capability_status": "requires-contract-verification",
-      "source_commit": null,
-      "evidence": [],
-      "open_discrepancies": []
+      "source_commit": "58bd7246e00e54c865f8f49a52ea6d2a31bdff16",
+      "evidence": [
+        "records/82e5c4c9cfa4488390118514a8332000.json",
+        "desktop/82e5c4c9cfa4488390118514a8332000/application.png",
+        "comparisons/82e5c4c9cfa4488390118514a8332000/side-by-side.png"
+      ],
+      "open_discrepancies": [
+        "Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.",
+        "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.",
+        "Material Symbols icons have not yet replaced Lucide on these surfaces.",
+        "Reference image and HTML differ. Original image retained for comparison; canonical generation decision remains open.",
+        "Unsupported format/limit and worker-health assertions are not copied from the prototype.",
+        "Only one synthetic queue row is loaded; reference queue contents are not yet equivalent."
+      ]
     },
     {
       "screen_id": "0cf8a52d35f94da0be264f3705e794ea",
@@ -1713,13 +1724,21 @@
       "same_title_ids": [
         "2d5c6df55d1b410392862b58d23b1261"
       ],
-      "implementation_status": "pending",
-      "visual_status": "not-verified",
-      "functional_status": "not-verified",
+      "implementation_status": "partial-functional-batch-01",
+      "visual_status": "open-visual-differences",
+      "functional_status": "fixture-backed-browser-evidence-only",
       "capability_status": "requires-contract-verification",
-      "source_commit": null,
-      "evidence": [],
-      "open_discrepancies": []
+      "source_commit": "58bd7246e00e54c865f8f49a52ea6d2a31bdff16",
+      "evidence": [
+        "records/2d5c6df55d1b410392862b58d23b1261.json",
+        "desktop/2d5c6df55d1b410392862b58d23b1261/application.png",
+        "comparisons/2d5c6df55d1b410392862b58d23b1261/side-by-side.png"
+      ],
+      "open_discrepancies": [
+        "Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.",
+        "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.",
+        "Material Symbols icons have not yet replaced Lucide on these surfaces."
+      ]
     },
     {
       "screen_id": "06086f005e1b432b92927d9b40ace393",
@@ -1747,13 +1766,22 @@
       "same_title_ids": [
         "06086f005e1b432b92927d9b40ace393"
       ],
-      "implementation_status": "pending",
-      "visual_status": "not-verified",
-      "functional_status": "not-verified",
+      "implementation_status": "partial-functional-batch-01",
+      "visual_status": "open-visual-differences",
+      "functional_status": "fixture-backed-browser-evidence-only",
       "capability_status": "requires-contract-verification",
-      "source_commit": null,
-      "evidence": [],
-      "open_discrepancies": []
+      "source_commit": "58bd7246e00e54c865f8f49a52ea6d2a31bdff16",
+      "evidence": [
+        "records/06086f005e1b432b92927d9b40ace393.json",
+        "desktop/06086f005e1b432b92927d9b40ace393/application.png",
+        "comparisons/06086f005e1b432b92927d9b40ace393/side-by-side.png"
+      ],
+      "open_discrepancies": [
+        "Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.",
+        "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.",
+        "Material Symbols icons have not yet replaced Lucide on these surfaces.",
+        "No authorized source preview is present in this synthetic fixture; reference document preview remains unmatched."
+      ]
     },
     {
       "screen_id": "1582fc7004914666987edbaf11e1276d",
@@ -1849,13 +1877,22 @@
       "same_title_ids": [
         "0b385b15df064331a340c74af33fb813"
       ],
-      "implementation_status": "pending",
-      "visual_status": "not-verified",
-      "functional_status": "not-verified",
+      "implementation_status": "partial-functional-batch-01",
+      "visual_status": "open-visual-differences",
+      "functional_status": "fixture-backed-browser-evidence-only",
       "capability_status": "requires-contract-verification",
-      "source_commit": null,
-      "evidence": [],
-      "open_discrepancies": []
+      "source_commit": "58bd7246e00e54c865f8f49a52ea6d2a31bdff16",
+      "evidence": [
+        "records/0b385b15df064331a340c74af33fb813.json",
+        "desktop/0b385b15df064331a340c74af33fb813/application.png",
+        "comparisons/0b385b15df064331a340c74af33fb813/side-by-side.png"
+      ],
+      "open_discrepancies": [
+        "Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.",
+        "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.",
+        "Material Symbols icons have not yet replaced Lucide on these surfaces.",
+        "No authorized source preview is present in this synthetic fixture; reference document preview remains unmatched."
+      ]
     },
     {
       "screen_id": "2b7d83259d744a99a3115bb096260069",
@@ -2189,13 +2226,21 @@
       "same_title_ids": [
         "1e6f5d989a2f475780abd8a852ad9acd"
       ],
-      "implementation_status": "pending",
-      "visual_status": "not-verified",
-      "functional_status": "not-verified",
+      "implementation_status": "partial-functional-batch-01",
+      "visual_status": "open-visual-differences",
+      "functional_status": "fixture-backed-browser-evidence-only",
       "capability_status": "requires-contract-verification",
-      "source_commit": null,
-      "evidence": [],
-      "open_discrepancies": []
+      "source_commit": "58bd7246e00e54c865f8f49a52ea6d2a31bdff16",
+      "evidence": [
+        "records/1e6f5d989a2f475780abd8a852ad9acd.json",
+        "desktop/1e6f5d989a2f475780abd8a852ad9acd/application.png",
+        "comparisons/1e6f5d989a2f475780abd8a852ad9acd/side-by-side.png"
+      ],
+      "open_discrepancies": [
+        "Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.",
+        "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.",
+        "Material Symbols icons have not yet replaced Lucide on these surfaces."
+      ]
     },
     {
       "screen_id": "ed9d3925e6ad4c649da95fb71cb21ef0",
@@ -2223,13 +2268,21 @@
       "same_title_ids": [
         "ed9d3925e6ad4c649da95fb71cb21ef0"
       ],
-      "implementation_status": "pending",
-      "visual_status": "not-verified",
-      "functional_status": "not-verified",
+      "implementation_status": "partial-functional-batch-01",
+      "visual_status": "open-visual-differences",
+      "functional_status": "fixture-backed-browser-evidence-only",
       "capability_status": "requires-contract-verification",
-      "source_commit": null,
-      "evidence": [],
-      "open_discrepancies": []
+      "source_commit": "58bd7246e00e54c865f8f49a52ea6d2a31bdff16",
+      "evidence": [
+        "records/ed9d3925e6ad4c649da95fb71cb21ef0.json",
+        "desktop/ed9d3925e6ad4c649da95fb71cb21ef0/application.png",
+        "comparisons/ed9d3925e6ad4c649da95fb71cb21ef0/side-by-side.png"
+      ],
+      "open_discrepancies": [
+        "Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.",
+        "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.",
+        "Material Symbols icons have not yet replaced Lucide on these surfaces."
+      ]
     },
     {
       "screen_id": "d04e573adfe04c208c6f483742e4729e",
@@ -2427,13 +2480,22 @@
       "same_title_ids": [
         "032358c241c843fd8ba4058c57725655"
       ],
-      "implementation_status": "pending",
-      "visual_status": "not-verified",
-      "functional_status": "not-verified",
+      "implementation_status": "partial-functional-batch-01",
+      "visual_status": "open-visual-differences",
+      "functional_status": "fixture-backed-browser-evidence-only",
       "capability_status": "requires-contract-verification",
-      "source_commit": null,
-      "evidence": [],
-      "open_discrepancies": []
+      "source_commit": "58bd7246e00e54c865f8f49a52ea6d2a31bdff16",
+      "evidence": [
+        "records/032358c241c843fd8ba4058c57725655.json",
+        "mobile/032358c241c843fd8ba4058c57725655/application.png",
+        "comparisons/032358c241c843fd8ba4058c57725655/side-by-side.png"
+      ],
+      "open_discrepancies": [
+        "Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.",
+        "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.",
+        "Material Symbols icons have not yet replaced Lucide on these surfaces.",
+        "No authorized source preview is present in this synthetic fixture; reference document preview remains unmatched."
+      ]
     },
     {
       "screen_id": "e595c8502a484eba907cf9b78b4781c5",
@@ -2529,13 +2591,24 @@
       "same_title_ids": [
         "bb37b577ceca435fb95aa77298a6abd6"
       ],
-      "implementation_status": "pending",
-      "visual_status": "not-verified",
-      "functional_status": "not-verified",
+      "implementation_status": "partial-functional-batch-01",
+      "visual_status": "open-visual-differences",
+      "functional_status": "fixture-backed-browser-evidence-only",
       "capability_status": "requires-contract-verification",
-      "source_commit": null,
-      "evidence": [],
-      "open_discrepancies": []
+      "source_commit": "58bd7246e00e54c865f8f49a52ea6d2a31bdff16",
+      "evidence": [
+        "records/bb37b577ceca435fb95aa77298a6abd6.json",
+        "mobile/bb37b577ceca435fb95aa77298a6abd6/application.png",
+        "comparisons/bb37b577ceca435fb95aa77298a6abd6/side-by-side.png"
+      ],
+      "open_discrepancies": [
+        "Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.",
+        "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.",
+        "Material Symbols icons have not yet replaced Lucide on these surfaces.",
+        "Reference image and HTML differ. Original image retained for comparison; canonical generation decision remains open.",
+        "Unsupported format/limit and worker-health assertions are not copied from the prototype.",
+        "Only one synthetic queue row is loaded; reference queue contents are not yet equivalent."
+      ]
     },
     {
       "screen_id": "3580985ba89a4de589952b5b52c02f20",
@@ -2571,5 +2644,7 @@
       "evidence": [],
       "open_discrepancies": []
     }
-  ]
+  ],
+  "evidence_count": 8,
+  "visually_accepted_count": 0
 }

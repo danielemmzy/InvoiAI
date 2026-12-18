@@ -1,0 +1,52 @@
+{
+  "screen_id": "1e6f5d989a2f475780abd8a852ad9acd",
+  "title": "03_Document_Intelligence_Correction \u2014 Document Not Found",
+  "source_commit": "58bd7246e00e54c865f8f49a52ea6d2a31bdff16",
+  "source_hashes": {
+    "frontend/src/app/dashboard/document/[id]/page.tsx": "ba965d7cc67a7e637971c7312dde2fa245d9c35986bffc34ec1803377115d05a",
+    "frontend/src/app/dashboard/upload/page.tsx": "4cb8f29e1ccc28d98c87f1a7ea57dc3c120e17cf01ef5a7c268c8cdb65fd85a4",
+    "frontend/src/components/documents/DocumentWorkbench.tsx": "151fa0faadcc7730ef50d21647f80566ffea5a1542ad8d79e706635dfada2093",
+    "frontend/src/components/documents/document-workbench.css": "48d6786750fbfd6ae66409e343a9bcf46c38019fe3c939e62a92f9e84ac1eb65",
+    "frontend/src/components/documents/InvoiceIntakeHub.tsx": "1d097464386df75b5ec5aa32fc87f33c9f35fd5e83752c8d945a65c98176a77f",
+    "frontend/src/components/documents/invoice-intake.css": "126d35ecf772dcdad699d65465f635d6fda84dfb2fc572070c395251d2b56a58",
+    "frontend/src/hooks/useUpload.ts": "34dde24cdd19704d4981234d788eabbe697917f125c50bedb0c1bdbfa4ba71a5",
+    "frontend/tests/e2e/hermes-capture.spec.ts": "86234ac1b7693ddc0b24b45e549dd7c5f5f3ac3a32a3f8189d0dbf0548bd7517",
+    "frontend/package-lock.json": "6b41dba654cb41f8cc619b286f52b34b1aae70c74c05b04a65b6769e8c20974d"
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 1024
+  },
+  "device_scale_factor": 2,
+  "full_page": false,
+  "runtime": "local Next.js production build",
+  "backend": "Playwright intercepted synthetic BFF responses; not live backend acceptance",
+  "application": "desktop/1e6f5d989a2f475780abd8a852ad9acd/application.png",
+  "reference": "references/1e6f5d989a2f475780abd8a852ad9acd.png",
+  "reference_sha256": "378655eaa207dc2f77845b7b7ef350197f2ad39eb509d36b6d18a4bf930c8ae4",
+  "console_errors": [],
+  "status": "open-visual-differences",
+  "data_equivalence": "partial; synthetic content is not yet a complete transcription of every reference field",
+  "open_discrepancies": [
+    "Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.",
+    "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.",
+    "Material Symbols icons have not yet replaced Lucide on these surfaces."
+  ],
+  "comparison": {
+    "method": "whole-frame RGB absolute difference; no normalization, registration, cropping, resizing or masks",
+    "image_dimensions": [
+      2560,
+      2048
+    ],
+    "side_by_side_dimensions": [
+      5120,
+      2048
+    ],
+    "mean_absolute_channel_difference": 5.185,
+    "percent_pixels_any_channel_difference_over_24": 2.8181,
+    "side_by_side": "comparisons/1e6f5d989a2f475780abd8a852ad9acd/side-by-side.png",
+    "overlay": "comparisons/1e6f5d989a2f475780abd8a852ad9acd/overlay.png",
+    "pixel_difference": "comparisons/1e6f5d989a2f475780abd8a852ad9acd/pixel-difference.png"
+  },
+  "application_sha256": "d6e2e53f0a485cd4cce21ed55a9316fa75911748c84e21a338829cebbf8d7ae3"
+}
