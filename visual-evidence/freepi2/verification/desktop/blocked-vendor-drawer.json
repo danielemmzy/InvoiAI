@@ -6,8 +6,8 @@
   "stitch_screen_id": "fbfbc843d518436785e7935c996003c7",
   "stitch_title": "Suppliers Directory - Blocked & Compliance Held Vendor Profile Drawer",
   "provenance": {
-    "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-    "candidate_worktree_dirty_at_capture": true,
+    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
     "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Vendor & Counterparty Directory",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:32:46.781Z"
+    "captured_at_utc": "2026-12-18T22:46:55.953Z"
   },
   "console_errors": [],
   "discrepancies": [

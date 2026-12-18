@@ -6,8 +6,8 @@
   "stitch_screen_id": "06b7ea039d6347b6a168bdd47ad58f40",
   "stitch_title": "05_Supplier_Profile — Populated",
   "provenance": {
-    "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-    "candidate_worktree_dirty_at_capture": true,
+    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
     "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -39,7 +39,7 @@
     "first_heading": "Apex Industrial Supply Co.",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:30:28.091Z"
+    "captured_at_utc": "2026-12-18T22:44:39.085Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -49,20 +49,20 @@
     "width": 2560,
     "height": 2048,
     "total_pixels": 5242880,
-    "mean_absolute_channel_difference": 7.338,
-    "mean_absolute_difference_0_1": 0.028775,
+    "mean_absolute_channel_difference": 7.273,
+    "mean_absolute_difference_0_1": 0.028521,
     "matching_pixel_percent": {
-      "threshold_8": 91.56,
-      "threshold_16": 93.98,
-      "threshold_32": 95.86
+      "threshold_8": 91.64,
+      "threshold_16": 94.05,
+      "threshold_32": 95.87
     },
-    "percent_pixels_over_8": 8.44,
-    "percent_pixels_over_16": 6.02,
-    "percent_pixels_over_32": 4.14,
-    "percent_pixels_over_24": 4.27,
-    "percent_pixels_over_64": 3.45,
-    "unmatched_area_px": 217005,
-    "unmatched_area_percent": 4.14,
+    "percent_pixels_over_8": 8.36,
+    "percent_pixels_over_16": 5.95,
+    "percent_pixels_over_32": 4.13,
+    "percent_pixels_over_24": 4.26,
+    "percent_pixels_over_64": 3.44,
+    "unmatched_area_px": 216470,
+    "unmatched_area_percent": 4.13,
     "unmatched_bbox_px": {
       "x": 32,
       "y": 20,
@@ -72,27 +72,27 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 61.087
+        "mean_absolute_channel_difference": 60.548
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 22.23
+        "mean_absolute_channel_difference": 22.034
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 13.346
+        "mean_absolute_channel_difference": 13.228
       }
     ],
     "reference_original_sha256": "a10aeed97cd1ac4b4c7702af07f16903be875de5361ff1c503e1e04d2d76f4ea",
     "normalized_reference_sha256": "fa6b216f928ab1afea6c06b82e10189bbe6c85480e694bda6c3433c0044bcefe",
-    "actual_screenshot_sha256": "ac2db982647410eac392d6d6033888deee36b4394601d42b4445110a40d6ed10",
+    "actual_screenshot_sha256": "e001050f9b414b2d521aa5a0f0e4d76c796ed30683151be0463c094114fffa74",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 2048
     },
-    "overlay_sha256": "190af652f26b9c4264104d0755b410ef2c57561f4526eb2d3f71da820133c611",
-    "pixel_difference_sha256": "d0ab526805c03b7ddc3d3b757a0be6789bb6a905276724621854dd879ec9027b",
-    "side_by_side_sha256": "b6c4de8ec2537ae04c6ea67f6f54e6cf7d93b42786cccd7da46c67e232eabfd6",
+    "overlay_sha256": "2685a99247e4079e9204d6a155ca811032b2aa9a6353f5a04cd8517310e26d34",
+    "pixel_difference_sha256": "96abca4129b55e221cc66d9eb28bc0f5e5acce1fa78c13a8444672938f02ab2d",
+    "side_by_side_sha256": "292dfd9f3119f5c30c537b18a03f4029dfadcaf4780b6018a152bfd206f8a6fb",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1024
@@ -115,20 +115,20 @@
     "width": 2080,
     "height": 1920,
     "total_pixels": 3993600,
-    "mean_absolute_channel_difference": 6.796,
-    "mean_absolute_difference_0_1": 0.02665,
+    "mean_absolute_channel_difference": 6.711,
+    "mean_absolute_difference_0_1": 0.026316,
     "matching_pixel_percent": {
-      "threshold_8": 93.06,
-      "threshold_16": 94.4,
-      "threshold_32": 96.49
+      "threshold_8": 93.15,
+      "threshold_16": 94.5,
+      "threshold_32": 96.51
     },
-    "percent_pixels_over_8": 6.94,
-    "percent_pixels_over_16": 5.6,
-    "percent_pixels_over_32": 3.51,
-    "percent_pixels_over_24": 3.61,
-    "percent_pixels_over_64": 3.01,
-    "unmatched_area_px": 140068,
-    "unmatched_area_percent": 3.51,
+    "percent_pixels_over_8": 6.85,
+    "percent_pixels_over_16": 5.5,
+    "percent_pixels_over_32": 3.49,
+    "percent_pixels_over_24": 3.6,
+    "percent_pixels_over_64": 3,
+    "unmatched_area_px": 139533,
+    "unmatched_area_percent": 3.49,
     "unmatched_bbox_px": {
       "x": 99,
       "y": 60,
@@ -138,15 +138,15 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 56.729
+        "mean_absolute_channel_difference": 56.02
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 20.58
+        "mean_absolute_channel_difference": 20.323
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 12.356
+        "mean_absolute_channel_difference": 12.201
       }
     ]
   },

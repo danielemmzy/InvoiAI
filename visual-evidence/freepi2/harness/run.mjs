@@ -607,11 +607,23 @@ function writeMeasurementTables(results) {
   const md = [
     "# FreePi 2 — full-frame and page-content measurements",
     "",
-    "All captures use the real Next.js application with intercepted synthetic `/api/bff` fixtures, Chromium DPR 2, reference-derived CSS viewport, animations disabled, and no full-page stitching. Reference originals are preserved under `stitch-references/originals/`; normalized references preserve the original aspect ratio. Matching pixel = mean absolute RGB channel difference <= threshold (8/16/32 of 255). `Unmatched >32 px` counts pixels exceeding threshold 32. Page-content metrics crop away the FreePi 1 shared shell using the reference HTML shell classes and the rendered `.sp-root` box; mobile falls back to full-frame. Metrics are diagnostic, not an aggregate pass score.",
+    "All captures use the real Next.js application with intercepted synthetic `/api/bff` fixtures, Chromium DPR 2, reference-derived CSS viewport, animations disabled, and no full-page stitching. Reference originals are preserved under `stitch-references/originals/`; normalized references preserve the original aspect ratio. Matching pixel = mean absolute RGB channel difference <= threshold (8/16/32 of 255). `Unmatched >32 px` counts pixels exceeding threshold 32. Page-content metrics crop away the FreePi 1 shared shell using the reference HTML shell classes and the rendered `.sp-root` box; desktop captures crop the rendered page area, while mobile captures crop `.sp-root` from a full-page capture (excluding the shared mobile topbar) before resizing to the reference frame. Where a recovered reference image contains solid-black padding, the primary full-frame and page-content metrics remain unmasked and a clearly-labelled supplemental valid-region metric is also reported. Metrics are diagnostic, not an aggregate pass score.",
     "",
     header,
     divider,
     ...rows,
+    "",
+    "## Supplemental valid-region metrics (reference black-padding artifact only)",
+    "",
+    "These diagnostics are supplementary to the unmasked metrics above. They exclude the solid-black padding area in the recovered reference image itself (not rendered application UI).",
+    "",
+    "| Screen | Ref ID | Non-black bbox px | Reference black % | Valid-region MAD | Match <=8% | Match <=16% | Match <=32% | Unmatched >32 px |",
+    "|---|---|---|---:|---:|---:|---:|---:|---:|",
+    ...results.filter((r) => r.valid_reference_region_metrics).map((r) => {
+      const v = r.valid_reference_region_metrics;
+      const b = v.region_px;
+      return `| ${r.slug} | ${r.stitch_screen_id.slice(0, 8)} | ${b.x},${b.y} ${b.width}x${b.height} | ${r.geometry.reference_black_padding_percent}% | ${v.mean_absolute_channel_difference} | ${v.matching_pixel_percent.threshold_8}% | ${v.matching_pixel_percent.threshold_16}% | ${v.matching_pixel_percent.threshold_32}% | ${v.unmatched_area_px} |`;
+    }),
     "",
   ].join("\n");
   fs.writeFileSync(path.join(OUT, "verification", "measurements.md"), md);

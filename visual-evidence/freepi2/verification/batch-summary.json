@@ -7,8 +7,8 @@
     "stitch_screen_id": "55a771d5de264960b2df6b2efd13b3bf",
     "stitch_title": "05_Supplier_Profile — Overview Tab",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -38,7 +38,7 @@
       "first_heading": "Apex Industrial Supply Co.",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:30:22.558Z"
+      "captured_at_utc": "2026-12-18T22:44:34.641Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -216,8 +216,8 @@
     "stitch_screen_id": "06b7ea039d6347b6a168bdd47ad58f40",
     "stitch_title": "05_Supplier_Profile — Populated",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -249,7 +249,7 @@
       "first_heading": "Apex Industrial Supply Co.",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:30:28.091Z"
+      "captured_at_utc": "2026-12-18T22:44:39.085Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -259,20 +259,20 @@
       "width": 2560,
       "height": 2048,
       "total_pixels": 5242880,
-      "mean_absolute_channel_difference": 7.338,
-      "mean_absolute_difference_0_1": 0.028775,
+      "mean_absolute_channel_difference": 7.273,
+      "mean_absolute_difference_0_1": 0.028521,
       "matching_pixel_percent": {
-        "threshold_8": 91.56,
-        "threshold_16": 93.98,
-        "threshold_32": 95.86
+        "threshold_8": 91.64,
+        "threshold_16": 94.05,
+        "threshold_32": 95.87
       },
-      "percent_pixels_over_8": 8.44,
-      "percent_pixels_over_16": 6.02,
-      "percent_pixels_over_32": 4.14,
-      "percent_pixels_over_24": 4.27,
-      "percent_pixels_over_64": 3.45,
-      "unmatched_area_px": 217005,
-      "unmatched_area_percent": 4.14,
+      "percent_pixels_over_8": 8.36,
+      "percent_pixels_over_16": 5.95,
+      "percent_pixels_over_32": 4.13,
+      "percent_pixels_over_24": 4.26,
+      "percent_pixels_over_64": 3.44,
+      "unmatched_area_px": 216470,
+      "unmatched_area_percent": 4.13,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 20,
@@ -282,27 +282,27 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 61.087
+          "mean_absolute_channel_difference": 60.548
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 22.23
+          "mean_absolute_channel_difference": 22.034
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 13.346
+          "mean_absolute_channel_difference": 13.228
         }
       ],
       "reference_original_sha256": "a10aeed97cd1ac4b4c7702af07f16903be875de5361ff1c503e1e04d2d76f4ea",
       "normalized_reference_sha256": "fa6b216f928ab1afea6c06b82e10189bbe6c85480e694bda6c3433c0044bcefe",
-      "actual_screenshot_sha256": "ac2db982647410eac392d6d6033888deee36b4394601d42b4445110a40d6ed10",
+      "actual_screenshot_sha256": "e001050f9b414b2d521aa5a0f0e4d76c796ed30683151be0463c094114fffa74",
       "actual_screenshot_dimensions_px": {
         "width": 2560,
         "height": 2048
       },
-      "overlay_sha256": "190af652f26b9c4264104d0755b410ef2c57561f4526eb2d3f71da820133c611",
-      "pixel_difference_sha256": "d0ab526805c03b7ddc3d3b757a0be6789bb6a905276724621854dd879ec9027b",
-      "side_by_side_sha256": "b6c4de8ec2537ae04c6ea67f6f54e6cf7d93b42786cccd7da46c67e232eabfd6",
+      "overlay_sha256": "2685a99247e4079e9204d6a155ca811032b2aa9a6353f5a04cd8517310e26d34",
+      "pixel_difference_sha256": "96abca4129b55e221cc66d9eb28bc0f5e5acce1fa78c13a8444672938f02ab2d",
+      "side_by_side_sha256": "292dfd9f3119f5c30c537b18a03f4029dfadcaf4780b6018a152bfd206f8a6fb",
       "side_by_side_dimensions_px": {
         "width": 2580,
         "height": 1024
@@ -325,20 +325,20 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 6.796,
-      "mean_absolute_difference_0_1": 0.02665,
+      "mean_absolute_channel_difference": 6.711,
+      "mean_absolute_difference_0_1": 0.026316,
       "matching_pixel_percent": {
-        "threshold_8": 93.06,
-        "threshold_16": 94.4,
-        "threshold_32": 96.49
+        "threshold_8": 93.15,
+        "threshold_16": 94.5,
+        "threshold_32": 96.51
       },
-      "percent_pixels_over_8": 6.94,
-      "percent_pixels_over_16": 5.6,
-      "percent_pixels_over_32": 3.51,
-      "percent_pixels_over_24": 3.61,
-      "percent_pixels_over_64": 3.01,
-      "unmatched_area_px": 140068,
-      "unmatched_area_percent": 3.51,
+      "percent_pixels_over_8": 6.85,
+      "percent_pixels_over_16": 5.5,
+      "percent_pixels_over_32": 3.49,
+      "percent_pixels_over_24": 3.6,
+      "percent_pixels_over_64": 3,
+      "unmatched_area_px": 139533,
+      "unmatched_area_percent": 3.49,
       "unmatched_bbox_px": {
         "x": 99,
         "y": 60,
@@ -348,15 +348,15 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 56.729
+          "mean_absolute_channel_difference": 56.02
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 20.58
+          "mean_absolute_channel_difference": 20.323
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 12.356
+          "mean_absolute_channel_difference": 12.201
         }
       ]
     },
@@ -427,8 +427,8 @@
     "stitch_screen_id": "4eb9a11590d043a2a196a387503257de",
     "stitch_title": "05_Supplier_Profile — Related Invoice History",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -458,7 +458,7 @@
       "first_heading": "Apex Industrial Supply Co.",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:30:32.729Z"
+      "captured_at_utc": "2026-12-18T22:44:43.483Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -636,8 +636,8 @@
     "stitch_screen_id": "01159baa5a56419d9303e9396d544fb3",
     "stitch_title": "05_Supplier_Profile — No Invoice History",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -667,7 +667,7 @@
       "first_heading": "Meridian Packaging Co.",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:30:39.016Z"
+      "captured_at_utc": "2026-12-18T22:44:47.642Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -845,8 +845,8 @@
     "stitch_screen_id": "c3c89fd90e264499a8fbcde240212f8f",
     "stitch_title": "05_Supplier_Profile — Incomplete Supplier Details",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -876,7 +876,7 @@
       "first_heading": "Northstar Freight LLC",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:30:42.824Z"
+      "captured_at_utc": "2026-12-18T22:44:51.862Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -1054,8 +1054,8 @@
     "stitch_screen_id": "ae3e1cab76d54c47b423a52651698401",
     "stitch_title": "05_Supplier_Profile — Optional Information Unavailable",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1085,7 +1085,7 @@
       "first_heading": "Zenith Logistics",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:30:47.222Z"
+      "captured_at_utc": "2026-12-18T22:44:56.017Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -1263,8 +1263,8 @@
     "stitch_screen_id": "8289c15c522048debc6e78ffb49a6702",
     "stitch_title": "05_Supplier_Profile — Loading",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1298,7 +1298,7 @@
       "first_heading": "Supplier",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:04.922Z"
+      "captured_at_utc": "2026-12-18T22:45:13.584Z"
     },
     "console_errors": [
       "Failed to load resource: the server responded with a status of 404 (Not Found)"
@@ -1473,8 +1473,8 @@
     "stitch_screen_id": "cba80974bbff4e13a138105683c4e57a",
     "stitch_title": "05_Supplier_Profile — Supplier Not Found",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1504,7 +1504,7 @@
       "first_heading": "Supplier not found",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:09.259Z"
+      "captured_at_utc": "2026-12-18T22:45:18.090Z"
     },
     "console_errors": [
       "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -1686,8 +1686,8 @@
     "stitch_screen_id": "561d696536a946a694d96295b355b977",
     "stitch_title": "05_Supplier_Profile — Permission Denied",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1717,7 +1717,7 @@
       "first_heading": "Access restricted",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:13.600Z"
+      "captured_at_utc": "2026-12-18T22:45:21.803Z"
     },
     "console_errors": [
       "Failed to load resource: the server responded with a status of 403 (Forbidden)",
@@ -1731,20 +1731,20 @@
       "width": 2560,
       "height": 2048,
       "total_pixels": 5242880,
-      "mean_absolute_channel_difference": 7.255,
-      "mean_absolute_difference_0_1": 0.028449,
+      "mean_absolute_channel_difference": 7.334,
+      "mean_absolute_difference_0_1": 0.028762,
       "matching_pixel_percent": {
-        "threshold_8": 92.18,
-        "threshold_16": 94.42,
-        "threshold_32": 95.12
+        "threshold_8": 88.96,
+        "threshold_16": 94.94,
+        "threshold_32": 96.79
       },
-      "percent_pixels_over_8": 7.82,
-      "percent_pixels_over_16": 5.58,
-      "percent_pixels_over_32": 4.88,
-      "percent_pixels_over_24": 4.96,
-      "percent_pixels_over_64": 4.47,
-      "unmatched_area_px": 255596,
-      "unmatched_area_percent": 4.88,
+      "percent_pixels_over_8": 11.04,
+      "percent_pixels_over_16": 5.06,
+      "percent_pixels_over_32": 3.21,
+      "percent_pixels_over_24": 3.28,
+      "percent_pixels_over_64": 2.85,
+      "unmatched_area_px": 168423,
+      "unmatched_area_percent": 3.21,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 20,
@@ -1754,27 +1754,27 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 60.396
+          "mean_absolute_channel_difference": 61.061
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 21.978
+          "mean_absolute_channel_difference": 22.22
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 13.195
+          "mean_absolute_channel_difference": 13.34
         }
       ],
       "reference_original_sha256": "93d0c3eff01fb90cd85d4779b5bee6ffe5b7f6d0f31ee4847d5a7ce407c14ece",
       "normalized_reference_sha256": "dc586c969f4894bb725c778ca99de4aebffd32e7a7f3aa4e485102ce52e1cd8b",
-      "actual_screenshot_sha256": "ac732a66c09419dce8e9f9f5ffbda3cb37187775b7d4460cb8099ea8e07a1913",
+      "actual_screenshot_sha256": "1ed1d0b78ffe614d01343e13af1a82bc3db223f8020674c339cb13a6926e944b",
       "actual_screenshot_dimensions_px": {
         "width": 2560,
         "height": 2048
       },
-      "overlay_sha256": "b5ef1a62981d249c9f3bfe7c62fe0cd6f52d7a6f51730713e70a67cb7e1dfe7b",
-      "pixel_difference_sha256": "b8b2b4ad3f483df7f59ade2e8cd7ac21b484ecae33c2d1e96a983126b67e0210",
-      "side_by_side_sha256": "0bd91c3b6d74f31a49752922a26b8dcb8432323c490253abdf6bc41af53469ab",
+      "overlay_sha256": "7ea0355e6da4c5100cf6bc50edf917d148e766b2058eb362996ebf8a17869660",
+      "pixel_difference_sha256": "ac6ec6cac4ceba8a48f88f83465c3074709979a85b8647aa48de3578e7ee9d7e",
+      "side_by_side_sha256": "26e940abb493b1deb2b75d5a8982a1e234e13f9947085c48578a6bd7b7f275d7",
       "side_by_side_dimensions_px": {
         "width": 2580,
         "height": 1024
@@ -1797,38 +1797,38 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 6.627,
-      "mean_absolute_difference_0_1": 0.02599,
+      "mean_absolute_channel_difference": 6.732,
+      "mean_absolute_difference_0_1": 0.026401,
       "matching_pixel_percent": {
-        "threshold_8": 94.09,
-        "threshold_16": 95.07,
-        "threshold_32": 95.55
+        "threshold_8": 89.87,
+        "threshold_16": 95.75,
+        "threshold_32": 97.73
       },
-      "percent_pixels_over_8": 5.91,
-      "percent_pixels_over_16": 4.93,
-      "percent_pixels_over_32": 4.45,
-      "percent_pixels_over_24": 4.5,
-      "percent_pixels_over_64": 4.31,
-      "unmatched_area_px": 177796,
-      "unmatched_area_percent": 4.45,
+      "percent_pixels_over_8": 10.13,
+      "percent_pixels_over_16": 4.25,
+      "percent_pixels_over_32": 2.27,
+      "percent_pixels_over_24": 2.29,
+      "percent_pixels_over_64": 2.19,
+      "unmatched_area_px": 90623,
+      "unmatched_area_percent": 2.27,
       "unmatched_bbox_px": {
-        "x": 64,
+        "x": 49,
         "y": 54,
-        "width": 1390,
+        "width": 1405,
         "height": 1269
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 55.324
+          "mean_absolute_channel_difference": 56.2
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 20.07
+          "mean_absolute_channel_difference": 20.388
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 12.05
+          "mean_absolute_channel_difference": 12.24
         }
       ]
     },
@@ -1857,13 +1857,13 @@
         "x": 240,
         "y": 64,
         "width": 1040,
-        "height": 960
+        "height": 1010
       },
       "actual_dom_content_box_px": {
         "x": 480,
         "y": 128,
         "width": 2080,
-        "height": 1920
+        "height": 2020
       },
       "reference_shell_px": {
         "x": 480,
@@ -1899,8 +1899,8 @@
     "stitch_screen_id": "c332a47c59d5490e9937bd375903f85d",
     "stitch_title": "05_Supplier_Profile — Load Failure",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1930,7 +1930,7 @@
       "first_heading": "Unable to load supplier profile",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:18.502Z"
+      "captured_at_utc": "2026-12-18T22:45:25.904Z"
     },
     "console_errors": [
       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
@@ -2112,8 +2112,8 @@
     "stitch_screen_id": "ce8e25f198e04a6cade993ff308c9744",
     "stitch_title": "06_Purchase_Order_Detail — Populated",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2143,7 +2143,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:22.555Z"
+      "captured_at_utc": "2026-12-18T22:45:32.255Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -2321,8 +2321,8 @@
     "stitch_screen_id": "b4175d4213ef4881a9865b1883161f80",
     "stitch_title": "06_Purchase_Order_Detail — Overview",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2352,7 +2352,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:27.049Z"
+      "captured_at_utc": "2026-12-18T22:45:37.020Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -2530,8 +2530,8 @@
     "stitch_screen_id": "62a97435ebaa419c92564aa336b35a5d",
     "stitch_title": "06_Purchase_Order_Detail — Linked Goods Receipts",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2561,7 +2561,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:31.403Z"
+      "captured_at_utc": "2026-12-18T22:45:41.236Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -2739,8 +2739,8 @@
     "stitch_screen_id": "fbc7d014162e4a389d50913477985291",
     "stitch_title": "06_Purchase_Order_Detail — Receipt Evidence",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2770,7 +2770,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:35.904Z"
+      "captured_at_utc": "2026-12-18T22:45:45.836Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -2949,8 +2949,8 @@
     "stitch_screen_id": "1c1354448d294962aca99105199fc949",
     "stitch_title": "06_Purchase_Order_Detail — Record Goods Receipt Form",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2980,7 +2980,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:40.421Z"
+      "captured_at_utc": "2026-12-18T22:45:50.213Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -3158,8 +3158,8 @@
     "stitch_screen_id": "593b028a935947feb6e3a600ed622e42",
     "stitch_title": "06_Purchase_Order_Detail — No Receipts Recorded",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3189,7 +3189,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:44.730Z"
+      "captured_at_utc": "2026-12-18T22:45:54.443Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -3367,8 +3367,8 @@
     "stitch_screen_id": "ea844e0561e742dfb48fce517238a325",
     "stitch_title": "06_Purchase_Order_Detail — Goods Receipt Successfully Recorded",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3398,7 +3398,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:49.532Z"
+      "captured_at_utc": "2026-12-18T22:45:58.295Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -3577,8 +3577,8 @@
     "stitch_screen_id": "3dda9a5c5c8548e7ae5a0706699ffb30",
     "stitch_title": "06_Purchase_Order_Detail — Record Goods Receipt Validation Errors",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3608,7 +3608,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:31:53.490Z"
+      "captured_at_utc": "2026-12-18T22:46:02.941Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -3787,8 +3787,8 @@
     "stitch_screen_id": "246be93bbbe147f0bc2853ec79740b53",
     "stitch_title": "06_Purchase_Order_Detail — Purchase Order Loading",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3822,7 +3822,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:11.613Z"
+      "captured_at_utc": "2026-12-18T22:46:20.437Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -4000,8 +4000,8 @@
     "stitch_screen_id": "6788ca9084bd4e5dadb719deddd1d5bd",
     "stitch_title": "06_Purchase_Order_Detail — Record Goods Receipt Submission in Progress",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4033,7 +4033,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:15.572Z"
+      "captured_at_utc": "2026-12-18T22:46:24.350Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -4212,8 +4212,8 @@
     "stitch_screen_id": "2f57722506314599b3eef7816c4352d8",
     "stitch_title": "06_Purchase_Order_Detail — Goods Receipt Submission Failed",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4245,7 +4245,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:19.513Z"
+      "captured_at_utc": "2026-12-18T22:46:28.405Z"
     },
     "console_errors": [
       "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
@@ -4426,8 +4426,8 @@
     "stitch_screen_id": "8388bf5e32054123bf2ab8152fabe2b7",
     "stitch_title": "06_Purchase_Order_Detail — Purchase Order Not Found",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4457,7 +4457,7 @@
       "first_heading": "Purchase order not found",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:23.911Z"
+      "captured_at_utc": "2026-12-18T22:46:32.301Z"
     },
     "console_errors": [
       "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -4638,8 +4638,8 @@
     "stitch_screen_id": "e96bba41627b45f9871053f49b053726",
     "stitch_title": "06_Purchase_Order_Detail — Closed or Unavailable Purchase Order",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4669,7 +4669,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:28.276Z"
+      "captured_at_utc": "2026-12-18T22:46:36.368Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -4847,8 +4847,8 @@
     "stitch_screen_id": "4470b8f5df0c488c9f11f85662732980",
     "stitch_title": "06_Purchase_Order_Detail — Permission Denied",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4878,7 +4878,7 @@
       "first_heading": "Access restricted",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:32.543Z"
+      "captured_at_utc": "2026-12-18T22:46:40.344Z"
     },
     "console_errors": [
       "Failed to load resource: the server responded with a status of 403 (Forbidden)",
@@ -5059,8 +5059,8 @@
     "stitch_screen_id": "0ecc49c70e394b2fbdeb390c4d749c2c",
     "stitch_title": "Suppliers Directory",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5090,7 +5090,7 @@
       "first_heading": "Suppliers Directory",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:38.057Z"
+      "captured_at_utc": "2026-12-18T22:46:46.747Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -5269,8 +5269,8 @@
     "stitch_screen_id": "74d7257e0fbe4ba7ba9c6ba6d168d6cf",
     "stitch_title": "Suppliers Directory - Add Supplier Master Modal",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5300,7 +5300,7 @@
       "first_heading": "Suppliers Directory",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:42.427Z"
+      "captured_at_utc": "2026-12-18T22:46:51.532Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -5478,8 +5478,8 @@
     "stitch_screen_id": "fbfbc843d518436785e7935c996003c7",
     "stitch_title": "Suppliers Directory - Blocked & Compliance Held Vendor Profile Drawer",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5509,7 +5509,7 @@
       "first_heading": "Vendor & Counterparty Directory",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:46.781Z"
+      "captured_at_utc": "2026-12-18T22:46:55.953Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -5688,8 +5688,8 @@
     "stitch_screen_id": "354f54732a1f4b77ac48a87f48c4c012",
     "stitch_title": "Suppliers Directory - Statement Reconciliation & Ledger Matching",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5719,7 +5719,7 @@
       "first_heading": "Suppliers Directory",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:52.024Z"
+      "captured_at_utc": "2026-12-18T22:47:00.613Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -5897,8 +5897,8 @@
     "stitch_screen_id": "1648adfc05c84c2b92bcb3e5ad097ae3",
     "stitch_title": "Vendor Detail - Apply Supplier Credit Modal",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5928,7 +5928,7 @@
       "first_heading": "Apex Industrial Supply Co.",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:32:56.553Z"
+      "captured_at_utc": "2026-12-18T22:47:05.391Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -6107,8 +6107,8 @@
     "stitch_screen_id": "6e14ca96a01749a68e6952d2c7aee22c",
     "stitch_title": "Vendor Detail - Cancel Supplier Credit Modal",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -6138,7 +6138,7 @@
       "first_heading": "Apex Industrial Supply Co.",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:01.654Z"
+      "captured_at_utc": "2026-12-18T22:47:09.750Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -6317,8 +6317,8 @@
     "stitch_screen_id": "a91e9b4699f2451cb4598e313b423e23",
     "stitch_title": "Vendor Detail - Credit Events & History Drawer",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -6348,7 +6348,7 @@
       "first_heading": "Apex Industrial Supply Co.",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:06.516Z"
+      "captured_at_utc": "2026-12-18T22:47:14.235Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -6526,8 +6526,8 @@
     "stitch_screen_id": "25725119c70146b0b81de67a6e37f17d",
     "stitch_title": "Vendor Detail - Vendor Document Requests Drawer",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -6557,7 +6557,7 @@
       "first_heading": "Apex Industrial Supply Co.",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:10.911Z"
+      "captured_at_utc": "2026-12-18T22:47:18.846Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -6735,8 +6735,8 @@
     "stitch_screen_id": "250d52fd4ad94c8d9c43d2bac15daa8d",
     "stitch_title": "Purchase Orders & Receipts Evidence",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -6766,7 +6766,7 @@
       "first_heading": "Purchase Orders & Receipts Evidence",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:16.748Z"
+      "captured_at_utc": "2026-12-18T22:47:26.409Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -6991,8 +6991,8 @@
     "stitch_screen_id": "94ceef3a690d4482bd8fc51134b91eba",
     "stitch_title": "Purchase Orders & Receipts Evidence",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -7022,7 +7022,7 @@
       "first_heading": "Purchase Orders & Receipts Evidence",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:22.315Z"
+      "captured_at_utc": "2026-12-18T22:47:31.069Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -7201,8 +7201,8 @@
     "stitch_screen_id": "84057dc093be4f9594c8a1adf62f8f66",
     "stitch_title": "Purchase Orders - Goods Receipts Register (GRNs)",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -7232,7 +7232,7 @@
       "first_heading": "Goods Receipts Register (GRNs)",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:27.463Z"
+      "captured_at_utc": "2026-12-18T22:47:35.609Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -7457,8 +7457,8 @@
     "stitch_screen_id": "f777a2544d5c45878c7a5356c8f99cfa",
     "stitch_title": "Purchase Orders - Matching Variance Rules & Tolerances",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -7488,7 +7488,7 @@
       "first_heading": "Matching Variance Rules & Tolerances",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:32.679Z"
+      "captured_at_utc": "2026-12-18T22:47:40.431Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -7666,8 +7666,8 @@
     "stitch_screen_id": "5c46468b0fed4a56a0b9659d907bef47",
     "stitch_title": "Purchase Orders - Record Goods Receipt Modal",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -7697,7 +7697,7 @@
       "first_heading": "Purchase Orders & Receipts Evidence",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:37.410Z"
+      "captured_at_utc": "2026-12-18T22:47:44.909Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -7875,8 +7875,8 @@
     "stitch_screen_id": "8d55f5b4f42b4ac88a0ad3ab5bd9469b",
     "stitch_title": "Mobile Supplier Profile — Overview",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -7906,7 +7906,7 @@
       "first_heading": "Northstar Logistics",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:41.020Z"
+      "captured_at_utc": "2026-12-18T22:47:48.563Z"
     },
     "console_errors": [],
     "discrepancies": [
@@ -8084,8 +8084,8 @@
     "stitch_screen_id": "6395ac6ea46842d4b89c6a6934fe545d",
     "stitch_title": "Mobile Purchase Order — Receipt Evidence",
     "provenance": {
-      "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -8115,7 +8115,7 @@
       "first_heading": "Purchase Order",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-18T22:33:44.803Z"
+      "captured_at_utc": "2026-12-18T22:47:52.066Z"
     },
     "console_errors": [],
     "discrepancies": [

@@ -1,18 +1,18 @@
 # FreePi 2 — full-frame and page-content measurements
 
-All captures use the real Next.js application with intercepted synthetic `/api/bff` fixtures, Chromium DPR 2, reference-derived CSS viewport, animations disabled, and no full-page stitching. Reference originals are preserved under `stitch-references/originals/`; normalized references preserve the original aspect ratio. Matching pixel = mean absolute RGB channel difference <= threshold (8/16/32 of 255). `Unmatched >32 px` counts pixels exceeding threshold 32. Page-content metrics crop away the FreePi 1 shared shell using the reference HTML shell classes and the rendered `.sp-root` box; mobile falls back to full-frame. Metrics are diagnostic, not an aggregate pass score.
+All captures use the real Next.js application with intercepted synthetic `/api/bff` fixtures, Chromium DPR 2, reference-derived CSS viewport, animations disabled, and no full-page stitching. Reference originals are preserved under `stitch-references/originals/`; normalized references preserve the original aspect ratio. Matching pixel = mean absolute RGB channel difference <= threshold (8/16/32 of 255). `Unmatched >32 px` counts pixels exceeding threshold 32. Page-content metrics crop away the FreePi 1 shared shell using the reference HTML shell classes and the rendered `.sp-root` box; desktop captures crop the rendered page area, while mobile captures crop `.sp-root` from a full-page capture (excluding the shared mobile topbar) before resizing to the reference frame. Where a recovered reference image contains solid-black padding, the primary full-frame and page-content metrics remain unmasked and a clearly-labelled supplemental valid-region metric is also reported. Metrics are diagnostic, not an aggregate pass score.
 
 | Screen | Ref ID | Frame px | MAD (0-255) | Match <=8% | Match <=16% | Match <=32% | Unmatched >32% | Unmatched >32 px | Content MAD | Content Match <=32% | Geometry delta (x,y,w) px | Discrepancy / note |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
 | s05-overview | 55a771d5 | 2560x2048 | 3.6 | 95.85% | 96.98% | 97.61% | 2.39% | 125099 | 1.941 | 98.77% | 0,0,0 | Shared shell excluded only. |
-| s05-populated | 06b7ea03 | 2560x2048 | 7.338 | 91.56% | 93.98% | 95.86% | 4.14% | 217005 | 6.796 | 96.49% | 0,0,0 | Shared shell excluded only. |
+| s05-populated | 06b7ea03 | 2560x2048 | 7.273 | 91.64% | 94.05% | 95.87% | 4.13% | 216470 | 6.711 | 96.51% | 0,0,0 | Shared shell excluded only. |
 | s05-history | 4eb9a115 | 2560x2048 | 8.022 | 90.72% | 92.77% | 95.13% | 4.87% | 255323 | 7.741 | 95.52% | 0,0,0 | Shared shell excluded only. |
 | s05-no-invoices | 01159baa | 2560x2048 | 6.093 | 92.89% | 95.25% | 96.38% | 3.62% | 189586 | 5.141 | 97.21% | 0,0,0 | Shared shell excluded only. |
 | s05-incomplete | c3c89fd9 | 2560x2048 | 5.591 | 94.09% | 95.45% | 96.22% | 3.78% | 198115 | 4.377 | 96.91% | 0,0,0 | Shared shell excluded only. |
 | s05-optional | ae3e1cab | 2560x2048 | 5.501 | 93.78% | 95.5% | 96.17% | 3.83% | 200721 | 4.38 | 96.92% | 0,0,0 | Shared shell excluded only. |
 | s05-loading | 8289c15c | 2560x2526 | 3.63 | 90.62% | 96.35% | 98.77% | 1.23% | 79609 | 2.162 | 100% | 0,0,0 | Shared shell excluded only. |
 | s05-not-found | cba80974 | 2560x2048 | 5.382 | 94.6% | 96.21% | 96.86% | 3.14% | 164484 | 4.319 | 97.75% | 0,0,0 | Shared shell excluded only. |
-| s05-denied | 561d6965 | 2560x2048 | 7.255 | 92.18% | 94.42% | 95.12% | 4.88% | 255596 | 6.627 | 95.55% | 0,0,0 | Shared shell excluded only. |
+| s05-denied | 561d6965 | 2560x2048 | 7.334 | 88.96% | 94.94% | 96.79% | 3.21% | 168423 | 6.732 | 97.73% | 0,0,0 | Shared shell excluded only. |
 | s05-failure | c332a47c | 2560x2048 | 4.634 | 94.89% | 96.82% | 97.41% | 2.59% | 135959 | 3.344 | 98.44% | 0,0,0 | Shared shell excluded only. |
 | s06-populated | ce8e25f1 | 2560x2048 | 10.493 | 89.66% | 91.75% | 93.76% | 6.24% | 327162 | 10.882 | 93.76% | 0,0,0 | Shared shell excluded only. |
 | s06-overview | b4175d42 | 2560x2048 | 12.954 | 87.31% | 89.83% | 92.51% | 7.49% | 392700 | 13.971 | 92.16% | 0,0,0 | Shared shell excluded only. |
@@ -43,3 +43,12 @@ All captures use the real Next.js application with intercepted synthetic `/api/b
 | record-grn-modal | 5c46468b | 2560x2048 | 10.298 | 85.74% | 88.72% | 93.08% | 6.92% | 362605 | 11.997 | 92.27% | -32,0,32 | Shared shell excluded only. |
 | mobile-supplier-overview | 8d55f5b4 | 780x1688 | 11.578 | 84.82% | 89.39% | 93.61% | 6.39% | 84103 | 6.272 | 96.52% | 0,128,0 | Reference original aspect differs from manifest declared dimensions; capture uses undistorted original aspect. |
 | mobile-po-receipt-evidence | 6395ac6e | 780x1688 | 16.529 | 79.03% | 86.72% | 92.18% | 7.82% | 102896 | 10.031 | 95% | 0,128,0 | Reference original aspect differs from manifest declared dimensions; capture uses undistorted original aspect. |
+
+## Supplemental valid-region metrics (reference black-padding artifact only)
+
+These diagnostics are supplementary to the unmasked metrics above. They exclude the solid-black padding area in the recovered reference image itself (not rendered application UI).
+
+| Screen | Ref ID | Non-black bbox px | Reference black % | Valid-region MAD | Match <=8% | Match <=16% | Match <=32% | Unmatched >32 px |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| po-receipts-evidence | 250d52fd | 0,0 2560x3243 | 14.84% | 11.957 | 87.35% | 91.29% | 93.4% | 548106 |
+| grns-register | 84057dc0 | 0,0 2560x2385 | 17.88% | 13.384 | 82.27% | 88.9% | 92.19% | 476873 |
