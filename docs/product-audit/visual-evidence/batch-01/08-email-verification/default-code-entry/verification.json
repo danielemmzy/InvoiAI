@@ -1,0 +1,52 @@
+{
+  "slug": "08-email-verification/default-code-entry",
+  "family": "08_Email_Verification",
+  "state": "Default Code Entry",
+  "route": "/verify-email?email=owner%40northwind.example",
+  "stitch_screen_id": "527742fd58b14afd8fe70e97e6b1538f",
+  "stitch_title": "08_Email_Verification — Default Code Entry",
+  "declared_dimensions": {
+    "width": 2560,
+    "height": 2048
+  },
+  "reference_image": {
+    "path": "screens/527742fd58b14afd8fe70e97e6b1538f/527742fd58b14afd8fe70e97e6b1538f.png",
+    "sha256": "94dd319ec8ba4aab5ad3178d07309b96184975601e67259f5df78c1f25b6c3a6",
+    "pixels": "2560x2048"
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "pixels": "2560x2048",
+    "data_source": "synthetic fixtures (intercepted BFF), unauthenticated backend"
+  },
+  "metrics": {
+    "mean_absolute_channel_difference": 99.465,
+    "percent_pixels_over_24": 47.07,
+    "percent_pixels_over_64": 44.03,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 828.063
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 301.337
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 180.909
+      }
+    ],
+    "note": "Differing fonts, dynamic values and real component rendering prevent zero. Judge material regions in 04/05/06."
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "02-before.png",
+    "03-implemented.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

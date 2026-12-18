@@ -104,7 +104,7 @@ function BillingContent() {
     <DashboardLayout>
       <div className="dash-page-header">
         <div className="section-label">§03 Account / Billing</div>
-        <div className="dash-title serif">Billing & Plans</div>
+        <h1 className="dash-title serif">Billing &amp; Usage</h1>
         <div className="dash-subtitle">Manage your subscription and usage limits.</div>
       </div>
 

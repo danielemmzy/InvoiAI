@@ -1,0 +1,6093 @@
+{
+ "project_id": "2880789520122948086",
+ "project_title": "InvoiAI Enterprise Work Queue",
+ "retrieved": "2026-12-18",
+ "via": "authenticated Stitch CLI 0.14.1 (OAuth, owner) \u2014 stitch download screen --html --image",
+ "totals": {
+  "screen_objects": 280,
+  "design": 275,
+  "image_only": 3,
+  "documents": 2,
+  "unique_titles": 219,
+  "with_html_and_image": 275
+ },
+ "storage": {
+  "local_root": "/home/developer/stitch-recovery/screens/<screen_id>/",
+  "naming": "<screen_id>.html + <screen_id>.png|jpg (original artifacts, unmodified)",
+  "note": "The 124 MB binary package stays on the VPS; this branch carries the manifest, checksums and review evidence."
+ },
+ "duplicate_instances": {
+  "Purchase Orders & Receipts Evidence": [
+   "250d52fd4ad94c8d9c43d2bac15daa8d",
+   "94ceef3a690d4482bd8fc51134b91eba"
+  ],
+  "Invoice Intake - Manual Key-From-Image Extraction Workbench": [
+   "9820ddc5a2fa4fc186ec305f58810cc5",
+   "e4bf45b708da482082c5c84ec256094c"
+  ],
+  "05_Supplier_Profile \u2014 Overview Tab": [
+   "55a771d5de264960b2df6b2efd13b3bf",
+   "960a3426fb984a9cb38614b94ba00d31",
+   "1ae09f97c6534e9b8172df4c904312a5"
+  ],
+  "05_Supplier_Profile \u2014 Populated": [
+   "06b7ea039d6347b6a168bdd47ad58f40",
+   "41f854d70b314cc2860302826367869d",
+   "3fb3bbd39a7e438e83af32ba0866f03b"
+  ],
+  "05_Supplier_Profile \u2014 Related Invoice History": [
+   "4eb9a11590d043a2a196a387503257de",
+   "059df93a03d44280940a2f5cf1a2f56b",
+   "a6f9ba40dbd0443a8a6f7d06bcb4c2a1"
+  ],
+  "05_Supplier_Profile \u2014 No Invoice History": [
+   "01159baa5a56419d9303e9396d544fb3",
+   "1d75452a9d4c4221a40a3c915648c40b",
+   "181e456de8ff43658a33841739b32e5b"
+  ],
+  "05_Supplier_Profile \u2014 Incomplete Supplier Details": [
+   "c3c89fd90e264499a8fbcde240212f8f",
+   "527222207c2949b8a1cba3e2a07a4f3d",
+   "4f10193f114a401cb882a921f9814afa"
+  ],
+  "05_Supplier_Profile \u2014 Optional Information Unavailable": [
+   "ae3e1cab76d54c47b423a52651698401",
+   "304f0f28848c467e998933ae29c87e12",
+   "99d67f1e31794a2e823fb6180bba9a80"
+  ],
+  "05_Supplier_Profile \u2014 Loading": [
+   "8289c15c522048debc6e78ffb49a6702",
+   "f77725070d894dcd8928899bde69dde9",
+   "97792e17e4af44cfba541cd3daedf6f7"
+  ],
+  "05_Supplier_Profile \u2014 Supplier Not Found": [
+   "cba80974bbff4e13a138105683c4e57a",
+   "d006ead3021342e38b4e20dbf141010d",
+   "12b78b38d3644da6a3bc53fee4f41a76"
+  ],
+  "05_Supplier_Profile \u2014 Permission Denied": [
+   "561d696536a946a694d96295b355b977",
+   "0573a670028d4f9c87652905f3338bc0",
+   "f7fb65b3e148416290d7fbf69fa33408"
+  ],
+  "05_Supplier_Profile \u2014 Load Failure": [
+   "c332a47c59d5490e9937bd375903f85d",
+   "c895c1b0a0fb4fd796eb9a4f173b0337",
+   "866f240d170d43188e024a25ec1137c8"
+  ],
+  "06_Purchase_Order_Detail \u2014 Populated": [
+   "ce8e25f198e04a6cade993ff308c9744",
+   "11430929c5f040fcbccc098d6a8bb536"
+  ],
+  "06_Purchase_Order_Detail \u2014 Overview": [
+   "b4175d4213ef4881a9865b1883161f80",
+   "0c9203e2ab574c6697c5e52a01320999"
+  ],
+  "06_Purchase_Order_Detail \u2014 Linked Goods Receipts": [
+   "62a97435ebaa419c92564aa336b35a5d",
+   "7252207555064da6a1588ff941b7b5c9"
+  ],
+  "06_Purchase_Order_Detail \u2014 Receipt Evidence": [
+   "fbc7d014162e4a389d50913477985291",
+   "8bd209d3083e41b9910d15bd28f980e8"
+  ],
+  "06_Purchase_Order_Detail \u2014 Record Goods Receipt Form": [
+   "1c1354448d294962aca99105199fc949",
+   "30ff2b6531f84a998a529fde58f82eee"
+  ],
+  "06_Purchase_Order_Detail \u2014 No Receipts Recorded": [
+   "593b028a935947feb6e3a600ed622e42",
+   "b0dec6f2e39149ecb100ab8c687980a0"
+  ],
+  "06_Purchase_Order_Detail \u2014 Goods Receipt Successfully Recorded": [
+   "ea844e0561e742dfb48fce517238a325",
+   "8ae3f0b6fe55436fb13463e936e4bef5"
+  ],
+  "06_Purchase_Order_Detail \u2014 Record Goods Receipt Validation Errors": [
+   "3dda9a5c5c8548e7ae5a0706699ffb30",
+   "c50df76a6df645719aeabbdb02641f5b"
+  ],
+  "06_Purchase_Order_Detail \u2014 Purchase Order Loading": [
+   "246be93bbbe147f0bc2853ec79740b53",
+   "cdf69cfca4af4b60ad899df68fd2f8d3"
+  ],
+  "06_Purchase_Order_Detail \u2014 Record Goods Receipt Submission in Progress": [
+   "6788ca9084bd4e5dadb719deddd1d5bd",
+   "f24b507d45224291a9d9cb556840939a"
+  ],
+  "06_Purchase_Order_Detail \u2014 Goods Receipt Submission Failed": [
+   "2f57722506314599b3eef7816c4352d8",
+   "60895c3c71a74a4cba04dd5bf0504e27"
+  ],
+  "06_Purchase_Order_Detail \u2014 Purchase Order Not Found": [
+   "8388bf5e32054123bf2ab8152fabe2b7",
+   "b5ad7ca414a843e9bcc38c525464dbfe"
+  ],
+  "06_Purchase_Order_Detail \u2014 Closed or Unavailable Purchase Order": [
+   "e96bba41627b45f9871053f49b053726",
+   "50db2eb16ca548b0a663cc5c426506bf"
+  ],
+  "06_Purchase_Order_Detail \u2014 Permission Denied": [
+   "4470b8f5df0c488c9f11f85662732980",
+   "d31abacced444e74a74ebe3e5cb51856"
+  ],
+  "09_General_Settings \u2014 Default Landing": [
+   "a7cd9d04d5604e1a83dc4bd1b3d7e522",
+   "4b2346f1c8c644c39916ae96733b1583"
+  ],
+  "09_General_Settings \u2014 Account Section Selected": [
+   "0026d4946a03468397458a35771f2971",
+   "99ee6e733c0d46d3930c0e68af16e5b2"
+  ],
+  "09_General_Settings \u2014 Organization Section Selected": [
+   "ad5b6430286c4adb9736c8b5ebe32f5d",
+   "952487937cfb4903a14597545b35d3bc"
+  ],
+  "09_General_Settings \u2014 AP Rules and Approval Limits Section Selected": [
+   "2ff518a6ab754cf1838715c9e0caa48e",
+   "56f1b02fc2d94caab72b2c21455fb13c"
+  ],
+  "09_General_Settings \u2014 Chart of Accounts Section Selected": [
+   "940d4b6a47e9415fb41db1ab0ffe872f",
+   "291d30c7ec0d40c1b99ea7fa32ef895a"
+  ],
+  "09_General_Settings \u2014 Team and Access Section Selected": [
+   "a640c6565e314c93860bf6ed48c5b6a3",
+   "9cf189f4c0ab41b39d08da1cfaa32fec"
+  ],
+  "09_General_Settings \u2014 Integrations Section Selected": [
+   "7366d5f8ea7c4517b7b5a6b6e4a4a079",
+   "1d39bc8ed6ec4e2f89b8233f06d1aed4"
+  ],
+  "09_General_Settings \u2014 Loading": [
+   "b357ed5451634de5ac99800bc120b57f",
+   "367c531711034fd9abaa505ed93330e5"
+  ],
+  "09_General_Settings \u2014 Permission/Access Restricted": [
+   "f815aee9d5ab41e1a0b9f80fee6289df",
+   "880952b285394d83aa3feb8a5c5434c3"
+  ],
+  "09_General_Settings \u2014 Unavailable Section": [
+   "a113ef42faf946169349489b5295def5",
+   "42de9381742743f3952a1410a31b2b59"
+  ],
+  "09_General_Settings \u2014 Navigation State to Existing Settings Pages": [
+   "05212041f8f14c42a0ed82e4fa5c4745",
+   "b2d127cbc3784ef0b8ebcc906c72bcd7"
+  ],
+  "10_Billing_and_Usage \u2014 Default Overview": [
+   "3c87f02a4f764030b2e6d68233ac2148",
+   "ab17a00ef8d1460189941d734be76861"
+  ],
+  "10_Billing_and_Usage \u2014 Current Subscription Overview": [
+   "da33dfe5196b4b55a9d366858a1b9c44",
+   "92b4566a57b343dba413c54b3bb962bf"
+  ],
+  "10_Billing_and_Usage \u2014 Usage Summary": [
+   "28ffe656b83f43b8bcfbe48a9c75ca65",
+   "2049def5c26b4c73a5e6d02257a65ea8"
+  ],
+  "10_Billing_and_Usage \u2014 Usage Details": [
+   "421dbbff82bc44eb95f2089446034f6f",
+   "5ad4042e0c5b464f8ed027a80175b1e8"
+  ],
+  "10_Billing_and_Usage \u2014 Approaching Usage Limit": [
+   "3ff3c6ebf9484e659e237969d1766ddb",
+   "68ec0cdaf3794a5fbd821fc1fde9fbaf"
+  ],
+  "10_Billing_and_Usage \u2014 Usage Limit Reached": [
+   "f7c707df2c174f51935a172bf59fbdfb",
+   "3eaeb4d8fb674e75ad0358ad05e2ab66"
+  ],
+  "10_Billing_and_Usage \u2014 No Billing Information Available": [
+   "e768256bd44e441f8bfeef6e59df0a3b",
+   "2fd5a951315648eba1f1930e355eadda"
+  ],
+  "10_Billing_and_Usage \u2014 Loading": [
+   "66aef5e2115040cb900c35be5ea90979",
+   "01b2cf6580964c67842be7d5f66badb2"
+  ],
+  "10_Billing_and_Usage \u2014 Billing History (Provisional)": [
+   "0b410bbf0d3e445d99a9def025521b21",
+   "4996c4edc4444723963749758b53d97a"
+  ],
+  "10_Billing_and_Usage \u2014 Loading Failure": [
+   "1b7cd81464284af59252fda5ead92f7b",
+   "0c88a168d76943318cfb6d5f535311b9"
+  ],
+  "10_Billing_and_Usage \u2014 Plan Details (Provisional)": [
+   "3476de7410494eff8a45df851c14ee02",
+   "f1ccc2cf7fac4a9c88171afab089419c"
+  ],
+  "Mobile Work Queue \u2014 Invoices": [
+   "b82bcae928a84c7e95db4df053abbcce",
+   "ada6083d34574d51a99443f992512bbe"
+  ],
+  "Mobile Work Queue \u2014 Approvals": [
+   "57fdf63ed09f48478aa477a3abce2519",
+   "373e3692f7004179b152b727b454e7db"
+  ],
+  "Mobile AP Aging \u2014 Outstanding Balance": [
+   "8656b081ff15425a825bf9401fcaa4da",
+   "ffcc77e2d3544b47b340a8a05fc051b6"
+  ]
+ },
+ "screens": [
+  {
+   "screen_id": "14542463950129131486",
+   "title": "DESIGN.md",
+   "type": "DOCUMENT",
+   "declared": {
+    "w": 780,
+    "h": 1768
+   },
+   "html": {
+    "path": "screens/14542463950129131486/BRIEF.md",
+    "bytes": 25935,
+    "sha256": "a473677dd503e60d4f2f522a379fb4711f97ad4c5c99ec4b90cfedd6177da867"
+   },
+   "image": null
+  },
+  {
+   "screen_id": "13561264387896989924",
+   "title": "INVOIAI_STITCH_MASTER_BRIEF.md",
+   "type": "DOCUMENT",
+   "declared": {
+    "w": 780,
+    "h": 1768
+   },
+   "html": {
+    "path": "screens/13561264387896989924/DESIGN.md",
+    "bytes": 67112,
+    "sha256": "e7a6704706e520deb8e55ee191ba15095e0c741c6b5e2158e09604d47deb6941"
+   },
+   "image": null
+  },
+  {
+   "screen_id": "2e7707f1ead54b0b979e9fe2cfbdc5d0",
+   "title": "Work Queue - Approvals",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2786
+   },
+   "html": {
+    "path": "screens/2e7707f1ead54b0b979e9fe2cfbdc5d0/2e7707f1ead54b0b979e9fe2cfbdc5d0.html",
+    "bytes": 41316,
+    "sha256": "71038ac405a937ecc9ff85224d718ed32d2abc397b1cc65c5be41f32e069b79e"
+   },
+   "image": {
+    "path": "screens/2e7707f1ead54b0b979e9fe2cfbdc5d0/2e7707f1ead54b0b979e9fe2cfbdc5d0.jpg",
+    "bytes": 548033,
+    "w": 3200,
+    "h": 3232,
+    "sha256": "6c309c84c690ba0ee0ab0f98dff500237fff464097217142b4363920bc38f44a"
+   }
+  },
+  {
+   "screen_id": "f2fe2a54e916453f80744cff4235c4a0",
+   "title": "Work Queue - Exceptions",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2946
+   },
+   "html": {
+    "path": "screens/f2fe2a54e916453f80744cff4235c4a0/f2fe2a54e916453f80744cff4235c4a0.html",
+    "bytes": 45814,
+    "sha256": "9b79b6f3b0ae0de28d6ddd435f31a77097febee9af7f89dc4d10d163ec0606e2"
+   },
+   "image": {
+    "path": "screens/f2fe2a54e916453f80744cff4235c4a0/f2fe2a54e916453f80744cff4235c4a0.jpg",
+    "bytes": 495643,
+    "w": 3200,
+    "h": 3150,
+    "sha256": "7505395632ff34d85a8fd3369b1c62ce2a6de234c009ec8ba6140b7035a92568"
+   }
+  },
+  {
+   "screen_id": "e3f66fbb70324045addf905e43105772",
+   "title": "Work Queue - Invoices",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2598
+   },
+   "html": {
+    "path": "screens/e3f66fbb70324045addf905e43105772/e3f66fbb70324045addf905e43105772.html",
+    "bytes": 52493,
+    "sha256": "f425ab67e06f05fcaf0048eb6b587e507864fd71ad4ca996d7c72c7981269d6d"
+   },
+   "image": {
+    "path": "screens/e3f66fbb70324045addf905e43105772/e3f66fbb70324045addf905e43105772.jpg",
+    "bytes": 137846,
+    "w": 3200,
+    "h": 2915,
+    "sha256": "1e65b5e9d63dc9694a258347fa617c02c0e12949188667b115d9e01aad38769d"
+   }
+  },
+  {
+   "screen_id": "3b1f72b1f0384e1f97be994cc92dd143",
+   "title": "Invoice Detail & AP Processing",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 6070
+   },
+   "html": {
+    "path": "screens/3b1f72b1f0384e1f97be994cc92dd143/3b1f72b1f0384e1f97be994cc92dd143.html",
+    "bytes": 54497,
+    "sha256": "3009b56e91fc41b19a11fc88f93a97df8728292544365e93048d14336431abca"
+   },
+   "image": {
+    "path": "screens/3b1f72b1f0384e1f97be994cc92dd143/3b1f72b1f0384e1f97be994cc92dd143.png",
+    "bytes": 1587988,
+    "w": 2560,
+    "h": 6070,
+    "sha256": "9796a6dd5c0307c8527c33417f70cebbbdc2622eb206b90ea9b94e3473224ddf"
+   }
+  },
+  {
+   "screen_id": "82e5c4c9cfa4488390118514a8332000",
+   "title": "Invoice Upload & Intake Hub",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2252
+   },
+   "html": {
+    "path": "screens/82e5c4c9cfa4488390118514a8332000/82e5c4c9cfa4488390118514a8332000.html",
+    "bytes": 35718,
+    "sha256": "a7b1fffd25465e90a34c3e7d7e4c004313e3b53e3e5fbd0ccf8282ec7c7b5315"
+   },
+   "image": {
+    "path": "screens/82e5c4c9cfa4488390118514a8332000/82e5c4c9cfa4488390118514a8332000.png",
+    "bytes": 701750,
+    "w": 2560,
+    "h": 2252,
+    "sha256": "438059485d71ed071e87eee268c6f1ca8928f44422be7abc9c27ad61e7b6917d"
+   }
+  },
+  {
+   "screen_id": "0ecc49c70e394b2fbdeb390c4d749c2c",
+   "title": "Suppliers Directory",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 4116
+   },
+   "html": {
+    "path": "screens/0ecc49c70e394b2fbdeb390c4d749c2c/0ecc49c70e394b2fbdeb390c4d749c2c.html",
+    "bytes": 51361,
+    "sha256": "e5e37008489915b8f5f18142f76aa997924ed38bc5907b0230963281a38c9e15"
+   },
+   "image": {
+    "path": "screens/0ecc49c70e394b2fbdeb390c4d749c2c/0ecc49c70e394b2fbdeb390c4d749c2c.png",
+    "bytes": 1051164,
+    "w": 2560,
+    "h": 4116,
+    "sha256": "51da0c518aab6b4bfe7f1c00cf527c4f06911928788d17895eeb75acb2938a7b"
+   }
+  },
+  {
+   "screen_id": "250d52fd4ad94c8d9c43d2bac15daa8d",
+   "title": "Purchase Orders & Receipts Evidence",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3664
+   },
+   "html": {
+    "path": "screens/250d52fd4ad94c8d9c43d2bac15daa8d/250d52fd4ad94c8d9c43d2bac15daa8d.html",
+    "bytes": 44080,
+    "sha256": "1dcd9a9f564dd394dad199b38578d2c03c4190fe85c8ffa6e3607f0c21b2ebb5"
+   },
+   "image": {
+    "path": "screens/250d52fd4ad94c8d9c43d2bac15daa8d/250d52fd4ad94c8d9c43d2bac15daa8d.jpg",
+    "bytes": 606943,
+    "w": 3200,
+    "h": 4760,
+    "sha256": "3b2b70871fa91bd188dc4f5790a8169cce577765fabee60ae4578999a9a01e2b"
+   }
+  },
+  {
+   "screen_id": "94ceef3a690d4482bd8fc51134b91eba",
+   "title": "Purchase Orders & Receipts Evidence",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 4206
+   },
+   "html": {
+    "path": "screens/94ceef3a690d4482bd8fc51134b91eba/94ceef3a690d4482bd8fc51134b91eba.html",
+    "bytes": 60213,
+    "sha256": "d8bc2890f22e632fe75859c9dc2a5daa88d58b76928b5f64902b7b0fa80c6298"
+   },
+   "image": {
+    "path": "screens/94ceef3a690d4482bd8fc51134b91eba/94ceef3a690d4482bd8fc51134b91eba.png",
+    "bytes": 1135563,
+    "w": 2560,
+    "h": 4206,
+    "sha256": "6f9ea8f926344a0ac3e20f234261fb1eba39b444353958be72be175c29755228"
+   }
+  },
+  {
+   "screen_id": "58dc1bc158f8454c991e0c8b65f30099",
+   "title": "AP Rules, Limits & Settings",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 5678
+   },
+   "html": {
+    "path": "screens/58dc1bc158f8454c991e0c8b65f30099/58dc1bc158f8454c991e0c8b65f30099.html",
+    "bytes": 46919,
+    "sha256": "87e280309781850009a2abf2bec81023688a4a4fd986db583ae7b7ef7475c7da"
+   },
+   "image": {
+    "path": "screens/58dc1bc158f8454c991e0c8b65f30099/58dc1bc158f8454c991e0c8b65f30099.png",
+    "bytes": 1392134,
+    "w": 2560,
+    "h": 5678,
+    "sha256": "de37372d176168cfe88e5e46284f60fa7b75d533eab21ebee0dc1f1737dd08e2"
+   }
+  },
+  {
+   "screen_id": "ac91982621e9406398fd80842be7feb3",
+   "title": "AP Reports & Aging Insights",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3902
+   },
+   "html": {
+    "path": "screens/ac91982621e9406398fd80842be7feb3/ac91982621e9406398fd80842be7feb3.html",
+    "bytes": 47716,
+    "sha256": "f35a1400a5be57603049fa8ae7ca858b00eaca5f880691d9ef6098a86350f837"
+   },
+   "image": {
+    "path": "screens/ac91982621e9406398fd80842be7feb3/ac91982621e9406398fd80842be7feb3.png",
+    "bytes": 921328,
+    "w": 2560,
+    "h": 3902,
+    "sha256": "54f2196a69a4eb50548bb3b6c508582c4f9757dce33f6219d5d190d7cfebad65"
+   }
+  },
+  {
+   "screen_id": "d30f6953f6e14f9dbdc9de938edd511b",
+   "title": "Payment Instructions & Manual Status Handoff",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3874
+   },
+   "html": {
+    "path": "screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.html",
+    "bytes": 45335,
+    "sha256": "bc58b8843169536fac353c5801893510536784e2f1ffc77db67dc3a1ed2221ec"
+   },
+   "image": {
+    "path": "screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.png",
+    "bytes": 1041734,
+    "w": 2560,
+    "h": 3874,
+    "sha256": "6931552ce5d9b9301d109fdebaeef8a89448e1e32647e99b417c9f922630bb96"
+   }
+  },
+  {
+   "screen_id": "52ac51b313274fa49ff1878e0a120b33",
+   "title": "Payment Instructions - SEPA XML Export & Batch Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/52ac51b313274fa49ff1878e0a120b33/52ac51b313274fa49ff1878e0a120b33.html",
+    "bytes": 45598,
+    "sha256": "9d382939ab7019ee9d51c6cab6cabaef31a0227d82c27b1a58f7c759c2da1657"
+   },
+   "image": {
+    "path": "screens/52ac51b313274fa49ff1878e0a120b33/52ac51b313274fa49ff1878e0a120b33.png",
+    "bytes": 462665,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "e8326c23fb98961eeb795a33c5278dbdb0c2bc4a710157b5f18ab3d134d84cab"
+   }
+  },
+  {
+   "screen_id": "cc8883981d734063982fe84f414ac16e",
+   "title": "Accounting Integrations & ERP Sync Hub",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 5212
+   },
+   "html": {
+    "path": "screens/cc8883981d734063982fe84f414ac16e/cc8883981d734063982fe84f414ac16e.html",
+    "bytes": 59505,
+    "sha256": "1bb45271254acef1d919b0b4a129ee55ee2ccc084354cf1d00641ba16df5c2ea"
+   },
+   "image": {
+    "path": "screens/cc8883981d734063982fe84f414ac16e/cc8883981d734063982fe84f414ac16e.png",
+    "bytes": 1431085,
+    "w": 2560,
+    "h": 5212,
+    "sha256": "ed017ec6a2abb1fc1bee9f3379c076633c95f2ed6c252ec853e0e124ca0e3bfc"
+   }
+  },
+  {
+   "screen_id": "3a22831e0e214e31a4c39beb1e29bc9e",
+   "title": "Team & Approval Groups Settings",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 4030
+   },
+   "html": {
+    "path": "screens/3a22831e0e214e31a4c39beb1e29bc9e/3a22831e0e214e31a4c39beb1e29bc9e.html",
+    "bytes": 44381,
+    "sha256": "5116fba84f99ffccaf03d6a3ad3d42f75ed043d1d12155c0c6583b154e53103c"
+   },
+   "image": {
+    "path": "screens/3a22831e0e214e31a4c39beb1e29bc9e/3a22831e0e214e31a4c39beb1e29bc9e.png",
+    "bytes": 1061895,
+    "w": 2560,
+    "h": 4030,
+    "sha256": "13ee6b3889fcfe7e19d05eef2e69f4265d896de5e392f599be756470425acced"
+   }
+  },
+  {
+   "screen_id": "b7ffd0b827ae4666a23bf83df775faf6",
+   "title": "Chart of Accounts Catalog & GL Settings",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3854
+   },
+   "html": {
+    "path": "screens/b7ffd0b827ae4666a23bf83df775faf6/b7ffd0b827ae4666a23bf83df775faf6.html",
+    "bytes": 50504,
+    "sha256": "ed5449225d6d6ec3bb417bc757dcc9af19be591d0c6beb2948e54174d9d85478"
+   },
+   "image": {
+    "path": "screens/b7ffd0b827ae4666a23bf83df775faf6/b7ffd0b827ae4666a23bf83df775faf6.png",
+    "bytes": 1007019,
+    "w": 2560,
+    "h": 3854,
+    "sha256": "ae6f0e0fed3ebb84cf51d7bd618640db14911428a70d29f8389fa44a32bf3eb3"
+   }
+  },
+  {
+   "screen_id": "9e2e6a75bc6a42e38a244f217cea1804",
+   "title": "Enterprise Authentication & Workspace Onboarding",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2574
+   },
+   "html": {
+    "path": "screens/9e2e6a75bc6a42e38a244f217cea1804/9e2e6a75bc6a42e38a244f217cea1804.html",
+    "bytes": 28446,
+    "sha256": "08115a43a39b04d372b02e104508f7a997341d93b47a914bbcc4d9be0166432d"
+   },
+   "image": {
+    "path": "screens/9e2e6a75bc6a42e38a244f217cea1804/9e2e6a75bc6a42e38a244f217cea1804.png",
+    "bytes": 594787,
+    "w": 2560,
+    "h": 2574,
+    "sha256": "9cfd23a2fcb0a9bc7243e164d1a273dea5b486693d7f8c55beb11350b39f0bdf"
+   }
+  },
+  {
+   "screen_id": "241722a0f9f647bfa63d41fe59a39726",
+   "title": "Enterprise Authentication",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2142
+   },
+   "html": {
+    "path": "screens/241722a0f9f647bfa63d41fe59a39726/241722a0f9f647bfa63d41fe59a39726.html",
+    "bytes": 10880,
+    "sha256": "905a0e9a3ea720d5e5cb101d7940995cf6db217138472f4fe746471ce9286f5f"
+   },
+   "image": {
+    "path": "screens/241722a0f9f647bfa63d41fe59a39726/241722a0f9f647bfa63d41fe59a39726.png",
+    "bytes": 274118,
+    "w": 2560,
+    "h": 2142,
+    "sha256": "66b96ec167112a5a666b29847c4d58f2f269b42b5eb9a7131fb50ca0a18eee8e"
+   }
+  },
+  {
+   "screen_id": "392d127b5f9f43868e7e47be1eb1aaad",
+   "title": "Enterprise Authentication - MFA Verification",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2134
+   },
+   "html": {
+    "path": "screens/392d127b5f9f43868e7e47be1eb1aaad/392d127b5f9f43868e7e47be1eb1aaad.html",
+    "bytes": 10956,
+    "sha256": "58ad1cfe6d2ca04a9254f17c0f5bb4d0f0c615f4b7071d3fb69c56df609ffd95"
+   },
+   "image": {
+    "path": "screens/392d127b5f9f43868e7e47be1eb1aaad/392d127b5f9f43868e7e47be1eb1aaad.png",
+    "bytes": 268019,
+    "w": 2560,
+    "h": 2134,
+    "sha256": "e2510819dce70d1254f2c0e2b1d3773e24cc3ee11e96a9b81f1d2e7810ea7179"
+   }
+  },
+  {
+   "screen_id": "201f4dd5c387465788dcf8fca5ddacb3",
+   "title": "Workspace & Subsidiary Switcher",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2706
+   },
+   "html": {
+    "path": "screens/201f4dd5c387465788dcf8fca5ddacb3/201f4dd5c387465788dcf8fca5ddacb3.html",
+    "bytes": 23394,
+    "sha256": "675e2e6df589767bfa4cce78efbf297f1aa7cb82d9c590c774bf81d9c2031ad3"
+   },
+   "image": {
+    "path": "screens/201f4dd5c387465788dcf8fca5ddacb3/201f4dd5c387465788dcf8fca5ddacb3.png",
+    "bytes": 502136,
+    "w": 2560,
+    "h": 2706,
+    "sha256": "4604db0d20fe9354bc718371c4a456482094744b9085641ff8d5d20837aa76e0"
+   }
+  },
+  {
+   "screen_id": "491d9e2459e74772a7ec3052bac7667f",
+   "title": "Enterprise Authentication - MFA Expired & Retry",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3008
+   },
+   "html": {
+    "path": "screens/491d9e2459e74772a7ec3052bac7667f/491d9e2459e74772a7ec3052bac7667f.html",
+    "bytes": 17322,
+    "sha256": "2bf07cfa25d4931df23aee85401381d357d06108cc55b03dbfb11d54c6d9c722"
+   },
+   "image": {
+    "path": "screens/491d9e2459e74772a7ec3052bac7667f/491d9e2459e74772a7ec3052bac7667f.png",
+    "bytes": 429059,
+    "w": 2560,
+    "h": 3008,
+    "sha256": "b35c1646feb746ce8937cb3b58c4ba99ad813b0349f9d868d1f6f2a0dcc4259b"
+   }
+  },
+  {
+   "screen_id": "13521182024421885639",
+   "title": "Screenshot (273).png",
+   "type": "IMAGE",
+   "declared": {
+    "w": 3840,
+    "h": 2160
+   },
+   "html": null,
+   "image": {
+    "path": "screens/13521182024421885639/13521182024421885639.png",
+    "bytes": 584598,
+    "w": 3840,
+    "h": 2160,
+    "sha256": "23be999d51ed2f2e12a1584038c2bd2ff80b75d979c4447a5a4e0a114dc12ae0"
+   }
+  },
+  {
+   "screen_id": "13521182024421885665",
+   "title": "Screenshot (274).png",
+   "type": "IMAGE",
+   "declared": {
+    "w": 3840,
+    "h": 2160
+   },
+   "html": null,
+   "image": {
+    "path": "screens/13521182024421885665/13521182024421885665.png",
+    "bytes": 625782,
+    "w": 3840,
+    "h": 2160,
+    "sha256": "9e4aa57a9c2d472cf67c442fef53873d1a173e85910648307d23af29e5c2e9f2"
+   }
+  },
+  {
+   "screen_id": "52fe220c75d343ff92c66ab19d13d952",
+   "title": "InvoiAI Standard Login (Split Brand View)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/52fe220c75d343ff92c66ab19d13d952/52fe220c75d343ff92c66ab19d13d952.html",
+    "bytes": 10293,
+    "sha256": "1ee6d5ef61661889b701cc7932c86314decfbf353a885b56c5b8e672fd8ddaea"
+   },
+   "image": {
+    "path": "screens/52fe220c75d343ff92c66ab19d13d952/52fe220c75d343ff92c66ab19d13d952.png",
+    "bytes": 330588,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "4faa74f175112c900300ad03ed602808619e093e2b71f237fa22ac92d1c6565a"
+   }
+  },
+  {
+   "screen_id": "e48f68a035c64c4e8a49b650c46efdc3",
+   "title": "InvoiAI Standard Sign Up (Split Brand View)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/e48f68a035c64c4e8a49b650c46efdc3/e48f68a035c64c4e8a49b650c46efdc3.html",
+    "bytes": 11745,
+    "sha256": "0f5dee98bce0cea9de9c85c4d8eee4be3ca5fa8767d10169669bf38459cc1fbe"
+   },
+   "image": {
+    "path": "screens/e48f68a035c64c4e8a49b650c46efdc3/e48f68a035c64c4e8a49b650c46efdc3.png",
+    "bytes": 321334,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "b7eee3f91521c27721abe2fda8aaa37862c148b26591bfc98572e898d20e14ed"
+   }
+  },
+  {
+   "screen_id": "bc23fe5c1f5342f0b8ac2e068e7c1b68",
+   "title": "Enterprise Authentication - MFA Hardware Security Key (FIDO2)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2858
+   },
+   "html": {
+    "path": "screens/bc23fe5c1f5342f0b8ac2e068e7c1b68/bc23fe5c1f5342f0b8ac2e068e7c1b68.html",
+    "bytes": 15890,
+    "sha256": "d53cc96b2b0e2f9b431b35675805154b5da0b1178b7a2b95a5582cb8f6afb69c"
+   },
+   "image": {
+    "path": "screens/bc23fe5c1f5342f0b8ac2e068e7c1b68/bc23fe5c1f5342f0b8ac2e068e7c1b68.png",
+    "bytes": 401130,
+    "w": 2560,
+    "h": 2858,
+    "sha256": "04f5b814a5f2bd1deea2d29df77752bfb2ba85f7b1f303ff8f65020c57d4f5ed"
+   }
+  },
+  {
+   "screen_id": "6c4eaa31d2ab4bb2b88654a29c50f753",
+   "title": "Enterprise Authentication - MFA Locked & Rate Limited",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2610
+   },
+   "html": {
+    "path": "screens/6c4eaa31d2ab4bb2b88654a29c50f753/6c4eaa31d2ab4bb2b88654a29c50f753.html",
+    "bytes": 14859,
+    "sha256": "5eab58073d332cce274f780f17e71e5c86c207cd875e692aae8057dbca652180"
+   },
+   "image": {
+    "path": "screens/6c4eaa31d2ab4bb2b88654a29c50f753/6c4eaa31d2ab4bb2b88654a29c50f753.png",
+    "bytes": 363853,
+    "w": 2560,
+    "h": 2610,
+    "sha256": "228fe06f1b5bd4f1f380b546a7993949b5b4291c64b48ff4549fab0434ca3d86"
+   }
+  },
+  {
+   "screen_id": "8f63171335034afcb7a41521d897e0c4",
+   "title": "Enterprise Authentication - MFA Invalid Code Error",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2870
+   },
+   "html": {
+    "path": "screens/8f63171335034afcb7a41521d897e0c4/8f63171335034afcb7a41521d897e0c4.html",
+    "bytes": 16023,
+    "sha256": "df39f295655276a36fee55193efe37e1fcaa3429f0e12bad5b79d389ddd95343"
+   },
+   "image": {
+    "path": "screens/8f63171335034afcb7a41521d897e0c4/8f63171335034afcb7a41521d897e0c4.png",
+    "bytes": 371947,
+    "w": 2560,
+    "h": 2870,
+    "sha256": "b6628bf1bc1687f4146a8f73b87e5a1ed3fd6aa5b0b85c18780632be2edb4f3e"
+   }
+  },
+  {
+   "screen_id": "9ebbbbb582ac4f0c9040f71336fafde3",
+   "title": "Team Settings - Approval Pools & Tier Authority",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3696
+   },
+   "html": {
+    "path": "screens/9ebbbbb582ac4f0c9040f71336fafde3/9ebbbbb582ac4f0c9040f71336fafde3.html",
+    "bytes": 45298,
+    "sha256": "617132cd8e8be797e0b200604779b98a3c2698995a7471242bb71fd6f9252cc9"
+   },
+   "image": {
+    "path": "screens/9ebbbbb582ac4f0c9040f71336fafde3/9ebbbbb582ac4f0c9040f71336fafde3.png",
+    "bytes": 1044182,
+    "w": 2560,
+    "h": 3696,
+    "sha256": "28e786fb479391dcf7fa2cd6709b11ef36cabbd08dfa7ce96005ecf039100a00"
+   }
+  },
+  {
+   "screen_id": "f5eb939cd77343ceac25273b4439481a",
+   "title": "Team Settings - Out-of-Office Delegation Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/f5eb939cd77343ceac25273b4439481a/f5eb939cd77343ceac25273b4439481a.html",
+    "bytes": 30347,
+    "sha256": "1004fc274f279d2795eed3c18bea3a6c75ca2f8af88b69b7fc347c790943a4fc"
+   },
+   "image": {
+    "path": "screens/f5eb939cd77343ceac25273b4439481a/f5eb939cd77343ceac25273b4439481a.png",
+    "bytes": 616391,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "8929c5659b7b47de55b67e7ddc11331689efa9cec44b17488623c6ce5530b820"
+   }
+  },
+  {
+   "screen_id": "80ded284c47e4079ac119f2845349eb1",
+   "title": "Team Settings - Invite Member & SoD Guardrails Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/80ded284c47e4079ac119f2845349eb1/80ded284c47e4079ac119f2845349eb1.html",
+    "bytes": 34868,
+    "sha256": "04596260a3fb18c1688d4bcb3fecb000c6b5d3c2d93361e64b5ce06eb0f20e92"
+   },
+   "image": {
+    "path": "screens/80ded284c47e4079ac119f2845349eb1/80ded284c47e4079ac119f2845349eb1.png",
+    "bytes": 482618,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "e696e6054efea19af00736ead7d6cce5dd195d14c325a1da218c3cef0d8f3e12"
+   }
+  },
+  {
+   "screen_id": "7ee2ae4f0c0541d99b657b651406e698",
+   "title": "Accounting Integrations - Connect Provider Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/7ee2ae4f0c0541d99b657b651406e698/7ee2ae4f0c0541d99b657b651406e698.html",
+    "bytes": 41385,
+    "sha256": "ecae2bfd9906d0312fcfd41d0401d6216920f3945d7747176bffa353e8503912"
+   },
+   "image": {
+    "path": "screens/7ee2ae4f0c0541d99b657b651406e698/7ee2ae4f0c0541d99b657b651406e698.png",
+    "bytes": 504928,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "a2e41891c0ab461d82a7d6b22fd6868695d1662b14f8b852261c04ffa3c48f37"
+   }
+  },
+  {
+   "screen_id": "ed59b842d273440581a073f76daba3ec",
+   "title": "Accounting Integrations - Sync Error & Bill Recovery",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3938
+   },
+   "html": {
+    "path": "screens/ed59b842d273440581a073f76daba3ec/ed59b842d273440581a073f76daba3ec.html",
+    "bytes": 58468,
+    "sha256": "50c4d90dd568ba6f864131c22d98d1d62d882116d00f31ed720c924c754d2ea2"
+   },
+   "image": {
+    "path": "screens/ed59b842d273440581a073f76daba3ec/ed59b842d273440581a073f76daba3ec.png",
+    "bytes": 1099556,
+    "w": 2560,
+    "h": 3938,
+    "sha256": "76586d37b0f5c0e5c0437a7d4e921d0821b8e6d592a6a0c071a7b0a86d7b175f"
+   }
+  },
+  {
+   "screen_id": "f751d97c776241e2b76b916134090026",
+   "title": "Accounting Integrations - Sync In Progress & Live Logs",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2520
+   },
+   "html": {
+    "path": "screens/f751d97c776241e2b76b916134090026/f751d97c776241e2b76b916134090026.html",
+    "bytes": 47529,
+    "sha256": "6ed5c9b2660b74e7b79f9ef1fa9e92db6324c96f1a21a0756663cbeb754877af"
+   },
+   "image": {
+    "path": "screens/f751d97c776241e2b76b916134090026/f751d97c776241e2b76b916134090026.png",
+    "bytes": 770256,
+    "w": 2560,
+    "h": 2520,
+    "sha256": "f7987139365fd519fe0d1ec8b8bf8e75314a752e214b49c615cf81afce85ac31"
+   }
+  },
+  {
+   "screen_id": "1e517e3b5690435e89d84f606d6173d2",
+   "title": "Payment Instructions - Record Banking Status Handoff",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3970
+   },
+   "html": {
+    "path": "screens/1e517e3b5690435e89d84f606d6173d2/1e517e3b5690435e89d84f606d6173d2.html",
+    "bytes": 43225,
+    "sha256": "2733b2bfee572d9a239e8db5c8382dc9ef39cffafe0da9a2f9fa736eb93314cc"
+   },
+   "image": {
+    "path": "screens/1e517e3b5690435e89d84f606d6173d2/1e517e3b5690435e89d84f606d6173d2.png",
+    "bytes": 969494,
+    "w": 2560,
+    "h": 3970,
+    "sha256": "ca9bd96b4bab4a04c4300dc8b57bbdec7496fe16542233ca67e26fa2f289ae7e"
+   }
+  },
+  {
+   "screen_id": "45b708a27b0b415baa284254a7b62e03",
+   "title": "Payment Instructions - SEPA XML Compiling & In-Progress",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/45b708a27b0b415baa284254a7b62e03/45b708a27b0b415baa284254a7b62e03.html",
+    "bytes": 28191,
+    "sha256": "00a55b1bd3698c7c86d5b48665489f0383eb07d8a02a537c83c641a8f3d6b468"
+   },
+   "image": {
+    "path": "screens/45b708a27b0b415baa284254a7b62e03/45b708a27b0b415baa284254a7b62e03.png",
+    "bytes": 515830,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "9b008780c60dafb837b5d96099ef23046bf151bdf87778db7d667e90435a04ad"
+   }
+  },
+  {
+   "screen_id": "163d9044617249fd8adb2565436372fb",
+   "title": "Payment Instructions - SEPA Batch Sanctions Exception",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/163d9044617249fd8adb2565436372fb/163d9044617249fd8adb2565436372fb.html",
+    "bytes": 33715,
+    "sha256": "3e7677f89201d89fe9352fbe707e0a51924366c55e107728be7036791f21ddf7"
+   },
+   "image": {
+    "path": "screens/163d9044617249fd8adb2565436372fb/163d9044617249fd8adb2565436372fb.png",
+    "bytes": 553684,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "d0803f0fe3f6082f6dba6c4a788e5fbac84b8c29756d4aa82c136f0355f9d539"
+   }
+  },
+  {
+   "screen_id": "35a8df6e2f6b468bb8b01cc0f1b5e567",
+   "title": "Payment Instructions - Import Remittance CSV Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/35a8df6e2f6b468bb8b01cc0f1b5e567/35a8df6e2f6b468bb8b01cc0f1b5e567.html",
+    "bytes": 33556,
+    "sha256": "42aa7e27ccb1c8514bf86c1ccb68237ff10a2dfb776df1051ed282f01ecbc9c6"
+   },
+   "image": {
+    "path": "screens/35a8df6e2f6b468bb8b01cc0f1b5e567/35a8df6e2f6b468bb8b01cc0f1b5e567.png",
+    "bytes": 416494,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "1c97e65d6b458efcb3c8b429cd9250dcc545d855ecd7c6dab3d052b393c84480"
+   }
+  },
+  {
+   "screen_id": "cfc78f2eb18a4b758c56744496b69e7e",
+   "title": "Payment Instructions - Generated Batches Management",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3348
+   },
+   "html": {
+    "path": "screens/cfc78f2eb18a4b758c56744496b69e7e/cfc78f2eb18a4b758c56744496b69e7e.html",
+    "bytes": 44083,
+    "sha256": "33c2f143e687d0ef05606e248f91d92f85c8a63c1414ebd92d9822c5dcf1f9e9"
+   },
+   "image": {
+    "path": "screens/cfc78f2eb18a4b758c56744496b69e7e/cfc78f2eb18a4b758c56744496b69e7e.png",
+    "bytes": 930002,
+    "w": 2560,
+    "h": 3348,
+    "sha256": "55e8eeea765c63ca524c7e9957a255091ad2c9911b2576f9808f44f6b6107d54"
+   }
+  },
+  {
+   "screen_id": "505a9bcda46044b4b647e570a2017d84",
+   "title": "Payment Instructions - Banking Exceptions & Blocked Beneficiaries",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2588
+   },
+   "html": {
+    "path": "screens/505a9bcda46044b4b647e570a2017d84/505a9bcda46044b4b647e570a2017d84.html",
+    "bytes": 46269,
+    "sha256": "7e0df6cc2fba19ed47be9dc2917166c4cd0b39c62c46490d86e3111538448538"
+   },
+   "image": {
+    "path": "screens/505a9bcda46044b4b647e570a2017d84/505a9bcda46044b4b647e570a2017d84.png",
+    "bytes": 1155075,
+    "w": 2560,
+    "h": 2588,
+    "sha256": "6df8bc3dee70e34881ebd379e5bb4e686289b003e807b6855e80e04770238764"
+   }
+  },
+  {
+   "screen_id": "b663a1fd54244628b9325261786973bb",
+   "title": "AP Rules & Settings - Edit Tier Threshold Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b663a1fd54244628b9325261786973bb/b663a1fd54244628b9325261786973bb.html",
+    "bytes": 35666,
+    "sha256": "57372d4649ee8d898c191f76ea7666db4b7cff3010408c5af1fea9e8a9bb26e2"
+   },
+   "image": {
+    "path": "screens/b663a1fd54244628b9325261786973bb/b663a1fd54244628b9325261786973bb.png",
+    "bytes": 583368,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "af98053cbe5a62ac22c586d478a6ac3f6541ace19482ba839e48b79697f03e32"
+   }
+  },
+  {
+   "screen_id": "5368850bc05b43c3a399432d74691b0d",
+   "title": "AP Rules & Settings - Matching Variance Tolerances",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3118
+   },
+   "html": {
+    "path": "screens/5368850bc05b43c3a399432d74691b0d/5368850bc05b43c3a399432d74691b0d.html",
+    "bytes": 40837,
+    "sha256": "506dfe1976f44d07983c4dd83ff1ea200bc1c58b257a7005715a1e0fdfd3335d"
+   },
+   "image": {
+    "path": "screens/5368850bc05b43c3a399432d74691b0d/5368850bc05b43c3a399432d74691b0d.png",
+    "bytes": 791771,
+    "w": 2560,
+    "h": 3118,
+    "sha256": "5383a3c9dbcc4d2678735083831b1cba8fc832007ec0aad7c9e44e00740fb6b3"
+   }
+  },
+  {
+   "screen_id": "5b2c7ed2e8f04bfca43b5f946d8bdbaf",
+   "title": "AP Rules & Settings - Test GL Rule Simulator Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/5b2c7ed2e8f04bfca43b5f946d8bdbaf/5b2c7ed2e8f04bfca43b5f946d8bdbaf.html",
+    "bytes": 32989,
+    "sha256": "73c2529d6f851b7aae88c86537bdd8c686704dacd2847a370cda44e59b4ed535"
+   },
+   "image": {
+    "path": "screens/5b2c7ed2e8f04bfca43b5f946d8bdbaf/5b2c7ed2e8f04bfca43b5f946d8bdbaf.png",
+    "bytes": 451098,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "02b1bf2dd9f9b8e866b89958d743992ccee6ed2204920198069d802647b5db76"
+   }
+  },
+  {
+   "screen_id": "9d8fee2776414a6284472a22ded99c80",
+   "title": "AP Reports - Empty Filtered Zero-State & Recovery",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3130
+   },
+   "html": {
+    "path": "screens/9d8fee2776414a6284472a22ded99c80/9d8fee2776414a6284472a22ded99c80.html",
+    "bytes": 46073,
+    "sha256": "70e86f7c71b355e1daf16c0a4914bb59a557c75ecb146e689aeb65fa5a459ca8"
+   },
+   "image": {
+    "path": "screens/9d8fee2776414a6284472a22ded99c80/9d8fee2776414a6284472a22ded99c80.png",
+    "bytes": 1058912,
+    "w": 2560,
+    "h": 3130,
+    "sha256": "c8a0bb90e4b25188c4d53adafe370add4c6e57461f5219e27ccaa9c4c0121597"
+   }
+  },
+  {
+   "screen_id": "84057dc093be4f9594c8a1adf62f8f66",
+   "title": "Purchase Orders - Goods Receipts Register (GRNs)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3258
+   },
+   "html": {
+    "path": "screens/84057dc093be4f9594c8a1adf62f8f66/84057dc093be4f9594c8a1adf62f8f66.html",
+    "bytes": 32649,
+    "sha256": "0ee97b53b50124bee004e66cbf2dbbb93ca9af6d194d03e32d1fea864cbdcf41"
+   },
+   "image": {
+    "path": "screens/84057dc093be4f9594c8a1adf62f8f66/84057dc093be4f9594c8a1adf62f8f66.jpg",
+    "bytes": 536062,
+    "w": 3200,
+    "h": 3630,
+    "sha256": "bce707057ae2fc6d5e5f12778c266edf07b3104443f6e106378b0721cda5ca38"
+   }
+  },
+  {
+   "screen_id": "5c46468b0fed4a56a0b9659d907bef47",
+   "title": "Purchase Orders - Record Goods Receipt Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/5c46468b0fed4a56a0b9659d907bef47/5c46468b0fed4a56a0b9659d907bef47.html",
+    "bytes": 32143,
+    "sha256": "4ab22412b4d48fad38742b0dac92a1456fd3b48190afba9d5808a27f98c30e83"
+   },
+   "image": {
+    "path": "screens/5c46468b0fed4a56a0b9659d907bef47/5c46468b0fed4a56a0b9659d907bef47.jpg",
+    "bytes": 367861,
+    "w": 3200,
+    "h": 2560,
+    "sha256": "1962e55ffacc89218edd720ec863ef883b54cf748c973eb039f9b069c221be09"
+   }
+  },
+  {
+   "screen_id": "f777a2544d5c45878c7a5356c8f99cfa",
+   "title": "Purchase Orders - Matching Variance Rules & Tolerances",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3834
+   },
+   "html": {
+    "path": "screens/f777a2544d5c45878c7a5356c8f99cfa/f777a2544d5c45878c7a5356c8f99cfa.html",
+    "bytes": 36703,
+    "sha256": "46cecd214ff254607f39e096ac9d2c3c702bba6e8a01865d0e5754247b99256f"
+   },
+   "image": {
+    "path": "screens/f777a2544d5c45878c7a5356c8f99cfa/f777a2544d5c45878c7a5356c8f99cfa.png",
+    "bytes": 1046738,
+    "w": 2560,
+    "h": 3834,
+    "sha256": "4bbf9514c38d3c2509db8d8b53d5fe8798830dfcbf9d5f12a3bbc6716dcd2de8"
+   }
+  },
+  {
+   "screen_id": "74d7257e0fbe4ba7ba9c6ba6d168d6cf",
+   "title": "Suppliers Directory - Add Supplier Master Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/74d7257e0fbe4ba7ba9c6ba6d168d6cf/74d7257e0fbe4ba7ba9c6ba6d168d6cf.html",
+    "bytes": 31299,
+    "sha256": "81b61999f3d6b44bebe5e10d4f8400a8eb53e91dffa761819ad71d8a897111d0"
+   },
+   "image": {
+    "path": "screens/74d7257e0fbe4ba7ba9c6ba6d168d6cf/74d7257e0fbe4ba7ba9c6ba6d168d6cf.jpg",
+    "bytes": 326910,
+    "w": 3200,
+    "h": 2560,
+    "sha256": "64e2f11efd4341ff374119780548eb928c326dd970dd68a8297daafad36bdf02"
+   }
+  },
+  {
+   "screen_id": "fbfbc843d518436785e7935c996003c7",
+   "title": "Suppliers Directory - Blocked & Compliance Held Vendor Profile Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2756
+   },
+   "html": {
+    "path": "screens/fbfbc843d518436785e7935c996003c7/fbfbc843d518436785e7935c996003c7.html",
+    "bytes": 48247,
+    "sha256": "94e11c86dce923bb7d288d21f7bf54fd07c62d4f4954633fd20257fb42282177"
+   },
+   "image": {
+    "path": "screens/fbfbc843d518436785e7935c996003c7/fbfbc843d518436785e7935c996003c7.png",
+    "bytes": 728009,
+    "w": 2560,
+    "h": 2756,
+    "sha256": "87547df38551d4c05e3351e0c7c1f2a183d302e449cdf486e7a165ab387c9349"
+   }
+  },
+  {
+   "screen_id": "354f54732a1f4b77ac48a87f48c4c012",
+   "title": "Suppliers Directory - Statement Reconciliation & Ledger Matching",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/354f54732a1f4b77ac48a87f48c4c012/354f54732a1f4b77ac48a87f48c4c012.html",
+    "bytes": 33341,
+    "sha256": "b13123a9f2972041f21a55b004d58fabaeaa3155f1eea2b7590668dc9c5deb6b"
+   },
+   "image": {
+    "path": "screens/354f54732a1f4b77ac48a87f48c4c012/354f54732a1f4b77ac48a87f48c4c012.jpg",
+    "bytes": 139815,
+    "w": 3200,
+    "h": 2560,
+    "sha256": "1fca853a8cbfcd23b4bd2c1a82c5ac2ab1c2c3ff773cf9e68a07f88322aa4d44"
+   }
+  },
+  {
+   "screen_id": "0cf8a52d35f94da0be264f3705e794ea",
+   "title": "Invoice Intake - Active Batch Upload & OCR Ingestion",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2852
+   },
+   "html": {
+    "path": "screens/0cf8a52d35f94da0be264f3705e794ea/0cf8a52d35f94da0be264f3705e794ea.html",
+    "bytes": 33456,
+    "sha256": "2aadacf9cebeda904ffa5e3f88dc56651a48dc3e94bb5c67938323790de123ac"
+   },
+   "image": {
+    "path": "screens/0cf8a52d35f94da0be264f3705e794ea/0cf8a52d35f94da0be264f3705e794ea.jpg",
+    "bytes": 148577,
+    "w": 3200,
+    "h": 3045,
+    "sha256": "e2530330f578ced2b6aabe5f4dc03177ce3efcbf14d61addc8525ea536176860"
+   }
+  },
+  {
+   "screen_id": "d7a012fde3474747852dde417de2c8b9",
+   "title": "Invoice Intake - Duplicate Conflict Resolution Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/d7a012fde3474747852dde417de2c8b9/d7a012fde3474747852dde417de2c8b9.html",
+    "bytes": 31540,
+    "sha256": "e68ef99fb3daf8a3e671c657f0418d99971a534ab16b19f4c8aa11c745a6bd4b"
+   },
+   "image": {
+    "path": "screens/d7a012fde3474747852dde417de2c8b9/d7a012fde3474747852dde417de2c8b9.jpg",
+    "bytes": 156595,
+    "w": 3200,
+    "h": 2560,
+    "sha256": "7e32f272002a189f80e88aae460404605595e30b399fbe53d09bed4f878893a5"
+   }
+  },
+  {
+   "screen_id": "13530be0a982403a98ff21d56cf47494",
+   "title": "Invoice Intake - Forwarding & Security Settings Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/13530be0a982403a98ff21d56cf47494/13530be0a982403a98ff21d56cf47494.html",
+    "bytes": 27571,
+    "sha256": "3bb33a611e9e39d611fbc14fc6aed9e2cb416d0ec2b1b1c33dc1f0145a7b1a50"
+   },
+   "image": {
+    "path": "screens/13530be0a982403a98ff21d56cf47494/13530be0a982403a98ff21d56cf47494.jpg",
+    "bytes": 132383,
+    "w": 3200,
+    "h": 2560,
+    "sha256": "daeeefa34302646de7ca98e12233f56ef7c51df43d8f4304af25df887ca731cf"
+   }
+  },
+  {
+   "screen_id": "1d031f8222c147c98b764aa8fad96315",
+   "title": "Invoice Detail & AP Processing - Simplified",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3254
+   },
+   "html": {
+    "path": "screens/1d031f8222c147c98b764aa8fad96315/1d031f8222c147c98b764aa8fad96315.html",
+    "bytes": 36062,
+    "sha256": "f97ec7c24ab1b75af94c4acb0cc4d5112f88db515b7ce1e568528a7504b0464d"
+   },
+   "image": {
+    "path": "screens/1d031f8222c147c98b764aa8fad96315/1d031f8222c147c98b764aa8fad96315.png",
+    "bytes": 1011645,
+    "w": 2560,
+    "h": 3254,
+    "sha256": "07abf20b3e49f9b513fbdf6a9aa7d72b5b1a8573071ade8d7dec43bf1e5825c1"
+   }
+  },
+  {
+   "screen_id": "90e588fe1ecf4daabbd450a2c39e678d",
+   "title": "Invoice Detail - Line Items & GL Coding Distribution",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 5200
+   },
+   "html": {
+    "path": "screens/90e588fe1ecf4daabbd450a2c39e678d/90e588fe1ecf4daabbd450a2c39e678d.html",
+    "bytes": 45767,
+    "sha256": "d2a39c977242ee2301505a08349172ad191f7c816e2a7680a71459cdfbbebea6"
+   },
+   "image": {
+    "path": "screens/90e588fe1ecf4daabbd450a2c39e678d/90e588fe1ecf4daabbd450a2c39e678d.jpg",
+    "bytes": 968330,
+    "w": 3200,
+    "h": 5790,
+    "sha256": "ec93456e6a8d52c63ad3062d30badaa2840d4dce83c23c93eeb8545e9184a1ab"
+   }
+  },
+  {
+   "screen_id": "927a47fb4ff24d0f959f17bca49c4c20",
+   "title": "Invoice Detail - Waive Match Exception Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/927a47fb4ff24d0f959f17bca49c4c20/927a47fb4ff24d0f959f17bca49c4c20.html",
+    "bytes": 25503,
+    "sha256": "9787f5e53eeed0b98f3b7d3f017b6101f64c36d8f1cda707a309f444bae64946"
+   },
+   "image": {
+    "path": "screens/927a47fb4ff24d0f959f17bca49c4c20/927a47fb4ff24d0f959f17bca49c4c20.png",
+    "bytes": 689686,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "3f34b24e9b2d7e02d0411d9b7dcf8571162d1ff613b2d318e1aea065de9b887c"
+   }
+  },
+  {
+   "screen_id": "0307135b617040b4bb1ada0b06b08fac",
+   "title": "Invoice Detail - Tier 2 Approval & Audit Trail",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 5460
+   },
+   "html": {
+    "path": "screens/0307135b617040b4bb1ada0b06b08fac/0307135b617040b4bb1ada0b06b08fac.html",
+    "bytes": 38733,
+    "sha256": "10324907a00fba949c76dbc48c9094d87e37e9c081bda79883c3463f3eb72e8a"
+   },
+   "image": {
+    "path": "screens/0307135b617040b4bb1ada0b06b08fac/0307135b617040b4bb1ada0b06b08fac.png",
+    "bytes": 1369510,
+    "w": 2560,
+    "h": 5460,
+    "sha256": "ac6761ce2b8e7b51704d24626385331e0d395b87f8234096c8c763bbfed2db63"
+   }
+  },
+  {
+   "screen_id": "2c62d0e2b82b47e7a2496416bfb4806d",
+   "title": "InvoiAI AP Operational System - Route Map & Walkthrough Guide",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 7714
+   },
+   "html": {
+    "path": "screens/2c62d0e2b82b47e7a2496416bfb4806d/2c62d0e2b82b47e7a2496416bfb4806d.html",
+    "bytes": 76406,
+    "sha256": "ca429ac1d723f490b454159860c7bcbdf005d5fb5ce03a6e62dce216942e7122"
+   },
+   "image": {
+    "path": "screens/2c62d0e2b82b47e7a2496416bfb4806d/2c62d0e2b82b47e7a2496416bfb4806d.png",
+    "bytes": 1997833,
+    "w": 2560,
+    "h": 7714,
+    "sha256": "961c131ec4b352ba17cd50ab2beff5f2c9898bc77afd4666286147e6631e2af3"
+   }
+  },
+  {
+   "screen_id": "587e212bcc164c46ad12e61fe2d7e924",
+   "title": "InvoiAI Standard Login - Forgot Password Request",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/587e212bcc164c46ad12e61fe2d7e924/587e212bcc164c46ad12e61fe2d7e924.html",
+    "bytes": 13394,
+    "sha256": "411bef0d4db48fa99283195e3f948b1752718311ef496bf3c46a2fea6211e90e"
+   },
+   "image": {
+    "path": "screens/587e212bcc164c46ad12e61fe2d7e924/587e212bcc164c46ad12e61fe2d7e924.png",
+    "bytes": 484956,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "fe77e5151df31d4a05c680ef87467cff8cefa4dc43dd8197acdcb963a7199ab0"
+   }
+  },
+  {
+   "screen_id": "7772ce78680b47d7b5a340861eae2e91",
+   "title": "InvoiAI Standard Login - Invalid Credentials Error",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/7772ce78680b47d7b5a340861eae2e91/7772ce78680b47d7b5a340861eae2e91.html",
+    "bytes": 15939,
+    "sha256": "37513d577f16bebe9ce20a12e048e5e9a9bc6139ce9f49e48af5a3dd846257f1"
+   },
+   "image": {
+    "path": "screens/7772ce78680b47d7b5a340861eae2e91/7772ce78680b47d7b5a340861eae2e91.png",
+    "bytes": 580632,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "78aafd3c41598e126e69cfbc8319771f58aa0eed0fa79090553c05eaec78c13b"
+   }
+  },
+  {
+   "screen_id": "49910786f8dc4162949de5afcaf33667",
+   "title": "InvoiAI Standard Login - Enterprise SSO Gateway",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2160
+   },
+   "html": {
+    "path": "screens/49910786f8dc4162949de5afcaf33667/49910786f8dc4162949de5afcaf33667.html",
+    "bytes": 18134,
+    "sha256": "773491dfa0bb9f406ce71c219cd73bc1222cf98f7ca922378d11d69751e62d64"
+   },
+   "image": {
+    "path": "screens/49910786f8dc4162949de5afcaf33667/49910786f8dc4162949de5afcaf33667.png",
+    "bytes": 537222,
+    "w": 2560,
+    "h": 2160,
+    "sha256": "f95826acb7fbe6d5463191a40f27b215dc0992b26fbcb39f561f62158522b6b3"
+   }
+  },
+  {
+   "screen_id": "8e839bd93e744e3cb5eb1c87566defb9",
+   "title": "AP Reports - Export Aging Report & Audit Snapshot",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/8e839bd93e744e3cb5eb1c87566defb9/8e839bd93e744e3cb5eb1c87566defb9.html",
+    "bytes": 27260,
+    "sha256": "f56a74e49112d824b362280c93b17aef211a2138d05c449756f2ad78d1af7098"
+   },
+   "image": {
+    "path": "screens/8e839bd93e744e3cb5eb1c87566defb9/8e839bd93e744e3cb5eb1c87566defb9.png",
+    "bytes": 549359,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "fc8fae38f993fff2cf53b2444ec7d392d11ba3627f489e8f5f6ecfe4133bc682"
+   }
+  },
+  {
+   "screen_id": "c65d9856db39405da64ea04e3846ac79",
+   "title": "AP Reports - Delinquency Risk & Overdue Stratification Deep-Dive",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 4176
+   },
+   "html": {
+    "path": "screens/c65d9856db39405da64ea04e3846ac79/c65d9856db39405da64ea04e3846ac79.html",
+    "bytes": 50490,
+    "sha256": "e19ab535d63056c013d4d6def3e49eadebb8ac64b0f84de6fb780874d0d7a768"
+   },
+   "image": {
+    "path": "screens/c65d9856db39405da64ea04e3846ac79/c65d9856db39405da64ea04e3846ac79.png",
+    "bytes": 1176371,
+    "w": 2560,
+    "h": 4176,
+    "sha256": "3b1f7e847862f8044e36060253f025b66a6a74f55183e053c9ac2adda40d9060"
+   }
+  },
+  {
+   "screen_id": "a9e11c74f4044254884e962062ad15e4",
+   "title": "Work Queue - Approvals Zero-State & History",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2790
+   },
+   "html": {
+    "path": "screens/a9e11c74f4044254884e962062ad15e4/a9e11c74f4044254884e962062ad15e4.html",
+    "bytes": 37860,
+    "sha256": "fc68e6605d5063ba1b0be1803169ceca1ae032ce5b589bb1d2406995c3232b32"
+   },
+   "image": {
+    "path": "screens/a9e11c74f4044254884e962062ad15e4/a9e11c74f4044254884e962062ad15e4.jpg",
+    "bytes": 366189,
+    "w": 3200,
+    "h": 3322,
+    "sha256": "22ac512ff8050acb3e9f6f33b5217661f9598d35f8c439738f3d5ef9b1e352c6"
+   }
+  },
+  {
+   "screen_id": "05133d00d8c74f3b899500f063c08d83",
+   "title": "Work Queue - Claim Group Approval Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/05133d00d8c74f3b899500f063c08d83/05133d00d8c74f3b899500f063c08d83.html",
+    "bytes": 22083,
+    "sha256": "81e991ad2c6898fdf110e2e64538736c70813a453f34b7643b6b6f3ec7b363fc"
+   },
+   "image": {
+    "path": "screens/05133d00d8c74f3b899500f063c08d83/05133d00d8c74f3b899500f063c08d83.jpg",
+    "bytes": 272752,
+    "w": 3200,
+    "h": 2560,
+    "sha256": "3f62737875e7e6f4b8a295d1b012319f8555b44f11b342c5ac1bbd74b4134cd9"
+   }
+  },
+  {
+   "screen_id": "50985598ba314537829c0a609a32d8c9",
+   "title": "Work Queue - Approvals Overdue & Escalation Queue",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3234
+   },
+   "html": {
+    "path": "screens/50985598ba314537829c0a609a32d8c9/50985598ba314537829c0a609a32d8c9.html",
+    "bytes": 36354,
+    "sha256": "cc2dd476cd5e92d0447e72c4977c3d7cecf6ffe5398549fb72d10739feb77925"
+   },
+   "image": {
+    "path": "screens/50985598ba314537829c0a609a32d8c9/50985598ba314537829c0a609a32d8c9.jpg",
+    "bytes": 212217,
+    "w": 3200,
+    "h": 3415,
+    "sha256": "a8a151d755b0eed272a240ff30c13d41742232f78154dce7c2be63e0d7302ae8"
+   }
+  },
+  {
+   "screen_id": "7aea987c81594d609f08bbbc1f506712",
+   "title": "Work Queue - Approvals History Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/7aea987c81594d609f08bbbc1f506712/7aea987c81594d609f08bbbc1f506712.html",
+    "bytes": 39312,
+    "sha256": "69df5bb52c580b92808fe10de953428e7b4295651d6ee110a543684bc79b1408"
+   },
+   "image": {
+    "path": "screens/7aea987c81594d609f08bbbc1f506712/7aea987c81594d609f08bbbc1f506712.jpg",
+    "bytes": 84666,
+    "w": 3200,
+    "h": 2560,
+    "sha256": "0873f112edd7a7fdb9e2b9a14745a587f0720827ba61edf7c80b50a1117c6242"
+   }
+  },
+  {
+   "screen_id": "c39f249f16a049f6898e774449da1153",
+   "title": "Invoice Detail - Rejection & Vendor Dispute Workflow",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 4942
+   },
+   "html": {
+    "path": "screens/c39f249f16a049f6898e774449da1153/c39f249f16a049f6898e774449da1153.html",
+    "bytes": 38863,
+    "sha256": "1df720524e9293abf70dfd2b48c172abb6ddf136ff9849913f9849fb9cd28e4e"
+   },
+   "image": {
+    "path": "screens/c39f249f16a049f6898e774449da1153/c39f249f16a049f6898e774449da1153.png",
+    "bytes": 1253786,
+    "w": 2560,
+    "h": 4942,
+    "sha256": "90869d7adbf4551d3f417561b7813a81f920e357f757ba24be261ca66b5e157a"
+   }
+  },
+  {
+   "screen_id": "0845976106094bf7a8b1441a71c46ee2",
+   "title": "Invoice Detail - Reassign & Delegation Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/0845976106094bf7a8b1441a71c46ee2/0845976106094bf7a8b1441a71c46ee2.html",
+    "bytes": 20911,
+    "sha256": "fc6fec70339c4547ec52ff6b8c706b76e6e436dbea36897d04e2470fc1110a99"
+   },
+   "image": {
+    "path": "screens/0845976106094bf7a8b1441a71c46ee2/0845976106094bf7a8b1441a71c46ee2.png",
+    "bytes": 466597,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "cc7879eadf8322cac4d23eda13b506364c1e3507c7d382d2e79cb73cda60c1df"
+   }
+  },
+  {
+   "screen_id": "bdb793f84b624ba6a18c90eaeb08e42b",
+   "title": "Invoice Detail - Approved & ERP Synchronized",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 5314
+   },
+   "html": {
+    "path": "screens/bdb793f84b624ba6a18c90eaeb08e42b/bdb793f84b624ba6a18c90eaeb08e42b.html",
+    "bytes": 31569,
+    "sha256": "a80cfc28ddc087488f73f0e8e61ee19572f93586146dc3e8322ddcc55e362d5c"
+   },
+   "image": {
+    "path": "screens/bdb793f84b624ba6a18c90eaeb08e42b/bdb793f84b624ba6a18c90eaeb08e42b.jpg",
+    "bytes": 263931,
+    "w": 3200,
+    "h": 2810,
+    "sha256": "8cc2daf36333d2e3e0bcd13eb3320e52d16f47c9dd6ec6bf719cc2b67fa2bab1"
+   }
+  },
+  {
+   "screen_id": "a00e4a852f7e48ba8bc6cdfbd88465b3",
+   "title": "Invoice Intake - Rotate Email Address Confirmation",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a00e4a852f7e48ba8bc6cdfbd88465b3/a00e4a852f7e48ba8bc6cdfbd88465b3.html",
+    "bytes": 27264,
+    "sha256": "dcc05e2e8d6256f6c62953b6315144457cf8cca531105ff2d64752ae9664f82e"
+   },
+   "image": {
+    "path": "screens/a00e4a852f7e48ba8bc6cdfbd88465b3/a00e4a852f7e48ba8bc6cdfbd88465b3.png",
+    "bytes": 418700,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "b0977013ad133b6a78c840935f1d5010d6fc3df69b5335697baa1d53b5b6ad39"
+   }
+  },
+  {
+   "screen_id": "7a5a84fcb53a402da99fdc0ace09ac0a",
+   "title": "Invoice Intake - Strict Domain Allowlist & SPF Security",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3532
+   },
+   "html": {
+    "path": "screens/7a5a84fcb53a402da99fdc0ace09ac0a/7a5a84fcb53a402da99fdc0ace09ac0a.html",
+    "bytes": 32668,
+    "sha256": "28b0363bf4ba9113796d1edad47f304600b5b975c438b9b3263ef1172d81b5c5"
+   },
+   "image": {
+    "path": "screens/7a5a84fcb53a402da99fdc0ace09ac0a/7a5a84fcb53a402da99fdc0ace09ac0a.png",
+    "bytes": 731890,
+    "w": 2560,
+    "h": 3532,
+    "sha256": "39d7687bab13501df4ddc52cd6de7db164c8468070cad9c339d63b51bf172131"
+   }
+  },
+  {
+   "screen_id": "53ce72536ed4443e914ea38904c314cb",
+   "title": "Invoice Intake - Quarantine & Ingestion Exceptions Log",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/53ce72536ed4443e914ea38904c314cb/53ce72536ed4443e914ea38904c314cb.html",
+    "bytes": 37581,
+    "sha256": "e9cf6f34c2519194b985fc90a755aaf6fc00da7fdc3f2d4de3d268287de8f2ee"
+   },
+   "image": {
+    "path": "screens/53ce72536ed4443e914ea38904c314cb/53ce72536ed4443e914ea38904c314cb.png",
+    "bytes": 426166,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "dc27adbfc1d029501c073c59483860fcb276bcfed3f61fa7bdacd9095aca30bc"
+   }
+  },
+  {
+   "screen_id": "c320d80f0be24f8ba7adb819083506f8",
+   "title": "Invoice Intake - Add Whitelisted Domain Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/c320d80f0be24f8ba7adb819083506f8/c320d80f0be24f8ba7adb819083506f8.html",
+    "bytes": 30694,
+    "sha256": "c4825f3acca73abbbb809c6f984bba28e7de8fc0fddee62cd8efa911b17aaeb2"
+   },
+   "image": {
+    "path": "screens/c320d80f0be24f8ba7adb819083506f8/c320d80f0be24f8ba7adb819083506f8.png",
+    "bytes": 441164,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "5ef40e4f83e859e4b587f1781e831c067fca1748be884de279a9982cc14cf264"
+   }
+  },
+  {
+   "screen_id": "a9034ad713054b25b343dc9e78bee9a8",
+   "title": "Invoice Intake - Active Batch Upload & OCR Ingestion Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a9034ad713054b25b343dc9e78bee9a8/a9034ad713054b25b343dc9e78bee9a8.html",
+    "bytes": 35042,
+    "sha256": "3ef952c28181c0d920347542362b2ed716c35933703451a44b7ea340f3379b83"
+   },
+   "image": {
+    "path": "screens/a9034ad713054b25b343dc9e78bee9a8/a9034ad713054b25b343dc9e78bee9a8.jpg",
+    "bytes": 129136,
+    "w": 3200,
+    "h": 2560,
+    "sha256": "6fb2849d2b865e09da582e72015d912dcc34ca5a2970f2f927dd6f4285101779"
+   }
+  },
+  {
+   "screen_id": "47ead7e413be4fee9e9c705057527299",
+   "title": "Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/47ead7e413be4fee9e9c705057527299/47ead7e413be4fee9e9c705057527299.html",
+    "bytes": 44162,
+    "sha256": "7fdc55ba9b2038136ac8121f7d02cb9af8aaf0b715c0a7d22c6487a5dcc46dc2"
+   },
+   "image": {
+    "path": "screens/47ead7e413be4fee9e9c705057527299/47ead7e413be4fee9e9c705057527299.png",
+    "bytes": 463927,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "8bd5d69453fd2b1cae2dc7b85eb331dc7e53a2e1a086a5165e53a98f4c22f190"
+   }
+  },
+  {
+   "screen_id": "f31b3ad57cf04e699e888e61d3df66e8",
+   "title": "Chart of Accounts - Add Manual Override Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/f31b3ad57cf04e699e888e61d3df66e8/f31b3ad57cf04e699e888e61d3df66e8.html",
+    "bytes": 40271,
+    "sha256": "7c34cc53a8d88123a4b29753041cb1ffe3bd1deebf0e9649c7d797df008fc5d8"
+   },
+   "image": {
+    "path": "screens/f31b3ad57cf04e699e888e61d3df66e8/f31b3ad57cf04e699e888e61d3df66e8.png",
+    "bytes": 353319,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "6b75686b24fa773a59f393d5124cb07f6cd10a1b7d730a79f7e222d00d403bd1"
+   }
+  },
+  {
+   "screen_id": "8d2e114d7c3a45a399099437661998ba",
+   "title": "Chart of Accounts - ERP Sync & Conflict Resolution Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/8d2e114d7c3a45a399099437661998ba/8d2e114d7c3a45a399099437661998ba.html",
+    "bytes": 32603,
+    "sha256": "5a2030a871adaef7a8ddbf78c2d6c988a13b3aeb08b0fc7b7a57a091c9acbe4f"
+   },
+   "image": {
+    "path": "screens/8d2e114d7c3a45a399099437661998ba/8d2e114d7c3a45a399099437661998ba.png",
+    "bytes": 350721,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "cfe2fa94e064250755aba9b93595d825fbd618dfa5314dbca9b852772396052e"
+   }
+  },
+  {
+   "screen_id": "0e7003b1dfaa42eab4eb6b52cfc57014",
+   "title": "Chart of Accounts - Unresolved Coding Flags Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/0e7003b1dfaa42eab4eb6b52cfc57014/0e7003b1dfaa42eab4eb6b52cfc57014.html",
+    "bytes": 32271,
+    "sha256": "be613cd69a99df1197877eca6da9cb09393b1d0bc32374c18708ed7cd8dea8c4"
+   },
+   "image": {
+    "path": "screens/0e7003b1dfaa42eab4eb6b52cfc57014/0e7003b1dfaa42eab4eb6b52cfc57014.png",
+    "bytes": 439273,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "0fe68ad953dc49c30ceb402f79cc8034495c62b8e9f14da8660a1d48cedfe098"
+   }
+  },
+  {
+   "screen_id": "77bfaadd46f6422aa26fcc829f475474",
+   "title": "Invoice Intake - Batch Ingestion Paused & Worker Snapshot Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/77bfaadd46f6422aa26fcc829f475474/77bfaadd46f6422aa26fcc829f475474.html",
+    "bytes": 31250,
+    "sha256": "0fe7ce06e78fa99c3ed1cd5987681e6a2c6902e24916ef5d5d15d7c1a7fb33ab"
+   },
+   "image": {
+    "path": "screens/77bfaadd46f6422aa26fcc829f475474/77bfaadd46f6422aa26fcc829f475474.png",
+    "bytes": 468871,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "754f4a003c958bac0a4fd3cc11dba451baf8b2183bd8398fe949a7ab5ac0f3e9"
+   }
+  },
+  {
+   "screen_id": "b0a65cb1e20c4f9590b1de55d5e00ae4",
+   "title": "Invoice Intake - Completed Batch Ingestion Summary & Hand-off Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b0a65cb1e20c4f9590b1de55d5e00ae4/b0a65cb1e20c4f9590b1de55d5e00ae4.html",
+    "bytes": 27153,
+    "sha256": "bb60c723aa6698c09e40444a9a61e0ffcce66e2198e68d1f640829249af5d749"
+   },
+   "image": {
+    "path": "screens/b0a65cb1e20c4f9590b1de55d5e00ae4/b0a65cb1e20c4f9590b1de55d5e00ae4.png",
+    "bytes": 444925,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "a2c241891d1fc3c4d8b6c329f3a035820cd3b19f9a0f06612f74de6937dbf4cc"
+   }
+  },
+  {
+   "screen_id": "b98a1caf48f44478958b25056d97ad11",
+   "title": "Invoice Intake - Ingestion Rate Limit & Worker Congestion Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b98a1caf48f44478958b25056d97ad11/b98a1caf48f44478958b25056d97ad11.html",
+    "bytes": 32267,
+    "sha256": "a4a822f72e71bf8e956da0fdef2d1c9d6fecace4813c074bf6712f20664451ef"
+   },
+   "image": {
+    "path": "screens/b98a1caf48f44478958b25056d97ad11/b98a1caf48f44478958b25056d97ad11.png",
+    "bytes": 490113,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "3e774e2de5837c0e86996ca731494d7b1f7b6277964d81a198274b56c794619e"
+   }
+  },
+  {
+   "screen_id": "08927eeb342d483198ccaa8867edcf61",
+   "title": "Invoice Intake - OCR Preprocessing & De-skew Repair Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/08927eeb342d483198ccaa8867edcf61/08927eeb342d483198ccaa8867edcf61.html",
+    "bytes": 29007,
+    "sha256": "26a8a7385d718dd177d693c24d1910a4dbb7152f9467dfd3b76a662116234551"
+   },
+   "image": {
+    "path": "screens/08927eeb342d483198ccaa8867edcf61/08927eeb342d483198ccaa8867edcf61.png",
+    "bytes": 484366,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "883a283aeab6a5698ce49bcc2ad13edb4a4ccea23bfae3a2b3a86d91185acdb6"
+   }
+  },
+  {
+   "screen_id": "61d73617868641558dc6db07f29ee370",
+   "title": "Invoice Intake - Ingestion Quarantine & Dead-Letter Queue (DLQ)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/61d73617868641558dc6db07f29ee370/61d73617868641558dc6db07f29ee370.html",
+    "bytes": 36573,
+    "sha256": "75cf8309764730d86338b5639d51cdf856b22a9bc4b3b82de4c0874697706571"
+   },
+   "image": {
+    "path": "screens/61d73617868641558dc6db07f29ee370/61d73617868641558dc6db07f29ee370.png",
+    "bytes": 400571,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "8d142cb0450802d82493a4bf056492703b458b7f070174145a911c99164e3d07"
+   }
+  },
+  {
+   "screen_id": "9820ddc5a2fa4fc186ec305f58810cc5",
+   "title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3924
+   },
+   "html": {
+    "path": "screens/9820ddc5a2fa4fc186ec305f58810cc5/9820ddc5a2fa4fc186ec305f58810cc5.html",
+    "bytes": 48944,
+    "sha256": "7bb7446bd2a37723fcf3a8543e4777240af46643e510c8219c0b7deeea5b2a48"
+   },
+   "image": {
+    "path": "screens/9820ddc5a2fa4fc186ec305f58810cc5/9820ddc5a2fa4fc186ec305f58810cc5.png",
+    "bytes": 1082725,
+    "w": 2560,
+    "h": 3924,
+    "sha256": "48b52fae61b6932d934ad73739d7bb2a1e83ef7bfe9af1e529d8d42529285ef4"
+   }
+  },
+  {
+   "screen_id": "98752056fc4842e685fdc6dc57681781",
+   "title": "InvoiAI Route Map - Compact Graph Architecture View",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2356
+   },
+   "html": {
+    "path": "screens/98752056fc4842e685fdc6dc57681781/98752056fc4842e685fdc6dc57681781.html",
+    "bytes": 55398,
+    "sha256": "f8ff186a0a0b6bea76db73533a5a5f6a5b7f0f4170b058d14fab06db525a4686"
+   },
+   "image": {
+    "path": "screens/98752056fc4842e685fdc6dc57681781/98752056fc4842e685fdc6dc57681781.png",
+    "bytes": 697097,
+    "w": 2560,
+    "h": 2356,
+    "sha256": "225413979ec139a6dda4f15c56445f9b4ca74f3ab0bdcf9475176d66342d8f97"
+   }
+  },
+  {
+   "screen_id": "09006c99209540458d554f3ae12b4963",
+   "title": "InvoiAI Route Map - Reconciliation Sub-Journey Filtered View",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 6750
+   },
+   "html": {
+    "path": "screens/09006c99209540458d554f3ae12b4963/09006c99209540458d554f3ae12b4963.html",
+    "bytes": 62765,
+    "sha256": "10853ca9d8d31e9c6d2ff29c71c33f565b5f995b5dcd17f28c07a8ed2a16f3cd"
+   },
+   "image": {
+    "path": "screens/09006c99209540458d554f3ae12b4963/09006c99209540458d554f3ae12b4963.png",
+    "bytes": 1625059,
+    "w": 2560,
+    "h": 6750,
+    "sha256": "2f93b8c06c7c16ee5da583b94366fb1aaac33abf1861497e4384e9fce07cbbff"
+   }
+  },
+  {
+   "screen_id": "9681f2d9105e4b98bc57dad4567ea0f6",
+   "title": "InvoiAI Route Map - Node Inspection & API Telemetry Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2104
+   },
+   "html": {
+    "path": "screens/9681f2d9105e4b98bc57dad4567ea0f6/9681f2d9105e4b98bc57dad4567ea0f6.html",
+    "bytes": 45291,
+    "sha256": "5ff0b6a0bf4884fac360ab5b19e012fce211baa7721f709ad7abb323f48e7a51"
+   },
+   "image": {
+    "path": "screens/9681f2d9105e4b98bc57dad4567ea0f6/9681f2d9105e4b98bc57dad4567ea0f6.png",
+    "bytes": 630852,
+    "w": 2560,
+    "h": 2104,
+    "sha256": "200317adf186e1e86b208975fc79ab872e92489125010b3a7edf2c92d8343008"
+   }
+  },
+  {
+   "screen_id": "e4bf45b708da482082c5c84ec256094c",
+   "title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2120
+   },
+   "html": {
+    "path": "screens/e4bf45b708da482082c5c84ec256094c/e4bf45b708da482082c5c84ec256094c.html",
+    "bytes": 33714,
+    "sha256": "bb56525ade88e6da71f4b9ab2892c8b713947eec8c14832acd9cd316f4b904e3"
+   },
+   "image": {
+    "path": "screens/e4bf45b708da482082c5c84ec256094c/e4bf45b708da482082c5c84ec256094c.png",
+    "bytes": 513976,
+    "w": 2560,
+    "h": 2120,
+    "sha256": "e599f5f61b301ca1b5f01e65050a0cb357483ff554246526bd62b152b8f5c0d1"
+   }
+  },
+  {
+   "screen_id": "179431162787711489",
+   "title": "InvoIAI Finance Dashboard Collection-1.png",
+   "type": "IMAGE",
+   "declared": {
+    "w": 1536,
+    "h": 1024
+   },
+   "html": null,
+   "image": {
+    "path": "screens/179431162787711489/179431162787711489.png",
+    "bytes": 1512670,
+    "w": 1536,
+    "h": 1024,
+    "sha256": "d2a203cd19ed6c679c5a5c048e036f95a83f5fdfed393a220caa3d67b9827a4c"
+   }
+  },
+  {
+   "screen_id": "582a6f87abfd4ecd9b622a8f006f1cea",
+   "title": "01_AP_Control_Center \u2014 First-Time Empty State",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/582a6f87abfd4ecd9b622a8f006f1cea/582a6f87abfd4ecd9b622a8f006f1cea.html",
+    "bytes": 15999,
+    "sha256": "e8d9967b2d675f543d4de5f22e14cc4c5d3c3488a0f84c03fe28fdb9def8816a"
+   },
+   "image": {
+    "path": "screens/582a6f87abfd4ecd9b622a8f006f1cea/582a6f87abfd4ecd9b622a8f006f1cea.png",
+    "bytes": 213959,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "43e64d6ac30d011e41f8aa6b749b72cb4dee67c187834b26249d04d6d7c4a6fd"
+   }
+  },
+  {
+   "screen_id": "f3b7bf7106a1409ebc136d1399a7f95c",
+   "title": "01_AP_Control_Center \u2014 Loading State",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/f3b7bf7106a1409ebc136d1399a7f95c/f3b7bf7106a1409ebc136d1399a7f95c.html",
+    "bytes": 21413,
+    "sha256": "a6034b62f3f22de0b09fc32f5157b6b420629a39ff9b75ca7ef171a4d570472d"
+   },
+   "image": {
+    "path": "screens/f3b7bf7106a1409ebc136d1399a7f95c/f3b7bf7106a1409ebc136d1399a7f95c.png",
+    "bytes": 377480,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "dfd551ed20b000309e4113c27c2a4ca0e9ea2aca8e940aea9afd829ebd60fff7"
+   }
+  },
+  {
+   "screen_id": "5714142681c84015ac9a0650204450b9",
+   "title": "01_AP_Control_Center \u2014 Stale Data Warning",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/5714142681c84015ac9a0650204450b9/5714142681c84015ac9a0650204450b9.html",
+    "bytes": 26192,
+    "sha256": "528b8cf75fe19eaee8dbbce22307a13ed9d2072f521f1238fc25c955ec290100"
+   },
+   "image": {
+    "path": "screens/5714142681c84015ac9a0650204450b9/5714142681c84015ac9a0650204450b9.png",
+    "bytes": 370180,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "4e2bcf9d0341a5af49474da95d76d12a1f4af1c15f4f3ac5d6f1cc029c395eb7"
+   }
+  },
+  {
+   "screen_id": "66c0d8b823ae47ba908296dc3e9d7c24",
+   "title": "01_AP_Control_Center \u2014 No Activity in Date Range",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/66c0d8b823ae47ba908296dc3e9d7c24/66c0d8b823ae47ba908296dc3e9d7c24.html",
+    "bytes": 19163,
+    "sha256": "15613d2d86f985ebb7540afe3a2c0ca9bd9a631101c901d71dddc746b88d4d2f"
+   },
+   "image": {
+    "path": "screens/66c0d8b823ae47ba908296dc3e9d7c24/66c0d8b823ae47ba908296dc3e9d7c24.png",
+    "bytes": 242330,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "3a7be526f5ea925f37014963124d6838254e0ae9b2bcd8289ab6fbf76b4abf71"
+   }
+  },
+  {
+   "screen_id": "cb1e65f9223a410aac41838009919afc",
+   "title": "01_AP_Control_Center \u2014 Populated Overview",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/cb1e65f9223a410aac41838009919afc/cb1e65f9223a410aac41838009919afc.html",
+    "bytes": 29591,
+    "sha256": "27258e96fcd947565afd0766d6588e7014ed10e62b44a9dc1eaff21ad7b07485"
+   },
+   "image": {
+    "path": "screens/cb1e65f9223a410aac41838009919afc/cb1e65f9223a410aac41838009919afc.png",
+    "bytes": 418664,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "f163184bbbc8f659d8ebff8b958d5adadddf2952098f5d17b95c257ffe170347"
+   }
+  },
+  {
+   "screen_id": "1c921abe0c4341d989ef17efcb93d8c1",
+   "title": "01_AP_Control_Center \u2014 Summary Loading Failure",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/1c921abe0c4341d989ef17efcb93d8c1/1c921abe0c4341d989ef17efcb93d8c1.html",
+    "bytes": 22892,
+    "sha256": "24a21d8d90ed80480c6026f003c5260cd566426d3c8d3607460a9246a89c945a"
+   },
+   "image": {
+    "path": "screens/1c921abe0c4341d989ef17efcb93d8c1/1c921abe0c4341d989ef17efcb93d8c1.png",
+    "bytes": 336476,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "4d79b0537c2bb876e3b53de59ebc065df63ed6cc1e28a6fc5f79814bf57bb20b"
+   }
+  },
+  {
+   "screen_id": "f0f4b56d4fa245c29016dacdfe91b69c",
+   "title": "01_AP_Control_Center \u2014 Permission Denied",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/f0f4b56d4fa245c29016dacdfe91b69c/f0f4b56d4fa245c29016dacdfe91b69c.html",
+    "bytes": 16181,
+    "sha256": "b82e2479c471cd3765ff604f868ff677462be5b51ec3357b5335cb2a144665b9"
+   },
+   "image": {
+    "path": "screens/f0f4b56d4fa245c29016dacdfe91b69c/f0f4b56d4fa245c29016dacdfe91b69c.png",
+    "bytes": 204951,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "7c51b72efde5a5500c3552b64ebec6065e71ed2edcbfc21440cd8f6f0326379c"
+   }
+  },
+  {
+   "screen_id": "8a8f338763ef4b30b338f2e637c21fe8",
+   "title": "01_AP_Control_Center \u2014 Recent Activity Expanded",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 3968
+   },
+   "html": {
+    "path": "screens/8a8f338763ef4b30b338f2e637c21fe8/8a8f338763ef4b30b338f2e637c21fe8.html",
+    "bytes": 41177,
+    "sha256": "1a23b4358394cbf49c55ca934391b61aa468d5889ac0941bb052181deb5f2648"
+   },
+   "image": {
+    "path": "screens/8a8f338763ef4b30b338f2e637c21fe8/8a8f338763ef4b30b338f2e637c21fe8.png",
+    "bytes": 816369,
+    "w": 2560,
+    "h": 3968,
+    "sha256": "15aa89b80c8d5b74d7e4069c15099826e40b75f90aaa680a26198a019dc8378d"
+   }
+  },
+  {
+   "screen_id": "a5bb0086e64d4c738d2746d9813d73e8",
+   "title": "01_AP_Control_Center \u2014 Summary by Invoice Statuses",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2378
+   },
+   "html": {
+    "path": "screens/a5bb0086e64d4c738d2746d9813d73e8/a5bb0086e64d4c738d2746d9813d73e8.html",
+    "bytes": 33964,
+    "sha256": "a1da4f8f49189e266dc5b938668a94059a3928f20abc48e9be7baf388121f923"
+   },
+   "image": {
+    "path": "screens/a5bb0086e64d4c738d2746d9813d73e8/a5bb0086e64d4c738d2746d9813d73e8.png",
+    "bytes": 450505,
+    "w": 2560,
+    "h": 2378,
+    "sha256": "04c092d77589e111a19c937bd572778b89e53d058b49009bdbcb6f9bbd5294a3"
+   }
+  },
+  {
+   "screen_id": "954fb855c0694a90b610a78ac580fc61",
+   "title": "02_Invoice_History \u2014 Populated All-Status Register",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/954fb855c0694a90b610a78ac580fc61/954fb855c0694a90b610a78ac580fc61.html",
+    "bytes": 35699,
+    "sha256": "0f460a0bbd3329b2ebef8742be2214e3d4a01a4dea3c20b553c9bc1de7923864"
+   },
+   "image": {
+    "path": "screens/954fb855c0694a90b610a78ac580fc61/954fb855c0694a90b610a78ac580fc61.png",
+    "bytes": 458824,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c8d92a938f64f362ab5d7046e0f7206852b42d6b969160ad8cbb5ff1e82ab719"
+   }
+  },
+  {
+   "screen_id": "9d11f884287c4fc1b80d8cb46d1c7c8a",
+   "title": "02_Invoice_History \u2014 Search Results",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/9d11f884287c4fc1b80d8cb46d1c7c8a/9d11f884287c4fc1b80d8cb46d1c7c8a.html",
+    "bytes": 31509,
+    "sha256": "26a0dcec7af191a190d10e2cf5533525ced7eebc674b819b7d9d5844d4cbc927"
+   },
+   "image": {
+    "path": "screens/9d11f884287c4fc1b80d8cb46d1c7c8a/9d11f884287c4fc1b80d8cb46d1c7c8a.png",
+    "bytes": 319259,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "ae815ce17c2f50eff0c263481a6a4906aeb06d057c09c56c069e1529a651eb7b"
+   }
+  },
+  {
+   "screen_id": "b545dc7d7e9a43bdb61ee2c219014687",
+   "title": "02_Invoice_History \u2014 No Search Results",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b545dc7d7e9a43bdb61ee2c219014687/b545dc7d7e9a43bdb61ee2c219014687.html",
+    "bytes": 20548,
+    "sha256": "0e459dd8c98374d7c7b34794c81e6eb846d7c768b01d70aaca22bc6c8e646b42"
+   },
+   "image": {
+    "path": "screens/b545dc7d7e9a43bdb61ee2c219014687/b545dc7d7e9a43bdb61ee2c219014687.png",
+    "bytes": 226499,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "5396c81b9367c906825797e4fbd67357935e03c219c816a55d3fcae8bb566dc7"
+   }
+  },
+  {
+   "screen_id": "00fa383b1ca04ba59f0d868ce7e03ae7",
+   "title": "02_Invoice_History \u2014 No Invoices Available",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/00fa383b1ca04ba59f0d868ce7e03ae7/00fa383b1ca04ba59f0d868ce7e03ae7.html",
+    "bytes": 16194,
+    "sha256": "ba24aa1db9d81863f90347d9f8d43be922d97e80dbd52a52654e68cda7e7c2f8"
+   },
+   "image": {
+    "path": "screens/00fa383b1ca04ba59f0d868ce7e03ae7/00fa383b1ca04ba59f0d868ce7e03ae7.png",
+    "bytes": 204791,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "d601fb43d84df4b3427e84f9dc1b35c1ab051bd457dbcfd018dcd3fd8ab8a520"
+   }
+  },
+  {
+   "screen_id": "eaf2b8cf412d43f4a8d7bfcdcf24c385",
+   "title": "02_Invoice_History \u2014 Status-Filtered Results",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/eaf2b8cf412d43f4a8d7bfcdcf24c385/eaf2b8cf412d43f4a8d7bfcdcf24c385.html",
+    "bytes": 31054,
+    "sha256": "c601150fbd05a40c604caaa2db304e26072694cc31206f7c9868ba171feb0044"
+   },
+   "image": {
+    "path": "screens/eaf2b8cf412d43f4a8d7bfcdcf24c385/eaf2b8cf412d43f4a8d7bfcdcf24c385.png",
+    "bytes": 411003,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "7be16c4ca4078bb2a17581f8160339a9705cfb4f38d34e85583fe7a5696635a6"
+   }
+  },
+  {
+   "screen_id": "baf67bb44eee4c57b7a74dbdf96ae5a6",
+   "title": "02_Invoice_History \u2014 Loading State",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/baf67bb44eee4c57b7a74dbdf96ae5a6/baf67bb44eee4c57b7a74dbdf96ae5a6.html",
+    "bytes": 23263,
+    "sha256": "ec5e1fa67797281504626a43800117ee5f565a203ffd9bf9b8a8052615a5258d"
+   },
+   "image": {
+    "path": "screens/baf67bb44eee4c57b7a74dbdf96ae5a6/baf67bb44eee4c57b7a74dbdf96ae5a6.png",
+    "bytes": 234292,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "2e1831c47bc4cb4afbc4d4b9089ab99f97c4a3329711ccba9337a5e39bb48d75"
+   }
+  },
+  {
+   "screen_id": "355faba8a50141b6bbb5e3b7e5c12195",
+   "title": "02_Invoice_History \u2014 Date-Range Filtered Results",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/355faba8a50141b6bbb5e3b7e5c12195/355faba8a50141b6bbb5e3b7e5c12195.html",
+    "bytes": 35733,
+    "sha256": "dd85ca2841c2a3a407674dd22a44e0c2b21ae29a31a359860437645c6ff36e20"
+   },
+   "image": {
+    "path": "screens/355faba8a50141b6bbb5e3b7e5c12195/355faba8a50141b6bbb5e3b7e5c12195.png",
+    "bytes": 444534,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "d454787429389ed0a861439732dc25ab221d753d9c83d0adf0ab050ceffcf58c"
+   }
+  },
+  {
+   "screen_id": "6886c039a7c4425cb81d32602a68e471",
+   "title": "02_Invoice_History \u2014 Filtered Empty State",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/6886c039a7c4425cb81d32602a68e471/6886c039a7c4425cb81d32602a68e471.html",
+    "bytes": 20883,
+    "sha256": "3d6d2ef5ed0a4fb462dc96ca6f43163cdd94400efe4391c3279ffc56fafa04db"
+   },
+   "image": {
+    "path": "screens/6886c039a7c4425cb81d32602a68e471/6886c039a7c4425cb81d32602a68e471.png",
+    "bytes": 259059,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "32da3cd0f56dd7f0f98366af7d717a876254875be1e2a511b7080ed57be29283"
+   }
+  },
+  {
+   "screen_id": "8ffd10a18f0c4422aaa8274681551172",
+   "title": "02_Invoice_History \u2014 Vendor-Filtered Results",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/8ffd10a18f0c4422aaa8274681551172/8ffd10a18f0c4422aaa8274681551172.html",
+    "bytes": 37799,
+    "sha256": "a969b60fc1d92d6f5764c0c51e5bd0c4d43fd60fdfe98830d22ce8954ef0fb15"
+   },
+   "image": {
+    "path": "screens/8ffd10a18f0c4422aaa8274681551172/8ffd10a18f0c4422aaa8274681551172.png",
+    "bytes": 513070,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c3a68e05f4715a1591bf54353a1477dcd3a8e2c9da3caaa8428246b88e1a7541"
+   }
+  },
+  {
+   "screen_id": "c9be865f47114eeaaff2df21964ab9e7",
+   "title": "02_Invoice_History \u2014 Pagination",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/c9be865f47114eeaaff2df21964ab9e7/c9be865f47114eeaaff2df21964ab9e7.html",
+    "bytes": 34996,
+    "sha256": "1b529c80e48a2098e0b08421b88833ef2f4fd6b76df7e95019aecbab2abb8ec2"
+   },
+   "image": {
+    "path": "screens/c9be865f47114eeaaff2df21964ab9e7/c9be865f47114eeaaff2df21964ab9e7.png",
+    "bytes": 417138,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "90da40372948990e5390dfd8bab703cf1b360e88e3ddca5628367e446f9a06c9"
+   }
+  },
+  {
+   "screen_id": "35195389e168497797ae51a140af8b29",
+   "title": "02_Invoice_History \u2014 Advanced Filters Expanded",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/35195389e168497797ae51a140af8b29/35195389e168497797ae51a140af8b29.html",
+    "bytes": 37211,
+    "sha256": "102e9251b21b3b36c5d03b42b8d1b68e8ac19e9a5fbca203d14f86a6a751c081"
+   },
+   "image": {
+    "path": "screens/35195389e168497797ae51a140af8b29/35195389e168497797ae51a140af8b29.png",
+    "bytes": 371953,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "cccd15a09e5b1f11ecd3ebbacb9c8fde0cf157e6df8de25f6820cecd3e590a56"
+   }
+  },
+  {
+   "screen_id": "fc85de5edefa4072bafd895f939a0355",
+   "title": "02_Invoice_History \u2014 Loading Failure",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/fc85de5edefa4072bafd895f939a0355/fc85de5edefa4072bafd895f939a0355.html",
+    "bytes": 19508,
+    "sha256": "db6b7a85f6d53ef1231e80ab8d715b70407eb7ef524bc40e0dc4979be2510574"
+   },
+   "image": {
+    "path": "screens/fc85de5edefa4072bafd895f939a0355/fc85de5edefa4072bafd895f939a0355.png",
+    "bytes": 232992,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "935e78ced47195ac9d180984f7e4e8e98c5584cc899353402388f1b0c614182e"
+   }
+  },
+  {
+   "screen_id": "6de0a8bd85f04820af2583e7e7eaad4e",
+   "title": "02_Invoice_History \u2014 Permission Denied",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/6de0a8bd85f04820af2583e7e7eaad4e/6de0a8bd85f04820af2583e7e7eaad4e.html",
+    "bytes": 16499,
+    "sha256": "05dc419e1dfc32d195a4732946228b1b75224c523bc9bd967c41fc09e14217db"
+   },
+   "image": {
+    "path": "screens/6de0a8bd85f04820af2583e7e7eaad4e/6de0a8bd85f04820af2583e7e7eaad4e.png",
+    "bytes": 201713,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "0595e0bcfd2e5776143bcfa9c6c00a56de10ed08b54c7319a0097a74eea5ab0f"
+   }
+  },
+  {
+   "screen_id": "9226e6cef3da4e61917cf25f61785165",
+   "title": "02_Invoice_History \u2014 Cleared Filters and Restored Results",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/9226e6cef3da4e61917cf25f61785165/9226e6cef3da4e61917cf25f61785165.html",
+    "bytes": 32154,
+    "sha256": "d2dad493e30ef1b4b2ea89603c7c01a2a9a893a5bddeac1b67574bdc86f8505b"
+   },
+   "image": {
+    "path": "screens/9226e6cef3da4e61917cf25f61785165/9226e6cef3da4e61917cf25f61785165.png",
+    "bytes": 369017,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "8c46e2ef1d956662cf550f2479d34b509df1b056f27da564c2bea5a203766d2a"
+   }
+  },
+  {
+   "screen_id": "58e5ade3053643f08ebc6cbc8bf6a464",
+   "title": "03_Document_Intelligence_Correction \u2014 Document Uploaded (Processing)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/58e5ade3053643f08ebc6cbc8bf6a464/58e5ade3053643f08ebc6cbc8bf6a464.html",
+    "bytes": 23453,
+    "sha256": "bf4aa78fc9fd66280236c3fdc57fd35502348978b8f190e16a7852e5b72c27ce"
+   },
+   "image": {
+    "path": "screens/58e5ade3053643f08ebc6cbc8bf6a464/58e5ade3053643f08ebc6cbc8bf6a464.png",
+    "bytes": 328917,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "772ff7aac0b0ee16ad409f328212c0ebeac49348ffe343caf9891dcbe6b2fce9"
+   }
+  },
+  {
+   "screen_id": "2d5c6df55d1b410392862b58d23b1261",
+   "title": "03_Document_Intelligence_Correction \u2014 Extraction in Progress",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/2d5c6df55d1b410392862b58d23b1261/2d5c6df55d1b410392862b58d23b1261.html",
+    "bytes": 28507,
+    "sha256": "6a1d90900c86c5065236ca76e518dc36e121c08c219eca2fa7f19d179decb81a"
+   },
+   "image": {
+    "path": "screens/2d5c6df55d1b410392862b58d23b1261/2d5c6df55d1b410392862b58d23b1261.png",
+    "bytes": 436310,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "e25fcbedd32e257bb5dbb9257d91fc7f06b48eaaa8d957e26521c0f5991dbde2"
+   }
+  },
+  {
+   "screen_id": "06086f005e1b432b92927d9b40ace393",
+   "title": "03_Document_Intelligence_Correction \u2014 Populated Extraction Results",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/06086f005e1b432b92927d9b40ace393/06086f005e1b432b92927d9b40ace393.html",
+    "bytes": 33139,
+    "sha256": "e3e1b4b1b90c8b3dec2c0ce707a01d46a1f5a2ad8030f64f27f86741dc07bf23"
+   },
+   "image": {
+    "path": "screens/06086f005e1b432b92927d9b40ace393/06086f005e1b432b92927d9b40ace393.png",
+    "bytes": 423494,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "6df3cc1502d0ca194a2f9d3c3dffa6c61946f11cf6fa196099735a93f0863d77"
+   }
+  },
+  {
+   "screen_id": "1582fc7004914666987edbaf11e1276d",
+   "title": "03_Document_Intelligence_Correction \u2014 Low-Confidence Fields",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/1582fc7004914666987edbaf11e1276d/1582fc7004914666987edbaf11e1276d.html",
+    "bytes": 36296,
+    "sha256": "beb6f3a40fe990d47c1d2dc29eb083616cc0e42e0352aba52c71307609529722"
+   },
+   "image": {
+    "path": "screens/1582fc7004914666987edbaf11e1276d/1582fc7004914666987edbaf11e1276d.png",
+    "bytes": 488652,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "b1f204186bd09b8af5e50ca36b020622d90a2d75a21885615703a04725aee7c6"
+   }
+  },
+  {
+   "screen_id": "9a8c4916648144f3b17f05368f8854ed",
+   "title": "03_Document_Intelligence_Correction \u2014 Document Preview Unavailable",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/9a8c4916648144f3b17f05368f8854ed/9a8c4916648144f3b17f05368f8854ed.html",
+    "bytes": 26626,
+    "sha256": "6db0ee8000de17d45e630ca6c32357ed4ea7351b6f1412fb188383996e04dd6f"
+   },
+   "image": {
+    "path": "screens/9a8c4916648144f3b17f05368f8854ed/9a8c4916648144f3b17f05368f8854ed.png",
+    "bytes": 377354,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "63352805fd8ba5d155f8d6a86a6a475943198e74ae4a84d48ada8a305e734419"
+   }
+  },
+  {
+   "screen_id": "0b385b15df064331a340c74af33fb813",
+   "title": "03_Document_Intelligence_Correction \u2014 Manual Correction Mode",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/0b385b15df064331a340c74af33fb813/0b385b15df064331a340c74af33fb813.html",
+    "bytes": 32382,
+    "sha256": "a73bd2d337f79004b0c9882c473e45a725cd92e2973f62d3ac95da584aa7cc3d"
+   },
+   "image": {
+    "path": "screens/0b385b15df064331a340c74af33fb813/0b385b15df064331a340c74af33fb813.png",
+    "bytes": 474909,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "2529efd3b1d7801e110c3f6cf7656bb8747d0cf34a21853bee10446a27ac2a3b"
+   }
+  },
+  {
+   "screen_id": "2b7d83259d744a99a3115bb096260069",
+   "title": "03_Document_Intelligence_Correction \u2014 Document Preview Link Expired",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/2b7d83259d744a99a3115bb096260069/2b7d83259d744a99a3115bb096260069.html",
+    "bytes": 26775,
+    "sha256": "1ef8141ff987baf7e430035d7a64fac9ec55139db3d0d16001ef7305ef7580ea"
+   },
+   "image": {
+    "path": "screens/2b7d83259d744a99a3115bb096260069/2b7d83259d744a99a3115bb096260069.png",
+    "bytes": 392748,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "715c04a68895f8460af6bcc319c6dbf141a9d275d34fdb1e9391b21cd0597d02"
+   }
+  },
+  {
+   "screen_id": "4582eb6771554a739f690b8758e84de6",
+   "title": "03_Document_Intelligence_Correction \u2014 Incomplete Required Fields",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/4582eb6771554a739f690b8758e84de6/4582eb6771554a739f690b8758e84de6.html",
+    "bytes": 29398,
+    "sha256": "dd1d6d2972c44b193a073774392b00857013e708ea5dbff47583a2048a1c99af"
+   },
+   "image": {
+    "path": "screens/4582eb6771554a739f690b8758e84de6/4582eb6771554a739f690b8758e84de6.png",
+    "bytes": 432253,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "708409ad7cd1bb6a4e87870aeec65055d2221ae20b6d8672c3837880d7f69b29"
+   }
+  },
+  {
+   "screen_id": "9d7ea7356a6045c89fa0869d1a8c9ef6",
+   "title": "03_Document_Intelligence_Correction \u2014 Individual Field Being Edited",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/9d7ea7356a6045c89fa0869d1a8c9ef6/9d7ea7356a6045c89fa0869d1a8c9ef6.html",
+    "bytes": 29759,
+    "sha256": "6382aa5d5f0e5ba7c184f0beae81e5f047e09fd9d49b4e3df83080c71a886c00"
+   },
+   "image": {
+    "path": "screens/9d7ea7356a6045c89fa0869d1a8c9ef6/9d7ea7356a6045c89fa0869d1a8c9ef6.png",
+    "bytes": 398934,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "fb09b0f06c99965bad71334c13318be45ceea894fc8de6bbe8239d3afb130854"
+   }
+  },
+  {
+   "screen_id": "c406c65564cc4711825d5b6a05695581",
+   "title": "03_Document_Intelligence_Correction \u2014 Validation Errors After Correction",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/c406c65564cc4711825d5b6a05695581/c406c65564cc4711825d5b6a05695581.html",
+    "bytes": 28820,
+    "sha256": "040ef233245a22340b303c8714306fd457b5408e25dfe9476cb39f8ca2a0067a"
+   },
+   "image": {
+    "path": "screens/c406c65564cc4711825d5b6a05695581/c406c65564cc4711825d5b6a05695581.png",
+    "bytes": 406526,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "16599480e648d6127a3ce8c716ed6d12369399a365f3bc78b16b69c702c306f7"
+   }
+  },
+  {
+   "screen_id": "48e54de1608945afa19ea6f7c432f76f",
+   "title": "03_Document_Intelligence_Correction \u2014 Saving Corrections in Progress",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/48e54de1608945afa19ea6f7c432f76f/48e54de1608945afa19ea6f7c432f76f.html",
+    "bytes": 26335,
+    "sha256": "6448a93230c47495664e58f85e60349efffc204e556a8e7de32e70599b089b2a"
+   },
+   "image": {
+    "path": "screens/48e54de1608945afa19ea6f7c432f76f/48e54de1608945afa19ea6f7c432f76f.png",
+    "bytes": 404638,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "17827de7f75ad7d8e9b9d84ac90c3a7ffd8871cd9ad87ccac0c971c5b9f33a6d"
+   }
+  },
+  {
+   "screen_id": "69ddf201b2fe4b4b9b74304774f09c4d",
+   "title": "03_Document_Intelligence_Correction \u2014 Correction Save Failed",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/69ddf201b2fe4b4b9b74304774f09c4d/69ddf201b2fe4b4b9b74304774f09c4d.html",
+    "bytes": 33839,
+    "sha256": "0f2978a7b25b051a38b7211c490193445181ebd21aee8bd7a51ef56f37eaac87"
+   },
+   "image": {
+    "path": "screens/69ddf201b2fe4b4b9b74304774f09c4d/69ddf201b2fe4b4b9b74304774f09c4d.png",
+    "bytes": 486091,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "886c137b410cf29c9f5dbcc5996ef595ff51272e237c9bba2f0ab3c06c6ee9f8"
+   }
+  },
+  {
+   "screen_id": "4cc5551b3a1e40e8a41cec9a4ac17aec",
+   "title": "03_Document_Intelligence_Correction \u2014 Correction Save Successful",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/4cc5551b3a1e40e8a41cec9a4ac17aec/4cc5551b3a1e40e8a41cec9a4ac17aec.html",
+    "bytes": 28512,
+    "sha256": "ed53592902b0fbbac3be800545e883da51be04042073c066d59091d9a3aa9fec"
+   },
+   "image": {
+    "path": "screens/4cc5551b3a1e40e8a41cec9a4ac17aec/4cc5551b3a1e40e8a41cec9a4ac17aec.png",
+    "bytes": 470953,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "bd7b275e0a3524f4faac18c1795e952a10297526b2bdfa9a7eb8f9932cba212b"
+   }
+  },
+  {
+   "screen_id": "e14f96eb524b4b79b87ca4f1cd76e095",
+   "title": "03_Document_Intelligence_Correction \u2014 Duplicate Document Detected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/e14f96eb524b4b79b87ca4f1cd76e095/e14f96eb524b4b79b87ca4f1cd76e095.html",
+    "bytes": 31726,
+    "sha256": "f1fdb37da744f5ddc5554d38e4750e5fd6a6c7a17c5819bcd2b7c36f0aea2ab8"
+   },
+   "image": {
+    "path": "screens/e14f96eb524b4b79b87ca4f1cd76e095/e14f96eb524b4b79b87ca4f1cd76e095.png",
+    "bytes": 462683,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "11f93b4a7e3c89ce4a2661e0ac1fec3b7eccfba2297f638ad48b3dc678e6d54e"
+   }
+  },
+  {
+   "screen_id": "fa747d2c473949cfa1e93a433d025eef",
+   "title": "03_Document_Intelligence_Correction \u2014 Ready for AP Handoff",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/fa747d2c473949cfa1e93a433d025eef/fa747d2c473949cfa1e93a433d025eef.html",
+    "bytes": 28235,
+    "sha256": "49250162bc3382311458f144c2ee69e180d9a4f2046f0bf7f32d45ce9549c079"
+   },
+   "image": {
+    "path": "screens/fa747d2c473949cfa1e93a433d025eef/fa747d2c473949cfa1e93a433d025eef.png",
+    "bytes": 459018,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c48c818533277904b3e820ac75a5466c10e9e2776c23d72e843c9ca8822d577f"
+   }
+  },
+  {
+   "screen_id": "1e6f5d989a2f475780abd8a852ad9acd",
+   "title": "03_Document_Intelligence_Correction \u2014 Document Not Found",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/1e6f5d989a2f475780abd8a852ad9acd/1e6f5d989a2f475780abd8a852ad9acd.html",
+    "bytes": 7797,
+    "sha256": "85b1e7a9e7e6b0b17a9f52e8e0c00af96ac9a12668ead0f77ff80c5267283bae"
+   },
+   "image": {
+    "path": "screens/1e6f5d989a2f475780abd8a852ad9acd/1e6f5d989a2f475780abd8a852ad9acd.png",
+    "bytes": 126516,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "378655eaa207dc2f77845b7b7ef350197f2ad39eb509d36b6d18a4bf930c8ae4"
+   }
+  },
+  {
+   "screen_id": "ed9d3925e6ad4c649da95fb71cb21ef0",
+   "title": "03_Document_Intelligence_Correction \u2014 Document Retrieval Failed",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/ed9d3925e6ad4c649da95fb71cb21ef0/ed9d3925e6ad4c649da95fb71cb21ef0.html",
+    "bytes": 17524,
+    "sha256": "edf4da4d84caf610bbb9903c258d8391f43e1beaac978a2c671e63c2ff610d14"
+   },
+   "image": {
+    "path": "screens/ed9d3925e6ad4c649da95fb71cb21ef0/ed9d3925e6ad4c649da95fb71cb21ef0.png",
+    "bytes": 199192,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "bae5a553aa6d635460d947ce8cb7643547ff96ddfb19d7bb5dd5012a7f780c83"
+   }
+  },
+  {
+   "screen_id": "55a771d5de264960b2df6b2efd13b3bf",
+   "title": "05_Supplier_Profile \u2014 Overview Tab",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/55a771d5de264960b2df6b2efd13b3bf/55a771d5de264960b2df6b2efd13b3bf.html",
+    "bytes": 22892,
+    "sha256": "678b46765cec61b1c12040e02b4b04e943391af2bc70a3fd479028b3fe07433d"
+   },
+   "image": {
+    "path": "screens/55a771d5de264960b2df6b2efd13b3bf/55a771d5de264960b2df6b2efd13b3bf.png",
+    "bytes": 325091,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "56048fe02dd03744686e2c0bdb1875b1c722338da09370225705f0665980d99d"
+   }
+  },
+  {
+   "screen_id": "06b7ea039d6347b6a168bdd47ad58f40",
+   "title": "05_Supplier_Profile \u2014 Populated",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/06b7ea039d6347b6a168bdd47ad58f40/06b7ea039d6347b6a168bdd47ad58f40.html",
+    "bytes": 23950,
+    "sha256": "a6524c277871eedf5ce8c490fa889ab08ec3a59948400d1de798213a37221105"
+   },
+   "image": {
+    "path": "screens/06b7ea039d6347b6a168bdd47ad58f40/06b7ea039d6347b6a168bdd47ad58f40.png",
+    "bytes": 366808,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "a10aeed97cd1ac4b4c7702af07f16903be875de5361ff1c503e1e04d2d76f4ea"
+   }
+  },
+  {
+   "screen_id": "4eb9a11590d043a2a196a387503257de",
+   "title": "05_Supplier_Profile \u2014 Related Invoice History",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/4eb9a11590d043a2a196a387503257de/4eb9a11590d043a2a196a387503257de.html",
+    "bytes": 41143,
+    "sha256": "27ef32c82ebe67554335c87790555c05583465ac71878bd990ed104d4870aba8"
+   },
+   "image": {
+    "path": "screens/4eb9a11590d043a2a196a387503257de/4eb9a11590d043a2a196a387503257de.png",
+    "bytes": 502032,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "749caa44e59cc4fa1106773905293a700e86648cd237ac57116150dee6c49599"
+   }
+  },
+  {
+   "screen_id": "01159baa5a56419d9303e9396d544fb3",
+   "title": "05_Supplier_Profile \u2014 No Invoice History",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/01159baa5a56419d9303e9396d544fb3/01159baa5a56419d9303e9396d544fb3.html",
+    "bytes": 19044,
+    "sha256": "43378b5de65241d34e557e82309bf902fe77d30c4e4a845ac3f707feed8451f4"
+   },
+   "image": {
+    "path": "screens/01159baa5a56419d9303e9396d544fb3/01159baa5a56419d9303e9396d544fb3.png",
+    "bytes": 250202,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "d947347c6f299a7a0c703d10f6cdf93853bb151e680ea0c9f60a5c6609c7ebd9"
+   }
+  },
+  {
+   "screen_id": "c3c89fd90e264499a8fbcde240212f8f",
+   "title": "05_Supplier_Profile \u2014 Incomplete Supplier Details",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/c3c89fd90e264499a8fbcde240212f8f/c3c89fd90e264499a8fbcde240212f8f.html",
+    "bytes": 28352,
+    "sha256": "cba0b07f8df8b1c739859792840ef152770a192f6668011ce54e66ddd8596305"
+   },
+   "image": {
+    "path": "screens/c3c89fd90e264499a8fbcde240212f8f/c3c89fd90e264499a8fbcde240212f8f.png",
+    "bytes": 418943,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "f43614e04175c4a538a495d16231e5440c8817240e0f161028c8c1a89f9a484c"
+   }
+  },
+  {
+   "screen_id": "ae3e1cab76d54c47b423a52651698401",
+   "title": "05_Supplier_Profile \u2014 Optional Information Unavailable",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/ae3e1cab76d54c47b423a52651698401/ae3e1cab76d54c47b423a52651698401.html",
+    "bytes": 26270,
+    "sha256": "8bb2fa1542493e2a8a2f3803c0893294a209db5d5fcb1ed7b0b43856d8874afc"
+   },
+   "image": {
+    "path": "screens/ae3e1cab76d54c47b423a52651698401/ae3e1cab76d54c47b423a52651698401.png",
+    "bytes": 384245,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "8f0bab8623d325a0a7f4f05227860f9006aaffdca1423349c4ef1de5a8d1df60"
+   }
+  },
+  {
+   "screen_id": "8289c15c522048debc6e78ffb49a6702",
+   "title": "05_Supplier_Profile \u2014 Loading",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2526
+   },
+   "html": {
+    "path": "screens/8289c15c522048debc6e78ffb49a6702/8289c15c522048debc6e78ffb49a6702.html",
+    "bytes": 26935,
+    "sha256": "f734110a4c120602779f0e11b2f6e445e474ec2012951dd25e7252cc06252895"
+   },
+   "image": {
+    "path": "screens/8289c15c522048debc6e78ffb49a6702/8289c15c522048debc6e78ffb49a6702.png",
+    "bytes": 232573,
+    "w": 2560,
+    "h": 2526,
+    "sha256": "a96eaa1673b07aea9a9a01b884860e9e9457f4eb9270097e9e1d1f9591c5eb08"
+   }
+  },
+  {
+   "screen_id": "cba80974bbff4e13a138105683c4e57a",
+   "title": "05_Supplier_Profile \u2014 Supplier Not Found",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/cba80974bbff4e13a138105683c4e57a/cba80974bbff4e13a138105683c4e57a.html",
+    "bytes": 16135,
+    "sha256": "94c88ca1d2241b5a3ac8cff6e2a01f3614e1b31e7ea5560ee0a4991eb219ff88"
+   },
+   "image": {
+    "path": "screens/cba80974bbff4e13a138105683c4e57a/cba80974bbff4e13a138105683c4e57a.png",
+    "bytes": 194230,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "f431c60bae674a7bca9de3194bc087335e1c371343458ca3f53a191e6ce7e199"
+   }
+  },
+  {
+   "screen_id": "561d696536a946a694d96295b355b977",
+   "title": "05_Supplier_Profile \u2014 Permission Denied",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/561d696536a946a694d96295b355b977/561d696536a946a694d96295b355b977.html",
+    "bytes": 18050,
+    "sha256": "599bf24358b14972b0df262ce60233bede92af00dbda3757d1861b77d4d0e2d1"
+   },
+   "image": {
+    "path": "screens/561d696536a946a694d96295b355b977/561d696536a946a694d96295b355b977.png",
+    "bytes": 220854,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "93d0c3eff01fb90cd85d4779b5bee6ffe5b7f6d0f31ee4847d5a7ce407c14ece"
+   }
+  },
+  {
+   "screen_id": "c332a47c59d5490e9937bd375903f85d",
+   "title": "05_Supplier_Profile \u2014 Load Failure",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/c332a47c59d5490e9937bd375903f85d/c332a47c59d5490e9937bd375903f85d.html",
+    "bytes": 17947,
+    "sha256": "c365df291a72e8e2bce4ccd12ddc91acf81bedabc3acc56ac65c667225b9c3f4"
+   },
+   "image": {
+    "path": "screens/c332a47c59d5490e9937bd375903f85d/c332a47c59d5490e9937bd375903f85d.png",
+    "bytes": 200992,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "acabd9684fa843ef939866fb4391ced465ba87c5b9df5a06d27b300272c90f83"
+   }
+  },
+  {
+   "screen_id": "41f854d70b314cc2860302826367869d",
+   "title": "05_Supplier_Profile \u2014 Populated",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/41f854d70b314cc2860302826367869d/41f854d70b314cc2860302826367869d.html",
+    "bytes": 28445,
+    "sha256": "866d97a548ed889596148be849abc19ba08136fe8fe8bb6653d1b70d1907c2e8"
+   },
+   "image": {
+    "path": "screens/41f854d70b314cc2860302826367869d/41f854d70b314cc2860302826367869d.png",
+    "bytes": 346496,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "92ad9271556c7124a9759aecbe4a3dac42cca0b9ab58cbc8247c4d08405581bb"
+   }
+  },
+  {
+   "screen_id": "059df93a03d44280940a2f5cf1a2f56b",
+   "title": "05_Supplier_Profile \u2014 Related Invoice History",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/059df93a03d44280940a2f5cf1a2f56b/059df93a03d44280940a2f5cf1a2f56b.html",
+    "bytes": 33599,
+    "sha256": "5db7ff1ee9fafccbda1da950b54a31d9af3fb7e3b2d915a3461622c29f69a3a7"
+   },
+   "image": {
+    "path": "screens/059df93a03d44280940a2f5cf1a2f56b/059df93a03d44280940a2f5cf1a2f56b.png",
+    "bytes": 456312,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "918e7a72d7f3c8e43999073e1b6ef1a9bf2fc08e9af7cddf2d9c89bd86f08237"
+   }
+  },
+  {
+   "screen_id": "960a3426fb984a9cb38614b94ba00d31",
+   "title": "05_Supplier_Profile \u2014 Overview Tab",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/960a3426fb984a9cb38614b94ba00d31/960a3426fb984a9cb38614b94ba00d31.html",
+    "bytes": 21224,
+    "sha256": "d6e22b3e6b382a70e2201eb2de9ce3a6d0a35262619f9dfc8b628c19a2e1a3cd"
+   },
+   "image": {
+    "path": "screens/960a3426fb984a9cb38614b94ba00d31/960a3426fb984a9cb38614b94ba00d31.png",
+    "bytes": 319932,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "50e51921b26246239278e2ad0963353803d818ffc718436e42d040d39d9718a0"
+   }
+  },
+  {
+   "screen_id": "1d75452a9d4c4221a40a3c915648c40b",
+   "title": "05_Supplier_Profile \u2014 No Invoice History",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/1d75452a9d4c4221a40a3c915648c40b/1d75452a9d4c4221a40a3c915648c40b.html",
+    "bytes": 18214,
+    "sha256": "1079bf61f495f67f0ecc4fd324559a518fa2447526c1c30dac42a6aa750ef7dd"
+   },
+   "image": {
+    "path": "screens/1d75452a9d4c4221a40a3c915648c40b/1d75452a9d4c4221a40a3c915648c40b.png",
+    "bytes": 233182,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "62776b483ea45422169c8be6a4dfd758b267d6f5f936fc4cc1abe5d1d370f861"
+   }
+  },
+  {
+   "screen_id": "527222207c2949b8a1cba3e2a07a4f3d",
+   "title": "05_Supplier_Profile \u2014 Incomplete Supplier Details",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/527222207c2949b8a1cba3e2a07a4f3d/527222207c2949b8a1cba3e2a07a4f3d.html",
+    "bytes": 20207,
+    "sha256": "22bb3cef26a765db26bcc35b724db88a6d9565dfffbf9a371ead8d2633bca2e0"
+   },
+   "image": {
+    "path": "screens/527222207c2949b8a1cba3e2a07a4f3d/527222207c2949b8a1cba3e2a07a4f3d.png",
+    "bytes": 313056,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "cec05c61fee9d9c5bd3e774f69e442f4b83a45a23897a02c0a971fa5e7c7cb06"
+   }
+  },
+  {
+   "screen_id": "304f0f28848c467e998933ae29c87e12",
+   "title": "05_Supplier_Profile \u2014 Optional Information Unavailable",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/304f0f28848c467e998933ae29c87e12/304f0f28848c467e998933ae29c87e12.html",
+    "bytes": 19598,
+    "sha256": "a13d8d42db188457bfd55d74985c2c906dedbd7abda4b71533ed3de3da5408a0"
+   },
+   "image": {
+    "path": "screens/304f0f28848c467e998933ae29c87e12/304f0f28848c467e998933ae29c87e12.png",
+    "bytes": 270296,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "2dd6203232bfb7de6640e9b2fb83ae0699c8a85a2b40e39b5757c6048b69976e"
+   }
+  },
+  {
+   "screen_id": "c895c1b0a0fb4fd796eb9a4f173b0337",
+   "title": "05_Supplier_Profile \u2014 Load Failure",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/c895c1b0a0fb4fd796eb9a4f173b0337/c895c1b0a0fb4fd796eb9a4f173b0337.html",
+    "bytes": 16551,
+    "sha256": "564ec68a6208c9b23e249f5f2962ffc6a68b4f2f09b681f66d1b952c89b612d4"
+   },
+   "image": {
+    "path": "screens/c895c1b0a0fb4fd796eb9a4f173b0337/c895c1b0a0fb4fd796eb9a4f173b0337.png",
+    "bytes": 200552,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "0ba6c27096d3ab5fc65db943128e8252194573774e07f79b972ef717bf650ac4"
+   }
+  },
+  {
+   "screen_id": "d006ead3021342e38b4e20dbf141010d",
+   "title": "05_Supplier_Profile \u2014 Supplier Not Found",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/d006ead3021342e38b4e20dbf141010d/d006ead3021342e38b4e20dbf141010d.html",
+    "bytes": 16656,
+    "sha256": "9ddb18821a69decf5c8070d8abe969f091c333a90edf339964c8a7e5cbefa855"
+   },
+   "image": {
+    "path": "screens/d006ead3021342e38b4e20dbf141010d/d006ead3021342e38b4e20dbf141010d.png",
+    "bytes": 209461,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "9ff376c339d82a2317e69d11dd092c099e8e0daf815230b36e0413f1c2038f0b"
+   }
+  },
+  {
+   "screen_id": "f77725070d894dcd8928899bde69dde9",
+   "title": "05_Supplier_Profile \u2014 Loading",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/f77725070d894dcd8928899bde69dde9/f77725070d894dcd8928899bde69dde9.html",
+    "bytes": 23700,
+    "sha256": "0de0b132e64c645d6c8c23d40200b0ef6d396d37edcde56f1f28e49fdaa03ba6"
+   },
+   "image": {
+    "path": "screens/f77725070d894dcd8928899bde69dde9/f77725070d894dcd8928899bde69dde9.png",
+    "bytes": 191857,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "30eb0ca6e54154a600299b4452c522a70d6affb152f1c9977a2c417046237dab"
+   }
+  },
+  {
+   "screen_id": "0573a670028d4f9c87652905f3338bc0",
+   "title": "05_Supplier_Profile \u2014 Permission Denied",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/0573a670028d4f9c87652905f3338bc0/0573a670028d4f9c87652905f3338bc0.html",
+    "bytes": 16036,
+    "sha256": "9780801e3390d9aef909e40d2ef13d6285b739a998e2785d8edf6173ea7f0181"
+   },
+   "image": {
+    "path": "screens/0573a670028d4f9c87652905f3338bc0/0573a670028d4f9c87652905f3338bc0.png",
+    "bytes": 205562,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "eaac7e26c2096dc0720e930a5e866bb6795abccb11d6f07a7fe48c591760817e"
+   }
+  },
+  {
+   "screen_id": "ce8e25f198e04a6cade993ff308c9744",
+   "title": "06_Purchase_Order_Detail \u2014 Populated",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/ce8e25f198e04a6cade993ff308c9744/ce8e25f198e04a6cade993ff308c9744.html",
+    "bytes": 26979,
+    "sha256": "ba4516bcf360cbd3b9a5aa66e883e7b911dd8fe1a45627e64b3907a71c3d6f4f"
+   },
+   "image": {
+    "path": "screens/ce8e25f198e04a6cade993ff308c9744/ce8e25f198e04a6cade993ff308c9744.png",
+    "bytes": 366768,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "57707b93bc428a30b42167176a90f243615a718070b58460565098ec08cc70ac"
+   }
+  },
+  {
+   "screen_id": "b4175d4213ef4881a9865b1883161f80",
+   "title": "06_Purchase_Order_Detail \u2014 Overview",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b4175d4213ef4881a9865b1883161f80/b4175d4213ef4881a9865b1883161f80.html",
+    "bytes": 26443,
+    "sha256": "d5c6e2629814eb60ad1aba28c3e73cf735b01a10adf12d510067c89bbbd73c0e"
+   },
+   "image": {
+    "path": "screens/b4175d4213ef4881a9865b1883161f80/b4175d4213ef4881a9865b1883161f80.png",
+    "bytes": 398849,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "eb2e6856e6c30f7efb10dae619d7d78daba53e43ee323b706a73c6f008e0cd1a"
+   }
+  },
+  {
+   "screen_id": "62a97435ebaa419c92564aa336b35a5d",
+   "title": "06_Purchase_Order_Detail \u2014 Linked Goods Receipts",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/62a97435ebaa419c92564aa336b35a5d/62a97435ebaa419c92564aa336b35a5d.html",
+    "bytes": 29224,
+    "sha256": "29397c2b50ce86778f38db6a55db1123b323cf86ad8f06a44dcc1e44bc241e86"
+   },
+   "image": {
+    "path": "screens/62a97435ebaa419c92564aa336b35a5d/62a97435ebaa419c92564aa336b35a5d.png",
+    "bytes": 367535,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "961aa37bf3b0ce02a3b234cd9b88ec701c9e0cb94bd27154935bf62c207cafdc"
+   }
+  },
+  {
+   "screen_id": "fbc7d014162e4a389d50913477985291",
+   "title": "06_Purchase_Order_Detail \u2014 Receipt Evidence",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/fbc7d014162e4a389d50913477985291/fbc7d014162e4a389d50913477985291.html",
+    "bytes": 28125,
+    "sha256": "f5e9bac8b236e8ac7ea444f73b1c1ad9c900b82fef654d62f7c36e63114515bb"
+   },
+   "image": {
+    "path": "screens/fbc7d014162e4a389d50913477985291/fbc7d014162e4a389d50913477985291.png",
+    "bytes": 709297,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "143c178f4d7483e51730904017e72b15a9538330db7f5496b5ae561dbbf2298c"
+   }
+  },
+  {
+   "screen_id": "1c1354448d294962aca99105199fc949",
+   "title": "06_Purchase_Order_Detail \u2014 Record Goods Receipt Form",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/1c1354448d294962aca99105199fc949/1c1354448d294962aca99105199fc949.html",
+    "bytes": 26755,
+    "sha256": "707dd9534c90097d3310ec5332d2e1dd801c31b20e2d2b7fab8dc063e06c3ff9"
+   },
+   "image": {
+    "path": "screens/1c1354448d294962aca99105199fc949/1c1354448d294962aca99105199fc949.png",
+    "bytes": 370240,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "5978a6f8130b0e7c2c07b868ff0d89194871b3ec91d85fd04c0008b4cb1db41e"
+   }
+  },
+  {
+   "screen_id": "593b028a935947feb6e3a600ed622e42",
+   "title": "06_Purchase_Order_Detail \u2014 No Receipts Recorded",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/593b028a935947feb6e3a600ed622e42/593b028a935947feb6e3a600ed622e42.html",
+    "bytes": 24092,
+    "sha256": "c2bb519f8ed5cfc4acad4b0d66b85e84feb56aaaaadb090d8c0eccb96e70c369"
+   },
+   "image": {
+    "path": "screens/593b028a935947feb6e3a600ed622e42/593b028a935947feb6e3a600ed622e42.png",
+    "bytes": 287025,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "ec67bbd098f79546ba2709f3229bec5427a09248496137e2fc2bf3b3457c56e2"
+   }
+  },
+  {
+   "screen_id": "ea844e0561e742dfb48fce517238a325",
+   "title": "06_Purchase_Order_Detail \u2014 Goods Receipt Successfully Recorded",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/ea844e0561e742dfb48fce517238a325/ea844e0561e742dfb48fce517238a325.html",
+    "bytes": 27754,
+    "sha256": "be7caddde76a67653d7600eae9bd3f08c4ade69f5c83f2b905790f4c9cef8356"
+   },
+   "image": {
+    "path": "screens/ea844e0561e742dfb48fce517238a325/ea844e0561e742dfb48fce517238a325.png",
+    "bytes": 468632,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c4ea4c30b81316fad18ca5d23c6c390d044d12df4a5aa55e719a2122074b9113"
+   }
+  },
+  {
+   "screen_id": "3dda9a5c5c8548e7ae5a0706699ffb30",
+   "title": "06_Purchase_Order_Detail \u2014 Record Goods Receipt Validation Errors",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/3dda9a5c5c8548e7ae5a0706699ffb30/3dda9a5c5c8548e7ae5a0706699ffb30.html",
+    "bytes": 26745,
+    "sha256": "05f683fcf8a2733a84814dd78db4db7f26eebcbd82872ffce15937695fd2ecea"
+   },
+   "image": {
+    "path": "screens/3dda9a5c5c8548e7ae5a0706699ffb30/3dda9a5c5c8548e7ae5a0706699ffb30.png",
+    "bytes": 414203,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "07453608e211ba0bda0fc7b26be07cb283df16d0bf8af716d83c6e42747632b4"
+   }
+  },
+  {
+   "screen_id": "246be93bbbe147f0bc2853ec79740b53",
+   "title": "06_Purchase_Order_Detail \u2014 Purchase Order Loading",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/246be93bbbe147f0bc2853ec79740b53/246be93bbbe147f0bc2853ec79740b53.html",
+    "bytes": 25384,
+    "sha256": "5a8d5486e52e6a0d44aa6cf3a3f63845d85d9e5077d682b5bc683152f2689628"
+   },
+   "image": {
+    "path": "screens/246be93bbbe147f0bc2853ec79740b53/246be93bbbe147f0bc2853ec79740b53.png",
+    "bytes": 466210,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "ce930211b9cfe2bc4bf223385320c7a09f7d1153a5a7ea5d11d0d052798ac455"
+   }
+  },
+  {
+   "screen_id": "6788ca9084bd4e5dadb719deddd1d5bd",
+   "title": "06_Purchase_Order_Detail \u2014 Record Goods Receipt Submission in Progress",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/6788ca9084bd4e5dadb719deddd1d5bd/6788ca9084bd4e5dadb719deddd1d5bd.html",
+    "bytes": 24590,
+    "sha256": "57506062df4806a4620842e8c7511327ee228c4a07a7e9da7624e74a1203893a"
+   },
+   "image": {
+    "path": "screens/6788ca9084bd4e5dadb719deddd1d5bd/6788ca9084bd4e5dadb719deddd1d5bd.png",
+    "bytes": 362619,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "6c83021be6010ab8a67c944c26bb3677b6e04f5021d8fa3432b9ffe2d6eb29b9"
+   }
+  },
+  {
+   "screen_id": "2f57722506314599b3eef7816c4352d8",
+   "title": "06_Purchase_Order_Detail \u2014 Goods Receipt Submission Failed",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/2f57722506314599b3eef7816c4352d8/2f57722506314599b3eef7816c4352d8.html",
+    "bytes": 25701,
+    "sha256": "8f30fb6fd8d3049d8fa9e7c9e3eac119e7f3e0b9f6f1df0eda418c5b61a971c3"
+   },
+   "image": {
+    "path": "screens/2f57722506314599b3eef7816c4352d8/2f57722506314599b3eef7816c4352d8.png",
+    "bytes": 380901,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "5baaaeb35a3a28ba06dee3c73de1006dbc12746c7bc5e550e2e8d1eed4190d34"
+   }
+  },
+  {
+   "screen_id": "8388bf5e32054123bf2ab8152fabe2b7",
+   "title": "06_Purchase_Order_Detail \u2014 Purchase Order Not Found",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/8388bf5e32054123bf2ab8152fabe2b7/8388bf5e32054123bf2ab8152fabe2b7.html",
+    "bytes": 17964,
+    "sha256": "fb292722c4936e603d56edc3acc51374b3e4ca522b529b90a61b2bf626c779b2"
+   },
+   "image": {
+    "path": "screens/8388bf5e32054123bf2ab8152fabe2b7/8388bf5e32054123bf2ab8152fabe2b7.png",
+    "bytes": 195651,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "4f0d0b88f1fb625fa5fa3285f535f064cda3171b41047978ee0e608fae16fc1d"
+   }
+  },
+  {
+   "screen_id": "e96bba41627b45f9871053f49b053726",
+   "title": "06_Purchase_Order_Detail \u2014 Closed or Unavailable Purchase Order",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2102
+   },
+   "html": {
+    "path": "screens/e96bba41627b45f9871053f49b053726/e96bba41627b45f9871053f49b053726.html",
+    "bytes": 28359,
+    "sha256": "aab9ecd809695b60d71005f84d04882c28a49679d21e89abf9d5cf6b4b0ea581"
+   },
+   "image": {
+    "path": "screens/e96bba41627b45f9871053f49b053726/e96bba41627b45f9871053f49b053726.png",
+    "bytes": 487769,
+    "w": 2560,
+    "h": 2102,
+    "sha256": "fc844a40d92ce28fe84c18de2cffa4d90a44a8a2b435869fbd22616884cde800"
+   }
+  },
+  {
+   "screen_id": "4470b8f5df0c488c9f11f85662732980",
+   "title": "06_Purchase_Order_Detail \u2014 Permission Denied",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/4470b8f5df0c488c9f11f85662732980/4470b8f5df0c488c9f11f85662732980.html",
+    "bytes": 16914,
+    "sha256": "57b2353d6e73c18fec3b1b3ff881265cee38c984cf0cf84c61ec1253fba54689"
+   },
+   "image": {
+    "path": "screens/4470b8f5df0c488c9f11f85662732980/4470b8f5df0c488c9f11f85662732980.png",
+    "bytes": 204135,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "a5a3bdc7de1ad5c92f66bf2d4348e83a6422ad78a4b1c495b6e80cfbc46349bf"
+   }
+  },
+  {
+   "screen_id": "5300b47d5a56409393d4aebf15ae686f",
+   "title": "07_Password_Reset \u2014 Default Form",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/5300b47d5a56409393d4aebf15ae686f/5300b47d5a56409393d4aebf15ae686f.html",
+    "bytes": 11710,
+    "sha256": "96a98daa12300b3c12c7a927febacd020ced39703a1ec813099eea109a7ff837"
+   },
+   "image": {
+    "path": "screens/5300b47d5a56409393d4aebf15ae686f/5300b47d5a56409393d4aebf15ae686f.png",
+    "bytes": 147334,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "0720471fec08dc212dc1c9d724a457a41f9641f87bcc0adb0037d1ea5956d337"
+   }
+  },
+  {
+   "screen_id": "9e7c93189f484b8bb3118700db5a02b4",
+   "title": "07_Password_Reset \u2014 Password Requirements Visible",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/9e7c93189f484b8bb3118700db5a02b4/9e7c93189f484b8bb3118700db5a02b4.html",
+    "bytes": 13194,
+    "sha256": "cb0f9624a0ecf198ab6133ae330ec9aed5d1cb1bc4b57e14df4f3145a7e2f7ad"
+   },
+   "image": {
+    "path": "screens/9e7c93189f484b8bb3118700db5a02b4/9e7c93189f484b8bb3118700db5a02b4.png",
+    "bytes": 160807,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c246f8a360657f8c74c7deb0a0ee9b37e6b33f80591c5e8cbcdad8f54e1c6728"
+   }
+  },
+  {
+   "screen_id": "a8760b1131f7491bb13836a22f49e252",
+   "title": "07_Password_Reset \u2014 Validation Errors",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a8760b1131f7491bb13836a22f49e252/a8760b1131f7491bb13836a22f49e252.html",
+    "bytes": 11582,
+    "sha256": "f1fced5ff89999573e40dd61341beab453b38b8d5478fb6803f3a8d66b455a1f"
+   },
+   "image": {
+    "path": "screens/a8760b1131f7491bb13836a22f49e252/a8760b1131f7491bb13836a22f49e252.png",
+    "bytes": 173747,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "145e4c1d4f7ec608fa4b33d469a1ca17e3304ceba76289656d230b84d5fccd3a"
+   }
+  },
+  {
+   "screen_id": "51997d90138f416b8c061c07558a3d4b",
+   "title": "07_Password_Reset \u2014 Password Mismatch",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/51997d90138f416b8c061c07558a3d4b/51997d90138f416b8c061c07558a3d4b.html",
+    "bytes": 12967,
+    "sha256": "5428ff10396f76aea92a4f25c60458633aebdd46136897ed1c6066e950cf1723"
+   },
+   "image": {
+    "path": "screens/51997d90138f416b8c061c07558a3d4b/51997d90138f416b8c061c07558a3d4b.png",
+    "bytes": 167908,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "248e22b66d40c1b22c38429ae3f84f5d8b643f54cc68ec552e9bff267444adf5"
+   }
+  },
+  {
+   "screen_id": "fa28375d385246a7be50afd4367b1cf0",
+   "title": "07_Password_Reset \u2014 Submitting",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/fa28375d385246a7be50afd4367b1cf0/fa28375d385246a7be50afd4367b1cf0.html",
+    "bytes": 12972,
+    "sha256": "9a26e266a7273c60dadb3a587ed5984a324127af8f905cf5c27c8f6d3dbf4ef2"
+   },
+   "image": {
+    "path": "screens/fa28375d385246a7be50afd4367b1cf0/fa28375d385246a7be50afd4367b1cf0.png",
+    "bytes": 165733,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "aaf829044b207ea69ba72920a8ae063d88b0339012da20d2c74c7c96046462d3"
+   }
+  },
+  {
+   "screen_id": "b7beefd5d0074f8e8ad4b40c71713e85",
+   "title": "07_Password_Reset \u2014 Successful",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b7beefd5d0074f8e8ad4b40c71713e85/b7beefd5d0074f8e8ad4b40c71713e85.html",
+    "bytes": 9474,
+    "sha256": "09d4f2345775429371349add3dcab155945dec95d543249952bfe9b961c63de2"
+   },
+   "image": {
+    "path": "screens/b7beefd5d0074f8e8ad4b40c71713e85/b7beefd5d0074f8e8ad4b40c71713e85.png",
+    "bytes": 134467,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "b71c2b3be6a2f60cdd58cb4b670950a9eba8dd2dba1d9903bb11ebe5929b6f1b"
+   }
+  },
+  {
+   "screen_id": "9f8d1491b2b74a1ca6f91300aeb44ba1",
+   "title": "07_Password_Reset \u2014 Expired Token",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/9f8d1491b2b74a1ca6f91300aeb44ba1/9f8d1491b2b74a1ca6f91300aeb44ba1.html",
+    "bytes": 8908,
+    "sha256": "e60f1b727c16c9b7eb7cb23f71bfd619f310a72bd430d3c5144411be7478f837"
+   },
+   "image": {
+    "path": "screens/9f8d1491b2b74a1ca6f91300aeb44ba1/9f8d1491b2b74a1ca6f91300aeb44ba1.png",
+    "bytes": 135843,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "65708adbcd580539702f0765d9b06f1086e2db6274fd1ab8d225c91f68fc4416"
+   }
+  },
+  {
+   "screen_id": "a68834fda35c4ba588255e7e4db42cf7",
+   "title": "07_Password_Reset \u2014 Invalid Token",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a68834fda35c4ba588255e7e4db42cf7/a68834fda35c4ba588255e7e4db42cf7.html",
+    "bytes": 8391,
+    "sha256": "22b6ad05f7f6986def2d9583b06dc19814d782cb9f28c6a3ea08eca0bd643ca1"
+   },
+   "image": {
+    "path": "screens/a68834fda35c4ba588255e7e4db42cf7/a68834fda35c4ba588255e7e4db42cf7.png",
+    "bytes": 132752,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "4c554cccc4817f959b2376c9fa7d8228e3a1922aa0a0986b5b14615ecfa0086f"
+   }
+  },
+  {
+   "screen_id": "6aebdefe268447dd95354dbd73e66ea3",
+   "title": "07_Password_Reset \u2014 Request Failed",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/6aebdefe268447dd95354dbd73e66ea3/6aebdefe268447dd95354dbd73e66ea3.html",
+    "bytes": 12752,
+    "sha256": "3c224d174c3dfb8fb0c817f7d4a3ad42733fb99476cada2e51319fce5724c879"
+   },
+   "image": {
+    "path": "screens/6aebdefe268447dd95354dbd73e66ea3/6aebdefe268447dd95354dbd73e66ea3.png",
+    "bytes": 177189,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "88863ec465e8ef9f69b01adddf7db2bd193f871a271c0e67d5a1011216c1af30"
+   }
+  },
+  {
+   "screen_id": "76e6af800d9b4c418024e4b72c17f8f9",
+   "title": "08_Email_Verification \u2014 Verification Code Entered",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/76e6af800d9b4c418024e4b72c17f8f9/76e6af800d9b4c418024e4b72c17f8f9.html",
+    "bytes": 11936,
+    "sha256": "b222399d56fcb69c2e3ee7693091edf5842f8cb148852aedacff03fdde930852"
+   },
+   "image": {
+    "path": "screens/76e6af800d9b4c418024e4b72c17f8f9/76e6af800d9b4c418024e4b72c17f8f9.png",
+    "bytes": 157979,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "1123e99e6c5d09c5304e0e3cb444071b5732c2646d6e3d546b259dcb9dfa2abe"
+   }
+  },
+  {
+   "screen_id": "527742fd58b14afd8fe70e97e6b1538f",
+   "title": "08_Email_Verification \u2014 Default Code Entry",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/527742fd58b14afd8fe70e97e6b1538f/527742fd58b14afd8fe70e97e6b1538f.html",
+    "bytes": 12952,
+    "sha256": "339f7b766900a3b3e0d7768dc521c29a445d3767774bf9474e4b2f5bf31d5ec6"
+   },
+   "image": {
+    "path": "screens/527742fd58b14afd8fe70e97e6b1538f/527742fd58b14afd8fe70e97e6b1538f.png",
+    "bytes": 136960,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "94dd319ec8ba4aab5ad3178d07309b96184975601e67259f5df78c1f25b6c3a6"
+   }
+  },
+  {
+   "screen_id": "2b135151897d4006a2b4992caf0e2ebc",
+   "title": "08_Email_Verification \u2014 Resend Code in Progress",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/2b135151897d4006a2b4992caf0e2ebc/2b135151897d4006a2b4992caf0e2ebc.html",
+    "bytes": 12492,
+    "sha256": "2597b64dc969744d2e9ae9dee73d0a701bb1f24010f07589ba334bcdb3f7925b"
+   },
+   "image": {
+    "path": "screens/2b135151897d4006a2b4992caf0e2ebc/2b135151897d4006a2b4992caf0e2ebc.png",
+    "bytes": 149435,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "8b0cec37abaac928f7d0104776fae1e587c46bdcd2b1ab53bc7fe2df01cce859"
+   }
+  },
+  {
+   "screen_id": "07dc82ce1ba84e219d69add1e5d4058e",
+   "title": "08_Email_Verification \u2014 Expired Verification Code",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/07dc82ce1ba84e219d69add1e5d4058e/07dc82ce1ba84e219d69add1e5d4058e.html",
+    "bytes": 11993,
+    "sha256": "242ae6eadbc0c85c8179d131e34ac1535d3a233e780554a9d32519b3090aabda"
+   },
+   "image": {
+    "path": "screens/07dc82ce1ba84e219d69add1e5d4058e/07dc82ce1ba84e219d69add1e5d4058e.png",
+    "bytes": 170846,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "5875a06177295f493c4178f176b26cc1fb4c63d8890b50f65ee2c564886d5ed8"
+   }
+  },
+  {
+   "screen_id": "2ce1ebd9d34640a2a474f25620def020",
+   "title": "08_Email_Verification \u2014 Invalid Verification Code",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/2ce1ebd9d34640a2a474f25620def020/2ce1ebd9d34640a2a474f25620def020.html",
+    "bytes": 15869,
+    "sha256": "d847088dc883dede5101561b6c11dca42200ed3f09b56d2b2e956e77099838a8"
+   },
+   "image": {
+    "path": "screens/2ce1ebd9d34640a2a474f25620def020/2ce1ebd9d34640a2a474f25620def020.png",
+    "bytes": 172544,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "51f6f77077e05ce5e0061f76072a2bfc628a055b4e63012a3f8b4530faa5e0ba"
+   }
+  },
+  {
+   "screen_id": "a28548d321354da0bc1ac6780856e430",
+   "title": "08_Email_Verification \u2014 Verification in Progress",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a28548d321354da0bc1ac6780856e430/a28548d321354da0bc1ac6780856e430.html",
+    "bytes": 11933,
+    "sha256": "04062a298bfeeb5ee58362a7f5bf357a1e6191b3793a038153b99dce074d887b"
+   },
+   "image": {
+    "path": "screens/a28548d321354da0bc1ac6780856e430/a28548d321354da0bc1ac6780856e430.png",
+    "bytes": 159459,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "7d2ff05eddce729f4f572edc379cb612d337d0bce4ebc1ecefc641a4465f8208"
+   }
+  },
+  {
+   "screen_id": "6b30629e40e64afd88b11ce1caaa7dda",
+   "title": "08_Email_Verification \u2014 Resend Code Successful",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/6b30629e40e64afd88b11ce1caaa7dda/6b30629e40e64afd88b11ce1caaa7dda.html",
+    "bytes": 13783,
+    "sha256": "9f0b60079b1a6e6d0d4834e73fd1e837c460b28935c36f2d226810b031fcccf7"
+   },
+   "image": {
+    "path": "screens/6b30629e40e64afd88b11ce1caaa7dda/6b30629e40e64afd88b11ce1caaa7dda.png",
+    "bytes": 178560,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "19fa3dc8811bf84de8b32314acea6b0c6720a56a283bbe646c13f928451a0354"
+   }
+  },
+  {
+   "screen_id": "294fbf8f58f14062bff22ce175fdaf15",
+   "title": "08_Email_Verification \u2014 Resend Rate Limit Reached",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/294fbf8f58f14062bff22ce175fdaf15/294fbf8f58f14062bff22ce175fdaf15.html",
+    "bytes": 13619,
+    "sha256": "98f94c83645d5bde55edca25abecb4583c59caf710590cfa50c330ac8599502c"
+   },
+   "image": {
+    "path": "screens/294fbf8f58f14062bff22ce175fdaf15/294fbf8f58f14062bff22ce175fdaf15.png",
+    "bytes": 177810,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "22b9269d9aaf7b61856466b2e949c0e63506a828e5ec070b28fbd00112908986"
+   }
+  },
+  {
+   "screen_id": "37d274a40e9949a98080fd354e10f802",
+   "title": "08_Email_Verification \u2014 Verification Failed",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/37d274a40e9949a98080fd354e10f802/37d274a40e9949a98080fd354e10f802.html",
+    "bytes": 10375,
+    "sha256": "8e4572b73fcfa480d11a6bc0a27e26461f2eebabfb51edc3ad6bca154c6707a0"
+   },
+   "image": {
+    "path": "screens/37d274a40e9949a98080fd354e10f802/37d274a40e9949a98080fd354e10f802.png",
+    "bytes": 162128,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "6ebd5c5b6705cb03b633b6e44edc875c4bb529a60d2c84c8fa58b6ddc4da9101"
+   }
+  },
+  {
+   "screen_id": "083a96a1bd014f6f9251574d014f2168",
+   "title": "08_Email_Verification \u2014 Verification Successful",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/083a96a1bd014f6f9251574d014f2168/083a96a1bd014f6f9251574d014f2168.html",
+    "bytes": 8219,
+    "sha256": "08a8d9c8579213c4ec588d9691f72ca63295ff446a3cc7e38cd232a4ab156a58"
+   },
+   "image": {
+    "path": "screens/083a96a1bd014f6f9251574d014f2168/083a96a1bd014f6f9251574d014f2168.png",
+    "bytes": 125016,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "e445790db6940efa5821af9c333756791df2d82125402ebab996bd64d8386e27"
+   }
+  },
+  {
+   "screen_id": "7605978ee2a14e4da6ceeacebc462be6",
+   "title": "08_Email_Verification \u2014 Continue After Successful Verification",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/7605978ee2a14e4da6ceeacebc462be6/7605978ee2a14e4da6ceeacebc462be6.html",
+    "bytes": 8657,
+    "sha256": "53d26cb81b7b2c333703db70688d6f8e1d097482c2e751868584ede869ed0c96"
+   },
+   "image": {
+    "path": "screens/7605978ee2a14e4da6ceeacebc462be6/7605978ee2a14e4da6ceeacebc462be6.png",
+    "bytes": 143165,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "8614bd45e93741bdb51e53a362c78f1bca80117f3e3ad5c78304bdf777a34653"
+   }
+  },
+  {
+   "screen_id": "a7cd9d04d5604e1a83dc4bd1b3d7e522",
+   "title": "09_General_Settings \u2014 Default Landing",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a7cd9d04d5604e1a83dc4bd1b3d7e522/a7cd9d04d5604e1a83dc4bd1b3d7e522.html",
+    "bytes": 23976,
+    "sha256": "df8d81407db6f86e0661ec71f7b5409e43251ac6e52c65603c22485503864163"
+   },
+   "image": {
+    "path": "screens/a7cd9d04d5604e1a83dc4bd1b3d7e522/a7cd9d04d5604e1a83dc4bd1b3d7e522.png",
+    "bytes": 330970,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "74e6be91e76a9950c2d2b9e858deb0e0ff1492d58373a951790c2040a1bf5737"
+   }
+  },
+  {
+   "screen_id": "0026d4946a03468397458a35771f2971",
+   "title": "09_General_Settings \u2014 Account Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/0026d4946a03468397458a35771f2971/0026d4946a03468397458a35771f2971.html",
+    "bytes": 23494,
+    "sha256": "78ed773a1801a8141c8a14d0be524fb5d2575d3353514e0c7748ac1a1970dd3e"
+   },
+   "image": {
+    "path": "screens/0026d4946a03468397458a35771f2971/0026d4946a03468397458a35771f2971.png",
+    "bytes": 355942,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "6fc07623da5f766cfe99111138170f98855c02702c9f2557600d1aa45df0917c"
+   }
+  },
+  {
+   "screen_id": "ad5b6430286c4adb9736c8b5ebe32f5d",
+   "title": "09_General_Settings \u2014 Organization Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/ad5b6430286c4adb9736c8b5ebe32f5d/ad5b6430286c4adb9736c8b5ebe32f5d.html",
+    "bytes": 27531,
+    "sha256": "b64a481e55e42d6558b525e3f1d60636170a10e749683afd4dd17ff7118e4602"
+   },
+   "image": {
+    "path": "screens/ad5b6430286c4adb9736c8b5ebe32f5d/ad5b6430286c4adb9736c8b5ebe32f5d.png",
+    "bytes": 382672,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "9628d477eaba116123363bec9d3fda9ddf33c7d0e1e97b220088d81e7c77ded4"
+   }
+  },
+  {
+   "screen_id": "2ff518a6ab754cf1838715c9e0caa48e",
+   "title": "09_General_Settings \u2014 AP Rules and Approval Limits Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/2ff518a6ab754cf1838715c9e0caa48e/2ff518a6ab754cf1838715c9e0caa48e.html",
+    "bytes": 22724,
+    "sha256": "1fc5cd48c6026a84a30787415f7e54da5519a9065db237c134700ca16344ec46"
+   },
+   "image": {
+    "path": "screens/2ff518a6ab754cf1838715c9e0caa48e/2ff518a6ab754cf1838715c9e0caa48e.png",
+    "bytes": 351281,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "417549378c97d7f4228fe1fbed1ad1adab28cd5a64a0602e2eb40294e65bdc5c"
+   }
+  },
+  {
+   "screen_id": "940d4b6a47e9415fb41db1ab0ffe872f",
+   "title": "09_General_Settings \u2014 Chart of Accounts Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/940d4b6a47e9415fb41db1ab0ffe872f/940d4b6a47e9415fb41db1ab0ffe872f.html",
+    "bytes": 24638,
+    "sha256": "b8d182f3d59a5f1af8deba8ac7d13f07bcf0249a26629425752580f60f1edf84"
+   },
+   "image": {
+    "path": "screens/940d4b6a47e9415fb41db1ab0ffe872f/940d4b6a47e9415fb41db1ab0ffe872f.png",
+    "bytes": 370900,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "9e6e5fcd35805a9b3c33bd87216d92a2433838637d807980b55c93535ee05c91"
+   }
+  },
+  {
+   "screen_id": "a640c6565e314c93860bf6ed48c5b6a3",
+   "title": "09_General_Settings \u2014 Team and Access Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a640c6565e314c93860bf6ed48c5b6a3/a640c6565e314c93860bf6ed48c5b6a3.html",
+    "bytes": 23493,
+    "sha256": "c9e362516291b6fdf2a75a738afc83d49cfc3b2bb209c8867f20e280dc86574d"
+   },
+   "image": {
+    "path": "screens/a640c6565e314c93860bf6ed48c5b6a3/a640c6565e314c93860bf6ed48c5b6a3.png",
+    "bytes": 352370,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "67295940de010a4e610acedcce758f16d558f16cb1f82103019458dd2215cebe"
+   }
+  },
+  {
+   "screen_id": "7366d5f8ea7c4517b7b5a6b6e4a4a079",
+   "title": "09_General_Settings \u2014 Integrations Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/7366d5f8ea7c4517b7b5a6b6e4a4a079/7366d5f8ea7c4517b7b5a6b6e4a4a079.html",
+    "bytes": 22839,
+    "sha256": "f6844d86c331baa3a70b1dd0782c4ed06fd93c5d04b809b964c55c6689f0b0b5"
+   },
+   "image": {
+    "path": "screens/7366d5f8ea7c4517b7b5a6b6e4a4a079/7366d5f8ea7c4517b7b5a6b6e4a4a079.png",
+    "bytes": 314252,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "6d4f3f79aa345164935f923fa791a0b42ede2f8e44e7fc6864a916f48234bbd1"
+   }
+  },
+  {
+   "screen_id": "b357ed5451634de5ac99800bc120b57f",
+   "title": "09_General_Settings \u2014 Loading",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b357ed5451634de5ac99800bc120b57f/b357ed5451634de5ac99800bc120b57f.html",
+    "bytes": 22951,
+    "sha256": "b50a9b51cbcd67cb8e2ae05736810a807652d58b070af15a01bafbbb00a41cb7"
+   },
+   "image": {
+    "path": "screens/b357ed5451634de5ac99800bc120b57f/b357ed5451634de5ac99800bc120b57f.png",
+    "bytes": 190964,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "3c0642b8d6347ae316e40751c5ed8d0d48c22ae8b55695599d0f1568728a7e2c"
+   }
+  },
+  {
+   "screen_id": "f815aee9d5ab41e1a0b9f80fee6289df",
+   "title": "09_General_Settings \u2014 Permission/Access Restricted",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/f815aee9d5ab41e1a0b9f80fee6289df/f815aee9d5ab41e1a0b9f80fee6289df.html",
+    "bytes": 15638,
+    "sha256": "7bb0c25ea127b2007546079e14a063f61e3ec01a0367e7a426af2266b5269cff"
+   },
+   "image": {
+    "path": "screens/f815aee9d5ab41e1a0b9f80fee6289df/f815aee9d5ab41e1a0b9f80fee6289df.png",
+    "bytes": 213938,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "131e34ff5dcba483f9c42be40756e595b9b85dfdacec4bb61916e0226d48b0f5"
+   }
+  },
+  {
+   "screen_id": "a113ef42faf946169349489b5295def5",
+   "title": "09_General_Settings \u2014 Unavailable Section",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a113ef42faf946169349489b5295def5/a113ef42faf946169349489b5295def5.html",
+    "bytes": 19598,
+    "sha256": "19abd24e98ececec11ab35c620c4d776cb2670b39eae526466350dac58df4a05"
+   },
+   "image": {
+    "path": "screens/a113ef42faf946169349489b5295def5/a113ef42faf946169349489b5295def5.png",
+    "bytes": 254783,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "f53481b0743f3582c04f6cef1ab5877137631a209dd4b07440299c0df9cad7b6"
+   }
+  },
+  {
+   "screen_id": "05212041f8f14c42a0ed82e4fa5c4745",
+   "title": "09_General_Settings \u2014 Navigation State to Existing Settings Pages",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/05212041f8f14c42a0ed82e4fa5c4745/05212041f8f14c42a0ed82e4fa5c4745.html",
+    "bytes": 25028,
+    "sha256": "da74d4a56ee5df349d2f2ec2db4fdd187b95d3cc2244965407b79ff669859666"
+   },
+   "image": {
+    "path": "screens/05212041f8f14c42a0ed82e4fa5c4745/05212041f8f14c42a0ed82e4fa5c4745.png",
+    "bytes": 369994,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "2e9f66cff5052e33d8ba8c1b5ffc1d20b8400f95b8b277bb69456fd6af55d2d7"
+   }
+  },
+  {
+   "screen_id": "3c87f02a4f764030b2e6d68233ac2148",
+   "title": "10_Billing_and_Usage \u2014 Default Overview",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/3c87f02a4f764030b2e6d68233ac2148/3c87f02a4f764030b2e6d68233ac2148.html",
+    "bytes": 23199,
+    "sha256": "03a42a966074503a1d8387073933372301059b7ae9bcdf4712a9398d8fee7ba9"
+   },
+   "image": {
+    "path": "screens/3c87f02a4f764030b2e6d68233ac2148/3c87f02a4f764030b2e6d68233ac2148.png",
+    "bytes": 363771,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "dec98146b7e09cf50a2c4648eebfca4004dbd0ee5229b4f7c9663722862f225c"
+   }
+  },
+  {
+   "screen_id": "da33dfe5196b4b55a9d366858a1b9c44",
+   "title": "10_Billing_and_Usage \u2014 Current Subscription Overview",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/da33dfe5196b4b55a9d366858a1b9c44/da33dfe5196b4b55a9d366858a1b9c44.html",
+    "bytes": 22362,
+    "sha256": "1e496dbeeb4e865f744a3e509702387dfc7a56b7be0b5c6e49a7ab4d65637812"
+   },
+   "image": {
+    "path": "screens/da33dfe5196b4b55a9d366858a1b9c44/da33dfe5196b4b55a9d366858a1b9c44.png",
+    "bytes": 370324,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "2522920b92642876ee993399bd2c2075c18690af2e8a6ffaf665a50d71d54774"
+   }
+  },
+  {
+   "screen_id": "28ffe656b83f43b8bcfbe48a9c75ca65",
+   "title": "10_Billing_and_Usage \u2014 Usage Summary",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/28ffe656b83f43b8bcfbe48a9c75ca65/28ffe656b83f43b8bcfbe48a9c75ca65.html",
+    "bytes": 30542,
+    "sha256": "a0c9ac3e2de80a9a3618f21a6020ecbe6068ae827db3f63fac73dc5c6145a0f7"
+   },
+   "image": {
+    "path": "screens/28ffe656b83f43b8bcfbe48a9c75ca65/28ffe656b83f43b8bcfbe48a9c75ca65.png",
+    "bytes": 429794,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "e7075c6876d013d3798842c8c003757c59dccfabb5bdcb4f789a317f158b8709"
+   }
+  },
+  {
+   "screen_id": "421dbbff82bc44eb95f2089446034f6f",
+   "title": "10_Billing_and_Usage \u2014 Usage Details",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2250
+   },
+   "html": {
+    "path": "screens/421dbbff82bc44eb95f2089446034f6f/421dbbff82bc44eb95f2089446034f6f.html",
+    "bytes": 35614,
+    "sha256": "c4aa57ded7cc0f5dadfe8d802b0993dbc1d8a16e2a9ee27f1f71a0156a9d6c20"
+   },
+   "image": {
+    "path": "screens/421dbbff82bc44eb95f2089446034f6f/421dbbff82bc44eb95f2089446034f6f.png",
+    "bytes": 488016,
+    "w": 2560,
+    "h": 2250,
+    "sha256": "799da19d85012cb6ca5303e87f3001e15e372dd5f5d39b3b38cea035d89196b4"
+   }
+  },
+  {
+   "screen_id": "3ff3c6ebf9484e659e237969d1766ddb",
+   "title": "10_Billing_and_Usage \u2014 Approaching Usage Limit",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/3ff3c6ebf9484e659e237969d1766ddb/3ff3c6ebf9484e659e237969d1766ddb.html",
+    "bytes": 27959,
+    "sha256": "486079b2a50f5788d31d6130b07b7e62982d17d0c69b51564c4495031fe330f1"
+   },
+   "image": {
+    "path": "screens/3ff3c6ebf9484e659e237969d1766ddb/3ff3c6ebf9484e659e237969d1766ddb.png",
+    "bytes": 444902,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "ac0e26d551b96d51d6ac238c42f030711c5a124e8dd77d1f675acf8fcd183977"
+   }
+  },
+  {
+   "screen_id": "f7c707df2c174f51935a172bf59fbdfb",
+   "title": "10_Billing_and_Usage \u2014 Usage Limit Reached",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/f7c707df2c174f51935a172bf59fbdfb/f7c707df2c174f51935a172bf59fbdfb.html",
+    "bytes": 29128,
+    "sha256": "ba82fc561f004dd7d8ff4f6d82f239dd4032fa23007ac6b956a4f1c00118bdad"
+   },
+   "image": {
+    "path": "screens/f7c707df2c174f51935a172bf59fbdfb/f7c707df2c174f51935a172bf59fbdfb.png",
+    "bytes": 476055,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "8d061de1e0b065a06de38797c609a56dfc85b5cd0375fedf7e2ccf52a556ccf7"
+   }
+  },
+  {
+   "screen_id": "e768256bd44e441f8bfeef6e59df0a3b",
+   "title": "10_Billing_and_Usage \u2014 No Billing Information Available",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/e768256bd44e441f8bfeef6e59df0a3b/e768256bd44e441f8bfeef6e59df0a3b.html",
+    "bytes": 17115,
+    "sha256": "47b81dcdf2370a92d564839d64a3d1578fac7a5ef96afd4d25899677c59e2f02"
+   },
+   "image": {
+    "path": "screens/e768256bd44e441f8bfeef6e59df0a3b/e768256bd44e441f8bfeef6e59df0a3b.png",
+    "bytes": 216014,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "96ed1f26d03c63c2ec37a8d2968b624d0fd5704396ffb6ffe57ceffcf934eab9"
+   }
+  },
+  {
+   "screen_id": "66aef5e2115040cb900c35be5ea90979",
+   "title": "10_Billing_and_Usage \u2014 Loading",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/66aef5e2115040cb900c35be5ea90979/66aef5e2115040cb900c35be5ea90979.html",
+    "bytes": 24444,
+    "sha256": "1f68d003ded1cbd739ac487cc1842b6a87946b46603ee50ab02154d82afb3aa1"
+   },
+   "image": {
+    "path": "screens/66aef5e2115040cb900c35be5ea90979/66aef5e2115040cb900c35be5ea90979.png",
+    "bytes": 240570,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c507c973fb2881a388f9f59075d4a08965e3dc275813db1013daec977c0a1f51"
+   }
+  },
+  {
+   "screen_id": "0b410bbf0d3e445d99a9def025521b21",
+   "title": "10_Billing_and_Usage \u2014 Billing History (Provisional)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/0b410bbf0d3e445d99a9def025521b21/0b410bbf0d3e445d99a9def025521b21.html",
+    "bytes": 27158,
+    "sha256": "b9bc2207a71cc268db046d045f077fabd7848c6d432d23d55dfe20f5f4dfeaa7"
+   },
+   "image": {
+    "path": "screens/0b410bbf0d3e445d99a9def025521b21/0b410bbf0d3e445d99a9def025521b21.png",
+    "bytes": 373322,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "905b1f969432a8822383b52c35d8be886baa99dd9b26f2da64a17aa9edb9f09f"
+   }
+  },
+  {
+   "screen_id": "1b7cd81464284af59252fda5ead92f7b",
+   "title": "10_Billing_and_Usage \u2014 Loading Failure",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/1b7cd81464284af59252fda5ead92f7b/1b7cd81464284af59252fda5ead92f7b.html",
+    "bytes": 15250,
+    "sha256": "f0598ba0730720f95fd1ea9959a8ad9767d0fe54af8966aabef435e0cd9badde"
+   },
+   "image": {
+    "path": "screens/1b7cd81464284af59252fda5ead92f7b/1b7cd81464284af59252fda5ead92f7b.png",
+    "bytes": 219726,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c099120cc84d705dd4b70d4ab54917c3aea8154eaf67c54784796d18aa1f620f"
+   }
+  },
+  {
+   "screen_id": "3476de7410494eff8a45df851c14ee02",
+   "title": "10_Billing_and_Usage \u2014 Plan Details (Provisional)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/3476de7410494eff8a45df851c14ee02/3476de7410494eff8a45df851c14ee02.html",
+    "bytes": 26415,
+    "sha256": "c80a956c6e20da0914f362074d48e7292d69074b154fcbb912eb7f16266be974"
+   },
+   "image": {
+    "path": "screens/3476de7410494eff8a45df851c14ee02/3476de7410494eff8a45df851c14ee02.png",
+    "bytes": 421515,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "312eeefb8933946c4b097e806e6811ded995d5b44108541cb1494d239a8eefd8"
+   }
+  },
+  {
+   "screen_id": "8d1daa52c6d046a1b51e16851bbabab4",
+   "title": "AP Insights - Loading & Generating Insights",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2104
+   },
+   "html": {
+    "path": "screens/8d1daa52c6d046a1b51e16851bbabab4/8d1daa52c6d046a1b51e16851bbabab4.html",
+    "bytes": 21715,
+    "sha256": "8c55158cbb75ba0357afc3d887d7efd168fe32645cf6a7d72dfecdb0aa50dac3"
+   },
+   "image": {
+    "path": "screens/8d1daa52c6d046a1b51e16851bbabab4/8d1daa52c6d046a1b51e16851bbabab4.png",
+    "bytes": 239471,
+    "w": 2560,
+    "h": 2104,
+    "sha256": "fb65caa9c4f1af428d9842b9dfcd4109ae95ff16327c25ffe369e2b04ba3b7da"
+   }
+  },
+  {
+   "screen_id": "7ffb2d1ff3f243c784d40eac22f7abeb",
+   "title": "AP Insights - Empty & Dismissed State",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/7ffb2d1ff3f243c784d40eac22f7abeb/7ffb2d1ff3f243c784d40eac22f7abeb.html",
+    "bytes": 20586,
+    "sha256": "654395e0d4fe2be5b7b2b5afdae6b31883a563344de1d00fcdb5fd97861d2b62"
+   },
+   "image": {
+    "path": "screens/7ffb2d1ff3f243c784d40eac22f7abeb/7ffb2d1ff3f243c784d40eac22f7abeb.png",
+    "bytes": 273735,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "235c0b555915473a9b347e2d5488cb67bb3921ddd898bbaaed4a2aff3be12c9c"
+   }
+  },
+  {
+   "screen_id": "b558f0b05c23425888fdcca279f3ede2",
+   "title": "AP Insights - Load Failure & Retry State",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b558f0b05c23425888fdcca279f3ede2/b558f0b05c23425888fdcca279f3ede2.html",
+    "bytes": 20477,
+    "sha256": "41940a004d21c6318d7cc1eb368a51c8d0568410c66514fb1df9b0256ccc671b"
+   },
+   "image": {
+    "path": "screens/b558f0b05c23425888fdcca279f3ede2/b558f0b05c23425888fdcca279f3ede2.png",
+    "bytes": 295046,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c8ce57bc252de8018f9f786e50a1364b2783bfd1b758e19b90ea3af0a07b33eb"
+   }
+  },
+  {
+   "screen_id": "1648adfc05c84c2b92bcb3e5ad097ae3",
+   "title": "Vendor Detail - Apply Supplier Credit Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/1648adfc05c84c2b92bcb3e5ad097ae3/1648adfc05c84c2b92bcb3e5ad097ae3.html",
+    "bytes": 26058,
+    "sha256": "d436f8be5a2fe4f2c5f3b4ae88c98f4c5af8c86f5cfb6dd5a2d307cac267fb39"
+   },
+   "image": {
+    "path": "screens/1648adfc05c84c2b92bcb3e5ad097ae3/1648adfc05c84c2b92bcb3e5ad097ae3.png",
+    "bytes": 386167,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "eda3d8f076dd40281b6069833cacd6d9e3b75e04ffda5ba3fdf8ccf277e4f417"
+   }
+  },
+  {
+   "screen_id": "6e14ca96a01749a68e6952d2c7aee22c",
+   "title": "Vendor Detail - Cancel Supplier Credit Modal",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/6e14ca96a01749a68e6952d2c7aee22c/6e14ca96a01749a68e6952d2c7aee22c.html",
+    "bytes": 24494,
+    "sha256": "e7bbb62099fc9b1093a7223510af40ce291d5e464fa947ae6722ff5c96c866bb"
+   },
+   "image": {
+    "path": "screens/6e14ca96a01749a68e6952d2c7aee22c/6e14ca96a01749a68e6952d2c7aee22c.png",
+    "bytes": 399576,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c48ea5fe8f7bda79ce75ed94d843894b504b2005062f9b627e319f34b276263f"
+   }
+  },
+  {
+   "screen_id": "a91e9b4699f2451cb4598e313b423e23",
+   "title": "Vendor Detail - Credit Events & History Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a91e9b4699f2451cb4598e313b423e23/a91e9b4699f2451cb4598e313b423e23.html",
+    "bytes": 28183,
+    "sha256": "07266fc94e6b1d80d1e8a00870efe5c5dd06daaa89947dd14eee88a5fb74bd61"
+   },
+   "image": {
+    "path": "screens/a91e9b4699f2451cb4598e313b423e23/a91e9b4699f2451cb4598e313b423e23.png",
+    "bytes": 403977,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "0d6bc2c24a7c257e354cb9c93daf932ca6fdc49020c8535fed11da10bd833355"
+   }
+  },
+  {
+   "screen_id": "25725119c70146b0b81de67a6e37f17d",
+   "title": "Vendor Detail - Vendor Document Requests Drawer",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/25725119c70146b0b81de67a6e37f17d/25725119c70146b0b81de67a6e37f17d.html",
+    "bytes": 29900,
+    "sha256": "ffb13796c541704dae35e068114ae6e21d17c1e56496e2cf68c3dd578b4c9911"
+   },
+   "image": {
+    "path": "screens/25725119c70146b0b81de67a6e37f17d/25725119c70146b0b81de67a6e37f17d.png",
+    "bytes": 418432,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "5592b02e9d7da7958e3dd15ca4b849defbc1df08ec4775c62546777f84ddc632"
+   }
+  },
+  {
+   "screen_id": "d04e573adfe04c208c6f483742e4729e",
+   "title": "04_AP_Exception_Investigation \u2014 Exception Detail with Evidence",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/d04e573adfe04c208c6f483742e4729e/d04e573adfe04c208c6f483742e4729e.html",
+    "bytes": 30366,
+    "sha256": "f12ae6d5fab27ea2b2860c357cf3860e42dfc7dd9ef71f84a2ea253eb347fe9e"
+   },
+   "image": {
+    "path": "screens/d04e573adfe04c208c6f483742e4729e/d04e573adfe04c208c6f483742e4729e.png",
+    "bytes": 570946,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "56b56d687fa4a696f68e6ae955af15ccceb129e667dbedde48867029e18fca71"
+   }
+  },
+  {
+   "screen_id": "ce3aa47a72614eedbe679a62be4c4da9",
+   "title": "04_AP_Exception_Investigation \u2014 Exception Successfully Resolved",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/ce3aa47a72614eedbe679a62be4c4da9/ce3aa47a72614eedbe679a62be4c4da9.html",
+    "bytes": 29382,
+    "sha256": "41e728b0e772aaa345bf1d6b8f59526a218cb24cd1bff100c6d46bd604049a36"
+   },
+   "image": {
+    "path": "screens/ce3aa47a72614eedbe679a62be4c4da9/ce3aa47a72614eedbe679a62be4c4da9.png",
+    "bytes": 538611,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "495151d3c67d17f6f57527ea92f7ae276b3c3f2b40302303da65d6f8145ad0ea"
+   }
+  },
+  {
+   "screen_id": "5ee51e2b22b24ed5abe571c18562dcff",
+   "title": "04_AP_Exception_Investigation \u2014 Exception Investigation Queue",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/5ee51e2b22b24ed5abe571c18562dcff/5ee51e2b22b24ed5abe571c18562dcff.html",
+    "bytes": 34084,
+    "sha256": "7c212279f6bce481880f6e768f2dbd43d46662bba0023b75c43b6546d94e79b1"
+   },
+   "image": {
+    "path": "screens/5ee51e2b22b24ed5abe571c18562dcff/5ee51e2b22b24ed5abe571c18562dcff.png",
+    "bytes": 421264,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "0099c4537d89320b9a62674a0d566ed895cbaebc60c6644f720f72db61bc2180"
+   }
+  },
+  {
+   "screen_id": "53908113862c4ba6b78f055097e1d8eb",
+   "title": "04_AP_Exception_Investigation \u2014 Exception Already Resolved",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/53908113862c4ba6b78f055097e1d8eb/53908113862c4ba6b78f055097e1d8eb.html",
+    "bytes": 25133,
+    "sha256": "4af8b6702f207888a6c821fa861cccca6bcab40fc40220145f2065b3d7f32247"
+   },
+   "image": {
+    "path": "screens/53908113862c4ba6b78f055097e1d8eb/53908113862c4ba6b78f055097e1d8eb.png",
+    "bytes": 475127,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "a5ad98c44c261b36f56045dea7a9716d6f72144307d2a4d2e97609c80dee8f00"
+   }
+  },
+  {
+   "screen_id": "5c6b9564c6d6451c8f455d70a462223a",
+   "title": "04_AP_Exception_Investigation \u2014 Stale Exception State",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/5c6b9564c6d6451c8f455d70a462223a/5c6b9564c6d6451c8f455d70a462223a.html",
+    "bytes": 24557,
+    "sha256": "e014f5ee85c6a313c9986a6919400aa9567264025673c83cbb2fd2db80184e15"
+   },
+   "image": {
+    "path": "screens/5c6b9564c6d6451c8f455d70a462223a/5c6b9564c6d6451c8f455d70a462223a.png",
+    "bytes": 616952,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "d5df3b7715ab8cf94dd2ab0f1e47b09541996ec19a8bdf99d64e430fd5869fb7"
+   }
+  },
+  {
+   "screen_id": "3fb3bbd39a7e438e83af32ba0866f03b",
+   "title": "05_Supplier_Profile \u2014 Populated",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2246
+   },
+   "html": {
+    "path": "screens/3fb3bbd39a7e438e83af32ba0866f03b/3fb3bbd39a7e438e83af32ba0866f03b.html",
+    "bytes": 31442,
+    "sha256": "2f88a902a6840552ac4aa8ae2a4536c5726d9c367e73d794266abc222bb9a194"
+   },
+   "image": {
+    "path": "screens/3fb3bbd39a7e438e83af32ba0866f03b/3fb3bbd39a7e438e83af32ba0866f03b.png",
+    "bytes": 544463,
+    "w": 2560,
+    "h": 2246,
+    "sha256": "595179a6907360eba0d47bee23a36ea954386025ed102bca66611cc5c1a8d1de"
+   }
+  },
+  {
+   "screen_id": "1ae09f97c6534e9b8172df4c904312a5",
+   "title": "05_Supplier_Profile \u2014 Overview Tab",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/1ae09f97c6534e9b8172df4c904312a5/1ae09f97c6534e9b8172df4c904312a5.html",
+    "bytes": 26402,
+    "sha256": "203bc33b9eb54645aa32cacabf8ecf9bd8a88b33a2cd33ef68d0fe3405f7c968"
+   },
+   "image": {
+    "path": "screens/1ae09f97c6534e9b8172df4c904312a5/1ae09f97c6534e9b8172df4c904312a5.png",
+    "bytes": 419188,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "1783f6831c9a18426525db694d7f456368b255403fba3a32f3980195601f5212"
+   }
+  },
+  {
+   "screen_id": "a6f9ba40dbd0443a8a6f7d06bcb4c2a1",
+   "title": "05_Supplier_Profile \u2014 Related Invoice History",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/a6f9ba40dbd0443a8a6f7d06bcb4c2a1/a6f9ba40dbd0443a8a6f7d06bcb4c2a1.html",
+    "bytes": 32313,
+    "sha256": "bfccb9cbdc499262c8394324bc0d4b4fbe9b5b5a06b898eb7f0748e643452dd8"
+   },
+   "image": {
+    "path": "screens/a6f9ba40dbd0443a8a6f7d06bcb4c2a1/a6f9ba40dbd0443a8a6f7d06bcb4c2a1.png",
+    "bytes": 559059,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "78dca4a04436cbd24edd753da935379bfa7616457bb244e2eb2bf3a3486be97c"
+   }
+  },
+  {
+   "screen_id": "181e456de8ff43658a33841739b32e5b",
+   "title": "05_Supplier_Profile \u2014 No Invoice History",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/181e456de8ff43658a33841739b32e5b/181e456de8ff43658a33841739b32e5b.html",
+    "bytes": 19265,
+    "sha256": "2398ddc65a181b2f437672e3c68a7ae8158369f3b9a224882ade17fdd371ba0a"
+   },
+   "image": {
+    "path": "screens/181e456de8ff43658a33841739b32e5b/181e456de8ff43658a33841739b32e5b.png",
+    "bytes": 251866,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "fac08e859e2e94fbe488d0e9c3117c0928463c24b9a87f2331b17176dfdc45b8"
+   }
+  },
+  {
+   "screen_id": "4f10193f114a401cb882a921f9814afa",
+   "title": "05_Supplier_Profile \u2014 Incomplete Supplier Details",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/4f10193f114a401cb882a921f9814afa/4f10193f114a401cb882a921f9814afa.html",
+    "bytes": 23256,
+    "sha256": "c877a0c224bd25fe844c0de873a17dd3bbaa483c14e64cc309094b1c9cf62883"
+   },
+   "image": {
+    "path": "screens/4f10193f114a401cb882a921f9814afa/4f10193f114a401cb882a921f9814afa.png",
+    "bytes": 354055,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "7a1ab49e9adac1ebb94cf4cd0c74d6bc537596b897037994e3e2b5613bde86e5"
+   }
+  },
+  {
+   "screen_id": "99d67f1e31794a2e823fb6180bba9a80",
+   "title": "05_Supplier_Profile \u2014 Optional Information Unavailable",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/99d67f1e31794a2e823fb6180bba9a80/99d67f1e31794a2e823fb6180bba9a80.html",
+    "bytes": 23859,
+    "sha256": "d5f95e5ebf3808052ebd64ae908e0c49a3cbcea7aacaf01c778bcd59dc5606b8"
+   },
+   "image": {
+    "path": "screens/99d67f1e31794a2e823fb6180bba9a80/99d67f1e31794a2e823fb6180bba9a80.png",
+    "bytes": 359239,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "e290bbef9274867bdda5ca4a8a05b0e84dbc7ef8fd64ef142c307c0097cb2923"
+   }
+  },
+  {
+   "screen_id": "866f240d170d43188e024a25ec1137c8",
+   "title": "05_Supplier_Profile \u2014 Load Failure",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/866f240d170d43188e024a25ec1137c8/866f240d170d43188e024a25ec1137c8.html",
+    "bytes": 15876,
+    "sha256": "d6882341960dfcbe9119ac76125c1883d7d8a68580cfed9aa523f61d7f9ce24a"
+   },
+   "image": {
+    "path": "screens/866f240d170d43188e024a25ec1137c8/866f240d170d43188e024a25ec1137c8.png",
+    "bytes": 216547,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "63d405a61c224cf1ad317b08e1ad3817c061884b91736f9c0275dbf2d3ee5903"
+   }
+  },
+  {
+   "screen_id": "97792e17e4af44cfba541cd3daedf6f7",
+   "title": "05_Supplier_Profile \u2014 Loading",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/97792e17e4af44cfba541cd3daedf6f7/97792e17e4af44cfba541cd3daedf6f7.html",
+    "bytes": 24628,
+    "sha256": "b7e2eee7f91c9d8c0c9180b11b3ef38b54fcb14f267e70988f1c28b33820556a"
+   },
+   "image": {
+    "path": "screens/97792e17e4af44cfba541cd3daedf6f7/97792e17e4af44cfba541cd3daedf6f7.png",
+    "bytes": 189573,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "5ccc8ff987877cf50912b39efe37eb7d349d08568141d42eca623c0d0bcabe51"
+   }
+  },
+  {
+   "screen_id": "f7fb65b3e148416290d7fbf69fa33408",
+   "title": "05_Supplier_Profile \u2014 Permission Denied",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/f7fb65b3e148416290d7fbf69fa33408/f7fb65b3e148416290d7fbf69fa33408.html",
+    "bytes": 16762,
+    "sha256": "913df5db0b3439422499dc6e0ede9bc120f7fee7336c8e0130a0de85b014fc97"
+   },
+   "image": {
+    "path": "screens/f7fb65b3e148416290d7fbf69fa33408/f7fb65b3e148416290d7fbf69fa33408.png",
+    "bytes": 210350,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "a3a1e6c4ab41e433ecb0742db133995712f4fa00668046e8c3944ea4a4df9e51"
+   }
+  },
+  {
+   "screen_id": "12b78b38d3644da6a3bc53fee4f41a76",
+   "title": "05_Supplier_Profile \u2014 Supplier Not Found",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/12b78b38d3644da6a3bc53fee4f41a76/12b78b38d3644da6a3bc53fee4f41a76.html",
+    "bytes": 15868,
+    "sha256": "761b2814eafae69e2e120b6eba8bc99bf4b6018229c467fc6ef06e9b998be4b0"
+   },
+   "image": {
+    "path": "screens/12b78b38d3644da6a3bc53fee4f41a76/12b78b38d3644da6a3bc53fee4f41a76.png",
+    "bytes": 212334,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "bf3cfd1c2d45399e137b7b8a570a6b8e9532eab2dac1deb930b6a5a9fe1a17c8"
+   }
+  },
+  {
+   "screen_id": "11430929c5f040fcbccc098d6a8bb536",
+   "title": "06_Purchase_Order_Detail \u2014 Populated",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/11430929c5f040fcbccc098d6a8bb536/11430929c5f040fcbccc098d6a8bb536.html",
+    "bytes": 31474,
+    "sha256": "8694884863f068ccf32efe2e756969e834af1ca410cd59ec600ef27530cc3cbb"
+   },
+   "image": {
+    "path": "screens/11430929c5f040fcbccc098d6a8bb536/11430929c5f040fcbccc098d6a8bb536.png",
+    "bytes": 428916,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "cf22b145151ad4c1dcdf373342fb4cc854335b1fd44f98b1a81a628a984f546b"
+   }
+  },
+  {
+   "screen_id": "7252207555064da6a1588ff941b7b5c9",
+   "title": "06_Purchase_Order_Detail \u2014 Linked Goods Receipts",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/7252207555064da6a1588ff941b7b5c9/7252207555064da6a1588ff941b7b5c9.html",
+    "bytes": 23445,
+    "sha256": "a6732094e443b8920c482c744ed225851300c43aba9f4d71cf4ff50f69b93a52"
+   },
+   "image": {
+    "path": "screens/7252207555064da6a1588ff941b7b5c9/7252207555064da6a1588ff941b7b5c9.png",
+    "bytes": 334235,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "020a526641c46817639bc27ab7fd8dea7b3ae19e1456fa85851cd2c0a3f3c2da"
+   }
+  },
+  {
+   "screen_id": "0c9203e2ab574c6697c5e52a01320999",
+   "title": "06_Purchase_Order_Detail \u2014 Overview",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/0c9203e2ab574c6697c5e52a01320999/0c9203e2ab574c6697c5e52a01320999.html",
+    "bytes": 27652,
+    "sha256": "785b4f8dbe4b2feac647d35dc48d5770995a6cc93c090bf3166e2cf60cf55009"
+   },
+   "image": {
+    "path": "screens/0c9203e2ab574c6697c5e52a01320999/0c9203e2ab574c6697c5e52a01320999.png",
+    "bytes": 443842,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "c90772d9810aefa7acab2a87be3d7d6abd4e91acfd0c5108c579a89f9d0d0a52"
+   }
+  },
+  {
+   "screen_id": "30ff2b6531f84a998a529fde58f82eee",
+   "title": "06_Purchase_Order_Detail \u2014 Record Goods Receipt Form",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/30ff2b6531f84a998a529fde58f82eee/30ff2b6531f84a998a529fde58f82eee.html",
+    "bytes": 24544,
+    "sha256": "dc29c65ca28e3d7c466a25fc8c2aa70afc381a74bac3d598f0559d251223017d"
+   },
+   "image": {
+    "path": "screens/30ff2b6531f84a998a529fde58f82eee/30ff2b6531f84a998a529fde58f82eee.png",
+    "bytes": 369065,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "95227f7fab90bc4a0e65b9d26ffb79dcc770df58a0c236821dfcc5d25853f2d5"
+   }
+  },
+  {
+   "screen_id": "8bd209d3083e41b9910d15bd28f980e8",
+   "title": "06_Purchase_Order_Detail \u2014 Receipt Evidence",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/8bd209d3083e41b9910d15bd28f980e8/8bd209d3083e41b9910d15bd28f980e8.html",
+    "bytes": 28318,
+    "sha256": "b3e488f49e4e3dc269a824909d00e836fae88661b40152a3d8547274659fc1f0"
+   },
+   "image": {
+    "path": "screens/8bd209d3083e41b9910d15bd28f980e8/8bd209d3083e41b9910d15bd28f980e8.png",
+    "bytes": 587589,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "0bf84bc9f6c23f741fcb03d70b752c8e6453a8c7dfe3b8ac50915c4875d1b692"
+   }
+  },
+  {
+   "screen_id": "c50df76a6df645719aeabbdb02641f5b",
+   "title": "06_Purchase_Order_Detail \u2014 Record Goods Receipt Validation Errors",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/c50df76a6df645719aeabbdb02641f5b/c50df76a6df645719aeabbdb02641f5b.html",
+    "bytes": 25463,
+    "sha256": "daae01bc1b81787e6fe886a6264076cc3f41828d77e4e7b652872569d9bdffe9"
+   },
+   "image": {
+    "path": "screens/c50df76a6df645719aeabbdb02641f5b/c50df76a6df645719aeabbdb02641f5b.png",
+    "bytes": 424383,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "6c07acc33a70407906710a4dd6e3350fc4e685eaa0effbfa51cfded692772e2b"
+   }
+  },
+  {
+   "screen_id": "8ae3f0b6fe55436fb13463e936e4bef5",
+   "title": "06_Purchase_Order_Detail \u2014 Goods Receipt Successfully Recorded",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2386
+   },
+   "html": {
+    "path": "screens/8ae3f0b6fe55436fb13463e936e4bef5/8ae3f0b6fe55436fb13463e936e4bef5.html",
+    "bytes": 32611,
+    "sha256": "9937169c9d860ffcf3e5512d3e549b38acb7e5f8fad648804bd102d0fe56ab49"
+   },
+   "image": {
+    "path": "screens/8ae3f0b6fe55436fb13463e936e4bef5/8ae3f0b6fe55436fb13463e936e4bef5.png",
+    "bytes": 564771,
+    "w": 2560,
+    "h": 2386,
+    "sha256": "529f7ed2522405c7c0a2da33b68f17b1544e402ed0fbf52e8ea79160460e15de"
+   }
+  },
+  {
+   "screen_id": "cdf69cfca4af4b60ad899df68fd2f8d3",
+   "title": "06_Purchase_Order_Detail \u2014 Purchase Order Loading",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/cdf69cfca4af4b60ad899df68fd2f8d3/cdf69cfca4af4b60ad899df68fd2f8d3.html",
+    "bytes": 26869,
+    "sha256": "02e727e11a850dbcd6352593386b34fdbe59ad0284fe3040809e9ef6c8dfa775"
+   },
+   "image": {
+    "path": "screens/cdf69cfca4af4b60ad899df68fd2f8d3/cdf69cfca4af4b60ad899df68fd2f8d3.png",
+    "bytes": 200619,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "6cc877a8b7da106dc57fdc96137a037c9394f56b14fb485bb10a6d3cc7d1d503"
+   }
+  },
+  {
+   "screen_id": "b0dec6f2e39149ecb100ab8c687980a0",
+   "title": "06_Purchase_Order_Detail \u2014 No Receipts Recorded",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b0dec6f2e39149ecb100ab8c687980a0/b0dec6f2e39149ecb100ab8c687980a0.html",
+    "bytes": 22902,
+    "sha256": "322c158477d528e19a0c4448fcae6f87b3e36eac7d7fc60234bde9afa5abb22b"
+   },
+   "image": {
+    "path": "screens/b0dec6f2e39149ecb100ab8c687980a0/b0dec6f2e39149ecb100ab8c687980a0.png",
+    "bytes": 280591,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "502106a2ab85ede6b5cc25079679d4aaf38b55cccd38eec41b24af938001a2aa"
+   }
+  },
+  {
+   "screen_id": "f24b507d45224291a9d9cb556840939a",
+   "title": "06_Purchase_Order_Detail \u2014 Record Goods Receipt Submission in Progress",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/f24b507d45224291a9d9cb556840939a/f24b507d45224291a9d9cb556840939a.html",
+    "bytes": 23178,
+    "sha256": "52cba7bd48e0a642afd3a021188ae03f0f4b8a11b7f6effcb93e75af34bd4143"
+   },
+   "image": {
+    "path": "screens/f24b507d45224291a9d9cb556840939a/f24b507d45224291a9d9cb556840939a.png",
+    "bytes": 359152,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "5181e413c370b5e62970398a4db1f7434ab6b6d8a35faa79e8fffa23763c4a0c"
+   }
+  },
+  {
+   "screen_id": "60895c3c71a74a4cba04dd5bf0504e27",
+   "title": "06_Purchase_Order_Detail \u2014 Goods Receipt Submission Failed",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/60895c3c71a74a4cba04dd5bf0504e27/60895c3c71a74a4cba04dd5bf0504e27.html",
+    "bytes": 26446,
+    "sha256": "79314467d541d5f61c039380003c395d30bed7671fe11cd4210fb7b3716f54fd"
+   },
+   "image": {
+    "path": "screens/60895c3c71a74a4cba04dd5bf0504e27/60895c3c71a74a4cba04dd5bf0504e27.png",
+    "bytes": 404941,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "ee677367708961f89d6c0c180e9d097e6028e22ac3bb4d6f949acf7fe781e53c"
+   }
+  },
+  {
+   "screen_id": "d31abacced444e74a74ebe3e5cb51856",
+   "title": "06_Purchase_Order_Detail \u2014 Permission Denied",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/d31abacced444e74a74ebe3e5cb51856/d31abacced444e74a74ebe3e5cb51856.html",
+    "bytes": 16442,
+    "sha256": "83267230bd3fcfec6c5c160b6c8698355e254b5bb588e9ab229638cbda586323"
+   },
+   "image": {
+    "path": "screens/d31abacced444e74a74ebe3e5cb51856/d31abacced444e74a74ebe3e5cb51856.png",
+    "bytes": 208753,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "7e6bfcb0b296258b2869f54ab4259c4cc7dd8f53c5440cd638e3b8ae0db94cc0"
+   }
+  },
+  {
+   "screen_id": "b5ad7ca414a843e9bcc38c525464dbfe",
+   "title": "06_Purchase_Order_Detail \u2014 Purchase Order Not Found",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b5ad7ca414a843e9bcc38c525464dbfe/b5ad7ca414a843e9bcc38c525464dbfe.html",
+    "bytes": 16484,
+    "sha256": "01abb70d5ff94c6c8be1a1f11c45dfc63c8ac0949cb9084f6a09b1adc6fd5da8"
+   },
+   "image": {
+    "path": "screens/b5ad7ca414a843e9bcc38c525464dbfe/b5ad7ca414a843e9bcc38c525464dbfe.png",
+    "bytes": 206056,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "3dc1aeb45912726957d8e247e3571c076bf09198733976251777f8c65b0baa67"
+   }
+  },
+  {
+   "screen_id": "50db2eb16ca548b0a663cc5c426506bf",
+   "title": "06_Purchase_Order_Detail \u2014 Closed or Unavailable Purchase Order",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/50db2eb16ca548b0a663cc5c426506bf/50db2eb16ca548b0a663cc5c426506bf.html",
+    "bytes": 27335,
+    "sha256": "fb47eb183708f9d001f6e32717f7fa99f13db820cbda6c51164336b29cd5afea"
+   },
+   "image": {
+    "path": "screens/50db2eb16ca548b0a663cc5c426506bf/50db2eb16ca548b0a663cc5c426506bf.png",
+    "bytes": 437554,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "dc63660b949bc0a97703573e9a116773daa539e02d1e8fb22644aa5156d3be6e"
+   }
+  },
+  {
+   "screen_id": "952487937cfb4903a14597545b35d3bc",
+   "title": "09_General_Settings \u2014 Organization Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/952487937cfb4903a14597545b35d3bc/952487937cfb4903a14597545b35d3bc.html",
+    "bytes": 26273,
+    "sha256": "3053d84a28cee139c3707b31f6bd8aeb6b7895dd9181c52032ca1020c46d4726"
+   },
+   "image": {
+    "path": "screens/952487937cfb4903a14597545b35d3bc/952487937cfb4903a14597545b35d3bc.png",
+    "bytes": 351406,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "bd76b156f45a458a52d76d7f42726bf1abfa9a57d6d95cb998ef6cf03b352530"
+   }
+  },
+  {
+   "screen_id": "99ee6e733c0d46d3930c0e68af16e5b2",
+   "title": "09_General_Settings \u2014 Account Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/99ee6e733c0d46d3930c0e68af16e5b2/99ee6e733c0d46d3930c0e68af16e5b2.html",
+    "bytes": 25855,
+    "sha256": "475a6cae8ca31308b370aa785b2fd8ceceb588e3c7a6904166a62649a501a599"
+   },
+   "image": {
+    "path": "screens/99ee6e733c0d46d3930c0e68af16e5b2/99ee6e733c0d46d3930c0e68af16e5b2.png",
+    "bytes": 328056,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "df850846a1f1934a2b11e7aaa7b32cb7ee55b8db95b9534140e99bde50038b6e"
+   }
+  },
+  {
+   "screen_id": "4b2346f1c8c644c39916ae96733b1583",
+   "title": "09_General_Settings \u2014 Default Landing",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2206
+   },
+   "html": {
+    "path": "screens/4b2346f1c8c644c39916ae96733b1583/4b2346f1c8c644c39916ae96733b1583.html",
+    "bytes": 27606,
+    "sha256": "42529cf67d41428e1be7025b7335675fdb96029599c4bc5ced7361be8b524d24"
+   },
+   "image": {
+    "path": "screens/4b2346f1c8c644c39916ae96733b1583/4b2346f1c8c644c39916ae96733b1583.png",
+    "bytes": 413646,
+    "w": 2560,
+    "h": 2206,
+    "sha256": "31f87525b55fdc953d26eababd916645c6dd8f7d02d24f4286af21bccb4cfe16"
+   }
+  },
+  {
+   "screen_id": "56f1b02fc2d94caab72b2c21455fb13c",
+   "title": "09_General_Settings \u2014 AP Rules and Approval Limits Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/56f1b02fc2d94caab72b2c21455fb13c/56f1b02fc2d94caab72b2c21455fb13c.html",
+    "bytes": 26508,
+    "sha256": "f96aa9170c71d525bd494d5a18a127b1dec5df19e4532b2b706ed7be1183531c"
+   },
+   "image": {
+    "path": "screens/56f1b02fc2d94caab72b2c21455fb13c/56f1b02fc2d94caab72b2c21455fb13c.png",
+    "bytes": 415946,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "3ca5eabc98940f4c916f6991864d335658973a1b9e78f5972ee854703b856fe7"
+   }
+  },
+  {
+   "screen_id": "9cf189f4c0ab41b39d08da1cfaa32fec",
+   "title": "09_General_Settings \u2014 Team and Access Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/9cf189f4c0ab41b39d08da1cfaa32fec/9cf189f4c0ab41b39d08da1cfaa32fec.html",
+    "bytes": 25818,
+    "sha256": "6eb4ed61d27e57e01612acd12effa77439188fe5b0a0cf0649e0ee5092b32c08"
+   },
+   "image": {
+    "path": "screens/9cf189f4c0ab41b39d08da1cfaa32fec/9cf189f4c0ab41b39d08da1cfaa32fec.png",
+    "bytes": 409385,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "91d6c16ba33670f0a703b2c32dafcd8947311dafa1c65294d5f60d435a09e984"
+   }
+  },
+  {
+   "screen_id": "291d30c7ec0d40c1b99ea7fa32ef895a",
+   "title": "09_General_Settings \u2014 Chart of Accounts Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/291d30c7ec0d40c1b99ea7fa32ef895a/291d30c7ec0d40c1b99ea7fa32ef895a.html",
+    "bytes": 24826,
+    "sha256": "2bd4a19e09595e130d6c380369df760a01588b1335f8f79da86297ea08c462e9"
+   },
+   "image": {
+    "path": "screens/291d30c7ec0d40c1b99ea7fa32ef895a/291d30c7ec0d40c1b99ea7fa32ef895a.png",
+    "bytes": 397230,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "2db3eb48a1bb59ef0964e3358fbd1454edc56e673e7fc8aaacadb2f32e165e35"
+   }
+  },
+  {
+   "screen_id": "1d39bc8ed6ec4e2f89b8233f06d1aed4",
+   "title": "09_General_Settings \u2014 Integrations Section Selected",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/1d39bc8ed6ec4e2f89b8233f06d1aed4/1d39bc8ed6ec4e2f89b8233f06d1aed4.html",
+    "bytes": 21604,
+    "sha256": "2b675c274e64de964ef53cd90bbe16c4c00ae810c3b7ebecd29790306cba3c10"
+   },
+   "image": {
+    "path": "screens/1d39bc8ed6ec4e2f89b8233f06d1aed4/1d39bc8ed6ec4e2f89b8233f06d1aed4.png",
+    "bytes": 329252,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "bd75a26bc2ed8abc032a7a13aff45711b6a8eede0ccf37a3ab3c0f3a8e1aaf3f"
+   }
+  },
+  {
+   "screen_id": "367c531711034fd9abaa505ed93330e5",
+   "title": "09_General_Settings \u2014 Loading",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/367c531711034fd9abaa505ed93330e5/367c531711034fd9abaa505ed93330e5.html",
+    "bytes": 19627,
+    "sha256": "576ac38e5d984b7711306e413009e4f465be4f4db517465970caee110e949378"
+   },
+   "image": {
+    "path": "screens/367c531711034fd9abaa505ed93330e5/367c531711034fd9abaa505ed93330e5.png",
+    "bytes": 392309,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "9acd0745d3626d3203d20f64351b93c70096a697f8beaff313c549e2eb1d631f"
+   }
+  },
+  {
+   "screen_id": "880952b285394d83aa3feb8a5c5434c3",
+   "title": "09_General_Settings \u2014 Permission/Access Restricted",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/880952b285394d83aa3feb8a5c5434c3/880952b285394d83aa3feb8a5c5434c3.html",
+    "bytes": 16980,
+    "sha256": "4eabffbc91856a8b9275a0d359d40b76892758d2128438a7d13fad22f7bd98e1"
+   },
+   "image": {
+    "path": "screens/880952b285394d83aa3feb8a5c5434c3/880952b285394d83aa3feb8a5c5434c3.png",
+    "bytes": 211667,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "d2664503f4de48f365c125aff737e0ad2bb6111276f31578b6640d5292e5c361"
+   }
+  },
+  {
+   "screen_id": "42de9381742743f3952a1410a31b2b59",
+   "title": "09_General_Settings \u2014 Unavailable Section",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/42de9381742743f3952a1410a31b2b59/42de9381742743f3952a1410a31b2b59.html",
+    "bytes": 19423,
+    "sha256": "5f3105b1013838316821ca241583e6d9913f57c012ab03c25f42926f354e4b90"
+   },
+   "image": {
+    "path": "screens/42de9381742743f3952a1410a31b2b59/42de9381742743f3952a1410a31b2b59.png",
+    "bytes": 258886,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "e387423f20b77f5afaa73d91b0a03858f71ec7a95936e1b7f2400237311c8bae"
+   }
+  },
+  {
+   "screen_id": "b2d127cbc3784ef0b8ebcc906c72bcd7",
+   "title": "09_General_Settings \u2014 Navigation State to Existing Settings Pages",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/b2d127cbc3784ef0b8ebcc906c72bcd7/b2d127cbc3784ef0b8ebcc906c72bcd7.html",
+    "bytes": 26568,
+    "sha256": "9e25d2507e1627dc72e357868d618b7d5575c25653ea8b299087b3833fec5276"
+   },
+   "image": {
+    "path": "screens/b2d127cbc3784ef0b8ebcc906c72bcd7/b2d127cbc3784ef0b8ebcc906c72bcd7.png",
+    "bytes": 356745,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "2caf3e97143f2b6578f6774d7489c9437ee8c5f9cf5e91d2819fce55b5703c0a"
+   }
+  },
+  {
+   "screen_id": "92b4566a57b343dba413c54b3bb962bf",
+   "title": "10_Billing_and_Usage \u2014 Current Subscription Overview",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/92b4566a57b343dba413c54b3bb962bf/92b4566a57b343dba413c54b3bb962bf.html",
+    "bytes": 23987,
+    "sha256": "ca5adfa5fc7c076390cc470138161a0198030659c2cfbda735fa6d1ea5db6527"
+   },
+   "image": {
+    "path": "screens/92b4566a57b343dba413c54b3bb962bf/92b4566a57b343dba413c54b3bb962bf.png",
+    "bytes": 378187,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "3e370f9a881b427dbb0810a5b0235006a39d9ac838f28e90cae0c39b34c417a6"
+   }
+  },
+  {
+   "screen_id": "2049def5c26b4c73a5e6d02257a65ea8",
+   "title": "10_Billing_and_Usage \u2014 Usage Summary",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/2049def5c26b4c73a5e6d02257a65ea8/2049def5c26b4c73a5e6d02257a65ea8.html",
+    "bytes": 25362,
+    "sha256": "bca46abf8c6f656c9c7f096cf36f1350180d6820bc69622e585cf31230b44805"
+   },
+   "image": {
+    "path": "screens/2049def5c26b4c73a5e6d02257a65ea8/2049def5c26b4c73a5e6d02257a65ea8.png",
+    "bytes": 346912,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "880c2123e633b4aa666e4246a69c527851ab5206994044f24b32542399f6518c"
+   }
+  },
+  {
+   "screen_id": "ab17a00ef8d1460189941d734be76861",
+   "title": "10_Billing_and_Usage \u2014 Default Overview",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/ab17a00ef8d1460189941d734be76861/ab17a00ef8d1460189941d734be76861.html",
+    "bytes": 24276,
+    "sha256": "1cb50136f614e3feacfd745dc5aed12f0c6efdaba3e85141d8d452328b3d592f"
+   },
+   "image": {
+    "path": "screens/ab17a00ef8d1460189941d734be76861/ab17a00ef8d1460189941d734be76861.png",
+    "bytes": 375653,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "e26a3acdf402485cb08dd097488d60331585e1b10cf0d81655f4efe8abe780a6"
+   }
+  },
+  {
+   "screen_id": "5ad4042e0c5b464f8ed027a80175b1e8",
+   "title": "10_Billing_and_Usage \u2014 Usage Details",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2174
+   },
+   "html": {
+    "path": "screens/5ad4042e0c5b464f8ed027a80175b1e8/5ad4042e0c5b464f8ed027a80175b1e8.html",
+    "bytes": 37457,
+    "sha256": "26163137d0ee31761fa61e1d6d296d370ff5c4d002b19c4ff777e7a20ca8a999"
+   },
+   "image": {
+    "path": "screens/5ad4042e0c5b464f8ed027a80175b1e8/5ad4042e0c5b464f8ed027a80175b1e8.png",
+    "bytes": 496704,
+    "w": 2560,
+    "h": 2174,
+    "sha256": "478c35b6509b93001e71cb9e2506601c69bca83be5a24b211571f1d4c7869faf"
+   }
+  },
+  {
+   "screen_id": "68ec0cdaf3794a5fbd821fc1fde9fbaf",
+   "title": "10_Billing_and_Usage \u2014 Approaching Usage Limit",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2228
+   },
+   "html": {
+    "path": "screens/68ec0cdaf3794a5fbd821fc1fde9fbaf/68ec0cdaf3794a5fbd821fc1fde9fbaf.html",
+    "bytes": 34714,
+    "sha256": "9b25189c0d351d18081949b929154caa6bd0c3d884edb4209849a2c6f437e6dd"
+   },
+   "image": {
+    "path": "screens/68ec0cdaf3794a5fbd821fc1fde9fbaf/68ec0cdaf3794a5fbd821fc1fde9fbaf.png",
+    "bytes": 521279,
+    "w": 2560,
+    "h": 2228,
+    "sha256": "83b336f3abde2128a92a9ac6d522a75a316f5f9f84ef8e586d1cc79bc70502db"
+   }
+  },
+  {
+   "screen_id": "2fd5a951315648eba1f1930e355eadda",
+   "title": "10_Billing_and_Usage \u2014 No Billing Information Available",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/2fd5a951315648eba1f1930e355eadda/2fd5a951315648eba1f1930e355eadda.html",
+    "bytes": 17607,
+    "sha256": "e24ff3e4cce47d83a9fb629dabbf137952fd1f13bd257ef1f6ee95ce142ece36"
+   },
+   "image": {
+    "path": "screens/2fd5a951315648eba1f1930e355eadda/2fd5a951315648eba1f1930e355eadda.png",
+    "bytes": 234996,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "2bff7c1b8fcf92f64e2db6a14d21cd8c0112aaa59fb7b152de8ad2d1afa902dd"
+   }
+  },
+  {
+   "screen_id": "3eaeb4d8fb674e75ad0358ad05e2ab66",
+   "title": "10_Billing_and_Usage \u2014 Usage Limit Reached",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2254
+   },
+   "html": {
+    "path": "screens/3eaeb4d8fb674e75ad0358ad05e2ab66/3eaeb4d8fb674e75ad0358ad05e2ab66.html",
+    "bytes": 27963,
+    "sha256": "f90c38defee296402bb48d80266c91cae4b95c8d4d6beca2201c56fc63fde7c8"
+   },
+   "image": {
+    "path": "screens/3eaeb4d8fb674e75ad0358ad05e2ab66/3eaeb4d8fb674e75ad0358ad05e2ab66.png",
+    "bytes": 462388,
+    "w": 2560,
+    "h": 2254,
+    "sha256": "26d4f4b0e63b6e926284ad0f3bdd9c443b98cd50cb83cbc9f8dd049b5203ba17"
+   }
+  },
+  {
+   "screen_id": "01b2cf6580964c67842be7d5f66badb2",
+   "title": "10_Billing_and_Usage \u2014 Loading",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/01b2cf6580964c67842be7d5f66badb2/01b2cf6580964c67842be7d5f66badb2.html",
+    "bytes": 23853,
+    "sha256": "27f65b5ac44db8c5649d96644c90dcf44160373cd3241794e2370e9c30a3f5ae"
+   },
+   "image": {
+    "path": "screens/01b2cf6580964c67842be7d5f66badb2/01b2cf6580964c67842be7d5f66badb2.png",
+    "bytes": 539964,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "b0471e0901e62b845d97dc5aaddedd9e80cea25666daa856c401d3f0ae4cbfe8"
+   }
+  },
+  {
+   "screen_id": "4996c4edc4444723963749758b53d97a",
+   "title": "10_Billing_and_Usage \u2014 Billing History (Provisional)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/4996c4edc4444723963749758b53d97a/4996c4edc4444723963749758b53d97a.html",
+    "bytes": 30167,
+    "sha256": "a8ebadd7333f35cf62c20bf17f30f621f9a62d30b5f886ad3748ab1e74c46175"
+   },
+   "image": {
+    "path": "screens/4996c4edc4444723963749758b53d97a/4996c4edc4444723963749758b53d97a.png",
+    "bytes": 433588,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "7fb7403d6f7221876f54046a565616bab985ca8aadbb3cc87d7f5a469a141ff7"
+   }
+  },
+  {
+   "screen_id": "0c88a168d76943318cfb6d5f535311b9",
+   "title": "10_Billing_and_Usage \u2014 Loading Failure",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2048
+   },
+   "html": {
+    "path": "screens/0c88a168d76943318cfb6d5f535311b9/0c88a168d76943318cfb6d5f535311b9.html",
+    "bytes": 19790,
+    "sha256": "da95cc179d0cbd405236cfe69c23bc3eee0b4c443e64930f5c09df517b487800"
+   },
+   "image": {
+    "path": "screens/0c88a168d76943318cfb6d5f535311b9/0c88a168d76943318cfb6d5f535311b9.png",
+    "bytes": 242119,
+    "w": 2560,
+    "h": 2048,
+    "sha256": "ac0cc364b6d90b4cf1b0e756ba7576acc33602e5790ef6ecbed1403f38fa637c"
+   }
+  },
+  {
+   "screen_id": "f1ccc2cf7fac4a9c88171afab089419c",
+   "title": "10_Billing_and_Usage \u2014 Plan Details (Provisional)",
+   "type": "DESIGN",
+   "declared": {
+    "w": 2560,
+    "h": 2888
+   },
+   "html": {
+    "path": "screens/f1ccc2cf7fac4a9c88171afab089419c/f1ccc2cf7fac4a9c88171afab089419c.html",
+    "bytes": 33281,
+    "sha256": "d9a907c3a87e4032ff6e1c262db5fb4eddda3cd9cf7978b29d9e7fc230f9adce"
+   },
+   "image": {
+    "path": "screens/f1ccc2cf7fac4a9c88171afab089419c/f1ccc2cf7fac4a9c88171afab089419c.png",
+    "bytes": 665212,
+    "w": 2560,
+    "h": 2888,
+    "sha256": "d0140b64c24a25e02c4c757f8aed302774d5cca82bde07a15c21bd46a71e70ef"
+   }
+  },
+  {
+   "screen_id": "b82bcae928a84c7e95db4df053abbcce",
+   "title": "Mobile Work Queue \u2014 Invoices",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 2082
+   },
+   "html": {
+    "path": "screens/b82bcae928a84c7e95db4df053abbcce/b82bcae928a84c7e95db4df053abbcce.html",
+    "bytes": 20360,
+    "sha256": "0f5caa93aae99aefd54923a9f702397255e5f00c8a9b38f5ef5331673772cfd3"
+   },
+   "image": {
+    "path": "screens/b82bcae928a84c7e95db4df053abbcce/b82bcae928a84c7e95db4df053abbcce.png",
+    "bytes": 216214,
+    "w": 780,
+    "h": 2082,
+    "sha256": "4349c8167f008911756b3f7676e675dc13fb9cc8bb88e6053e79ddbced164789"
+   }
+  },
+  {
+   "screen_id": "ada6083d34574d51a99443f992512bbe",
+   "title": "Mobile Work Queue \u2014 Invoices",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 2062
+   },
+   "html": {
+    "path": "screens/ada6083d34574d51a99443f992512bbe/ada6083d34574d51a99443f992512bbe.html",
+    "bytes": 18859,
+    "sha256": "2224e8be13721d0c028e3324800822b3bc34f8a2f18145a6df079a31e6bd75e0"
+   },
+   "image": {
+    "path": "screens/ada6083d34574d51a99443f992512bbe/ada6083d34574d51a99443f992512bbe.png",
+    "bytes": 150097,
+    "w": 780,
+    "h": 1688,
+    "sha256": "3222f801a453a6a77177558e8f0d1af02cca786b645cdc5e8f1c273a6185f259"
+   }
+  },
+  {
+   "screen_id": "032358c241c843fd8ba4058c57725655",
+   "title": "Mobile Document Intelligence \u2014 Capture Review",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 1990
+   },
+   "html": {
+    "path": "screens/032358c241c843fd8ba4058c57725655/032358c241c843fd8ba4058c57725655.html",
+    "bytes": 19039,
+    "sha256": "c0210a8bf4b33dc945f11258b730474fa19343fefdcdefe853b62700b67f3b85"
+   },
+   "image": {
+    "path": "screens/032358c241c843fd8ba4058c57725655/032358c241c843fd8ba4058c57725655.png",
+    "bytes": 90639,
+    "w": 780,
+    "h": 1688,
+    "sha256": "a9ce8719ba9fe58e8332530c99527318aabd85cfc5469669e72ca2688d883af4"
+   }
+  },
+  {
+   "screen_id": "e595c8502a484eba907cf9b78b4781c5",
+   "title": "Mobile AP Exception Triage",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 1768
+   },
+   "html": {
+    "path": "screens/e595c8502a484eba907cf9b78b4781c5/e595c8502a484eba907cf9b78b4781c5.html",
+    "bytes": 15528,
+    "sha256": "0a9b48e152bd038b5844f66930c58a61a08af169350e72c9dee1846e84daf317"
+   },
+   "image": {
+    "path": "screens/e595c8502a484eba907cf9b78b4781c5/e595c8502a484eba907cf9b78b4781c5.png",
+    "bytes": 101230,
+    "w": 780,
+    "h": 1688,
+    "sha256": "6e0d97afb1862110ec826122c0bc7bc0c8dc85c5ff1b4c9e7e52ec8cad6c68fa"
+   }
+  },
+  {
+   "screen_id": "c891862d04d243b2a4d1166e0832eeeb",
+   "title": "Mobile Approval Decision \u2014 Invoice",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 1768
+   },
+   "html": {
+    "path": "screens/c891862d04d243b2a4d1166e0832eeeb/c891862d04d243b2a4d1166e0832eeeb.html",
+    "bytes": 17898,
+    "sha256": "98fc43289c10f6379b6f9eecde92aa6c43945266a46fb06609e49b70d390432f"
+   },
+   "image": {
+    "path": "screens/c891862d04d243b2a4d1166e0832eeeb/c891862d04d243b2a4d1166e0832eeeb.png",
+    "bytes": 101716,
+    "w": 780,
+    "h": 1688,
+    "sha256": "80814de9dd4e51d314b32f02cdd84c3aebac98029d1076bfef38620f782cb912"
+   }
+  },
+  {
+   "screen_id": "93300ed6faea440c8a13e3ca15b12d3b",
+   "title": "Mobile Work Queue \u2014 Exceptions",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 1872
+   },
+   "html": {
+    "path": "screens/93300ed6faea440c8a13e3ca15b12d3b/93300ed6faea440c8a13e3ca15b12d3b.html",
+    "bytes": 24867,
+    "sha256": "763ecc4f72b0b5ac3fe2b835fce78188b21ba6bf0309c2b65847ead65ecee79d"
+   },
+   "image": {
+    "path": "screens/93300ed6faea440c8a13e3ca15b12d3b/93300ed6faea440c8a13e3ca15b12d3b.png",
+    "bytes": 195049,
+    "w": 780,
+    "h": 1872,
+    "sha256": "f8e77a0b6e30952e7e69eb8a6a02e01772f904a54e634b41f595522bd50a4e67"
+   }
+  },
+  {
+   "screen_id": "57fdf63ed09f48478aa477a3abce2519",
+   "title": "Mobile Work Queue \u2014 Approvals",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 2316
+   },
+   "html": {
+    "path": "screens/57fdf63ed09f48478aa477a3abce2519/57fdf63ed09f48478aa477a3abce2519.html",
+    "bytes": 20484,
+    "sha256": "fc8cbc7cd60436cb212bf5932bb99daa5890c449881c2559d606d9bd288214c2"
+   },
+   "image": {
+    "path": "screens/57fdf63ed09f48478aa477a3abce2519/57fdf63ed09f48478aa477a3abce2519.png",
+    "bytes": 229525,
+    "w": 780,
+    "h": 2316,
+    "sha256": "dcf5cdd59205c7cb341f0b428fb7b5ada18b93646febdc7718d6c3d0b5844201"
+   }
+  },
+  {
+   "screen_id": "373e3692f7004179b152b727b454e7db",
+   "title": "Mobile Work Queue \u2014 Approvals",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 2364
+   },
+   "html": {
+    "path": "screens/373e3692f7004179b152b727b454e7db/373e3692f7004179b152b727b454e7db.html",
+    "bytes": 26604,
+    "sha256": "f55f81d555506105671ecf8517749c373b2dc08e1c1463be85634a3869129470"
+   },
+   "image": {
+    "path": "screens/373e3692f7004179b152b727b454e7db/373e3692f7004179b152b727b454e7db.png",
+    "bytes": 235612,
+    "w": 780,
+    "h": 2364,
+    "sha256": "b2bb4bcdbe4b973300514d30f60fde36f2c2038a1dfbf65965f5fc90f53f894b"
+   }
+  },
+  {
+   "screen_id": "bb37b577ceca435fb95aa77298a6abd6",
+   "title": "Mobile Invoice Upload & Intake",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 2310
+   },
+   "html": {
+    "path": "screens/bb37b577ceca435fb95aa77298a6abd6/bb37b577ceca435fb95aa77298a6abd6.html",
+    "bytes": 15666,
+    "sha256": "ee02c09fbd729282e715291cefb5f99aca093460c7944f339da6c383343d666b"
+   },
+   "image": {
+    "path": "screens/bb37b577ceca435fb95aa77298a6abd6/bb37b577ceca435fb95aa77298a6abd6.png",
+    "bytes": 103878,
+    "w": 780,
+    "h": 1688,
+    "sha256": "5caa8a38e2c4fcd586f62e114df114a0b23e2a5408b43fc40a8776cf7d9e15d1"
+   }
+  },
+  {
+   "screen_id": "8d55f5b4f42b4ac88a0ad3ab5bd9469b",
+   "title": "Mobile Supplier Profile \u2014 Overview",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 1768
+   },
+   "html": {
+    "path": "screens/8d55f5b4f42b4ac88a0ad3ab5bd9469b/8d55f5b4f42b4ac88a0ad3ab5bd9469b.html",
+    "bytes": 12805,
+    "sha256": "71d21e068859a99bbf3e6ca507d78cf6711ee9f813f01ae4013e19c74431735c"
+   },
+   "image": {
+    "path": "screens/8d55f5b4f42b4ac88a0ad3ab5bd9469b/8d55f5b4f42b4ac88a0ad3ab5bd9469b.png",
+    "bytes": 60269,
+    "w": 780,
+    "h": 1688,
+    "sha256": "63bb7491ba63b70f494102e5710fa232d090e284fce6b2298a016cb868afd64c"
+   }
+  },
+  {
+   "screen_id": "6395ac6ea46842d4b89c6a6934fe545d",
+   "title": "Mobile Purchase Order \u2014 Receipt Evidence",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 1768
+   },
+   "html": {
+    "path": "screens/6395ac6ea46842d4b89c6a6934fe545d/6395ac6ea46842d4b89c6a6934fe545d.html",
+    "bytes": 10883,
+    "sha256": "f260df4f3b97fa0448b78783779aa6113ee3b2c948f57c975dd4bcaf2fa0ea32"
+   },
+   "image": {
+    "path": "screens/6395ac6ea46842d4b89c6a6934fe545d/6395ac6ea46842d4b89c6a6934fe545d.png",
+    "bytes": 102376,
+    "w": 780,
+    "h": 1688,
+    "sha256": "59795efcb1eb86bafebf3b24234d503c54363307c0dae70ccfc8e46d99108b10"
+   }
+  },
+  {
+   "screen_id": "8656b081ff15425a825bf9401fcaa4da",
+   "title": "Mobile AP Aging \u2014 Outstanding Balance",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 2772
+   },
+   "html": {
+    "path": "screens/8656b081ff15425a825bf9401fcaa4da/8656b081ff15425a825bf9401fcaa4da.html",
+    "bytes": 18472,
+    "sha256": "285cec667617aa8bfcc24b42c7b981b9d29d3f140f658cf2a0e9461ca0229cb7"
+   },
+   "image": {
+    "path": "screens/8656b081ff15425a825bf9401fcaa4da/8656b081ff15425a825bf9401fcaa4da.png",
+    "bytes": 178423,
+    "w": 780,
+    "h": 2772,
+    "sha256": "1cb590347b629b7f38d2f8c664c3b6e74137015fdd715a816832e174f9c688e5"
+   }
+  },
+  {
+   "screen_id": "ffcc77e2d3544b47b340a8a05fc051b6",
+   "title": "Mobile AP Aging \u2014 Outstanding Balance",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 2550
+   },
+   "html": {
+    "path": "screens/ffcc77e2d3544b47b340a8a05fc051b6/ffcc77e2d3544b47b340a8a05fc051b6.html",
+    "bytes": 18999,
+    "sha256": "afce2253b8851730960b42ef758b5c43f72507240b971e5b3bbd471b2f581d91"
+   },
+   "image": {
+    "path": "screens/ffcc77e2d3544b47b340a8a05fc051b6/ffcc77e2d3544b47b340a8a05fc051b6.png",
+    "bytes": 105037,
+    "w": 780,
+    "h": 1688,
+    "sha256": "08bb0a89e2fa6474e001abbc999f51098f122b5d9863762a16ce6bd1a619641c"
+   }
+  },
+  {
+   "screen_id": "3580985ba89a4de589952b5b52c02f20",
+   "title": "Mobile Invoice Detail \u2014 AP Processing",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 2910
+   },
+   "html": {
+    "path": "screens/3580985ba89a4de589952b5b52c02f20/3580985ba89a4de589952b5b52c02f20.html",
+    "bytes": 24438,
+    "sha256": "dbdad1c213a4288575a2718c0658045347d4019fa7536a9feb8fec3519cd425a"
+   },
+   "image": {
+    "path": "screens/3580985ba89a4de589952b5b52c02f20/3580985ba89a4de589952b5b52c02f20.png",
+    "bytes": 103404,
+    "w": 780,
+    "h": 1688,
+    "sha256": "4efbffe673bf342d74d6b571bf67ff39ccc8110e55b6958b0b7b968347ae540e"
+   }
+  },
+  {
+   "screen_id": "3c074485257340e9a7a8730ac2f9e921",
+   "title": "Mobile AP Insights",
+   "type": "DESIGN",
+   "declared": {
+    "w": 780,
+    "h": 3492
+   },
+   "html": {
+    "path": "screens/3c074485257340e9a7a8730ac2f9e921/3c074485257340e9a7a8730ac2f9e921.html",
+    "bytes": 20552,
+    "sha256": "6c143d448a35be9b1953b51a9f7ac3623f6b29c0e5b20ed811368b79de6e6764"
+   },
+   "image": {
+    "path": "screens/3c074485257340e9a7a8730ac2f9e921/3c074485257340e9a7a8730ac2f9e921.png",
+    "bytes": 232556,
+    "w": 780,
+    "h": 3492,
+    "sha256": "7763e5bbd70b4e7e79dff3edf03a490fc001fe85023de6078e9b22c3295becfe"
+   }
+  }
+ ]
+}

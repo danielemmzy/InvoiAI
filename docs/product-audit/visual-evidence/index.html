@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvoiAI — Stitch visual evidence, batch 01</title>
+<style>
+ :root { --ink:#10152d; --muted:#5d6886; --line:#dce3f7; --accent:#315cf6; --bg:#f5f7ff; }
+ * { box-sizing:border-box; }
+ body { margin:0; padding:20px; font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+ h1 { font-size:clamp(20px,4vw,28px); margin:0 0 4px; }
+ .lede { color:var(--muted); font-size:13px; line-height:1.6; max-width:70ch; margin:0 0 18px; }
+ .shell { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); gap:16px; }
+ .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:0 8px 24px rgba(16,21,45,.06); }
+ .card h2 { font-size:16px; margin:0 0 6px; }
+ .fam { display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px; background:#eef2ff; color:var(--accent); font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; vertical-align:2px; }
+ .meta { color:var(--muted); font-size:11px; margin:0 0 12px; overflow-wrap:anywhere; }
+ code { background:#f2f5ff; padding:1px 5px; border-radius:5px; font-size:11px; }
+ .shots { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+ figure { margin:0; }
+ img { width:100%; height:auto; border:1px solid var(--line); border-radius:8px; display:block; background:#fff; }
+ figcaption { font-size:10px; color:var(--muted); margin-top:4px; }
+ table.metrics { width:100%; border-collapse:collapse; margin-top:12px; font-size:11px; }
+ table.metrics th, table.metrics td { border-top:1px solid var(--line); padding:5px 4px; text-align:left; vertical-align:top; }
+ table.metrics th { color:var(--muted); font-weight:600; }
+ .note { font-size:11px; color:var(--muted); margin:10px 0 0; }
+ @media (max-width:520px) { .shots { grid-template-columns:1fr; } body { padding:12px; } }
+</style></head>
+<body>
+  <h1>InvoiAI — Stitch visual evidence, batch 01</h1>
+  <p class="lede">
+    Four approved Stitch screens from the families assigned to this agent (07 Password Reset, 08 Email Verification,
+    09 General Settings, 10 Billing &amp; Usage), compared against the real rendered Next.js routes. Every image is an
+    actual Playwright capture of the running application or the actual exported Stitch artifact — none is generated or
+    approximated. Captures use intercepted BFF fixtures with synthetic data, so this is fixture-backed verification,
+    not authenticated backend acceptance. Reference artifacts and per-screen checksums:
+    <a href="stitch-manifest.json">stitch-manifest.json</a>.
+  </p>
+  <div class="shell">
+    <article class="card">
+      <header>
+        <h2>Default Landing <span class="fam">09_General_Settings</span></h2>
+        <p class="meta"><code>/dashboard/settings</code> · Stitch <code>a7cd9d04d5604e1a83dc4bd1b3d7e522</code> · 2560×2048 (captured at 1280x1024 CSS, DPR 2)</p>
+      </header>
+      <div class="shots">
+        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/01-stitch-original.png" alt="Stitch reference"><figcaption>01 · Stitch original</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/03-implemented.png" alt="Implemented screen"><figcaption>03 · Implemented</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/06-side-by-side.png" alt="Side by side"><figcaption>06 · Side by side</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/04-overlay.png" alt="Overlay"><figcaption>04 · Overlay</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/05-pixel-difference.png" alt="Pixel difference"><figcaption>05 · Pixel difference</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/02-before.png" alt="Before correction"><figcaption>02 · Before correction</figcaption></figure>
+      </div>
+      <table class="metrics">
+        <tr><th>Mean abs. channel difference</th><td>52.166</td>
+            <th>Pixels &gt; 24</th><td>24.99%</td>
+            <th>Pixels &gt; 64</th><td>22.26%</td></tr>
+        <tr><th>Reference heading</th><td colspan="2"><code>Settings</code> · 32px / 600</td>
+            <th>Implemented heading</th><td colspan="2"><code>Settings center</code> · 53.76px / 400</td></tr>
+        <tr><th>Reference sidebar</th><td colspan="5">240px · rgb(255, 255, 255)</td></tr>
+        <tr><th>Implemented sidebar</th><td colspan="5">244px · rgb(16, 21, 45)</td></tr>
+        <tr><th>Reference header height</th><td colspan="2">64px</td>
+            <th>Implemented header height</th><td colspan="2">72px</td></tr>
+      </table>
+      <p class="note">Fixture-backed capture (intercepted BFF, synthetic data) — not authenticated backend acceptance. Full numbers: <a href="batch-01/09-general-settings/default-landing/verification.json">verification.json</a>.</p>
+    </article>
+    <article class="card">
+      <header>
+        <h2>Default Form <span class="fam">07_Password_Reset</span></h2>
+        <p class="meta"><code>/reset-password?recovery_token=synthetic-recovery-token</code> · Stitch <code>5300b47d5a56409393d4aebf15ae686f</code> · 2560×2048 (captured at 1280x1024 CSS, DPR 2)</p>
+      </header>
+      <div class="shots">
+        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/01-stitch-original.png" alt="Stitch reference"><figcaption>01 · Stitch original</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/03-implemented.png" alt="Implemented screen"><figcaption>03 · Implemented</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/06-side-by-side.png" alt="Side by side"><figcaption>06 · Side by side</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/04-overlay.png" alt="Overlay"><figcaption>04 · Overlay</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/05-pixel-difference.png" alt="Pixel difference"><figcaption>05 · Pixel difference</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/02-before.png" alt="Before correction"><figcaption>02 · Before correction</figcaption></figure>
+      </div>
+      <table class="metrics">
+        <tr><th>Mean abs. channel difference</th><td>99.13</td>
+            <th>Pixels &gt; 24</th><td>45.79%</td>
+            <th>Pixels &gt; 64</th><td>44.25%</td></tr>
+        <tr><th>Reference heading</th><td colspan="2"><code>Set new password</code> · 24px / 600</td>
+            <th>Implemented heading</th><td colspan="2"><code>Create a new password</code> · 36px / 700</td></tr>
+        <tr><th>Reference sidebar</th><td colspan="5">—px · —</td></tr>
+        <tr><th>Implemented sidebar</th><td colspan="5">—px · —</td></tr>
+        <tr><th>Reference header height</th><td colspan="2">60px</td>
+            <th>Implemented header height</th><td colspan="2">—</td></tr>
+      </table>
+      <p class="note">Fixture-backed capture (intercepted BFF, synthetic data) — not authenticated backend acceptance. Full numbers: <a href="batch-01/07-password-reset/default-form/verification.json">verification.json</a>.</p>
+    </article>
+    <article class="card">
+      <header>
+        <h2>Default Code Entry <span class="fam">08_Email_Verification</span></h2>
+        <p class="meta"><code>/verify-email?email=owner%40northwind.example</code> · Stitch <code>527742fd58b14afd8fe70e97e6b1538f</code> · 2560×2048 (captured at 1280x1024 CSS, DPR 2)</p>
+      </header>
+      <div class="shots">
+        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/01-stitch-original.png" alt="Stitch reference"><figcaption>01 · Stitch original</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/03-implemented.png" alt="Implemented screen"><figcaption>03 · Implemented</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/06-side-by-side.png" alt="Side by side"><figcaption>06 · Side by side</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/04-overlay.png" alt="Overlay"><figcaption>04 · Overlay</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/05-pixel-difference.png" alt="Pixel difference"><figcaption>05 · Pixel difference</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/02-before.png" alt="Before correction"><figcaption>02 · Before correction</figcaption></figure>
+      </div>
+      <table class="metrics">
+        <tr><th>Mean abs. channel difference</th><td>99.465</td>
+            <th>Pixels &gt; 24</th><td>47.07%</td>
+            <th>Pixels &gt; 64</th><td>44.03%</td></tr>
+        <tr><th>Reference heading</th><td colspan="2"><code>Verify your email</code> · 24px / 600</td>
+            <th>Implemented heading</th><td colspan="2"><code>Enter your code.</code> · 48px / 400</td></tr>
+        <tr><th>Reference sidebar</th><td colspan="5">—px · —</td></tr>
+        <tr><th>Implemented sidebar</th><td colspan="5">552px · rgb(16, 21, 45)</td></tr>
+        <tr><th>Reference header height</th><td colspan="2">—</td>
+            <th>Implemented header height</th><td colspan="2">—</td></tr>
+      </table>
+      <p class="note">Fixture-backed capture (intercepted BFF, synthetic data) — not authenticated backend acceptance. Full numbers: <a href="batch-01/08-email-verification/default-code-entry/verification.json">verification.json</a>.</p>
+    </article>
+    <article class="card">
+      <header>
+        <h2>Default Overview <span class="fam">10_Billing_and_Usage</span></h2>
+        <p class="meta"><code>/dashboard/billing</code> · Stitch <code>ab17a00ef8d1460189941d734be76861</code> · 2560×2048 (captured at 1280x1024 CSS, DPR 2)</p>
+      </header>
+      <div class="shots">
+        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/01-stitch-original.png" alt="Stitch reference"><figcaption>01 · Stitch original</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/03-implemented.png" alt="Implemented screen"><figcaption>03 · Implemented</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/06-side-by-side.png" alt="Side by side"><figcaption>06 · Side by side</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/04-overlay.png" alt="Overlay"><figcaption>04 · Overlay</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/05-pixel-difference.png" alt="Pixel difference"><figcaption>05 · Pixel difference</figcaption></figure>
+        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/02-before.png" alt="Before correction"><figcaption>02 · Before correction</figcaption></figure>
+      </div>
+      <table class="metrics">
+        <tr><th>Mean abs. channel difference</th><td>55.976</td>
+            <th>Pixels &gt; 24</th><td>48.34%</td>
+            <th>Pixels &gt; 64</th><td>21.69%</td></tr>
+        <tr><th>Reference heading</th><td colspan="2"><code>Billing &amp; Usage</code> · 24px / 600</td>
+            <th>Implemented heading</th><td colspan="2"><code>Billing &amp; Usage</code> · 38.4px / 750</td></tr>
+        <tr><th>Reference sidebar</th><td colspan="5">240px · rgb(255, 255, 255)</td></tr>
+        <tr><th>Implemented sidebar</th><td colspan="5">244px · rgb(16, 21, 45)</td></tr>
+        <tr><th>Reference header height</th><td colspan="2">64px</td>
+            <th>Implemented header height</th><td colspan="2">72px</td></tr>
+      </table>
+      <p class="note">Fixture-backed capture (intercepted BFF, synthetic data) — not authenticated backend acceptance. Full numbers: <a href="batch-01/10-billing-and-usage/default-overview/verification.json">verification.json</a>.</p>
+    </article></div>
+</body></html>

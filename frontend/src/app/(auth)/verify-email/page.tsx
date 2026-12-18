@@ -441,7 +441,7 @@ function VerifyEmailContent() {
           </p>
 
           <h1>
-            Enter your
+            Enter your{" "}
             <br />
             <span>code.</span>
           </h1>

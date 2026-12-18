@@ -1,0 +1,52 @@
+{
+  "slug": "10-billing-and-usage/default-overview",
+  "family": "10_Billing_and_Usage",
+  "state": "Default Overview",
+  "route": "/dashboard/billing",
+  "stitch_screen_id": "ab17a00ef8d1460189941d734be76861",
+  "stitch_title": "10_Billing_and_Usage — Default Overview",
+  "declared_dimensions": {
+    "width": 2560,
+    "height": 2048
+  },
+  "reference_image": {
+    "path": "screens/ab17a00ef8d1460189941d734be76861/ab17a00ef8d1460189941d734be76861.png",
+    "sha256": "e26a3acdf402485cb08dd097488d60331585e1b10cf0d81655f4efe8abe780a6",
+    "pixels": "2560x2048"
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "pixels": "2560x2048",
+    "data_source": "synthetic fixtures (intercepted BFF), unauthenticated backend"
+  },
+  "metrics": {
+    "mean_absolute_channel_difference": 55.976,
+    "percent_pixels_over_24": 48.34,
+    "percent_pixels_over_64": 21.69,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 466.01
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 169.584
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 101.81
+      }
+    ],
+    "note": "Differing fonts, dynamic values and real component rendering prevent zero. Judge material regions in 04/05/06."
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "02-before.png",
+    "03-implemented.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

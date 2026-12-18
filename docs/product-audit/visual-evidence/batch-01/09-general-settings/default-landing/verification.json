@@ -1,0 +1,52 @@
+{
+  "slug": "09-general-settings/default-landing",
+  "family": "09_General_Settings",
+  "state": "Default Landing",
+  "route": "/dashboard/settings",
+  "stitch_screen_id": "a7cd9d04d5604e1a83dc4bd1b3d7e522",
+  "stitch_title": "09_General_Settings — Default Landing",
+  "declared_dimensions": {
+    "width": 2560,
+    "height": 2048
+  },
+  "reference_image": {
+    "path": "screens/a7cd9d04d5604e1a83dc4bd1b3d7e522/a7cd9d04d5604e1a83dc4bd1b3d7e522.png",
+    "sha256": "74e6be91e76a9950c2d2b9e858deb0e0ff1492d58373a951790c2040a1bf5737",
+    "pixels": "2560x2048"
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "pixels": "2560x2048",
+    "data_source": "synthetic fixtures (intercepted BFF), unauthenticated backend"
+  },
+  "metrics": {
+    "mean_absolute_channel_difference": 52.166,
+    "percent_pixels_over_24": 24.99,
+    "percent_pixels_over_64": 22.26,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 434.294
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 158.042
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 94.881
+      }
+    ],
+    "note": "Differing fonts, dynamic values and real component rendering prevent zero. Judge material regions in 04/05/06."
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "02-before.png",
+    "03-implemented.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

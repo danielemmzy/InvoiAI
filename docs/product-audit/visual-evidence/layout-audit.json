@@ -1,0 +1,886 @@
+[
+  {
+    "slug": "09-general-settings/default-landing",
+    "reference_id": "a7cd9d04d5604e1a83dc4bd1b3d7e522",
+    "reference_title": "09_General_Settings — Default Landing",
+    "viewport_css": "1280x1024",
+    "reference": {
+      "title": "Settings — InvoiAI Enterprise AP",
+      "textSample": "account_balance_wallet InvoiAI Enterprise AP inbox Work Queue receipt_long Invoices warning Exceptions check_circle Approvals business Suppliers inventory_2 Purchase Orders & Receipts bar_chart Reports settings Settings ",
+      "bodyBackground": "rgb(247, 249, 255)",
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 240,
+          "h": 1024
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderRightColor": "rgb(220, 227, 247)",
+          "width": "240px",
+          "padding": "24px 16px",
+          "fontFamily": "\"DM Sans\", sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "w": 1040,
+          "h": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "height": "64px",
+          "borderBottomColor": "rgb(220, 227, 247)",
+          "padding": "0px 24px"
+        }
+      },
+      "main": {
+        "rect": {
+          "x": 240,
+          "y": 64,
+          "w": 1040,
+          "h": 960
+        }
+      },
+      "h1": {
+        "rect": {
+          "x": 272,
+          "y": 96,
+          "w": 976,
+          "h": 40
+        },
+        "text": "Settings",
+        "style": {
+          "fontFamily": "\"DM Sans\"",
+          "fontSize": "32px",
+          "fontWeight": "600",
+          "lineHeight": "40px",
+          "letterSpacing": "-0.64px",
+          "color": "rgb(21, 26, 50)"
+        }
+      },
+      "firstButton": {
+        "rect": {
+          "x": 1100,
+          "y": 10,
+          "w": 44,
+          "h": 44
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(93, 104, 134)",
+          "borderRadius": "8px",
+          "padding": "0px",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "minHeight": "auto"
+        }
+      },
+      "firstCard": {
+        "rect": null,
+        "style": null
+      },
+      "navItemCount": 9,
+      "scrollWidth": 1280,
+      "scrollHeight": 1024
+    },
+    "implementation": {
+      "title": "InvoiAI — AI Financial Operations",
+      "textSample": "InvoiAI WORKSPACE Overview Documents Receive document ACCOUNTS PAYABLE Work Queue AP control center Exceptions Approvals Purchase orders Vendors FINANCE Insights Reconciliation Integrations Billing Settings U free Northw",
+      "bodyBackground": "rgb(247, 249, 255)",
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 244,
+          "h": 1024
+        },
+        "style": {
+          "backgroundColor": "rgb(16, 21, 45)",
+          "borderRightColor": "rgba(255, 255, 255, 0.1)",
+          "width": "244px",
+          "padding": "12px 10px",
+          "fontFamily": "\"DM Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "w": 1060,
+          "h": 72
+        },
+        "style": {
+          "backgroundColor": "color(srgb 1 1 1 / 0.94)",
+          "height": "72px",
+          "borderBottomColor": "rgb(220, 227, 247)",
+          "padding": "0px 36px"
+        }
+      },
+      "main": {
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "w": 1060,
+          "h": 1374
+        }
+      },
+      "h1": {
+        "rect": {
+          "x": 258,
+          "y": 214,
+          "w": 542,
+          "h": 53
+        },
+        "text": "Settings center",
+        "style": {
+          "fontFamily": "\"Playfair Display\", Georgia, \"Times New Roman\", serif",
+          "fontSize": "53.76px",
+          "fontWeight": "400",
+          "lineHeight": "52.6848px",
+          "letterSpacing": "-1.7px",
+          "color": "rgb(23, 22, 20)"
+        }
+      },
+      "firstButton": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(107, 104, 96)",
+          "borderRadius": "6px",
+          "padding": "6px",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "minHeight": "0px"
+        }
+      },
+      "firstCard": {
+        "rect": {
+          "x": 25,
+          "y": 731,
+          "w": 17,
+          "h": 17
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "borderColor": "rgb(196, 206, 233)",
+          "padding": "0px",
+          "boxShadow": "none"
+        }
+      },
+      "navItemCount": 15,
+      "scrollWidth": 1280,
+      "scrollHeight": 1374
+    },
+    "colour_probes": [
+      {
+        "point": "topLeft",
+        "reference": "rgb(255,255,255)",
+        "implementation": "rgb(16,21,45)",
+        "distance": 395
+      },
+      {
+        "point": "sidebarUpper",
+        "reference": "rgb(255,255,255)",
+        "implementation": "rgb(16,21,45)",
+        "distance": 395
+      },
+      {
+        "point": "contentUpper",
+        "reference": "rgb(93,104,134)",
+        "implementation": "rgb(247,249,255)",
+        "distance": 244
+      },
+      {
+        "point": "contentMid",
+        "reference": "rgb(255,255,255)",
+        "implementation": "rgb(253,252,247)",
+        "distance": 9
+      },
+      {
+        "point": "contentLower",
+        "reference": "rgb(255,255,255)",
+        "implementation": "rgb(251,250,247)",
+        "distance": 10
+      },
+      {
+        "point": "bottomRight",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(247,249,255)",
+        "distance": 0
+      }
+    ],
+    "text_overlap": {
+      "reference_word_count": 25,
+      "implementation_word_count": 25,
+      "shared": 8,
+      "shared_sample": [
+        "invoiai",
+        "work",
+        "queue",
+        "exceptions",
+        "approvals",
+        "purchase",
+        "orders",
+        "settings"
+      ]
+    }
+  },
+  {
+    "slug": "07-password-reset/default-form",
+    "reference_id": "5300b47d5a56409393d4aebf15ae686f",
+    "reference_title": "07_Password_Reset — Default Form",
+    "viewport_css": "1280x1024",
+    "reference": {
+      "title": "Set new password — InvoiAI",
+      "textSample": "receipt_long InvoiAI ENTERPRISE AP Set new password Enter a new password for your InvoiAI account. New password visibility Confirm password visibility Reset password arrow_back Back to sign in",
+      "bodyBackground": "rgb(247, 249, 255)",
+      "sidebar": {
+        "rect": null,
+        "style": null
+      },
+      "header": {
+        "rect": {
+          "x": 453,
+          "y": 362,
+          "w": 374,
+          "h": 60
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "height": "60px",
+          "borderBottomColor": "rgb(229, 231, 235)",
+          "padding": "0px"
+        }
+      },
+      "main": {
+        "rect": {
+          "x": 420,
+          "y": 257,
+          "w": 440,
+          "h": 510
+        }
+      },
+      "h1": {
+        "rect": {
+          "x": 453,
+          "y": 362,
+          "w": 374,
+          "h": 32
+        },
+        "text": "Set new password",
+        "style": {
+          "fontFamily": "\"DM Sans\"",
+          "fontSize": "24px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.24px",
+          "color": "rgb(21, 26, 50)"
+        }
+      },
+      "firstButton": {
+        "rect": {
+          "x": 783,
+          "y": 470,
+          "w": 44,
+          "h": 44
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(93, 104, 134)",
+          "borderRadius": "0px 8px 8px 0px",
+          "padding": "0px",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "minHeight": "0px"
+        }
+      },
+      "firstCard": {
+        "rect": null,
+        "style": null
+      },
+      "navItemCount": 0,
+      "scrollWidth": 1280,
+      "scrollHeight": 1024
+    },
+    "implementation": {
+      "title": "InvoiAI — AI Financial Operations",
+      "textSample": "InvoiAI Choose a new key. Use a strong password you don't reuse elsewhere. Create a new password Choose at least 8 characters. The reset link must still be valid. This link is missing its reset token. Open it directly fr",
+      "bodyBackground": "rgb(247, 249, 255)",
+      "sidebar": {
+        "rect": null,
+        "style": null
+      },
+      "header": {
+        "rect": null,
+        "style": null
+      },
+      "main": {
+        "rect": {
+          "x": 588,
+          "y": 18,
+          "w": 674,
+          "h": 988
+        }
+      },
+      "h1": {
+        "rect": {
+          "x": 743,
+          "y": 314,
+          "w": 364,
+          "h": 37
+        },
+        "text": "Create a new password",
+        "style": {
+          "fontFamily": "\"DM Sans\", Arial, sans-serif",
+          "fontSize": "36px",
+          "fontWeight": "700",
+          "lineHeight": "37.44px",
+          "letterSpacing": "-1.98px",
+          "color": "rgb(16, 21, 45)"
+        }
+      },
+      "firstButton": {
+        "rect": {
+          "x": 743,
+          "y": 660,
+          "w": 364,
+          "h": 50
+        },
+        "style": {
+          "backgroundColor": "rgb(16, 21, 45)",
+          "color": "rgb(255, 255, 255)",
+          "borderRadius": "12px",
+          "padding": "0px",
+          "fontSize": "16px",
+          "fontWeight": "700",
+          "minHeight": "0px"
+        }
+      },
+      "firstCard": {
+        "rect": {
+          "x": 66,
+          "y": 66,
+          "w": 456,
+          "h": 36
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "borderColor": "rgb(255, 255, 255)",
+          "padding": "0px",
+          "boxShadow": "none"
+        }
+      },
+      "navItemCount": 0,
+      "scrollWidth": 1280,
+      "scrollHeight": 1024
+    },
+    "colour_probes": [
+      {
+        "point": "topLeft",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(238,242,255)",
+        "distance": 11
+      },
+      {
+        "point": "sidebarUpper",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(16,21,45)",
+        "distance": 387
+      },
+      {
+        "point": "contentUpper",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(254,254,255)",
+        "distance": 9
+      },
+      {
+        "point": "contentMid",
+        "reference": "rgb(255,255,255)",
+        "implementation": "rgb(254,254,255)",
+        "distance": 1
+      },
+      {
+        "point": "contentLower",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(254,254,255)",
+        "distance": 9
+      },
+      {
+        "point": "bottomRight",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(236,240,253)",
+        "distance": 14
+      }
+    ],
+    "text_overlap": {
+      "reference_word_count": 14,
+      "implementation_word_count": 19,
+      "shared": 3,
+      "shared_sample": [
+        "invoiai",
+        "password",
+        "reset"
+      ]
+    }
+  },
+  {
+    "slug": "08-email-verification/default-code-entry",
+    "reference_id": "527742fd58b14afd8fe70e97e6b1538f",
+    "reference_title": "08_Email_Verification — Default Code Entry",
+    "viewport_css": "1280x1024",
+    "reference": {
+      "title": "Verify your email — InvoiAI",
+      "textSample": "receipt_long InvoiAI mail Verify your email We sent a 6-digit verification code to elena.vance@acmecorp.com. Enter it below to continue. 6-digit verification code Verify email Didn't receive the code? Resend code",
+      "bodyBackground": "rgb(247, 249, 255)",
+      "sidebar": {
+        "rect": null,
+        "style": null
+      },
+      "header": {
+        "rect": null,
+        "style": null
+      },
+      "main": {
+        "rect": {
+          "x": 416,
+          "y": 269,
+          "w": 448,
+          "h": 486
+        }
+      },
+      "h1": {
+        "rect": {
+          "x": 546,
+          "y": 434,
+          "w": 189,
+          "h": 32
+        },
+        "text": "Verify your email",
+        "style": {
+          "fontFamily": "\"DM Sans\"",
+          "fontSize": "24px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.24px",
+          "color": "rgb(21, 26, 50)"
+        }
+      },
+      "firstButton": {
+        "rect": {
+          "x": 449,
+          "y": 618,
+          "w": 382,
+          "h": 44
+        },
+        "style": {
+          "backgroundColor": "rgb(49, 92, 246)",
+          "color": "rgb(255, 255, 255)",
+          "borderRadius": "8px",
+          "padding": "0px",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "minHeight": "44px"
+        }
+      },
+      "firstCard": {
+        "rect": {
+          "x": 416,
+          "y": 329,
+          "w": 448,
+          "h": 426
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderRadius": "12px",
+          "borderColor": "rgb(220, 227, 247)",
+          "padding": "32px",
+          "boxShadow": "rgba(16, 21, 45, 0.06) 0px 1px 2px 0px"
+        }
+      },
+      "navItemCount": 0,
+      "scrollWidth": 1280,
+      "scrollHeight": 1024
+    },
+    "implementation": {
+      "title": "InvoiAI — AI Financial Operations",
+      "textSample": "InvoiAI ACCOUNT SECURITY Six digits. Then you're in. Email verification protects your account and keeps your finance workspace connected to the right person. Secure account onboarding Back to signup Step 02 of 03 Enter y",
+      "bodyBackground": "rgb(247, 249, 255)",
+      "sidebar": {
+        "rect": {
+          "x": 18,
+          "y": 18,
+          "w": 552,
+          "h": 988
+        },
+        "style": {
+          "backgroundColor": "rgb(16, 21, 45)",
+          "borderRightColor": "rgb(255, 255, 255)",
+          "width": "551.688px",
+          "padding": "42px",
+          "fontFamily": "\"DM Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+        }
+      },
+      "header": {
+        "rect": null,
+        "style": null
+      },
+      "main": {
+        "rect": {
+          "x": 588,
+          "y": 18,
+          "w": 674,
+          "h": 988
+        }
+      },
+      "h1": {
+        "rect": {
+          "x": 735,
+          "y": 276,
+          "w": 380,
+          "h": 94
+        },
+        "text": "Enter your code.",
+        "style": {
+          "fontFamily": "\"DM Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+          "fontSize": "48px",
+          "fontWeight": "400",
+          "lineHeight": "47.04px",
+          "letterSpacing": "-2.64px",
+          "color": "rgb(16, 21, 45)"
+        }
+      },
+      "firstButton": {
+        "rect": {
+          "x": 735,
+          "y": 618,
+          "w": 380,
+          "h": 49
+        },
+        "style": {
+          "backgroundColor": "rgb(226, 221, 212)",
+          "color": "rgb(170, 168, 160)",
+          "borderRadius": "12px",
+          "padding": "14px",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "minHeight": "0px"
+        }
+      },
+      "firstCard": {
+        "rect": {
+          "x": 695,
+          "y": 97,
+          "w": 460,
+          "h": 830
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "borderColor": "rgb(16, 21, 45)",
+          "padding": "40px",
+          "boxShadow": "none"
+        }
+      },
+      "navItemCount": 0,
+      "scrollWidth": 1280,
+      "scrollHeight": 1024
+    },
+    "colour_probes": [
+      {
+        "point": "topLeft",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(238,242,255)",
+        "distance": 11
+      },
+      {
+        "point": "sidebarUpper",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(16,21,45)",
+        "distance": 387
+      },
+      {
+        "point": "contentUpper",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(254,254,255)",
+        "distance": 9
+      },
+      {
+        "point": "contentMid",
+        "reference": "rgb(255,255,255)",
+        "implementation": "rgb(254,254,255)",
+        "distance": 1
+      },
+      {
+        "point": "contentLower",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(254,254,255)",
+        "distance": 9
+      },
+      {
+        "point": "bottomRight",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(236,240,253)",
+        "distance": 14
+      }
+    ],
+    "text_overlap": {
+      "reference_word_count": 20,
+      "implementation_word_count": 21,
+      "shared": 5,
+      "shared_sample": [
+        "invoiai",
+        "your",
+        "email",
+        "verification",
+        "enter"
+      ]
+    }
+  },
+  {
+    "slug": "10-billing-and-usage/default-overview",
+    "reference_id": "ab17a00ef8d1460189941d734be76861",
+    "reference_title": "10_Billing_and_Usage — Default Overview",
+    "viewport_css": "1280x1024",
+    "reference": {
+      "title": "InvoiAI Enterprise AP — Billing & Usage",
+      "textSample": "receipt_long InvoiAI Enterprise AP inbox Work Queue receipt_long Invoices warning Exceptions check_circle Approvals business Suppliers inventory_2 Purchase Orders & Receipts bar_chart Reports settings Settings credit_car",
+      "bodyBackground": "rgb(247, 249, 255)",
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 240,
+          "h": 1024
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderRightColor": "rgb(220, 227, 247)",
+          "width": "240px",
+          "padding": "24px 16px",
+          "fontFamily": "\"DM Sans\", sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 240,
+          "y": 0,
+          "w": 1040,
+          "h": 64
+        },
+        "style": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "height": "64px",
+          "borderBottomColor": "rgb(220, 227, 247)",
+          "padding": "0px 24px"
+        }
+      },
+      "main": {
+        "rect": {
+          "x": 240,
+          "y": 64,
+          "w": 1040,
+          "h": 960
+        }
+      },
+      "h1": {
+        "rect": {
+          "x": 264,
+          "y": 88,
+          "w": 340,
+          "h": 32
+        },
+        "text": "Billing & Usage",
+        "style": {
+          "fontFamily": "\"DM Sans\"",
+          "fontSize": "24px",
+          "fontWeight": "600",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.24px",
+          "color": "rgb(21, 26, 50)"
+        }
+      },
+      "firstButton": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(21, 26, 50)",
+          "borderRadius": "8px",
+          "padding": "0px",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "minHeight": "0px"
+        }
+      },
+      "firstCard": {
+        "rect": null,
+        "style": null
+      },
+      "navItemCount": 9,
+      "scrollWidth": 1280,
+      "scrollHeight": 1024
+    },
+    "implementation": {
+      "title": "InvoiAI — AI Financial Operations",
+      "textSample": "InvoiAI WORKSPACE Overview Documents Receive document ACCOUNTS PAYABLE Work Queue AP control center Exceptions Approvals Purchase orders Vendors FINANCE Insights Reconciliation Integrations Billing Settings U free Northw",
+      "bodyBackground": "rgb(247, 249, 255)",
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 244,
+          "h": 1024
+        },
+        "style": {
+          "backgroundColor": "rgb(16, 21, 45)",
+          "borderRightColor": "rgba(255, 255, 255, 0.1)",
+          "width": "244px",
+          "padding": "12px 10px",
+          "fontFamily": "\"DM Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "w": 1060,
+          "h": 72
+        },
+        "style": {
+          "backgroundColor": "color(srgb 1 1 1 / 0.94)",
+          "height": "72px",
+          "borderBottomColor": "rgb(220, 227, 247)",
+          "padding": "0px 36px"
+        }
+      },
+      "main": {
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "w": 1060,
+          "h": 1024
+        }
+      },
+      "h1": {
+        "rect": {
+          "x": 589,
+          "y": 172,
+          "w": 248,
+          "h": 38
+        },
+        "text": "Billing & Usage",
+        "style": {
+          "fontFamily": "\"DM Sans\", sans-serif",
+          "fontSize": "38.4px",
+          "fontWeight": "750",
+          "lineHeight": "38.4px",
+          "letterSpacing": "-1.344px",
+          "color": "rgb(16, 21, 45)"
+        }
+      },
+      "firstButton": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "color": "rgb(107, 104, 96)",
+          "borderRadius": "6px",
+          "padding": "6px",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "minHeight": "0px"
+        }
+      },
+      "firstCard": {
+        "rect": {
+          "x": 25,
+          "y": 731,
+          "w": 17,
+          "h": 17
+        },
+        "style": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "borderRadius": "0px",
+          "borderColor": "rgb(255, 255, 255)",
+          "padding": "0px",
+          "boxShadow": "none"
+        }
+      },
+      "navItemCount": 15,
+      "scrollWidth": 1280,
+      "scrollHeight": 1024
+    },
+    "colour_probes": [
+      {
+        "point": "topLeft",
+        "reference": "rgb(255,255,255)",
+        "implementation": "rgb(16,21,45)",
+        "distance": 395
+      },
+      {
+        "point": "sidebarUpper",
+        "reference": "rgb(224,236,251)",
+        "implementation": "rgb(16,21,45)",
+        "distance": 363
+      },
+      {
+        "point": "contentUpper",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(247,249,255)",
+        "distance": 0
+      },
+      {
+        "point": "contentMid",
+        "reference": "rgb(255,255,255)",
+        "implementation": "rgb(230,228,222)",
+        "distance": 49
+      },
+      {
+        "point": "contentLower",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(244,247,255)",
+        "distance": 4
+      },
+      {
+        "point": "bottomRight",
+        "reference": "rgb(247,249,255)",
+        "implementation": "rgb(244,247,255)",
+        "distance": 4
+      }
+    ],
+    "text_overlap": {
+      "reference_word_count": 23,
+      "implementation_word_count": 25,
+      "shared": 8,
+      "shared_sample": [
+        "invoiai",
+        "work",
+        "queue",
+        "exceptions",
+        "approvals",
+        "purchase",
+        "orders",
+        "settings"
+      ]
+    }
+  }
+]

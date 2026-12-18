@@ -1,0 +1,52 @@
+{
+  "slug": "07-password-reset/default-form",
+  "family": "07_Password_Reset",
+  "state": "Default Form",
+  "route": "/reset-password?recovery_token=synthetic-recovery-token",
+  "stitch_screen_id": "5300b47d5a56409393d4aebf15ae686f",
+  "stitch_title": "07_Password_Reset — Default Form",
+  "declared_dimensions": {
+    "width": 2560,
+    "height": 2048
+  },
+  "reference_image": {
+    "path": "screens/5300b47d5a56409393d4aebf15ae686f/5300b47d5a56409393d4aebf15ae686f.png",
+    "sha256": "0720471fec08dc212dc1c9d724a457a41f9641f87bcc0adb0037d1ea5956d337",
+    "pixels": "2560x2048"
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "pixels": "2560x2048",
+    "data_source": "synthetic fixtures (intercepted BFF), unauthenticated backend"
+  },
+  "metrics": {
+    "mean_absolute_channel_difference": 99.13,
+    "percent_pixels_over_24": 45.79,
+    "percent_pixels_over_64": 44.25,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 825.276
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 300.322
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 180.3
+      }
+    ],
+    "note": "Differing fonts, dynamic values and real component rendering prevent zero. Judge material regions in 04/05/06."
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "02-before.png",
+    "03-implemented.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}
