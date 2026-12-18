@@ -206,7 +206,11 @@ export default function ChartOfAccountsPage() {
       {loading ? (
         <PageLoading variant="table" rows={6} />
       ) : error ? (
-        <PageError message={error} onRetry={() => void load()} />
+        <PageError
+          title={(queryError as { response?: { status?: number } } | null)?.response?.status === 403 ? "You don’t have permission to view the chart of accounts" : "The chart of accounts could not be loaded"}
+          message={(queryError as { response?: { status?: number } } | null)?.response?.status === 403 ? "Ask a workspace admin for accounting access." : error}
+          onRetry={() => void load()}
+        />
       ) : accounts.length === 0 ? (
         <EmptyState
           icon={BookOpen}

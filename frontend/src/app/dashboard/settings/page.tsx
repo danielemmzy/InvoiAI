@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity, Bell, Bot, Building2, Check, ChevronDown, ChevronRight, CircleUserRound,
   CreditCard, Database, ExternalLink, FileInput, GitCompareArrows, KeyRound,
@@ -8,6 +8,7 @@ import {
   Users, WalletCards, Webhook, X,
 } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { PageError } from "@/components/ui/PageState";
 import { useAuth } from "@/hooks/useAuth";
 import { useAppStore } from "@/store/useAppStore";
 import { getErrorMessage } from "@/api/client";
@@ -67,6 +68,46 @@ function Input({ value, onChange, type = "text", min, max, step }: { value: stri
   return <input className="settings-control" type={type} value={value ?? ""} min={min} max={max} step={step} onChange={(e) => onChange(e.target.value)} style={{ width: "100%" }} />;
 }
 
+/**
+ * JSON settings (SSO configuration) must not silently discard what the operator typed.
+ * The text stays exactly as typed while focused; invalid JSON is reported inline and the
+ * last valid value is what the form keeps.
+ */
+function JsonField({ value, onChange, label }: { value: unknown; onChange: (v: unknown) => void; label: string }) {
+  const pretty = (input: unknown) => JSON.stringify(input ?? {}, null, 2);
+  const [raw, setRaw] = useState(() => pretty(value));
+  const [invalid, setInvalid] = useState(false);
+  return (
+    <div>
+      <textarea
+        className="settings-control"
+        aria-label={label}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? `${label.replace(/\s+/g, "-").toLowerCase()}-error` : undefined}
+        value={raw}
+        rows={4}
+        spellCheck={false}
+        style={{ width: "100%", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 12 }}
+        onChange={(event) => {
+          const text = event.target.value;
+          setRaw(text);
+          try {
+            onChange(text.trim() ? JSON.parse(text) : {});
+            setInvalid(false);
+          } catch {
+            setInvalid(true);
+          }
+        }}
+      />
+      {invalid && (
+        <p className="form-error" role="alert" id={`${label.replace(/\s+/g, "-").toLowerCase()}-error`}>
+          This must be valid JSON. Your last valid configuration is kept until it is.
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Select({ value, onChange, options }: { value: string | number | undefined; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
   return (
     <div className="settings-select-wrap">
@@ -106,27 +147,34 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [denied, setDenied] = useState(false);
   const [activeSection, setActiveSection] = useState("ap");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const canUpdate = useMemo(() => Boolean(data?.permissions.includes("settings:update")), [data]);
 
-  useEffect(() => {
-    let active = true;
-    settingsApi.get()
-      .then((result) => {
-        if (!active) return;
-        setData(result);
-        setDraft(clone(result));
-      })
-      .catch((e: unknown) => {
-        if (active) setError(getErrorMessage(e, "Unable to load organization settings."));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => { active = false; };
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await settingsApi.get();
+      setData(result);
+      setDraft(clone(result));
+      setDenied(false);
+    } catch (e) {
+      // A denied read is a permission state, not a retryable fault.
+      setDenied((e as { response?: { status?: number } })?.response?.status === 403);
+      setError(getErrorMessage(e, "Unable to load organization settings."));
+      setDraft(null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   const updateOrg = (key: string, value: unknown) => setDraft((current) => current ? ({ ...current, organization: { ...current.organization, [key]: value } }) : current);
   const updateSetting = (key: string, value: unknown) => setDraft((current) => current ? ({ ...current, settings: { ...current.settings, [key]: value } }) : current);
@@ -200,7 +248,14 @@ export default function SettingsPage() {
   };
 
   if (loading) return <DashboardLayout><div className="dash-page-header"><div className="section-label">§04 Account / Settings</div><div className="dash-title serif">Settings</div></div><div className="card" style={{ padding: 24 }}>Loading organization settings...</div></DashboardLayout>;
-  if (!draft) return <DashboardLayout><div className="dash-page-header"><div className="dash-title serif">Settings</div></div><div className="card" style={{ padding: 24 }}>{error || "Settings are unavailable."}</div></DashboardLayout>;
+  if (!draft) return <DashboardLayout>
+    <div className="dash-page-header"><div className="dash-title serif">Settings</div></div>
+    <PageError
+      title={denied ? "You don’t have permission to view organization settings" : "Settings could not be loaded"}
+      message={denied ? "Ask a workspace admin for access, or switch to a workspace where you are an admin." : error || "Settings are unavailable."}
+      onRetry={() => void load()}
+    />
+  </DashboardLayout>;
 
   const p = (path: string, fallback: unknown = "") => policy(path, fallback);
   const setP = updatePolicy;
@@ -516,7 +571,7 @@ export default function SettingsPage() {
 
       {activeSection === "enterprise" && ( <Section title="SSO & Enterprise Authentication" description="Configure enterprise identity settings. Provider secrets should be stored securely and are not displayed here.">
         <Field label="SSO provider"><Select value={draft.settings.sso_provider || ""} onChange={(v) => updateSetting("sso_provider", v || null)} options={[{ value: "", label: "Disabled" }, { value: "saml", label: "SAML 2.0" }, { value: "oidc", label: "OpenID Connect" }]} /></Field>
-        <Field label="SSO configuration"><Input value={JSON.stringify(draft.settings.sso_config || {})} onChange={(v) => { try { updateSetting("sso_config", JSON.parse(v)); } catch { /* keep last valid JSON */ } }} /></Field>
+        <Field label="SSO configuration" hint="Provider metadata as JSON. Invalid JSON is reported here and is not saved."><JsonField label="SSO configuration" value={draft.settings.sso_config} onChange={(v) => updateSetting("sso_config", v)} /></Field>
       </Section>
       )}
 

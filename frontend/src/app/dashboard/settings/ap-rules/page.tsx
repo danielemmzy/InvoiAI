@@ -9,6 +9,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2, Loader2 } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { getErrorMessage } from "@/api/client";
 import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
 import {
   useApprovalRules, useCreateApprovalRule, useDeleteApprovalRule,
@@ -197,7 +198,11 @@ function RulesTable({ scope }: { scope: ApprovalRuleScope }) {
       {rules.isLoading ? (
         <PageLoading variant="table" />
       ) : rules.isError ? (
-        <PageError onRetry={rules.refetch} />
+        <PageError
+          title={statusOf(rules.error) === 403 ? "You don’t have permission to view AP rules" : "Approval rules could not be loaded"}
+          message={statusOf(rules.error) === 403 ? "Ask a workspace admin for access to approval rules and authority limits." : getErrorMessage(rules.error, "Approval rules are unavailable right now.")}
+          onRetry={rules.refetch}
+        />
       ) : !rules.data?.length ? (
         <EmptyState
           title={`No ${scope} rules yet`}
@@ -340,6 +345,10 @@ function GroupsPanel() {
       )}
     </div>
   );
+}
+
+function statusOf(error: unknown) {
+  return (error as { response?: { status?: number } } | undefined)?.response?.status;
 }
 
 export default function ApRulesSettingsPage() {

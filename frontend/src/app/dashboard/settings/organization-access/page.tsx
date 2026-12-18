@@ -2,9 +2,10 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import { UserPlus, UsersRound } from "lucide-react";
+import { ShieldAlert, UserPlus, UsersRound } from "lucide-react";
 import { getErrorMessage } from "@/api/client";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { EmptyState, PageError } from "@/components/ui/PageState";
 import { membersApi, OrgMember, SeatSummary } from "@/api/members";
 import { organizationAccessApi, ApprovalAuthority, ApprovalDelegation, OrganizationRoleProfile } from "@/api/organizationAccess";
 
@@ -32,10 +33,12 @@ export default function OrganizationAccessPage() {
   const [limitDrafts, setLimitDrafts] = useState<Record<string, LimitDraft>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<{ denied: boolean; message: string } | null>(null);
   const [invite, setInvite] = useState({ email: "", role: "ap_member" as (typeof inviteRoles)[number]["value"], department: "" });
 
   const reload = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const [nextMembers, nextSeats, nextAuthorities, nextDelegations, nextProfiles] = await Promise.all([
         membersApi.list(), membersApi.seats(), organizationAccessApi.authorities(), organizationAccessApi.delegations(), organizationAccessApi.roles(),
@@ -54,8 +57,11 @@ export default function OrganizationAccessPage() {
           supervisorId: member.supervisor_id || "",
         }];
       })));
-    } catch {
-      toast.error("Could not load organization settings.");
+    } catch (error) {
+      const status = (error as { response?: { status?: number } }).response?.status;
+      // A denied read is a permission state, not a transient failure: say so, and stop offering
+      // controls the server will refuse.
+      setLoadError({ denied: status === 403, message: getErrorMessage(error, "Could not load organization settings.") });
     } finally {
       setLoading(false);
     }
@@ -173,12 +179,25 @@ export default function OrganizationAccessPage() {
     }
   };
 
+  const readOnly = Boolean(loadError?.denied);
+  // `available` is nullable on the contract: an unknown seat count must never block an invite.
+  const seatLimitReached = Boolean(seats && !seats.unlimited && seats.available !== null && seats.available <= 0);
+
   return <DashboardLayout>
     <div className="dash-page-header">
       <div className="section-label">Organization</div>
       <div className="dash-title serif">People & approval authority</div>
       <div className="dash-subtitle">Give each person the right access, then set separate limits for bill and payment approvals.</div>
     </div>
+
+    {loadError && <div style={{ marginBottom: 18 }}>
+      <PageError
+        title={loadError.denied ? "You don’t have permission to view organization settings" : "Organization settings could not be loaded"}
+        message={loadError.denied ? "Ask a workspace admin for access, or switch to a workspace where you are an admin." : loadError.message}
+        onRetry={() => void reload()}
+      />
+    </div>}
+    {readOnly && <div className="soft-notice" role="status" style={{ marginBottom: 18 }}><ShieldAlert size={16} aria-hidden="true" /> Access, approval limits and delegations are read-only for your role.</div>}
 
     <div className="card" style={{ marginBottom: 18 }} aria-label="Seat usage">
       <div className="card-header"><span className="card-title">Workspace seats</span></div>
@@ -198,9 +217,9 @@ export default function OrganizationAccessPage() {
           {inviteRoles.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
         </select>
         <input aria-label="Department" placeholder="Department (optional)" value={invite.department} onChange={(event) => setInvite({ ...invite, department: event.target.value })} />
-        <button className="btn-primary" type="submit" disabled={saving === "invite"}>{saving === "invite" ? "Inviting…" : "Invite"}</button>
+        <button className="btn-primary" type="submit" disabled={saving === "invite" || seatLimitReached || readOnly}>{saving === "invite" ? "Inviting…" : "Invite"}</button>
       </form>
-      <div className="settings-sub" style={{ padding: "0 18px 18px" }}>At the seat limit, add seats or remove access. Approval limits are managed separately below.</div>
+      <div className="settings-sub" style={{ padding: "0 18px 18px" }}>{seatLimitReached ? "Every seat is in use. Remove access or add seats before inviting someone." : "At the seat limit, add seats or remove access. Approval limits are managed separately below."}</div>
     </div>
 
     <div className="card" style={{ marginBottom: 18 }}>
@@ -214,27 +233,27 @@ export default function OrganizationAccessPage() {
     <div className="card" style={{ marginBottom: 18 }}>
       <div className="card-header"><span className="card-title">Active approval delegations</span></div>
       <div style={{ padding: 18, display: "grid", gap: 10 }}>
-        {delegations.map((delegation) => <div key={delegation.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}><span>{personLabel(members.find((member) => member.id === delegation.delegator_membership_id))} → {personLabel(members.find((member) => member.id === delegation.delegatee_membership_id))}</span><span style={{ display: "flex", alignItems: "center", gap: 10 }}><span className="settings-sub">{new Date(delegation.starts_at).toLocaleDateString()} – {new Date(delegation.ends_at).toLocaleDateString()}</span><button type="button" className="btn-secondary" onClick={() => void revokeDelegation(delegation.id)} disabled={saving === `delegation:${delegation.id}`}>Revoke</button></span></div>)}
+        {delegations.map((delegation) => <div key={delegation.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}><span>{personLabel(members.find((member) => member.id === delegation.delegator_membership_id))} → {personLabel(members.find((member) => member.id === delegation.delegatee_membership_id))}</span><span style={{ display: "flex", alignItems: "center", gap: 10 }}><span className="settings-sub">{new Date(delegation.starts_at).toLocaleDateString()} – {new Date(delegation.ends_at).toLocaleDateString()}</span><button type="button" className="btn-secondary" onClick={() => void revokeDelegation(delegation.id)} disabled={saving === `delegation:${delegation.id}` || readOnly}>Revoke</button></span></div>)}
         {!delegations.length && <span className="settings-sub">No active delegations.</span>}
       </div>
     </div>
 
     <div className="card">
       <div className="card-header"><span className="card-title">Team & approval authority</span></div>
-      {loading ? <div style={{ padding: 20 }}>Loading your team…</div> : members.map((member) => {
+      {loading ? <div style={{ padding: 20 }}>Loading your team…</div> : loadError ? <div style={{ padding: 20 }} className="settings-sub">The team list is unavailable until the error above is resolved.</div> : !members.length ? <EmptyState icon={UsersRound} title="No teammates yet" message="Invite the people who should review, approve or administer accounts payable in this workspace." /> : members.map((member) => {
         const draft = limitDrafts[member.id] || { invoice: "", payment: "", supervisorId: "" };
         const selectedRole = member.access_role_id || profileByLegacyRole.get(member.role) || "";
         return <div key={member.id} style={{ padding: 18, borderBottom: "1px solid #eee", display: "grid", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <div><strong>{personLabel(member)}</strong><div className="settings-sub">{member.department || "No department"} · {member.invitation_status ?? (member.is_active ? "active" : "pending")}</div></div>
-            {member.is_active ? <button type="button" className="btn-secondary" onClick={() => void removeMember(member)} disabled={saving === `remove:${member.id}`}>Remove access</button> : member.invitation_status === "pending" || member.invitation_status === "expired" ? <span style={{ display: "flex", gap: 8 }}><button type="button" className="btn-secondary" onClick={() => void updateInvitation(member, "resend")} disabled={saving === `invite:${member.id}`}>Resend</button>{member.invitation_status === "pending" && <button type="button" className="btn-secondary" onClick={() => void updateInvitation(member, "cancel")} disabled={saving === `invite:${member.id}`}>Cancel invite</button>}</span> : null}
-            {profiles.length ? <select aria-label={`Access role for ${personLabel(member)}`} value={selectedRole} disabled={saving === member.id} onChange={(event) => void updateRole(member, event.target.value)}>{profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}</select> : <select aria-label={`Access role for ${personLabel(member)}`} value={member.role} disabled={saving === member.id} onChange={(event) => void updateLegacyRole(member, event.target.value)}>{inviteRoles.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}{member.role === "owner" && <option value="owner">Owner</option>}</select>}
+            {member.is_active ? <button type="button" className="btn-secondary" onClick={() => void removeMember(member)} disabled={saving === `remove:${member.id}` || readOnly}>Remove access</button> : member.invitation_status === "pending" || member.invitation_status === "expired" ? <span style={{ display: "flex", gap: 8 }}><button type="button" className="btn-secondary" onClick={() => void updateInvitation(member, "resend")} disabled={saving === `invite:${member.id}` || readOnly}>Resend</button>{member.invitation_status === "pending" && <button type="button" className="btn-secondary" onClick={() => void updateInvitation(member, "cancel")} disabled={saving === `invite:${member.id}` || readOnly}>Cancel invite</button>}</span> : null}
+            {profiles.length ? <select aria-label={`Access role for ${personLabel(member)}`} value={selectedRole} disabled={saving === member.id || readOnly} onChange={(event) => void updateRole(member, event.target.value)}>{profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}</select> : <select aria-label={`Access role for ${personLabel(member)}`} value={member.role} disabled={saving === member.id || readOnly} onChange={(event) => void updateLegacyRole(member, event.target.value)}>{inviteRoles.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}{member.role === "owner" && <option value="owner">Owner</option>}</select>}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10, alignItems: "end" }}>
             <label className="settings-sub">Bill approval limit<input aria-label={`Bill approval limit for ${personLabel(member)}`} inputMode="decimal" placeholder="Not configured" value={draft.invoice} onChange={(event) => setLimitDrafts({ ...limitDrafts, [member.id]: { ...draft, invoice: event.target.value } })} /></label>
             <label className="settings-sub">Payment approval limit<input aria-label={`Payment approval limit for ${personLabel(member)}`} inputMode="decimal" placeholder="Not configured" value={draft.payment} onChange={(event) => setLimitDrafts({ ...limitDrafts, [member.id]: { ...draft, payment: event.target.value } })} /></label>
             <label className="settings-sub">Escalation supervisor<select aria-label={`Supervisor for ${personLabel(member)}`} value={draft.supervisorId} onChange={(event) => setLimitDrafts({ ...limitDrafts, [member.id]: { ...draft, supervisorId: event.target.value } })}><option value="">No escalation</option>{members.filter((candidate) => candidate.id !== member.id && candidate.is_active).map((candidate) => <option key={candidate.id} value={candidate.id}>{personLabel(candidate)}</option>)}</select></label>
-            <button type="button" className="btn-secondary" onClick={() => void updateLimits(member)} disabled={saving === `${member.id}:limits`}>{saving === `${member.id}:limits` ? "Saving…" : "Save limits"}</button>
+            <button type="button" className="btn-secondary" onClick={() => void updateLimits(member)} disabled={saving === `${member.id}:limits` || readOnly}>{saving === `${member.id}:limits` ? "Saving…" : "Save limits"}</button>
           </div>
         </div>;
       })}
