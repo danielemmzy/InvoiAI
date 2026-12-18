@@ -1,0 +1,960 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import {
+  useAPInvoices,
+  useAPSummary,
+  useAPExceptionQueue,
+  useAPActionAccess,
+  useVendorsList,
+} from "@/hooks/useAP";
+import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
+import type { APInvoiceRow, APWorkflowStage, InvoiceStatusFilter } from "@/api/ap";
+
+/**
+ * Work Queue — reference implementation of the approved Stitch screen
+ * "Work Queue - Invoices" (desktop) and "Mobile Work Queue — Invoices".
+ *
+ * All figures come from the live AP endpoints through the existing hooks;
+ * nothing on this screen is a hardcoded demonstration value. Loading, empty,
+ * error/retry, filtered, selection and drawer states are implemented so the
+ * frame can be reviewed in each condition.
+ */
+
+type TabKey = "invoices" | "exceptions" | "approvals";
+
+const STATUS_OPTIONS: { value: "" | InvoiceStatusFilter; label: string }[] = [
+  { value: "", label: "Status: All" },
+  { value: "awaiting_approval", label: "Awaiting Approval" },
+  { value: "overdue", label: "Overdue" },
+  { value: "match_exception", label: "Match Exception" },
+  { value: "open", label: "Open" },
+  { value: "approved", label: "Approved" },
+];
+
+const STAGE_OPTIONS: { value: "" | APWorkflowStage; label: string }[] = [
+  { value: "", label: "AP Stage: All" },
+  { value: "validating", label: "Validating" },
+  { value: "matching", label: "Matching" },
+  { value: "coding", label: "Coding" },
+  { value: "awaiting_approval", label: "Awaiting Approval" },
+  { value: "syncing_to_erp", label: "Syncing to ERP" },
+  { value: "payment_ready", label: "Ready for Payment" },
+];
+
+const PRIORITY_OPTIONS = [
+  { value: "", label: "Priority: All" },
+  { value: "urgent", label: "Urgent" },
+  { value: "high", label: "High" },
+  { value: "medium", label: "Medium" },
+  { value: "low", label: "Low" },
+] as const;
+
+const PAGE_SIZES = [50, 100, 250];
+
+// The reference renders the bare symbol ($38,420.00), not "US$38,420.00", so the
+// formatter uses narrowSymbol with the en-US grouping the design was drawn with.
+const money = (value: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: 2,
+    }).format(value);
+  } catch {
+    return `${currency} ${value.toFixed(2)}`;
+  }
+};
+
+const compact = (value: number) => new Intl.NumberFormat("en-GB").format(value);
+
+const dateLabel = (iso: string | null) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+};
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+
+const daysOverdue = (iso: string | null) => {
+  if (!iso) return null;
+  const due = new Date(iso).getTime();
+  if (Number.isNaN(due)) return null;
+  const diff = Math.floor((Date.now() - due) / 86_400_000);
+  return diff > 0 ? diff : null;
+};
+
+function statusBadge(row: APInvoiceRow) {
+  const stage = row.ap_status ?? null;
+  if (stage === "paid" || stage === "payment_ready") return { tone: "ok", icon: "check_circle", label: "Ready for Payment" };
+  if (row.status === "approved" || stage === "approved") return { tone: "ok", icon: "check_circle", label: "Approved" };
+  if (row.status === "overdue") return { tone: "error", icon: "error", label: "Overdue" };
+  if (row.status === "match_exception" || stage === "match_exception")
+    return { tone: "warn", icon: "price_change", label: "Match Exception" };
+  if (row.status === "coding_exception" || stage === "coding_exception")
+    return { tone: "warn", icon: "account_tree", label: "Coding Exception" };
+  if (row.status === "awaiting_approval" || stage === "awaiting_approval")
+    return { tone: "warn", icon: "hourglass_top", label: "Awaiting Approval" };
+  if (row.status === "rejected") return { tone: "error", icon: "block", label: "Rejected" };
+  return { tone: "neutral", icon: "pending", label: "Open" };
+}
+
+const stageLabel = (stage?: APWorkflowStage | null) =>
+  stage ? stage.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Not started";
+
+const stageDot = (stage?: APWorkflowStage | null) => {
+  switch (stage) {
+    case "payment_ready":
+    case "paid":
+    case "reconciled":
+      return "var(--sk-success-text)";
+    case "match_exception":
+    case "coding_exception":
+    case "rejected":
+      return "var(--sk-error-text)";
+    case "awaiting_approval":
+    case "syncing_to_erp":
+      return "var(--sk-warning-text)";
+    case "validating":
+    case "matching":
+    case "coding":
+      return "var(--sk-primary-container)";
+    default:
+      return "var(--sk-secondary-container)";
+  }
+};
+
+export default function WorkQueueStitch() {
+  const [tab, setTab] = useState<TabKey>("invoices");
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<"" | InvoiceStatusFilter>("");
+  const [apStage, setApStage] = useState<"" | APWorkflowStage>("");
+  const [priority, setPriority] = useState<"" | "low" | "medium" | "high" | "urgent">("");
+  const [vendorId, setVendorId] = useState("");
+  const [page, setPage] = useState(0);
+  const [limit, setLimit] = useState(50);
+  const [sortBy, setSortBy] = useState<"issue_date" | "due_date" | "amount">("issue_date");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [drawerRow, setDrawerRow] = useState<APInvoiceRow | null>(null);
+
+  const summaryQuery = useAPSummary();
+  const invoiceQuery = useAPInvoices({
+    limit,
+    offset: page * limit,
+    sort_by: sortBy,
+    sort_order: sortOrder,
+    ...(search.trim() ? { search: search.trim() } : {}),
+    ...(status ? { status } : {}),
+    ...(apStage ? { ap_status: apStage } : {}),
+    ...(priority ? { priority } : {}),
+    ...(vendorId ? { vendor_id: vendorId } : {}),
+  });
+  const vendorsQuery = useVendorsList();
+  const vendorOptions = Array.isArray(vendorsQuery.data) ? vendorsQuery.data : [];
+  const exceptionQuery = useAPExceptionQueue({ limit: 1 }, tab === "exceptions");
+  const overdueQuery = useAPInvoices({ status: "overdue", limit: 1 });
+  const approvalsQuery = usePendingApprovals(tab === "approvals");
+  const accessQuery = useAPActionAccess(false);
+
+  const summary = summaryQuery.data;
+  const rows = useMemo(() => invoiceQuery.data?.items ?? [], [invoiceQuery.data]);
+  const total = invoiceQuery.data?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / limit));
+  const approvals = approvalsQuery.data ?? [];
+  const exceptionTotal = exceptionQuery.data?.page.total ?? exceptionQuery.data?.items.length ?? 0;
+  const overdueCount = overdueQuery.data?.total ?? 0;
+
+  const activeFilters = [
+    search.trim() ? { key: "search", label: `Search: ${search.trim()}`, clear: () => setSearch("") } : null,
+    status ? { key: "status", label: `Status: ${STATUS_OPTIONS.find((o) => o.value === status)?.label ?? status}`, clear: () => setStatus("") } : null,
+    apStage ? { key: "stage", label: `AP stage: ${STAGE_OPTIONS.find((o) => o.value === apStage)?.label ?? apStage}`, clear: () => setApStage("") } : null,
+    priority ? { key: "priority", label: `Priority: ${priority}`, clear: () => setPriority("") } : null,
+    vendorId
+      ? {
+          key: "vendor",
+          label: `Vendor: ${vendorOptions.find((v) => v.id === vendorId)?.name ?? vendorId}`,
+          clear: () => setVendorId(""),
+        }
+      : null,
+  ].filter(Boolean) as { key: string; label: string; clear: () => void }[];
+
+  const resetAll = () => {
+    setSearch("");
+    setStatus("");
+    setApStage("");
+    setPriority("");
+    setVendorId("");
+    setPage(0);
+  };
+
+  const toggleRow = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const allOnPageSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
+  const toggleAll = () => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allOnPageSelected) rows.forEach((r) => next.delete(r.id));
+      else rows.forEach((r) => next.add(r.id));
+      return next;
+    });
+  };
+
+  const sort = (field: "issue_date" | "due_date" | "amount") => {
+    if (sortBy === field) setSortOrder((o) => (o === "asc" ? "desc" : "asc"));
+    else {
+      setSortBy(field);
+      setSortOrder("desc");
+    }
+    setPage(0);
+  };
+
+  const restricted = accessQuery.isError ? false : !accessQuery.canApprove && !accessQuery.isLoading;
+
+  return (
+    <div className="sk-canvas">
+      <div className="sk-desktop-only" >
+      <div className="sk-page-head">
+        <div className="sk-page-title">
+          <h1 className="sk-headline-lg">Work Queue</h1>
+          <span className="sk-page-sub">Manage invoice processing, exceptions, and pending approvals</span>
+        </div>
+        <div className="sk-page-actions">
+          <button type="button" className="sk-btn sk-btn--secondary">
+            <span className="sk-i sk-i-18">file_download</span>
+            Export
+          </button>
+          <Link href="/dashboard/receive-document" className="sk-btn sk-btn--primary">
+            <span className="sk-i sk-i-18">add</span>
+            Add Invoice
+          </Link>
+        </div>
+      </div>
+
+      <div className="sk-tabs">
+        <div className="sk-tab-group" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "invoices"}
+            className={`sk-tab${tab === "invoices" ? " sk-tab--active" : ""}`}
+            onClick={() => setTab("invoices")}
+          >
+            <span className="sk-i sk-i-18">receipt_long</span>
+            Invoices
+            <span className="sk-tab-count">{(summary?.total_invoices ?? total).toLocaleString()}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "exceptions"}
+            className={`sk-tab${tab === "exceptions" ? " sk-tab--active" : ""}`}
+            onClick={() => setTab("exceptions")}
+          >
+            <span className="sk-i sk-i-18">rule</span>
+            Exceptions
+            <span className="sk-tab-count sk-tab-count--warning">{exceptionTotal.toLocaleString()}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "approvals"}
+            className={`sk-tab${tab === "approvals" ? " sk-tab--active" : ""}`}
+            onClick={() => setTab("approvals")}
+          >
+            <span className="sk-i sk-i-18">verified</span>
+            Approvals
+            <span className="sk-tab-count">{approvals.length.toLocaleString()}</span>
+          </button>
+        </div>
+        <span className="sk-tabs-note">
+          {tab === "invoices" ? "Every document in the current workspace" : null}
+        </span>
+      </div>
+      </div>
+
+      <div className="sk-desktop-only" >
+      <div className="sk-kpis">
+        <div className="sk-card">
+          <div className="sk-kpi-top">
+            <div>
+              <span className="sk-kpi-label">Total invoices</span>
+              <div className="sk-kpi-value">
+                <span className="sk-amount-lg">{summary ? compact(summary.total_invoices) : "—"}</span>
+                <span className="sk-trend">
+                  <span className="sk-i sk-i-14">trending_up</span>
+                  {summary ? `${compact(summary.total_vendors)} vendors` : "—"}
+                </span>
+              </div>
+            </div>
+            <div className="sk-kpi-icon">
+              <span className="sk-i">auto_graph</span>
+            </div>
+          </div>
+          <div className="sk-kpi-foot">
+            <span>
+              Volume: <strong style={{ color: "var(--sk-on-surface)", fontWeight: 600 }}>{summary ? money(summary.total_amount, summary.currency) : "—"}</strong>
+            </span>
+            <span>All time</span>
+          </div>
+        </div>
+
+        <div className="sk-card">
+          <div className="sk-kpi-top">
+            <div>
+              <span className="sk-kpi-label">Outstanding</span>
+              <div className="sk-kpi-value">
+                <span className="sk-amount-lg">{summary ? money(summary.open_amount, summary.currency) : "—"}</span>
+              </div>
+            </div>
+            <div className="sk-kpi-icon">
+              <span className="sk-i">pending_actions</span>
+            </div>
+          </div>
+          <div className="sk-kpi-foot">
+            <span>{summary ? `${compact(summary.open_invoices)} open` : "—"}</span>
+            <span className="sk-live" style={{ background: "var(--sk-surface-container-low)", color: "var(--sk-text-secondary)" }}>
+              <span className="sk-live-dot" style={{ background: "var(--sk-primary-container)" }} />
+              {summary ? `${compact(summary.open_vendors)} vendors` : "—"}
+            </span>
+          </div>
+        </div>
+
+        <div className="sk-card">
+          <div className="sk-kpi-top">
+            <div>
+              <span className="sk-kpi-label">Overdue</span>
+              <div className="sk-kpi-value">
+                <span className="sk-amount-lg">{summary ? money(summary.overdue_amount, summary.currency) : "—"}</span>
+                <span className="sk-trend sk-trend--error">{compact(overdueCount)} invoices</span>
+              </div>
+            </div>
+            <div className="sk-kpi-icon" style={{ background: "var(--sk-error-bg)", color: "var(--sk-error-text)" }}>
+              <span className="sk-i">crisis_alert</span>
+            </div>
+          </div>
+          <div className="sk-kpi-foot">
+            <span className="sk-trend sk-trend--error">
+              <span className="sk-i sk-i-14">priority_high</span>
+              Past due date
+            </span>
+            <button
+              type="button"
+              className="sk-reset"
+              style={{ padding: 0 }}
+              onClick={() => {
+                setStatus("overdue");
+                setPage(0);
+              }}
+            >
+              Review
+              <span className="sk-i sk-i-16">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="sk-panel">
+        <div className="sk-filters">
+          <div className="sk-field sk-field--search">
+            <span className="sk-i">search</span>
+            <input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(0);
+              }}
+              placeholder="Search vendor, invoice #, PO…"
+              aria-label="Search invoices"
+            />
+          </div>
+          <div className="sk-field sk-field--select">
+            <select value={vendorId} onChange={(e) => { setVendorId(e.target.value); setPage(0); }} aria-label="Filter by vendor">
+              <option value="">Vendor: All</option>
+              {vendorOptions.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+            <span className="sk-i sk-select-caret">expand_more</span>
+          </div>
+          <div className="sk-field sk-field--select">
+            <select
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value as "" | InvoiceStatusFilter);
+                setPage(0);
+              }}
+              aria-label="Filter by status"
+            >
+              {STATUS_OPTIONS.map((o) => (
+                <option key={o.value || "all"} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <span className="sk-i sk-select-caret">expand_more</span>
+          </div>
+          <div className="sk-field sk-field--select">
+            <select
+              value={apStage}
+              onChange={(e) => {
+                setApStage(e.target.value as "" | APWorkflowStage);
+                setPage(0);
+              }}
+              aria-label="Filter by AP stage"
+            >
+              {STAGE_OPTIONS.map((o) => (
+                <option key={o.value || "all"} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <span className="sk-i sk-select-caret">expand_more</span>
+          </div>
+          <div className="sk-field sk-field--pair">
+            <div style={{ position: "relative", flex: 1, display: "flex", alignItems: "center" }}>
+              <select
+                value={priority}
+                onChange={(e) => {
+                  setPriority(e.target.value as "" | "low" | "medium" | "high" | "urgent");
+                  setPage(0);
+                }}
+                aria-label="Filter by priority"
+                style={{
+                  width: "100%",
+                  height: 44,
+                  padding: "0 32px 0 12px",
+                  appearance: "none",
+                  background: "var(--sk-surface-container-low)",
+                  border: "1px solid transparent",
+                  borderRadius: "var(--sk-r-lg)",
+                  fontFamily: "inherit",
+                  fontSize: 14,
+                  color: "var(--sk-on-surface)",
+                  cursor: "pointer",
+                }}
+              >
+                {PRIORITY_OPTIONS.map((o) => (
+                  <option key={o.value || "all"} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <span className="sk-i sk-select-caret" style={{ right: 8 }}>expand_more</span>
+            </div>
+            <button type="button" className="sk-filter-btn" aria-label="Choose columns">
+              <span className="sk-i">view_column</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="sk-chips">
+          <span className="sk-label-sm" style={{ color: "var(--sk-text-secondary)", textTransform: "uppercase" }}>
+            Active filters:
+          </span>
+          <span className="sk-chip" title="Amounts are converted into this reporting currency">
+            <span className="sk-i sk-i-14" style={{ color: "var(--sk-text-secondary)" }}>payments</span>
+            Currency: {summary?.currency ?? "workspace default"}
+          </span>
+          {activeFilters.length === 0 ? null : (
+            activeFilters.map((f) => (
+              <span className="sk-chip" key={f.key}>
+                {f.label}
+                <button type="button" className="sk-chip-x" onClick={f.clear} aria-label={`Clear ${f.label}`}>
+                  <span className="sk-i">close</span>
+                </button>
+              </span>
+            ))
+          )}
+          {activeFilters.length > 0 ? (
+            <button type="button" className="sk-reset" onClick={resetAll}>
+              <span className="sk-i sk-i-16">restart_alt</span>
+              Reset all
+            </button>
+          ) : null}
+          <span className="sk-result-count">
+            Showing <strong>{compact(rows.length)}</strong> of <strong>{compact(total)}</strong> invoices
+          </span>
+        </div>
+      </div>
+
+      <div className="sk-table-card">
+        {selected.size > 0 ? (
+          <div className="sk-bulk">
+            <span className="sk-bulk-text">{selected.size} selected</span>
+            <div className="sk-bulk-actions">
+              <button type="button" className="sk-btn sk-btn--secondary" style={{ height: 32 }} onClick={() => setSelected(new Set())}>
+                Clear selection
+              </button>
+              <button type="button" className="sk-btn sk-btn--primary" style={{ height: 32 }} disabled={restricted}>
+                <span className="sk-i sk-i-16">done_all</span>
+                Submit for approval
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="sk-table-scroll">
+          <table className="sk-table">
+            <colgroup>
+              <col style={{ width: 76 }} />
+              <col style={{ width: 260 }} />
+              <col style={{ width: 140 }} />
+              <col style={{ width: 110 }} />
+              <col style={{ width: 160 }} />
+              <col style={{ width: 170 }} />
+              <col style={{ width: 160 }} />
+              <col style={{ width: 140 }} />
+              <col style={{ width: 100 }} />
+              <col style={{ width: 144 }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th className="sk-th-check">
+                  <div className="sk-check-wrap" style={{ minHeight: 0, margin: 0 }}>
+                    <input
+                      type="checkbox"
+                      className="sk-check"
+                      checked={allOnPageSelected}
+                      onChange={toggleAll}
+                      aria-label="Select all invoices on this page"
+                    />
+                  </div>
+                </th>
+                <th className="sk-th-vendor sk-th-sort">
+                  <div onClick={() => sort("issue_date")}>
+                    Vendor
+                    <span className="sk-i sk-i-16">unfold_more</span>
+                  </div>
+                </th>
+                <th className="sk-th-invoice sk-th-sort">
+                  <div onClick={() => sort("issue_date")}>
+                    Invoice #
+                    <span className="sk-i sk-i-16">{sortBy === "issue_date" ? (sortOrder === "asc" ? "arrow_upward" : "arrow_downward") : "arrow_downward"}</span>
+                  </div>
+                </th>
+                <th className="sk-th-date">Issue date</th>
+                <th className="sk-th-date">Due date</th>
+                <th className="sk-th-right">Original &amp; reporting amt</th>
+                <th className="sk-th-status">Computed status</th>
+                <th className="sk-th-stage">AP stage</th>
+                <th className="sk-th-priority">Priority</th>
+                <th className="sk-th-action">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoiceQuery.isLoading
+                ? Array.from({ length: 6 }).map((_, i) => (
+                    <tr key={`sk-${i}`}>
+                      <td className="sk-td-check">
+                        <div className="sk-skeleton" style={{ width: 18, height: 18 }} />
+                      </td>
+                      <td colSpan={9}>
+                        <div className="sk-skeleton" style={{ width: `${52 + ((i * 7) % 30)}%` }} />
+                      </td>
+                    </tr>
+                  ))
+                : null}
+
+              {invoiceQuery.isError ? (
+                <tr>
+                  <td colSpan={10}>
+                    <div className="sk-state">
+                      <div className="sk-state-icon sk-state-icon--error">
+                        <span className="sk-i">cloud_off</span>
+                      </div>
+                      <div className="sk-state-title">Work queue could not be loaded</div>
+                      <div className="sk-state-body">
+                        The invoice service did not respond. Your data is unchanged — retry when the connection recovers.
+                      </div>
+                      <button
+                        type="button"
+                        className="sk-btn sk-btn--primary"
+                        style={{ marginTop: 8 }}
+                        onClick={() => {
+                          void invoiceQuery.refetch();
+                          void summaryQuery.refetch();
+                        }}
+                      >
+                        <span className="sk-i sk-i-16">refresh</span>
+                        Retry
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ) : null}
+
+              {!invoiceQuery.isLoading && !invoiceQuery.isError && rows.length === 0 ? (
+                <tr>
+                  <td colSpan={10}>
+                    <div className="sk-state">
+                      <div className="sk-state-icon">
+                        <span className="sk-i">inbox</span>
+                      </div>
+                      <div className="sk-state-title">{activeFilters.length > 0 ? "No invoices match these filters" : "Work queue is clear"}</div>
+                      <div className="sk-state-body">
+                        {activeFilters.length > 0
+                          ? "Broaden the status, stage or priority filter to see more documents."
+                          : "New documents appear here the moment they are received and matched."}
+                      </div>
+                      {activeFilters.length > 0 ? (
+                        <button type="button" className="sk-btn sk-btn--secondary" style={{ marginTop: 8 }} onClick={resetAll}>
+                          <span className="sk-i sk-i-16">restart_alt</span>
+                          Reset filters
+                        </button>
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              ) : null}
+
+              {!invoiceQuery.isLoading && !invoiceQuery.isError
+                ? rows.map((row) => {
+                    const badge = statusBadge(row);
+                    // Overdue is a finance state carried by the invoice, not an
+                    // inference from today's clock: the row only takes the
+                    // two-line overdue treatment when the API says it is overdue.
+                    const overdueDays = daysOverdue(row.due_date);
+                    const overdue = row.status === "overdue";
+                    const reporting = row.reporting_amount ?? null;
+                    const showReporting = reporting !== null && Math.abs(reporting - row.amount) > 0.005;
+                    return (
+                      <tr key={row.id} className={selected.has(row.id) ? "sk-row--selected" : undefined}>
+                        <td className="sk-td-check">
+                          <div className="sk-check-wrap">
+                            <input
+                              type="checkbox"
+                              className="sk-check"
+                              checked={selected.has(row.id)}
+                              onChange={() => toggleRow(row.id)}
+                              aria-label={`Select invoice ${row.invoice_number ?? row.id}`}
+                            />
+                          </div>
+                        </td>
+                        <td>
+                          <div className="sk-vendor-cell">
+                            <span className="sk-vendor-mark">{initials(row.vendor_name) || "AP"}</span>
+                            <span className="sk-vendor-text">
+                              <span className="sk-vendor-name">{row.vendor_name}</span>
+                              <span className="sk-vendor-meta">
+                                {row.tags.length > 0 ? row.tags.slice(0, 2).join(" · ") : "AP invoice"}
+                              </span>
+                            </span>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="sk-invoice-num">
+                            <span className="sk-i sk-i-16">description</span>
+                            {row.invoice_number ?? row.document_id.slice(0, 8)}
+                          </div>
+                        </td>
+                        <td>
+                          <span className="sk-muted" style={{ fontSize: 14, lineHeight: "20px", color: "var(--sk-text-secondary)" }}>
+                            {dateLabel(row.issue_date)}
+                          </span>
+                        </td>
+                        <td>
+                          {overdue ? (
+                            <div className="sk-due-cell">
+                              <span className="sk-due-date">{dateLabel(row.due_date)}</span>
+                              <span className="sk-due-overdue">
+                                <span className="sk-i sk-i-14">warning</span>
+                                {overdueDays ? `${overdueDays}d overdue` : "Overdue"}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="sk-due-date">{dateLabel(row.due_date)}</span>
+                          )}
+                        </td>
+                        <td className="sk-amount">
+                          <div className="sk-amount-orig">{money(row.amount, row.currency)}</div>
+                          <div className="sk-amount-rep">
+                            {showReporting ? `≈ ${money(reporting!, row.reporting_currency ?? row.currency)}` : row.currency}
+                          </div>
+                        </td>
+                        <td>
+                          <span className={`sk-badge sk-badge--${badge.tone}`}>
+                            <span className="sk-i">{badge.icon}</span>
+                            {badge.label}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="sk-stage">
+                            <span className="sk-stage-dot" style={{ background: stageDot(row.ap_status) }} />
+                            {stageLabel(row.ap_status)}
+                          </span>
+                        </td>
+                        <td>
+                          <span className={`sk-prio sk-prio--${row.priority}`}>
+                            <span className="sk-i sk-i-14">{row.priority === "urgent" ? "priority_high" : "flag"}</span>
+                            {row.priority.charAt(0).toUpperCase() + row.priority.slice(1)}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="sk-row-actions">
+                            <Link
+                              href={`/dashboard/document/${row.document_id}/ap-processing`}
+                              className="sk-action-link"
+                            >
+                              Review
+                            </Link>
+                            <button
+                              type="button"
+                              className="sk-more"
+                              onClick={() => setDrawerRow(row)}
+                              aria-label={`Actions for ${row.invoice_number ?? row.id}`}
+                            >
+                              <span className="sk-i sk-i-18">more_vert</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                : null}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="sk-table-foot">
+          <div className="sk-foot-left">
+            <span>
+              Showing{" "}
+              <strong style={{ color: "var(--sk-on-surface)" }}>
+                {total === 0 ? 0 : page * limit + 1}–{compact(Math.min(total, page * limit + rows.length))}
+              </strong>{" "}
+              of <strong style={{ color: "var(--sk-on-surface)" }}>{compact(total)}</strong> invoices
+            </span>
+            <div className="sk-rows-per-page">
+              <span>Rows per page</span>
+              <span className="sk-rows-bearing">
+                <select
+                  value={limit}
+                  onChange={(e) => {
+                    setLimit(Number(e.target.value));
+                    setPage(0);
+                  }}
+                  aria-label="Rows per page"
+                >
+                  {PAGE_SIZES.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+                <span className="sk-i">expand_more</span>
+              </span>
+            </div>
+            <span className="sk-live">
+              <span className="sk-live-dot" />
+              Live
+            </span>
+          </div>
+          <div className="sk-pager">
+            <button type="button" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0} aria-label="Previous page">
+              <span className="sk-i sk-i-18">chevron_left</span>
+            </button>
+            {Array.from({ length: Math.min(3, pageCount) }).map((_, i) => {
+              const index = Math.min(Math.max(0, page - 1), Math.max(0, pageCount - 3)) + i;
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  className={index === page ? "sk-pager-current" : undefined}
+                  onClick={() => setPage(index)}
+                >
+                  {index + 1}
+                </button>
+              );
+            })}
+            {pageCount > 3 ? <span className="sk-pager-range">…</span> : null}
+            <button type="button" onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))} disabled={page >= pageCount - 1} aria-label="Next page">
+              <span className="sk-i sk-i-18">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      {/* ── mobile card list (Mobile Work Queue — Invoices) ───────
+          Structure measured from the reference frame: 44px head with a primary
+          action, 3-column segmented tabs, 44px search row, 123px cards. */}
+      <div className="sk-mobile-only">
+        <div className="sk-mobile-head">
+          <h1 className="sk-headline-md">Work Queue</h1>
+          <Link href="/dashboard/receive-document" className="sk-mobile-cta">
+            <span className="sk-i sk-i-18">add</span>
+            Add
+          </Link>
+        </div>
+
+        <div className="sk-segment" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === "invoices"} className={`sk-segment-btn${tab === "invoices" ? " sk-segment-btn--active" : ""}`} onClick={() => setTab("invoices")}>
+            Invoices
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "exceptions"} className={`sk-segment-btn${tab === "exceptions" ? " sk-segment-btn--active" : ""}`} onClick={() => setTab("exceptions")}>
+            Exceptions
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "approvals"} className={`sk-segment-btn${tab === "approvals" ? " sk-segment-btn--active" : ""}`} onClick={() => setTab("approvals")}>
+            Approvals
+          </button>
+        </div>
+
+        <div className="sk-mobile-search">
+          <div className="sk-field sk-mobile-search-input">
+            <span className="sk-i">search</span>
+            <input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(0);
+              }}
+              placeholder="Search vendor, invoice #"
+              aria-label="Search invoices"
+            />
+          </div>
+          <button type="button" className="sk-mobile-filter" aria-label="Filters">
+            <span className="sk-i sk-i-18">tune</span>
+          </button>
+        </div>
+
+        <div className="sk-mobile-list">
+          {invoiceQuery.isLoading ? (
+            <div className="sk-mobile-card">
+              <div className="sk-skeleton" style={{ width: "60%", height: 14 }} />
+              <div className="sk-skeleton" style={{ width: "40%", height: 12, marginTop: 10 }} />
+            </div>
+          ) : null}
+
+          {invoiceQuery.isError ? (
+            <div className="sk-state">
+              <div className="sk-state-icon sk-state-icon--error">
+                <span className="sk-i">cloud_off</span>
+              </div>
+              <div className="sk-state-title">Could not load</div>
+              <button type="button" className="sk-btn sk-btn--primary" onClick={() => void invoiceQuery.refetch()}>
+                <span className="sk-i sk-i-16">refresh</span>
+                Retry
+              </button>
+            </div>
+          ) : null}
+
+          {!invoiceQuery.isLoading && !invoiceQuery.isError && rows.length === 0 ? (
+            <div className="sk-state">
+              <div className="sk-state-icon">
+                <span className="sk-i">inbox</span>
+              </div>
+              <div className="sk-state-title">Nothing in the queue</div>
+              <div className="sk-state-body">New documents appear here as soon as they are received.</div>
+            </div>
+          ) : null}
+
+          {rows.map((row) => {
+            const badge = statusBadge(row);
+            return (
+              <Link key={row.id} href={`/dashboard/document/${row.document_id}/ap-processing`} className="sk-mobile-card">
+                <div className="sk-mobile-card-top">
+                  <span className="sk-mobile-vendor">{row.vendor_name}</span>
+                  <span className="sk-mobile-amount">{money(row.amount, row.currency)}</span>
+                </div>
+                <div className="sk-mobile-card-meta">
+                  <span>{row.invoice_number ?? row.document_id.slice(0, 8)}</span>
+                  <span>Due {dateLabel(row.due_date)}</span>
+                </div>
+                <div className="sk-mobile-card-foot">
+                  <span className={`sk-badge sk-badge--${badge.tone}`}>
+                    <span className="sk-i">{badge.icon}</span>
+                    {badge.label}
+                  </span>
+                  <span className="sk-i sk-i-chev">chevron_right</span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {drawerRow ? (
+        <>
+          <div className="sk-scrim" onClick={() => setDrawerRow(null)} />
+          <aside className="sk-drawer" role="dialog" aria-label="Invoice actions">
+            <div className="sk-drawer-head">
+              <div>
+                <div className="sk-title-md">{drawerRow.invoice_number ?? drawerRow.document_id.slice(0, 8)}</div>
+                <div className="sk-body-sm" style={{ color: "var(--sk-text-secondary)" }}>
+                  {drawerRow.vendor_name}
+                </div>
+              </div>
+              <button type="button" className="sk-more" onClick={() => setDrawerRow(null)} aria-label="Close">
+                <span className="sk-i sk-i-18">close</span>
+              </button>
+            </div>
+            <div className="sk-drawer-body">
+              <dl style={{ display: "grid", gap: 12, margin: 0 }}>
+                <div className="sk-drawer-row">
+                  <dt>Amount</dt>
+                  <dd>{money(drawerRow.amount, drawerRow.currency)}</dd>
+                </div>
+                <div className="sk-drawer-row">
+                  <dt>Computed status</dt>
+                  <dd>{statusBadge(drawerRow).label}</dd>
+                </div>
+                <div className="sk-drawer-row">
+                  <dt>AP stage</dt>
+                  <dd>{stageLabel(drawerRow.ap_status)}</dd>
+                </div>
+                <div className="sk-drawer-row">
+                  <dt>Due date</dt>
+                  <dd>{dateLabel(drawerRow.due_date)}</dd>
+                </div>
+                <div className="sk-drawer-row">
+                  <dt>Priority</dt>
+                  <dd style={{ textTransform: "capitalize" }}>{drawerRow.priority}</dd>
+                </div>
+                {drawerRow.health_score !== null && drawerRow.health_score !== undefined ? (
+                  <div className="sk-drawer-row">
+                    <dt>Health score</dt>
+                    <dd>{drawerRow.health_score}</dd>
+                  </div>
+                ) : null}
+              </dl>
+              {restricted ? (
+                <div className="sk-chip" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)", borderColor: "transparent" }}>
+                  <span className="sk-i sk-i-14">lock</span>
+                  Approval actions require AP authority
+                </div>
+              ) : null}
+            </div>
+            <div className="sk-drawer-foot">
+              <Link href={`/dashboard/document/${drawerRow.document_id}/ap-processing`} className="sk-btn sk-btn--primary" style={{ flex: 1, justifyContent: "center" }}>
+                Open document
+              </Link>
+              <button type="button" className="sk-btn sk-btn--secondary" onClick={() => setDrawerRow(null)}>
+                Close
+              </button>
+            </div>
+          </aside>
+        </>
+      ) : null}
+    </div>
+  );
+}
