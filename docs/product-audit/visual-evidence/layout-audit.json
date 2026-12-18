@@ -95,43 +95,43 @@
         "rect": {
           "x": 0,
           "y": 0,
-          "w": 244,
+          "w": 240,
           "h": 1024
         },
         "style": {
-          "backgroundColor": "rgb(16, 21, 45)",
-          "borderRightColor": "rgba(255, 255, 255, 0.1)",
-          "width": "244px",
-          "padding": "12px 10px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderRightColor": "rgb(220, 227, 247)",
+          "width": "240px",
+          "padding": "24px 16px",
           "fontFamily": "\"DM Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
         }
       },
       "header": {
         "rect": {
-          "x": 220,
+          "x": 240,
           "y": 0,
-          "w": 1060,
-          "h": 72
+          "w": 1040,
+          "h": 64
         },
         "style": {
-          "backgroundColor": "color(srgb 1 1 1 / 0.94)",
-          "height": "72px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "height": "64px",
           "borderBottomColor": "rgb(220, 227, 247)",
-          "padding": "0px 36px"
+          "padding": "0px 24px"
         }
       },
       "main": {
         "rect": {
-          "x": 220,
+          "x": 240,
           "y": 0,
-          "w": 1060,
-          "h": 1374
+          "w": 1040,
+          "h": 1366
         }
       },
       "h1": {
         "rect": {
-          "x": 258,
-          "y": 214,
+          "x": 278,
+          "y": 206,
           "w": 542,
           "h": 53
         },
@@ -164,35 +164,35 @@
       },
       "firstCard": {
         "rect": {
-          "x": 25,
-          "y": 731,
+          "x": 28,
+          "y": 685,
           "w": 17,
           "h": 17
         },
         "style": {
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "borderRadius": "0px",
-          "borderColor": "rgb(196, 206, 233)",
+          "borderColor": "rgb(93, 104, 134)",
           "padding": "0px",
           "boxShadow": "none"
         }
       },
       "navItemCount": 15,
       "scrollWidth": 1280,
-      "scrollHeight": 1374
+      "scrollHeight": 1366
     },
     "colour_probes": [
       {
         "point": "topLeft",
         "reference": "rgb(255,255,255)",
-        "implementation": "rgb(16,21,45)",
-        "distance": 395
+        "implementation": "rgb(255,255,255)",
+        "distance": 0
       },
       {
         "point": "sidebarUpper",
         "reference": "rgb(255,255,255)",
-        "implementation": "rgb(16,21,45)",
-        "distance": 395
+        "implementation": "rgb(255,255,255)",
+        "distance": 0
       },
       {
         "point": "contentUpper",
@@ -546,7 +546,7 @@
       "h1": {
         "rect": {
           "x": 735,
-          "y": 276,
+          "y": 285,
           "w": 380,
           "h": 94
         },
@@ -563,7 +563,7 @@
       "firstButton": {
         "rect": {
           "x": 735,
-          "y": 618,
+          "y": 627,
           "w": 380,
           "h": 49
         },
@@ -580,9 +580,9 @@
       "firstCard": {
         "rect": {
           "x": 695,
-          "y": 97,
+          "y": 106,
           "w": 460,
-          "h": 830
+          "h": 812
         },
         "style": {
           "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -743,43 +743,43 @@
         "rect": {
           "x": 0,
           "y": 0,
-          "w": 244,
+          "w": 240,
           "h": 1024
         },
         "style": {
-          "backgroundColor": "rgb(16, 21, 45)",
-          "borderRightColor": "rgba(255, 255, 255, 0.1)",
-          "width": "244px",
-          "padding": "12px 10px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderRightColor": "rgb(220, 227, 247)",
+          "width": "240px",
+          "padding": "24px 16px",
           "fontFamily": "\"DM Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
         }
       },
       "header": {
         "rect": {
-          "x": 220,
+          "x": 240,
           "y": 0,
-          "w": 1060,
-          "h": 72
+          "w": 1040,
+          "h": 64
         },
         "style": {
-          "backgroundColor": "color(srgb 1 1 1 / 0.94)",
-          "height": "72px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "height": "64px",
           "borderBottomColor": "rgb(220, 227, 247)",
-          "padding": "0px 36px"
+          "padding": "0px 24px"
         }
       },
       "main": {
         "rect": {
-          "x": 220,
+          "x": 240,
           "y": 0,
-          "w": 1060,
+          "w": 1040,
           "h": 1024
         }
       },
       "h1": {
         "rect": {
-          "x": 589,
-          "y": 172,
+          "x": 599,
+          "y": 164,
           "w": 248,
           "h": 38
         },
@@ -812,8 +812,8 @@
       },
       "firstCard": {
         "rect": {
-          "x": 25,
-          "y": 731,
+          "x": 28,
+          "y": 685,
           "w": 17,
           "h": 17
         },
@@ -833,14 +833,14 @@
       {
         "point": "topLeft",
         "reference": "rgb(255,255,255)",
-        "implementation": "rgb(16,21,45)",
-        "distance": 395
+        "implementation": "rgb(255,255,255)",
+        "distance": 0
       },
       {
         "point": "sidebarUpper",
         "reference": "rgb(224,236,251)",
-        "implementation": "rgb(16,21,45)",
-        "distance": 363
+        "implementation": "rgb(255,255,255)",
+        "distance": 37
       },
       {
         "point": "contentUpper",
@@ -851,8 +851,8 @@
       {
         "point": "contentMid",
         "reference": "rgb(255,255,255)",
-        "implementation": "rgb(230,228,222)",
-        "distance": 49
+        "implementation": "rgb(247,249,255)",
+        "distance": 10
       },
       {
         "point": "contentLower",

@@ -1,0 +1,42 @@
+[
+ {
+  "slug": "09-general-settings/default-landing",
+  "before_mean_diff": 52.166,
+  "after_mean_diff": 12.083,
+  "before_pct_gt24": 24.99,
+  "after_pct_gt24": 7.07,
+  "family": "09_General_Settings",
+  "state": "Default Landing",
+  "route": "/dashboard/settings"
+ },
+ {
+  "slug": "07-password-reset/default-form",
+  "before_mean_diff": 99.13,
+  "after_mean_diff": 99.13,
+  "before_pct_gt24": 45.79,
+  "after_pct_gt24": 45.79,
+  "family": "07_Password_Reset",
+  "state": "Default Form",
+  "route": "/reset-password?recovery_token=synthetic-recovery-token"
+ },
+ {
+  "slug": "08-email-verification/default-code-entry",
+  "before_mean_diff": 99.465,
+  "after_mean_diff": 99.486,
+  "before_pct_gt24": 47.07,
+  "after_pct_gt24": 47.13,
+  "family": "08_Email_Verification",
+  "state": "Default Code Entry",
+  "route": "/verify-email?email=owner%40northwind.example"
+ },
+ {
+  "slug": "10-billing-and-usage/default-overview",
+  "before_mean_diff": 55.976,
+  "after_mean_diff": 16.039,
+  "before_pct_gt24": 48.34,
+  "after_pct_gt24": 29.95,
+  "family": "10_Billing_and_Usage",
+  "state": "Default Overview",
+  "route": "/dashboard/billing"
+ }
+]

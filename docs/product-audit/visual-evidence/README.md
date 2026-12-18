@@ -39,6 +39,36 @@ verified.
 | Mobile references | 15 | corresponding routes at 780 px |
 | Legacy generation ("Other") | 93 | earlier single-state screens |
 
+
+## Correction round 1 — shell alignment (measured)
+
+The reference shell was measured from the exported HTML and applied to the shared layout:
+
+| Anchor | Reference | Before | After |
+|---|---|---|---|
+| Sidebar width | 240 px | 244 px | **240 px** |
+| Sidebar background | `#FFFFFF` | `#10152D` (dark) | **`#FFFFFF`** |
+| Sidebar border | `#DCE3F7` | translucent white | **`#DCE3F7`** |
+| Sidebar padding | 24px 16px | 12px 10px | **24px 16px** |
+| Header height | 64 px | 72 px | **64 px** |
+| Header padding | 0 24px | 0 36px | **0 24px** |
+| Header left edge | 240 px | **220 px (sidebar overlap bug)** | **240 px** |
+| Nav item radius / padding | 8px / 10px 12px | 10px / 10px 11px | **8px / 10px 12px** |
+
+Resulting pixel metrics (same fixtures, same viewport):
+
+| Screen | Mean channel diff before → after | Pixels > 24 before → after |
+|---|---|---|
+| 09_General_Settings — Default Landing | 52.166 → 12.083 | 24.99% → 7.07% |
+| 07_Password_Reset — Default Form | 99.13 → 99.13 | 45.79% → 45.79% |
+| 08_Email_Verification — Default Code Entry | 99.465 → 99.486 | 47.07% → 47.13% |
+| 10_Billing_and_Usage — Default Overview | 55.976 → 16.039 | 48.34% → 29.95% |
+
+The two auth screens are unchanged by the shell fix because they render their own split-hero
+layout: the reference is a centred 24px card heading while the implementation is a 48px hero
+heading. That is a structural auth-family correction, recorded as pending in the completion
+register rather than approximated here.
+
 ## Visual evidence
 
 [`index.html`](index.html) is the reviewer gallery (mobile-friendly thumbnails, metrics, and links).

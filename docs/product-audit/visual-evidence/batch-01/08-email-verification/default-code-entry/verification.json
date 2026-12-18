@@ -21,21 +21,21 @@
     "data_source": "synthetic fixtures (intercepted BFF), unauthenticated backend"
   },
   "metrics": {
-    "mean_absolute_channel_difference": 99.465,
-    "percent_pixels_over_24": 47.07,
-    "percent_pixels_over_64": 44.03,
+    "mean_absolute_channel_difference": 99.486,
+    "percent_pixels_over_24": 47.13,
+    "percent_pixels_over_64": 44.02,
     "band_means": [
       {
         "band": "header",
-        "meanColumnDiff": 828.063
+        "meanColumnDiff": 828.238
       },
       {
         "band": "upper",
-        "meanColumnDiff": 301.337
+        "meanColumnDiff": 301.4
       },
       {
         "band": "lower",
-        "meanColumnDiff": 180.909
+        "meanColumnDiff": 180.947
       }
     ],
     "note": "Differing fonts, dynamic values and real component rendering prevent zero. Judge material regions in 04/05/06."

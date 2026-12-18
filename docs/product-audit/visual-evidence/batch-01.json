@@ -22,21 +22,21 @@
       "data_source": "synthetic fixtures (intercepted BFF), unauthenticated backend"
     },
     "metrics": {
-      "mean_absolute_channel_difference": 52.166,
-      "percent_pixels_over_24": 24.99,
-      "percent_pixels_over_64": 22.26,
+      "mean_absolute_channel_difference": 12.083,
+      "percent_pixels_over_24": 7.07,
+      "percent_pixels_over_64": 4.35,
       "band_means": [
         {
           "band": "header",
-          "meanColumnDiff": 434.294
+          "meanColumnDiff": 100.592
         },
         {
           "band": "upper",
-          "meanColumnDiff": 158.042
+          "meanColumnDiff": 36.606
         },
         {
           "band": "lower",
-          "meanColumnDiff": 94.881
+          "meanColumnDiff": 21.977
         }
       ],
       "note": "Differing fonts, dynamic values and real component rendering prevent zero. Judge material regions in 04/05/06."
@@ -126,21 +126,21 @@
       "data_source": "synthetic fixtures (intercepted BFF), unauthenticated backend"
     },
     "metrics": {
-      "mean_absolute_channel_difference": 99.465,
-      "percent_pixels_over_24": 47.07,
-      "percent_pixels_over_64": 44.03,
+      "mean_absolute_channel_difference": 99.486,
+      "percent_pixels_over_24": 47.13,
+      "percent_pixels_over_64": 44.02,
       "band_means": [
         {
           "band": "header",
-          "meanColumnDiff": 828.063
+          "meanColumnDiff": 828.238
         },
         {
           "band": "upper",
-          "meanColumnDiff": 301.337
+          "meanColumnDiff": 301.4
         },
         {
           "band": "lower",
-          "meanColumnDiff": 180.909
+          "meanColumnDiff": 180.947
         }
       ],
       "note": "Differing fonts, dynamic values and real component rendering prevent zero. Judge material regions in 04/05/06."
@@ -178,21 +178,21 @@
       "data_source": "synthetic fixtures (intercepted BFF), unauthenticated backend"
     },
     "metrics": {
-      "mean_absolute_channel_difference": 55.976,
-      "percent_pixels_over_24": 48.34,
-      "percent_pixels_over_64": 21.69,
+      "mean_absolute_channel_difference": 16.039,
+      "percent_pixels_over_24": 29.95,
+      "percent_pixels_over_64": 3.87,
       "band_means": [
         {
           "band": "header",
-          "meanColumnDiff": 466.01
+          "meanColumnDiff": 133.526
         },
         {
           "band": "upper",
-          "meanColumnDiff": 169.584
+          "meanColumnDiff": 48.591
         },
         {
           "band": "lower",
-          "meanColumnDiff": 101.81
+          "meanColumnDiff": 29.172
         }
       ],
       "note": "Differing fonts, dynamic values and real component rendering prevent zero. Judge material regions in 04/05/06."

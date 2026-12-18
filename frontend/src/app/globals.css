@@ -2207,23 +2207,27 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
    Shared selectors intentionally restyle every existing AP surface without
    altering the financial workflow or its data contracts. */
 .dash-layout { background: #10152D; }
-.sidebar { width: 244px; padding: 12px 10px; background: #10152D; border-right: 1px solid rgba(255,255,255,.10); }
+/* Shell geometry and palette follow the approved Stitch reference (240px light rail, 64px header). */
+.sidebar { width: 240px; padding: 24px 16px; background: #FFFFFF; border-right: 1px solid #DCE3F7; }
 .sidebar.collapsed { width: 76px; }
-.sidebar-logo { min-height: 58px; padding: 10px 12px 16px; }
-.sidebar-logo-icon { width: 34px; height: 34px; border-radius: 11px; background: #315CF6 !important; box-shadow: 0 10px 24px rgba(49,92,246,.36); }
-.sidebar-logo-text { font-family: 'DM Sans', sans-serif; letter-spacing: -.055em; color: #fff; }
-.sidebar-logo-text span { color: #93F3CA; }
-.sidebar-nav { padding: 14px 4px; }
-.sidebar-section { padding: 18px 10px 7px; color: #91A0C2; font-size: 9px; font-weight: 700; }
-.sidebar-item { min-height: 42px; padding: 10px 11px; border-left: 0; border-radius: 10px; color: #C4CEE9; font-weight: 500; }
-.sidebar-item:hover { background: rgba(255,255,255,.08); color: #fff; }
-.sidebar-item.active { background: #315CF6 !important; color: #fff !important; border-left: 0; box-shadow: 0 7px 18px rgba(49,92,246,.24); }
+.sidebar-logo { min-height: 48px; padding: 0 0 20px; }
+.sidebar-logo-icon { width: 32px; height: 32px; border-radius: 10px; background: #315CF6 !important; box-shadow: none; }
+.sidebar-logo-text { font-family: 'DM Sans', sans-serif; letter-spacing: -.055em; color: #151A32; }
+.sidebar-logo-text span { color: #315CF6; }
+.sidebar-nav { padding: 0; }
+.sidebar-section { padding: 16px 12px 6px; color: #8A93A8; font-size: 10px; font-weight: 600; letter-spacing: .06em; }
+.sidebar-item { min-height: 36px; padding: 10px 12px; border-left: 0; border-radius: 8px; color: #5D6886; font-weight: 500; font-size: 13px; }
+.sidebar-item:hover { background: #F2F5FF; color: #151A32; }
+.sidebar-item.active { background: #EEF2FF !important; color: #315CF6 !important; border-left: 0; box-shadow: none; font-weight: 600; }
+.dash-topbar { height: 64px; padding: 0 24px; background: #FFFFFF; border-bottom: 1px solid #DCE3F7; box-shadow: 0 1px 2px rgba(16,21,45,.05); }
+.dash-main { margin-left: 240px; }
+.dash-main.expanded { margin-left: 76px; }
 .sidebar-icon { opacity: 1; }
 .sidebar-bottom { border-color: rgba(255,255,255,.10); padding: 12px 4px 4px; }
 .user-pill:hover { background: rgba(255,255,255,.08); }.user-name { color: #fff; }.user-plan, .logout-btn { color: #B9C6E7; }.avatar { background: #93F3CA; color: #10152D; }.plan-dot { background: #93F3CA; }
 
 .dash-main { background: #F4F7FF; }.dash-main.expanded { margin-left: 76px; }
-.dash-topbar { height: 72px; padding: 0 36px; }
+.dash-topbar { height: 64px; padding: 0 24px; }
 .topbar-toggle, .topbar-hamburger { width: 40px; height: 40px; border: 1px solid #DCE3F7; border-radius: 11px; background: #fff; color: #10152D; display: inline-grid; place-items: center; }
 .usage-pill { padding: 7px 12px; background: #EAFBF3; color: #176A4A; font-weight: 700; }
 .dash-body { max-width: 1540px; margin: 0 auto; padding: 38px; }
