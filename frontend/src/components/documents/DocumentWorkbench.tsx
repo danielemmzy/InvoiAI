@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, Download, FileSearch, FileText, Loader2, Pencil, RefreshCw, Sparkles, ZoomIn, ZoomOut } from "lucide-react";
@@ -10,6 +10,7 @@ import { getErrorMessage } from "@/api/client";
 import { useDocumentIntelligence } from "@/hooks/useDocuments";
 import { useAppStore } from "@/store/useAppStore";
 import { canReviewIntakeDocument, getIntakeReviewStatus, type IntakeReviewDecision } from "@/lib/intake-review";
+import { isAPActionQuery } from "@/lib/ap-actions";
 import "./document-workbench.css";
 
 const fields = [
@@ -44,8 +45,15 @@ function money(value: string, currency: string) {
   catch { return `${value} ${currency}`.trim(); }
 }
 function httpStatus(error: unknown): number | undefined { return record(record(error).response).status as number | undefined; }
+function subscribeMobile(listener: () => void) {
+  const media = window.matchMedia("(max-width: 600px)");
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+const mobileLabels: Partial<Record<Field, string>> = { document_number: "Invoice number", document_date: "Invoice date", due_date: "Due date" };
 
 export default function DocumentWorkbench({ documentId }: { documentId: string }) {
+  const mobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia("(max-width: 600px)").matches, () => false);
   const query = useDocumentIntelligence(documentId);
   const workspaceId = useAppStore((s) => s.activeWorkspace?.id);
   const router = useRouter();
@@ -123,6 +131,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
       if (refreshed.error) { setSaveError("Corrections were submitted, but the latest document could not be retrieved. Retry retrieval before continuing."); return; }
       await cache.invalidateQueries({ queryKey: ["documents", workspaceId] });
       await cache.invalidateQueries({ queryKey: ["document", workspaceId, documentId] });
+      await cache.invalidateQueries({ predicate: (entry) => isAPActionQuery(entry.queryKey, workspaceId, documentId) && !["document", "documents", "document-intelligence"].includes(String(entry.queryKey[0])) });
       setDraft(null); setSaved(true);
     } catch (error) {
       if (sameWorkspace()) setSaveError(getErrorMessage(error, "Could not save corrections. Your edits have been preserved."));
@@ -141,6 +150,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   };
 
   return <div className={`hc-workbench${draft ? " hc-editing" : ""}`}>
+    <div className="hc-mobile-context"><FileText size={18}/><span>Status from document record</span><strong>{documentId}</strong></div>
     <header className="hc-heading">
       <div className="hc-title-group"><Link className="hc-icon-button hc-back" href="/dashboard/history" aria-label="Back to invoices"><ArrowLeft size={20}/></Link><div><div className="hc-breadcrumb">Invoices <span>/</span> <strong>{documentId}</strong></div><div className="hc-title-row"><h1>Document Intelligence Workbench</h1><span className={`hc-badge ${processing ? "hc-blue" : failed ? "hc-red" : "hc-green"}`}>{processing ? <Loader2 size={14} className="hc-spin"/> : <CheckCircle2 size={14}/>} {processing ? "Extraction in progress" : failed ? "Extraction failed" : draft ? "Manual correction mode" : "Extraction Completed"}</span></div></div></div>
       <div className="hc-meta"><span><Sparkles size={16}/> Overall Confidence: <strong>{confidenceLabel}</strong></span>{typeof record(document).created_at === "string" && <><i/><span>Uploaded {new Date(String(record(document).created_at)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</span></>}{data.ocr?.page_count != null && <><i/><span>{String(data.ocr.page_count)} Pages</span></>}</div>
@@ -154,19 +164,20 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
     {saveError && <div className="hc-notice hc-red" role="alert"><AlertTriangle size={20}/><div><strong>Correction save failed</strong><p>{saveError}</p><button className="hc-button" onClick={() => void save()} disabled={saving}>Retry save</button></div></div>}
     <div className="hc-columns">
       <section className="hc-panel hc-preview" aria-label="Original document">
+        <div className="hc-mobile-preview-heading"><h2>Source document</h2>{data.ocr?.page_count != null && <span>{String(data.ocr.page_count)} pages</span>}</div>
         <div className="hc-preview-toolbar"><div><button className="hc-icon-button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(50, z - 10))} disabled={!canPreview || zoom <= 50}><ZoomOut size={20}/></button><span>{zoom}%</span><button className="hc-icon-button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(200, z + 10))} disabled={!canPreview || zoom >= 200}><ZoomIn size={20}/></button></div><span className="hc-preview-name" title={document.file_name}>{document.file_name || "Source document"}</span><div><button className="hc-icon-button" aria-label="Refresh source document" onClick={() => void refreshPreview()} disabled={query.isFetching}><RefreshCw size={18}/></button>{canPreview && <a className="hc-icon-button" href={source!.url} target="_blank" rel="noopener noreferrer" aria-label="Open or download original document"><Download size={20}/></a>}</div></div>
         <div className="hc-preview-canvas">{canPreview ? <div className="hc-source" style={{ width: `${zoom}%` }}>{isPdf ? <iframe key={source!.url} src={source!.url} title="Original invoice document"/> : <img src={source!.url} alt={source?.file_name || "Original invoice document"} onError={() => setPreviewError(true)}/>}</div> : <div className="hc-preview-unavailable"><FileText size={40}/><h2>{previewExpired ? "Document preview link expired" : "Document preview unavailable"}</h2><p>{previewExpired ? "For your security, document links expire. Request a new signed link to view the source." : "The original file has not been replaced. You can retry the authorized preview without losing your edits."}</p><button className="hc-button" onClick={() => void refreshPreview()} disabled={query.isFetching}><RefreshCw size={16}/>{query.isFetching ? "Requesting preview…" : "Retry preview"}</button></div>}</div>
       </section>
       <section className="hc-panel hc-fields" aria-labelledby="hc-fields-heading">
-        <div className="hc-fields-heading"><div><h2 id="hc-fields-heading">Extracted Invoice Fields</h2><p>{draft ? "Edit extracted values. Original OCR is preserved." : "Verify AI-extracted values before routing to AP processing."}</p></div><span className="hc-badge hc-blue">{populated} / {fields.length} Populated</span></div>
+        <div className="hc-fields-heading"><div><h2 id="hc-fields-heading">{mobile ? "Captured details" : "Extracted Invoice Fields"}</h2><p>{draft ? "Edit extracted values. Original OCR is preserved." : "Verify AI-extracted values before routing to AP processing."}</p></div><span className="hc-badge hc-blue">{populated} / {fields.length} Populated</span></div>
         <form className="hc-field-grid" id="hc-correction-form" noValidate onSubmit={(event) => { event.preventDefault(); void save(); }}>
-          {fields.map(([key, label]) => <div className={`hc-field${key === "total_amount" ? " hc-total" : ""}${errors[key] ? " hc-invalid" : ""}`} key={key}>
-            <div className="hc-field-label"><label htmlFor={`hc-${key}`}>{label}</label>{draft && values[key] !== valuesFrom(data)[key] && <span className="hc-modified">Edited</span>}</div>
-            <input id={`hc-${key}`} name={key} type={draft && (key === "document_date" || key === "due_date") ? "date" : "text"} inputMode={amounts.has(key) && draft ? "decimal" : undefined} value={!draft && amounts.has(key) ? money(values[key], values.currency) : values[key]} readOnly={!draft || saving} required={required.has(key)} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `hc-${key}-error` : undefined} onChange={(event) => { setDraft((current) => ({ ...(current ?? values), [key]: event.target.value })); setSaved(false); }}/>
+          {fields.filter(([key]) => !mobile || !["subtotal", "tax_amount"].includes(key)).map(([key, label]) => <div className={`hc-field hc-field-${key}${key === "total_amount" ? " hc-total" : ""}${errors[key] ? " hc-invalid" : ""}`} key={key}>
+            <div className="hc-field-label"><label htmlFor={`hc-${key}`}>{mobile ? mobileLabels[key] ?? label : label}</label>{draft && values[key] !== valuesFrom(data)[key] && <span className="hc-modified">Edited</span>}</div>
+            <input id={`hc-${key}`} name={key} type={(draft || mobile) && (key === "document_date" || key === "due_date") ? "date" : "text"} inputMode={amounts.has(key) && (draft || mobile) ? "decimal" : undefined} value={!draft && !mobile && amounts.has(key) ? money(values[key], values.currency) : values[key]} readOnly={(!draft && !mobile) || saving || !captureReady} required={required.has(key)} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `hc-${key}-error` : undefined} onChange={(event) => { setDraft((current) => ({ ...(current ?? values), [key]: event.target.value })); setSaved(false); }}/>
             {errors[key] && <p className="hc-field-error" id={`hc-${key}-error`}>{errors[key]}</p>}
           </div>)}
         </form>
-        <div className="hc-field-actions">{draft ? <><button className="hc-button" disabled={saving} onClick={() => { setDraft(null); setSaveError(""); setErrors({}); }}>Cancel</button><button type="submit" form="hc-correction-form" className="hc-button hc-primary" disabled={saving} aria-busy={saving}>{saving ? <Loader2 size={16} className="hc-spin"/> : <Check size={16}/>} {saving ? "Saving corrections…" : "Save corrections"}</button></> : <><button className="hc-button" disabled={!captureReady} onClick={() => { setDraft(valuesFrom(data)); setSaved(false); setSaveError(""); }}><Pencil size={16}/> Edit / Correct fields</button>{canHandoff ? <Link className="hc-button hc-primary" href={`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`}>Continue to AP Processing <ArrowRight size={16}/></Link> : <button className="hc-button hc-primary" disabled>Continue to AP Processing <ArrowRight size={16}/></button>}</>}</div>
+        {mobile ? <div className="hc-mobile-actions"><button type="submit" form="hc-correction-form" className="hc-button hc-primary" disabled={saving || !draft || !captureReady} aria-busy={saving}>{saving ? "Saving changes…" : "Save changes"}</button>{canHandoff ? <Link className="hc-button" href={`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`}>Continue to AP <ArrowRight size={16}/></Link> : <button className="hc-button" disabled>Continue to AP <ArrowRight size={16}/></button>}</div> : <div className="hc-field-actions">{draft ? <><button className="hc-button" disabled={saving} onClick={() => { setDraft(null); setSaveError(""); setErrors({}); }}>Cancel</button><button type="submit" form="hc-correction-form" className="hc-button hc-primary" disabled={saving} aria-busy={saving}>{saving ? <Loader2 size={16} className="hc-spin"/> : <Check size={16}/>} {saving ? "Saving corrections…" : "Save corrections"}</button></> : <><button className="hc-button" disabled={!captureReady} onClick={() => { setDraft(valuesFrom(data)); setSaved(false); setSaveError(""); }}><Pencil size={16}/> Edit / Correct fields</button>{canHandoff ? <Link className="hc-button hc-primary" href={`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`}>Continue to AP Processing <ArrowRight size={16}/></Link> : <button className="hc-button hc-primary" disabled>Continue to AP Processing <ArrowRight size={16}/></button>}</>}</div>}
         {!draft && !canHandoff && captureReady && <p className="hc-handoff-note">{missing ? "Complete the required fields before continuing." : duplicate ? "Resolve the suspected duplicate before continuing." : status !== "accepted" ? "Accept the document for intake before continuing. This is not financial approval." : "AP handoff is not available for this document."}</p>}
       </section>
     </div>

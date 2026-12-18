@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const id = "doc-1048";
 const workspace = { id: "hermes-synthetic", name: "InvoiAI Enterprise Operations", type: "business", role: "owner" };
@@ -34,7 +38,7 @@ export async function setupCapture(page: Page, options: { status?: number; proce
     let status = 200;
     if (path.endsWith("/workspaces")) body = [workspace];
     else if (path.endsWith("/workspaces/active")) body = workspace;
-    else if (path.endsWith("/auth/me")) body = { user_id: "synthetic", email: "el@example.test", is_verified: true, onboarding_complete: true };
+    else if (path.endsWith("/auth/me")) body = { user_id: "synthetic", email: "el@example.test", plan: "business", is_verified: true, onboarding_complete: true };
     else if (path.endsWith("/intelligence")) {
       status = options.status ?? 200;
       body = status === 200 ? fixture : { detail: status === 404 ? "Document not found" : "Retrieval failed" };
@@ -146,9 +150,9 @@ test("mobile capture correction remains usable without horizontal page overflow"
   await page.setViewportSize({ width: 390, height: 844 });
   await setupCapture(page);
   await page.goto(`/dashboard/document/${id}`);
-  await page.getByRole("button", { name: "Edit / Correct fields" }).click();
-  await page.getByLabel("Invoice Number", { exact: true }).fill("MOBILE-CORRECTION");
-  await page.getByRole("button", { name: "Save corrections", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Captured details", exact: true })).toBeVisible();
+  await page.getByLabel("Invoice number", { exact: true }).fill("MOBILE-CORRECTION");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(page.getByText("Corrections saved successfully")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -189,3 +193,62 @@ test("connected intake uploads with idempotency and opens the processing documen
   await page.getByRole("button", { name: "Accept document", exact: true }).click();
   await expect(page.getByRole("link", { name: "Continue to AP Processing" })).toBeVisible();
 });
+
+if (process.env.HERMES_EVIDENCE === "1") {
+  const cases = [
+    ["06086f005e1b432b92927d9b40ace393", "populated"],
+    ["2d5c6df55d1b410392862b58d23b1261", "processing"],
+    ["0b385b15df064331a340c74af33fb813", "editing"],
+    ["1e6f5d989a2f475780abd8a852ad9acd", "not-found"],
+    ["ed9d3925e6ad4c649da95fb71cb21ef0", "retrieval-failed"],
+    ["032358c241c843fd8ba4058c57725655", "mobile"],
+    ["82e5c4c9cfa4488390118514a8332000", "intake"],
+    ["bb37b577ceca435fb95aa77298a6abd6", "mobile-intake"],
+  ];
+  for (const [screenId, variant] of cases) {
+    test(`evidence frame ${screenId} ${variant}`, async ({ browser }) => {
+      const root = path.resolve(process.cwd(), "..");
+      const manifest = JSON.parse(fs.readFileSync(path.join(root, "visual-evidence/hermes/register.json"), "utf8"));
+      const reference = manifest.screens.find((screen: { screen_id: string }) => screen.screen_id === screenId);
+      const viewport = { width: reference.image.w / 2, height: reference.image.h / 2 };
+      const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
+      const page = await context.newPage();
+      const consoleErrors: string[] = [];
+      page.on("pageerror", (error) => consoleErrors.push(error.message));
+      const state = await setupCapture(page, { status: variant === "not-found" ? 404 : variant === "retrieval-failed" ? 503 : 200, processing: variant === "processing" });
+      const sourceMissing = variant === "populated" || variant === "editing" || variant === "mobile";
+      if (variant === "editing") Object.assign(state.fixture.document, { vendor_name: "Apex Logistics Corp.", document_number: "INV-2024-8849", document_date: "2024-10-14", due_date: "2024-11-13", subtotal: "13600.00", tax_amount: "1250.00", total_amount: "14850.00" });
+      if (variant === "mobile") Object.assign(state.fixture.document, { vendor_name: "Northstar Logistics", document_number: "INV-1048" });
+      if (variant.includes("intake")) {
+        await page.route("**/api/bff/billing/plans", (route) => route.fulfill({ json: [{ id: "business", display_name: "Business", max_batch_upload: 50 }] }));
+        await page.route("**/api/bff/ap/email-address", (route) => route.fulfill({ json: { email_address: "ap-invoices@acme.example.test" } }));
+        await page.route("**/api/bff/documents?**", (route) => route.fulfill({ json: [{ ...state.fixture.document, file_type: "pdf", industry: "general", validation_warnings: [] }], headers: { "x-total-count": "1" } }));
+      }
+      await page.goto(variant.includes("intake") ? "http://127.0.0.1:3231/dashboard/upload" : `http://127.0.0.1:3231/dashboard/document/${id}`);
+      await expect(page.getByRole("heading", { name: variant.includes("intake") ? "Invoice Intake Hub" : variant === "mobile" ? "Captured details" : variant === "not-found" ? "Document not found" : variant === "retrieval-failed" ? "Document retrieval failed" : "Document Intelligence Workbench", exact: true })).toBeVisible();
+      if (variant === "editing") await page.getByRole("button", { name: "Edit / Correct fields" }).click();
+      await page.evaluate(() => document.fonts.ready);
+      const out = path.join(root, "visual-evidence/hermes");
+      const device = variant.startsWith("mobile") ? "mobile" : "desktop";
+      const directory = path.join(out, device, screenId);
+      fs.mkdirSync(directory, { recursive: true });
+      await page.screenshot({ path: path.join(directory, "application.png"), fullPage: false });
+      const originalPath = path.join("/home/developer/stitch-recovery", reference.image.path);
+      fs.mkdirSync(path.join(out, "references"), { recursive: true });
+      const referenceName = `${screenId}${path.extname(originalPath)}`;
+      fs.copyFileSync(originalPath, path.join(out, "references", referenceName));
+      const sourceFiles = ["frontend/src/app/dashboard/document/[id]/page.tsx", "frontend/src/app/dashboard/upload/page.tsx", "frontend/src/components/documents/DocumentWorkbench.tsx", "frontend/src/components/documents/document-workbench.css", "frontend/src/components/documents/InvoiceIntakeHub.tsx", "frontend/src/components/documents/invoice-intake.css", "frontend/src/hooks/useUpload.ts", "frontend/tests/e2e/hermes-capture.spec.ts", "frontend/package-lock.json"];
+      const hashes = Object.fromEntries(sourceFiles.map((file) => [file, createHash("sha256").update(fs.readFileSync(path.join(root, file))).digest("hex")]));
+      const record = {
+        screen_id: screenId, title: reference.title, source_commit: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), source_hashes: hashes,
+        viewport, device_scale_factor: 2, full_page: false, runtime: "local Next.js production build", backend: "Playwright intercepted synthetic BFF responses; not live backend acceptance", application: `${device}/${screenId}/application.png`, reference: `references/${referenceName}`, reference_sha256: reference.image.sha256,
+        console_errors: consoleErrors, status: "open-visual-differences", data_equivalence: "partial; synthetic content is not yet a complete transcription of every reference field",
+        open_discrepancies: ["Shared layout remains the published legacy shell pending FreePi 1 independent visual approval.", "Exact per-state structure is not yet reproduced; this is a functional batch, not visual acceptance.", "Material Symbols icons have not yet replaced Lucide on these surfaces.", ...(sourceMissing ? ["No authorized source preview is present in this synthetic fixture; reference document preview remains unmatched."] : []), ...(variant.includes("intake") ? ["Reference image and HTML differ. Original image retained for comparison; canonical generation decision remains open.", "Unsupported format/limit and worker-health assertions are not copied from the prototype.", "Only one synthetic queue row is loaded; reference queue contents are not yet equivalent."] : [])],
+      };
+      fs.mkdirSync(path.join(out, "records"), { recursive: true });
+      fs.writeFileSync(path.join(out, "records", `${screenId}.json`), JSON.stringify(record, null, 2) + "\n");
+      await context.close();
+      expect(consoleErrors).toEqual([]);
+    });
+  }
+}
