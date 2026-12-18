@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Suspense,
   useCallback,
   useMemo,
   useState,
@@ -48,6 +49,10 @@ import { apApi } from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
 
 export default function UploadPage() {
+  return <Suspense fallback={<DashboardLayout><p role="status">Loading invoice intake…</p></DashboardLayout>}><UploadSurface /></Suspense>;
+}
+
+function UploadSurface() {
   const search = useSearchParams();
   const workspaceId = useAppStore((state) => state.activeWorkspace?.id);
   if (search.get("view") === "legacy") return <LegacyUploadPage key={workspaceId} />;
