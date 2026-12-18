@@ -10,6 +10,7 @@ import {
   useVendorsList,
 } from "@/hooks/useAP";
 import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
+import { useAppStore } from "@/store/useAppStore";
 import type { APInvoiceRow, APWorkflowStage, InvoiceStatusFilter } from "@/api/ap";
 
 /**
@@ -52,6 +53,8 @@ const PRIORITY_OPTIONS = [
 ] as const;
 
 const PAGE_SIZES = [50, 100, 250];
+// The reference Exceptions frame pages 8 rows at a time.
+const EXCEPTIONS_PAGE_SIZE = 8;
 
 // The reference renders the bare symbol ($38,420.00), not "US$38,420.00", so the
 // formatter uses narrowSymbol with the en-US grouping the design was drawn with.
@@ -172,6 +175,9 @@ export default function WorkQueueStitch({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [drawerRow, setDrawerRow] = useState<APInvoiceRow | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [approvalFilter, setApprovalFilter] = useState<"all" | "overdue">("all");
+  const [exceptionSeverity, setExceptionSeverity] = useState("");
+  const [activeApproval, setActiveApproval] = useState<string | null>(null);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
     issue: true,
@@ -181,6 +187,8 @@ export default function WorkQueueStitch({
     priority: true,
   });
 
+  const storeUser = useAppStore((st) => st.user);
+  const userName = storeUser?.email ? storeUser.email.split("@")[0].replace(/[._-]+/g, " ") : "AP Specialist";
   const summaryQuery = useAPSummary();
   const invoiceQuery = useAPInvoices({
     limit,
@@ -196,7 +204,7 @@ export default function WorkQueueStitch({
   const vendorsQuery = useVendorsList();
   const vendorOptions = Array.isArray(vendorsQuery.data) ? vendorsQuery.data : [];
   const exceptionQuery = useAPExceptionQueue({ limit: 1 }, tab === "exceptions");
-  const exceptionListQuery = useAPExceptionQueue({ limit: 20 }, tab === "exceptions");
+  const exceptionListQuery = useAPExceptionQueue({ limit: EXCEPTIONS_PAGE_SIZE }, tab === "exceptions");
   const overdueQuery = useAPInvoices({ status: "overdue", limit: 1 });
   const approvalsQuery = usePendingApprovals(tab === "approvals");
   const accessQuery = useAPActionAccess(false);
@@ -206,7 +214,22 @@ export default function WorkQueueStitch({
   const total = invoiceQuery.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / limit));
   const approvals = approvalsQuery.data ?? [];
-  const exceptionRows = exceptionListQuery.data?.items ?? [];
+  const exceptionRowsAll = exceptionListQuery.data?.items ?? [];
+  const exceptionRows = exceptionSeverity
+    ? exceptionRowsAll.filter((e) => (e.severity ?? "").toLowerCase() === exceptionSeverity)
+    : exceptionRowsAll;
+  const overdueApprovals = approvals.filter((a) => a.is_urgent).length;
+  const shownApprovals = approvalFilter === "overdue" ? approvals.filter((a) => a.is_urgent) : approvals;
+  const approvalsValue = approvals.reduce((sum, a) => sum + (a.total_amount ?? 0), 0);
+  const approvalCurrency = approvals[0]?.currency ?? summary?.currency ?? "GBP";
+  // The contract exposes when each step was initiated, not a turnaround metric,
+  // so the card reports the oldest pending request rather than inventing hours.
+  const oldestInitiated = approvals.reduce<string | null>((oldest, a) => {
+    if (!a.initiated_at) return oldest;
+    if (!oldest) return a.initiated_at;
+    return new Date(a.initiated_at) < new Date(oldest) ? a.initiated_at : oldest;
+  }, null);
+  const activeApprovalRow = approvals.find((a) => a.step_id === activeApproval) ?? shownApprovals[0] ?? null;
   const exceptionTotal = exceptionQuery.data?.page.total ?? exceptionQuery.data?.items.length ?? 0;
   const overdueCount = overdueQuery.data?.total ?? 0;
 
@@ -296,10 +319,12 @@ export default function WorkQueueStitch({
   return (
     <div className="sk-canvas">
       <div className="sk-desktop-only" >
-      <div className="sk-page-head">
+      <div className={`sk-page-head${tab === "invoices" ? "" : " sk-page-head--compact"}`}>
         <div className="sk-page-title">
           <h1 className="sk-headline-lg">Work Queue</h1>
-          <span className="sk-page-sub">Manage invoice processing, exceptions, and pending approvals</span>
+          {tab === "invoices" ? (
+            <span className="sk-page-sub">Manage invoice processing, exceptions, and pending approvals</span>
+          ) : null}
         </div>
         <div className="sk-page-actions">
           <button type="button" className="sk-btn sk-btn--secondary" onClick={exportCsv}>
@@ -356,6 +381,7 @@ export default function WorkQueueStitch({
       </div>
 
       <div className="sk-desktop-only" >
+      {tab === "invoices" ? (
       <div className="sk-kpis">
         <div className="sk-card">
           <div className="sk-kpi-top">
@@ -436,6 +462,9 @@ export default function WorkQueueStitch({
         </div>
       </div>
 
+      ) : null}
+
+      {tab === "invoices" ? (
       <div className="sk-panel">
         <div className="sk-filters">
           <div className="sk-field sk-field--search">
@@ -590,6 +619,7 @@ export default function WorkQueueStitch({
           </span>
         </div>
       </div>
+      ) : null}
 
       {tab === "invoices" ? (
       <div className="sk-table-card">
@@ -898,19 +928,81 @@ export default function WorkQueueStitch({
       ) : null}
 
       {tab === "exceptions" ? (
+        <>
+        <div className="sk-exc-filters">
+          <div className="sk-exc-filter-row">
+            <div className="sk-field sk-field--search" style={{ gridColumn: "auto", flex: 1, minWidth: 260 }}>
+              <span className="sk-i">search</span>
+              <input
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+                placeholder="Search exceptions"
+                aria-label="Search exceptions"
+              />
+            </div>
+            <div className="sk-field" style={{ position: "relative", width: 198 }}>
+              <select aria-label="Filter by exception type" defaultValue="" onChange={() => setPage(0)}>
+                <option value="">Type: All types</option>
+              </select>
+              <span className="sk-i sk-select-caret">expand_more</span>
+            </div>
+            <div className="sk-field" style={{ position: "relative", width: 224 }}>
+              <select
+                aria-label="Filter by severity"
+                defaultValue=""
+                onChange={(e) => { setExceptionSeverity(e.target.value); setPage(0); }}
+              >
+                <option value="">Severity: All severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <span className="sk-i sk-select-caret">expand_more</span>
+            </div>
+          </div>
+          <div className="sk-exc-filter-row">
+            <div className="sk-field" style={{ position: "relative", width: 242 }}>
+              <select aria-label="Filter by exception status" defaultValue="open" onChange={() => setPage(0)}>
+                <option value="open">Status: Open</option>
+                <option value="in_review">Status: In review</option>
+                <option value="resolved">Status: Resolved</option>
+              </select>
+              <span className="sk-i sk-select-caret">expand_more</span>
+            </div>
+            <div className="sk-field" style={{ position: "relative", width: 124 }}>
+              <select
+                aria-label="Filter by vendor"
+                value={vendorId}
+                onChange={(e) => { setVendorId(e.target.value); setPage(0); }}
+              >
+                <option value="">Vendor: all</option>
+                {vendorOptions.map((v) => (
+                  <option key={v.id} value={v.id}>{v.name}</option>
+                ))}
+              </select>
+              <span className="sk-i sk-select-caret">expand_more</span>
+            </div>
+            <button type="button" className="sk-control-pill" onClick={() => setSheetOpen(true)} style={{ height: 44 }}>
+              <span className="sk-i sk-i-18">tune</span>
+              <span className="sk-control-value" style={{ fontWeight: 500 }}>More filters</span>
+            </button>
+          </div>
+        </div>
+
         <div className="sk-table-card">
           <div className="sk-table-scroll">
-            <table className="sk-table">
+            <table className="sk-table sk-table--exceptions">
               <colgroup>
-                <col style={{ width: 76 }} />
-                <col style={{ width: 300 }} />
-                <col style={{ width: 300 }} />
-                <col style={{ width: 120 }} />
-                <col style={{ width: 140 }} />
-                <col style={{ width: 150 }} />
-                <col style={{ width: 240 }} />
-                <col style={{ width: 140 }} />
-                <col style={{ width: 130 }} />
+                <col style={{ width: 36 }} />
+                <col style={{ width: 174 }} />
+                <col style={{ width: 102 }} />
+                <col style={{ width: 94 }} />
+                <col style={{ width: 107 }} />
+                <col style={{ width: 107 }} />
+                <col style={{ width: 194 }} />
+                <col style={{ width: 100 }} />
+                <col style={{ width: 190 }} />
               </colgroup>
               <thead>
                 <tr>
@@ -1021,99 +1113,216 @@ export default function WorkQueueStitch({
             </div>
           </div>
         </div>
+        </>
       ) : null}
 
       {tab === "approvals" ? (
-        <div className="sk-table-card">
-          <div className="sk-table-scroll">
-            <table className="sk-table">
-              <colgroup>
-                <col style={{ width: 420 }} />
-                <col style={{ width: 220 }} />
-                <col style={{ width: 280 }} />
-                <col style={{ width: 280 }} />
-                <col style={{ width: 260 }} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>Vendor &amp; invoice</th>
-                  <th className="sk-th-right">Amount (gross)</th>
-                  <th>Approval step</th>
-                  <th>Due &amp; urgency</th>
-                  <th className="sk-th-action">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {approvalsQuery.isLoading ? (
-                  <tr><td colSpan={5}><div className="sk-skeleton" style={{ height: 40, margin: 12 }} /></td></tr>
-                ) : null}
-                {approvalsQuery.isError ? (
-                  <tr><td colSpan={5}>
-                    <div className="sk-state">
-                      <div className="sk-state-icon sk-state-icon--error"><span className="sk-i">cloud_off</span></div>
-                      <div className="sk-state-title">Approvals could not be loaded</div>
-                      <button type="button" className="sk-btn sk-btn--primary" onClick={() => void approvalsQuery.refetch()}>
-                        <span className="sk-i sk-i-16">refresh</span>Retry
-                      </button>
-                    </div>
-                  </td></tr>
-                ) : null}
-                {!approvalsQuery.isLoading && !approvalsQuery.isError && approvals.length === 0 ? (
-                  <tr><td colSpan={5}>
-                    <div className="sk-state">
-                      <div className="sk-state-icon"><span className="sk-i">verified</span></div>
-                      <div className="sk-state-title">Nothing awaiting your approval</div>
-                      <div className="sk-state-body">Documents routed to you appear here with their step and due date.</div>
-                    </div>
-                  </td></tr>
-                ) : null}
-                {approvals.map((ap) => (
-                  <tr key={`${ap.workflow_id}-${ap.step_id}`}>
-                    <td>
-                      <div className="sk-vendor-cell">
-                        <span className="sk-vendor-mark">{initials(ap.vendor_name ?? "AP")}</span>
-                        <span className="sk-vendor-text">
-                          <span className="sk-vendor-name">{ap.vendor_name ?? "Unknown vendor"}</span>
-                          <span className="sk-vendor-meta">{ap.document_number ?? ap.document_id}</span>
-                        </span>
-                      </div>
-                    </td>
-                    <td className="sk-amount">
-                      <div className="sk-amount-orig">{money(ap.total_amount, ap.currency)}</div>
-                      <div className="sk-amount-rep">{ap.currency}</div>
-                    </td>
-                    <td><span className="sk-stage"><span className="sk-stage-dot" style={{ background: "var(--sk-warning-text)" }} />{ap.step_name}</span></td>
-                    <td>
-                      <div className="sk-due-cell">
-                        <span className="sk-due-date">{dateLabel(ap.due_date)}</span>
-                        {ap.is_urgent ? (
-                          <span className="sk-due-overdue"><span className="sk-i sk-i-14">priority_high</span>Urgent</span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td>
-                      <div className="sk-row-actions">
-                        <Link href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-action-link">Open</Link>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <>
+          <div className="sk-assign-banner">
+            <span className="sk-assign-icon"><span className="sk-i sk-i-18">assignment_ind</span></span>
+            <span className="sk-assign-text">
+              <strong>{userName}</strong>
+              <span className="sk-assign-sub">Assigned &amp; eligible groups</span>
+            </span>
+            <span className="sk-assign-meta">{approvals.length} tasks in scope</span>
           </div>
-          <div className="sk-table-foot">
-            <div className="sk-foot-left">
-              <span>
-                Showing <strong style={{ color: "var(--sk-on-surface)" }}>{compact(approvals.length)}</strong> pending approvals
-              </span>
+
+          <div className="sk-approval-controls">
+            <div className="sk-seg-inline">
+              <button type="button" className={`sk-seg-btn${approvalFilter === "all" ? " sk-seg-btn--active" : ""}`} onClick={() => setApprovalFilter("all")}>
+                All Tasks
+                <span className="sk-seg-count">{approvals.length}</span>
+              </button>
+              <button type="button" className={`sk-seg-btn${approvalFilter === "overdue" ? " sk-seg-btn--active" : ""}`} onClick={() => setApprovalFilter("overdue")}>
+                Overdue Tasks
+                <span className="sk-seg-count sk-seg-count--error">{overdueApprovals}</span>
+              </button>
             </div>
-            <div className="sk-pager">
-              <button type="button" disabled aria-label="Previous page"><span className="sk-i sk-i-18">chevron_left</span></button>
-              <button type="button" className="sk-pager-current">1</button>
-              <button type="button" disabled aria-label="Next page"><span className="sk-i sk-i-18">chevron_right</span></button>
+            <div className="sk-control-divider" />
+            {[
+              { label: "Group:", value: "All eligible" },
+              { label: "Amount:", value: "Any value" },
+              { label: "Vendor:", value: "All vendors" },
+            ].map((c) => (
+              <button key={c.label} type="button" className="sk-control-pill">
+                <span className="sk-control-key">{c.label}</span>
+                <span className="sk-control-value">{c.value}</span>
+                <span className="sk-i sk-i-18">arrow_drop_down</span>
+              </button>
+            ))}
+            <span className="sk-control-spacer" />
+            <span className="sk-control-hint">
+              {shownApprovals.length} of {approvals.length} shown
+            </span>
+          </div>
+
+          <div className="sk-approval-split">
+            <div className="sk-table-card">
+              <div className="sk-table-scroll">
+                <table className="sk-table sk-table--approvals">
+                  <colgroup>
+                    <col style={{ width: 204 }} />
+                    <col style={{ width: 115 }} />
+                    <col style={{ width: 96 }} />
+                    <col style={{ width: 115 }} />
+                    <col style={{ width: 104 }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>Vendor &amp; invoice</th>
+                      <th className="sk-th-right">Amount (gross)</th>
+                      <th>Approval step</th>
+                      <th>Due &amp; urgency</th>
+                      <th className="sk-th-action">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {approvalsQuery.isLoading ? (
+                      <tr><td colSpan={5}><div className="sk-skeleton" style={{ height: 40, margin: 12 }} /></td></tr>
+                    ) : null}
+                    {approvalsQuery.isError ? (
+                      <tr><td colSpan={5}>
+                        <div className="sk-state">
+                          <div className="sk-state-icon sk-state-icon--error"><span className="sk-i">cloud_off</span></div>
+                          <div className="sk-state-title">Approvals could not be loaded</div>
+                          <button type="button" className="sk-btn sk-btn--primary" onClick={() => void approvalsQuery.refetch()}>
+                            <span className="sk-i sk-i-16">refresh</span>Retry
+                          </button>
+                        </div>
+                      </td></tr>
+                    ) : null}
+                    {!approvalsQuery.isLoading && !approvalsQuery.isError && shownApprovals.length === 0 ? (
+                      <tr><td colSpan={5}>
+                        <div className="sk-state">
+                          <div className="sk-state-icon"><span className="sk-i">verified</span></div>
+                          <div className="sk-state-title">Nothing awaiting your approval</div>
+                          <div className="sk-state-body">Documents routed to you appear here with their step and due date.</div>
+                        </div>
+                      </td></tr>
+                    ) : null}
+                    {shownApprovals.map((ap, index) => (
+                      <tr
+                        key={`${ap.workflow_id}-${ap.step_id}`}
+                        className={index === 0 ? "sk-row--selected" : undefined}
+                        onClick={() => setActiveApproval(ap.step_id)}
+                      >
+                        <td>
+                          <div className="sk-vendor-cell">
+                            <span className="sk-vendor-mark">{initials(ap.vendor_name ?? "AP")}</span>
+                            <span className="sk-vendor-text">
+                              <span className="sk-vendor-name">{ap.vendor_name ?? "Unknown vendor"}</span>
+                              <span className="sk-vendor-meta">{ap.document_number ?? ap.document_id}</span>
+                            </span>
+                          </div>
+                        </td>
+                        <td className="sk-amount">
+                          <div className="sk-amount-orig">{money(ap.total_amount, ap.currency)}</div>
+                          <div className="sk-amount-rep">{ap.currency}</div>
+                        </td>
+                        <td>
+                          <div className="sk-vendor-text">
+                            <span className="sk-vendor-name">Step {ap.step_number}</span>
+                            <span className="sk-vendor-meta">{ap.step_name}</span>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="sk-due-cell">
+                            <span className="sk-due-date">{dateLabel(ap.due_date)}</span>
+                            {ap.is_urgent ? (
+                              <span className="sk-due-overdue"><span className="sk-i sk-i-14">warning</span>Urgent</span>
+                            ) : null}
+                          </div>
+                        </td>
+                        <td>
+                          <div className="sk-row-actions">
+                            <Link href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-action-link">Decide</Link>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="sk-table-foot">
+                <div className="sk-foot-left">
+                  <span>
+                    Showing <strong style={{ color: "var(--sk-on-surface)" }}>{compact(shownApprovals.length)}</strong> of{" "}
+                    <strong style={{ color: "var(--sk-on-surface)" }}>{compact(approvals.length)}</strong> approval steps
+                  </span>
+                </div>
+                <div className="sk-pager">
+                  <button type="button" disabled aria-label="Previous page"><span className="sk-i sk-i-18">chevron_left</span></button>
+                  <button type="button" className="sk-pager-current">1</button>
+                  <button type="button" disabled aria-label="Next page"><span className="sk-i sk-i-18">chevron_right</span></button>
+                </div>
+              </div>
+            </div>
+
+            <aside className="sk-approval-detail">
+              {activeApprovalRow ? (
+                <>
+                  <div className="sk-detail-head">
+                    <span className="sk-kpi-label">Action required</span>
+                    <div className="sk-detail-title">{activeApprovalRow.document_number ?? activeApprovalRow.document_id}</div>
+                    <div className="sk-detail-vendor">{activeApprovalRow.vendor_name ?? "Unknown vendor"}</div>
+                    <div className="sk-detail-amount">{money(activeApprovalRow.total_amount, activeApprovalRow.currency)}</div>
+                  </div>
+                  <div className="sk-detail-block">
+                    <span className="sk-kpi-label">Current stage</span>
+                    <div className="sk-detail-stage">Step {activeApprovalRow.step_number}: {activeApprovalRow.step_name}</div>
+                  </div>
+                  <dl className="sk-detail-list">
+                    <div className="sk-drawer-row"><dt>Due</dt><dd>{dateLabel(activeApprovalRow.due_date)}</dd></div>
+                    <div className="sk-drawer-row"><dt>Urgency</dt><dd>{activeApprovalRow.is_urgent ? "Urgent" : "Standard"}</dd></div>
+                    <div className="sk-drawer-row"><dt>Risk</dt><dd>{activeApprovalRow.risk_level ?? "—"}</dd></div>
+                    <div className="sk-drawer-row"><dt>Health score</dt><dd>{activeApprovalRow.health_score ?? "—"}</dd></div>
+                  </dl>
+                  <div className="sk-detail-actions">
+                    <Link href={`/dashboard/document/${activeApprovalRow.document_id}/ap-processing`} className="sk-btn sk-btn--primary" style={{ flex: 1, justifyContent: "center" }}>
+                      Open document
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <div className="sk-state">
+                  <div className="sk-state-icon"><span className="sk-i">verified</span></div>
+                  <div className="sk-state-title">Select an approval</div>
+                </div>
+              )}
+            </aside>
+          </div>
+
+          <div className="sk-approval-stats">
+            <div className="sk-stat">
+              <span className="sk-stat-icon"><span className="sk-i">pending_actions</span></span>
+              <div>
+                <span className="sk-kpi-label">Pending approval value</span>
+                <div className="sk-stat-value">{money(approvalsValue, approvalCurrency)}</div>
+              </div>
+            </div>
+            <div className="sk-stat">
+              <span className="sk-stat-icon sk-stat-icon--error"><span className="sk-i">alarm_on</span></span>
+              <div>
+                <span className="sk-kpi-label">Overdue approvals</span>
+                <div className="sk-stat-value">{overdueApprovals} <span className="sk-stat-unit">tasks</span></div>
+              </div>
+            </div>
+            <div className="sk-stat">
+              <span className="sk-stat-icon"><span className="sk-i">speed</span></span>
+              <div>
+                <span className="sk-kpi-label">Oldest pending since</span>
+                <div className="sk-stat-value">{oldestInitiated ? dateLabel(oldestInitiated) : "—"}</div>
+              </div>
+            </div>
+            <div className="sk-stat">
+              <span className="sk-stat-icon"><span className="sk-i">verified_user</span></span>
+              <div>
+                <span className="sk-kpi-label">Steps in this queue</span>
+                <div className="sk-stat-value">{approvals.length}</div>
+              </div>
             </div>
           </div>
-        </div>
+        </>
       ) : null}
       </div>
 

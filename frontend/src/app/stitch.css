@@ -1215,3 +1215,159 @@
 .sk-menu-head { padding: 8px; border-bottom: 1px solid var(--sk-border-subtle); margin-bottom: 4px; display: flex; flex-direction: column; gap: 2px; }
 .sk-menu-row { width: 100%; border: 0; background: none; text-align: left; font: inherit; }
 .sk-search { border: 0; background: none; }
+
+/* ── Approvals tab (desktop) — measured against 2e7707f1… ──────────
+   Sections: 60px assign banner, 124px control strip, 7/5 split with a
+   646px table beside a 729px detail panel, 104px stat strip. */
+.sk-assign-banner {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  background: var(--sk-surface-container-low);
+  border-radius: var(--sk-r-xl);
+}
+.sk-assign-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sk-r-lg);
+  background: var(--sk-surface-white);
+  color: var(--sk-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sk-assign-text { display: flex; flex-direction: column; }
+.sk-assign-text strong { font-size: 14px; line-height: 20px; font-weight: 600; text-transform: capitalize; }
+.sk-assign-sub { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
+.sk-assign-meta { margin-left: auto; font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
+
+.sk-approval-controls {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px;
+  background: var(--sk-surface-white);
+  border-radius: var(--sk-r-xl);
+  box-shadow: var(--sk-shadow-sm);
+}
+.sk-seg-inline { display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--sk-surface-container-low); border-radius: var(--sk-r-lg); }
+.sk-seg-btn {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--sk-r-lg);
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--sk-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.sk-seg-btn--active { background: var(--sk-surface-white); color: var(--sk-on-surface); box-shadow: var(--sk-shadow-sm); }
+.sk-seg-count { padding: 2px 6px; border-radius: var(--sk-r-full); background: var(--sk-surface-container); color: var(--sk-primary); font-size: 11px; line-height: 14px; font-weight: 600; }
+.sk-seg-count--error { background: var(--sk-error-bg); color: var(--sk-error-text); }
+.sk-control-divider { width: 1px; height: 24px; background: var(--sk-border-subtle); }
+.sk-control-pill {
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--sk-r-lg);
+  background: var(--sk-surface-white);
+  box-shadow: var(--sk-shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.sk-control-key { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; font-weight: 600; color: var(--sk-text-secondary); text-transform: uppercase; }
+.sk-control-value { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--sk-on-surface); }
+.sk-control-spacer { flex: 1; }
+.sk-control-hint { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
+
+.sk-approval-split { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; align-items: start; }
+.sk-table--approvals tbody td { padding: 10px 16px; }
+.sk-table--approvals tbody tr { cursor: pointer; }
+.sk-approval-detail {
+  background: var(--sk-surface-white);
+  border-radius: var(--sk-r-xl);
+  box-shadow: var(--sk-shadow-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sk-detail-head { display: flex; flex-direction: column; gap: 4px; }
+.sk-detail-title { font-size: 16px; line-height: 24px; font-weight: 600; }
+.sk-detail-vendor { font-size: 14px; line-height: 20px; color: var(--sk-text-secondary); }
+.sk-detail-amount { font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sk-detail-block { padding-top: 16px; border-top: 1px solid var(--sk-border-subtle); display: flex; flex-direction: column; gap: 4px; }
+.sk-detail-stage { font-size: 14px; line-height: 20px; font-weight: 600; }
+.sk-detail-list { margin: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--sk-border-subtle); }
+.sk-detail-actions { display: flex; gap: 8px; margin-top: auto; }
+
+.sk-approval-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.sk-stat {
+  min-height: 104px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--sk-surface-white);
+  border-radius: var(--sk-r-xl);
+  box-shadow: var(--sk-shadow-sm);
+}
+.sk-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--sk-r-lg);
+  background: var(--sk-surface-container-low);
+  color: var(--sk-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sk-stat-icon--error { background: var(--sk-error-bg); color: var(--sk-error-text); }
+.sk-stat-value { font-size: 20px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sk-stat-unit { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--sk-text-secondary); }
+@media (max-width: 1279px) {
+  .sk-approval-split { grid-template-columns: 1fr; }
+  .sk-approval-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Non-invoice tabs: compact head (reference 48px) and approval row rhythm. */
+.sk-page-head--compact { padding-bottom: 8px; }
+.sk-page-head--compact .sk-page-title { justify-content: center; }
+.sk-table--approvals tbody td { padding: 24px 16px; }
+.sk-table--exceptions tbody td { padding: 10px 12px; }
+.sk-table--exceptions thead th { height: 44px; }
+.sk-stat { min-height: 104px; padding: 4px 16px; }
+.sk-approval-controls { min-height: 124px; padding: 12px 16px; }
+
+.sk-approval-detail { min-height: 729px; }
+@media (min-width: 1024px) { .sk-tabs { padding: 9px; } }
+.sk-table--exceptions tbody td { padding: 16px 12px; }
+.sk-table--exceptions thead th { height: 63px; }
+.sk-exc-filters {
+  min-height: 168px;
+  padding: 16px;
+  background: var(--sk-surface-white);
+  border-radius: var(--sk-r-xl);
+  box-shadow: var(--sk-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sk-exc-filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sk-exc-filter-row .sk-field input,
+.sk-exc-filter-row .sk-field select { height: 44px; }
