@@ -1,0 +1,43 @@
+# Shared frontend ownership register
+
+Living document. Update it in the same commit that changes what you own, and do
+not edit another agent's row without saying so in the commit message.
+
+Design authority: approved Stitch project `2880789520122948086`.
+Contract: `docs/product-audit/WORK_QUEUE_REFERENCE_CONTRACT.md`.
+
+## Owners
+
+| Area | Owner | Files | State |
+| --- | --- | --- | --- |
+| Shared design system (tokens, shell, primitives, responsive behaviour) | FreePi (this agent) | `frontend/src/app/stitch.css`, `frontend/src/components/stitch/StitchShell.tsx`, `frontend/src/app/globals.css` | candidate, awaiting visual approval |
+| Work Queue reference screen | FreePi | `frontend/src/components/stitch/WorkQueueStitch.tsx`, `frontend/src/app/dashboard/work-queue/page.tsx` | published for review at `22151ad` |
+| Authentication, onboarding, workspace/team, settings, accounting, billing | FreePi | `frontend/src/app/(auth)/**`, `frontend/src/app/dashboard/settings/**`, `frontend/src/app/dashboard/billing/**`, `frontend/src/app/dashboard/vendors/**` etc. per assignment | in progress |
+| Feature families 01-06 (AP control centre, invoice history, document intelligence, AP exceptions, supplier profile, purchase order detail) | other frontend agent (forward run, integration branch `feat/stitch-frontend-integration`) | family route directories | owned elsewhere; not touched here |
+| FreePi 2 feature family | FreePi 2 | their assigned directories | parallel |
+| Hermes feature family | Hermes | their assigned directories | parallel |
+| Freebuff feature family | Freebuff | their assigned directories | parallel |
+
+## Change protocol
+
+1. **Design-system changes** (tokens, `stitch.css`, `StitchShell`) go through the
+   owner. Request with: screen id, measured value, and the anchor it affects.
+   Do not fork the shell.
+2. **Route ownership** is exclusive. A route's owner controls its page component
+   and its module CSS. Cross-route primitives belong to the design system.
+3. **Shared state and data hooks** (`src/hooks`, `src/api`, `src/store`) are not
+   restyled or rewritten by a screen owner; raise the need instead.
+4. **Frozen acceptance candidates** from Campaign III/IV must not be modified
+   (AP permission gate, financial MFA step-up, waiver eligibility, matching
+   idempotency, BFF refresh-outage handling, reconciliation inbox read-only,
+   ERP retry gating, analytics availability controller, AP drawer actions).
+5. **Publishing evidence**: each screen family publishes its real screenshots
+   plus its comparison material separately, with the exact commit identity and
+   the name of the reference frame it was measured against.
+
+## Coordination log
+
+| Date | Change | By |
+| --- | --- | --- |
+| 2026-12-18 | Stitch token layer, shell, and Work Queue reference screen published for review (`22151ad`). Shell mounted only on `/dashboard/work-queue`; all other routes keep the previous design until approval. | FreePi |
+| 2026-12-18 | Contract published (`WORK_QUEUE_REFERENCE_CONTRACT.md`) so parallel agents can read the tokens, shell props and adoption rules before the visual checkpoint clears. | FreePi |
