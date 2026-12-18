@@ -72,6 +72,7 @@ export function RecordGoodsReceiptModal({
       vendorName={vendor.data?.name || "Supplier"}
       receipts={receipts.data ?? []}
       variant="modal"
+      modalStyle="hub"
       onClose={onClose}
       onSuccess={(receipt, fallbackGrn) => {
         onRecorded(`${receipt.receipt_number || fallbackGrn} recorded for ${order.data?.po_number || "purchase order"}.`);

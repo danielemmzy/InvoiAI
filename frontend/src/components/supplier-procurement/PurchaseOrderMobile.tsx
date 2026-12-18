@@ -12,14 +12,12 @@ export function PurchaseOrderMobile({
   receipts,
   lines,
   status,
-  onRecord,
 }: {
   order: PurchaseOrderDetail;
   vendorName: string;
   receipts: MatchingReceipt[];
   lines: ReceiptLineDraft[];
   status: "open" | "partial" | "matched" | "closed";
-  onRecord: () => void;
 }) {
   const statusConfig = {
     open: { label: "Open", cls: "bg-[#ECECFF] text-[#0040DB]", icon: "schedule" },
@@ -92,9 +90,6 @@ export function PurchaseOrderMobile({
           )}
         </section>
 
-        {status !== "closed" && (
-          <button type="button" onClick={onRecord} className="w-full min-h-[44px] rounded-lg bg-[#315CF6] text-white sp-title-sm flex items-center justify-center gap-2"><Icon name="add_box" size={18} />Record Goods Receipt</button>
-        )}
       </main>
     </div>
   );

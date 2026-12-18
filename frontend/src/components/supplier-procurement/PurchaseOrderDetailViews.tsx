@@ -5,6 +5,7 @@ import type { MatchingReceipt } from "@/api/ap";
 import type { PurchaseOrderDetail } from "@/api/purchase-orders";
 import type { ReceiptLineDraft } from "./GoodsReceiptForm";
 import { Icon, fmtDate, fmtDateTime, money, titleCase } from "./ui";
+import { LinkedInvoicesCard } from "./LinkedInvoicesCard";
 
 export interface PoMetrics {
   amount: number;
@@ -229,7 +230,7 @@ export function PoLinkedReceiptsCard({
       )}
       <div className="pt-1 flex items-center gap-2 text-[#5D6886] sp-body-sm">
         <Icon name="verified_user" size={16} />
-        <span>{receipts.length ? "3-way match ready for received line items." : "Awaiting first receipt."}</span>
+        <span>{receipts.length ? "Receipt evidence available for matching." : "Awaiting first receipt."}</span>
       </div>
     </aside>
   );
@@ -282,6 +283,7 @@ export function PoOverview({
   vendorName,
   vendorCode,
   onInspect,
+  vendorRisk,
 }: {
   order: PurchaseOrderDetail;
   lines: ReceiptLineDraft[];
@@ -290,6 +292,7 @@ export function PoOverview({
   vendorName: string;
   vendorCode?: string;
   onInspect: (r: MatchingReceipt) => void;
+  vendorRisk?: { score?: number | null; level?: string | null; fraudFlags?: number | null; anomalyCount?: number | null };
 }) {
   const meta = (order.metadata ?? {}) as Record<string, unknown>;
   const metaText = (key: string) => (typeof meta[key] === "string" ? meta[key] as string : null);
@@ -320,6 +323,7 @@ export function PoOverview({
       </section>
       <PoLineItemsTable order={order} lines={lines} title="Authorized Line Items" />
       <PoReceiptsTable receipts={receipts} onInspect={onInspect} />
+      <LinkedInvoicesCard purchaseOrderId={order.id} currency={order.currency} risk={vendorRisk} />
     </div>
   );
 }
@@ -430,11 +434,13 @@ export function PoEvidencePanel({
   receipt,
   lines,
   onClose,
+  vendorRisk,
 }: {
   order: PurchaseOrderDetail;
   receipt: MatchingReceipt;
   lines: ReceiptLineDraft[];
   onClose: () => void;
+  vendorRisk?: { score?: number | null; level?: string | null; fraudFlags?: number | null; anomalyCount?: number | null };
 }) {
   const receiptLines = receipt.lines || [];
   return (
@@ -445,7 +451,7 @@ export function PoEvidencePanel({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="sp-title-md text-[#151A32] truncate">Receipt Evidence: {receipt.receipt_number || `GRN-${receipt.id.slice(0, 4)}`}</h2>
-              <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#EFFAF4] text-[#0F6B4A] sp-label-sm uppercase"><Icon name="verified" size={14} />Matched</span>
+              <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#EFFAF4] text-[#0F6B4A] sp-label-sm uppercase"><Icon name="verified" size={14} />Verified</span>
             </div>
             <p className="sp-body-sm text-[#5D6886]">Against Purchase Order <span className="text-[#151A32] font-medium">{order.po_number}</span></p>
           </div>
@@ -497,13 +503,14 @@ export function PoEvidencePanel({
             </table>
           </div>
         </div>
+        <LinkedInvoicesCard purchaseOrderId={order.id} currency={order.currency} risk={vendorRisk} />
         <div className="p-4 rounded-xl border border-[#DCE3F7] bg-[#F7F9FF] flex items-start gap-2 sp-body-sm text-[#5D6886]">
           <Icon name="info" size={18} className="shrink-0 mt-0.5" />
-          <span>Receipt quantities are recorded against this purchase order. Attached packing slip previews are not returned by the current API.</span>
+          <span>Receipt quantities are recorded against this purchase order. Receipt attachment previews are not returned by the goods-receipt API; no packing-slip image is fabricated.</span>
         </div>
       </div>
       <div className="px-6 py-4 border-t border-[#DCE3F7] bg-[#F7F9FF] flex items-center justify-between shrink-0">
-        <span className="sp-body-sm text-[#5D6886]">3-way match evidence</span>
+        <span className="sp-body-sm text-[#5D6886]">Receipt evidence &amp; linked AP records</span>
         <button type="button" onClick={onClose} className="min-h-[40px] px-4 rounded-lg border border-[#DCE3F7] bg-white sp-title-sm text-[#151A32] hover:bg-[#F3F2FF]">Close Evidence</button>
       </div>
     </aside>

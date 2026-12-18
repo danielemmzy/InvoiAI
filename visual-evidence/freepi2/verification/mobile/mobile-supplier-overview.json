@@ -2,41 +2,206 @@
   "slug": "mobile-supplier-overview",
   "group": "mobile",
   "route": "/dashboard/vendors/v-mobile",
+  "interaction": null,
   "stitch_screen_id": "8d55f5b4f42b4ac88a0ad3ab5bd9469b",
   "stitch_title": "Mobile Supplier Profile — Overview",
-  "declared_dimensions": {
-    "w": 780,
-    "h": 1768
+  "provenance": {
+    "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
+    "candidate_worktree_dirty_at_capture": true,
+    "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
+    "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
+    "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_screen_id": "8d55f5b4f42b4ac88a0ad3ab5bd9469b",
+    "reference_image_path": "screens/8d55f5b4f42b4ac88a0ad3ab5bd9469b/8d55f5b4f42b4ac88a0ad3ab5bd9469b.png",
+    "reference_html_path": "screens/8d55f5b4f42b4ac88a0ad3ab5bd9469b/8d55f5b4f42b4ac88a0ad3ab5bd9469b.html",
+    "reference_original_sha256": "63bb7491ba63b70f494102e5710fa232d090e284fce6b2298a016cb868afd64c",
+    "fixture_path": "visual-evidence/freepi2/harness/fixtures.mjs",
+    "fixture_sha256": "3d65be0ba2a4ad78f9bfff63ce5283ead7f2833fbd8e5cd0afea3472b5efb5e7",
+    "fixture_handler": {},
+    "fixture_data_source": "synthetic intercepted /api/bff fixtures; not production data and not authenticated staging E2E"
   },
   "capture": {
-    "viewport_css": "390x884",
+    "viewport_css": "390x844",
+    "viewport_px": {
+      "width": 390,
+      "height": 844
+    },
     "device_scale_factor": 2,
-    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
-    "first_heading": "Northstar Logistics"
+    "reference_scale_from_original": 2,
+    "screenshot_full_page": false,
+    "animations": "disabled",
+    "wait_until": "networkidle",
+    "post_load_wait_ms": 1100,
+    "interaction": null,
+    "first_heading": "Northstar Logistics",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-18T22:33:41.020Z"
   },
   "console_errors": [],
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the Stitch reference shell."
+  ],
   "metrics": {
-    "mean_absolute_channel_difference": 11.419,
-    "percent_pixels_over_24": 6.95,
-    "percent_pixels_over_64": 5.66,
+    "width": 780,
+    "height": 1688,
+    "total_pixels": 1316640,
+    "mean_absolute_channel_difference": 11.578,
+    "mean_absolute_difference_0_1": 0.045403,
+    "matching_pixel_percent": {
+      "threshold_8": 84.82,
+      "threshold_16": 89.39,
+      "threshold_32": 93.61
+    },
+    "percent_pixels_over_8": 15.18,
+    "percent_pixels_over_16": 10.61,
+    "percent_pixels_over_32": 6.39,
+    "percent_pixels_over_24": 6.75,
+    "percent_pixels_over_64": 5.62,
+    "unmatched_area_px": 84103,
+    "unmatched_area_percent": 6.39,
+    "unmatched_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 748,
+      "height": 1650
+    },
     "band_means": [
       {
         "band": "header",
-        "meanColumnDiff": 95.227
+        "mean_absolute_channel_difference": 96.273
       },
       {
         "band": "upper",
-        "meanColumnDiff": 34.569
+        "mean_absolute_channel_difference": 35.087
       },
       {
         "band": "lower",
-        "meanColumnDiff": 20.77
+        "mean_absolute_channel_difference": 21.06
+      }
+    ],
+    "reference_original_sha256": "63bb7491ba63b70f494102e5710fa232d090e284fce6b2298a016cb868afd64c",
+    "normalized_reference_sha256": "42ae14dcb641186ac3937f8f785b84e7e1ab3082d642670ae65c8af5ee623f7e",
+    "actual_screenshot_sha256": "821886f28dd7d234b60f5f02293b50195483ada412fa1a10877a1e6e95cebf8e",
+    "actual_screenshot_dimensions_px": {
+      "width": 780,
+      "height": 1688
+    },
+    "overlay_sha256": "53f9eec489e9732e4174aa608950475a8deade86aaf825aa27946cfdcfedda5a",
+    "pixel_difference_sha256": "0522580863578b90bf6dc5750fccbb72efaa92d63e5d53c3c1f4494a8aa0bd59",
+    "side_by_side_sha256": "f102f767601f4ebea5c351ab1e5f4ece93226a27b138f18b3e85cfb1c9d9c7af",
+    "side_by_side_dimensions_px": {
+      "width": 800,
+      "height": 844
+    }
+  },
+  "page_content_metrics": {
+    "note": "Mobile page-content metric crops the rendered .sp-root from a full-page capture (excluding the shared mobile topbar owned by FreePi 1) and compares it to the full reference frame after resizing to the reference dimensions. Full-frame metrics above remain unmasked.",
+    "reference_content_box_px": {
+      "x": 0,
+      "y": 0,
+      "width": 780,
+      "height": 1688
+    },
+    "actual_content_box_px": {
+      "x": 0,
+      "y": 128,
+      "width": 780,
+      "height": 1688
+    },
+    "width": 780,
+    "height": 1688,
+    "total_pixels": 1316640,
+    "mean_absolute_channel_difference": 6.272,
+    "mean_absolute_difference_0_1": 0.024595,
+    "matching_pixel_percent": {
+      "threshold_8": 89.65,
+      "threshold_16": 93.33,
+      "threshold_32": 96.52
+    },
+    "percent_pixels_over_8": 10.35,
+    "percent_pixels_over_16": 6.67,
+    "percent_pixels_over_32": 3.48,
+    "percent_pixels_over_24": 3.73,
+    "percent_pixels_over_64": 2.84,
+    "unmatched_area_px": 45825,
+    "unmatched_area_percent": 3.48,
+    "unmatched_bbox_px": {
+      "x": 0,
+      "y": 42,
+      "width": 748,
+      "height": 1480
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 52.15
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 19.006
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 11.408
       }
     ]
   },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 780,
+      "height": 1688
+    },
+    "manifest_declared_px": {
+      "w": 780,
+      "h": 1768
+    },
+    "reference_aspect_matches_declared": false,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 780,
+      "height": 1688
+    },
+    "reference_shell": {
+      "sidebarCss": 0,
+      "headerCss": 0,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 0,
+      "y": 64,
+      "width": 390,
+      "height": 844
+    },
+    "actual_dom_content_box_px": {
+      "x": 0,
+      "y": 128,
+      "width": 780,
+      "height": 1688
+    },
+    "reference_shell_px": {
+      "x": 0,
+      "y": 0
+    },
+    "content_origin_delta_px": {
+      "x": 0,
+      "y": 128
+    },
+    "content_width_delta_px": 0,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 780,
+      "height": 1688
+    },
+    "reference_black_padding_percent": 0
+  },
   "artifacts": {
     "desktop_or_mobile_screenshot": "mobile/mobile-supplier-overview.png",
-    "stitch_reference": "stitch-references/mobile/mobile-supplier-overview.png",
+    "stitch_reference_normalized": "stitch-references/mobile/mobile-supplier-overview.png",
+    "stitch_reference_original": "stitch-references/originals/mobile-supplier-overview.png",
     "overlay": "comparisons/mobile/mobile-supplier-overview-overlay.png",
     "pixel_difference": "comparisons/mobile/mobile-supplier-overview-pixel-diff.png",
     "side_by_side": "comparisons/mobile/mobile-supplier-overview-side-by-side.png"

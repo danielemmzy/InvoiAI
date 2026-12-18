@@ -55,8 +55,11 @@ export function GoodsReceiptsRegisterView({
   const [statusFilter, setStatusFilter] = useState<"all" | "verified" | "pending">("all");
   const [selected, setSelected] = useState<RegisterReceipt | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [page, setPage] = useState(1);
+  const SCOPE_PO_LIMIT = 10;
+  const PAGE_SIZE = 10;
 
-  const sourceOrders = useMemo(() => orders.slice(0, 10), [orders]);
+  const sourceOrders = useMemo(() => orders.slice(0, SCOPE_PO_LIMIT), [orders]);
   const receiptQueries = useQueries({
     queries: sourceOrders.map((po) => ({
       queryKey: ["grn-register", po.id, refreshTick],
@@ -103,6 +106,10 @@ export function GoodsReceiptsRegisterView({
       .some((v) => String(v || "").toLowerCase().includes(q));
   });
 
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pagedReceipts = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
   const minDate = receipts.length ? receipts[receipts.length - 1].received_at : null;
   const maxDate = receipts.length ? receipts[0].received_at : null;
 
@@ -135,10 +142,13 @@ export function GoodsReceiptsRegisterView({
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F2FF] border border-[#DCE3F7] text-[#0040DB] sp-label-md">
               <span className="w-2 h-2 rounded-full bg-[#315CF6]" />{receipts.length} Total GRNs • {pendingReceipts.length} Awaiting Invoice Matching
             </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF8E8] border border-[#8A5A00]/20 text-[#8A5A00] sp-label-sm" title="No organization-wide goods-receipt listing endpoint exists; receipts are fetched for the most recent purchase orders.">
+              <Icon name="info" size={14} />Latest {sourceOrders.length} POs only
+            </span>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <button type="button" onClick={() => { setRefreshTick((t) => t + 1); onRefresh(); }} className="min-h-[40px] px-3.5 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-title-sm shadow-sm hover:bg-[#F3F2FF] flex items-center gap-2"><Icon name="sync" size={18} className={loadingReceipts ? "sp-spin text-[#5D6886]" : "text-[#5D6886]"} />Sync ERP</button>
+          <button type="button" onClick={() => { setRefreshTick((t) => t + 1); onRefresh(); }} className="min-h-[40px] px-3.5 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-title-sm shadow-sm hover:bg-[#F3F2FF] flex items-center gap-2"><Icon name="refresh" size={18} className={loadingReceipts ? "sp-spin text-[#5D6886]" : "text-[#5D6886]"} />Refresh</button>
           <button type="button" onClick={exportCsv} className="min-h-[40px] px-3.5 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-title-sm shadow-sm hover:bg-[#F3F2FF] flex items-center gap-2"><Icon name="download" size={18} className="text-[#5D6886]" />Export CSV</button>
         </div>
       </div>
@@ -161,11 +171,11 @@ export function GoodsReceiptsRegisterView({
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative flex items-center min-w-[280px]">
             <Icon name="search" size={18} className="absolute left-3 text-[#5D6886] pointer-events-none" />
-            <input aria-label="Filter goods receipts" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter by GRN, PO, supplier, delivery note…" className="w-full h-10 pl-9 pr-4 bg-[#F7F9FF] border border-[#DCE3F7] text-[#151A32] rounded-lg sp-body-sm focus:border-[#315CF6]" />
+            <input aria-label="Filter goods receipts" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Filter by GRN, PO, supplier, delivery note…" className="w-full h-10 pl-9 pr-4 bg-[#F7F9FF] border border-[#DCE3F7] text-[#151A32] rounded-lg sp-body-sm focus:border-[#315CF6]" />
           </label>
           <div className="flex items-center gap-1 bg-[#F7F9FF] p-1 rounded-lg border border-[#DCE3F7]" role="group" aria-label="Receipt status filter">
             {([["all", "All"], ["verified", "Verified"], ["pending", "Pending Matching"]] as const).map(([value, label]) => (
-              <button key={value} type="button" onClick={() => setStatusFilter(value)} aria-pressed={statusFilter === value} className={`px-3 min-h-[34px] rounded sp-title-sm ${statusFilter === value ? "bg-white text-[#0040DB] shadow-sm" : "text-[#5D6886] hover:text-[#151A32]"}`}>{label}</button>
+              <button key={value} type="button" onClick={() => { setStatusFilter(value); setPage(1); }} aria-pressed={statusFilter === value} className={`px-3 min-h-[34px] rounded sp-title-sm ${statusFilter === value ? "bg-white text-[#0040DB] shadow-sm" : "text-[#5D6886] hover:text-[#151A32]"}`}>{label}</button>
             ))}
           </div>
           <div className="flex items-center gap-2 px-3 h-10 rounded-lg bg-[#F7F9FF] border border-[#DCE3F7] text-[#5D6886] sp-body-sm font-medium">
@@ -208,7 +218,7 @@ export function GoodsReceiptsRegisterView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DCE3F7] sp-body-sm">
-                {filtered.map((receipt) => {
+                {pagedReceipts.map((receipt) => {
                   const status = String(receipt.status || "").toLowerCase();
                   const verified = ["confirmed", "complete", "posted"].includes(status);
                   const value = receiptValue(receipt);
@@ -238,16 +248,16 @@ export function GoodsReceiptsRegisterView({
         )}
         {!loadingReceipts && !ordersLoading && filtered.length > 0 && (
           <div className="px-4 py-3 border-t border-[#DCE3F7] bg-[#F7F9FF] flex flex-col sm:flex-row items-center justify-between gap-3 sp-body-sm text-[#5D6886]">
-            <div className="flex items-center gap-2"><span>Rows per page:</span><span className="h-8 px-2 flex items-center bg-white border border-[#DCE3F7] rounded text-[#151A32]">10 rows</span><span>Showing 1–{filtered.length} of {receipts.length} receipts</span></div>
+            <div className="flex items-center gap-2"><span>Rows per page:</span><span className="h-8 px-2 flex items-center bg-white border border-[#DCE3F7] rounded text-[#151A32]">{PAGE_SIZE} rows</span><span>Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length} filtered receipt{filtered.length === 1 ? "" : "s"} ({receipts.length} in scope)</span></div>
             <div className="flex items-center gap-1">
-              <button type="button" disabled aria-label="Previous receipts page" className="w-8 h-8 rounded border border-[#DCE3F7] bg-white flex items-center justify-center opacity-40"><Icon name="chevron_left" size={18} /></button>
-              <span className="w-8 h-8 rounded bg-[#315CF6] text-white sp-title-sm flex items-center justify-center">1</span>
-              <button type="button" disabled aria-label="Next receipts page" className="w-8 h-8 rounded border border-[#DCE3F7] bg-white flex items-center justify-center opacity-40"><Icon name="chevron_right" size={18} /></button>
+              <button type="button" disabled={currentPage <= 1} aria-label="Previous receipts page" onClick={() => setPage((p) => Math.max(1, p - 1))} className="w-8 h-8 rounded border border-[#DCE3F7] bg-white flex items-center justify-center disabled:opacity-40"><Icon name="chevron_left" size={18} /></button>
+              <span className="px-3 h-8 rounded bg-[#315CF6] text-white sp-title-sm flex items-center justify-center tabular-nums">Page {currentPage} of {pageCount}</span>
+              <button type="button" disabled={currentPage >= pageCount} aria-label="Next receipts page" onClick={() => setPage((p) => Math.min(pageCount, p + 1))} className="w-8 h-8 rounded border border-[#DCE3F7] bg-white flex items-center justify-center disabled:opacity-40"><Icon name="chevron_right" size={18} /></button>
             </div>
           </div>
         )}
       </div>
-      <p className="sp-body-sm text-[#5D6886]">Register aggregates goods receipts returned by the receipt API for the {sourceOrders.length} most recent purchase orders. Invoice match status is not returned by this endpoint, so verified receipts are labelled Verified rather than Matched.</p>
+      <p className="sp-body-sm text-[#5D6886]"><strong>Limited register scope:</strong> receipts are fetched from GET /ap/matching/receipts/&#123;po&#125; for the {sourceOrders.length} most recent purchase order{sourceOrders.length === 1 ? "" : "s"} (of {orders.length} loaded). An organization-wide paginated goods-receipt listing endpoint is not in the approved backend contract; requesting it requires contract approval. Invoice-match status is not returned by this endpoint, so confirmed receipts are labelled Verified rather than Matched.</p>
 
       {selected && (
         <div className="sp-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>

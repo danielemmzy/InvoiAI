@@ -138,7 +138,10 @@ body:has(.sp-root) .dash-body > div:has(> .contextual-back-button) {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(16, 21, 45, 0.52);
+  background: rgba(21, 26, 50, 0.45);
+}
+@media (min-width: 961px) {
+  .sp-root .sp-overlay.sp-overlay-validation { left: 240px; }
 }
 .sp-root .sp-drawer {
   position: fixed;

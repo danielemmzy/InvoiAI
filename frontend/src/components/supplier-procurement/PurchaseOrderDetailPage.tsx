@@ -42,28 +42,16 @@ function PurchaseOrderDetailInner() {
   const initialTab = stateParam === "linked" || searchParams.get("tab") === "receipts" ? "receipts" : "overview";
   const [tab, setTab] = useState<"overview" | "receipts">(initialTab);
   const [evidenceId, setEvidenceId] = useState<string | null>(() => searchParams.get("evidence") || (stateParam === "evidence" ? "__first__" : null));
-  const [formOpen, setFormOpen] = useState<boolean>(() => ["form", "validation", "submitting", "failure"].includes(stateParam) || searchParams.get("receipt") === "new");
-  const [successInfo, setSuccessInfo] = useState<{ grn: string; po: string } | null>(() => stateParam === "success" ? { grn: "GRN-4418", po: order.data?.po_number || "PO-99412" } : null);
+  const [formOpen, setFormOpen] = useState<boolean>(() => stateParam === "form" || searchParams.get("receipt") === "new");
+  // Success is only ever set from the authoritative POST response, never from a URL parameter.
+  const [successInfo, setSuccessInfo] = useState<{ grn: string; po: string } | null>(null);
   const [showAudit, setShowAudit] = useState(false);
   const [exportNote, setExportNote] = useState<string | null>(null);
 
   const orderData = order.data;
-  const receipts: MatchingReceipt[] = useMemo(() => {
-    if (stateParam === "no-receipts" && !receiptsQuery.data) return [];
-    return receiptsQuery.data ?? [];
-  }, [receiptsQuery.data, stateParam]);
+  const receipts: MatchingReceipt[] = useMemo(() => receiptsQuery.data ?? [], [receiptsQuery.data]);
   const lines = useMemo(() => buildReceiptLines(orderData, receipts), [orderData, receipts]);
   const metrics = useMemo(() => orderData ? computePoMetrics(orderData, lines, receipts) : null, [orderData, lines, receipts]);
-
-  if (stateParam === "loading") {
-    return <div className="sp-root"><PurchaseOrderLoadingState /></div>;
-  }
-  if (stateParam === "not-found") {
-    return <div className="sp-root"><PurchaseOrderNotFoundState /></div>;
-  }
-  if (stateParam === "denied") {
-    return <div className="sp-root"><PurchaseOrderDeniedState /></div>;
-  }
 
   if (order.isLoading || (orderData && receiptsQuery.isLoading)) {
     return <div className="sp-root"><PurchaseOrderLoadingState /></div>;
@@ -80,7 +68,7 @@ function PurchaseOrderDetailInner() {
   if (!orderData) {
     return <div className="sp-root"><PurchaseOrderNotFoundState /></div>;
   }
-  if (receiptsQuery.isError && stateParam !== "form" && stateParam !== "no-receipts") {
+  if (receiptsQuery.isError) {
     return <div className="sp-root"><PurchaseOrderLoadFailureState onRetry={() => void receiptsQuery.refetch()} /></div>;
   }
   if (!metrics) return null;
@@ -89,23 +77,23 @@ function PurchaseOrderDetailInner() {
   const meta = (orderData.metadata ?? {}) as Record<string, unknown>;
   const vendorName = vendor.data?.name || (typeof meta.vendor_name === "string" ? meta.vendor_name : null) || "Supplier";
   const vendorCode = (typeof meta.supplier_code === "string" ? meta.supplier_code : null) || (orderData.vendor_id ? `SUP-${orderData.vendor_id.slice(0, 4).toUpperCase()}` : undefined);
-  const isClosed = stateParam === "closed" || !orderData.is_open || ["closed", "cancelled", "void"].includes(String(orderData.status || "").toLowerCase());
+  const vendorRisk = vendor.data
+    ? { score: vendor.data.risk_score, level: vendor.data.risk_level, fraudFlags: vendor.data.fraud_flags, anomalyCount: vendor.data.anomaly_count }
+    : undefined;
+  const isClosed = !orderData.is_open || ["closed", "cancelled", "void"].includes(String(orderData.status || "").toLowerCase());
   const status = isClosed ? "closed" : receipts.length === 0 ? "open" : metrics.receivedPct >= 99.9 ? "matched" : "partial";
-  const canRecord = access.isLoading || access.isError ? true : access.canManage;
-  const showValidation = stateParam === "validation";
-  const showSubmitting = stateParam === "submitting";
-  const showFailure = stateParam === "failure";
-  const effectiveReceipts = stateParam === "no-receipts" ? [] : receipts;
+  const canRecord = access.isLoading || access.isError ? false : access.canManage;
+  const effectiveReceipts = receipts;
   const firstReceipt = effectiveReceipts[0];
   const selectedEvidence = evidenceId ? (evidenceId === "__first__" ? firstReceipt : effectiveReceipts.find((r) => r.id === evidenceId) || firstReceipt) : null;
 
   function openRecord() {
-    if (isClosed) return;
+    if (isClosed || !canRecord) return;
     setFormOpen(true);
   }
   function closeForm() {
     setFormOpen(false);
-    if (["form", "validation", "submitting", "failure"].includes(stateParam)) {
+    if (stateParam === "form") {
       const next = new URLSearchParams(searchParams.toString());
       next.delete("state");
       next.delete("receipt");
@@ -155,13 +143,12 @@ function PurchaseOrderDetailInner() {
     }
   }
 
-  const showTabs = stateParam !== "populated" && !["form", "validation", "submitting", "failure"].includes(stateParam) && stateParam !== "no-receipts";
-  const backgroundSplit = stateParam === "populated" || ["form", "validation", "submitting", "failure"].includes(stateParam);
+  const backgroundSplit = stateParam === "populated" || stateParam === "form";
 
   return (
     <div className="sp-root">
         <div className="md:hidden">
-          <PurchaseOrderMobile order={orderData} vendorName={vendorName} receipts={effectiveReceipts} lines={lines} status={isClosed ? "closed" : status === "matched" ? "matched" : status === "partial" ? "partial" : "open"} onRecord={openRecord} />
+          <PurchaseOrderMobile order={orderData} vendorName={vendorName} receipts={effectiveReceipts} lines={lines} status={isClosed ? "closed" : status === "matched" ? "matched" : status === "partial" ? "partial" : "open"} />
         </div>
         <div className="hidden md:flex min-h-[calc(100vh-64px)] bg-[#F7F9FF]">
           {selectedEvidence ? (
@@ -212,7 +199,7 @@ function PurchaseOrderDetailInner() {
                 </section>
                 <PoLineItemsTable order={orderData} lines={lines} compact />
               </section>
-              {selectedEvidence && <PoEvidencePanel order={orderData} receipt={selectedEvidence} lines={lines} onClose={closeEvidence} />}
+              {selectedEvidence && <PoEvidencePanel order={orderData} receipt={selectedEvidence} lines={lines} onClose={closeEvidence} vendorRisk={vendorRisk} />}
             </div>
           ) : (
             <main className="flex-1 overflow-y-auto p-6">
@@ -221,7 +208,7 @@ function PurchaseOrderDetailInner() {
                   <PoClosedLayout order={orderData} lines={lines} receipts={effectiveReceipts} metrics={metrics} vendorName={vendorName} onExport={handleExport} />
                 ) : (
                   <>
-                    {!backgroundSplit && !stateParam.startsWith("no-receipts") && (stateParam !== "form") && (
+                    {!backgroundSplit && stateParam !== "no-receipts" && (
                       <div className="space-y-6">
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
                         {successInfo && (
@@ -230,7 +217,7 @@ function PurchaseOrderDetailInner() {
                               <Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" />
                               <div>
                                 <p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p>
-                                <p className="sp-body-sm text-[#3E4863]">Inventory quantities and 3-way match status for {successInfo.po} have been updated.</p>
+                                <p className="sp-body-sm text-[#3E4863]">Recorded quantities for {successInfo.po} now reflect the saved receipt.</p>
                               </div>
                             </div>
                             <button type="button" aria-label="Dismiss success message" onClick={() => setSuccessInfo(null)} className="text-[#3E4863] hover:text-[#151A32]"><Icon name="close" size={18} /></button>
@@ -239,7 +226,7 @@ function PurchaseOrderDetailInner() {
                         {exportNote && <div role="status" className="p-3 rounded-lg bg-[#F3F2FF] border border-[#DCE3F7] sp-body-sm text-[#3E4863]">{exportNote}</div>}
                       </div>
                     )}
-                    {stateParam === "form" || stateParam === "validation" || stateParam === "submitting" || stateParam === "failure" ? (
+                    {stateParam === "form" ? (
                       <div className="space-y-6">
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
                         <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -255,7 +242,7 @@ function PurchaseOrderDetailInner() {
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
                         {successInfo && (
                           <div role="status" className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[#EFFAF4] border border-[#0F6B4A]/20">
-                            <div className="flex items-start gap-3"><Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" /><div><p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p><p className="sp-body-sm text-[#3E4863]">Inventory quantities and 3-way match status for {successInfo.po} have been updated.</p></div></div>
+                            <div className="flex items-start gap-3"><Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" /><div><p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p><p className="sp-body-sm text-[#3E4863]">Recorded quantities for {successInfo.po} now reflect the saved receipt.</p></div></div>
                             <button type="button" aria-label="Dismiss success message" onClick={() => setSuccessInfo(null)} className="text-[#3E4863] hover:text-[#151A32]"><Icon name="close" size={18} /></button>
                           </div>
                         )}
@@ -264,7 +251,7 @@ function PurchaseOrderDetailInner() {
                           <PoLinkedReceiptsCard order={orderData} receipts={effectiveReceipts} metrics={metrics} onInspect={(r) => setEvidenceId(r.id)} onViewAll={() => changeTab("receipts")} />
                         </div>
                       </div>
-                    ) : stateParam === "no-receipts" ? (
+                    ) : effectiveReceipts.length === 0 ? (
                       <div className="space-y-6">
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status="open" hasReceipts={false} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
                         <div className="border-b border-[#DCE3F7] flex items-center gap-6" role="tablist" aria-label="Purchase Order Sections">
@@ -280,7 +267,7 @@ function PurchaseOrderDetailInner() {
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
                         {successInfo && (
                           <div role="status" className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[#EFFAF4] border border-[#0F6B4A]/20">
-                            <div className="flex items-start gap-3"><Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" /><div><p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p><p className="sp-body-sm text-[#3E4863]">Inventory quantities and 3-way match status for {successInfo.po} have been updated.</p></div></div>
+                            <div className="flex items-start gap-3"><Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" /><div><p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p><p className="sp-body-sm text-[#3E4863]">Recorded quantities for {successInfo.po} now reflect the saved receipt.</p></div></div>
                             <button type="button" aria-label="Dismiss success message" onClick={() => setSuccessInfo(null)} className="text-[#3E4863] hover:text-[#151A32]"><Icon name="close" size={18} /></button>
                           </div>
                         )}
@@ -297,11 +284,10 @@ function PurchaseOrderDetailInner() {
                             <PoNoReceipts order={orderData} lines={lines} vendorName={vendorName} metrics={metrics} onRecord={openRecord} />
                           )
                         ) : (
-                          <PoOverview order={orderData} lines={lines} receipts={effectiveReceipts} metrics={metrics} vendorName={vendorName} vendorCode={vendorCode} onInspect={(r) => setEvidenceId(r.id)} />
+                          <PoOverview order={orderData} lines={lines} receipts={effectiveReceipts} metrics={metrics} vendorName={vendorName} vendorCode={vendorCode} onInspect={(r) => setEvidenceId(r.id)} vendorRisk={vendorRisk} />
                         )}
                       </>
                     )}
-                    {showTabs && stateParam === "" && null}
                   </>
                 )}
               </div>
@@ -309,15 +295,12 @@ function PurchaseOrderDetailInner() {
           )}
         </div>
 
-        {formOpen && !isClosed && (
+        {formOpen && !isClosed && canRecord && (
           <GoodsReceiptForm
-            key={`${orderData.id}-${stateParam}`}
+            key={orderData.id}
             order={orderData}
             vendorName={vendorName}
             receipts={effectiveReceipts}
-            initialValidation={showValidation}
-            initialSubmitting={showSubmitting}
-            initialFailure={showFailure}
             onClose={closeForm}
             onSuccess={handleSuccess}
           />

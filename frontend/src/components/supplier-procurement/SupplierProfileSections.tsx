@@ -29,6 +29,7 @@ export interface SupplierProfileModel {
   invoices: APInvoiceRow[];
   credits: VendorCredit[];
   onEdit: () => void;
+  canManage: boolean;
   onRecordCredit: () => void;
   onOpenCreditsEvents: (credit: VendorCredit) => void;
   onApplyCredit: (credit: VendorCredit) => void;
@@ -563,7 +564,7 @@ export function SupplierPopulatedLayout({ model, invoiceCount }: { model: Suppli
           <section className="bg-white border border-[#DCE3F7] rounded-xl p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col gap-3">
             <h2 className="sp-title-md text-[#151A32]">Supplier actions</h2>
             <button type="button" onClick={model.onOpenDocuments} className="min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md font-medium hover:bg-[#F3F2FF] inline-flex items-center gap-2"><Icon name="folder_open" size={18} /> Document requests</button>
-            <button type="button" onClick={model.onRecordCredit} className="min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md font-medium hover:bg-[#F3F2FF] inline-flex items-center gap-2"><Icon name="add" size={18} /> Record supplier credit</button>
+            <button type="button" onClick={model.onRecordCredit} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md font-medium hover:bg-[#F3F2FF] inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add" size={18} /> Record supplier credit</button>
           </section>
         </aside>
       </div>
@@ -584,7 +585,7 @@ export function CreditsSection({ model }: { model: SupplierProfileModel }) {
           <h2 className="sp-title-md text-[#151A32]">Supplier Credits</h2>
           <span className="sp-body-sm text-[#5D6886]">Showing {credits.length} credit memo{credits.length === 1 ? "" : "s"}</span>
         </div>
-        <button type="button" onClick={model.onRecordCredit} className="min-h-[44px] px-3 rounded-lg border border-[#DCE3F7] sp-label-md text-[#151A32] hover:bg-[#F7F9FF] inline-flex items-center gap-1.5"><Icon name="add" size={18} /> Record Credit</button>
+        <button type="button" onClick={model.onRecordCredit} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] px-3 rounded-lg border border-[#DCE3F7] sp-label-md text-[#151A32] hover:bg-[#F7F9FF] inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add" size={18} /> Record Credit</button>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -616,8 +617,8 @@ export function CreditsSection({ model }: { model: SupplierProfileModel }) {
                     <div className="inline-flex items-center justify-end gap-1">
                       {active && (
                         <>
-                          <button type="button" aria-label="Apply to bill" onClick={() => model.onApplyCredit(credit)} className="min-h-[44px] px-3 rounded-lg text-[#0040DB] font-medium sp-label-md hover:bg-[#DDE1FF]/40">Apply Credit</button>
-                          {remaining === original && <button type="button" onClick={() => model.onCancelCredit(credit)} className="min-h-[44px] px-3 rounded-lg text-[#B4232F] font-medium sp-label-md hover:bg-[#FDF1F2]">Cancel</button>}
+                          <button type="button" aria-label="Apply to bill" onClick={() => model.onApplyCredit(credit)} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] px-3 rounded-lg text-[#0040DB] font-medium sp-label-md hover:bg-[#DDE1FF]/40 disabled:opacity-50 disabled:cursor-not-allowed">Apply Credit</button>
+                          {remaining === original && <button type="button" onClick={() => model.onCancelCredit(credit)} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] px-3 rounded-lg text-[#B4232F] font-medium sp-label-md hover:bg-[#FDF1F2] disabled:opacity-50 disabled:cursor-not-allowed">Cancel</button>}
                         </>
                       )}
                       <button type="button" aria-label={`View credit history ${credit.credit_number || credit.id}`} onClick={() => model.onOpenCreditsEvents(credit)} className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#5D6886] hover:bg-[#F3F2FF] hover:text-[#151A32]"><Icon name="history" size={20} /></button>
@@ -682,7 +683,7 @@ export function SupplierHistoryLayout({ model, invoices, loading, error, onRetry
           </div>
           <div className="flex items-center gap-3">
             <Link href="/dashboard/upload" className="h-11 px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md hover:bg-[#F3F2FF] inline-flex items-center gap-2"><Icon name="download" size={18} /> Upload Invoice</Link>
-            <button type="button" onClick={model.onRecordCredit} className="h-11 px-4 rounded-lg bg-[#315CF6] text-white sp-label-md hover:bg-[#0040DB] inline-flex items-center gap-2"><Icon name="add" size={18} /> New Invoice</button>
+            <button type="button" onClick={model.onRecordCredit} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="h-11 px-4 rounded-lg bg-[#315CF6] text-white sp-label-md hover:bg-[#0040DB] inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add" size={18} /> New Invoice</button>
           </div>
         </div>
       </div>

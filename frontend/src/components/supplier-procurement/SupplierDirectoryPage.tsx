@@ -8,6 +8,7 @@ import { useAPSummary, useVendorsList, useVendorDetail } from "@/hooks/useAP";
 import { VendorDocumentRequestsDrawer } from "./VendorDrawers";
 import { AddSupplierMasterModal, BlockedVendorDrawer, StatementReconciliationModal } from "./SupplierDirectoryModals";
 import { Icon, errorDetail, money, titleCase } from "./ui";
+import { BlockedVendorDirectory } from "./BlockedVendorDirectory";
 
 type Segment = "all" | "active" | "hold" | "preferred";
 
@@ -66,7 +67,7 @@ export function SupplierDirectoryPage() {
   const vendors = useVendorsList({ search: debouncedSearch || undefined, risk_level: riskLevel || undefined });
   const summary = useAPSummary();
 
-  const rows = vendors.data ?? [];
+  const rows = useMemo(() => vendors.data ?? [], [vendors.data]);
   const selectedRow = rows.find((r) => r.id === selectedId) ?? (stateParam === "blocked" ? rows.find(isHold) : undefined) ?? rows[0] ?? null;
   const selectedDetail = useVendorDetail(selectedRow?.id ?? null);
   const detail = isDetail(selectedDetail.data) ? selectedDetail.data : undefined;
@@ -86,6 +87,10 @@ export function SupplierDirectoryPage() {
     if (currency && (row.currency || row.typical_currency) !== currency) return false;
     return true;
   }), [rows, segment, currency]);
+
+  if (stateParam === "blocked") {
+    return <BlockedVendorDirectory />;
+  }
 
   const activeTotal = summary.data?.total_vendors ?? (rows.length ? rows.length : activeCount);
   const openBalance = summary.data?.open_amount;

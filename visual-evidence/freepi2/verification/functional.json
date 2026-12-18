@@ -1,15 +1,15 @@
 {
   "kind": "fixture-backed browser verification (intercepted /api/bff, not authenticated E2E)",
   "base_url": "http://127.0.0.1:3100",
-  "passed": 11,
+  "passed": 14,
   "failed": 0,
   "results": [
     {
       "name": "supplier-directory-search-add-master",
       "status": "passed",
-      "duration_ms": 3811,
+      "duration_ms": 4175,
       "detail": {
-        "suppliers": 7,
+        "suppliers": 8,
         "filtered": 1,
         "post_path": "/vendors"
       }
@@ -17,7 +17,7 @@
     {
       "name": "supplier-statement-and-blocked-drawer",
       "status": "passed",
-      "duration_ms": 7554,
+      "duration_ms": 6935,
       "detail": {
         "statement_read_only": true,
         "unblock_sent": true
@@ -26,7 +26,7 @@
     {
       "name": "supplier-document-request-create",
       "status": "passed",
-      "duration_ms": 4184,
+      "duration_ms": 3144,
       "detail": {
         "post_path": "/ap/vendors/v-apex/document-requests",
         "request_type": "w9"
@@ -35,7 +35,7 @@
     {
       "name": "supplier-credit-create-apply-cancel",
       "status": "passed",
-      "duration_ms": 13052,
+      "duration_ms": 11518,
       "detail": {
         "created": true,
         "applied": true,
@@ -45,17 +45,17 @@
     {
       "name": "po-record-goods-receipt-validation-success",
       "status": "passed",
-      "duration_ms": 4216,
+      "duration_ms": 3627,
       "detail": {
         "post_path": "/goods-receipts",
-        "external_id": "grn-po-99412-283f135e-c91a-46a6-ab83-5f3d58af16bf",
+        "external_id": "grn-po-99412-6b8da4ec-8d6b-4fde-844a-bea5a5d5fd4f",
         "submitted_lines": 1
       }
     },
     {
       "name": "po-receipt-failure-retry-and-403",
       "status": "passed",
-      "duration_ms": 7585,
+      "duration_ms": 6593,
       "detail": {
         "retried": true,
         "preserved_inputs": true,
@@ -65,7 +65,7 @@
     {
       "name": "po-detail-states-navigation-and-errors",
       "status": "passed",
-      "duration_ms": 24889,
+      "duration_ms": 19094,
       "detail": {
         "tabs": true,
         "evidence": true,
@@ -79,17 +79,17 @@
     {
       "name": "po-hub-register-and-variance-rules",
       "status": "passed",
-      "duration_ms": 15239,
+      "duration_ms": 10319,
       "detail": {
         "hub_filter": true,
-        "grn_rows": 3,
+        "grn_rows": 6,
         "variance_saved": 3.5
       }
     },
     {
       "name": "mobile-supplier-and-po-responsive",
       "status": "passed",
-      "duration_ms": 6947,
+      "duration_ms": 6134,
       "detail": {
         "supplier_mobile": true,
         "po_mobile": true
@@ -98,7 +98,7 @@
     {
       "name": "supplier-profile-layouts-and-retry",
       "status": "passed",
-      "duration_ms": 17322,
+      "duration_ms": 11657,
       "detail": {
         "overview": true,
         "incomplete": true,
@@ -109,7 +109,7 @@
     {
       "name": "loading-empty-denied-not-found-states",
       "status": "passed",
-      "duration_ms": 28161,
+      "duration_ms": 20383,
       "detail": {
         "supplier_loading": true,
         "supplier_denied": true,
@@ -119,6 +119,32 @@
         "po_loading": true,
         "po_denied": true,
         "po_not_found": true
+      }
+    },
+    {
+      "name": "no-url-param-mutation-fabrication",
+      "status": "passed",
+      "duration_ms": 3495,
+      "detail": {
+        "url_params_ignored_for_mutations": true
+      }
+    },
+    {
+      "name": "po-connected-invoices-risk-exceptions",
+      "status": "passed",
+      "duration_ms": 6512,
+      "detail": {
+        "status_and_exceptions": true,
+        "honest_fallbacks": true
+      }
+    },
+    {
+      "name": "fail-closed-access-error-gates-manage-actions",
+      "status": "passed",
+      "duration_ms": 5621,
+      "detail": {
+        "supplier_credit_actions_gated": true,
+        "po_receipt_action_gated": true
       }
     }
   ]

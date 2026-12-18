@@ -2,41 +2,206 @@
   "slug": "s05-incomplete",
   "group": "desktop",
   "route": "/dashboard/vendors/v-incomplete",
+  "interaction": null,
   "stitch_screen_id": "c3c89fd90e264499a8fbcde240212f8f",
   "stitch_title": "05_Supplier_Profile — Incomplete Supplier Details",
-  "declared_dimensions": {
-    "w": 2560,
-    "h": 2048
+  "provenance": {
+    "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
+    "candidate_worktree_dirty_at_capture": true,
+    "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
+    "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
+    "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_screen_id": "c3c89fd90e264499a8fbcde240212f8f",
+    "reference_image_path": "screens/c3c89fd90e264499a8fbcde240212f8f/c3c89fd90e264499a8fbcde240212f8f.png",
+    "reference_html_path": "screens/c3c89fd90e264499a8fbcde240212f8f/c3c89fd90e264499a8fbcde240212f8f.html",
+    "reference_original_sha256": "f43614e04175c4a538a495d16231e5440c8817240e0f161028c8c1a89f9a484c",
+    "fixture_path": "visual-evidence/freepi2/harness/fixtures.mjs",
+    "fixture_sha256": "3d65be0ba2a4ad78f9bfff63ce5283ead7f2833fbd8e5cd0afea3472b5efb5e7",
+    "fixture_handler": {},
+    "fixture_data_source": "synthetic intercepted /api/bff fixtures; not production data and not authenticated staging E2E"
   },
   "capture": {
     "viewport_css": "1280x1024",
+    "viewport_px": {
+      "width": 1280,
+      "height": 1024
+    },
     "device_scale_factor": 2,
-    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
-    "first_heading": "Northstar Freight LLC"
+    "reference_scale_from_original": 2,
+    "screenshot_full_page": false,
+    "animations": "disabled",
+    "wait_until": "networkidle",
+    "post_load_wait_ms": 1100,
+    "interaction": null,
+    "first_heading": "Northstar Freight LLC",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-18T22:30:42.824Z"
   },
   "console_errors": [],
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the Stitch reference shell."
+  ],
   "metrics": {
+    "width": 2560,
+    "height": 2048,
+    "total_pixels": 5242880,
     "mean_absolute_channel_difference": 5.591,
+    "mean_absolute_difference_0_1": 0.021924,
+    "matching_pixel_percent": {
+      "threshold_8": 94.09,
+      "threshold_16": 95.45,
+      "threshold_32": 96.22
+    },
+    "percent_pixels_over_8": 5.91,
+    "percent_pixels_over_16": 4.55,
+    "percent_pixels_over_32": 3.78,
     "percent_pixels_over_24": 3.93,
     "percent_pixels_over_64": 3.18,
+    "unmatched_area_px": 198115,
+    "unmatched_area_percent": 3.78,
+    "unmatched_bbox_px": {
+      "x": 32,
+      "y": 28,
+      "width": 2480,
+      "height": 1982
+    },
     "band_means": [
       {
         "band": "header",
-        "meanColumnDiff": 46.543
+        "mean_absolute_channel_difference": 46.543
       },
       {
         "band": "upper",
-        "meanColumnDiff": 16.937
+        "mean_absolute_channel_difference": 16.937
       },
       {
         "band": "lower",
-        "meanColumnDiff": 10.168
+        "mean_absolute_channel_difference": 10.168
+      }
+    ],
+    "reference_original_sha256": "f43614e04175c4a538a495d16231e5440c8817240e0f161028c8c1a89f9a484c",
+    "normalized_reference_sha256": "0c1db7e24065c25a0f9a0aa83e50862dda6ee621c1f41ca70ad730f46714995e",
+    "actual_screenshot_sha256": "8012260a923ca5081ac0aa781413b478a180acfcc867d7780656ebb3e690444f",
+    "actual_screenshot_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "overlay_sha256": "eb0c04f557f105fd647a853f37674e27f66c9c7a2a4d07376858cbde1fe0d687",
+    "pixel_difference_sha256": "46b1de9f13ecebbbada52643dfaa27414fdd88fa919e4224be3ab4b8d787192b",
+    "side_by_side_sha256": "df73d1d66e4aa3156a60080a259698e9d1b83a0ee68ad8e48fcdd0cc874f06db",
+    "side_by_side_dimensions_px": {
+      "width": 2580,
+      "height": 1024
+    }
+  },
+  "page_content_metrics": {
+    "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+    "reference_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "actual_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "width": 2080,
+    "height": 1920,
+    "total_pixels": 3993600,
+    "mean_absolute_channel_difference": 4.377,
+    "mean_absolute_difference_0_1": 0.017163,
+    "matching_pixel_percent": {
+      "threshold_8": 95.73,
+      "threshold_16": 96.31,
+      "threshold_32": 96.91
+    },
+    "percent_pixels_over_8": 4.27,
+    "percent_pixels_over_16": 3.69,
+    "percent_pixels_over_32": 3.09,
+    "percent_pixels_over_24": 3.22,
+    "percent_pixels_over_64": 2.58,
+    "unmatched_area_px": 123308,
+    "unmatched_area_percent": 3.09,
+    "unmatched_bbox_px": {
+      "x": 48,
+      "y": 53,
+      "width": 1984,
+      "height": 1648
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 36.534
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 13.254
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 7.957
       }
     ]
   },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "manifest_declared_px": {
+      "w": 2560,
+      "h": 2048
+    },
+    "reference_aspect_matches_declared": true,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_shell": {
+      "sidebarCss": 240,
+      "headerCss": 64,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 240,
+      "y": 64,
+      "width": 1040,
+      "height": 960
+    },
+    "actual_dom_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "reference_shell_px": {
+      "x": 480,
+      "y": 128
+    },
+    "content_origin_delta_px": {
+      "x": 0,
+      "y": 0
+    },
+    "content_width_delta_px": 0,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_black_padding_percent": 0
+  },
   "artifacts": {
     "desktop_or_mobile_screenshot": "desktop/s05-incomplete.png",
-    "stitch_reference": "stitch-references/desktop/s05-incomplete.png",
+    "stitch_reference_normalized": "stitch-references/desktop/s05-incomplete.png",
+    "stitch_reference_original": "stitch-references/originals/s05-incomplete.png",
     "overlay": "comparisons/desktop/s05-incomplete-overlay.png",
     "pixel_difference": "comparisons/desktop/s05-incomplete-pixel-diff.png",
     "side_by_side": "comparisons/desktop/s05-incomplete-side-by-side.png"

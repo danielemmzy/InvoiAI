@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { PurchaseOrderRow } from "@/api/purchase-orders";
 import { usePurchaseOrder, usePurchaseOrders, usePurchaseOrderReceipts } from "@/hooks/useApprovalsInsightsPO";
+import { useAPActionAccess } from "@/hooks/useAP";
 import { GoodsReceiptsRegisterView } from "./GoodsReceiptsRegisterView";
 import { buildReceiptLines } from "./GoodsReceiptForm";
 import { MatchingVarianceView } from "./MatchingVarianceView";
@@ -37,7 +38,9 @@ export function PurchaseOrderHubPage() {
   const view = searchParams.get("view") === "receipts" ? "receipts" : searchParams.get("view") === "variance" ? "variance" : "orders";
 
   const ordersQuery = usePurchaseOrders({ limit: 200 });
-  const orders = ordersQuery.data?.items ?? [];
+  const access = useAPActionAccess();
+  const canRecord = access.isLoading || access.isError ? false : access.canManage;
+  const orders = useMemo(() => ordersQuery.data?.items ?? [], [ordersQuery.data]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [sort, setSort] = useState("date_desc");
@@ -90,6 +93,10 @@ export function PurchaseOrderHubPage() {
   const effectiveRecordPoId = recordPoId || selectedRow?.id || openOrders[0]?.id || null;
 
   function openRecord(preferredId?: string) {
+    if (!canRecord) {
+      setNotice("You do not have permission to record goods receipts in this workspace.");
+      return;
+    }
     const target = preferredId || selectedRow?.id || openOrders[0]?.id || null;
     setRecordPoId(target);
     setRecordOpen(true);
@@ -110,7 +117,7 @@ export function PurchaseOrderHubPage() {
             />
           </div>
         </main>
-        {recordOpen && (
+        {recordOpen && canRecord && (
           <RecordGoodsReceiptModal
             orderId={effectiveRecordPoId}
             onClose={() => setRecordOpen(false)}
@@ -155,7 +162,7 @@ export function PurchaseOrderHubPage() {
                 <span className="sp-body-sm text-[#5D6886]">Real-time purchase order commitments, goods receipt milestones (GRN), and 3-way matching tolerances</span>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => void ordersQuery.refetch()} className="min-h-[40px] px-3.5 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2 sp-title-sm shadow-sm"><Icon name="sync" size={18} className={`text-[#5D6886] ${ordersQuery.isFetching ? "sp-spin" : ""}`} />Sync ERP</button>
+                <button type="button" onClick={() => void ordersQuery.refetch()} className="min-h-[40px] px-3.5 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2 sp-title-sm shadow-sm"><Icon name="sync" size={18} className={`text-[#5D6886] ${ordersQuery.isFetching ? "sp-spin" : ""}`} />Refresh</button>
                 <button type="button" onClick={() => setNotice("CSV purchase-order import is handled by your connected ERP integration and is not available from this screen.")} className="min-h-[40px] px-3.5 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2 sp-title-sm shadow-sm"><Icon name="upload_file" size={18} className="text-[#5D6886]" />Import (CSV)</button>
               </div>
             </div>
@@ -200,7 +207,7 @@ export function PurchaseOrderHubPage() {
                     <Icon name="search" size={20} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
                     <input aria-label="Search purchase orders" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search PO #, supplier, requester, GRN..." className="w-full h-11 pl-11 pr-4 bg-[#F7F9FF] text-[#151A32] placeholder:text-[#5D6886] rounded-lg sp-body-md border border-[#DCE3F7] focus:bg-white focus:border-[#315CF6]" />
                   </label>
-                  <button type="button" onClick={() => openRecord()} className="min-h-[44px] px-4 rounded-lg bg-[#315CF6] hover:bg-[#0040DB] text-white transition-colors flex items-center gap-2 sp-title-sm shadow-sm shrink-0"><Icon name="add_circle" size={18} />Record Goods Receipt (GRN)</button>
+                  <button type="button" onClick={() => openRecord()} disabled={!canRecord} className="min-h-[44px] px-4 rounded-lg bg-[#315CF6] hover:bg-[#0040DB] text-white transition-colors flex items-center gap-2 sp-title-sm shadow-sm shrink-0 disabled:opacity-55"><Icon name="add_circle" size={18} />Record Goods Receipt (GRN)</button>
                 </div>
                 <div className="flex items-center justify-between gap-3 flex-wrap border-t border-[#DCE3F7] pt-2.5">
                   <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Purchase order status filter">

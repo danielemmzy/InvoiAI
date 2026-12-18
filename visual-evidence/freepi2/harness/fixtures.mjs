@@ -56,36 +56,28 @@ const vendors = [
     ...vendorApexDetail, id: "v-apex",
   },
   {
-    id: "v-continental", name: "Continental Cloud AG", total_spend: 984200, open_balance: 0, currency: "EUR",
+    id: "v-continental", name: "Continental Cloud AG", total_spend: 984200, open_balance: 142850, currency: "EUR",
     risk_score: 12, risk_level: "low", fraud_flags: 0, is_preferred: true, is_blocked: false, is_active: true, is_verified: true,
-    email: "billing@continental-cloud.example", phone: "+49 69 555 0194", tax_id: "DE-294817263", category: "Cloud Services",
+    email: "billing@continentalcloud.de", phone: "+49 69 555 0194", tax_id: "DE-28941042", category: "Cloud Services",
     address_line1: "Mainzer Landstraße 180", city: "Frankfurt", state: "HE", postal_code: "60327", country: "Germany",
     invoice_count: 32, po_count: 18, receipt_count: 15, total_document_count: 50,
-    metadata: { supplier_code: "SUP-00184", payment_terms: "Net 30", primary_contact: "M. Dunlap", remittance_method: "SEPA", erp_provider: "NetSuite" },
+    metadata: { supplier_code: "SUP-9941", payment_terms: "Net 30", primary_contact: "Klaus Weber", remittance_method: "SEPA", erp_provider: "NetSuite" },
   },
   {
     id: "v-nordic", name: "Nordic Freight Solutions", total_spend: 241000, open_balance: 18250, currency: "EUR",
     risk_score: 24, risk_level: "medium", fraud_flags: 0, is_preferred: false, is_blocked: false, is_active: true, is_verified: true,
-    email: "ap@nordicfreight.example", phone: "+46 8 555 0194", tax_id: "SE-556817263", category: "Logistics & Freight",
+    email: "invoicing@nordicfreight.se", phone: "+46 8 555 0194", tax_id: "SE-55691039", category: "Logistics & Freight",
     address_line1: "Sveavägen 44", city: "Stockholm", state: "", postal_code: "111 34", country: "Sweden",
     invoice_count: 14, po_count: 8, receipt_count: 6, total_document_count: 22,
-    metadata: { supplier_code: "SUP-00210", payment_terms: "Net 30", primary_contact: "E. Lindqvist" },
+    metadata: { supplier_code: "SUP-7714", payment_terms: "Net 15", primary_contact: "Erik Lind" },
   },
   {
     id: "v-zeiss", name: "Zeiss Optronics GmbH", total_spend: 141000, open_balance: 9410, currency: "EUR",
     risk_score: 16, risk_level: "low", fraud_flags: 0, is_preferred: false, is_blocked: false, is_active: true, is_verified: true,
-    email: "ap@zeiss-optronics.example", tax_id: "DE-811274512", category: "Hardware & Optical",
+    email: "ap@zeiss-optronics.de", tax_id: "DE-109283741", category: "Hardware & Optical",
     address_line1: "Carl-Zeiss-Straße 22", city: "Oberkochen", state: "BW", postal_code: "73447", country: "Germany",
     invoice_count: 9, po_count: 6, receipt_count: 5, total_document_count: 15,
-    metadata: { supplier_code: "SUP-00226", payment_terms: "Net 45", primary_contact: "K. Vane" },
-  },
-  {
-    id: "v-zenith", name: "Zenith Logistics", total_spend: 418920, open_balance: 24500, currency: "USD",
-    risk_score: 21, risk_level: "low", fraud_flags: 0, is_preferred: false, is_blocked: false, is_active: true, is_verified: true,
-    email: "ap@zenithlogistics.example", phone: "+1 562 555 0194", tax_id: "US-94-3829104", category: "Freight & Distribution",
-    address_line1: "4800 Harbor Blvd", address_line2: "Suite 300", city: "Long Beach", state: "CA", postal_code: "90802", country: "United States",
-    invoice_count: 31, po_count: 18, receipt_count: 15, total_document_count: 49,
-    bank_name: "Pacific Commercial Bank", metadata: { supplier_code: "SUP-00310", payment_terms: "Net 30", primary_contact: "Elena Vance", erp_provider: "SAP" },
+    metadata: { supplier_code: "SUP-8820", payment_terms: "Net 45", primary_contact: "Hanna Richter" },
   },
   {
     id: "v-blocked", name: "Atlas Industrial Fasteners Ltd.", total_spend: 88400, open_balance: 12400, currency: "GBP",
@@ -104,6 +96,22 @@ const vendors = [
     city: "Chicago", state: "IL", country: "United States",
     invoice_count: 11, po_count: 6, receipt_count: 5, total_document_count: 17,
     metadata: { supplier_code: "SUP-00777", payment_terms: "Net 30", primary_contact: "Jordan Lee" },
+  },
+  {
+    id: "v-cooltech", name: "CoolTech Infra Corp", total_spend: 204600, open_balance: 34200, currency: "USD",
+    risk_score: 14, risk_level: "low", fraud_flags: 0, is_preferred: false, is_blocked: false, is_active: true, is_verified: true,
+    email: "finance@cooltechinfra.example", tax_id: "US-94-3829104", category: "Infrastructure",
+    city: "Newark", state: "DE", country: "United States",
+    invoice_count: 1, po_count: 3, receipt_count: 2, total_document_count: 6,
+    metadata: { supplier_code: "SUP-6602", payment_terms: "Net 30", primary_contact: "Sarah Davis", remittance_method: "ACH Domestic", erp_provider: "NetSuite" },
+  },
+  {
+    id: "v-helios", name: "Helios Microelectronics", total_spend: 118500, open_balance: 0, currency: "EUR",
+    risk_score: 19, risk_level: "low", fraud_flags: 0, is_preferred: false, is_blocked: false, is_active: true, is_verified: true,
+    email: "ap@heliosmicro.example", tax_id: "NL-771928401B02", category: "Electronics",
+    city: "Eindhoven", state: "", country: "Netherlands",
+    invoice_count: 0, po_count: 2, receipt_count: 2, total_document_count: 4,
+    metadata: { supplier_code: "SUP-8820", payment_terms: "Net 30", primary_contact: "Pieter Vos", remittance_method: "SEPA", erp_provider: "SAP" },
   },
 ];
 
@@ -133,6 +141,7 @@ vendorDetails["v-noinv"] = { ...vendorApexDetail, id: "v-noinv", name: "Meridian
 vendorDetails["v-incomplete"] = { ...vendorApexDetail, id: "v-incomplete", name: "Northstar Freight LLC", tax_id: null, email: null, is_preferred: false, metadata: { supplier_code: "SUP-00520", payment_terms: "Net 30", primary_contact: "Marcus Vance (Account Exec)", primary_contact_title: "Account Exec" }, address_line1: null, city: null, state: null, postal_code: null, country: null, notes: "Freight carrier for regional routes." };
 vendorDetails["v-optional"] = { ...vendorApexDetail, id: "v-optional", name: "Zenith Logistics", is_preferred: false, bank_name: "Pacific Commercial Bank", provider: null, notes: null, metadata: { supplier_code: "SUP-00310", payment_terms: "Net 30", primary_contact: "Elena Vance", payment_method: "ACH Electronic Transfer", remittance_method: "ACH Electronic Transfer" } };
 vendorDetails["v-mobile"] = { ...vendorDetails["v-mobile"] };
+vendorDetails["v-robotics"] = { ...vendorDetails["v-apex"], id: "v-robotics", name: "Apex Industrial Robotics GmbH", country: "Germany", city: "Frankfurt", tax_id: "DE-814992019", metadata: { supplier_code: "SUP-7741", payment_terms: "Net 30", primary_contact: "Klaus Weber" } };
 
 const statementByVendor = {
   "v-apex": statementApex,
@@ -221,6 +230,30 @@ const po20248841 = {
   ],
 };
 
+const po20268812 = {
+  id: "po-2026-8812", org_id: WORKSPACE_ID, vendor_id: "v-robotics", po_number: "PO-2026-8812", description: "Robotic articulated arm components",
+  amount: 25050, matched_amount: 12000, currency: "EUR", is_open: true, issued_date: "2026-10-20", expiry_date: "2026-11-26",
+  status: "partially_received", metadata: { supplier_code: "SUP-7741", payment_terms: "Net 30", requester: "Marcus Chen" },
+  created_at: "2026-10-20T09:00:00Z", updated_at: "2026-11-10T09:00:00Z",
+  lines: [
+    { id: "l8812-1", line_number: 1, description: "Robotic Articulated Arm Joint Motors", sku: "RA-8802", quantity_ordered: 50, unit_price: 640, line_total: 32000 },
+    { id: "l8812-2", line_number: 2, description: "Precision Optical Sensor Encoders", sku: "SEN-4100", quantity_ordered: 100, unit_price: 185, line_total: 18500 },
+    { id: "l8812-3", line_number: 3, description: "Heavy-duty Mounting Flange Kit", sku: "FLG-1022", quantity_ordered: 25, unit_price: 120, line_total: 3000 },
+  ],
+};
+
+const poMobile8841 = {
+  id: "po-mobile-8841", org_id: WORKSPACE_ID, vendor_id: "v-apex", po_number: "PO-2026-8841", description: "Hydraulic valve and sensor procurement",
+  amount: 48500, matched_amount: 24000, currency: "USD", is_open: true, issued_date: "2026-10-12", expiry_date: "2026-11-12",
+  status: "partially_received", metadata: { supplier_code: "SUP-00412", payment_terms: "Net 30" },
+  created_at: "2026-10-12T09:00:00Z", updated_at: "2026-10-21T09:00:00Z",
+  lines: [
+    { id: "lm-1", line_number: 1, description: "Industrial Hydraulic Valve Assembly", sku: "HYD-400", quantity_ordered: 50, unit_price: 520, line_total: 26000 },
+    { id: "lm-2", line_number: 2, description: "High-Pressure Stainless Manifold", sku: "MAN-220", quantity_ordered: 20, unit_price: 450, line_total: 9000 },
+    { id: "lm-3", line_number: 3, description: "Precision Pressure Transducer Kit", sku: "PTK-118", quantity_ordered: 30, unit_price: 450, line_total: 13500 },
+  ],
+};
+
 const poListRows = [
   { id: "po-99412", po_number: "PO-99412", vendor_id: "v-apex", vendor_name: "Apex Industrial Supply Co.", description: "Industrial components and fasteners", amount: 45000, matched_amount: 28000, currency: "USD", is_open: true, issued_date: "2026-10-10", expiry_date: "2026-10-30", status: "partially_matched" },
   { id: "po-99415", po_number: "PO-99415", vendor_id: "v-apex", vendor_name: "Apex Industrial Supply Co.", description: "Maintenance supplies", amount: 24850, matched_amount: 0, currency: "USD", is_open: true, issued_date: "2026-10-14", expiry_date: "2026-10-28", status: "open" },
@@ -233,6 +266,8 @@ const poDetailById = {
   "po-99412": po99412, "po-99415": po99415, "po-99301": po99301,
   "po-2025-08492": po202508492, "po-2024-8841": po20248841,
   "po-2026-8841": { ...po99412, id: "po-2026-8841", po_number: "PO-2026-8841", vendor_id: "v-continental", amount: 40210, matched_amount: 42150, currency: "EUR", issued_date: "2026-11-12", expiry_date: "2026-12-12" },
+  "po-2026-8812": po20268812,
+  "po-mobile-8841": poMobile8841,
 };
 
 const receiptLine = (id, poLineId, description, sku, qtyOrdered, qtyRecv, unitPrice) => ({
@@ -270,9 +305,38 @@ const receiptsByPo = {
     ] },
   ],
   "po-2026-8841": [
-    { id: "grn-8841", receipt_number: "GRN-8841-A", purchase_order_id: "po-2026-8841", status: "confirmed", received_at: "2026-11-20T14:30:00Z", source: "manual", notes: "Delivery note: DN-2026-99410-EU · Warehouse: Frankfurt DC · Bay 4", lines: [
+    { id: "grn-8841", receipt_number: "GRN-2026-8841", purchase_order_id: "po-2026-8841", status: "confirmed", received_at: "2026-11-20T14:30:00Z", source: "manual", notes: "Delivery note: DN-2026-99410-EU · Warehouse: Frankfurt DC · Bay 4", lines: [
       receiptLine("r861-1", "line-2", "Dedicated VPC Bandwidth Transit", "VPC-TRANSIT", 1, 1, 8500),
       receiptLine("r861-2", "line-3", "Cold Storage Archive TB", "ARCH-TB", 200, 200, 45),
+    ] },
+  ],
+  "po-2026-7910": [
+    { id: "grn-8810", receipt_number: "GRN-2026-8810", purchase_order_id: "po-2026-7910", status: "partial_delivery", received_at: "2026-11-19T09:15:00Z", source: "manual", notes: "Delivery note: DN-881902-ZO · Warehouse: Frankfurt DC · Bay 2", lines: [
+      receiptLine("r7910-1", "l7910-1", "Optical Sensor Assembly", "OPT-410", 20, 12, 780),
+    ] },
+    { id: "grn-8794", receipt_number: "GRN-2026-8794", purchase_order_id: "po-2026-7910", status: "confirmed", received_at: "2026-11-18T17:40:00Z", source: "manual", notes: "Delivery note: CMR-SE-449102 · Warehouse: Amsterdam Hub · Yard 1", lines: [
+      receiptLine("r7910-2", "l7910-2", "Lens Calibration Kit", "CAL-112", 10, 10, 390),
+    ] },
+  ],
+  "po-2026-6624": [
+    { id: "grn-8650", receipt_number: "GRN-2026-8650", purchase_order_id: "po-2026-6624", status: "confirmed", received_at: "2026-11-16T11:10:00Z", source: "manual", notes: "Delivery note: FX-400192-CT · Warehouse: London Yard · Bay 1", lines: [
+      receiptLine("r6624-1", "l6624-1", "Cold Chain Freight Lane", "COLD-LANE", 5, 5, 2100),
+    ] },
+  ],
+  "po-mobile-8841": [
+    { id: "grn-4410-mobile", receipt_number: "GRN-4410", purchase_order_id: "po-mobile-8841", status: "confirmed", received_at: "2026-10-21T14:32:00Z", source: "manual", notes: "Delivery note: DN-2026-99410-EU · Warehouse: Austin Fulfillment Hub (WH-02)", lines: [
+      receiptLine("rm-1", "lm-1", "Industrial Hydraulic Valve Assembly", "HYD-400", 50, 25, 520),
+      receiptLine("rm-2", "lm-2", "High-Pressure Stainless Manifold", "MAN-220", 20, 10, 450),
+    ] },
+    { id: "grn-4382-mobile", receipt_number: "GRN-4382", purchase_order_id: "po-mobile-8841", status: "confirmed", received_at: "2026-10-18T09:15:00Z", source: "manual", notes: "Delivery note: DN-2026-88102 · Warehouse: Austin Fulfillment Hub (WH-02)", lines: [
+      receiptLine("rm-3", "lm-3", "Precision Pressure Transducer Kit", "PTK-118", 30, 15, 450),
+    ] },
+  ],
+  "po-2026-8812": [
+    { id: "grn-8812", receipt_number: "GRN-8801", purchase_order_id: "po-2026-8812", status: "confirmed", received_at: "2026-11-10T10:00:00Z", source: "manual", notes: "Delivery note: DN-2026-7710 · Warehouse: Frankfurt Distribution Center — Dock 03", lines: [
+      receiptLine("r8812-1", "l8812-1", "Robotic Articulated Arm Joint Motors", "RA-8802", 50, 30, 640),
+      receiptLine("r8812-2", "l8812-2", "Precision Optical Sensor Encoders", "SEN-4100", 100, 50, 185),
+      receiptLine("r8812-3", "l8812-3", "Heavy-duty Mounting Flange Kit", "FLG-1022", 25, 25, 120),
     ] },
   ],
 };
@@ -287,7 +351,64 @@ const creditEvents = [
   { id: "ev-2", actor_id: "user-1", event_type: "viewed", details: { note: "Credit reviewed by AP" }, created_at: "2026-10-13T11:00:00Z" },
 ];
 
-export function makeHandler({ variant = "default", hang = [], failPaths = [] } = {}) {
+const linkedDocuments = [
+  {
+    id: "d-linked-1", org_id: WORKSPACE_ID, vendor_id: "v-apex", vendor_name: "Apex Industrial Supply Co.",
+    purchase_order_id: "po-99412", document_type: "invoice", industry: "general", source: "upload",
+    file_name: "INV-2025-8841.pdf", file_type: "pdf", status: "processed", pipeline_stage: "completed",
+    processing_step: "ap_ready", processing_message: null, processing_progress: 100, error_message: null,
+    validation_warnings: [], created_at: "2026-10-14T08:00:00Z", updated_at: "2026-10-14T09:00:00Z",
+    document_number: "INV-2025-8841", document_date: "2026-10-12", due_date: "2026-11-11",
+    currency: "USD", subtotal: 17850, total_amount: 18450, amount_due: 18450, total_quantity: 45,
+    line_item_count: 4, human_review_status: "accepted", intelligence_status: "complete", capture_status: "complete", capture_progress: 100,
+  },
+  {
+    id: "d-linked-2", org_id: WORKSPACE_ID, vendor_id: "v-apex", vendor_name: "Apex Industrial Supply Co.",
+    purchase_order_id: "po-99412", document_type: "invoice", industry: "general", source: "upload",
+    file_name: "INV-2025-8852.pdf", file_type: "pdf", status: "processed", pipeline_stage: "completed",
+    processing_step: "ap_ready", processing_message: null, processing_progress: 100, error_message: null,
+    validation_warnings: [], created_at: "2026-10-15T08:00:00Z", updated_at: "2026-10-15T09:00:00Z",
+    document_number: "INV-2025-8852", document_date: "2026-10-15", due_date: "2026-11-14",
+    currency: "USD", subtotal: 24000, total_amount: 24800, amount_due: 24800, total_quantity: 20,
+    line_item_count: 3, human_review_status: "accepted", intelligence_status: "complete", capture_status: "complete", capture_progress: 100,
+  },
+];
+
+const apStatusByDocument = {
+  "d-linked-1": {
+    id: "d-linked-1", ap_enabled: true, ap_status: "exception", ap_match_mode: "three_way",
+    match_status: "exception", two_way_match_passed: false, three_way_match_passed: false,
+    purchase_order_id: "po-99412", goods_receipt_id: "grn-4410", gl_coding_status: "pending",
+    erp_bill_id: null, payment_ready_at: null, processing_step: "matching_exception",
+    processing_message: "Price variance exceeds configured tolerance", processing_progress: 80, error_message: null,
+    updated_at: "2026-10-15T10:00:00Z",
+  },
+  "d-linked-2": {
+    id: "d-linked-2", ap_enabled: true, ap_status: "matched", ap_match_mode: "three_way",
+    match_status: "matched", two_way_match_passed: true, three_way_match_passed: true,
+    purchase_order_id: "po-99412", goods_receipt_id: "grn-4410", gl_coding_status: "complete",
+    erp_bill_id: "ERP-2041", payment_ready_at: "2026-10-16T10:00:00Z", processing_step: "ap_ready",
+    processing_message: "Three-way match passed", processing_progress: 100, error_message: null,
+    updated_at: "2026-10-16T10:00:00Z",
+  },
+};
+
+const apExceptionsByDocument = {
+  "d-linked-1": [
+    {
+      id: "exc-linked-1", document_id: "d-linked-1", exception_type: "price_variance", severity: "high",
+      status: "open", message: "Invoice line unit price exceeds the PO line price by more than tolerance.",
+      expected_value: "$40,000.00 PO line total", actual_value: "$46,200.00 invoice line total", variance: "+15.5%",
+      created_at: "2026-10-15T10:00:00Z", updated_at: "2026-10-15T10:00:00Z",
+    },
+  ],
+  "d-linked-2": [],
+};
+
+const defaultApStatus = { ap_status: "pending", match_status: null, two_way_match_passed: null, three_way_match_passed: null };
+
+export function makeHandler({ variant = "default", hang = [], failPaths = [], goodsReceiptDelayMs = 0 } = {}) {
+  const receiptsState = Object.fromEntries(Object.entries(receiptsByPo).map(([key, rows]) => [key, rows.map((row) => ({ ...row }))]));
   return async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -421,6 +542,20 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [] } =
       return send({ ...(vendorDetails[id] || vendorDetails["v-apex"]), ...body, id });
     }
 
+    // AP documents, AP status, exceptions
+    if (p === "/documents" && method === "GET") return send(linkedDocuments);
+    if (p.match(/^\/ap\/documents\/[^/]+\/status$/)) {
+      const did = decodeURIComponent(p.split("/")[3]);
+      return send(apStatusByDocument[did] || { id: did, ...defaultApStatus });
+    }
+    if (p === "/ap/exceptions" && method === "GET") return send([]);
+    if (p === "/ap/exceptions/queue" && method === "GET") return send({ items: [], page: { limit: 25, total: 0, next_cursor: null, has_more: false } });
+    m = p.match(/^\/ap\/exceptions\/([^/]+)$/);
+    if (m && method === "GET") {
+      const did = decodeURIComponent(m[1]);
+      return send(apExceptionsByDocument[did] || []);
+    }
+
     // Purchase orders
     if (p === "/purchase-orders" && method === "GET") {
       const search = (url.searchParams.get("search") || "").toLowerCase();
@@ -437,7 +572,7 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [] } =
     }
     if (p.match(/^\/ap\/matching\/receipts\/[^/]+$/)) {
       const poId = decodeURIComponent(p.split("/").pop());
-      return send(receiptsByPo[poId] || []);
+      return send(receiptsState[poId] || []);
     }
     m = p.match(/^\/purchase-orders\/([^/]+)$/);
     if (m && method === "GET") {
@@ -452,9 +587,26 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [] } =
     if (p === "/goods-receipts" && method === "POST") {
       let body = {};
       try { body = JSON.parse(req.postData() || "{}"); } catch { body = {}; }
+      if (goodsReceiptDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, goodsReceiptDelayMs));
       if (variant === "receipt-fail") return send({ detail: "Receipt storage temporarily unavailable" }, 500);
       const { lines = [], ...header } = body;
-      return send({ id: "grn-created", ...header, status: header.status || "confirmed", received_at: header.received_at || new Date().toISOString(), goods_receipt_lines: lines }, 201);
+      const created = {
+        id: "grn-created", ...header,
+        receipt_number: header.purchase_order_id === "po-99412" ? "GRN-4418" : (header.receipt_number || "GRN-4418"),
+        status: header.status || "confirmed",
+        received_at: header.received_at || new Date().toISOString(),
+        lines: lines.map((line, index) => ({
+          id: `grn-created-line-${index}`, purchase_order_line_id: line.purchase_order_line_id || null,
+          description: line.description, sku: line.sku, quantity_ordered: line.quantity_ordered,
+          quantity_received: line.quantity_received, quantity_accepted: line.quantity_accepted ?? line.quantity_received,
+          quantity_rejected: line.quantity_rejected ?? 0, unit_of_measure: "EA", unit_price: line.unit_price, notes: null,
+        })),
+      };
+      if (header.purchase_order_id) {
+        if (!receiptsState[header.purchase_order_id]) receiptsState[header.purchase_order_id] = [];
+        receiptsState[header.purchase_order_id].unshift(created);
+      }
+      return send(created, 201);
     }
     if (p.includes("/goods-receipts")) return send([]);
 

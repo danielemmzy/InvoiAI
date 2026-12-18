@@ -2,45 +2,210 @@
   "slug": "s05-failure",
   "group": "desktop",
   "route": "/dashboard/vendors/failure",
+  "interaction": null,
   "stitch_screen_id": "c332a47c59d5490e9937bd375903f85d",
   "stitch_title": "05_Supplier_Profile — Load Failure",
-  "declared_dimensions": {
-    "w": 2560,
-    "h": 2048
+  "provenance": {
+    "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
+    "candidate_worktree_dirty_at_capture": true,
+    "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
+    "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
+    "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_screen_id": "c332a47c59d5490e9937bd375903f85d",
+    "reference_image_path": "screens/c332a47c59d5490e9937bd375903f85d/c332a47c59d5490e9937bd375903f85d.png",
+    "reference_html_path": "screens/c332a47c59d5490e9937bd375903f85d/c332a47c59d5490e9937bd375903f85d.html",
+    "reference_original_sha256": "acabd9684fa843ef939866fb4391ced465ba87c5b9df5a06d27b300272c90f83",
+    "fixture_path": "visual-evidence/freepi2/harness/fixtures.mjs",
+    "fixture_sha256": "3d65be0ba2a4ad78f9bfff63ce5283ead7f2833fbd8e5cd0afea3472b5efb5e7",
+    "fixture_handler": {},
+    "fixture_data_source": "synthetic intercepted /api/bff fixtures; not production data and not authenticated staging E2E"
   },
   "capture": {
     "viewport_css": "1280x1024",
+    "viewport_px": {
+      "width": 1280,
+      "height": 1024
+    },
     "device_scale_factor": 2,
-    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
-    "first_heading": "Unable to load supplier profile"
+    "reference_scale_from_original": 2,
+    "screenshot_full_page": false,
+    "animations": "disabled",
+    "wait_until": "networkidle",
+    "post_load_wait_ms": 1100,
+    "interaction": null,
+    "first_heading": "Unable to load supplier profile",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-18T22:31:18.502Z"
   },
   "console_errors": [
     "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
     "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
     "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
   ],
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the Stitch reference shell."
+  ],
   "metrics": {
+    "width": 2560,
+    "height": 2048,
+    "total_pixels": 5242880,
     "mean_absolute_channel_difference": 4.634,
+    "mean_absolute_difference_0_1": 0.018173,
+    "matching_pixel_percent": {
+      "threshold_8": 94.89,
+      "threshold_16": 96.82,
+      "threshold_32": 97.41
+    },
+    "percent_pixels_over_8": 5.11,
+    "percent_pixels_over_16": 3.18,
+    "percent_pixels_over_32": 2.59,
     "percent_pixels_over_24": 2.65,
     "percent_pixels_over_64": 2.25,
+    "unmatched_area_px": 135959,
+    "unmatched_area_percent": 2.59,
+    "unmatched_bbox_px": {
+      "x": 32,
+      "y": 20,
+      "width": 2478,
+      "height": 1990
+    },
     "band_means": [
       {
         "band": "header",
-        "meanColumnDiff": 38.579
+        "mean_absolute_channel_difference": 38.579
       },
       {
         "band": "upper",
-        "meanColumnDiff": 14.039
+        "mean_absolute_channel_difference": 14.039
       },
       {
         "band": "lower",
-        "meanColumnDiff": 8.428
+        "mean_absolute_channel_difference": 8.428
+      }
+    ],
+    "reference_original_sha256": "acabd9684fa843ef939866fb4391ced465ba87c5b9df5a06d27b300272c90f83",
+    "normalized_reference_sha256": "23eaddacc05d96bb7789623fb2fcecf7d00f3e32a9d732436ad794fd990e1b0f",
+    "actual_screenshot_sha256": "4bfc4c43628c34d0fd82e793aa7761199300bd9b3904f14099c7a63b9f1b7f18",
+    "actual_screenshot_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "overlay_sha256": "cd6a496a6b06209df1a43a4fb518db8a302514ef9dc08887b752180d2c63cf89",
+    "pixel_difference_sha256": "fe3871c8361219c93910ab3489b826d346cb799f12c960b67339fb35e40764d9",
+    "side_by_side_sha256": "5b2c28eb8e900d31d848ddad896a88153bb24737d1bcf6135ae0c7ee8a3ec2f2",
+    "side_by_side_dimensions_px": {
+      "width": 2580,
+      "height": 1024
+    }
+  },
+  "page_content_metrics": {
+    "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+    "reference_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "actual_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "width": 2080,
+    "height": 1920,
+    "total_pixels": 3993600,
+    "mean_absolute_channel_difference": 3.344,
+    "mean_absolute_difference_0_1": 0.013114,
+    "matching_pixel_percent": {
+      "threshold_8": 97.49,
+      "threshold_16": 98.06,
+      "threshold_32": 98.44
+    },
+    "percent_pixels_over_8": 2.51,
+    "percent_pixels_over_16": 1.94,
+    "percent_pixels_over_32": 1.56,
+    "percent_pixels_over_24": 1.58,
+    "percent_pixels_over_64": 1.46,
+    "unmatched_area_px": 62164,
+    "unmatched_area_percent": 1.56,
+    "unmatched_bbox_px": {
+      "x": 64,
+      "y": 54,
+      "width": 1330,
+      "height": 1122
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 27.916
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 10.127
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 6.08
       }
     ]
   },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "manifest_declared_px": {
+      "w": 2560,
+      "h": 2048
+    },
+    "reference_aspect_matches_declared": true,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_shell": {
+      "sidebarCss": 240,
+      "headerCss": 64,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 240,
+      "y": 64,
+      "width": 1040,
+      "height": 960
+    },
+    "actual_dom_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "reference_shell_px": {
+      "x": 480,
+      "y": 128
+    },
+    "content_origin_delta_px": {
+      "x": 0,
+      "y": 0
+    },
+    "content_width_delta_px": 0,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_black_padding_percent": 0
+  },
   "artifacts": {
     "desktop_or_mobile_screenshot": "desktop/s05-failure.png",
-    "stitch_reference": "stitch-references/desktop/s05-failure.png",
+    "stitch_reference_normalized": "stitch-references/desktop/s05-failure.png",
+    "stitch_reference_original": "stitch-references/originals/s05-failure.png",
     "overlay": "comparisons/desktop/s05-failure-overlay.png",
     "pixel_difference": "comparisons/desktop/s05-failure-pixel-diff.png",
     "side_by_side": "comparisons/desktop/s05-failure-side-by-side.png"

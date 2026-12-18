@@ -74,7 +74,7 @@ const browser = await chromium.launch();
 await record("supplier-directory-search-add-master", async () => {
   const { context, page, calls, pageErrors } = await openPage(browser, "/dashboard/vendors");
   await page.getByRole("heading", { name: "Suppliers Directory" }).waitFor({ timeout: 15000 });
-  assert.equal(await page.locator("tbody tr").count(), 7, "expected 7 fixture suppliers");
+  assert.equal(await page.locator("tbody tr").count(), 8, "expected 8 fixture suppliers");
   await page.getByLabel("Search suppliers").fill("Nordic");
   await page.waitForTimeout(400);
   assert.equal(await page.locator("tbody tr").count(), 1, "search should filter to Nordic");
@@ -93,7 +93,7 @@ await record("supplier-directory-search-add-master", async () => {
   assert.equal(post.body.email, "ap@contoso.example");
   assert.equal(pageErrors.length, 0, `page errors: ${pageErrors.join("; ")}`);
   await context.close();
-  return { suppliers: 7, filtered: 1, post_path: post.path };
+  return { suppliers: 8, filtered: 1, post_path: post.path };
 });
 
 // 2. Statement modal (read-only) and blocked drawer unblock
@@ -128,7 +128,8 @@ await record("supplier-document-request-create", async () => {
   const { context, page, calls } = await openPage(browser, "/dashboard/vendors/v-apex?state=documents");
   const drawer = page.getByRole("dialog", { name: /Vendor Document Requests/ });
   await drawer.waitFor({ timeout: 15000 });
-  await drawer.getByRole("button", { name: "Request W-9" }).click();
+  await drawer.getByRole("button", { name: "+ New Document Request" }).click();
+  await drawer.getByRole("menuitem", { name: "W-9 / Tax form" }).click();
   await drawer.getByText(/Vendor portal link/).waitFor({ timeout: 5000 });
   const post = calls.find((c) => c.method === "POST" && /\/vendors\/v-apex\/document-requests$/.test(c.path));
   assert.ok(post, "document request POST not sent");
@@ -190,14 +191,14 @@ await record("po-record-goods-receipt-validation-success", async () => {
   await dialog.waitFor();
   const qtyInputs = dialog.locator('input[type="number"]');
   for (let i = 0; i < await qtyInputs.count(); i += 1) await qtyInputs.nth(i).fill("0");
-  await dialog.getByLabel("Receipt Date *").fill("");
+  await dialog.locator("#receipt-date").fill("");
   await dialog.getByRole("button", { name: "Submit Goods Receipt" }).click();
   const alert = dialog.getByRole("alert").first();
   assert.ok((await alert.innerText()).includes("Please fix 2 validation errors"), "validation summary must show 2 errors");
   assert.equal(calls.filter((x) => x.method === "POST" && x.path === "/goods-receipts").length, 0, "no POST on invalid form");
-  await dialog.getByLabel("Receipt Date *").fill("2026-10-20T10:00");
+  await dialog.locator("#receipt-date").fill("2026-10-20");
   await qtyInputs.nth(0).fill("2");
-  await dialog.getByPlaceholder("DN-2026-99410").fill("DN-TEST-100");
+  await dialog.locator("#packing-slip, #delivery-note").first().fill("DN-TEST-100");
   await dialog.getByRole("button", { name: "Submit Goods Receipt" }).click();
   await dialog.waitFor({ state: "hidden", timeout: 5000 });
   const post = calls.find((x) => x.method === "POST" && x.path === "/goods-receipts");
@@ -215,15 +216,17 @@ await record("po-record-goods-receipt-validation-success", async () => {
 // 6. PO receipt failure preserves entry and retry succeeds; 403 permission error
 await record("po-receipt-failure-retry-and-403", async () => {
   let posts = 0;
+  const postBodies = [];
   const f = await openPage(browser, "/dashboard/purchase-orders/po-99412", {
     override: async ({ route, req, p, method, post }) => {
       if (method === "POST" && p === "/goods-receipts") {
         posts += 1;
+        postBodies.push(post);
         if (posts === 1) {
           await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "Receipt storage temporarily unavailable" }) });
           return true;
         }
-        await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ id: "grn-retry", receipt_number: post.receipt_number, ...post, lines: post.lines }) });
+        await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ id: "grn-retry", receipt_number: "GRN-4419", ...post, lines: post.lines }) });
         return true;
       }
       return false;
@@ -236,17 +239,17 @@ await record("po-receipt-failure-retry-and-403", async () => {
   const qtyInputs = dialog.locator('input[type="number"]');
   for (let i = 0; i < await qtyInputs.count(); i += 1) await qtyInputs.nth(i).fill("0");
   await qtyInputs.nth(0).fill("3");
-  await dialog.getByPlaceholder("ND-2026-99410").count();
-  await dialog.getByPlaceholder("DN-2026-99410").fill("DN-FAIL-RETRY");
+  await dialog.locator("#delivery-note").fill("DN-FAIL-RETRY");
   await dialog.getByRole("button", { name: "Submit Goods Receipt" }).click();
   const err = dialog.getByRole("alert").first();
   await err.waitFor({ timeout: 5000 });
-  assert.ok((await err.innerText()).includes("Receipt storage temporarily unavailable"));
+  { const t = await err.innerText(); assert.ok(t.includes("Receipt storage temporarily unavailable"), `unexpected failure alert: ${t}`); }
   assert.equal(await qtyInputs.nth(0).inputValue(), "3", "entered quantity preserved after failure");
-  assert.equal(await dialog.getByPlaceholder("DN-2026-99410").inputValue(), "DN-FAIL-RETRY", "delivery note preserved after failure");
-  await dialog.getByRole("button", { name: "Submit Goods Receipt" }).click();
+  assert.equal(await dialog.locator("#packing-slip").inputValue(), "DN-FAIL-RETRY", "delivery note preserved after failure");
+  await dialog.getByRole("button", { name: "Retry" }).click();
   await dialog.waitFor({ state: "hidden", timeout: 5000 });
   assert.equal(posts, 2);
+  assert.equal(postBodies[0].external_id, postBodies[1].external_id, "retry must reuse idempotency external_id");
   await f.context.close();
 
   const den = await openPage(browser, "/dashboard/purchase-orders/po-99412", { handler: { variant: "no-finance-manage" } });
@@ -329,8 +332,8 @@ await record("po-hub-register-and-variance-rules", async () => {
   const grn = await openPage(browser, "/dashboard/purchase-orders?view=receipts");
   await grn.page.getByRole("heading", { name: "Goods Receipts Register (GRNs)" }).waitFor({ timeout: 15000 });
   await grn.page.locator("tbody tr").first().waitFor({ timeout: 15000 });
-  await grn.page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 3, { timeout: 10000 });
-  assert.equal(await grn.page.locator("tbody tr").count(), 3, "register aggregates 3 fixture GRNs");
+  await grn.page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 6, { timeout: 10000 });
+  assert.equal(await grn.page.locator("tbody tr").count(), 6, "register aggregates 6 fixture GRNs");
   await grn.page.getByLabel("Filter goods receipts").fill("Continental");
   await grn.page.waitForTimeout(200);
   assert.equal(await grn.page.locator("tbody tr").count(), 1);
@@ -354,7 +357,7 @@ await record("po-hub-register-and-variance-rules", async () => {
   await varPage.page.getByRole("button", { name: "Test Rules on Sample Invoice" }).first().click();
   assert.ok((await varPage.page.locator("body").innerText()).includes("allowed price variance"));
   await varPage.context.close();
-  return { hub_filter: true, grn_rows: 3, variance_saved: 3.5 };
+  return { hub_filter: true, grn_rows: 6, variance_saved: 3.5 };
 });
 
 // 9. Mobile responsive checks
@@ -436,7 +439,7 @@ await record("loading-empty-denied-not-found-states", async () => {
   assert.ok((await empty.page.locator("body").innerText()).includes("No suppliers match"));
   await empty.context.close();
 
-  const poLoading = await openPage(browser, "/dashboard/purchase-orders/po-loading?state=loading");
+  const poLoading = await openPage(browser, "/dashboard/purchase-orders/po-loading", { handler: { hang: ["/purchase-orders/po-loading"] }, waitUntil: "domcontentloaded", settle: 500 });
   await poLoading.page.getByText("Loading purchase order details...").waitFor({ timeout: 15000 });
   await poLoading.context.close();
 
@@ -448,6 +451,91 @@ await record("loading-empty-denied-not-found-states", async () => {
   await poMissing.page.getByRole("heading", { name: "Purchase order not found" }).first().waitFor({ timeout: 15000 });
   await poMissing.context.close();
   return { supplier_loading: true, supplier_denied: true, supplier_not_found: true, supplier_failure: true, directory_empty: true, po_loading: true, po_denied: true, po_not_found: true };
+});
+
+// 12. URL parameters must not fabricate mutation outcomes
+await record("no-url-param-mutation-fabrication", async () => {
+  const fab = await openPage(browser, "/dashboard/purchase-orders/po-99412?state=success&receipt=GRN-9999&error=Receipt+failed&validation=1&submitting=1");
+  await fab.page.getByRole("heading", { name: "PO-99412" }).first().waitFor({ timeout: 15000 });
+  const body = await fab.page.locator("body").innerText();
+  assert.ok(!body.includes("recorded successfully"), "success banner must not derive from URL params");
+  assert.ok(!body.includes("GRN-9999"), "fabricated receipt number must not appear");
+  assert.ok(!body.includes("Failed to record goods receipt"), "failure state must not derive from URL params");
+  assert.ok(!body.includes("Please fix"), "validation summary must not derive from URL params");
+  assert.equal(fab.calls.filter((c) => c.method === "POST" && c.path === "/goods-receipts").length, 0, "no receipt POST from URL params");
+  await fab.page.getByRole("button", { name: "Record Goods Receipt" }).first().click();
+  const dialog = fab.page.getByRole("dialog", { name: "Record Goods Receipt" });
+  await dialog.waitFor();
+  assert.ok(await dialog.getByRole("button", { name: "Submit Goods Receipt" }).isVisible(), "normal form submit control present");
+  assert.equal(await dialog.getByRole("alert").count(), 0, "no preloaded validation/failure alert in fresh form");
+  await fab.context.close();
+  return { url_params_ignored_for_mutations: true };
+});
+
+// 13. Connected invoices, supplier risk and matching exceptions integrate from approved APIs with honest fallbacks
+await record("po-connected-invoices-risk-exceptions", async () => {
+  const p = await openPage(browser, "/dashboard/purchase-orders/po-99412");
+  await p.page.getByRole("heading", { name: "PO-99412" }).first().waitFor({ timeout: 15000 });
+  await p.page.getByRole("tab", { name: /Goods Receipts/ }).click();
+  await p.page.getByRole("button", { name: "Inspect GRN" }).first().click();
+  await p.page.getByRole("heading", { name: /Receipt Evidence/ }).waitFor({ timeout: 5000 });
+  await p.page.getByRole("heading", { name: "Connected Invoices" }).waitFor({ timeout: 15000 });
+  await p.page.getByText("INV-2025-8841").first().waitFor({ timeout: 15000 });
+  const text = await p.page.locator("body").innerText();
+  assert.ok(text.includes("Connected Invoices"), "connected invoices card visible");
+  assert.ok(text.includes("INV-2025-8841") && text.includes("INV-2025-8852"), "linked documents from GET /documents");
+  assert.ok(text.includes("AP: Exception"), "AP status from /ap/documents/{id}/status");
+  assert.ok(text.includes("AP: Matched"), "matched invoice status reflected");
+  assert.ok(text.includes("Price Variance"), "matching exception from /ap/exceptions/{id}");
+  assert.ok(text.includes("Invoice line unit price exceeds"), "exception message shown");
+  assert.ok(text.includes("Risk"), "vendor risk badge from approved vendor detail API");
+  assert.ok(text.includes("100 most recent workspace documents"), "bounded lookup disclosed honestly");
+  await p.context.close();
+
+  const err = await openPage(browser, "/dashboard/purchase-orders/po-99412", {
+    override: async ({ route, method, p: path }) => {
+      if (method === "GET" && /^\/ap\/documents\/[^/]+\/status$/.test(path)) {
+        await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "AP status service unavailable" }) });
+        return true;
+      }
+      if (method === "GET" && /^\/ap\/exceptions\/[^/]+$/.test(path)) {
+        await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "Exceptions service unavailable" }) });
+        return true;
+      }
+      return false;
+    },
+  });
+  await err.page.getByRole("heading", { name: "PO-99412" }).first().waitFor({ timeout: 15000 });
+  await err.page.getByRole("tab", { name: /Goods Receipts/ }).click();
+  await err.page.getByRole("button", { name: "Inspect GRN" }).first().click();
+  await err.page.getByRole("heading", { name: "Connected Invoices" }).waitFor({ timeout: 15000 });
+  await err.page.getByText("AP status unavailable").first().waitFor({ timeout: 15000 });
+  assert.ok((await err.page.locator("body").innerText()).includes("Tolerance exception details unavailable"), "honest exception fallback");
+  await err.context.close();
+  return { status_and_exceptions: true, honest_fallbacks: true };
+});
+
+// 14. Fail-closed permission gating when action-access errors (credits and receipts)
+await record("fail-closed-access-error-gates-manage-actions", async () => {
+  const override = async ({ route, method, p }) => {
+    if (method === "GET" && p === "/ap/action-access") {
+      await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "Action access service unavailable" }) });
+      return true;
+    }
+    return false;
+  };
+  const v = await openPage(browser, "/dashboard/vendors/v-apex?state=apply-credit", { override });
+  await v.page.getByRole("heading", { name: "Apex Industrial Supply Co." }).first().waitFor({ timeout: 15000 });
+  assert.ok(await v.page.getByRole("button", { name: "Record supplier credit" }).first().isDisabled(), "record credit disabled when access errored");
+  assert.ok(await v.page.getByRole("button", { name: "Apply to bill" }).first().isDisabled(), "apply credit disabled when access errored");
+  assert.equal(await v.page.getByRole("dialog", { name: "Apply vendor credit" }).count(), 0, "URL dialog must stay closed when access errored");
+  await v.context.close();
+
+  const po = await openPage(browser, "/dashboard/purchase-orders/po-99412", { override });
+  await po.page.getByRole("heading", { name: "PO-99412" }).first().waitFor({ timeout: 15000 });
+  assert.ok(await po.page.getByRole("button", { name: "Record Goods Receipt" }).first().isDisabled(), "record goods receipt disabled when access errored");
+  await po.context.close();
+  return { supplier_credit_actions_gated: true, po_receipt_action_gated: true };
 });
 
 await browser.close();

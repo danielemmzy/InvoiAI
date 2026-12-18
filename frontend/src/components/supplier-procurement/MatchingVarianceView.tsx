@@ -17,15 +17,6 @@ interface RuleDraft {
   freightSurcharge: string;
 }
 
-const DEFAULTS: RuleDraft = {
-  priceTolerance: "0",
-  absoluteCap: "0",
-  autoApprove: false,
-  quantityTolerance: "0",
-  overDelivery: "0",
-  taxWaive: "0",
-  freightSurcharge: "0",
-};
 
 function readMatching(settings: Awaited<ReturnType<typeof settingsApi.get>> | undefined): { draft: RuleDraft; extra: Record<string, unknown> } {
   const policy = (settings?.settings.policy_settings ?? {}) as Record<string, unknown>;

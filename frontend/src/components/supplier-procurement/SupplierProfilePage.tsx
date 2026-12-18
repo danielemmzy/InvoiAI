@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { APInvoiceRow, VendorCredit, VendorDetail, VendorStatement } from "@/api/ap";
-import { useAPInvoices, useVendorCredits, useVendorDetail, useVendorStatement } from "@/hooks/useAP";
+import { useAPActionAccess, useAPInvoices, useVendorCredits, useVendorDetail, useVendorStatement } from "@/hooks/useAP";
 import VendorCreditActionDialog from "@/components/vendors/VendorCreditActionDialog";
 import { CreditCreateModal, EditSupplierModal } from "./SupplierModals";
 import { CreditEventsDrawer, VendorDocumentRequestsDrawer } from "./VendorDrawers";
@@ -55,6 +55,9 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
   const vendor = isVendorDetail(vendorDetail.data) ? vendorDetail.data : undefined;
   const creditsQuery = useVendorCredits(vendorId);
   const invoicesQuery = useAPInvoices({ vendor_id: vendorId, limit: 100, offset: 0 });
+  const access = useAPActionAccess();
+  // Unknown/loading access fails closed for URL-driven financial dialogs; click handlers remain server-enforced.
+  const canManage = access.isLoading || access.isError ? false : access.canManage;
 
   const [editOpen, setEditOpen] = useState(false);
   const [creditCreateOpen, setCreditCreateOpen] = useState(false);
@@ -93,7 +96,7 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
   const credits = creditsQuery.data ?? [];
   const firstCredit = credits[0] ?? null;
   const firstOpenCredit = credits.find((c) => ["open", "partially_applied"].includes(c.status)) ?? firstCredit;
-  const derivedAction = stateParam === "apply-credit" && firstOpenCredit ? { kind: "apply" as const, credit: firstOpenCredit } : stateParam === "cancel-credit" && firstOpenCredit ? { kind: "cancel" as const, credit: firstOpenCredit } : null;
+  const derivedAction = canManage && stateParam === "apply-credit" && firstOpenCredit ? { kind: "apply" as const, credit: firstOpenCredit } : canManage && stateParam === "cancel-credit" && firstOpenCredit ? { kind: "cancel" as const, credit: firstOpenCredit } : null;
   const effectiveCreditAction = creditAction ?? derivedAction;
   const derivedEvents = stateParam === "credit-events" ? firstCredit : null;
   const effectiveEventsCredit = eventsCredit ?? derivedEvents;
@@ -166,11 +169,12 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
     isBlocked,
     invoices,
     credits,
-    onEdit: () => setEditOpen(true),
-    onRecordCredit: () => setCreditCreateOpen(true),
+    canManage,
+    onEdit: () => { if (canManage) setEditOpen(true); },
+    onRecordCredit: () => { if (canManage) setCreditCreateOpen(true); },
     onOpenCreditsEvents: (credit) => setEventsCredit(credit),
-    onApplyCredit: (credit) => setCreditAction({ kind: "apply", credit }),
-    onCancelCredit: (credit) => setCreditAction({ kind: "cancel", credit }),
+    onApplyCredit: (credit) => { if (canManage) setCreditAction({ kind: "apply", credit }); },
+    onCancelCredit: (credit) => { if (canManage) setCreditAction({ kind: "cancel", credit }); },
     onOpenDocuments: () => setDocumentsOpen(true),
     onOpenMenu: () => setMenuOpen((v) => !v),
     tabHref,
@@ -222,16 +226,16 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
           className="fixed right-6 top-20 z-[75] w-64 bg-white border border-[#DCE3F7] rounded-xl shadow-[0_12px_32px_rgba(16,21,45,0.16)] p-2"
           onClick={(e) => e.stopPropagation()}
         >
-          <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setEditOpen(true); }} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2.5"><Icon name="edit" size={18} /> Edit supplier</button>
-          <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setCreditCreateOpen(true); }} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2.5"><Icon name="add_card" size={18} /> Record supplier credit</button>
+          <button type="button" role="menuitem" disabled={!canManage} onClick={() => { setMenuOpen(false); setEditOpen(true); }} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="edit" size={18} /> Edit supplier</button>
+          <button type="button" role="menuitem" disabled={!canManage} onClick={() => { setMenuOpen(false); setCreditCreateOpen(true); }} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add_card" size={18} /> Record supplier credit</button>
           <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setDocumentsOpen(true); }} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2.5"><Icon name="folder_open" size={18} /> Document requests</button>
           <Link role="menuitem" href={returnTo} onClick={() => setMenuOpen(false)} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#5D6886] hover:bg-[#F3F2FF] flex items-center gap-2.5"><Icon name="arrow_back" size={18} /> Back to suppliers</Link>
           {isBlocked && <div className="px-3 py-2 sp-body-sm text-[#B4232F]">Blocked: {vendor?.blocked_reason || vendor?.payment_hold_reason || "payment hold active"}</div>}
         </div>
       )}
 
-      {editOpen && <EditSupplierModal vendorId={vendorId} vendor={vendor} onClose={() => setEditOpen(false)} />}
-      {creditCreateOpen && <CreditCreateModal vendorId={vendorId} currency={currency} onClose={() => setCreditCreateOpen(false)} />}
+      {editOpen && canManage && <EditSupplierModal vendorId={vendorId} vendor={vendor} onClose={() => setEditOpen(false)} />}
+      {creditCreateOpen && canManage && <CreditCreateModal vendorId={vendorId} currency={currency} onClose={() => setCreditCreateOpen(false)} />}
       {effectiveCreditAction && <VendorCreditActionDialog vendorId={vendorId} action={effectiveCreditAction} onClose={() => { setCreditAction(null); if (stateParam === "apply-credit" || stateParam === "cancel-credit") clearStateParam(); }} />}
       {effectiveEventsCredit && <CreditEventsDrawer credit={effectiveEventsCredit} onClose={() => { setEventsCredit(null); if (stateParam === "credit-events") clearStateParam(); }} />}
       {effectiveDocumentsOpen && <VendorDocumentRequestsDrawer vendorId={vendorId} vendorName={vendorName} onClose={() => { setDocumentsOpen(false); if (stateParam === "documents") clearStateParam(); }} />}

@@ -1,42 +1,207 @@
 {
   "slug": "mobile-po-receipt-evidence",
   "group": "mobile",
-  "route": "/dashboard/purchase-orders/po-99412",
+  "route": "/dashboard/purchase-orders/po-mobile-8841",
+  "interaction": null,
   "stitch_screen_id": "6395ac6ea46842d4b89c6a6934fe545d",
   "stitch_title": "Mobile Purchase Order — Receipt Evidence",
-  "declared_dimensions": {
-    "w": 780,
-    "h": 1768
+  "provenance": {
+    "candidate_source_commit": "8ab52709896c2ba26278dd1bf8570c251b030251",
+    "candidate_worktree_dirty_at_capture": true,
+    "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
+    "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
+    "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_screen_id": "6395ac6ea46842d4b89c6a6934fe545d",
+    "reference_image_path": "screens/6395ac6ea46842d4b89c6a6934fe545d/6395ac6ea46842d4b89c6a6934fe545d.png",
+    "reference_html_path": "screens/6395ac6ea46842d4b89c6a6934fe545d/6395ac6ea46842d4b89c6a6934fe545d.html",
+    "reference_original_sha256": "59795efcb1eb86bafebf3b24234d503c54363307c0dae70ccfc8e46d99108b10",
+    "fixture_path": "visual-evidence/freepi2/harness/fixtures.mjs",
+    "fixture_sha256": "3d65be0ba2a4ad78f9bfff63ce5283ead7f2833fbd8e5cd0afea3472b5efb5e7",
+    "fixture_handler": {},
+    "fixture_data_source": "synthetic intercepted /api/bff fixtures; not production data and not authenticated staging E2E"
   },
   "capture": {
-    "viewport_css": "390x884",
+    "viewport_css": "390x844",
+    "viewport_px": {
+      "width": 390,
+      "height": 844
+    },
     "device_scale_factor": 2,
-    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
-    "first_heading": "Purchase Order"
+    "reference_scale_from_original": 2,
+    "screenshot_full_page": false,
+    "animations": "disabled",
+    "wait_until": "networkidle",
+    "post_load_wait_ms": 1100,
+    "interaction": null,
+    "first_heading": "Purchase Order",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-18T22:33:44.803Z"
   },
   "console_errors": [],
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the Stitch reference shell."
+  ],
   "metrics": {
-    "mean_absolute_channel_difference": 21.841,
-    "percent_pixels_over_24": 13.5,
-    "percent_pixels_over_64": 11.45,
+    "width": 780,
+    "height": 1688,
+    "total_pixels": 1316640,
+    "mean_absolute_channel_difference": 16.529,
+    "mean_absolute_difference_0_1": 0.064821,
+    "matching_pixel_percent": {
+      "threshold_8": 79.03,
+      "threshold_16": 86.72,
+      "threshold_32": 92.18
+    },
+    "percent_pixels_over_8": 20.97,
+    "percent_pixels_over_16": 13.28,
+    "percent_pixels_over_32": 7.82,
+    "percent_pixels_over_24": 8.42,
+    "percent_pixels_over_64": 7.05,
+    "unmatched_area_px": 102896,
+    "unmatched_area_percent": 7.82,
+    "unmatched_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 746,
+      "height": 1650
+    },
     "band_means": [
       {
         "band": "header",
-        "meanColumnDiff": 182.144
+        "mean_absolute_channel_difference": 137.446
       },
       {
         "band": "upper",
-        "meanColumnDiff": 66.121
+        "mean_absolute_channel_difference": 50.092
       },
       {
         "band": "lower",
-        "meanColumnDiff": 39.727
+        "mean_absolute_channel_difference": 30.066
+      }
+    ],
+    "reference_original_sha256": "59795efcb1eb86bafebf3b24234d503c54363307c0dae70ccfc8e46d99108b10",
+    "normalized_reference_sha256": "007e95a952734ad50fe69b15e1a2af7c942939e202851b312e72fb50e709fc14",
+    "actual_screenshot_sha256": "40259348cc275f02dcda3e7e5e98bf5de122e7d18e0bd713caf312026b0673b0",
+    "actual_screenshot_dimensions_px": {
+      "width": 780,
+      "height": 1688
+    },
+    "overlay_sha256": "4572dc3063a0ddcb6f4c49e1885ca0c0288077fa9684a3ae7289e2bb54df5719",
+    "pixel_difference_sha256": "4375df3ba6181fa75988ed89c4721acb4aa9b990caabf97907d25710444c166a",
+    "side_by_side_sha256": "7b23eab3397b414f686d20fc9783edd67ca67da16e62a450634234ed29fe56a7",
+    "side_by_side_dimensions_px": {
+      "width": 800,
+      "height": 844
+    }
+  },
+  "page_content_metrics": {
+    "note": "Mobile page-content metric crops the rendered .sp-root from a full-page capture (excluding the shared mobile topbar owned by FreePi 1) and compares it to the full reference frame after resizing to the reference dimensions. Full-frame metrics above remain unmasked.",
+    "reference_content_box_px": {
+      "x": 0,
+      "y": 0,
+      "width": 780,
+      "height": 1688
+    },
+    "actual_content_box_px": {
+      "x": 0,
+      "y": 128,
+      "width": 780,
+      "height": 1688
+    },
+    "width": 780,
+    "height": 1688,
+    "total_pixels": 1316640,
+    "mean_absolute_channel_difference": 10.031,
+    "mean_absolute_difference_0_1": 0.039338,
+    "matching_pixel_percent": {
+      "threshold_8": 84.53,
+      "threshold_16": 90.53,
+      "threshold_32": 95
+    },
+    "percent_pixels_over_8": 15.47,
+    "percent_pixels_over_16": 9.47,
+    "percent_pixels_over_32": 5,
+    "percent_pixels_over_24": 5.5,
+    "percent_pixels_over_64": 4.28,
+    "unmatched_area_px": 65799,
+    "unmatched_area_percent": 5,
+    "unmatched_bbox_px": {
+      "x": 4,
+      "y": 41,
+      "width": 739,
+      "height": 1481
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 83.411
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 30.399
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 18.246
       }
     ]
   },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 780,
+      "height": 1688
+    },
+    "manifest_declared_px": {
+      "w": 780,
+      "h": 1768
+    },
+    "reference_aspect_matches_declared": false,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 780,
+      "height": 1688
+    },
+    "reference_shell": {
+      "sidebarCss": 0,
+      "headerCss": 0,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 0,
+      "y": 64,
+      "width": 390,
+      "height": 844
+    },
+    "actual_dom_content_box_px": {
+      "x": 0,
+      "y": 128,
+      "width": 780,
+      "height": 1688
+    },
+    "reference_shell_px": {
+      "x": 0,
+      "y": 0
+    },
+    "content_origin_delta_px": {
+      "x": 0,
+      "y": 128
+    },
+    "content_width_delta_px": 0,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 780,
+      "height": 1688
+    },
+    "reference_black_padding_percent": 0
+  },
   "artifacts": {
     "desktop_or_mobile_screenshot": "mobile/mobile-po-receipt-evidence.png",
-    "stitch_reference": "stitch-references/mobile/mobile-po-receipt-evidence.png",
+    "stitch_reference_normalized": "stitch-references/mobile/mobile-po-receipt-evidence.png",
+    "stitch_reference_original": "stitch-references/originals/mobile-po-receipt-evidence.png",
     "overlay": "comparisons/mobile/mobile-po-receipt-evidence-overlay.png",
     "pixel_difference": "comparisons/mobile/mobile-po-receipt-evidence-pixel-diff.png",
     "side_by_side": "comparisons/mobile/mobile-po-receipt-evidence-side-by-side.png"

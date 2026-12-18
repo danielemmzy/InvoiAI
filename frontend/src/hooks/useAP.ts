@@ -104,14 +104,14 @@ export function useAPActionAccess(checkMfa = false) {
   const mfa = useQuery({
     queryKey: ["ap-financial-mfa", ws],
     queryFn: authApi.mfaFactors,
-    enabled: !!ws && checkMfa && !!permissions.data?.permissions.includes("approvals:approve"),
+    enabled: !!ws && checkMfa && !!permissions.data?.permissions?.includes("approvals:approve"),
     staleTime: 0,
     gcTime: 0,
     refetchInterval: checkMfa ? 30_000 : false,
   });
   return {
     ...apActionAccess(permissions.isError ? undefined : permissions.data?.permissions, !mfa.isError && mfa.data?.step_up_fresh),
-    canApprove: !permissions.isError && !!permissions.data?.permissions.includes("approvals:approve"),
+    canApprove: !permissions.isError && !!permissions.data?.permissions?.includes("approvals:approve"),
     isLoading: permissions.isLoading,
     isError: permissions.isError,
     workspace: ws,
@@ -600,7 +600,6 @@ export function useRequestVendorDocument() {
 
 export function useVerifyBankChange() {
   const qc = useQueryClient();
-  const { ws } = useWorkspaceKey();
   return useMutation({
     mutationFn: ({ requestId, approve, reason }: { requestId: string; approve: boolean; reason?: string }) =>
       vendorControlsApi.verifyBankChange(requestId, approve, reason),
@@ -628,7 +627,7 @@ export function useSetMemberApprovalLimits() {
 
 
 export function useVendorCredits(vendorId: string | null) {
-  const { key, enabled, ws } = useWorkspaceKey("vendor-credits", vendorId ?? undefined);
+  const { key, enabled } = useWorkspaceKey("vendor-credits", vendorId ?? undefined);
   return useQuery({ queryKey: key, queryFn: () => apDashboardApi.listVendorCredits(vendorId!), enabled: enabled && !!vendorId, staleTime: 20_000 });
 }
 export function useCreateVendorCredit(vendorId: string) {

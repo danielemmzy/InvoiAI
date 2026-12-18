@@ -74,7 +74,7 @@ export function SupplierProfileMobile({ model, data, tab, tabHref, invoices, ret
             </dl>
           </section>
           <section className="px-4 py-4 border-t border-[#DCE3F7] flex flex-col gap-2">
-            <button type="button" onClick={model.onEdit} className="min-h-[44px] rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] sp-title-sm inline-flex items-center justify-center gap-2"><Icon name="edit" size={18} /> Edit supplier</button>
+            <button type="button" onClick={model.onEdit} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] sp-title-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="edit" size={18} /> Edit supplier</button>
             <button type="button" onClick={model.onOpenDocuments} className="min-h-[44px] rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] sp-title-sm inline-flex items-center justify-center gap-2"><Icon name="folder_open" size={18} /> Document requests</button>
           </section>
         </main>

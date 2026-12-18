@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { GoodsReceiptCreateInput, GoodsReceiptLineInput, GoodsReceiptRecord, MatchingReceipt } from "@/api/ap";
 import type { PurchaseOrderDetail, PurchaseOrderLine } from "@/api/purchase-orders";
 import { useCreateGoodsReceipt } from "@/hooks/useApprovalsInsightsPO";
-import { errorDetail, errorStatus, money, fmtDate } from "./ui";
+import { errorDetail, errorStatus, money } from "./ui";
 
 export interface ReceiptLineDraft {
   key: string;
@@ -58,10 +58,15 @@ export function buildReceiptLines(order: PurchaseOrderDetail | undefined, receip
   }];
 }
 
-function nowLocal() {
+function todayInput() {
   const d = new Date();
   const off = d.getTimezoneOffset();
-  return new Date(d.getTime() - off * 60_000).toISOString().slice(0, 16);
+  return new Date(d.getTime() - off * 60_000).toISOString().slice(0, 10);
+}
+
+function receiptTimestamp(value: string) {
+  // Convert the date field to a stable midday local timestamp for the API.
+  return new Date(`${value}T12:00:00`).toISOString();
 }
 
 export function GoodsReceiptForm({
@@ -69,9 +74,7 @@ export function GoodsReceiptForm({
   vendorName,
   receipts,
   variant = "modal",
-  initialFailure = false,
-  initialSubmitting = false,
-  initialValidation = false,
+  modalStyle = "detail",
   onClose,
   onSuccess,
 }: {
@@ -79,9 +82,7 @@ export function GoodsReceiptForm({
   vendorName: string;
   receipts?: MatchingReceipt[];
   variant?: "modal" | "page";
-  initialFailure?: boolean;
-  initialSubmitting?: boolean;
-  initialValidation?: boolean;
+  modalStyle?: "detail" | "hub";
   onClose: () => void;
   onSuccess: (receipt: GoodsReceiptRecord, grnNumber: string) => void;
 }) {
@@ -90,28 +91,27 @@ export function GoodsReceiptForm({
     const init: Record<string, string> = {};
     lines.forEach((l) => {
       const remaining = l.quantityOrdered > 0 ? Math.max(0, l.quantityOrdered - l.quantityReceived) : 0;
-      init[l.key] = initialValidation ? "0" : String(remaining || 0);
+      init[l.key] = String(remaining || 0);
     });
     return init;
   });
   const [descriptions, setDescriptions] = useState<Record<string, string>>(() => Object.fromEntries(lines.map((l) => [l.key, l.description])));
-  const [receiptDate, setReceiptDate] = useState(initialValidation ? "" : nowLocal());
+  const [receiptDate, setReceiptDate] = useState(todayInput());
   const [deliveryNote, setDeliveryNote] = useState("");
   const [dock, setDock] = useState("HQ Warehouse — Dock B");
   const [receivedBy, setReceivedBy] = useState("");
   const [notes, setNotes] = useState("");
-  const [errors, setErrors] = useState<{ receiptDate?: string; lines?: string; deliveryNote?: string }>(
-    initialValidation ? { receiptDate: "Receipt date is required", lines: "Quantity received must be greater than 0 for at least one line item" } : {},
-  );
-  const [submitError, setSubmitError] = useState<string | null>(initialFailure ? "Your entered quantities and receipt details have been preserved. Retry when the service is available." : null);
-  const [forcedSubmitting, setForcedSubmitting] = useState(initialSubmitting);
-  const [summaryErrors, setSummaryErrors] = useState<string[]>(() => initialValidation ? ["Receipt date is required", "Quantity received must be greater than 0 for at least one line item"] : []);
+  const [errors, setErrors] = useState<{ receiptDate?: string; lines?: string }>({});
+  const [summaryErrors, setSummaryErrors] = useState<string[]>([]);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const inFlight = useRef(false);
   const externalId = useRef("");
   useEffect(() => {
     if (!externalId.current) externalId.current = `grn-${order.id}-${crypto.randomUUID()}`;
   }, [order.id]);
   const createReceipt = useCreateGoodsReceipt(order.id);
-  const submitting = forcedSubmitting || createReceipt.isPending;
+  const submitting = createReceipt.isPending;
+  const phase: "form" | "validation" | "submitting" | "failure" = submitError ? "failure" : submitting ? "submitting" : summaryErrors.length ? "validation" : "form";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -130,7 +130,7 @@ export function GoodsReceiptForm({
       fieldErrors.receiptDate = "Receipt date is required";
       summary.push("Receipt date is required");
     } else {
-      const chosen = new Date(receiptDate);
+      const chosen = new Date(`${receiptDate}T12:00:00`);
       if (Number.isNaN(chosen.getTime())) {
         fieldErrors.receiptDate = "Receipt date is required";
         summary.push("Receipt date is required");
@@ -169,8 +169,8 @@ export function GoodsReceiptForm({
   }
 
   async function submit() {
+    if (inFlight.current || submitting) return;
     setSubmitError(null);
-    setForcedSubmitting(false);
     const result = validate();
     if (!result.ok) {
       setErrors(result.fieldErrors);
@@ -179,6 +179,7 @@ export function GoodsReceiptForm({
     }
     setErrors({});
     setSummaryErrors([]);
+    inFlight.current = true;
     const payloadLines: GoodsReceiptLineInput[] = lines
       .map((line) => {
         const qty = Number(quantities[line.key] || 0);
@@ -199,7 +200,7 @@ export function GoodsReceiptForm({
       purchase_order_id: order.id,
       vendor_id: order.vendor_id,
       receipt_number: grnNumber,
-      received_at: new Date(receiptDate).toISOString(),
+      received_at: receiptTimestamp(receiptDate),
       status: "confirmed",
       source: "manual",
       external_id: externalId.current || `grn-${order.id}-${crypto.randomUUID()}`,
@@ -210,119 +211,246 @@ export function GoodsReceiptForm({
       const receipt = await createReceipt.mutateAsync(body);
       onSuccess(receipt, receipt.receipt_number || grnNumber);
     } catch (err) {
-      const detail = errorDetail(err, "Failed to record goods receipt. Please try again. Your entered quantities and receipt details have been preserved.");
+      inFlight.current = false;
       if (errorStatus(err) === 403) {
         setSubmitError("You do not have permission to record a goods receipt for this workspace.");
       } else {
-        setSubmitError(`${detail} Your entered quantities and receipt details have been preserved.`);
+        setSubmitError(errorDetail(err, "Failed to record goods receipt. Please try again."));
       }
     }
   }
 
-  const body = (
-    <div className={variant === "modal" ? "p-6 space-y-5 overflow-y-auto max-h-[calc(88vh-140px)]" : "space-y-6"}>
-      {summaryErrors.length > 0 && (
-        <div role="alert" className="p-4 rounded-xl bg-[#FDF1F2] border border-[#B4232F]/25 space-y-1">
-          <div className="flex items-center gap-2 sp-title-sm text-[#B4232F]">
-            <Icon name="error" size={18} />
-            <span>Please fix {summaryErrors.length} validation error{summaryErrors.length === 1 ? "" : "s"} before submitting</span>
-          </div>
-          {summaryErrors.map((msg) => <p key={msg} className="sp-body-sm text-[#B4232F] pl-7">• {msg}</p>)}
-        </div>
-      )}
-      {submitError && (
-        <div role="alert" className="p-4 rounded-xl bg-[#FDF1F2] border border-[#B4232F]/25 flex items-start gap-2">
-          <Icon name="error" size={18} className="text-[#B4232F] mt-0.5" />
-          <div>
-            <p className="sp-title-sm text-[#B4232F]">Failed to record goods receipt. Please try again.</p>
-            <p className="sp-body-sm text-[#B4232F] mt-0.5">{submitError}</p>
-          </div>
-        </div>
-      )}
+  const fieldBase = "w-full h-11 px-3.5 rounded-lg bg-white border text-[#151A32] sp-body-md focus:outline-none focus:border-[#315CF6] focus:ring-2 focus:ring-[#315CF6]/20";
+  const labelBase = "block sp-title-sm text-[#151A32]";
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="sp-label-md text-[#151A32] block mb-1" htmlFor="grn-receipt-date">Receipt Date <span className="text-[#B4232F]">*</span></label>
-          <div className="relative">
-            <Icon name="calendar_today" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-            <input id="grn-receipt-date" type="datetime-local" value={receiptDate} onChange={(e) => { setReceiptDate(e.target.value); if (errors.receiptDate) setErrors((p) => ({ ...p, receiptDate: undefined })); }} aria-invalid={Boolean(errors.receiptDate)} className={`w-full h-10 pl-9 pr-3 rounded-lg bg-white sp-body-sm border ${errors.receiptDate ? "border-[#B4232F]" : "border-[#DCE3F7]"} focus:border-[#315CF6]`} />
-          </div>
-          {errors.receiptDate && <p role="alert" className="sp-label-sm text-[#B4232F] mt-1">{errors.receiptDate}</p>}
-        </div>
-        <div>
-          <label className="sp-label-md text-[#151A32] block mb-1" htmlFor="grn-delivery-note">Delivery Note / Reference #</label>
-          <div className="relative">
-            <Icon name="receipt_long" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-            <input id="grn-delivery-note" type="text" placeholder="DN-2026-99410" value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)} className="w-full h-10 pl-9 pr-3 rounded-lg bg-white sp-body-sm border border-[#DCE3F7] focus:border-[#315CF6]" />
-          </div>
-        </div>
-        <div>
-          <label className="sp-label-md text-[#151A32] block mb-1" htmlFor="grn-dock">Receiving Location</label>
-          <div className="relative">
-            <Icon name="warehouse" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-            <select id="grn-dock" value={dock} onChange={(e) => setDock(e.target.value)} className="w-full h-10 pl-9 pr-8 rounded-lg bg-white sp-body-sm border border-[#DCE3F7] appearance-none focus:border-[#315CF6]">
-              <option>HQ Warehouse — Dock B</option>
-              <option>Frankfurt Distribution Center — Dock 03</option>
-              <option>Austin Central Fulfillment (WH-02)</option>
-              <option>Dallas North Hub (WH-01)</option>
-            </select>
-            <Icon name="expand_more" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-          </div>
-        </div>
-        <div>
-          <label className="sp-label-md text-[#151A32] block mb-1" htmlFor="grn-received-by">Received By</label>
-          <div className="relative">
-            <Icon name="badge" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-            <input id="grn-received-by" type="text" placeholder="Receiver name or badge" value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} className="w-full h-10 pl-9 pr-3 rounded-lg bg-white sp-body-sm border border-[#DCE3F7] focus:border-[#315CF6]" />
-          </div>
-        </div>
-      </div>
+  function setQty(key: string, value: string) {
+    setQuantities((p) => ({ ...p, [key]: value }));
+    if (errors.lines) setErrors((p) => ({ ...p, lines: undefined }));
+  }
 
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <h3 className="sp-title-sm text-[#151A32] flex items-center gap-1.5"><Icon name="fact_check" size={18} className="text-[#315CF6]" />Line Items to Receive</h3>
-            <p className="sp-body-sm text-[#5D6886] mt-0.5">Enter quantities received in this shipment</p>
+  function renderLineInput(line: ReceiptLineDraft, inputClass: string) {
+    const remaining = line.quantityOrdered > 0 ? Math.max(0, line.quantityOrdered - line.quantityReceived) : undefined;
+    return (
+      <input
+        aria-label={`Quantity received for ${line.description}`}
+        type="number"
+        min={0}
+        max={remaining}
+        step="any"
+        disabled={submitting}
+        value={quantities[line.key] ?? ""}
+        onChange={(e) => setQty(line.key, e.target.value)}
+        className={`${inputClass} ${submitting ? "bg-[#F7F9FF] text-[#5D6886] cursor-not-allowed border-[#DCE3F7]" : phase === "validation" || phase === "failure" ? "border-[#B4232F]" : "border-[#BFCBFF]"}`}
+      />
+    );
+  }
+
+  const lineHeader = (
+    <div className="flex items-center justify-between mb-2 gap-3">
+      <h3 className="sp-title-sm text-[#151A32]">{phase === "form" ? "Line Items" : phase === "failure" ? "Line Items Receiving" : "Line Items to Receive"} <span className="text-[#B4232F]">*</span></h3>
+      <span className="sp-body-sm text-[#5D6886]">{phase === "form" ? "Enter quantities received in this shipment" : "Enter quantity for at least one item"}</span>
+    </div>
+  );
+
+  /* ── Validation state (3dda9a5c) ────────────────────────────────── */
+  if (phase === "validation" && variant === "modal") {
+    return (
+      <ModalShell order={order} vendorName={vendorName} phase="validation" onClose={onClose} onMouseDown={(e) => { if (e.target === e.currentTarget && !submitting) onClose(); }}>
+        <div className="p-6 overflow-y-auto space-y-5">
+          <div className="bg-[#FDF1F2] border border-[#B4232F]/25 rounded-lg p-3.5 flex items-start gap-3" role="alert">
+            <Icon name="error" size={20} className="text-[#B4232F] shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <div className="sp-title-sm text-[#B4232F]">Please fix {summaryErrors.length} validation error{summaryErrors.length === 1 ? "" : "s"} before submitting</div>
+              <ul className="mt-1 list-disc list-inside sp-body-sm text-[#B4232F] space-y-0.5">
+                {summaryErrors.map((msg) => <li key={msg}>{msg}</li>)}
+              </ul>
+            </div>
           </div>
-          <span className="sp-label-sm text-[#5D6886]">{lines.length} PO line{lines.length === 1 ? "" : "s"}</span>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className={labelBase} htmlFor="receipt-date">Receipt Date <span className="text-[#B4232F]">*</span></label>
+              <div className="relative">
+                <input
+                  id="receipt-date"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="MM/DD/YYYY"
+                  value={receiptDate}
+                  onChange={(e) => { setReceiptDate(e.target.value); if (errors.receiptDate) { setErrors((p) => ({ ...p, receiptDate: undefined })); setSummaryErrors([]); } }}
+                  aria-invalid={Boolean(errors.receiptDate)}
+                  aria-describedby="receipt-date-error"
+                  className={`${fieldBase} pr-10 border-[#B4232F]`}
+                />
+                <Icon name="calendar_today" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
+              </div>
+              {errors.receiptDate && (
+                <p className="mt-1.5 sp-body-sm text-[#B4232F] flex items-center gap-1.5" id="receipt-date-error">
+                  <Icon name="error" size={15} /><span>{errors.receiptDate}</span>
+                </p>
+              )}
+            </div>
+            <div>
+              <label className={labelBase} htmlFor="packing-slip">Packing Slip / Reference #</label>
+              <input id="packing-slip" type="text" placeholder="e.g. PS-10492" value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)} className={`${fieldBase} border-[#BFCBFF]`} />
+            </div>
+          </div>
+          <div>
+            {lineHeader}
+            <div className="border border-[#B4232F]/50 rounded-xl overflow-hidden bg-white">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-[#F7F9FF] border-b border-[#DCE3F7] h-10 sp-label-sm text-[#5D6886] uppercase">
+                    <th className="px-4 font-semibold">Line Item</th>
+                    <th className="px-3 font-semibold text-right">Ordered</th>
+                    <th className="px-3 font-semibold text-right">Remaining</th>
+                    <th className="px-4 font-semibold text-right w-36">Qty to Receive</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DCE3F7]">
+                  {lines.map((line) => (
+                    <tr key={line.key} className="h-14">
+                      <td className="px-4 sp-body-md text-[#151A32]">
+                        {isManual ? (
+                          <input aria-label="Line description" value={descriptions[line.key] || ""} onChange={(e) => setDescriptions((p) => ({ ...p, [line.key]: e.target.value }))} placeholder="Description of goods received" className="w-full h-9 px-2 rounded-lg border border-[#BFCBFF] sp-body-sm" />
+                        ) : line.description}
+                      </td>
+                      <td className="px-3 sp-body-md text-[#5D6886] text-right tabular-nums">{line.quantityOrdered}</td>
+                      <td className="px-3 sp-body-md text-[#151A32] text-right tabular-nums font-medium">{Math.max(0, line.quantityOrdered - line.quantityReceived)}</td>
+                      <td className="px-4 text-right">{renderLineInput(line, "w-24 h-9 px-2.5 rounded-lg text-right sp-financial-md tabular-nums")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {errors.lines && (
+              <p className="mt-1.5 sp-body-sm text-[#B4232F] flex items-center gap-1.5">
+                <Icon name="error" size={15} /><span>{errors.lines}</span>
+              </p>
+            )}
+          </div>
+          <div>
+            <label className={labelBase} htmlFor="receipt-notes">Receiving Notes <span className="text-[#5D6886] font-normal">(Optional)</span></label>
+            <textarea id="receipt-notes" rows={3} placeholder="Add warehouse location, condition notes, or carrier details..." value={notes} onChange={(e) => setNotes(e.target.value)} className={`${fieldBase} p-3 h-auto border-[#BFCBFF] resize-none`} />
+          </div>
         </div>
-        <div className={`border rounded-xl overflow-hidden bg-white ${errors.lines ? "border-[#B4232F]" : "border-[#DCE3F7]"}`}>
-          <div className="overflow-x-auto">
+        <ModalFooter onClose={onClose} submitting={submitting} onSubmit={() => void submit()} label="Submit Goods Receipt" />
+      </ModalShell>
+    );
+  }
+
+  /* ── Failure state (2f577225) ───────────────────────────────────── */
+  if (phase === "failure" && variant === "modal") {
+    return (
+      <ModalShell order={order} vendorName={vendorName} phase="failure" onClose={onClose} onMouseDown={(e) => { if (e.target === e.currentTarget && !submitting) onClose(); }}>
+        <div className="p-6 overflow-y-auto space-y-5">
+          <div className="bg-[#FDF1F2] text-[#B4232F] border border-[#B4232F]/20 rounded-lg p-4 flex items-start gap-3" role="alert">
+            <Icon name="error" size={20} className="shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="sp-title-sm text-[#B4232F]">Failed to record goods receipt. Please try again.</p>
+              <p className="sp-body-sm text-[#B4232F]/90 mt-0.5">{submitError} Your entered quantities and receipt details have been preserved.</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className={labelBase} htmlFor="receipt-date">Receipt Date</label>
+              <input id="receipt-date" type="date" value={receiptDate} onChange={(e) => setReceiptDate(e.target.value)} className={`${fieldBase} border-[#BFCBFF]`} />
+            </div>
+            <div>
+              <label className={labelBase} htmlFor="warehouse">Receiving Location</label>
+              <select id="warehouse" value={dock} onChange={(e) => setDock(e.target.value)} className={`${fieldBase} border-[#BFCBFF] appearance-none`}>
+                <option>HQ Warehouse — Dock B</option>
+                <option>Austin Central Fulfillment (WH-02)</option>
+                <option>Dallas North Hub (WH-01)</option>
+                <option>Frankfurt Distribution Center — Dock 03</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelBase} htmlFor="packing-slip">Delivery Note / Packing Slip #</label>
+              <input id="packing-slip" type="text" placeholder="DN-2026-99410" value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)} className={`${fieldBase} border-[#BFCBFF]`} />
+            </div>
+            <div>
+              <label className={labelBase} htmlFor="received-by">Received By</label>
+              <input id="received-by" type="text" value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} placeholder="Receiver name" className={`${fieldBase} border-[#BFCBFF]`} />
+            </div>
+          </div>
+          <div>
+            <div className="border border-[#DCE3F7] rounded-xl overflow-hidden bg-white">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-[#F7F9FF] border-b border-[#DCE3F7] h-10">
+                    <th className="px-4 sp-label-sm text-[#5D6886] uppercase">Line Item</th>
+                    <th className="px-3 sp-label-sm text-[#5D6886] uppercase text-right">Ordered</th>
+                    <th className="px-3 sp-label-sm text-[#5D6886] uppercase text-right">Prev. Recv</th>
+                    <th className="px-4 sp-label-sm text-[#5D6886] uppercase text-right">Receiving Now</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DCE3F7]">
+                  {lines.map((line) => (
+                    <tr key={line.key} className="h-14">
+                      <td className="px-4 sp-body-md text-[#151A32] font-medium">{line.description}</td>
+                      <td className="px-3 sp-body-md text-[#5D6886] text-right tabular-nums">{line.quantityOrdered}</td>
+                      <td className="px-3 sp-body-md text-[#5D6886] text-right tabular-nums">{line.quantityReceived}</td>
+                      <td className="px-4 text-right">{renderLineInput(line, "w-24 h-10 px-3 rounded-lg text-right sp-financial-md tabular-nums")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <label className={labelBase} htmlFor="receipt-notes">Receiving Notes</label>
+            <textarea id="receipt-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${fieldBase} p-3 h-auto border-[#BFCBFF]`} />
+          </div>
+        </div>
+        <div className="px-6 py-4 bg-[#F7F9FF] border-t border-[#DCE3F7] flex items-center justify-end gap-3">
+          <button type="button" onClick={onClose} disabled={submitting} className="px-4 h-11 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-title-sm hover:bg-[#F3F2FF]">Cancel</button>
+          <button type="button" onClick={() => void submit()} disabled={submitting} className="px-5 h-11 rounded-lg bg-[#315CF6] text-white sp-title-sm hover:bg-[#0040DB] inline-flex items-center gap-2 disabled:opacity-60">
+            <Icon name="refresh" size={18} />Retry
+          </button>
+        </div>
+      </ModalShell>
+    );
+  }
+
+  /* ── Submitting state (6788ca90) ────────────────────────────────── */
+  if (phase === "submitting" && variant === "modal") {
+    return (
+      <ModalShell order={order} vendorName={vendorName} phase="submitting" onClose={onClose} onMouseDown={(e) => { if (e.target === e.currentTarget && !submitting) onClose(); }}>
+        <div className="p-6 space-y-5">
+          <div className="grid grid-cols-3 gap-4">
+            <div className="flex flex-col gap-1">
+              <label className="sp-title-sm text-[#151A32]" htmlFor="receipt-date">Receipt Date</label>
+              <input id="receipt-date" type="date" value={receiptDate} disabled className={`${fieldBase} bg-[#F7F9FF] border-[#DCE3F7] text-[#5D6886] cursor-not-allowed opacity-75`} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="sp-title-sm text-[#151A32]" htmlFor="packing-slip">Packing Slip #</label>
+              <input id="packing-slip" type="text" value={deliveryNote} disabled className={`${fieldBase} bg-[#F7F9FF] border-[#DCE3F7] text-[#5D6886] cursor-not-allowed opacity-75`} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="sp-title-sm text-[#151A32]" htmlFor="warehouse">Receiving Location</label>
+              <select id="warehouse" value={dock} disabled className={`${fieldBase} bg-[#F7F9FF] border-[#DCE3F7] text-[#5D6886] cursor-not-allowed opacity-75`}>
+                <option>{dock}</option>
+              </select>
+            </div>
+          </div>
+          <div className="border border-[#DCE3F7] rounded-lg overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F3F2FF] h-10 border-b border-[#DCE3F7] sp-label-sm uppercase text-[#5D6886]">
-                  <th className="px-4 py-2 font-semibold">Item / SKU</th>
-                  <th className="px-3 py-2 text-right font-semibold">Ordered</th>
-                  <th className="px-3 py-2 text-right font-semibold">Prev. Recv</th>
-                  <th className="px-3 py-2 text-right font-semibold">Remaining</th>
-                  <th className="px-4 py-2 text-center font-semibold w-36">Quantity Received</th>
+                <tr className="h-10 bg-[#F7F9FF] border-b border-[#DCE3F7] sp-label-sm text-[#5D6886] uppercase">
+                  <th className="px-4">Line Item</th>
+                  <th className="px-3 text-right">Remaining</th>
+                  <th className="px-4 text-right w-36">Qty Receiving</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#DCE3F7] sp-body-sm">
+              <tbody className="divide-y divide-[#DCE3F7] sp-body-md">
                 {lines.map((line) => {
-                  const remaining = line.quantityOrdered > 0 ? Math.max(0, line.quantityOrdered - line.quantityReceived) : 0;
-                  const done = line.quantityOrdered > 0 && remaining <= 0;
+                  const remaining = Math.max(0, line.quantityOrdered - line.quantityReceived);
                   return (
-                    <tr key={line.key} className={done ? "bg-[#F3F2FF]/40 text-[#5D6886]" : ""}>
-                      <td className="px-4 py-3">
-                        {isManual ? (
-                          <input aria-label="Line description" value={descriptions[line.key] || ""} onChange={(e) => setDescriptions((p) => ({ ...p, [line.key]: e.target.value }))} placeholder="Description of goods received" className="w-full h-9 px-2 rounded-lg border border-[#DCE3F7] sp-body-sm text-[#151A32]" />
-                        ) : (
-                          <>
-                            <div className="sp-title-sm text-[#151A32]">{line.description}</div>
-                            <div className="sp-body-sm text-[#5D6886]">{line.sku || "No SKU"} · {money(line.unitPrice, order.currency)}</div>
-                          </>
-                        )}
-                      </td>
-                      <td className="px-3 py-3 text-right tabular-nums">{line.quantityOrdered || "—"}</td>
-                      <td className="px-3 py-3 text-right tabular-nums text-[#5D6886]">{line.quantityReceived}</td>
-                      <td className="px-3 py-3 text-right tabular-nums">{line.quantityOrdered > 0 ? remaining : "—"}</td>
-                      <td className="px-4 py-3 text-center">
-                        {done ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F3F2FF] text-[#5D6886] sp-label-sm"><Icon name="lock" size={13} />0 (Completed)</span>
-                        ) : (
-                          <input aria-label={`Quantity received for ${line.description}`} type="number" min={0} max={line.quantityOrdered > 0 ? remaining : undefined} step="any" value={quantities[line.key] ?? ""} onChange={(e) => { setQuantities((p) => ({ ...p, [line.key]: e.target.value })); if (errors.lines) setErrors((p) => ({ ...p, lines: undefined })); }} className="w-24 h-9 px-2 text-center rounded-lg border border-[#DCE3F7] bg-white sp-title-sm tabular-nums focus:border-[#315CF6]" />
-                        )}
+                    <tr key={line.key} className="h-12">
+                      <td className="px-4 text-[#151A32] font-medium">{line.description}</td>
+                      <td className="px-3 text-right tabular-nums text-[#5D6886]">{remaining}</td>
+                      <td className="px-4 py-1.5 text-right">
+                        <input aria-label={`Quantity receiving for ${line.description}`} type="number" value={quantities[line.key] ?? "0"} disabled className="w-24 h-9 px-2.5 text-right rounded-lg border border-[#DCE3F7] bg-[#F7F9FF] text-[#5D6886] tabular-nums sp-body-md cursor-not-allowed opacity-75" />
                       </td>
                     </tr>
                   );
@@ -330,13 +458,83 @@ export function GoodsReceiptForm({
               </tbody>
             </table>
           </div>
+          <div className="flex flex-col gap-1">
+            <label className="sp-title-sm text-[#151A32]" htmlFor="receiving-notes">Receiving Notes</label>
+            <textarea id="receiving-notes" rows={2} value={notes} disabled className={`${fieldBase} p-3 h-auto bg-[#F7F9FF] border-[#DCE3F7] text-[#5D6886] cursor-not-allowed opacity-75 resize-none`} />
+          </div>
         </div>
-        {errors.lines && <p role="alert" className="sp-label-sm text-[#B4232F] mt-1.5 flex items-center gap-1"><Icon name="error" size={14} />{errors.lines}</p>}
-      </div>
+        <div className="px-6 py-4 bg-[#F7F9FF] border-t border-[#DCE3F7] flex items-center justify-end gap-3">
+          <button type="button" disabled className="h-11 px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#5D6886] sp-label-md opacity-60 cursor-not-allowed">Cancel</button>
+          <button type="button" aria-busy="true" disabled className="h-11 px-5 rounded-lg bg-[#315CF6] text-white sp-label-md flex items-center gap-2.5 opacity-90 cursor-wait">
+            <Icon name="progress_activity" size={16} className="sp-spin" /><span>Recording Receipt...</span>
+          </button>
+        </div>
+      </ModalShell>
+    );
+  }
 
+  /* ── Default form (1c135444) ────────────────────────────────────── */
+  const body = (
+    <div className={variant === "modal" ? "p-6 space-y-6 overflow-y-auto" : "space-y-6"}>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className={labelBase} htmlFor="receipt-date">Receipt Date</label>
+          <input id="receipt-date" type="date" required value={receiptDate} onChange={(e) => { setReceiptDate(e.target.value); if (errors.receiptDate) { setErrors((p) => ({ ...p, receiptDate: undefined })); setSummaryErrors([]); } }} aria-invalid={Boolean(errors.receiptDate)} className={`${fieldBase} ${errors.receiptDate ? "border-[#B4232F]" : "border-[#BFCBFF]"}`} />
+          {errors.receiptDate && <p role="alert" className="mt-1.5 sp-body-sm text-[#B4232F] flex items-center gap-1.5"><Icon name="error" size={15} />{errors.receiptDate}</p>}
+        </div>
+        <div>
+          <label className={labelBase} htmlFor="delivery-note">Delivery Note / Reference #</label>
+          <input id="delivery-note" type="text" placeholder="e.g., DN-2025-8841" value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)} className={`${fieldBase} border-[#BFCBFF] placeholder:text-[#5D6886]`} />
+        </div>
+      </div>
+      {summaryErrors.length > 0 && (
+        <div role="alert" className="p-3 rounded-lg bg-[#FDF1F2] border border-[#B4232F]/25 sp-body-sm text-[#B4232F]">
+          {summaryErrors.map((msg) => <p key={msg}>• {msg}</p>)}
+        </div>
+      )}
       <div>
-        <label htmlFor="grn-notes" className="sp-label-md text-[#151A32] block mb-1">Receiving Notes (Optional)</label>
-        <textarea id="grn-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Condition on arrival, seal integrity, partial shipment comments…" className="w-full px-3 py-2 rounded-lg bg-white sp-body-sm border border-[#DCE3F7] focus:border-[#315CF6] resize-none" />
+        {lineHeader}
+        <div className={`border rounded-xl overflow-hidden bg-white ${errors.lines ? "border-[#B4232F]" : "border-[#DCE3F7]"}`}>
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-[#F7F9FF] border-b border-[#DCE3F7] h-10">
+                <th className="px-4 sp-label-sm text-[#5D6886] uppercase">Item / SKU</th>
+                <th className="px-3 sp-label-sm text-[#5D6886] uppercase text-right">Ordered</th>
+                <th className="px-3 sp-label-sm text-[#5D6886] uppercase text-right">Prev. Recv</th>
+                <th className="px-3 sp-label-sm text-[#5D6886] uppercase text-right">Remaining</th>
+                <th className="px-4 sp-label-sm text-[#5D6886] uppercase text-right w-36">Quantity Received</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#DCE3F7]">
+              {lines.map((line) => {
+                const remaining = Math.max(0, line.quantityOrdered - line.quantityReceived);
+                return (
+                  <tr key={line.key} className="h-14 hover:bg-[#F7F9FF] transition-colors">
+                    <td className="px-4 py-2">
+                      {isManual ? (
+                        <input aria-label="Line description" value={descriptions[line.key] || ""} onChange={(e) => setDescriptions((p) => ({ ...p, [line.key]: e.target.value }))} placeholder="Description of goods received" className="w-full h-9 px-2 rounded-lg border border-[#BFCBFF] sp-body-sm text-[#151A32]" />
+                      ) : (
+                        <>
+                          <p className="sp-body-md text-[#151A32] font-medium">{line.description}</p>
+                          <p className="sp-body-sm text-[#5D6886]">{line.sku || "No SKU"}</p>
+                        </>
+                      )}
+                    </td>
+                    <td className="px-3 sp-financial-md text-[#151A32] text-right tabular-nums">{line.quantityOrdered}</td>
+                    <td className="px-3 sp-financial-md text-[#5D6886] text-right tabular-nums">{line.quantityReceived}</td>
+                    <td className="px-3 sp-financial-md text-[#0040DB] text-right tabular-nums">{remaining}</td>
+                    <td className="px-4 py-2 text-right">{renderLineInput(line, "w-28 h-11 px-3 text-right tabular-nums rounded-lg text-financial-md")}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {errors.lines && <p role="alert" className="mt-1.5 sp-body-sm text-[#B4232F] flex items-center gap-1.5"><Icon name="error" size={15} />{errors.lines}</p>}
+      </div>
+      <div>
+        <label className={labelBase} htmlFor="receipt-notes">Notes <span className="text-[#5D6886] font-normal">(optional)</span></label>
+        <textarea id="receipt-notes" rows={3} placeholder="Add any inspection notes, packaging condition, or carrier details..." value={notes} onChange={(e) => setNotes(e.target.value)} className={`${fieldBase} p-3 h-auto border-[#BFCBFF] placeholder:text-[#5D6886] resize-none`} />
       </div>
     </div>
   );
@@ -345,34 +543,238 @@ export function GoodsReceiptForm({
     return body;
   }
 
-  return (
-    <div className="sp-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !submitting) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="grn-dialog-title" className="sp-modal" style={{ maxWidth: 820 }}>
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#315CF6] via-[#7A8CFF] to-[#315CF6]" />
-        <div className="px-6 pt-4 pb-3 bg-white flex items-start justify-between gap-4 border-b border-[#DCE3F7]">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-lg bg-[#F3F2FF] text-[#315CF6] flex items-center justify-center shrink-0 border border-[#DCE3F7]"><Icon name="inventory_2" size={22} /></div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 id="grn-dialog-title" className="sp-headline-sm text-[#151A32]">Record Goods Receipt</h2>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F2FF] border border-[#DCE3F7] text-[#0040DB] sp-label-sm"><span className="w-1.5 h-1.5 rounded-full bg-[#315CF6]" />{order.po_number} • {vendorName}</span>
+  if (modalStyle === "hub") {
+    const hubField = "w-full h-10 pl-9 pr-3 bg-white text-[#151A32] rounded-lg sp-body-md border border-[#DCE3F7] focus:outline-none focus:ring-2 focus:ring-[#315CF6]";
+    const activeLines = lines.filter((line) => Math.max(0, line.quantityOrdered - line.quantityReceived) > 0);
+    const totalUnits = lines.reduce((sum, line) => sum + Math.max(0, Number(quantities[line.key] || 0)), 0);
+    const subtotal = lines.reduce((sum, line) => sum + Math.max(0, Number(quantities[line.key] || 0)) * line.unitPrice, 0);
+    return (
+      <div className="sp-overlay flex items-center justify-center p-4 overflow-y-auto" style={{ backgroundColor: "rgba(21,26,50,0.45)" }} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !submitting) onClose(); }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="grn-dialog-title" className="relative w-full max-w-[820px] bg-white rounded-2xl shadow-[0_22px_48px_rgba(16,21,45,0.18)] overflow-hidden flex flex-col my-auto border border-[#DCE3F7]">
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#315CF6] via-[#294BDC] to-[#315CF6]" />
+          <div className="px-6 pt-5 pb-4 bg-white flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-lg bg-[#F3F2FF] text-[#0040DB] flex items-center justify-center shrink-0 border border-[#DCE3F7]"><Icon name="inventory_2" size={22} /></div>
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="sp-headline-sm text-[#151A32]" id="grn-dialog-title">Record Goods Receipt (GRN)</h2>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F2FF] border border-[#DCE3F7] text-[#0040DB] sp-label-sm"><span className="w-1.5 h-1.5 rounded-full bg-[#315CF6]" />{order.po_number} • {vendorName}</span>
+                </div>
+                <span className="sp-body-sm text-[#5D6886] mt-0.5">Log inbound delivery quantities and verify condition against authorized purchase order lines</span>
               </div>
-              <p className="sp-body-sm text-[#5D6886] mt-0.5">PO total {money(Number(order.amount), order.currency)} · Issued {fmtDate(order.issued_date)}</p>
+            </div>
+            <button type="button" aria-label="Close dialog" onClick={onClose} className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5D6886] hover:text-[#151A32] hover:bg-[#F3F2FF] shrink-0"><Icon name="close" size={20} /></button>
+          </div>
+          <div className="px-6 py-2 space-y-4 overflow-y-auto max-h-[calc(88vh-140px)]">
+            {(submitError || summaryErrors.length > 0) && (
+              <div role="alert" className="bg-[#FDF1F2] text-[#B4232F] border border-[#B4232F]/20 rounded-lg p-3.5 flex items-start gap-2.5">
+                <Icon name="error" size={20} className="shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <div className="sp-title-sm text-[#B4232F]">{submitError ? "Failed to record goods receipt. Please try again." : `Please fix ${summaryErrors.length} validation error${summaryErrors.length === 1 ? "" : "s"} before submitting`}</div>
+                  {submitError ? <p className="sp-body-sm text-[#B4232F]/90 mt-0.5">{submitError} Your entered quantities and receipt details have been preserved.</p> : <ul className="mt-1 list-disc list-inside sp-body-sm text-[#B4232F] space-y-0.5">{summaryErrors.map((msg) => <li key={msg}>{msg}</li>)}</ul>}
+                </div>
+              </div>
+            )}
+            <div className="border border-[#DCE3F7] rounded-xl p-4 bg-[#F7F9FF]/30 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-[#DCE3F7] gap-3">
+                <div className="flex flex-col">
+                  <span className="sp-title-sm text-[#151A32] flex items-center gap-1.5"><Icon name="receipt_long" size={18} className="text-[#0040DB]" />GRN Manifest &amp; Delivery Metadata</span>
+                  <span className="sp-body-sm text-[#5D6886]">Tenant-scoped record • Manual entry</span>
+                </div>
+                <span className="sp-label-sm text-[#5D6886] uppercase tracking-wider">Tenant-scoped record</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+                <div className="flex flex-col gap-1">
+                  <label className="sp-label-md text-[#151A32] flex items-center justify-between" htmlFor="delivery-note"><span>Delivery Note / Waybill #</span><span className="text-[#B4232F] sp-label-sm">Optional</span></label>
+                  <div className="relative"><Icon name="receipt_long" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" /><input id="delivery-note" type="text" value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)} placeholder="DN-2026-8812-A" className={hubField} /></div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="sp-label-md text-[#151A32]" htmlFor="receipt-date">Receipt Date &amp; Time</label>
+                  <div className="relative"><Icon name="calendar_today" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" /><input id="receipt-date" type="date" value={receiptDate} onChange={(e) => { setReceiptDate(e.target.value); if (errors.receiptDate) setErrors((p) => ({ ...p, receiptDate: undefined })); }} aria-invalid={Boolean(errors.receiptDate)} className={`${hubField} ${errors.receiptDate ? "border-[#B4232F]" : ""}`} /></div>
+                  {errors.receiptDate && <p className="sp-body-sm text-[#B4232F] flex items-center gap-1.5"><Icon name="error" size={15} />{errors.receiptDate}</p>}
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="sp-label-md text-[#151A32]" htmlFor="warehouse">Receiving Warehouse / Dock</label>
+                  <div className="relative"><Icon name="warehouse" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" /><select id="warehouse" value={dock} onChange={(e) => setDock(e.target.value)} className={`${hubField} pr-8 appearance-none`}><option>HQ Warehouse — Dock B</option><option>Frankfurt Distribution Center — Dock 03</option><option>Austin Central Fulfillment (WH-02)</option><option>Dallas North Hub (WH-01)</option></select><Icon name="expand_more" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" /></div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="sp-label-md text-[#151A32]" htmlFor="received-by">Inspector / Received By</label>
+                  <div className="relative"><Icon name="badge" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" /><input id="received-by" type="text" value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} placeholder="Receiver name or badge" className={hubField} /></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="sp-title-sm text-[#151A32] flex items-center gap-1.5"><Icon name="fact_check" size={18} className="text-[#0040DB]" />Line Items to Receive</span>
+                <span className="sp-label-sm text-[#5D6886] tabular-nums">{lines.length} Committed PO Line{lines.length === 1 ? "" : "s"}</span>
+              </div>
+              <div className={`border rounded-xl overflow-hidden shadow-sm bg-white ${errors.lines ? "border-[#B4232F]" : "border-[#DCE3F7]"}`}>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead><tr className="h-10 bg-[#F7F9FF] border-b border-[#DCE3F7] sp-label-sm text-[#5D6886] uppercase"><th className="px-3 font-semibold">Item Description</th><th className="px-3 font-semibold text-right">Ordered Qty</th><th className="px-3 font-semibold text-right">Previously Received</th><th className="px-3 font-semibold text-center w-40">Qty in this Shipment</th><th className="px-3 font-semibold text-right">Unit Cost</th><th className="px-3 font-semibold text-right">Line Total</th></tr></thead>
+                    <tbody className="divide-y divide-[#DCE3F7]">
+                      {lines.map((line, index) => {
+                        const remaining = Math.max(0, line.quantityOrdered - line.quantityReceived);
+                        const completed = line.quantityOrdered > 0 && remaining === 0;
+                        const qty = completed ? 0 : Math.max(0, Number(quantities[line.key] || 0));
+                        return (
+                          <tr key={line.key} className={completed ? "bg-[#F7F9FF]/40 text-[#5D6886]" : "hover:bg-[#F7F9FF]/40 transition-colors"}>
+                            <td className="px-3 py-2.5">
+                              <div className="flex flex-col min-w-0">
+                                <span className={`sp-title-sm text-[#151A32] ${completed ? "line-through opacity-75" : ""}`}>{String(index + 1).padStart(2, "0")} · {line.description}</span>
+                                <span className="sp-body-sm text-[#5D6886]">SKU #{line.sku || "—"}</span>
+                              </div>
+                            </td>
+                            <td className="px-3 py-2.5 sp-financial-md text-right tabular-nums text-[#151A32]">{line.quantityOrdered}</td>
+                            <td className="px-3 py-2.5 sp-financial-md text-right tabular-nums text-[#5D6886]">{line.quantityReceived}</td>
+                            <td className="px-3 py-2.5 text-center">
+                              {completed ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ECEEF4] text-[#5D6886] sp-label-sm"><Icon name="lock" size={13} />0 (Completed)</span>
+                              ) : (
+                                <div className="inline-flex items-center justify-center rounded-lg border border-[#DCE3F7] bg-white shadow-sm overflow-hidden h-8 px-1">
+                                  <input aria-label={`Quantity received for ${line.description}`} type="number" min={0} max={remaining} step="any" value={quantities[line.key] ?? ""} onChange={(e) => setQty(line.key, e.target.value)} className="w-12 h-full text-center sp-title-sm text-[#0040DB] bg-transparent focus:outline-none tabular-nums" />
+                                  <span className="sp-label-sm text-[#5D6886] pr-1.5">/ {remaining}</span>
+                                </div>
+                              )}
+                            </td>
+                            <td className={`px-3 py-2.5 text-right tabular-nums sp-body-md ${completed ? "text-[#5D6886]" : "text-[#151A32]"}`}>{money(line.unitPrice, order.currency)}</td>
+                            <td className={`px-3 py-2.5 text-right tabular-nums sp-financial-md ${completed ? "text-[#5D6886]" : "text-[#151A32]"}`}>{money(qty * line.unitPrice, order.currency)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                    <tfoot>
+                      <tr className="bg-[#F7F9FF]/60 border-t border-[#DCE3F7] sp-title-sm text-[#151A32]">
+                        <td className="px-3 py-2" colSpan={3}>Shipment Total ({activeLines.length} Active Line{activeLines.length === 1 ? "" : "s"} Fulfilling)</td>
+                        <td className="px-3 py-2 text-center text-[#0040DB] font-bold tabular-nums">{totalUnits} Units</td>
+                        <td className="px-3 py-2 text-right text-[#5D6886]">Subtotal:</td>
+                        <td className="px-3 py-2 text-right sp-financial-md text-[#0040DB] tabular-nums">{money(subtotal, order.currency)}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+              {errors.lines && <p className="mt-1.5 sp-body-sm text-[#B4232F] flex items-center gap-1.5"><Icon name="error" size={15} />{errors.lines}</p>}
+            </div>
+            <div className="border border-[#DCE3F7] rounded-xl p-4 bg-white space-y-3 shadow-sm">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#F3F2FF] text-[#0040DB] flex items-center justify-center shrink-0"><Icon name="verified" size={18} /></div>
+                  <div className="flex flex-col">
+                    <span className="sp-title-sm text-[#151A32]">Quality Inspection &amp; Discrepancy Status</span>
+                    <span className="sp-body-sm text-[#5D6886]">Flag partial delivery variances, packaging defects, or quarantine holds</span>
+                  </div>
+                </div>
+                <label className="relative inline-flex items-center gap-2 cursor-not-allowed opacity-70" title="Discrepancy flags are not exposed by the goods-receipt API; record details in the inspection notes.">
+                  <input id="discrepancy-toggle" type="checkbox" disabled className="sr-only" aria-label="Discrepancy Detected (not supported by the current goods-receipt API)" />
+                  <span className="sp-label-md text-[#5D6886]">Discrepancy Detected</span>
+                  <span className="w-10 h-6 bg-[#ECEEF4] rounded-full p-0.5 border border-[#DCE3F7] transition-colors flex items-center"><span className="w-5 h-5 rounded-full bg-white shadow-sm" /></span>
+                </label>
+              </div>
+              <div className="pt-1 border-t border-[#DCE3F7]">
+                <textarea id="receipt-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional inspection remarks, packaging condition notes, or variance reasoning for AP audit trail..." className="w-full p-2.5 bg-[#F7F9FF]/40 text-[#151A32] placeholder:text-[#5D6886] sp-body-sm border border-[#DCE3F7] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#315CF6]" />
+                <p className="mt-1 sp-body-sm text-[#5D6886]">Discrepancy flags are not part of the approved goods-receipt contract; inspection notes are stored on the receipt.</p>
+              </div>
             </div>
           </div>
-          <button type="button" aria-label="Close dialog" disabled={submitting} onClick={onClose} className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5D6886] hover:text-[#151A32] hover:bg-[#F3F2FF] shrink-0"><Icon name="close" size={20} /></button>
-        </div>
-        {body}
-        <div className="px-6 py-4 border-t border-[#DCE3F7] bg-[#F3F2FF]/50 flex items-center justify-between gap-3">
-          <span className="sp-body-sm text-[#5D6886]">Recording against {order.po_number}</span>
-          <div className="flex items-center gap-2">
-            <button type="button" disabled={submitting} onClick={onClose} className="min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md hover:bg-[#F3F2FF]">Cancel</button>
-            <button type="button" disabled={submitting} onClick={() => void submit()} className="min-h-[44px] px-5 rounded-lg bg-[#315CF6] hover:bg-[#0040DB] text-white sp-label-md flex items-center gap-2 disabled:opacity-60">
-              {submitting ? <><Icon name="progress_activity" size={18} className="sp-spin" />Submitting…</> : <><Icon name="check" size={18} />Submit Goods Receipt</>}
-            </button>
+          <div className="px-6 py-4 bg-white flex items-center justify-between gap-4 shadow-[0_-4px_12px_rgba(16,21,45,0.04)]">
+            <button type="button" onClick={onClose} disabled={submitting} className="h-11 px-4 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F7F9FF] sp-title-sm flex items-center gap-1.5">Cancel</button>
+            <button type="button" onClick={() => void submit()} disabled={submitting} className="h-11 px-5 rounded-lg bg-[#315CF6] text-white hover:bg-[#0040DB] sp-title-sm shadow-md flex items-center gap-2 disabled:opacity-60">{submitting ? <><Icon name="progress_activity" size={18} className="sp-spin" /><span>Posting…</span></> : <><Icon name="check_circle" size={18} /><span>Post Goods Receipt</span></>}</button>
           </div>
         </div>
       </div>
+    );
+  }
+  return (
+    <ModalShell order={order} vendorName={vendorName} phase="form" onClose={onClose} onMouseDown={(e) => { if (e.target === e.currentTarget && !submitting) onClose(); }}>
+      {body}
+      <ModalFooter onClose={onClose} submitting={submitting} onSubmit={() => void submit()} label="Submit Goods Receipt" />
+    </ModalShell>
+  );
+}
+
+function ModalShell({
+  order,
+  vendorName,
+  phase,
+  onClose,
+  onMouseDown,
+  children,
+}: {
+  order: PurchaseOrderDetail;
+  vendorName: string;
+  phase: "form" | "validation" | "submitting" | "failure";
+  onClose: () => void;
+  onMouseDown: (e: React.MouseEvent) => void;
+  children: React.ReactNode;
+}) {
+  const wide = phase === "form";
+  return (
+    <div className={`sp-overlay flex items-center justify-center p-6 overflow-y-auto${phase === "validation" ? " sp-overlay-validation" : ""}`} style={{ backgroundColor: phase === "form" || phase === "failure" ? "rgba(21,26,50,0.50)" : "rgba(21,26,50,0.45)" }} role="presentation" onMouseDown={onMouseDown}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        className={`w-full bg-white border border-[#DCE3F7] overflow-hidden flex flex-col max-h-[921px] ${wide ? "max-w-3xl rounded-xl shadow-2xl" : phase === "validation" ? "max-w-2xl rounded-2xl shadow-2xl" : "max-w-2xl rounded-xl shadow-2xl"}`}
+      >
+        {wide ? (
+          <div className="px-6 py-5 border-b border-[#DCE3F7] flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-[#DDE1FF] flex items-center justify-center text-[#0040DB]">
+                <Icon name="inventory_2" size={22} />
+              </div>
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h2 className="sp-headline-sm text-[#151A32]" id="modal-title">Record Goods Receipt</h2>
+                  <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-[#F3F2FF] text-[#0040DB] sp-label-sm border border-[#DCE3F7]">{order.po_number}</span>
+                </div>
+                <p className="sp-body-sm text-[#5D6886] mt-0.5">{vendorName} • HQ Warehouse — Dock B</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Close modal" onClick={onClose} className="w-11 h-11 rounded-lg flex items-center justify-center text-[#5D6886] hover:bg-[#F3F2FF] hover:text-[#151A32]">
+              <Icon name="close" size={22} />
+            </button>
+          </div>
+        ) : (
+          <div className={`px-6 py-5 border-b border-[#DCE3F7] flex justify-between shrink-0 ${phase === "submitting" ? "items-center" : "items-start"}`}>
+            <div className={phase === "submitting" ? "flex flex-col gap-0.5" : ""}>
+              <h2 className="sp-headline-sm text-[#151A32]" id="modal-title">Record Goods Receipt</h2>
+              <p className="sp-body-sm text-[#5D6886] mt-0.5">{order.po_number} • {vendorName}</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close modal"
+              onClick={onClose}
+              disabled={phase === "submitting"}
+              className={`w-11 h-11 -mr-2 -mt-2 rounded-lg flex items-center justify-center text-[#5D6886] ${phase === "submitting" ? "opacity-50 cursor-not-allowed" : "hover:bg-[#F3F2FF] hover:text-[#151A32]"}`}
+            >
+              <Icon name="close" size={20} />
+            </button>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function ModalFooter({
+  onClose,
+  submitting,
+  onSubmit,
+  label,
+}: {
+  onClose: () => void;
+  submitting: boolean;
+  onSubmit: () => void;
+  label: string;
+}) {
+  return (
+    <div className="px-6 py-4 bg-[#F7F9FF] border-t border-[#DCE3F7] flex items-center justify-end gap-3 shrink-0">
+      <button type="button" onClick={onClose} disabled={submitting} className="min-h-[44px] px-5 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md hover:bg-[#F3F2FF] hover:border-[#BFCBFF] disabled:opacity-60">Cancel</button>
+      <button type="button" onClick={onSubmit} disabled={submitting} className="min-h-[44px] px-5 rounded-lg bg-[#315CF6] text-white sp-label-md hover:bg-[#0040DB] disabled:opacity-60 inline-flex items-center gap-2">
+        {submitting ? <><Icon name="progress_activity" size={18} className="sp-spin" />Submitting…</> : label}
+      </button>
     </div>
   );
 }
