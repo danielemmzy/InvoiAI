@@ -70,11 +70,13 @@ const money = (value: number, currency: string) => {
 
 const compact = (value: number) => new Intl.NumberFormat("en-GB").format(value);
 
+const moneyWithCode = (value: number, currency: string) => `${money(value, currency)} ${currency}`;
+
 const dateLabel = (iso: string | null) => {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
 };
 
 const initials = (name: string) =>
@@ -93,18 +95,28 @@ const daysOverdue = (iso: string | null) => {
   return diff > 0 ? diff : null;
 };
 
+/**
+ * Financial status mapping. Settled money must never be presented as awaiting
+ * payment: a paid invoice reads Paid, and only payment_ready reads Ready for
+ * Payment. Order matters — settlement stages are checked before generic ones.
+ */
 function statusBadge(row: APInvoiceRow) {
   const stage = row.ap_status ?? null;
-  if (stage === "paid" || stage === "payment_ready") return { tone: "ok", icon: "check_circle", label: "Ready for Payment" };
-  if (row.status === "approved" || stage === "approved") return { tone: "ok", icon: "check_circle", label: "Approved" };
+  if (row.status === "paid" || stage === "paid" || stage === "reconciled")
+    return { tone: "ok", icon: "task_alt", label: "Paid" };
+  if (row.status === "partially_paid") return { tone: "ok", icon: "paid", label: "Partially Paid" };
+  if (stage === "payment_ready" || row.status === "payment_ready")
+    return { tone: "ok", icon: "check_circle", label: "Ready for Payment" };
+  if (row.status === "rejected" || stage === "rejected") return { tone: "error", icon: "block", label: "Rejected" };
   if (row.status === "overdue") return { tone: "error", icon: "error", label: "Overdue" };
   if (row.status === "match_exception" || stage === "match_exception")
-    return { tone: "warn", icon: "price_change", label: "Match Exception" };
+    return { tone: "warn", icon: "warning", label: "Match Exception" };
   if (row.status === "coding_exception" || stage === "coding_exception")
     return { tone: "warn", icon: "account_tree", label: "Coding Exception" };
   if (row.status === "awaiting_approval" || stage === "awaiting_approval")
     return { tone: "warn", icon: "hourglass_top", label: "Awaiting Approval" };
-  if (row.status === "rejected") return { tone: "error", icon: "block", label: "Rejected" };
+  if (row.status === "approved" || stage === "approved") return { tone: "ok", icon: "check_circle", label: "Approved" };
+  if (stage === "on_hold") return { tone: "neutral", icon: "pause_circle", label: "On hold" };
   return { tone: "neutral", icon: "pending", label: "Open" };
 }
 
@@ -133,9 +145,22 @@ const stageDot = (stage?: APWorkflowStage | null) => {
   }
 };
 
-export default function WorkQueueStitch() {
-  const [tab, setTab] = useState<TabKey>("invoices");
-  const [search, setSearch] = useState("");
+const TAB_ALIASES: Record<string, TabKey> = {
+  invoices: "invoices",
+  invoice: "invoices",
+  exceptions: "exceptions",
+  approvals: "approvals",
+};
+
+export default function WorkQueueStitch({
+  initialView,
+  initialSearch,
+}: {
+  initialView?: string;
+  initialSearch?: string;
+}) {
+  const [tab, setTab] = useState<TabKey>(TAB_ALIASES[(initialView ?? "").toLowerCase()] ?? "invoices");
+  const [search, setSearch] = useState(initialSearch ?? "");
   const [status, setStatus] = useState<"" | InvoiceStatusFilter>("");
   const [apStage, setApStage] = useState<"" | APWorkflowStage>("");
   const [priority, setPriority] = useState<"" | "low" | "medium" | "high" | "urgent">("");
@@ -146,6 +171,15 @@ export default function WorkQueueStitch() {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [drawerRow, setDrawerRow] = useState<APInvoiceRow | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [columnsOpen, setColumnsOpen] = useState(false);
+  const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
+    issue: true,
+    due: true,
+    status: true,
+    stage: true,
+    priority: true,
+  });
 
   const summaryQuery = useAPSummary();
   const invoiceQuery = useAPInvoices({
@@ -162,6 +196,7 @@ export default function WorkQueueStitch() {
   const vendorsQuery = useVendorsList();
   const vendorOptions = Array.isArray(vendorsQuery.data) ? vendorsQuery.data : [];
   const exceptionQuery = useAPExceptionQueue({ limit: 1 }, tab === "exceptions");
+  const exceptionListQuery = useAPExceptionQueue({ limit: 20 }, tab === "exceptions");
   const overdueQuery = useAPInvoices({ status: "overdue", limit: 1 });
   const approvalsQuery = usePendingApprovals(tab === "approvals");
   const accessQuery = useAPActionAccess(false);
@@ -171,6 +206,7 @@ export default function WorkQueueStitch() {
   const total = invoiceQuery.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / limit));
   const approvals = approvalsQuery.data ?? [];
+  const exceptionRows = exceptionListQuery.data?.items ?? [];
   const exceptionTotal = exceptionQuery.data?.page.total ?? exceptionQuery.data?.items.length ?? 0;
   const overdueCount = overdueQuery.data?.total ?? 0;
 
@@ -187,6 +223,33 @@ export default function WorkQueueStitch() {
         }
       : null,
   ].filter(Boolean) as { key: string; label: string; clear: () => void }[];
+
+  const exportCsv = () => {
+    const header = ["Vendor", "Invoice #", "Issue date", "Due date", "Amount", "Currency", "Status", "AP stage", "Priority"];
+    const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = rows.map((r) =>
+      [
+        r.vendor_name,
+        r.invoice_number ?? r.document_id,
+        r.issue_date ? r.issue_date.slice(0, 10) : "",
+        r.due_date ? r.due_date.slice(0, 10) : "",
+        r.amount.toFixed(2),
+        r.currency,
+        statusBadge(r).label,
+        r.ap_status ?? "",
+        r.priority,
+      ]
+        .map((v) => escape(String(v)))
+        .join(",")
+    );
+    const blob = new Blob([[header.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `work-queue-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const resetAll = () => {
     setSearch("");
@@ -225,7 +288,10 @@ export default function WorkQueueStitch() {
     setPage(0);
   };
 
-  const restricted = accessQuery.isError ? false : !accessQuery.canApprove && !accessQuery.isLoading;
+  // Fail closed: while the permission check is loading or has failed, approvals
+  // are not offered. Only an explicit, loaded `canApprove` unlocks them.
+  const permissionsKnown = !accessQuery.isLoading && !accessQuery.isError;
+  const restricted = !permissionsKnown || !accessQuery.canApprove;
 
   return (
     <div className="sk-canvas">
@@ -236,7 +302,7 @@ export default function WorkQueueStitch() {
           <span className="sk-page-sub">Manage invoice processing, exceptions, and pending approvals</span>
         </div>
         <div className="sk-page-actions">
-          <button type="button" className="sk-btn sk-btn--secondary">
+          <button type="button" className="sk-btn sk-btn--secondary" onClick={exportCsv}>
             <span className="sk-i sk-i-18">file_download</span>
             Export
           </button>
@@ -460,9 +526,38 @@ export default function WorkQueueStitch() {
               </select>
               <span className="sk-i sk-select-caret" style={{ right: 8 }}>expand_more</span>
             </div>
-            <button type="button" className="sk-filter-btn" aria-label="Choose columns">
-              <span className="sk-i">view_column</span>
-            </button>
+            <div style={{ position: "relative" }}>
+              <button
+                type="button"
+                className="sk-filter-btn"
+                aria-label="Choose columns"
+                aria-expanded={columnsOpen}
+                onClick={() => setColumnsOpen((v) => !v)}
+              >
+                <span className="sk-i">view_column</span>
+              </button>
+              {columnsOpen ? (
+                <div className="sk-menu" role="menu">
+                  {[
+                    ["issue", "Issue date"],
+                    ["due", "Due date"],
+                    ["status", "Computed status"],
+                    ["stage", "AP stage"],
+                    ["priority", "Priority"],
+                  ].map(([key, label]) => (
+                    <label className="sk-menu-item" key={key}>
+                      <input
+                        type="checkbox"
+                        className="sk-check"
+                        checked={visibleColumns[key] !== false}
+                        onChange={(e) => setVisibleColumns((prev) => ({ ...prev, [key]: e.target.checked }))}
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
 
@@ -496,6 +591,7 @@ export default function WorkQueueStitch() {
         </div>
       </div>
 
+      {tab === "invoices" ? (
       <div className="sk-table-card">
         {selected.size > 0 ? (
           <div className="sk-bulk">
@@ -504,7 +600,7 @@ export default function WorkQueueStitch() {
               <button type="button" className="sk-btn sk-btn--secondary" style={{ height: 32 }} onClick={() => setSelected(new Set())}>
                 Clear selection
               </button>
-              <button type="button" className="sk-btn sk-btn--primary" style={{ height: 32 }} disabled={restricted}>
+              <button type="button" className="sk-btn sk-btn--primary" style={{ height: 32 }} disabled={restricted} title={restricted ? "Approval authority not confirmed" : undefined}>
                 <span className="sk-i sk-i-16">done_all</span>
                 Submit for approval
               </button>
@@ -513,7 +609,14 @@ export default function WorkQueueStitch() {
         ) : null}
 
         <div className="sk-table-scroll">
-          <table className="sk-table">
+          <table
+            className="sk-table"
+            data-hide-issue={visibleColumns.issue === false ? "1" : undefined}
+            data-hide-due={visibleColumns.due === false ? "1" : undefined}
+            data-hide-status={visibleColumns.status === false ? "1" : undefined}
+            data-hide-stage={visibleColumns.stage === false ? "1" : undefined}
+            data-hide-priority={visibleColumns.priority === false ? "1" : undefined}
+          >
             <colgroup>
               <col style={{ width: 76 }} />
               <col style={{ width: 260 }} />
@@ -792,12 +895,234 @@ export default function WorkQueueStitch() {
           </div>
         </div>
       </div>
+      ) : null}
 
+      {tab === "exceptions" ? (
+        <div className="sk-table-card">
+          <div className="sk-table-scroll">
+            <table className="sk-table">
+              <colgroup>
+                <col style={{ width: 76 }} />
+                <col style={{ width: 300 }} />
+                <col style={{ width: 300 }} />
+                <col style={{ width: 120 }} />
+                <col style={{ width: 140 }} />
+                <col style={{ width: 150 }} />
+                <col style={{ width: 240 }} />
+                <col style={{ width: 140 }} />
+                <col style={{ width: 130 }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th className="sk-th-check" />
+                  <th className="sk-th-sort"><div>Invoice &amp; vendor<span className="sk-i sk-i-16">unfold_more</span></div></th>
+                  <th>Exception type &amp; summary</th>
+                  <th>Severity</th>
+                  <th>Status</th>
+                  <th className="sk-th-right">Invoice amount</th>
+                  <th>Variance / details</th>
+                  <th>Timestamp</th>
+                  <th className="sk-th-action">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {exceptionListQuery.isLoading ? (
+                  <tr><td colSpan={9}><div className="sk-skeleton" style={{ height: 40, margin: 12 }} /></td></tr>
+                ) : null}
+                {exceptionListQuery.isError ? (
+                  <tr><td colSpan={9}>
+                    <div className="sk-state">
+                      <div className="sk-state-icon sk-state-icon--error"><span className="sk-i">cloud_off</span></div>
+                      <div className="sk-state-title">Exceptions could not be loaded</div>
+                      <button type="button" className="sk-btn sk-btn--primary" onClick={() => void exceptionListQuery.refetch()}>
+                        <span className="sk-i sk-i-16">refresh</span>Retry
+                      </button>
+                    </div>
+                  </td></tr>
+                ) : null}
+                {!exceptionListQuery.isLoading && !exceptionListQuery.isError && exceptionRows.length === 0 ? (
+                  <tr><td colSpan={9}>
+                    <div className="sk-state">
+                      <div className="sk-state-icon"><span className="sk-i">rule</span></div>
+                      <div className="sk-state-title">No open exceptions</div>
+                      <div className="sk-state-body">Everything queued for review has been resolved.</div>
+                    </div>
+                  </td></tr>
+                ) : null}
+                {exceptionRows.map((exc) => {
+                  const severe = exc.severity === "high" || exc.severity === "critical";
+                  return (
+                    <tr key={exc.id}>
+                      <td className="sk-td-check">
+                        <div className="sk-check-wrap">
+                          <input type="checkbox" className="sk-check" aria-label={`Select exception ${exc.id}`} />
+                        </div>
+                      </td>
+                      <td>
+                        <div className="sk-vendor-cell">
+                          <span className="sk-vendor-mark">{initials(exc.document?.vendor_name ?? "EX")}</span>
+                          <span className="sk-vendor-text">
+                            <span className="sk-vendor-name">{exc.document?.vendor_name ?? "Unknown vendor"}</span>
+                            <span className="sk-vendor-meta">{exc.document?.document_number ?? exc.id}</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="sk-vendor-text">
+                          <span className="sk-vendor-name" style={{ textTransform: "capitalize" }}>
+                            {exc.exception_type.replace(/_/g, " ")}
+                          </span>
+                          <span className="sk-vendor-meta">{exc.message ?? "Review required"}</span>
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`sk-badge sk-badge--${severe ? "error" : "warn"}`}>
+                          <span className="sk-i">{severe ? "priority_high" : "flag"}</span>
+                          {exc.severity ? exc.severity.charAt(0).toUpperCase() + exc.severity.slice(1) : "Medium"}
+                        </span>
+                      </td>
+                      <td><span className="sk-stage"><span className="sk-stage-dot" style={{ background: exc.status === "open" ? "var(--sk-warning-text)" : "var(--sk-primary-container)" }} />{exc.status.replace(/_/g, " ")}</span></td>
+                      <td className="sk-amount">
+                        <div className="sk-amount-orig">{money(Number(exc.document?.total_amount ?? 0), exc.document?.currency ?? "GBP")}</div>
+                        <div className="sk-amount-rep">{exc.document?.currency ?? "GBP"}</div>
+                      </td>
+                      <td>
+                        <div className="sk-vendor-text">
+                          <span className="sk-vendor-name">{exc.expected_value ?? "—"}</span>
+                          <span className="sk-vendor-meta">Actual: {exc.actual_value ?? "—"}</span>
+                        </div>
+                      </td>
+                      <td><span className="sk-muted">{dateLabel(exc.created_at ?? null)}</span></td>
+                      <td>
+                        <div className="sk-row-actions">
+                          <Link href={`/dashboard/document/${exc.document_id}/ap-processing`} className="sk-action-link">Review</Link>
+                          <button type="button" className="sk-more" aria-label={`Actions for ${exc.id}`} onClick={() => setSheetOpen(false)}>
+                            <span className="sk-i sk-i-18">more_vert</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="sk-table-foot">
+            <div className="sk-foot-left">
+              <span>
+                Showing <strong style={{ color: "var(--sk-on-surface)" }}>{compact(exceptionRows.length)}</strong> of{" "}
+                <strong style={{ color: "var(--sk-on-surface)" }}>{compact(exceptionQuery.data?.page.total ?? exceptionRows.length)}</strong> exceptions
+              </span>
+            </div>
+            <div className="sk-pager">
+              <button type="button" disabled aria-label="Previous page"><span className="sk-i sk-i-18">chevron_left</span></button>
+              <button type="button" className="sk-pager-current">1</button>
+              <button type="button" disabled aria-label="Next page"><span className="sk-i sk-i-18">chevron_right</span></button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {tab === "approvals" ? (
+        <div className="sk-table-card">
+          <div className="sk-table-scroll">
+            <table className="sk-table">
+              <colgroup>
+                <col style={{ width: 420 }} />
+                <col style={{ width: 220 }} />
+                <col style={{ width: 280 }} />
+                <col style={{ width: 280 }} />
+                <col style={{ width: 260 }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Vendor &amp; invoice</th>
+                  <th className="sk-th-right">Amount (gross)</th>
+                  <th>Approval step</th>
+                  <th>Due &amp; urgency</th>
+                  <th className="sk-th-action">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {approvalsQuery.isLoading ? (
+                  <tr><td colSpan={5}><div className="sk-skeleton" style={{ height: 40, margin: 12 }} /></td></tr>
+                ) : null}
+                {approvalsQuery.isError ? (
+                  <tr><td colSpan={5}>
+                    <div className="sk-state">
+                      <div className="sk-state-icon sk-state-icon--error"><span className="sk-i">cloud_off</span></div>
+                      <div className="sk-state-title">Approvals could not be loaded</div>
+                      <button type="button" className="sk-btn sk-btn--primary" onClick={() => void approvalsQuery.refetch()}>
+                        <span className="sk-i sk-i-16">refresh</span>Retry
+                      </button>
+                    </div>
+                  </td></tr>
+                ) : null}
+                {!approvalsQuery.isLoading && !approvalsQuery.isError && approvals.length === 0 ? (
+                  <tr><td colSpan={5}>
+                    <div className="sk-state">
+                      <div className="sk-state-icon"><span className="sk-i">verified</span></div>
+                      <div className="sk-state-title">Nothing awaiting your approval</div>
+                      <div className="sk-state-body">Documents routed to you appear here with their step and due date.</div>
+                    </div>
+                  </td></tr>
+                ) : null}
+                {approvals.map((ap) => (
+                  <tr key={`${ap.workflow_id}-${ap.step_id}`}>
+                    <td>
+                      <div className="sk-vendor-cell">
+                        <span className="sk-vendor-mark">{initials(ap.vendor_name ?? "AP")}</span>
+                        <span className="sk-vendor-text">
+                          <span className="sk-vendor-name">{ap.vendor_name ?? "Unknown vendor"}</span>
+                          <span className="sk-vendor-meta">{ap.document_number ?? ap.document_id}</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td className="sk-amount">
+                      <div className="sk-amount-orig">{money(ap.total_amount, ap.currency)}</div>
+                      <div className="sk-amount-rep">{ap.currency}</div>
+                    </td>
+                    <td><span className="sk-stage"><span className="sk-stage-dot" style={{ background: "var(--sk-warning-text)" }} />{ap.step_name}</span></td>
+                    <td>
+                      <div className="sk-due-cell">
+                        <span className="sk-due-date">{dateLabel(ap.due_date)}</span>
+                        {ap.is_urgent ? (
+                          <span className="sk-due-overdue"><span className="sk-i sk-i-14">priority_high</span>Urgent</span>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="sk-row-actions">
+                        <Link href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-action-link">Open</Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="sk-table-foot">
+            <div className="sk-foot-left">
+              <span>
+                Showing <strong style={{ color: "var(--sk-on-surface)" }}>{compact(approvals.length)}</strong> pending approvals
+              </span>
+            </div>
+            <div className="sk-pager">
+              <button type="button" disabled aria-label="Previous page"><span className="sk-i sk-i-18">chevron_left</span></button>
+              <button type="button" className="sk-pager-current">1</button>
+              <button type="button" disabled aria-label="Next page"><span className="sk-i sk-i-18">chevron_right</span></button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       </div>
 
-      {/* ── mobile card list (Mobile Work Queue — Invoices) ───────
-          Structure measured from the reference frame: 44px head with a primary
-          action, 3-column segmented tabs, 44px search row, 123px cards. */}
+      {/* ── mobile card list ─────────────────────────────────────
+          Frame: "Mobile Work Queue — Invoices" (b82bcae9…) — the variant whose
+          cards carry the secondary AP-stage badge. Measured geometry: 60px bar,
+          44px head with a primary-container action, 54px segmented tabs, 44px
+          white search field with a 1px border-strong outline, 123px cards
+          (16px padding, 6px and 12px/10px row rhythm). */}
       <div className="sk-mobile-only">
         <div className="sk-mobile-head">
           <h1 className="sk-headline-md">Work Queue</h1>
@@ -828,70 +1153,248 @@ export default function WorkQueueStitch() {
                 setSearch(e.target.value);
                 setPage(0);
               }}
-              placeholder="Search vendor, invoice #"
-              aria-label="Search invoices"
+              placeholder="Search supplier or invoice #..."
+              aria-label="Search supplier or invoice number"
+              type="search"
             />
           </div>
-          <button type="button" className="sk-mobile-filter" aria-label="Filters">
+          <button
+            type="button"
+            className="sk-mobile-filter"
+            aria-label="Filter invoices"
+            onClick={() => setSheetOpen(true)}
+          >
             <span className="sk-i sk-i-18">tune</span>
           </button>
         </div>
 
         <div className="sk-mobile-list">
-          {invoiceQuery.isLoading ? (
-            <div className="sk-mobile-card">
-              <div className="sk-skeleton" style={{ width: "60%", height: 14 }} />
-              <div className="sk-skeleton" style={{ width: "40%", height: 12, marginTop: 10 }} />
-            </div>
+          {tab === "invoices" ? (
+            <>
+              {invoiceQuery.isLoading ? (
+                <div className="sk-mobile-card">
+                  <div className="sk-skeleton" style={{ width: "60%", height: 14 }} />
+                  <div className="sk-skeleton" style={{ width: "40%", height: 12, marginTop: 10 }} />
+                </div>
+              ) : null}
+
+              {invoiceQuery.isError ? (
+                <div className="sk-state">
+                  <div className="sk-state-icon sk-state-icon--error">
+                    <span className="sk-i">cloud_off</span>
+                  </div>
+                  <div className="sk-state-title">Could not load</div>
+                  <button type="button" className="sk-btn sk-btn--primary" onClick={() => void invoiceQuery.refetch()}>
+                    <span className="sk-i sk-i-16">refresh</span>
+                    Retry
+                  </button>
+                </div>
+              ) : null}
+
+              {!invoiceQuery.isLoading && !invoiceQuery.isError && rows.length === 0 ? (
+                <div className="sk-state">
+                  <div className="sk-state-icon">
+                    <span className="sk-i">inbox</span>
+                  </div>
+                  <div className="sk-state-title">Nothing in the queue</div>
+                  <div className="sk-state-body">New documents appear here as soon as they are received.</div>
+                </div>
+              ) : null}
+
+              {rows.map((row) => {
+                const badge = statusBadge(row);
+                return (
+                  <Link key={row.id} href={`/dashboard/document/${row.document_id}/ap-processing`} className="sk-mobile-card">
+                    <div className="sk-mobile-card-top">
+                      <span className="sk-mobile-vendor">{row.vendor_name}</span>
+                      <span className="sk-mobile-amount">{moneyWithCode(row.amount, row.currency)}</span>
+                    </div>
+                    <div className="sk-mobile-card-meta">
+                      <span>{row.invoice_number ?? row.document_id.slice(0, 8)}</span>
+                      <span>Due {dateLabel(row.due_date)}</span>
+                    </div>
+                    <div className="sk-mobile-card-foot">
+                      <div className="sk-mobile-badges">
+                        <span className={`sk-mobile-badge sk-mobile-badge--${badge.tone}`}>
+                          <span className="sk-i sk-i-14">{badge.icon}</span>
+                          {badge.label}
+                        </span>
+                        {row.ap_status ? (
+                          <span className="sk-mobile-badge sk-mobile-badge--stage">{stageLabel(row.ap_status)}</span>
+                        ) : null}
+                      </div>
+                      <span className="sk-i sk-i-chev">chevron_right</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </>
           ) : null}
 
-          {invoiceQuery.isError ? (
-            <div className="sk-state">
-              <div className="sk-state-icon sk-state-icon--error">
-                <span className="sk-i">cloud_off</span>
-              </div>
-              <div className="sk-state-title">Could not load</div>
-              <button type="button" className="sk-btn sk-btn--primary" onClick={() => void invoiceQuery.refetch()}>
-                <span className="sk-i sk-i-16">refresh</span>
-                Retry
-              </button>
-            </div>
+          {tab === "exceptions" ? (
+            <>
+              {exceptionQuery.isLoading ? <div className="sk-skeleton" style={{ height: 96 }} /> : null}
+              {exceptionQuery.isError ? (
+                <div className="sk-state">
+                  <div className="sk-state-icon sk-state-icon--error">
+                    <span className="sk-i">cloud_off</span>
+                  </div>
+                  <div className="sk-state-title">Exceptions could not be loaded</div>
+                  <button type="button" className="sk-btn sk-btn--primary" onClick={() => void exceptionQuery.refetch()}>
+                    <span className="sk-i sk-i-16">refresh</span>
+                    Retry
+                  </button>
+                </div>
+              ) : null}
+              {!exceptionQuery.isLoading && !exceptionQuery.isError && exceptionRows.length === 0 ? (
+                <div className="sk-state">
+                  <div className="sk-state-icon">
+                    <span className="sk-i">rule</span>
+                  </div>
+                  <div className="sk-state-title">No open exceptions</div>
+                  <div className="sk-state-body">Everything queued for review has been resolved.</div>
+                </div>
+              ) : null}
+              {exceptionRows.map((exc) => (
+                <Link key={exc.id} href={`/dashboard/document/${exc.document_id}/ap-processing`} className="sk-mobile-card">
+                  <div className="sk-mobile-card-top">
+                    <span className="sk-mobile-vendor">{exc.document?.vendor_name ?? exc.title ?? "Exception"}</span>
+                    <span className="sk-mobile-amount">
+                      {moneyWithCode(Number(exc.document?.total_amount ?? 0), exc.document?.currency ?? "GBP")}
+                    </span>
+                  </div>
+                  <div className="sk-mobile-card-meta">
+                    <span>{exc.exception_type.replace(/_/g, " ")}</span>
+                    <span>{exc.document?.document_number ?? dateLabel(exc.created_at ?? null)}</span>
+                  </div>
+                  <div className="sk-mobile-card-foot">
+                    <div className="sk-mobile-badges">
+                      <span className={`sk-mobile-badge sk-mobile-badge--${exc.severity === "high" || exc.severity === "critical" ? "error" : "warn"}`}>
+                        <span className="sk-i sk-i-14">warning</span>
+                        {exc.severity ? exc.severity.charAt(0).toUpperCase() + exc.severity.slice(1) : "Open"}
+                      </span>
+                      <span className="sk-mobile-badge sk-mobile-badge--stage">{exc.status.replace(/_/g, " ")}</span>
+                    </div>
+                    <span className="sk-i sk-i-chev">chevron_right</span>
+                  </div>
+                </Link>
+              ))}
+            </>
           ) : null}
 
-          {!invoiceQuery.isLoading && !invoiceQuery.isError && rows.length === 0 ? (
-            <div className="sk-state">
-              <div className="sk-state-icon">
-                <span className="sk-i">inbox</span>
-              </div>
-              <div className="sk-state-title">Nothing in the queue</div>
-              <div className="sk-state-body">New documents appear here as soon as they are received.</div>
-            </div>
+          {tab === "approvals" ? (
+            <>
+              {approvalsQuery.isLoading ? <div className="sk-skeleton" style={{ height: 96 }} /> : null}
+              {approvalsQuery.isError ? (
+                <div className="sk-state">
+                  <div className="sk-state-icon sk-state-icon--error">
+                    <span className="sk-i">cloud_off</span>
+                  </div>
+                  <div className="sk-state-title">Approvals could not be loaded</div>
+                  <button type="button" className="sk-btn sk-btn--primary" onClick={() => void approvalsQuery.refetch()}>
+                    <span className="sk-i sk-i-16">refresh</span>
+                    Retry
+                  </button>
+                </div>
+              ) : null}
+              {!approvalsQuery.isLoading && !approvalsQuery.isError && approvals.length === 0 ? (
+                <div className="sk-state">
+                  <div className="sk-state-icon">
+                    <span className="sk-i">verified</span>
+                  </div>
+                  <div className="sk-state-title">Nothing awaiting your approval</div>
+                  <div className="sk-state-body">Documents routed to you appear here with their step and due date.</div>
+                </div>
+              ) : null}
+              {approvals.map((ap) => (
+                <Link key={`${ap.workflow_id}-${ap.step_id}`} href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-mobile-card">
+                  <div className="sk-mobile-card-top">
+                    <span className="sk-mobile-vendor">{ap.vendor_name ?? ap.document_number ?? "Approval step"}</span>
+                    <span className="sk-mobile-amount">{moneyWithCode(ap.total_amount, ap.currency)}</span>
+                  </div>
+                  <div className="sk-mobile-card-meta">
+                    <span>{ap.document_number ?? ap.step_name}</span>
+                    <span>Due {dateLabel(ap.due_date)}</span>
+                  </div>
+                  <div className="sk-mobile-card-foot">
+                    <div className="sk-mobile-badges">
+                      <span className={`sk-mobile-badge sk-mobile-badge--${ap.is_urgent ? "error" : "warn"}`}>
+                        <span className="sk-i sk-i-14">hourglass_top</span>
+                        {ap.is_urgent ? "Urgent" : "Awaiting Approval"}
+                      </span>
+                      <span className="sk-mobile-badge sk-mobile-badge--stage">{ap.step_name}</span>
+                    </div>
+                    <span className="sk-i sk-i-chev">chevron_right</span>
+                  </div>
+                </Link>
+              ))}
+            </>
           ) : null}
-
-          {rows.map((row) => {
-            const badge = statusBadge(row);
-            return (
-              <Link key={row.id} href={`/dashboard/document/${row.document_id}/ap-processing`} className="sk-mobile-card">
-                <div className="sk-mobile-card-top">
-                  <span className="sk-mobile-vendor">{row.vendor_name}</span>
-                  <span className="sk-mobile-amount">{money(row.amount, row.currency)}</span>
-                </div>
-                <div className="sk-mobile-card-meta">
-                  <span>{row.invoice_number ?? row.document_id.slice(0, 8)}</span>
-                  <span>Due {dateLabel(row.due_date)}</span>
-                </div>
-                <div className="sk-mobile-card-foot">
-                  <span className={`sk-badge sk-badge--${badge.tone}`}>
-                    <span className="sk-i">{badge.icon}</span>
-                    {badge.label}
-                  </span>
-                  <span className="sk-i sk-i-chev">chevron_right</span>
-                </div>
-              </Link>
-            );
-          })}
         </div>
       </div>
+
+      {sheetOpen ? (
+        <>
+          <div className="sk-scrim" onClick={() => setSheetOpen(false)} />
+          <aside className="sk-drawer sk-sheet" role="dialog" aria-label="Filter invoices">
+            <div className="sk-drawer-head">
+              <div>
+                <div className="sk-title-md">Filters</div>
+                <div className="sk-body-sm" style={{ color: "var(--sk-text-secondary)" }}>
+                  {compact(total)} invoices in scope
+                </div>
+              </div>
+              <button type="button" className="sk-more" onClick={() => setSheetOpen(false)} aria-label="Close filters">
+                <span className="sk-i sk-i-18">close</span>
+              </button>
+            </div>
+            <div className="sk-drawer-body">
+              <div className="sk-field sk-field--select" style={{ gridColumn: "auto" }}>
+                <select value={vendorId} onChange={(e) => { setVendorId(e.target.value); setPage(0); }} aria-label="Filter by vendor">
+                  <option value="">Vendor: All</option>
+                  {vendorOptions.map((v) => (
+                    <option key={v.id} value={v.id}>{v.name}</option>
+                  ))}
+                </select>
+                <span className="sk-i sk-select-caret">expand_more</span>
+              </div>
+              <div className="sk-field sk-field--select" style={{ gridColumn: "auto" }}>
+                <select value={status} onChange={(e) => { setStatus(e.target.value as "" | InvoiceStatusFilter); setPage(0); }} aria-label="Filter by status">
+                  {STATUS_OPTIONS.map((o) => (
+                    <option key={o.value || "all"} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+                <span className="sk-i sk-select-caret">expand_more</span>
+              </div>
+              <div className="sk-field sk-field--select" style={{ gridColumn: "auto" }}>
+                <select value={apStage} onChange={(e) => { setApStage(e.target.value as "" | APWorkflowStage); setPage(0); }} aria-label="Filter by AP stage">
+                  {STAGE_OPTIONS.map((o) => (
+                    <option key={o.value || "all"} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+                <span className="sk-i sk-select-caret">expand_more</span>
+              </div>
+              <div className="sk-field sk-field--select" style={{ gridColumn: "auto" }}>
+                <select value={priority} onChange={(e) => { setPriority(e.target.value as "" | "low" | "medium" | "high" | "urgent"); setPage(0); }} aria-label="Filter by priority">
+                  {PRIORITY_OPTIONS.map((o) => (
+                    <option key={o.value || "all"} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+                <span className="sk-i sk-select-caret">expand_more</span>
+              </div>
+            </div>
+            <div className="sk-drawer-foot">
+              <button type="button" className="sk-btn sk-btn--secondary" style={{ flex: 1, justifyContent: "center" }} onClick={resetAll}>
+                <span className="sk-i sk-i-16">restart_alt</span>
+                Reset
+              </button>
+              <button type="button" className="sk-btn sk-btn--primary" style={{ flex: 1, justifyContent: "center" }} onClick={() => setSheetOpen(false)}>
+                Apply
+              </button>
+            </div>
+          </aside>
+        </>
+      ) : null}
 
       {drawerRow ? (
         <>

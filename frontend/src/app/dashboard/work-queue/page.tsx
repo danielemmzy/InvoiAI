@@ -1,5 +1,7 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import StitchShell from "@/components/stitch/StitchShell";
 import WorkQueueStitch from "@/components/stitch/WorkQueueStitch";
 import { useAPSummary, useAPExceptionQueue, useIntegrations } from "@/hooks/useAP";
@@ -7,12 +9,23 @@ import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
 import { useAppStore } from "@/store/useAppStore";
 
 /**
- * Work Queue route rendered on the verified Stitch shell.
+ * Work Queue — reference screen on the verified Stitch shell.
  *
- * `/dashboard/work-queue?view=exceptions` still resolves to the queue;
- * the tab is selected inside the reference implementation so the approved
- * frame (Invoices) stays the default.
+ * Deep links preserved: `?view=invoices|exceptions|approvals` selects the tab
+ * and `?q=` seeds the search, so existing Work Queue entry points keep working.
+ * The view parameters are read inside a Suspense boundary so the route can be
+ * statically prerendered in a production build.
  */
+function WorkQueueRoute() {
+  const params = useSearchParams();
+  return (
+    <WorkQueueStitch
+      initialView={params.get("view") ?? undefined}
+      initialSearch={params.get("q") ?? undefined}
+    />
+  );
+}
+
 export default function WorkQueuePage() {
   const user = useAppStore((s) => s.user);
   const workspace = useAppStore((s) => s.activeWorkspace);
@@ -20,9 +33,7 @@ export default function WorkQueuePage() {
   const exceptions = useAPExceptionQueue({ limit: 1 });
   const approvals = usePendingApprovals();
   const integrations = useIntegrations();
-  const erp = Array.isArray(integrations.data)
-    ? integrations.data.find((i) => i.is_active)
-    : undefined;
+  const erp = Array.isArray(integrations.data) ? integrations.data.find((i) => i.is_active) : undefined;
 
   const workspaceLabel = workspace?.name ?? "Workspace";
   const roleLabel = workspace?.role ? workspace.role.replace(/_/g, " ") : "AP Specialist";
@@ -33,8 +44,7 @@ export default function WorkQueuePage() {
         // The rail badge marks work that needs a human, so Work Queue counts the
         // actionable lanes (exceptions + pending approvals) rather than every
         // invoice ever received — matching the reference's information design.
-        invoices:
-          (exceptions.data?.page.total ?? 0) + (approvals.data?.length ?? 0) || undefined,
+        invoices: (exceptions.data?.page.total ?? 0) + (approvals.data?.length ?? 0) || undefined,
         exceptions: exceptions.data?.page.total,
       }}
       reportingCurrency={summary.data?.currency ?? workspace?.currency}
@@ -45,7 +55,9 @@ export default function WorkQueuePage() {
         role: roleLabel,
       }}
     >
-      <WorkQueueStitch />
+      <Suspense fallback={<div className="sk-canvas"><div className="sk-skeleton" style={{ height: 240 }} /></div>}>
+        <WorkQueueRoute />
+      </Suspense>
     </StitchShell>
   );
 }

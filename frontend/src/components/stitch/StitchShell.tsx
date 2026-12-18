@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import "@/app/stitch.css";
 
 /**
@@ -82,6 +83,10 @@ export function StitchShell({
   erpLabel?: string;
 }) {
   const pathname = usePathname() || "";
+  const router = useRouter();
+  const { logout } = useAuth();
+  const [query, setQuery] = useState("");
+  const [userMenu, setUserMenu] = useState(false);
   const wsName = workspace?.name ?? "Workspace";
   const wsEntity = workspace?.entity ?? "AP entity";
   const userName = user?.name ?? "AP Specialist";
@@ -113,12 +118,12 @@ export function StitchShell({
               <span className="sk-brand-sub">AP workspace</span>
             </div>
           </div>
-          <div className="sk-workspace">
+          <div className="sk-workspace" title={`Active workspace: ${wsName}`}>
             <div className="sk-workspace-text">
               <span className="sk-workspace-name">{wsName}</span>
               <span className="sk-workspace-entity">{wsEntity}</span>
             </div>
-            <span className="sk-i" style={{ color: "var(--sk-text-secondary)" }}>unfold_more</span>
+
           </div>
         </div>
 
@@ -145,7 +150,9 @@ export function StitchShell({
                       <span>{item.label}</span>
                     </span>
                     {typeof count === "number" && count > 0 ? (
-                      <span className="sk-count">{count.toLocaleString()}</span>
+                      <span className={`sk-count${item.label === "Exceptions" ? " sk-count--warning" : item.label === "Work Queue" ? " sk-count--error" : ""}`}>
+                        {count.toLocaleString()}
+                      </span>
                     ) : null}
                   </Link>
                 );
@@ -155,7 +162,7 @@ export function StitchShell({
         </div>
 
         <div className="sk-rail-user">
-          <button type="button" className="sk-user-card">
+          <button type="button" className="sk-user-card" onClick={() => setUserMenu((v) => !v)} aria-label="Account menu">
             <span className="sk-avatar">{initials || "AP"}</span>
             <span className="sk-user-text">
               <span className="sk-user-name">{userName}</span>
@@ -169,11 +176,25 @@ export function StitchShell({
       <div className="sk-shell">
         <header className="sk-topbar">
           <div className="sk-topbar-inner">
-            <div className="sk-search">
+            <form
+              className="sk-search"
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = query.trim();
+                router.push(q ? `/dashboard/work-queue?q=${encodeURIComponent(q)}` : "/dashboard/work-queue");
+              }}
+            >
               <span className="sk-i">search</span>
-              <input type="search" placeholder="Search invoices, vendors, documents" aria-label="Search" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search invoices, vendors, POs"
+                aria-label="Search invoices, vendors and POs"
+              />
               <span className="sk-kbd">⌘K</span>
-            </div>
+            </form>
             <div className="sk-topbar-right">
               <div className="sk-meta-pill">
                 <span className="sk-i">payments</span>
@@ -184,15 +205,42 @@ export function StitchShell({
                 <span>Period: All time</span>
               </div>
               <div className="sk-divider-v" />
-              <button type="button" className="sk-icon-btn" aria-label="Recent activity">
-                <span className="sk-i">history</span>
-              </button>
-              <button type="button" className="sk-icon-btn" aria-label="Notifications">
-                <span className="sk-i">notifications</span>
-                <span className="sk-dot" />
-              </button>
-              <div className="sk-avatar-sm">
-                <span className="sk-i">person</span>
+              <div style={{ position: "relative" }}>
+                <button
+                  type="button"
+                  className="sk-icon-btn"
+                  aria-label="Account menu"
+                  aria-expanded={userMenu}
+                  onClick={() => setUserMenu((v) => !v)}
+                >
+                  <span className="sk-avatar-sm">
+                    <span className="sk-i">person</span>
+                  </span>
+                </button>
+                {userMenu ? (
+                  <div className="sk-menu" role="menu">
+                    <div className="sk-menu-head">
+                      <span className="sk-title-sm">{userName}</span>
+                      <span className="sk-body-sm" style={{ color: "var(--sk-text-secondary)" }}>{userRole}</span>
+                    </div>
+                    <button type="button" className="sk-menu-item sk-menu-row" role="menuitem" onClick={() => router.push("/dashboard/settings")}>
+                      <span className="sk-i sk-i-16">settings</span>
+                      Account settings
+                    </button>
+                    <button
+                      type="button"
+                      className="sk-menu-item sk-menu-row"
+                      role="menuitem"
+                      onClick={() => {
+                        setUserMenu(false);
+                        logout();
+                      }}
+                    >
+                      <span className="sk-i sk-i-16">logout</span>
+                      Sign out
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>
