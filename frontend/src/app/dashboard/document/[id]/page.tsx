@@ -26,6 +26,8 @@ import { getErrorMessage } from "@/api/client";
 import APMatchingPanel from "@/components/documents/APMatchingPanel";
 import PaymentLifecyclePanel from "@/components/ap/PaymentLifecyclePanel";
 import DocumentCaptureEditor from "@/components/documents/DocumentCaptureEditor";
+import DocumentWorkbench from "@/components/documents/DocumentWorkbench";
+import { useAppStore } from "@/store/useAppStore";
 import { canReviewIntakeDocument, getIntakeReviewStatus, type IntakeReviewDecision } from "@/lib/intake-review";
 
 type Issue = { title: string; text: string; high: boolean };
@@ -284,6 +286,18 @@ function collectIssues(
 }
 
 export default function DocumentPage() {
+  const params = useParams();
+  const search = useSearchParams();
+  const workspaceId = useAppStore((state) => state.activeWorkspace?.id);
+  // Keep the existing detailed analysis, exports and procurement integration
+  // available while the approved capture surface becomes the primary journey.
+  if (search.get("view") === "analysis" || search.get("ap") === "1" || search.get("edit") === "1") {
+    return <LegacyDocumentPage key={`${workspaceId}:${params.id}`} />;
+  }
+  return <DashboardLayout><DocumentWorkbench key={`${workspaceId}:${params.id}`} documentId={String(params.id)} /></DashboardLayout>;
+}
+
+function LegacyDocumentPage() {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();

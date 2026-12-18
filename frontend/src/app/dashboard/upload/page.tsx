@@ -13,6 +13,8 @@ import {
 } from "react-dropzone";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import InvoiceIntakeHub from "@/components/documents/InvoiceIntakeHub";
 
 import {
   FileText,
@@ -46,6 +48,13 @@ import { apApi } from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
 
 export default function UploadPage() {
+  const search = useSearchParams();
+  const workspaceId = useAppStore((state) => state.activeWorkspace?.id);
+  if (search.get("view") === "legacy") return <LegacyUploadPage key={workspaceId} />;
+  return <DashboardLayout><InvoiceIntakeHub key={workspaceId} /></DashboardLayout>;
+}
+
+function LegacyUploadPage() {
   const [
     files,
     setFiles,

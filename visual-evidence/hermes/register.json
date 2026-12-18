@@ -1,0 +1,2575 @@
+{
+  "protocol": "InvoiAI Final Closure \u2014 Hermes Core Frontend",
+  "branch": "feat/stitch-core-frontend-hermes",
+  "base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
+  "project_id": "2880789520122948086",
+  "reference_manifest": "docs/product-audit/visual-evidence/stitch-manifest.json",
+  "object_count": 75,
+  "distinct_title_count": 74,
+  "completion_policy": "Complete only with inspected exact reference, real rendered screenshot, unmodified reference, undistorted side-by-side/overlay/diff, functional test and source commit; unexplained differences remain open. Local fixtures are not hosted/backend acceptance.",
+  "additional_scope": [
+    {
+      "surface": "Customer dashboard",
+      "status": "pending-design-and-existing-route-audit"
+    },
+    {
+      "surface": "Personal finance",
+      "status": "retained-disabled-pending-specific-approved-design",
+      "reason": "Roadmap excludes it from business AP; no matching personal-finance title appears in recovered package. Do not mix business and personal data or silently enable."
+    }
+  ],
+  "screens": [
+    {
+      "screen_id": "3b1f72b1f0384e1f97be994cc92dd143",
+      "title": "Invoice Detail & AP Processing",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 6070
+      },
+      "html": {
+        "path": "screens/3b1f72b1f0384e1f97be994cc92dd143/3b1f72b1f0384e1f97be994cc92dd143.html",
+        "bytes": 54497,
+        "sha256": "3009b56e91fc41b19a11fc88f93a97df8728292544365e93048d14336431abca"
+      },
+      "image": {
+        "path": "screens/3b1f72b1f0384e1f97be994cc92dd143/3b1f72b1f0384e1f97be994cc92dd143.png",
+        "bytes": 1587988,
+        "w": 2560,
+        "h": 6070,
+        "sha256": "9796a6dd5c0307c8527c33417f70cebbbdc2622eb206b90ea9b94e3473224ddf"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "3b1f72b1f0384e1f97be994cc92dd143"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "82e5c4c9cfa4488390118514a8332000",
+      "title": "Invoice Upload & Intake Hub",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2252
+      },
+      "html": {
+        "path": "screens/82e5c4c9cfa4488390118514a8332000/82e5c4c9cfa4488390118514a8332000.html",
+        "bytes": 35718,
+        "sha256": "a7b1fffd25465e90a34c3e7d7e4c004313e3b53e3e5fbd0ccf8282ec7c7b5315"
+      },
+      "image": {
+        "path": "screens/82e5c4c9cfa4488390118514a8332000/82e5c4c9cfa4488390118514a8332000.png",
+        "bytes": 701750,
+        "w": 2560,
+        "h": 2252,
+        "sha256": "438059485d71ed071e87eee268c6f1ca8928f44422be7abc9c27ad61e7b6917d"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "82e5c4c9cfa4488390118514a8332000"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "0cf8a52d35f94da0be264f3705e794ea",
+      "title": "Invoice Intake - Active Batch Upload & OCR Ingestion",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2852
+      },
+      "html": {
+        "path": "screens/0cf8a52d35f94da0be264f3705e794ea/0cf8a52d35f94da0be264f3705e794ea.html",
+        "bytes": 33456,
+        "sha256": "2aadacf9cebeda904ffa5e3f88dc56651a48dc3e94bb5c67938323790de123ac"
+      },
+      "image": {
+        "path": "screens/0cf8a52d35f94da0be264f3705e794ea/0cf8a52d35f94da0be264f3705e794ea.jpg",
+        "bytes": 148577,
+        "w": 3200,
+        "h": 3045,
+        "sha256": "e2530330f578ced2b6aabe5f4dc03177ce3efcbf14d61addc8525ea536176860"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "0cf8a52d35f94da0be264f3705e794ea"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "d7a012fde3474747852dde417de2c8b9",
+      "title": "Invoice Intake - Duplicate Conflict Resolution Drawer",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/d7a012fde3474747852dde417de2c8b9/d7a012fde3474747852dde417de2c8b9.html",
+        "bytes": 31540,
+        "sha256": "e68ef99fb3daf8a3e671c657f0418d99971a534ab16b19f4c8aa11c745a6bd4b"
+      },
+      "image": {
+        "path": "screens/d7a012fde3474747852dde417de2c8b9/d7a012fde3474747852dde417de2c8b9.jpg",
+        "bytes": 156595,
+        "w": 3200,
+        "h": 2560,
+        "sha256": "7e32f272002a189f80e88aae460404605595e30b399fbe53d09bed4f878893a5"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "d7a012fde3474747852dde417de2c8b9"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "13530be0a982403a98ff21d56cf47494",
+      "title": "Invoice Intake - Forwarding & Security Settings Modal",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/13530be0a982403a98ff21d56cf47494/13530be0a982403a98ff21d56cf47494.html",
+        "bytes": 27571,
+        "sha256": "3bb33a611e9e39d611fbc14fc6aed9e2cb416d0ec2b1b1c33dc1f0145a7b1a50"
+      },
+      "image": {
+        "path": "screens/13530be0a982403a98ff21d56cf47494/13530be0a982403a98ff21d56cf47494.jpg",
+        "bytes": 132383,
+        "w": 3200,
+        "h": 2560,
+        "sha256": "daeeefa34302646de7ca98e12233f56ef7c51df43d8f4304af25df887ca731cf"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "13530be0a982403a98ff21d56cf47494"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "1d031f8222c147c98b764aa8fad96315",
+      "title": "Invoice Detail & AP Processing - Simplified",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 3254
+      },
+      "html": {
+        "path": "screens/1d031f8222c147c98b764aa8fad96315/1d031f8222c147c98b764aa8fad96315.html",
+        "bytes": 36062,
+        "sha256": "f97ec7c24ab1b75af94c4acb0cc4d5112f88db515b7ce1e568528a7504b0464d"
+      },
+      "image": {
+        "path": "screens/1d031f8222c147c98b764aa8fad96315/1d031f8222c147c98b764aa8fad96315.png",
+        "bytes": 1011645,
+        "w": 2560,
+        "h": 3254,
+        "sha256": "07abf20b3e49f9b513fbdf6a9aa7d72b5b1a8573071ade8d7dec43bf1e5825c1"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "1d031f8222c147c98b764aa8fad96315"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "90e588fe1ecf4daabbd450a2c39e678d",
+      "title": "Invoice Detail - Line Items & GL Coding Distribution",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 5200
+      },
+      "html": {
+        "path": "screens/90e588fe1ecf4daabbd450a2c39e678d/90e588fe1ecf4daabbd450a2c39e678d.html",
+        "bytes": 45767,
+        "sha256": "d2a39c977242ee2301505a08349172ad191f7c816e2a7680a71459cdfbbebea6"
+      },
+      "image": {
+        "path": "screens/90e588fe1ecf4daabbd450a2c39e678d/90e588fe1ecf4daabbd450a2c39e678d.jpg",
+        "bytes": 968330,
+        "w": 3200,
+        "h": 5790,
+        "sha256": "ec93456e6a8d52c63ad3062d30badaa2840d4dce83c23c93eeb8545e9184a1ab"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "90e588fe1ecf4daabbd450a2c39e678d"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "927a47fb4ff24d0f959f17bca49c4c20",
+      "title": "Invoice Detail - Waive Match Exception Modal",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/927a47fb4ff24d0f959f17bca49c4c20/927a47fb4ff24d0f959f17bca49c4c20.html",
+        "bytes": 25503,
+        "sha256": "9787f5e53eeed0b98f3b7d3f017b6101f64c36d8f1cda707a309f444bae64946"
+      },
+      "image": {
+        "path": "screens/927a47fb4ff24d0f959f17bca49c4c20/927a47fb4ff24d0f959f17bca49c4c20.png",
+        "bytes": 689686,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "3f34b24e9b2d7e02d0411d9b7dcf8571162d1ff613b2d318e1aea065de9b887c"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "927a47fb4ff24d0f959f17bca49c4c20"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "0307135b617040b4bb1ada0b06b08fac",
+      "title": "Invoice Detail - Tier 2 Approval & Audit Trail",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 5460
+      },
+      "html": {
+        "path": "screens/0307135b617040b4bb1ada0b06b08fac/0307135b617040b4bb1ada0b06b08fac.html",
+        "bytes": 38733,
+        "sha256": "10324907a00fba949c76dbc48c9094d87e37e9c081bda79883c3463f3eb72e8a"
+      },
+      "image": {
+        "path": "screens/0307135b617040b4bb1ada0b06b08fac/0307135b617040b4bb1ada0b06b08fac.png",
+        "bytes": 1369510,
+        "w": 2560,
+        "h": 5460,
+        "sha256": "ac6761ce2b8e7b51704d24626385331e0d395b87f8234096c8c763bbfed2db63"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "0307135b617040b4bb1ada0b06b08fac"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "c39f249f16a049f6898e774449da1153",
+      "title": "Invoice Detail - Rejection & Vendor Dispute Workflow",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 4942
+      },
+      "html": {
+        "path": "screens/c39f249f16a049f6898e774449da1153/c39f249f16a049f6898e774449da1153.html",
+        "bytes": 38863,
+        "sha256": "1df720524e9293abf70dfd2b48c172abb6ddf136ff9849913f9849fb9cd28e4e"
+      },
+      "image": {
+        "path": "screens/c39f249f16a049f6898e774449da1153/c39f249f16a049f6898e774449da1153.png",
+        "bytes": 1253786,
+        "w": 2560,
+        "h": 4942,
+        "sha256": "90869d7adbf4551d3f417561b7813a81f920e357f757ba24be261ca66b5e157a"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "c39f249f16a049f6898e774449da1153"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "0845976106094bf7a8b1441a71c46ee2",
+      "title": "Invoice Detail - Reassign & Delegation Drawer",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/0845976106094bf7a8b1441a71c46ee2/0845976106094bf7a8b1441a71c46ee2.html",
+        "bytes": 20911,
+        "sha256": "fc6fec70339c4547ec52ff6b8c706b76e6e436dbea36897d04e2470fc1110a99"
+      },
+      "image": {
+        "path": "screens/0845976106094bf7a8b1441a71c46ee2/0845976106094bf7a8b1441a71c46ee2.png",
+        "bytes": 466597,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "cc7879eadf8322cac4d23eda13b506364c1e3507c7d382d2e79cb73cda60c1df"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "0845976106094bf7a8b1441a71c46ee2"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "bdb793f84b624ba6a18c90eaeb08e42b",
+      "title": "Invoice Detail - Approved & ERP Synchronized",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 5314
+      },
+      "html": {
+        "path": "screens/bdb793f84b624ba6a18c90eaeb08e42b/bdb793f84b624ba6a18c90eaeb08e42b.html",
+        "bytes": 31569,
+        "sha256": "a80cfc28ddc087488f73f0e8e61ee19572f93586146dc3e8322ddcc55e362d5c"
+      },
+      "image": {
+        "path": "screens/bdb793f84b624ba6a18c90eaeb08e42b/bdb793f84b624ba6a18c90eaeb08e42b.jpg",
+        "bytes": 263931,
+        "w": 3200,
+        "h": 2810,
+        "sha256": "8cc2daf36333d2e3e0bcd13eb3320e52d16f47c9dd6ec6bf719cc2b67fa2bab1"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "bdb793f84b624ba6a18c90eaeb08e42b"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "a00e4a852f7e48ba8bc6cdfbd88465b3",
+      "title": "Invoice Intake - Rotate Email Address Confirmation",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/a00e4a852f7e48ba8bc6cdfbd88465b3/a00e4a852f7e48ba8bc6cdfbd88465b3.html",
+        "bytes": 27264,
+        "sha256": "dcc05e2e8d6256f6c62953b6315144457cf8cca531105ff2d64752ae9664f82e"
+      },
+      "image": {
+        "path": "screens/a00e4a852f7e48ba8bc6cdfbd88465b3/a00e4a852f7e48ba8bc6cdfbd88465b3.png",
+        "bytes": 418700,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "b0977013ad133b6a78c840935f1d5010d6fc3df69b5335697baa1d53b5b6ad39"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "a00e4a852f7e48ba8bc6cdfbd88465b3"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "7a5a84fcb53a402da99fdc0ace09ac0a",
+      "title": "Invoice Intake - Strict Domain Allowlist & SPF Security",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 3532
+      },
+      "html": {
+        "path": "screens/7a5a84fcb53a402da99fdc0ace09ac0a/7a5a84fcb53a402da99fdc0ace09ac0a.html",
+        "bytes": 32668,
+        "sha256": "28b0363bf4ba9113796d1edad47f304600b5b975c438b9b3263ef1172d81b5c5"
+      },
+      "image": {
+        "path": "screens/7a5a84fcb53a402da99fdc0ace09ac0a/7a5a84fcb53a402da99fdc0ace09ac0a.png",
+        "bytes": 731890,
+        "w": 2560,
+        "h": 3532,
+        "sha256": "39d7687bab13501df4ddc52cd6de7db164c8468070cad9c339d63b51bf172131"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "7a5a84fcb53a402da99fdc0ace09ac0a"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "53ce72536ed4443e914ea38904c314cb",
+      "title": "Invoice Intake - Quarantine & Ingestion Exceptions Log",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/53ce72536ed4443e914ea38904c314cb/53ce72536ed4443e914ea38904c314cb.html",
+        "bytes": 37581,
+        "sha256": "e9cf6f34c2519194b985fc90a755aaf6fc00da7fdc3f2d4de3d268287de8f2ee"
+      },
+      "image": {
+        "path": "screens/53ce72536ed4443e914ea38904c314cb/53ce72536ed4443e914ea38904c314cb.png",
+        "bytes": 426166,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "dc27adbfc1d029501c073c59483860fcb276bcfed3f61fa7bdacd9095aca30bc"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "53ce72536ed4443e914ea38904c314cb"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "c320d80f0be24f8ba7adb819083506f8",
+      "title": "Invoice Intake - Add Whitelisted Domain Modal",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/c320d80f0be24f8ba7adb819083506f8/c320d80f0be24f8ba7adb819083506f8.html",
+        "bytes": 30694,
+        "sha256": "c4825f3acca73abbbb809c6f984bba28e7de8fc0fddee62cd8efa911b17aaeb2"
+      },
+      "image": {
+        "path": "screens/c320d80f0be24f8ba7adb819083506f8/c320d80f0be24f8ba7adb819083506f8.png",
+        "bytes": 441164,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "5ef40e4f83e859e4b587f1781e831c067fca1748be884de279a9982cc14cf264"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "c320d80f0be24f8ba7adb819083506f8"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "a9034ad713054b25b343dc9e78bee9a8",
+      "title": "Invoice Intake - Active Batch Upload & OCR Ingestion Drawer",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/a9034ad713054b25b343dc9e78bee9a8/a9034ad713054b25b343dc9e78bee9a8.html",
+        "bytes": 35042,
+        "sha256": "3ef952c28181c0d920347542362b2ed716c35933703451a44b7ea340f3379b83"
+      },
+      "image": {
+        "path": "screens/a9034ad713054b25b343dc9e78bee9a8/a9034ad713054b25b343dc9e78bee9a8.jpg",
+        "bytes": 129136,
+        "w": 3200,
+        "h": 2560,
+        "sha256": "6fb2849d2b865e09da582e72015d912dcc34ca5a2970f2f927dd6f4285101779"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "a9034ad713054b25b343dc9e78bee9a8"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "47ead7e413be4fee9e9c705057527299",
+      "title": "Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/47ead7e413be4fee9e9c705057527299/47ead7e413be4fee9e9c705057527299.html",
+        "bytes": 44162,
+        "sha256": "7fdc55ba9b2038136ac8121f7d02cb9af8aaf0b715c0a7d22c6487a5dcc46dc2"
+      },
+      "image": {
+        "path": "screens/47ead7e413be4fee9e9c705057527299/47ead7e413be4fee9e9c705057527299.png",
+        "bytes": 463927,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "8bd5d69453fd2b1cae2dc7b85eb331dc7e53a2e1a086a5165e53a98f4c22f190"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "47ead7e413be4fee9e9c705057527299"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "77bfaadd46f6422aa26fcc829f475474",
+      "title": "Invoice Intake - Batch Ingestion Paused & Worker Snapshot Drawer",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/77bfaadd46f6422aa26fcc829f475474/77bfaadd46f6422aa26fcc829f475474.html",
+        "bytes": 31250,
+        "sha256": "0fe7ce06e78fa99c3ed1cd5987681e6a2c6902e24916ef5d5d15d7c1a7fb33ab"
+      },
+      "image": {
+        "path": "screens/77bfaadd46f6422aa26fcc829f475474/77bfaadd46f6422aa26fcc829f475474.png",
+        "bytes": 468871,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "754f4a003c958bac0a4fd3cc11dba451baf8b2183bd8398fe949a7ab5ac0f3e9"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "77bfaadd46f6422aa26fcc829f475474"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "b0a65cb1e20c4f9590b1de55d5e00ae4",
+      "title": "Invoice Intake - Completed Batch Ingestion Summary & Hand-off Drawer",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/b0a65cb1e20c4f9590b1de55d5e00ae4/b0a65cb1e20c4f9590b1de55d5e00ae4.html",
+        "bytes": 27153,
+        "sha256": "bb60c723aa6698c09e40444a9a61e0ffcce66e2198e68d1f640829249af5d749"
+      },
+      "image": {
+        "path": "screens/b0a65cb1e20c4f9590b1de55d5e00ae4/b0a65cb1e20c4f9590b1de55d5e00ae4.png",
+        "bytes": 444925,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "a2c241891d1fc3c4d8b6c329f3a035820cd3b19f9a0f06612f74de6937dbf4cc"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "b0a65cb1e20c4f9590b1de55d5e00ae4"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "b98a1caf48f44478958b25056d97ad11",
+      "title": "Invoice Intake - Ingestion Rate Limit & Worker Congestion Drawer",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/b98a1caf48f44478958b25056d97ad11/b98a1caf48f44478958b25056d97ad11.html",
+        "bytes": 32267,
+        "sha256": "a4a822f72e71bf8e956da0fdef2d1c9d6fecace4813c074bf6712f20664451ef"
+      },
+      "image": {
+        "path": "screens/b98a1caf48f44478958b25056d97ad11/b98a1caf48f44478958b25056d97ad11.png",
+        "bytes": 490113,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "3e774e2de5837c0e86996ca731494d7b1f7b6277964d81a198274b56c794619e"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "b98a1caf48f44478958b25056d97ad11"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "08927eeb342d483198ccaa8867edcf61",
+      "title": "Invoice Intake - OCR Preprocessing & De-skew Repair Modal",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/08927eeb342d483198ccaa8867edcf61/08927eeb342d483198ccaa8867edcf61.html",
+        "bytes": 29007,
+        "sha256": "26a8a7385d718dd177d693c24d1910a4dbb7152f9467dfd3b76a662116234551"
+      },
+      "image": {
+        "path": "screens/08927eeb342d483198ccaa8867edcf61/08927eeb342d483198ccaa8867edcf61.png",
+        "bytes": 484366,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "883a283aeab6a5698ce49bcc2ad13edb4a4ccea23bfae3a2b3a86d91185acdb6"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "08927eeb342d483198ccaa8867edcf61"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "61d73617868641558dc6db07f29ee370",
+      "title": "Invoice Intake - Ingestion Quarantine & Dead-Letter Queue (DLQ)",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/61d73617868641558dc6db07f29ee370/61d73617868641558dc6db07f29ee370.html",
+        "bytes": 36573,
+        "sha256": "75cf8309764730d86338b5639d51cdf856b22a9bc4b3b82de4c0874697706571"
+      },
+      "image": {
+        "path": "screens/61d73617868641558dc6db07f29ee370/61d73617868641558dc6db07f29ee370.png",
+        "bytes": 400571,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "8d142cb0450802d82493a4bf056492703b458b7f070174145a911c99164e3d07"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-legacy-variant",
+      "same_title_ids": [
+        "61d73617868641558dc6db07f29ee370"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "partial-owner-or-contract-gate",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "9820ddc5a2fa4fc186ec305f58810cc5",
+      "title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 3924
+      },
+      "html": {
+        "path": "screens/9820ddc5a2fa4fc186ec305f58810cc5/9820ddc5a2fa4fc186ec305f58810cc5.html",
+        "bytes": 48944,
+        "sha256": "7bb7446bd2a37723fcf3a8543e4777240af46643e510c8219c0b7deeea5b2a48"
+      },
+      "image": {
+        "path": "screens/9820ddc5a2fa4fc186ec305f58810cc5/9820ddc5a2fa4fc186ec305f58810cc5.png",
+        "bytes": 1082725,
+        "w": 2560,
+        "h": 3924,
+        "sha256": "48b52fae61b6932d934ad73739d7bb2a1e83ef7bfe9af1e529d8d42529285ef4"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "unresolved-title-duplicate",
+      "same_title_ids": [
+        "9820ddc5a2fa4fc186ec305f58810cc5",
+        "e4bf45b708da482082c5c84ec256094c"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "e4bf45b708da482082c5c84ec256094c",
+      "title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2120
+      },
+      "html": {
+        "path": "screens/e4bf45b708da482082c5c84ec256094c/e4bf45b708da482082c5c84ec256094c.html",
+        "bytes": 33714,
+        "sha256": "bb56525ade88e6da71f4b9ab2892c8b713947eec8c14832acd9cd316f4b904e3"
+      },
+      "image": {
+        "path": "screens/e4bf45b708da482082c5c84ec256094c/e4bf45b708da482082c5c84ec256094c.png",
+        "bytes": 513976,
+        "w": 2560,
+        "h": 2120,
+        "sha256": "e599f5f61b301ca1b5f01e65050a0cb357483ff554246526bd62b152b8f5c0d1"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "unresolved-title-duplicate",
+      "same_title_ids": [
+        "9820ddc5a2fa4fc186ec305f58810cc5",
+        "e4bf45b708da482082c5c84ec256094c"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "582a6f87abfd4ecd9b622a8f006f1cea",
+      "title": "01_AP_Control_Center \u2014 First-Time Empty State",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/582a6f87abfd4ecd9b622a8f006f1cea/582a6f87abfd4ecd9b622a8f006f1cea.html",
+        "bytes": 15999,
+        "sha256": "e8d9967b2d675f543d4de5f22e14cc4c5d3c3488a0f84c03fe28fdb9def8816a"
+      },
+      "image": {
+        "path": "screens/582a6f87abfd4ecd9b622a8f006f1cea/582a6f87abfd4ecd9b622a8f006f1cea.png",
+        "bytes": 213959,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "43e64d6ac30d011e41f8aa6b749b72cb4dee67c187834b26249d04d6d7c4a6fd"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "582a6f87abfd4ecd9b622a8f006f1cea"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "f3b7bf7106a1409ebc136d1399a7f95c",
+      "title": "01_AP_Control_Center \u2014 Loading State",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/f3b7bf7106a1409ebc136d1399a7f95c/f3b7bf7106a1409ebc136d1399a7f95c.html",
+        "bytes": 21413,
+        "sha256": "a6034b62f3f22de0b09fc32f5157b6b420629a39ff9b75ca7ef171a4d570472d"
+      },
+      "image": {
+        "path": "screens/f3b7bf7106a1409ebc136d1399a7f95c/f3b7bf7106a1409ebc136d1399a7f95c.png",
+        "bytes": 377480,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "dfd551ed20b000309e4113c27c2a4ca0e9ea2aca8e940aea9afd829ebd60fff7"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "f3b7bf7106a1409ebc136d1399a7f95c"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "5714142681c84015ac9a0650204450b9",
+      "title": "01_AP_Control_Center \u2014 Stale Data Warning",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/5714142681c84015ac9a0650204450b9/5714142681c84015ac9a0650204450b9.html",
+        "bytes": 26192,
+        "sha256": "528b8cf75fe19eaee8dbbce22307a13ed9d2072f521f1238fc25c955ec290100"
+      },
+      "image": {
+        "path": "screens/5714142681c84015ac9a0650204450b9/5714142681c84015ac9a0650204450b9.png",
+        "bytes": 370180,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "4e2bcf9d0341a5af49474da95d76d12a1f4af1c15f4f3ac5d6f1cc029c395eb7"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "5714142681c84015ac9a0650204450b9"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "66c0d8b823ae47ba908296dc3e9d7c24",
+      "title": "01_AP_Control_Center \u2014 No Activity in Date Range",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/66c0d8b823ae47ba908296dc3e9d7c24/66c0d8b823ae47ba908296dc3e9d7c24.html",
+        "bytes": 19163,
+        "sha256": "15613d2d86f985ebb7540afe3a2c0ca9bd9a631101c901d71dddc746b88d4d2f"
+      },
+      "image": {
+        "path": "screens/66c0d8b823ae47ba908296dc3e9d7c24/66c0d8b823ae47ba908296dc3e9d7c24.png",
+        "bytes": 242330,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "3a7be526f5ea925f37014963124d6838254e0ae9b2bcd8289ab6fbf76b4abf71"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "66c0d8b823ae47ba908296dc3e9d7c24"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "cb1e65f9223a410aac41838009919afc",
+      "title": "01_AP_Control_Center \u2014 Populated Overview",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/cb1e65f9223a410aac41838009919afc/cb1e65f9223a410aac41838009919afc.html",
+        "bytes": 29591,
+        "sha256": "27258e96fcd947565afd0766d6588e7014ed10e62b44a9dc1eaff21ad7b07485"
+      },
+      "image": {
+        "path": "screens/cb1e65f9223a410aac41838009919afc/cb1e65f9223a410aac41838009919afc.png",
+        "bytes": 418664,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "f163184bbbc8f659d8ebff8b958d5adadddf2952098f5d17b95c257ffe170347"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "cb1e65f9223a410aac41838009919afc"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "1c921abe0c4341d989ef17efcb93d8c1",
+      "title": "01_AP_Control_Center \u2014 Summary Loading Failure",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/1c921abe0c4341d989ef17efcb93d8c1/1c921abe0c4341d989ef17efcb93d8c1.html",
+        "bytes": 22892,
+        "sha256": "24a21d8d90ed80480c6026f003c5260cd566426d3c8d3607460a9246a89c945a"
+      },
+      "image": {
+        "path": "screens/1c921abe0c4341d989ef17efcb93d8c1/1c921abe0c4341d989ef17efcb93d8c1.png",
+        "bytes": 336476,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "4d79b0537c2bb876e3b53de59ebc065df63ed6cc1e28a6fc5f79814bf57bb20b"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "1c921abe0c4341d989ef17efcb93d8c1"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "f0f4b56d4fa245c29016dacdfe91b69c",
+      "title": "01_AP_Control_Center \u2014 Permission Denied",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/f0f4b56d4fa245c29016dacdfe91b69c/f0f4b56d4fa245c29016dacdfe91b69c.html",
+        "bytes": 16181,
+        "sha256": "b82e2479c471cd3765ff604f868ff677462be5b51ec3357b5335cb2a144665b9"
+      },
+      "image": {
+        "path": "screens/f0f4b56d4fa245c29016dacdfe91b69c/f0f4b56d4fa245c29016dacdfe91b69c.png",
+        "bytes": 204951,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "7c51b72efde5a5500c3552b64ebec6065e71ed2edcbfc21440cd8f6f0326379c"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "f0f4b56d4fa245c29016dacdfe91b69c"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "8a8f338763ef4b30b338f2e637c21fe8",
+      "title": "01_AP_Control_Center \u2014 Recent Activity Expanded",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 3968
+      },
+      "html": {
+        "path": "screens/8a8f338763ef4b30b338f2e637c21fe8/8a8f338763ef4b30b338f2e637c21fe8.html",
+        "bytes": 41177,
+        "sha256": "1a23b4358394cbf49c55ca934391b61aa468d5889ac0941bb052181deb5f2648"
+      },
+      "image": {
+        "path": "screens/8a8f338763ef4b30b338f2e637c21fe8/8a8f338763ef4b30b338f2e637c21fe8.png",
+        "bytes": 816369,
+        "w": 2560,
+        "h": 3968,
+        "sha256": "15aa89b80c8d5b74d7e4069c15099826e40b75f90aaa680a26198a019dc8378d"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "8a8f338763ef4b30b338f2e637c21fe8"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "a5bb0086e64d4c738d2746d9813d73e8",
+      "title": "01_AP_Control_Center \u2014 Summary by Invoice Statuses",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2378
+      },
+      "html": {
+        "path": "screens/a5bb0086e64d4c738d2746d9813d73e8/a5bb0086e64d4c738d2746d9813d73e8.html",
+        "bytes": 33964,
+        "sha256": "a1da4f8f49189e266dc5b938668a94059a3928f20abc48e9be7baf388121f923"
+      },
+      "image": {
+        "path": "screens/a5bb0086e64d4c738d2746d9813d73e8/a5bb0086e64d4c738d2746d9813d73e8.png",
+        "bytes": 450505,
+        "w": 2560,
+        "h": 2378,
+        "sha256": "04c092d77589e111a19c937bd572778b89e53d058b49009bdbcb6f9bbd5294a3"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "a5bb0086e64d4c738d2746d9813d73e8"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "954fb855c0694a90b610a78ac580fc61",
+      "title": "02_Invoice_History \u2014 Populated All-Status Register",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/954fb855c0694a90b610a78ac580fc61/954fb855c0694a90b610a78ac580fc61.html",
+        "bytes": 35699,
+        "sha256": "0f460a0bbd3329b2ebef8742be2214e3d4a01a4dea3c20b553c9bc1de7923864"
+      },
+      "image": {
+        "path": "screens/954fb855c0694a90b610a78ac580fc61/954fb855c0694a90b610a78ac580fc61.png",
+        "bytes": 458824,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "c8d92a938f64f362ab5d7046e0f7206852b42d6b969160ad8cbb5ff1e82ab719"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "954fb855c0694a90b610a78ac580fc61"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "9d11f884287c4fc1b80d8cb46d1c7c8a",
+      "title": "02_Invoice_History \u2014 Search Results",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/9d11f884287c4fc1b80d8cb46d1c7c8a/9d11f884287c4fc1b80d8cb46d1c7c8a.html",
+        "bytes": 31509,
+        "sha256": "26a0dcec7af191a190d10e2cf5533525ced7eebc674b819b7d9d5844d4cbc927"
+      },
+      "image": {
+        "path": "screens/9d11f884287c4fc1b80d8cb46d1c7c8a/9d11f884287c4fc1b80d8cb46d1c7c8a.png",
+        "bytes": 319259,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "ae815ce17c2f50eff0c263481a6a4906aeb06d057c09c56c069e1529a651eb7b"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "9d11f884287c4fc1b80d8cb46d1c7c8a"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "b545dc7d7e9a43bdb61ee2c219014687",
+      "title": "02_Invoice_History \u2014 No Search Results",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/b545dc7d7e9a43bdb61ee2c219014687/b545dc7d7e9a43bdb61ee2c219014687.html",
+        "bytes": 20548,
+        "sha256": "0e459dd8c98374d7c7b34794c81e6eb846d7c768b01d70aaca22bc6c8e646b42"
+      },
+      "image": {
+        "path": "screens/b545dc7d7e9a43bdb61ee2c219014687/b545dc7d7e9a43bdb61ee2c219014687.png",
+        "bytes": 226499,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "5396c81b9367c906825797e4fbd67357935e03c219c816a55d3fcae8bb566dc7"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "b545dc7d7e9a43bdb61ee2c219014687"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "00fa383b1ca04ba59f0d868ce7e03ae7",
+      "title": "02_Invoice_History \u2014 No Invoices Available",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/00fa383b1ca04ba59f0d868ce7e03ae7/00fa383b1ca04ba59f0d868ce7e03ae7.html",
+        "bytes": 16194,
+        "sha256": "ba24aa1db9d81863f90347d9f8d43be922d97e80dbd52a52654e68cda7e7c2f8"
+      },
+      "image": {
+        "path": "screens/00fa383b1ca04ba59f0d868ce7e03ae7/00fa383b1ca04ba59f0d868ce7e03ae7.png",
+        "bytes": 204791,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "d601fb43d84df4b3427e84f9dc1b35c1ab051bd457dbcfd018dcd3fd8ab8a520"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "00fa383b1ca04ba59f0d868ce7e03ae7"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "eaf2b8cf412d43f4a8d7bfcdcf24c385",
+      "title": "02_Invoice_History \u2014 Status-Filtered Results",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/eaf2b8cf412d43f4a8d7bfcdcf24c385/eaf2b8cf412d43f4a8d7bfcdcf24c385.html",
+        "bytes": 31054,
+        "sha256": "c601150fbd05a40c604caaa2db304e26072694cc31206f7c9868ba171feb0044"
+      },
+      "image": {
+        "path": "screens/eaf2b8cf412d43f4a8d7bfcdcf24c385/eaf2b8cf412d43f4a8d7bfcdcf24c385.png",
+        "bytes": 411003,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "7be16c4ca4078bb2a17581f8160339a9705cfb4f38d34e85583fe7a5696635a6"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "eaf2b8cf412d43f4a8d7bfcdcf24c385"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "baf67bb44eee4c57b7a74dbdf96ae5a6",
+      "title": "02_Invoice_History \u2014 Loading State",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/baf67bb44eee4c57b7a74dbdf96ae5a6/baf67bb44eee4c57b7a74dbdf96ae5a6.html",
+        "bytes": 23263,
+        "sha256": "ec5e1fa67797281504626a43800117ee5f565a203ffd9bf9b8a8052615a5258d"
+      },
+      "image": {
+        "path": "screens/baf67bb44eee4c57b7a74dbdf96ae5a6/baf67bb44eee4c57b7a74dbdf96ae5a6.png",
+        "bytes": 234292,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "2e1831c47bc4cb4afbc4d4b9089ab99f97c4a3329711ccba9337a5e39bb48d75"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "baf67bb44eee4c57b7a74dbdf96ae5a6"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "355faba8a50141b6bbb5e3b7e5c12195",
+      "title": "02_Invoice_History \u2014 Date-Range Filtered Results",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/355faba8a50141b6bbb5e3b7e5c12195/355faba8a50141b6bbb5e3b7e5c12195.html",
+        "bytes": 35733,
+        "sha256": "dd85ca2841c2a3a407674dd22a44e0c2b21ae29a31a359860437645c6ff36e20"
+      },
+      "image": {
+        "path": "screens/355faba8a50141b6bbb5e3b7e5c12195/355faba8a50141b6bbb5e3b7e5c12195.png",
+        "bytes": 444534,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "d454787429389ed0a861439732dc25ab221d753d9c83d0adf0ab050ceffcf58c"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "355faba8a50141b6bbb5e3b7e5c12195"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "6886c039a7c4425cb81d32602a68e471",
+      "title": "02_Invoice_History \u2014 Filtered Empty State",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/6886c039a7c4425cb81d32602a68e471/6886c039a7c4425cb81d32602a68e471.html",
+        "bytes": 20883,
+        "sha256": "3d6d2ef5ed0a4fb462dc96ca6f43163cdd94400efe4391c3279ffc56fafa04db"
+      },
+      "image": {
+        "path": "screens/6886c039a7c4425cb81d32602a68e471/6886c039a7c4425cb81d32602a68e471.png",
+        "bytes": 259059,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "32da3cd0f56dd7f0f98366af7d717a876254875be1e2a511b7080ed57be29283"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "6886c039a7c4425cb81d32602a68e471"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "8ffd10a18f0c4422aaa8274681551172",
+      "title": "02_Invoice_History \u2014 Vendor-Filtered Results",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/8ffd10a18f0c4422aaa8274681551172/8ffd10a18f0c4422aaa8274681551172.html",
+        "bytes": 37799,
+        "sha256": "a969b60fc1d92d6f5764c0c51e5bd0c4d43fd60fdfe98830d22ce8954ef0fb15"
+      },
+      "image": {
+        "path": "screens/8ffd10a18f0c4422aaa8274681551172/8ffd10a18f0c4422aaa8274681551172.png",
+        "bytes": 513070,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "c3a68e05f4715a1591bf54353a1477dcd3a8e2c9da3caaa8428246b88e1a7541"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "8ffd10a18f0c4422aaa8274681551172"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "c9be865f47114eeaaff2df21964ab9e7",
+      "title": "02_Invoice_History \u2014 Pagination",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/c9be865f47114eeaaff2df21964ab9e7/c9be865f47114eeaaff2df21964ab9e7.html",
+        "bytes": 34996,
+        "sha256": "1b529c80e48a2098e0b08421b88833ef2f4fd6b76df7e95019aecbab2abb8ec2"
+      },
+      "image": {
+        "path": "screens/c9be865f47114eeaaff2df21964ab9e7/c9be865f47114eeaaff2df21964ab9e7.png",
+        "bytes": 417138,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "90da40372948990e5390dfd8bab703cf1b360e88e3ddca5628367e446f9a06c9"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "c9be865f47114eeaaff2df21964ab9e7"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "35195389e168497797ae51a140af8b29",
+      "title": "02_Invoice_History \u2014 Advanced Filters Expanded",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/35195389e168497797ae51a140af8b29/35195389e168497797ae51a140af8b29.html",
+        "bytes": 37211,
+        "sha256": "102e9251b21b3b36c5d03b42b8d1b68e8ac19e9a5fbca203d14f86a6a751c081"
+      },
+      "image": {
+        "path": "screens/35195389e168497797ae51a140af8b29/35195389e168497797ae51a140af8b29.png",
+        "bytes": 371953,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "cccd15a09e5b1f11ecd3ebbacb9c8fde0cf157e6df8de25f6820cecd3e590a56"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "35195389e168497797ae51a140af8b29"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "fc85de5edefa4072bafd895f939a0355",
+      "title": "02_Invoice_History \u2014 Loading Failure",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/fc85de5edefa4072bafd895f939a0355/fc85de5edefa4072bafd895f939a0355.html",
+        "bytes": 19508,
+        "sha256": "db6b7a85f6d53ef1231e80ab8d715b70407eb7ef524bc40e0dc4979be2510574"
+      },
+      "image": {
+        "path": "screens/fc85de5edefa4072bafd895f939a0355/fc85de5edefa4072bafd895f939a0355.png",
+        "bytes": 232992,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "935e78ced47195ac9d180984f7e4e8e98c5584cc899353402388f1b0c614182e"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "fc85de5edefa4072bafd895f939a0355"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "6de0a8bd85f04820af2583e7e7eaad4e",
+      "title": "02_Invoice_History \u2014 Permission Denied",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/6de0a8bd85f04820af2583e7e7eaad4e/6de0a8bd85f04820af2583e7e7eaad4e.html",
+        "bytes": 16499,
+        "sha256": "05dc419e1dfc32d195a4732946228b1b75224c523bc9bd967c41fc09e14217db"
+      },
+      "image": {
+        "path": "screens/6de0a8bd85f04820af2583e7e7eaad4e/6de0a8bd85f04820af2583e7e7eaad4e.png",
+        "bytes": 201713,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "0595e0bcfd2e5776143bcfa9c6c00a56de10ed08b54c7319a0097a74eea5ab0f"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "6de0a8bd85f04820af2583e7e7eaad4e"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "9226e6cef3da4e61917cf25f61785165",
+      "title": "02_Invoice_History \u2014 Cleared Filters and Restored Results",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/9226e6cef3da4e61917cf25f61785165/9226e6cef3da4e61917cf25f61785165.html",
+        "bytes": 32154,
+        "sha256": "d2dad493e30ef1b4b2ea89603c7c01a2a9a893a5bddeac1b67574bdc86f8505b"
+      },
+      "image": {
+        "path": "screens/9226e6cef3da4e61917cf25f61785165/9226e6cef3da4e61917cf25f61785165.png",
+        "bytes": 369017,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "8c46e2ef1d956662cf550f2479d34b509df1b056f27da564c2bea5a203766d2a"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/history",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "9226e6cef3da4e61917cf25f61785165"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "58e5ade3053643f08ebc6cbc8bf6a464",
+      "title": "03_Document_Intelligence_Correction \u2014 Document Uploaded (Processing)",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/58e5ade3053643f08ebc6cbc8bf6a464/58e5ade3053643f08ebc6cbc8bf6a464.html",
+        "bytes": 23453,
+        "sha256": "bf4aa78fc9fd66280236c3fdc57fd35502348978b8f190e16a7852e5b72c27ce"
+      },
+      "image": {
+        "path": "screens/58e5ade3053643f08ebc6cbc8bf6a464/58e5ade3053643f08ebc6cbc8bf6a464.png",
+        "bytes": 328917,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "772ff7aac0b0ee16ad409f328212c0ebeac49348ffe343caf9891dcbe6b2fce9"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "58e5ade3053643f08ebc6cbc8bf6a464"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "2d5c6df55d1b410392862b58d23b1261",
+      "title": "03_Document_Intelligence_Correction \u2014 Extraction in Progress",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/2d5c6df55d1b410392862b58d23b1261/2d5c6df55d1b410392862b58d23b1261.html",
+        "bytes": 28507,
+        "sha256": "6a1d90900c86c5065236ca76e518dc36e121c08c219eca2fa7f19d179decb81a"
+      },
+      "image": {
+        "path": "screens/2d5c6df55d1b410392862b58d23b1261/2d5c6df55d1b410392862b58d23b1261.png",
+        "bytes": 436310,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "e25fcbedd32e257bb5dbb9257d91fc7f06b48eaaa8d957e26521c0f5991dbde2"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "2d5c6df55d1b410392862b58d23b1261"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "06086f005e1b432b92927d9b40ace393",
+      "title": "03_Document_Intelligence_Correction \u2014 Populated Extraction Results",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/06086f005e1b432b92927d9b40ace393/06086f005e1b432b92927d9b40ace393.html",
+        "bytes": 33139,
+        "sha256": "e3e1b4b1b90c8b3dec2c0ce707a01d46a1f5a2ad8030f64f27f86741dc07bf23"
+      },
+      "image": {
+        "path": "screens/06086f005e1b432b92927d9b40ace393/06086f005e1b432b92927d9b40ace393.png",
+        "bytes": 423494,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "6df3cc1502d0ca194a2f9d3c3dffa6c61946f11cf6fa196099735a93f0863d77"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "06086f005e1b432b92927d9b40ace393"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "1582fc7004914666987edbaf11e1276d",
+      "title": "03_Document_Intelligence_Correction \u2014 Low-Confidence Fields",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/1582fc7004914666987edbaf11e1276d/1582fc7004914666987edbaf11e1276d.html",
+        "bytes": 36296,
+        "sha256": "beb6f3a40fe990d47c1d2dc29eb083616cc0e42e0352aba52c71307609529722"
+      },
+      "image": {
+        "path": "screens/1582fc7004914666987edbaf11e1276d/1582fc7004914666987edbaf11e1276d.png",
+        "bytes": 488652,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "b1f204186bd09b8af5e50ca36b020622d90a2d75a21885615703a04725aee7c6"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "1582fc7004914666987edbaf11e1276d"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "9a8c4916648144f3b17f05368f8854ed",
+      "title": "03_Document_Intelligence_Correction \u2014 Document Preview Unavailable",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/9a8c4916648144f3b17f05368f8854ed/9a8c4916648144f3b17f05368f8854ed.html",
+        "bytes": 26626,
+        "sha256": "6db0ee8000de17d45e630ca6c32357ed4ea7351b6f1412fb188383996e04dd6f"
+      },
+      "image": {
+        "path": "screens/9a8c4916648144f3b17f05368f8854ed/9a8c4916648144f3b17f05368f8854ed.png",
+        "bytes": 377354,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "63352805fd8ba5d155f8d6a86a6a475943198e74ae4a84d48ada8a305e734419"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "9a8c4916648144f3b17f05368f8854ed"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "0b385b15df064331a340c74af33fb813",
+      "title": "03_Document_Intelligence_Correction \u2014 Manual Correction Mode",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/0b385b15df064331a340c74af33fb813/0b385b15df064331a340c74af33fb813.html",
+        "bytes": 32382,
+        "sha256": "a73bd2d337f79004b0c9882c473e45a725cd92e2973f62d3ac95da584aa7cc3d"
+      },
+      "image": {
+        "path": "screens/0b385b15df064331a340c74af33fb813/0b385b15df064331a340c74af33fb813.png",
+        "bytes": 474909,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "2529efd3b1d7801e110c3f6cf7656bb8747d0cf34a21853bee10446a27ac2a3b"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "0b385b15df064331a340c74af33fb813"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "2b7d83259d744a99a3115bb096260069",
+      "title": "03_Document_Intelligence_Correction \u2014 Document Preview Link Expired",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/2b7d83259d744a99a3115bb096260069/2b7d83259d744a99a3115bb096260069.html",
+        "bytes": 26775,
+        "sha256": "1ef8141ff987baf7e430035d7a64fac9ec55139db3d0d16001ef7305ef7580ea"
+      },
+      "image": {
+        "path": "screens/2b7d83259d744a99a3115bb096260069/2b7d83259d744a99a3115bb096260069.png",
+        "bytes": 392748,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "715c04a68895f8460af6bcc319c6dbf141a9d275d34fdb1e9391b21cd0597d02"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "2b7d83259d744a99a3115bb096260069"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "4582eb6771554a739f690b8758e84de6",
+      "title": "03_Document_Intelligence_Correction \u2014 Incomplete Required Fields",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/4582eb6771554a739f690b8758e84de6/4582eb6771554a739f690b8758e84de6.html",
+        "bytes": 29398,
+        "sha256": "dd1d6d2972c44b193a073774392b00857013e708ea5dbff47583a2048a1c99af"
+      },
+      "image": {
+        "path": "screens/4582eb6771554a739f690b8758e84de6/4582eb6771554a739f690b8758e84de6.png",
+        "bytes": 432253,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "708409ad7cd1bb6a4e87870aeec65055d2221ae20b6d8672c3837880d7f69b29"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "4582eb6771554a739f690b8758e84de6"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "9d7ea7356a6045c89fa0869d1a8c9ef6",
+      "title": "03_Document_Intelligence_Correction \u2014 Individual Field Being Edited",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/9d7ea7356a6045c89fa0869d1a8c9ef6/9d7ea7356a6045c89fa0869d1a8c9ef6.html",
+        "bytes": 29759,
+        "sha256": "6382aa5d5f0e5ba7c184f0beae81e5f047e09fd9d49b4e3df83080c71a886c00"
+      },
+      "image": {
+        "path": "screens/9d7ea7356a6045c89fa0869d1a8c9ef6/9d7ea7356a6045c89fa0869d1a8c9ef6.png",
+        "bytes": 398934,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "fb09b0f06c99965bad71334c13318be45ceea894fc8de6bbe8239d3afb130854"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "9d7ea7356a6045c89fa0869d1a8c9ef6"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "c406c65564cc4711825d5b6a05695581",
+      "title": "03_Document_Intelligence_Correction \u2014 Validation Errors After Correction",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/c406c65564cc4711825d5b6a05695581/c406c65564cc4711825d5b6a05695581.html",
+        "bytes": 28820,
+        "sha256": "040ef233245a22340b303c8714306fd457b5408e25dfe9476cb39f8ca2a0067a"
+      },
+      "image": {
+        "path": "screens/c406c65564cc4711825d5b6a05695581/c406c65564cc4711825d5b6a05695581.png",
+        "bytes": 406526,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "16599480e648d6127a3ce8c716ed6d12369399a365f3bc78b16b69c702c306f7"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "c406c65564cc4711825d5b6a05695581"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "48e54de1608945afa19ea6f7c432f76f",
+      "title": "03_Document_Intelligence_Correction \u2014 Saving Corrections in Progress",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/48e54de1608945afa19ea6f7c432f76f/48e54de1608945afa19ea6f7c432f76f.html",
+        "bytes": 26335,
+        "sha256": "6448a93230c47495664e58f85e60349efffc204e556a8e7de32e70599b089b2a"
+      },
+      "image": {
+        "path": "screens/48e54de1608945afa19ea6f7c432f76f/48e54de1608945afa19ea6f7c432f76f.png",
+        "bytes": 404638,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "17827de7f75ad7d8e9b9d84ac90c3a7ffd8871cd9ad87ccac0c971c5b9f33a6d"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "48e54de1608945afa19ea6f7c432f76f"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "69ddf201b2fe4b4b9b74304774f09c4d",
+      "title": "03_Document_Intelligence_Correction \u2014 Correction Save Failed",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/69ddf201b2fe4b4b9b74304774f09c4d/69ddf201b2fe4b4b9b74304774f09c4d.html",
+        "bytes": 33839,
+        "sha256": "0f2978a7b25b051a38b7211c490193445181ebd21aee8bd7a51ef56f37eaac87"
+      },
+      "image": {
+        "path": "screens/69ddf201b2fe4b4b9b74304774f09c4d/69ddf201b2fe4b4b9b74304774f09c4d.png",
+        "bytes": 486091,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "886c137b410cf29c9f5dbcc5996ef595ff51272e237c9bba2f0ab3c06c6ee9f8"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "69ddf201b2fe4b4b9b74304774f09c4d"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "4cc5551b3a1e40e8a41cec9a4ac17aec",
+      "title": "03_Document_Intelligence_Correction \u2014 Correction Save Successful",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/4cc5551b3a1e40e8a41cec9a4ac17aec/4cc5551b3a1e40e8a41cec9a4ac17aec.html",
+        "bytes": 28512,
+        "sha256": "ed53592902b0fbbac3be800545e883da51be04042073c066d59091d9a3aa9fec"
+      },
+      "image": {
+        "path": "screens/4cc5551b3a1e40e8a41cec9a4ac17aec/4cc5551b3a1e40e8a41cec9a4ac17aec.png",
+        "bytes": 470953,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "bd7b275e0a3524f4faac18c1795e952a10297526b2bdfa9a7eb8f9932cba212b"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "4cc5551b3a1e40e8a41cec9a4ac17aec"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "e14f96eb524b4b79b87ca4f1cd76e095",
+      "title": "03_Document_Intelligence_Correction \u2014 Duplicate Document Detected",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/e14f96eb524b4b79b87ca4f1cd76e095/e14f96eb524b4b79b87ca4f1cd76e095.html",
+        "bytes": 31726,
+        "sha256": "f1fdb37da744f5ddc5554d38e4750e5fd6a6c7a17c5819bcd2b7c36f0aea2ab8"
+      },
+      "image": {
+        "path": "screens/e14f96eb524b4b79b87ca4f1cd76e095/e14f96eb524b4b79b87ca4f1cd76e095.png",
+        "bytes": 462683,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "11f93b4a7e3c89ce4a2661e0ac1fec3b7eccfba2297f638ad48b3dc678e6d54e"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "e14f96eb524b4b79b87ca4f1cd76e095"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "fa747d2c473949cfa1e93a433d025eef",
+      "title": "03_Document_Intelligence_Correction \u2014 Ready for AP Handoff",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/fa747d2c473949cfa1e93a433d025eef/fa747d2c473949cfa1e93a433d025eef.html",
+        "bytes": 28235,
+        "sha256": "49250162bc3382311458f144c2ee69e180d9a4f2046f0bf7f32d45ce9549c079"
+      },
+      "image": {
+        "path": "screens/fa747d2c473949cfa1e93a433d025eef/fa747d2c473949cfa1e93a433d025eef.png",
+        "bytes": 459018,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "c48c818533277904b3e820ac75a5466c10e9e2776c23d72e843c9ca8822d577f"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "fa747d2c473949cfa1e93a433d025eef"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "1e6f5d989a2f475780abd8a852ad9acd",
+      "title": "03_Document_Intelligence_Correction \u2014 Document Not Found",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/1e6f5d989a2f475780abd8a852ad9acd/1e6f5d989a2f475780abd8a852ad9acd.html",
+        "bytes": 7797,
+        "sha256": "85b1e7a9e7e6b0b17a9f52e8e0c00af96ac9a12668ead0f77ff80c5267283bae"
+      },
+      "image": {
+        "path": "screens/1e6f5d989a2f475780abd8a852ad9acd/1e6f5d989a2f475780abd8a852ad9acd.png",
+        "bytes": 126516,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "378655eaa207dc2f77845b7b7ef350197f2ad39eb509d36b6d18a4bf930c8ae4"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "1e6f5d989a2f475780abd8a852ad9acd"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "ed9d3925e6ad4c649da95fb71cb21ef0",
+      "title": "03_Document_Intelligence_Correction \u2014 Document Retrieval Failed",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/ed9d3925e6ad4c649da95fb71cb21ef0/ed9d3925e6ad4c649da95fb71cb21ef0.html",
+        "bytes": 17524,
+        "sha256": "edf4da4d84caf610bbb9903c258d8391f43e1beaac978a2c671e63c2ff610d14"
+      },
+      "image": {
+        "path": "screens/ed9d3925e6ad4c649da95fb71cb21ef0/ed9d3925e6ad4c649da95fb71cb21ef0.png",
+        "bytes": 199192,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "bae5a553aa6d635460d947ce8cb7643547ff96ddfb19d7bb5dd5012a7f780c83"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "ed9d3925e6ad4c649da95fb71cb21ef0"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "d04e573adfe04c208c6f483742e4729e",
+      "title": "04_AP_Exception_Investigation \u2014 Exception Detail with Evidence",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/d04e573adfe04c208c6f483742e4729e/d04e573adfe04c208c6f483742e4729e.html",
+        "bytes": 30366,
+        "sha256": "f12ae6d5fab27ea2b2860c357cf3860e42dfc7dd9ef71f84a2ea253eb347fe9e"
+      },
+      "image": {
+        "path": "screens/d04e573adfe04c208c6f483742e4729e/d04e573adfe04c208c6f483742e4729e.png",
+        "bytes": 570946,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "56b56d687fa4a696f68e6ae955af15ccceb129e667dbedde48867029e18fca71"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap/exceptions",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "d04e573adfe04c208c6f483742e4729e"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "ce3aa47a72614eedbe679a62be4c4da9",
+      "title": "04_AP_Exception_Investigation \u2014 Exception Successfully Resolved",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/ce3aa47a72614eedbe679a62be4c4da9/ce3aa47a72614eedbe679a62be4c4da9.html",
+        "bytes": 29382,
+        "sha256": "41e728b0e772aaa345bf1d6b8f59526a218cb24cd1bff100c6d46bd604049a36"
+      },
+      "image": {
+        "path": "screens/ce3aa47a72614eedbe679a62be4c4da9/ce3aa47a72614eedbe679a62be4c4da9.png",
+        "bytes": 538611,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "495151d3c67d17f6f57527ea92f7ae276b3c3f2b40302303da65d6f8145ad0ea"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap/exceptions",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "ce3aa47a72614eedbe679a62be4c4da9"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "5ee51e2b22b24ed5abe571c18562dcff",
+      "title": "04_AP_Exception_Investigation \u2014 Exception Investigation Queue",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/5ee51e2b22b24ed5abe571c18562dcff/5ee51e2b22b24ed5abe571c18562dcff.html",
+        "bytes": 34084,
+        "sha256": "7c212279f6bce481880f6e768f2dbd43d46662bba0023b75c43b6546d94e79b1"
+      },
+      "image": {
+        "path": "screens/5ee51e2b22b24ed5abe571c18562dcff/5ee51e2b22b24ed5abe571c18562dcff.png",
+        "bytes": 421264,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "0099c4537d89320b9a62674a0d566ed895cbaebc60c6644f720f72db61bc2180"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap/exceptions",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "5ee51e2b22b24ed5abe571c18562dcff"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "53908113862c4ba6b78f055097e1d8eb",
+      "title": "04_AP_Exception_Investigation \u2014 Exception Already Resolved",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/53908113862c4ba6b78f055097e1d8eb/53908113862c4ba6b78f055097e1d8eb.html",
+        "bytes": 25133,
+        "sha256": "4af8b6702f207888a6c821fa861cccca6bcab40fc40220145f2065b3d7f32247"
+      },
+      "image": {
+        "path": "screens/53908113862c4ba6b78f055097e1d8eb/53908113862c4ba6b78f055097e1d8eb.png",
+        "bytes": 475127,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "a5ad98c44c261b36f56045dea7a9716d6f72144307d2a4d2e97609c80dee8f00"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap/exceptions",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "53908113862c4ba6b78f055097e1d8eb"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "5c6b9564c6d6451c8f455d70a462223a",
+      "title": "04_AP_Exception_Investigation \u2014 Stale Exception State",
+      "type": "DESIGN",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "html": {
+        "path": "screens/5c6b9564c6d6451c8f455d70a462223a/5c6b9564c6d6451c8f455d70a462223a.html",
+        "bytes": 24557,
+        "sha256": "e014f5ee85c6a313c9986a6919400aa9567264025673c83cbb2fd2db80184e15"
+      },
+      "image": {
+        "path": "screens/5c6b9564c6d6451c8f455d70a462223a/5c6b9564c6d6451c8f455d70a462223a.png",
+        "bytes": 616952,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "d5df3b7715ab8cf94dd2ab0f1e47b09541996ec19a8bdf99d64e430fd5869fb7"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap/exceptions",
+      "reference_class": "canonical-family-state",
+      "same_title_ids": [
+        "5c6b9564c6d6451c8f455d70a462223a"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "032358c241c843fd8ba4058c57725655",
+      "title": "Mobile Document Intelligence \u2014 Capture Review",
+      "type": "DESIGN",
+      "declared": {
+        "w": 780,
+        "h": 1990
+      },
+      "html": {
+        "path": "screens/032358c241c843fd8ba4058c57725655/032358c241c843fd8ba4058c57725655.html",
+        "bytes": 19039,
+        "sha256": "c0210a8bf4b33dc945f11258b730474fa19343fefdcdefe853b62700b67f3b85"
+      },
+      "image": {
+        "path": "screens/032358c241c843fd8ba4058c57725655/032358c241c843fd8ba4058c57725655.png",
+        "bytes": 90639,
+        "w": 780,
+        "h": 1688,
+        "sha256": "a9ce8719ba9fe58e8332530c99527318aabd85cfc5469669e72ca2688d883af4"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]",
+      "reference_class": "approved-mobile-variant",
+      "same_title_ids": [
+        "032358c241c843fd8ba4058c57725655"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "e595c8502a484eba907cf9b78b4781c5",
+      "title": "Mobile AP Exception Triage",
+      "type": "DESIGN",
+      "declared": {
+        "w": 780,
+        "h": 1768
+      },
+      "html": {
+        "path": "screens/e595c8502a484eba907cf9b78b4781c5/e595c8502a484eba907cf9b78b4781c5.html",
+        "bytes": 15528,
+        "sha256": "0a9b48e152bd038b5844f66930c58a61a08af169350e72c9dee1846e84daf317"
+      },
+      "image": {
+        "path": "screens/e595c8502a484eba907cf9b78b4781c5/e595c8502a484eba907cf9b78b4781c5.png",
+        "bytes": 101230,
+        "w": 780,
+        "h": 1688,
+        "sha256": "6e0d97afb1862110ec826122c0bc7bc0c8dc85c5ff1b4c9e7e52ec8cad6c68fa"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/ap/exceptions",
+      "reference_class": "approved-mobile-variant",
+      "same_title_ids": [
+        "e595c8502a484eba907cf9b78b4781c5"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "c891862d04d243b2a4d1166e0832eeeb",
+      "title": "Mobile Approval Decision \u2014 Invoice",
+      "type": "DESIGN",
+      "declared": {
+        "w": 780,
+        "h": 1768
+      },
+      "html": {
+        "path": "screens/c891862d04d243b2a4d1166e0832eeeb/c891862d04d243b2a4d1166e0832eeeb.html",
+        "bytes": 17898,
+        "sha256": "98fc43289c10f6379b6f9eecde92aa6c43945266a46fb06609e49b70d390432f"
+      },
+      "image": {
+        "path": "screens/c891862d04d243b2a4d1166e0832eeeb/c891862d04d243b2a4d1166e0832eeeb.png",
+        "bytes": 101716,
+        "w": 780,
+        "h": 1688,
+        "sha256": "80814de9dd4e51d314b32f02cdd84c3aebac98029d1076bfef38620f782cb912"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-mobile-variant",
+      "same_title_ids": [
+        "c891862d04d243b2a4d1166e0832eeeb"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "bb37b577ceca435fb95aa77298a6abd6",
+      "title": "Mobile Invoice Upload & Intake",
+      "type": "DESIGN",
+      "declared": {
+        "w": 780,
+        "h": 2310
+      },
+      "html": {
+        "path": "screens/bb37b577ceca435fb95aa77298a6abd6/bb37b577ceca435fb95aa77298a6abd6.html",
+        "bytes": 15666,
+        "sha256": "ee02c09fbd729282e715291cefb5f99aca093460c7944f339da6c383343d666b"
+      },
+      "image": {
+        "path": "screens/bb37b577ceca435fb95aa77298a6abd6/bb37b577ceca435fb95aa77298a6abd6.png",
+        "bytes": 103878,
+        "w": 780,
+        "h": 1688,
+        "sha256": "5caa8a38e2c4fcd586f62e114df114a0b23e2a5408b43fc40a8776cf7d9e15d1"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/upload",
+      "reference_class": "approved-mobile-variant",
+      "same_title_ids": [
+        "bb37b577ceca435fb95aa77298a6abd6"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    },
+    {
+      "screen_id": "3580985ba89a4de589952b5b52c02f20",
+      "title": "Mobile Invoice Detail \u2014 AP Processing",
+      "type": "DESIGN",
+      "declared": {
+        "w": 780,
+        "h": 2910
+      },
+      "html": {
+        "path": "screens/3580985ba89a4de589952b5b52c02f20/3580985ba89a4de589952b5b52c02f20.html",
+        "bytes": 24438,
+        "sha256": "dbdad1c213a4288575a2718c0658045347d4019fa7536a9feb8fec3519cd425a"
+      },
+      "image": {
+        "path": "screens/3580985ba89a4de589952b5b52c02f20/3580985ba89a4de589952b5b52c02f20.png",
+        "bytes": 103404,
+        "w": 780,
+        "h": 1688,
+        "sha256": "4efbffe673bf342d74d6b571bf67ff39ccc8110e55b6958b0b7b968347ae540e"
+      },
+      "owner": "Hermes",
+      "route": "/dashboard/document/[id]/ap-processing",
+      "reference_class": "approved-mobile-variant",
+      "same_title_ids": [
+        "3580985ba89a4de589952b5b52c02f20"
+      ],
+      "implementation_status": "pending",
+      "visual_status": "not-verified",
+      "functional_status": "not-verified",
+      "capability_status": "requires-contract-verification",
+      "source_commit": null,
+      "evidence": [],
+      "open_discrepancies": []
+    }
+  ]
+}

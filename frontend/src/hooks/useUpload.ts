@@ -125,7 +125,7 @@ export type UseBatchUploadResult = {
    SINGLE UPLOAD
    ============================================================ */
 
-export function useUpload(): UseUploadResult {
+export function useUpload(options?: { onUploaded?: (document: UploadResponse) => void }): UseUploadResult {
   const router =
     useRouter();
 
@@ -217,7 +217,8 @@ export function useUpload(): UseUploadResult {
               : "Document received. Review it to choose AI Analysis or AP Automation.",
           );
 
-          router.push("/dashboard/history");
+          if (options?.onUploaded) options.onUploaded(data);
+          else router.push("/dashboard/history");
         },
 
       onError:
@@ -355,7 +356,7 @@ export function useUpload(): UseUploadResult {
    BATCH UPLOAD
    ============================================================ */
 
-export function useBatchUpload(): UseBatchUploadResult {
+export function useBatchUpload(options?: { stayOnPage?: boolean }): UseBatchUploadResult {
   const router = useRouter();
   const queryClient =
     useQueryClient();
@@ -510,9 +511,9 @@ export function useBatchUpload(): UseBatchUploadResult {
                 1
                   ? ""
                   : "s"
-              } received. Opening document history.`,
+              } received.${options?.stayOnPage ? " Review their processing status below." : " Opening document history."}`,
             );
-            router.push("/dashboard/history");
+            if (!options?.stayOnPage) router.push("/dashboard/history");
             return;
           }
 
@@ -530,7 +531,7 @@ export function useBatchUpload(): UseBatchUploadResult {
             `${data.accepted} of ${data.total} uploaded. The completed and loading documents are now in History.`,
             { icon: "⚠️" },
           );
-          router.push("/dashboard/history");
+          if (!options?.stayOnPage) router.push("/dashboard/history");
         },
 
       onError:
