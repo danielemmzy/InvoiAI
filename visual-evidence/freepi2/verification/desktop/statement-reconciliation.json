@@ -1,0 +1,44 @@
+{
+  "slug": "statement-reconciliation",
+  "group": "desktop",
+  "route": "/dashboard/vendors?state=statement&vendor=v-apex",
+  "stitch_screen_id": "354f54732a1f4b77ac48a87f48c4c012",
+  "stitch_title": "Suppliers Directory - Statement Reconciliation & Ledger Matching",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Suppliers Directory"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 17.934,
+    "percent_pixels_over_24": 13.62,
+    "percent_pixels_over_64": 12.02,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 149.305
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 54.333
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 32.619
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/statement-reconciliation.png",
+    "stitch_reference": "stitch-references/desktop/statement-reconciliation.png",
+    "overlay": "comparisons/desktop/statement-reconciliation-overlay.png",
+    "pixel_difference": "comparisons/desktop/statement-reconciliation-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/statement-reconciliation-side-by-side.png"
+  }
+}

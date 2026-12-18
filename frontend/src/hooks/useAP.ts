@@ -256,6 +256,71 @@ export function useVendorsList(filters?: { search?: string; risk_level?: string 
   return useQuery({ queryKey: key, queryFn: () => apDashboardApi.listVendors(filters), enabled, staleTime: 30_000 });
 }
 
+export function useVendorDetail(vendorId: string | null) {
+  const { key, enabled } = useWorkspaceKey("vendor-detail", vendorId ?? undefined);
+  return useQuery({
+    queryKey: key,
+    queryFn: () => apDashboardApi.getVendor(vendorId!),
+    enabled: enabled && !!vendorId,
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+export function useCreateVendor() {
+  const qc = useQueryClient();
+  const { ws } = useWorkspaceKey();
+  return useMutation({
+    mutationFn: (body: import("@/api/ap").VendorCreateInput) => apDashboardApi.createVendor(body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      void qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      void ws;
+      toast.success("Supplier master record created.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not create this supplier.")),
+  });
+}
+
+export function useUpdateVendor(vendorId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: import("@/api/ap").VendorUpdateInput) => apDashboardApi.updateVendor(vendorId, body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendor-detail", vendorId] });
+      qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      toast.success("Supplier record updated.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not update this supplier.")),
+  });
+}
+
+export function useBlockVendor(vendorId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (reason: string) => apDashboardApi.blockVendor(vendorId, reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendor-detail", vendorId] });
+      qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      toast.success("Supplier blocked.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not block this supplier.")),
+  });
+}
+
+export function useUnblockVendor(vendorId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => apDashboardApi.unblockVendor(vendorId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendor-detail", vendorId] });
+      qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      toast.success("Supplier block removed.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not unblock this supplier.")),
+  });
+}
+
 /* ════════════════════════════════════════════════════════════
    AP Workflow Engine — routing rules, approval groups, payment
    queue/authorization, payment instructions, invoice comments,

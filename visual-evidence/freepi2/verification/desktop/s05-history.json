@@ -1,0 +1,44 @@
+{
+  "slug": "s05-history",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-history?tab=invoices",
+  "stitch_screen_id": "4eb9a11590d043a2a196a387503257de",
+  "stitch_title": "05_Supplier_Profile — Related Invoice History",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Apex Industrial Supply Co."
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 8.022,
+    "percent_pixels_over_24": 5.06,
+    "percent_pixels_over_64": 4.04,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 66.783
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 24.303
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 14.59
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s05-history.png",
+    "stitch_reference": "stitch-references/desktop/s05-history.png",
+    "overlay": "comparisons/desktop/s05-history-overlay.png",
+    "pixel_difference": "comparisons/desktop/s05-history-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s05-history-side-by-side.png"
+  }
+}

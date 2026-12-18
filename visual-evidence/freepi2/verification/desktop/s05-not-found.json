@@ -1,0 +1,48 @@
+{
+  "slug": "s05-not-found",
+  "group": "desktop",
+  "route": "/dashboard/vendors/missing",
+  "stitch_screen_id": "cba80974bbff4e13a138105683c4e57a",
+  "stitch_title": "05_Supplier_Profile — Supplier Not Found",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Supplier not found"
+  },
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "metrics": {
+    "mean_absolute_channel_difference": 5.382,
+    "percent_pixels_over_24": 3.22,
+    "percent_pixels_over_64": 2.78,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 44.802
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 16.304
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 9.788
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s05-not-found.png",
+    "stitch_reference": "stitch-references/desktop/s05-not-found.png",
+    "overlay": "comparisons/desktop/s05-not-found-overlay.png",
+    "pixel_difference": "comparisons/desktop/s05-not-found-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s05-not-found-side-by-side.png"
+  }
+}

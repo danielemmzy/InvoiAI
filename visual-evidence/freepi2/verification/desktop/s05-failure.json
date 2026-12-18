@@ -1,0 +1,48 @@
+{
+  "slug": "s05-failure",
+  "group": "desktop",
+  "route": "/dashboard/vendors/failure",
+  "stitch_screen_id": "c332a47c59d5490e9937bd375903f85d",
+  "stitch_title": "05_Supplier_Profile — Load Failure",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Unable to load supplier profile"
+  },
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "metrics": {
+    "mean_absolute_channel_difference": 4.634,
+    "percent_pixels_over_24": 2.65,
+    "percent_pixels_over_64": 2.25,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 38.579
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 14.039
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 8.428
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s05-failure.png",
+    "stitch_reference": "stitch-references/desktop/s05-failure.png",
+    "overlay": "comparisons/desktop/s05-failure-overlay.png",
+    "pixel_difference": "comparisons/desktop/s05-failure-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s05-failure-side-by-side.png"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "s06-no-receipts",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders/po-99415?state=no-receipts",
+  "stitch_screen_id": "593b028a935947feb6e3a600ed622e42",
+  "stitch_title": "06_Purchase_Order_Detail — No Receipts Recorded",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Purchase Order"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 11.187,
+    "percent_pixels_over_24": 6.67,
+    "percent_pixels_over_64": 5.8,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 93.136
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 33.893
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 20.348
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s06-no-receipts.png",
+    "stitch_reference": "stitch-references/desktop/s06-no-receipts.png",
+    "overlay": "comparisons/desktop/s06-no-receipts-overlay.png",
+    "pixel_difference": "comparisons/desktop/s06-no-receipts-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s06-no-receipts-side-by-side.png"
+  }
+}

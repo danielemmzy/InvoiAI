@@ -1,0 +1,44 @@
+{
+  "slug": "s05-populated",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-populated",
+  "stitch_screen_id": "06b7ea039d6347b6a168bdd47ad58f40",
+  "stitch_title": "05_Supplier_Profile — Populated",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Apex Industrial Supply Co."
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 7.338,
+    "percent_pixels_over_24": 4.27,
+    "percent_pixels_over_64": 3.45,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 61.087
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 22.23
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 13.346
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s05-populated.png",
+    "stitch_reference": "stitch-references/desktop/s05-populated.png",
+    "overlay": "comparisons/desktop/s05-populated-overlay.png",
+    "pixel_difference": "comparisons/desktop/s05-populated-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s05-populated-side-by-side.png"
+  }
+}

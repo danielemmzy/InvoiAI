@@ -1,0 +1,44 @@
+{
+  "slug": "po-receipts-evidence-v2",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders",
+  "stitch_screen_id": "94ceef3a690d4482bd8fc51134b91eba",
+  "stitch_title": "Purchase Orders & Receipts Evidence",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 4206
+  },
+  "capture": {
+    "viewport_css": "1280x2103",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Purchase Orders & Receipts Evidence"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 13.04,
+    "percent_pixels_over_24": 7.3,
+    "percent_pixels_over_64": 6.24,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 108.603
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 39.513
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 23.711
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/po-receipts-evidence-v2.png",
+    "stitch_reference": "stitch-references/desktop/po-receipts-evidence-v2.png",
+    "overlay": "comparisons/desktop/po-receipts-evidence-v2-overlay.png",
+    "pixel_difference": "comparisons/desktop/po-receipts-evidence-v2-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/po-receipts-evidence-v2-side-by-side.png"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "s06-linked",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders/po-99412?state=linked",
+  "stitch_screen_id": "62a97435ebaa419c92564aa336b35a5d",
+  "stitch_title": "06_Purchase_Order_Detail — Linked Goods Receipts",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Purchase Order"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 12.499,
+    "percent_pixels_over_24": 7.83,
+    "percent_pixels_over_64": 6.61,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 104.058
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 37.867
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 22.734
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s06-linked.png",
+    "stitch_reference": "stitch-references/desktop/s06-linked.png",
+    "overlay": "comparisons/desktop/s06-linked-overlay.png",
+    "pixel_difference": "comparisons/desktop/s06-linked-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s06-linked-side-by-side.png"
+  }
+}

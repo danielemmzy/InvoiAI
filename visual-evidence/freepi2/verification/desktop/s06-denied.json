@@ -1,0 +1,47 @@
+{
+  "slug": "s06-denied",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders/denied?state=denied",
+  "stitch_screen_id": "4470b8f5df0c488c9f11f85662732980",
+  "stitch_title": "06_Purchase_Order_Detail — Permission Denied",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Access restricted"
+  },
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "metrics": {
+    "mean_absolute_channel_difference": 6.032,
+    "percent_pixels_over_24": 3.48,
+    "percent_pixels_over_64": 2.98,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 50.217
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 18.274
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 10.971
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s06-denied.png",
+    "stitch_reference": "stitch-references/desktop/s06-denied.png",
+    "overlay": "comparisons/desktop/s06-denied-overlay.png",
+    "pixel_difference": "comparisons/desktop/s06-denied-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s06-denied-side-by-side.png"
+  }
+}

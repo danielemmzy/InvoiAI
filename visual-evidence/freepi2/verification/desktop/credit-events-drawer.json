@@ -1,0 +1,44 @@
+{
+  "slug": "credit-events-drawer",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-apex?state=credit-events",
+  "stitch_screen_id": "a91e9b4699f2451cb4598e313b423e23",
+  "stitch_title": "Vendor Detail - Credit Events & History Drawer",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Apex Industrial Supply Co."
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 27.187,
+    "percent_pixels_over_24": 30.93,
+    "percent_pixels_over_64": 20.84,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 226.333
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 82.364
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 49.448
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/credit-events-drawer.png",
+    "stitch_reference": "stitch-references/desktop/credit-events-drawer.png",
+    "overlay": "comparisons/desktop/credit-events-drawer-overlay.png",
+    "pixel_difference": "comparisons/desktop/credit-events-drawer-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/credit-events-drawer-side-by-side.png"
+  }
+}

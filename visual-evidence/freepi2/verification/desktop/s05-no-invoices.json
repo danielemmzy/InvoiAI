@@ -1,0 +1,44 @@
+{
+  "slug": "s05-no-invoices",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-noinv?tab=invoices",
+  "stitch_screen_id": "01159baa5a56419d9303e9396d544fb3",
+  "stitch_title": "05_Supplier_Profile — No Invoice History",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Meridian Packaging Co."
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 6.093,
+    "percent_pixels_over_24": 3.7,
+    "percent_pixels_over_64": 3.11,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 50.723
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 18.459
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 11.082
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s05-no-invoices.png",
+    "stitch_reference": "stitch-references/desktop/s05-no-invoices.png",
+    "overlay": "comparisons/desktop/s05-no-invoices-overlay.png",
+    "pixel_difference": "comparisons/desktop/s05-no-invoices-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s05-no-invoices-side-by-side.png"
+  }
+}

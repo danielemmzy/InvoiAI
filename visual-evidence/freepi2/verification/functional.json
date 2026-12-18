@@ -1,0 +1,125 @@
+{
+  "kind": "fixture-backed browser verification (intercepted /api/bff, not authenticated E2E)",
+  "base_url": "http://127.0.0.1:3100",
+  "passed": 11,
+  "failed": 0,
+  "results": [
+    {
+      "name": "supplier-directory-search-add-master",
+      "status": "passed",
+      "duration_ms": 3811,
+      "detail": {
+        "suppliers": 7,
+        "filtered": 1,
+        "post_path": "/vendors"
+      }
+    },
+    {
+      "name": "supplier-statement-and-blocked-drawer",
+      "status": "passed",
+      "duration_ms": 7554,
+      "detail": {
+        "statement_read_only": true,
+        "unblock_sent": true
+      }
+    },
+    {
+      "name": "supplier-document-request-create",
+      "status": "passed",
+      "duration_ms": 4184,
+      "detail": {
+        "post_path": "/ap/vendors/v-apex/document-requests",
+        "request_type": "w9"
+      }
+    },
+    {
+      "name": "supplier-credit-create-apply-cancel",
+      "status": "passed",
+      "duration_ms": 13052,
+      "detail": {
+        "created": true,
+        "applied": true,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "po-record-goods-receipt-validation-success",
+      "status": "passed",
+      "duration_ms": 4216,
+      "detail": {
+        "post_path": "/goods-receipts",
+        "external_id": "grn-po-99412-283f135e-c91a-46a6-ab83-5f3d58af16bf",
+        "submitted_lines": 1
+      }
+    },
+    {
+      "name": "po-receipt-failure-retry-and-403",
+      "status": "passed",
+      "duration_ms": 7585,
+      "detail": {
+        "retried": true,
+        "preserved_inputs": true,
+        "permission_gated": true
+      }
+    },
+    {
+      "name": "po-detail-states-navigation-and-errors",
+      "status": "passed",
+      "duration_ms": 24889,
+      "detail": {
+        "tabs": true,
+        "evidence": true,
+        "no_receipts": true,
+        "closed": true,
+        "not_found": true,
+        "denied": true,
+        "retry": true
+      }
+    },
+    {
+      "name": "po-hub-register-and-variance-rules",
+      "status": "passed",
+      "duration_ms": 15239,
+      "detail": {
+        "hub_filter": true,
+        "grn_rows": 3,
+        "variance_saved": 3.5
+      }
+    },
+    {
+      "name": "mobile-supplier-and-po-responsive",
+      "status": "passed",
+      "duration_ms": 6947,
+      "detail": {
+        "supplier_mobile": true,
+        "po_mobile": true
+      }
+    },
+    {
+      "name": "supplier-profile-layouts-and-retry",
+      "status": "passed",
+      "duration_ms": 17322,
+      "detail": {
+        "overview": true,
+        "incomplete": true,
+        "history": true,
+        "retry": true
+      }
+    },
+    {
+      "name": "loading-empty-denied-not-found-states",
+      "status": "passed",
+      "duration_ms": 28161,
+      "detail": {
+        "supplier_loading": true,
+        "supplier_denied": true,
+        "supplier_not_found": true,
+        "supplier_failure": true,
+        "directory_empty": true,
+        "po_loading": true,
+        "po_denied": true,
+        "po_not_found": true
+      }
+    }
+  ]
+}

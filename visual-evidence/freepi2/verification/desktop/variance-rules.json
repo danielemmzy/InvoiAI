@@ -1,0 +1,44 @@
+{
+  "slug": "variance-rules",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders?view=variance",
+  "stitch_screen_id": "f777a2544d5c45878c7a5356c8f99cfa",
+  "stitch_title": "Purchase Orders - Matching Variance Rules & Tolerances",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 3834
+  },
+  "capture": {
+    "viewport_css": "1280x1917",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Matching Variance Rules & Tolerances"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 14.18,
+    "percent_pixels_over_24": 8.24,
+    "percent_pixels_over_64": 6.83,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 118.188
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 42.978
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 25.778
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/variance-rules.png",
+    "stitch_reference": "stitch-references/desktop/variance-rules.png",
+    "overlay": "comparisons/desktop/variance-rules-overlay.png",
+    "pixel_difference": "comparisons/desktop/variance-rules-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/variance-rules-side-by-side.png"
+  }
+}

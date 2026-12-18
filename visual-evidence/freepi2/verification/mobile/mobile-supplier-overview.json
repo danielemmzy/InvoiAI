@@ -1,0 +1,44 @@
+{
+  "slug": "mobile-supplier-overview",
+  "group": "mobile",
+  "route": "/dashboard/vendors/v-mobile",
+  "stitch_screen_id": "8d55f5b4f42b4ac88a0ad3ab5bd9469b",
+  "stitch_title": "Mobile Supplier Profile — Overview",
+  "declared_dimensions": {
+    "w": 780,
+    "h": 1768
+  },
+  "capture": {
+    "viewport_css": "390x884",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Northstar Logistics"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 11.419,
+    "percent_pixels_over_24": 6.95,
+    "percent_pixels_over_64": 5.66,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 95.227
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 34.569
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 20.77
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "mobile/mobile-supplier-overview.png",
+    "stitch_reference": "stitch-references/mobile/mobile-supplier-overview.png",
+    "overlay": "comparisons/mobile/mobile-supplier-overview-overlay.png",
+    "pixel_difference": "comparisons/mobile/mobile-supplier-overview-pixel-diff.png",
+    "side_by_side": "comparisons/mobile/mobile-supplier-overview-side-by-side.png"
+  }
+}

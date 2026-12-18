@@ -1,0 +1,44 @@
+{
+  "slug": "apply-credit-modal",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-apex?state=apply-credit",
+  "stitch_screen_id": "1648adfc05c84c2b92bcb3e5ad097ae3",
+  "stitch_title": "Vendor Detail - Apply Supplier Credit Modal",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Apex Industrial Supply Co."
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 30.812,
+    "percent_pixels_over_24": 79.01,
+    "percent_pixels_over_64": 7.34,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 256.512
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 93.346
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 56.041
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/apply-credit-modal.png",
+    "stitch_reference": "stitch-references/desktop/apply-credit-modal.png",
+    "overlay": "comparisons/desktop/apply-credit-modal-overlay.png",
+    "pixel_difference": "comparisons/desktop/apply-credit-modal-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/apply-credit-modal-side-by-side.png"
+  }
+}

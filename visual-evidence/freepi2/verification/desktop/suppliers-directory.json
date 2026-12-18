@@ -1,0 +1,44 @@
+{
+  "slug": "suppliers-directory",
+  "group": "desktop",
+  "route": "/dashboard/vendors",
+  "stitch_screen_id": "0ecc49c70e394b2fbdeb390c4d749c2c",
+  "stitch_title": "Suppliers Directory",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 4116
+  },
+  "capture": {
+    "viewport_css": "1280x2058",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Suppliers Directory"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 11.757,
+    "percent_pixels_over_24": 6.97,
+    "percent_pixels_over_64": 5.75,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 97.958
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 35.634
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 21.374
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/suppliers-directory.png",
+    "stitch_reference": "stitch-references/desktop/suppliers-directory.png",
+    "overlay": "comparisons/desktop/suppliers-directory-overlay.png",
+    "pixel_difference": "comparisons/desktop/suppliers-directory-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/suppliers-directory-side-by-side.png"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "record-grn-modal",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders?state=record-modal&po=po-99412",
+  "stitch_screen_id": "5c46468b0fed4a56a0b9659d907bef47",
+  "stitch_title": "Purchase Orders - Record Goods Receipt Modal",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Purchase Orders & Receipts Evidence"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 31.168,
+    "percent_pixels_over_24": 20.3,
+    "percent_pixels_over_64": 17.58,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 259.482
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 94.427
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 56.69
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/record-grn-modal.png",
+    "stitch_reference": "stitch-references/desktop/record-grn-modal.png",
+    "overlay": "comparisons/desktop/record-grn-modal-overlay.png",
+    "pixel_difference": "comparisons/desktop/record-grn-modal-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/record-grn-modal-side-by-side.png"
+  }
+}

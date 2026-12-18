@@ -1,0 +1,47 @@
+{
+  "slug": "s06-not-found",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders/missing?state=not-found",
+  "stitch_screen_id": "8388bf5e32054123bf2ab8152fabe2b7",
+  "stitch_title": "06_Purchase_Order_Detail — Purchase Order Not Found",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Purchase order not found"
+  },
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "metrics": {
+    "mean_absolute_channel_difference": 5.786,
+    "percent_pixels_over_24": 3.55,
+    "percent_pixels_over_64": 3.08,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 48.169
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 17.529
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 10.524
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s06-not-found.png",
+    "stitch_reference": "stitch-references/desktop/s06-not-found.png",
+    "overlay": "comparisons/desktop/s06-not-found-overlay.png",
+    "pixel_difference": "comparisons/desktop/s06-not-found-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s06-not-found-side-by-side.png"
+  }
+}

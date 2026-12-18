@@ -403,13 +403,143 @@ export interface VendorListRow {
   id: string;
   name: string;
   total_spend: number;
-  open_balance: number;
-  currency: string;
+  open_balance?: number;
+  currency?: string;
   risk_score: number;
-  risk_level: "low" | "medium" | "high";
+  risk_level: "low" | "medium" | "high" | "critical" | string;
   fraud_flags: number;
   is_preferred: boolean;
   is_blocked: boolean;
+  // Additional fields returned by GET /vendors (VendorResponse) and used by the Stitch directory.
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  tax_id?: string | null;
+  registration_number?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
+  category?: string | null;
+  industry?: string | null;
+  invoice_count?: number;
+  po_count?: number;
+  receipt_count?: number;
+  total_document_count?: number;
+  is_active?: boolean;
+  is_verified?: boolean;
+  blocked_reason?: string | null;
+  payment_hold?: boolean;
+  payment_hold_reason?: string | null;
+  requires_w9?: boolean;
+  w9_on_file?: boolean;
+  typical_currency?: string | null;
+  aliases?: string[];
+  tags?: string[];
+  notes?: string | null;
+  metadata?: Record<string, unknown>;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface VendorDetail extends VendorListRow {
+  org_id?: string;
+  provider?: string | null;
+  external_id?: string | null;
+  synced_at?: string | null;
+  bank_name?: string | null;
+  bank_country?: string | null;
+  average_spend?: number;
+  median_spend?: number;
+  largest_amount?: number;
+  smallest_amount?: number;
+  average_payment_days?: number | null;
+  currencies_used?: string[];
+  anomaly_count?: number;
+  rejection_count?: number;
+  duplicate_count?: number;
+  is_verified?: boolean;
+  verified_at?: string | null;
+  blocked_at?: string | null;
+  blocked_by?: string | null;
+  ai_summary?: string | null;
+  ai_risk_explanation?: string | null;
+  po_required?: boolean;
+  receipt_required?: boolean;
+  approval_threshold?: number | null;
+  w9_document_url?: string | null;
+}
+
+export interface VendorCreateInput {
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
+  tax_id?: string | null;
+  registration_number?: string | null;
+  industry?: string | null;
+  category?: string | null;
+  is_active?: boolean;
+}
+
+export interface VendorUpdateInput extends Partial<VendorCreateInput> {
+  is_preferred?: boolean;
+  is_blocked?: boolean;
+  is_active?: boolean;
+  notes?: string | null;
+  payment_hold?: boolean;
+  payment_hold_reason?: string | null;
+}
+
+export interface GoodsReceiptLineInput {
+  purchase_order_line_id?: string | null;
+  description?: string | null;
+  sku?: string | null;
+  quantity_ordered?: number | string | null;
+  quantity_received: number | string;
+  quantity_accepted?: number | string | null;
+  quantity_rejected?: number | string | null;
+  unit_of_measure?: string | null;
+  unit_price?: number | string | null;
+  warehouse_location?: string | null;
+  notes?: string | null;
+}
+
+export interface GoodsReceiptCreateInput {
+  purchase_order_id: string;
+  vendor_id?: string | null;
+  receipt_number?: string | null;
+  received_at?: string | null;
+  location_id?: string | null;
+  status?: "draft" | "confirmed" | "complete";
+  source?: string;
+  external_id?: string | null;
+  notes?: string | null;
+  lines: GoodsReceiptLineInput[];
+}
+
+export interface GoodsReceiptRecord {
+  id: string;
+  org_id?: string;
+  purchase_order_id?: string | null;
+  vendor_id?: string | null;
+  receipt_number?: string | null;
+  received_at?: string | null;
+  received_by?: string | null;
+  status?: string;
+  source?: string;
+  external_id?: string | null;
+  notes?: string | null;
+  goods_receipt_lines?: Array<Record<string, unknown>>;
+  lines?: Array<Record<string, unknown>>;
 }
 
 function toQuery<T extends object>(filters?: T) {
@@ -459,6 +589,18 @@ export const apDashboardApi = {
     const query = params.toString();
     return (await client.get<VendorListRow[]>(`/vendors${query ? `?${query}` : ""}`)).data;
   },
+  getVendor: async (vendorId: string) =>
+    (await client.get<VendorDetail>(`/vendors/${encodeURIComponent(vendorId)}`)).data,
+  createVendor: async (body: VendorCreateInput) =>
+    (await client.post<VendorDetail>("/vendors", body)).data,
+  updateVendor: async (vendorId: string, body: VendorUpdateInput) =>
+    (await client.patch<VendorDetail>(`/vendors/${encodeURIComponent(vendorId)}`, body)).data,
+  blockVendor: async (vendorId: string, reason: string) =>
+    (await client.post<VendorDetail>(`/vendors/${encodeURIComponent(vendorId)}/block`, null, { params: { reason } })).data,
+  unblockVendor: async (vendorId: string) =>
+    (await client.delete<VendorDetail>(`/vendors/${encodeURIComponent(vendorId)}/block`)).data,
+  createGoodsReceipt: async (body: GoodsReceiptCreateInput) =>
+    (await client.post<GoodsReceiptRecord>("/goods-receipts", body)).data,
 };
 
 export type APDashboardSummaryFilters = APDashboardFilters;

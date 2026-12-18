@@ -1,0 +1,44 @@
+{
+  "slug": "add-supplier-modal",
+  "group": "desktop",
+  "route": "/dashboard/vendors?state=add-supplier",
+  "stitch_screen_id": "74d7257e0fbe4ba7ba9c6ba6d168d6cf",
+  "stitch_title": "Suppliers Directory - Add Supplier Master Modal",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Suppliers Directory"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 12.428,
+    "percent_pixels_over_24": 10.91,
+    "percent_pixels_over_64": 7.29,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 103.468
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 37.653
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 22.605
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/add-supplier-modal.png",
+    "stitch_reference": "stitch-references/desktop/add-supplier-modal.png",
+    "overlay": "comparisons/desktop/add-supplier-modal-overlay.png",
+    "pixel_difference": "comparisons/desktop/add-supplier-modal-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/add-supplier-modal-side-by-side.png"
+  }
+}

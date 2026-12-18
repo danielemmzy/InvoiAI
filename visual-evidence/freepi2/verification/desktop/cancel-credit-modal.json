@@ -1,0 +1,44 @@
+{
+  "slug": "cancel-credit-modal",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-apex?state=cancel-credit",
+  "stitch_screen_id": "6e14ca96a01749a68e6952d2c7aee22c",
+  "stitch_title": "Vendor Detail - Cancel Supplier Credit Modal",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Apex Industrial Supply Co."
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 34.488,
+    "percent_pixels_over_24": 84.78,
+    "percent_pixels_over_64": 9.52,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 287.121
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 104.485
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 62.728
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/cancel-credit-modal.png",
+    "stitch_reference": "stitch-references/desktop/cancel-credit-modal.png",
+    "overlay": "comparisons/desktop/cancel-credit-modal-overlay.png",
+    "pixel_difference": "comparisons/desktop/cancel-credit-modal-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/cancel-credit-modal-side-by-side.png"
+  }
+}

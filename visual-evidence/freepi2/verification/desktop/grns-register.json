@@ -1,0 +1,44 @@
+{
+  "slug": "grns-register",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders?view=receipts",
+  "stitch_screen_id": "84057dc093be4f9594c8a1adf62f8f66",
+  "stitch_title": "Purchase Orders - Goods Receipts Register (GRNs)",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 3258
+  },
+  "capture": {
+    "viewport_css": "1280x1629",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Goods Receipts Register (GRNs)"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 55.349,
+    "percent_pixels_over_24": 24.32,
+    "percent_pixels_over_64": 23.03,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 461.193
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 167.745
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 100.629
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/grns-register.png",
+    "stitch_reference": "stitch-references/desktop/grns-register.png",
+    "overlay": "comparisons/desktop/grns-register-overlay.png",
+    "pixel_difference": "comparisons/desktop/grns-register-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/grns-register-side-by-side.png"
+  }
+}

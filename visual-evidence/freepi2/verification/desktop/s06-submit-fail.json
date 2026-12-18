@@ -1,0 +1,44 @@
+{
+  "slug": "s06-submit-fail",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders/po-2024-8841?state=failure",
+  "stitch_screen_id": "2f57722506314599b3eef7816c4352d8",
+  "stitch_title": "06_Purchase_Order_Detail — Goods Receipt Submission Failed",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Purchase Order"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 19.205,
+    "percent_pixels_over_24": 13.64,
+    "percent_pixels_over_64": 11.04,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 159.884
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 58.183
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 34.93
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s06-submit-fail.png",
+    "stitch_reference": "stitch-references/desktop/s06-submit-fail.png",
+    "overlay": "comparisons/desktop/s06-submit-fail-overlay.png",
+    "pixel_difference": "comparisons/desktop/s06-submit-fail-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s06-submit-fail-side-by-side.png"
+  }
+}

@@ -1,0 +1,1741 @@
+[
+  {
+    "slug": "s05-overview",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-overview",
+    "stitch_screen_id": "55a771d5de264960b2df6b2efd13b3bf",
+    "stitch_title": "05_Supplier_Profile — Overview Tab",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Apex Industrial Supply Co."
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 3.6,
+      "percent_pixels_over_24": 2.47,
+      "percent_pixels_over_64": 1.95,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 29.972
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 10.907
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 6.548
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-overview.png",
+      "stitch_reference": "stitch-references/desktop/s05-overview.png",
+      "overlay": "comparisons/desktop/s05-overview-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-overview-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-overview-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s05-populated",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-populated",
+    "stitch_screen_id": "06b7ea039d6347b6a168bdd47ad58f40",
+    "stitch_title": "05_Supplier_Profile — Populated",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Apex Industrial Supply Co."
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 7.338,
+      "percent_pixels_over_24": 4.27,
+      "percent_pixels_over_64": 3.45,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 61.087
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 22.23
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 13.346
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-populated.png",
+      "stitch_reference": "stitch-references/desktop/s05-populated.png",
+      "overlay": "comparisons/desktop/s05-populated-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-populated-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-populated-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s05-history",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-history?tab=invoices",
+    "stitch_screen_id": "4eb9a11590d043a2a196a387503257de",
+    "stitch_title": "05_Supplier_Profile — Related Invoice History",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Apex Industrial Supply Co."
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 8.022,
+      "percent_pixels_over_24": 5.06,
+      "percent_pixels_over_64": 4.04,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 66.783
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 24.303
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 14.59
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-history.png",
+      "stitch_reference": "stitch-references/desktop/s05-history.png",
+      "overlay": "comparisons/desktop/s05-history-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-history-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-history-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s05-no-invoices",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-noinv?tab=invoices",
+    "stitch_screen_id": "01159baa5a56419d9303e9396d544fb3",
+    "stitch_title": "05_Supplier_Profile — No Invoice History",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Meridian Packaging Co."
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 6.093,
+      "percent_pixels_over_24": 3.7,
+      "percent_pixels_over_64": 3.11,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 50.723
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 18.459
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 11.082
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-no-invoices.png",
+      "stitch_reference": "stitch-references/desktop/s05-no-invoices.png",
+      "overlay": "comparisons/desktop/s05-no-invoices-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-no-invoices-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-no-invoices-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s05-incomplete",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-incomplete",
+    "stitch_screen_id": "c3c89fd90e264499a8fbcde240212f8f",
+    "stitch_title": "05_Supplier_Profile — Incomplete Supplier Details",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Northstar Freight LLC"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 5.591,
+      "percent_pixels_over_24": 3.93,
+      "percent_pixels_over_64": 3.18,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 46.543
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 16.937
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 10.168
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-incomplete.png",
+      "stitch_reference": "stitch-references/desktop/s05-incomplete.png",
+      "overlay": "comparisons/desktop/s05-incomplete-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-incomplete-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-incomplete-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s05-optional",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-optional",
+    "stitch_screen_id": "ae3e1cab76d54c47b423a52651698401",
+    "stitch_title": "05_Supplier_Profile — Optional Information Unavailable",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Zenith Logistics"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 5.501,
+      "percent_pixels_over_24": 4.04,
+      "percent_pixels_over_64": 3.19,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 45.801
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 16.667
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 10.006
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-optional.png",
+      "stitch_reference": "stitch-references/desktop/s05-optional.png",
+      "overlay": "comparisons/desktop/s05-optional-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-optional-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-optional-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s05-loading",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-loading",
+    "stitch_screen_id": "8289c15c522048debc6e78ffb49a6702",
+    "stitch_title": "05_Supplier_Profile — Loading",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2526
+    },
+    "capture": {
+      "viewport_css": "1280x1263",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Supplier"
+    },
+    "console_errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "metrics": {
+      "mean_absolute_channel_difference": 6.155,
+      "percent_pixels_over_24": 1.95,
+      "percent_pixels_over_64": 1.62,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 51.315
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 18.643
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 11.194
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-loading.png",
+      "stitch_reference": "stitch-references/desktop/s05-loading.png",
+      "overlay": "comparisons/desktop/s05-loading-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-loading-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-loading-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s05-not-found",
+    "group": "desktop",
+    "route": "/dashboard/vendors/missing",
+    "stitch_screen_id": "cba80974bbff4e13a138105683c4e57a",
+    "stitch_title": "05_Supplier_Profile — Supplier Not Found",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Supplier not found"
+    },
+    "console_errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "metrics": {
+      "mean_absolute_channel_difference": 5.382,
+      "percent_pixels_over_24": 3.22,
+      "percent_pixels_over_64": 2.78,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 44.802
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 16.304
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 9.788
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-not-found.png",
+      "stitch_reference": "stitch-references/desktop/s05-not-found.png",
+      "overlay": "comparisons/desktop/s05-not-found-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-not-found-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-not-found-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s05-denied",
+    "group": "desktop",
+    "route": "/dashboard/vendors/denied",
+    "stitch_screen_id": "561d696536a946a694d96295b355b977",
+    "stitch_title": "05_Supplier_Profile — Permission Denied",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Access restricted"
+    },
+    "console_errors": [
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    ],
+    "metrics": {
+      "mean_absolute_channel_difference": 7.255,
+      "percent_pixels_over_24": 4.96,
+      "percent_pixels_over_64": 4.47,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 60.396
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 21.978
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 13.195
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-denied.png",
+      "stitch_reference": "stitch-references/desktop/s05-denied.png",
+      "overlay": "comparisons/desktop/s05-denied-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-denied-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-denied-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s05-failure",
+    "group": "desktop",
+    "route": "/dashboard/vendors/failure",
+    "stitch_screen_id": "c332a47c59d5490e9937bd375903f85d",
+    "stitch_title": "05_Supplier_Profile — Load Failure",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Unable to load supplier profile"
+    },
+    "console_errors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ],
+    "metrics": {
+      "mean_absolute_channel_difference": 4.634,
+      "percent_pixels_over_24": 2.65,
+      "percent_pixels_over_64": 2.25,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 38.579
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 14.039
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 8.428
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s05-failure.png",
+      "stitch_reference": "stitch-references/desktop/s05-failure.png",
+      "overlay": "comparisons/desktop/s05-failure-overlay.png",
+      "pixel_difference": "comparisons/desktop/s05-failure-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s05-failure-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-populated",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-99412?state=populated",
+    "stitch_screen_id": "ce8e25f198e04a6cade993ff308c9744",
+    "stitch_title": "06_Purchase_Order_Detail — Populated",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 10.511,
+      "percent_pixels_over_24": 6.44,
+      "percent_pixels_over_64": 5.5,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 87.506
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 31.844
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 19.118
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-populated.png",
+      "stitch_reference": "stitch-references/desktop/s06-populated.png",
+      "overlay": "comparisons/desktop/s06-populated-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-populated-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-populated-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-overview",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-99412?state=overview",
+    "stitch_screen_id": "b4175d4213ef4881a9865b1883161f80",
+    "stitch_title": "06_Purchase_Order_Detail — Overview",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 12.954,
+      "percent_pixels_over_24": 7.75,
+      "percent_pixels_over_64": 6.67,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 107.846
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 39.246
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 23.561
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-overview.png",
+      "stitch_reference": "stitch-references/desktop/s06-overview.png",
+      "overlay": "comparisons/desktop/s06-overview-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-overview-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-overview-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-linked",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-99412?state=linked",
+    "stitch_screen_id": "62a97435ebaa419c92564aa336b35a5d",
+    "stitch_title": "06_Purchase_Order_Detail — Linked Goods Receipts",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 12.499,
+      "percent_pixels_over_24": 7.83,
+      "percent_pixels_over_64": 6.61,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 104.058
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 37.867
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 22.734
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-linked.png",
+      "stitch_reference": "stitch-references/desktop/s06-linked.png",
+      "overlay": "comparisons/desktop/s06-linked-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-linked-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-linked-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-evidence",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-99412?state=evidence",
+    "stitch_screen_id": "fbc7d014162e4a389d50913477985291",
+    "stitch_title": "06_Purchase_Order_Detail — Receipt Evidence",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 14.307,
+      "percent_pixels_over_24": 12.67,
+      "percent_pixels_over_64": 6.29,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 119.109
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 43.344
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 26.022
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-evidence.png",
+      "stitch_reference": "stitch-references/desktop/s06-evidence.png",
+      "overlay": "comparisons/desktop/s06-evidence-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-evidence-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-evidence-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-form",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-99412?state=form",
+    "stitch_screen_id": "1c1354448d294962aca99105199fc949",
+    "stitch_title": "06_Purchase_Order_Detail — Record Goods Receipt Form",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 30.457,
+      "percent_pixels_over_24": 23.5,
+      "percent_pixels_over_64": 21.26,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 253.561
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 92.272
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 55.396
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-form.png",
+      "stitch_reference": "stitch-references/desktop/s06-form.png",
+      "overlay": "comparisons/desktop/s06-form-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-form-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-form-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-no-receipts",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-99415?state=no-receipts",
+    "stitch_screen_id": "593b028a935947feb6e3a600ed622e42",
+    "stitch_title": "06_Purchase_Order_Detail — No Receipts Recorded",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 11.187,
+      "percent_pixels_over_24": 6.67,
+      "percent_pixels_over_64": 5.8,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 93.136
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 33.893
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 20.348
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-no-receipts.png",
+      "stitch_reference": "stitch-references/desktop/s06-no-receipts.png",
+      "overlay": "comparisons/desktop/s06-no-receipts-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-no-receipts-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-no-receipts-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-success",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-99412?state=success",
+    "stitch_screen_id": "ea844e0561e742dfb48fce517238a325",
+    "stitch_title": "06_Purchase_Order_Detail — Goods Receipt Successfully Recorded",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 13.859,
+      "percent_pixels_over_24": 8.52,
+      "percent_pixels_over_64": 7.01,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 115.38
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 41.987
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 25.207
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-success.png",
+      "stitch_reference": "stitch-references/desktop/s06-success.png",
+      "overlay": "comparisons/desktop/s06-success-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-success-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-success-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-validation",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-2025-08492?state=validation",
+    "stitch_screen_id": "3dda9a5c5c8548e7ae5a0706699ffb30",
+    "stitch_title": "06_Purchase_Order_Detail — Record Goods Receipt Validation Errors",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 56.474,
+      "percent_pixels_over_24": 48.23,
+      "percent_pixels_over_64": 43,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 470.157
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 171.093
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 102.716
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-validation.png",
+      "stitch_reference": "stitch-references/desktop/s06-validation.png",
+      "overlay": "comparisons/desktop/s06-validation-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-validation-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-validation-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-loading",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-loading?state=loading",
+    "stitch_screen_id": "246be93bbbe147f0bc2853ec79740b53",
+    "stitch_title": "06_Purchase_Order_Detail — Purchase Order Loading",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": null
+    },
+    "console_errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "metrics": {
+      "mean_absolute_channel_difference": 6.023,
+      "percent_pixels_over_24": 2.53,
+      "percent_pixels_over_64": 1.95,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 50.142
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 18.247
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 10.955
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-loading.png",
+      "stitch_reference": "stitch-references/desktop/s06-loading.png",
+      "overlay": "comparisons/desktop/s06-loading-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-loading-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-loading-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-submitting",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-2024-8841?state=submitting",
+    "stitch_screen_id": "6788ca9084bd4e5dadb719deddd1d5bd",
+    "stitch_title": "06_Purchase_Order_Detail — Record Goods Receipt Submission in Progress",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 26.599,
+      "percent_pixels_over_24": 17.14,
+      "percent_pixels_over_64": 12.17,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 221.445
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 80.585
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 48.38
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-submitting.png",
+      "stitch_reference": "stitch-references/desktop/s06-submitting.png",
+      "overlay": "comparisons/desktop/s06-submitting-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-submitting-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-submitting-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-submit-fail",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-2024-8841?state=failure",
+    "stitch_screen_id": "2f57722506314599b3eef7816c4352d8",
+    "stitch_title": "06_Purchase_Order_Detail — Goods Receipt Submission Failed",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 19.205,
+      "percent_pixels_over_24": 13.64,
+      "percent_pixels_over_64": 11.04,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 159.884
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 58.183
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 34.93
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-submit-fail.png",
+      "stitch_reference": "stitch-references/desktop/s06-submit-fail.png",
+      "overlay": "comparisons/desktop/s06-submit-fail-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-submit-fail-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-submit-fail-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-not-found",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/missing?state=not-found",
+    "stitch_screen_id": "8388bf5e32054123bf2ab8152fabe2b7",
+    "stitch_title": "06_Purchase_Order_Detail — Purchase Order Not Found",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase order not found"
+    },
+    "console_errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "metrics": {
+      "mean_absolute_channel_difference": 5.786,
+      "percent_pixels_over_24": 3.55,
+      "percent_pixels_over_64": 3.08,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 48.169
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 17.529
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 10.524
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-not-found.png",
+      "stitch_reference": "stitch-references/desktop/s06-not-found.png",
+      "overlay": "comparisons/desktop/s06-not-found-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-not-found-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-not-found-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-closed",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/po-99301?state=closed",
+    "stitch_screen_id": "e96bba41627b45f9871053f49b053726",
+    "stitch_title": "06_Purchase_Order_Detail — Closed or Unavailable Purchase Order",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2102
+    },
+    "capture": {
+      "viewport_css": "1280x1051",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 7.751,
+      "percent_pixels_over_24": 4.77,
+      "percent_pixels_over_64": 3.79,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 64.65
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 23.475
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 14.093
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-closed.png",
+      "stitch_reference": "stitch-references/desktop/s06-closed.png",
+      "overlay": "comparisons/desktop/s06-closed-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-closed-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-closed-side-by-side.png"
+    }
+  },
+  {
+    "slug": "s06-denied",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders/denied?state=denied",
+    "stitch_screen_id": "4470b8f5df0c488c9f11f85662732980",
+    "stitch_title": "06_Purchase_Order_Detail — Permission Denied",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Access restricted"
+    },
+    "console_errors": [
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    ],
+    "metrics": {
+      "mean_absolute_channel_difference": 6.032,
+      "percent_pixels_over_24": 3.48,
+      "percent_pixels_over_64": 2.98,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 50.217
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 18.274
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 10.971
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/s06-denied.png",
+      "stitch_reference": "stitch-references/desktop/s06-denied.png",
+      "overlay": "comparisons/desktop/s06-denied-overlay.png",
+      "pixel_difference": "comparisons/desktop/s06-denied-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/s06-denied-side-by-side.png"
+    }
+  },
+  {
+    "slug": "suppliers-directory",
+    "group": "desktop",
+    "route": "/dashboard/vendors",
+    "stitch_screen_id": "0ecc49c70e394b2fbdeb390c4d749c2c",
+    "stitch_title": "Suppliers Directory",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 4116
+    },
+    "capture": {
+      "viewport_css": "1280x2058",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Suppliers Directory"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 11.757,
+      "percent_pixels_over_24": 6.97,
+      "percent_pixels_over_64": 5.75,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 97.958
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 35.634
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 21.374
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/suppliers-directory.png",
+      "stitch_reference": "stitch-references/desktop/suppliers-directory.png",
+      "overlay": "comparisons/desktop/suppliers-directory-overlay.png",
+      "pixel_difference": "comparisons/desktop/suppliers-directory-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/suppliers-directory-side-by-side.png"
+    }
+  },
+  {
+    "slug": "add-supplier-modal",
+    "group": "desktop",
+    "route": "/dashboard/vendors?state=add-supplier",
+    "stitch_screen_id": "74d7257e0fbe4ba7ba9c6ba6d168d6cf",
+    "stitch_title": "Suppliers Directory - Add Supplier Master Modal",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Suppliers Directory"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 12.428,
+      "percent_pixels_over_24": 10.91,
+      "percent_pixels_over_64": 7.29,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 103.468
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 37.653
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 22.605
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/add-supplier-modal.png",
+      "stitch_reference": "stitch-references/desktop/add-supplier-modal.png",
+      "overlay": "comparisons/desktop/add-supplier-modal-overlay.png",
+      "pixel_difference": "comparisons/desktop/add-supplier-modal-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/add-supplier-modal-side-by-side.png"
+    }
+  },
+  {
+    "slug": "blocked-vendor-drawer",
+    "group": "desktop",
+    "route": "/dashboard/vendors?state=blocked",
+    "stitch_screen_id": "fbfbc843d518436785e7935c996003c7",
+    "stitch_title": "Suppliers Directory - Blocked & Compliance Held Vendor Profile Drawer",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2756
+    },
+    "capture": {
+      "viewport_css": "1280x1378",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Suppliers Directory"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 15.639,
+      "percent_pixels_over_24": 9.44,
+      "percent_pixels_over_64": 7.99,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 130.215
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 47.416
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 28.431
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/blocked-vendor-drawer.png",
+      "stitch_reference": "stitch-references/desktop/blocked-vendor-drawer.png",
+      "overlay": "comparisons/desktop/blocked-vendor-drawer-overlay.png",
+      "pixel_difference": "comparisons/desktop/blocked-vendor-drawer-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/blocked-vendor-drawer-side-by-side.png"
+    }
+  },
+  {
+    "slug": "statement-reconciliation",
+    "group": "desktop",
+    "route": "/dashboard/vendors?state=statement&vendor=v-apex",
+    "stitch_screen_id": "354f54732a1f4b77ac48a87f48c4c012",
+    "stitch_title": "Suppliers Directory - Statement Reconciliation & Ledger Matching",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Suppliers Directory"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 17.934,
+      "percent_pixels_over_24": 13.62,
+      "percent_pixels_over_64": 12.02,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 149.305
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 54.333
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 32.619
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/statement-reconciliation.png",
+      "stitch_reference": "stitch-references/desktop/statement-reconciliation.png",
+      "overlay": "comparisons/desktop/statement-reconciliation-overlay.png",
+      "pixel_difference": "comparisons/desktop/statement-reconciliation-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/statement-reconciliation-side-by-side.png"
+    }
+  },
+  {
+    "slug": "apply-credit-modal",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-apex?state=apply-credit",
+    "stitch_screen_id": "1648adfc05c84c2b92bcb3e5ad097ae3",
+    "stitch_title": "Vendor Detail - Apply Supplier Credit Modal",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Apex Industrial Supply Co."
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 30.812,
+      "percent_pixels_over_24": 79.01,
+      "percent_pixels_over_64": 7.34,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 256.512
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 93.346
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 56.041
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/apply-credit-modal.png",
+      "stitch_reference": "stitch-references/desktop/apply-credit-modal.png",
+      "overlay": "comparisons/desktop/apply-credit-modal-overlay.png",
+      "pixel_difference": "comparisons/desktop/apply-credit-modal-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/apply-credit-modal-side-by-side.png"
+    }
+  },
+  {
+    "slug": "cancel-credit-modal",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-apex?state=cancel-credit",
+    "stitch_screen_id": "6e14ca96a01749a68e6952d2c7aee22c",
+    "stitch_title": "Vendor Detail - Cancel Supplier Credit Modal",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Apex Industrial Supply Co."
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 34.488,
+      "percent_pixels_over_24": 84.78,
+      "percent_pixels_over_64": 9.52,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 287.121
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 104.485
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 62.728
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/cancel-credit-modal.png",
+      "stitch_reference": "stitch-references/desktop/cancel-credit-modal.png",
+      "overlay": "comparisons/desktop/cancel-credit-modal-overlay.png",
+      "pixel_difference": "comparisons/desktop/cancel-credit-modal-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/cancel-credit-modal-side-by-side.png"
+    }
+  },
+  {
+    "slug": "credit-events-drawer",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-apex?state=credit-events",
+    "stitch_screen_id": "a91e9b4699f2451cb4598e313b423e23",
+    "stitch_title": "Vendor Detail - Credit Events & History Drawer",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Apex Industrial Supply Co."
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 27.187,
+      "percent_pixels_over_24": 30.93,
+      "percent_pixels_over_64": 20.84,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 226.333
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 82.364
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 49.448
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/credit-events-drawer.png",
+      "stitch_reference": "stitch-references/desktop/credit-events-drawer.png",
+      "overlay": "comparisons/desktop/credit-events-drawer-overlay.png",
+      "pixel_difference": "comparisons/desktop/credit-events-drawer-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/credit-events-drawer-side-by-side.png"
+    }
+  },
+  {
+    "slug": "document-requests-drawer",
+    "group": "desktop",
+    "route": "/dashboard/vendors/v-apex?state=documents",
+    "stitch_screen_id": "25725119c70146b0b81de67a6e37f17d",
+    "stitch_title": "Vendor Detail - Vendor Document Requests Drawer",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Apex Industrial Supply Co."
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 29.254,
+      "percent_pixels_over_24": 37.46,
+      "percent_pixels_over_64": 24.31,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 243.542
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 88.626
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 53.207
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/document-requests-drawer.png",
+      "stitch_reference": "stitch-references/desktop/document-requests-drawer.png",
+      "overlay": "comparisons/desktop/document-requests-drawer-overlay.png",
+      "pixel_difference": "comparisons/desktop/document-requests-drawer-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/document-requests-drawer-side-by-side.png"
+    }
+  },
+  {
+    "slug": "po-receipts-evidence",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders",
+    "stitch_screen_id": "250d52fd4ad94c8d9c43d2bac15daa8d",
+    "stitch_title": "Purchase Orders & Receipts Evidence",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 3664
+    },
+    "capture": {
+      "viewport_css": "1280x1832",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Orders & Receipts Evidence"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 47.424,
+      "percent_pixels_over_24": 20.9,
+      "percent_pixels_over_64": 19.77,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 394.914
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 143.724
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 86.234
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/po-receipts-evidence.png",
+      "stitch_reference": "stitch-references/desktop/po-receipts-evidence.png",
+      "overlay": "comparisons/desktop/po-receipts-evidence-overlay.png",
+      "pixel_difference": "comparisons/desktop/po-receipts-evidence-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/po-receipts-evidence-side-by-side.png"
+    }
+  },
+  {
+    "slug": "po-receipts-evidence-v2",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders",
+    "stitch_screen_id": "94ceef3a690d4482bd8fc51134b91eba",
+    "stitch_title": "Purchase Orders & Receipts Evidence",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 4206
+    },
+    "capture": {
+      "viewport_css": "1280x2103",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Orders & Receipts Evidence"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 13.04,
+      "percent_pixels_over_24": 7.3,
+      "percent_pixels_over_64": 6.24,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 108.603
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 39.513
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 23.711
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/po-receipts-evidence-v2.png",
+      "stitch_reference": "stitch-references/desktop/po-receipts-evidence-v2.png",
+      "overlay": "comparisons/desktop/po-receipts-evidence-v2-overlay.png",
+      "pixel_difference": "comparisons/desktop/po-receipts-evidence-v2-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/po-receipts-evidence-v2-side-by-side.png"
+    }
+  },
+  {
+    "slug": "grns-register",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders?view=receipts",
+    "stitch_screen_id": "84057dc093be4f9594c8a1adf62f8f66",
+    "stitch_title": "Purchase Orders - Goods Receipts Register (GRNs)",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 3258
+    },
+    "capture": {
+      "viewport_css": "1280x1629",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Goods Receipts Register (GRNs)"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 55.349,
+      "percent_pixels_over_24": 24.32,
+      "percent_pixels_over_64": 23.03,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 461.193
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 167.745
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 100.629
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/grns-register.png",
+      "stitch_reference": "stitch-references/desktop/grns-register.png",
+      "overlay": "comparisons/desktop/grns-register-overlay.png",
+      "pixel_difference": "comparisons/desktop/grns-register-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/grns-register-side-by-side.png"
+    }
+  },
+  {
+    "slug": "variance-rules",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders?view=variance",
+    "stitch_screen_id": "f777a2544d5c45878c7a5356c8f99cfa",
+    "stitch_title": "Purchase Orders - Matching Variance Rules & Tolerances",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 3834
+    },
+    "capture": {
+      "viewport_css": "1280x1917",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Matching Variance Rules & Tolerances"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 14.18,
+      "percent_pixels_over_24": 8.24,
+      "percent_pixels_over_64": 6.83,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 118.188
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 42.978
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 25.778
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/variance-rules.png",
+      "stitch_reference": "stitch-references/desktop/variance-rules.png",
+      "overlay": "comparisons/desktop/variance-rules-overlay.png",
+      "pixel_difference": "comparisons/desktop/variance-rules-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/variance-rules-side-by-side.png"
+    }
+  },
+  {
+    "slug": "record-grn-modal",
+    "group": "desktop",
+    "route": "/dashboard/purchase-orders?state=record-modal&po=po-99412",
+    "stitch_screen_id": "5c46468b0fed4a56a0b9659d907bef47",
+    "stitch_title": "Purchase Orders - Record Goods Receipt Modal",
+    "declared_dimensions": {
+      "w": 2560,
+      "h": 2048
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Orders & Receipts Evidence"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 31.168,
+      "percent_pixels_over_24": 20.3,
+      "percent_pixels_over_64": 17.58,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 259.482
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 94.427
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 56.69
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/record-grn-modal.png",
+      "stitch_reference": "stitch-references/desktop/record-grn-modal.png",
+      "overlay": "comparisons/desktop/record-grn-modal-overlay.png",
+      "pixel_difference": "comparisons/desktop/record-grn-modal-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/record-grn-modal-side-by-side.png"
+    }
+  },
+  {
+    "slug": "mobile-supplier-overview",
+    "group": "mobile",
+    "route": "/dashboard/vendors/v-mobile",
+    "stitch_screen_id": "8d55f5b4f42b4ac88a0ad3ab5bd9469b",
+    "stitch_title": "Mobile Supplier Profile — Overview",
+    "declared_dimensions": {
+      "w": 780,
+      "h": 1768
+    },
+    "capture": {
+      "viewport_css": "390x884",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Northstar Logistics"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 11.419,
+      "percent_pixels_over_24": 6.95,
+      "percent_pixels_over_64": 5.66,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 95.227
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 34.569
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 20.77
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "mobile/mobile-supplier-overview.png",
+      "stitch_reference": "stitch-references/mobile/mobile-supplier-overview.png",
+      "overlay": "comparisons/mobile/mobile-supplier-overview-overlay.png",
+      "pixel_difference": "comparisons/mobile/mobile-supplier-overview-pixel-diff.png",
+      "side_by_side": "comparisons/mobile/mobile-supplier-overview-side-by-side.png"
+    }
+  },
+  {
+    "slug": "mobile-po-receipt-evidence",
+    "group": "mobile",
+    "route": "/dashboard/purchase-orders/po-99412",
+    "stitch_screen_id": "6395ac6ea46842d4b89c6a6934fe545d",
+    "stitch_title": "Mobile Purchase Order — Receipt Evidence",
+    "declared_dimensions": {
+      "w": 780,
+      "h": 1768
+    },
+    "capture": {
+      "viewport_css": "390x884",
+      "device_scale_factor": 2,
+      "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+      "first_heading": "Purchase Order"
+    },
+    "console_errors": [],
+    "metrics": {
+      "mean_absolute_channel_difference": 21.841,
+      "percent_pixels_over_24": 13.5,
+      "percent_pixels_over_64": 11.45,
+      "band_means": [
+        {
+          "band": "header",
+          "meanColumnDiff": 182.144
+        },
+        {
+          "band": "upper",
+          "meanColumnDiff": 66.121
+        },
+        {
+          "band": "lower",
+          "meanColumnDiff": 39.727
+        }
+      ]
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "mobile/mobile-po-receipt-evidence.png",
+      "stitch_reference": "stitch-references/mobile/mobile-po-receipt-evidence.png",
+      "overlay": "comparisons/mobile/mobile-po-receipt-evidence-overlay.png",
+      "pixel_difference": "comparisons/mobile/mobile-po-receipt-evidence-pixel-diff.png",
+      "side_by_side": "comparisons/mobile/mobile-po-receipt-evidence-side-by-side.png"
+    }
+  }
+]

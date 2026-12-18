@@ -1,0 +1,44 @@
+{
+  "slug": "s06-populated",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders/po-99412?state=populated",
+  "stitch_screen_id": "ce8e25f198e04a6cade993ff308c9744",
+  "stitch_title": "06_Purchase_Order_Detail — Populated",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Purchase Order"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 10.511,
+    "percent_pixels_over_24": 6.44,
+    "percent_pixels_over_64": 5.5,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 87.506
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 31.844
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 19.118
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s06-populated.png",
+    "stitch_reference": "stitch-references/desktop/s06-populated.png",
+    "overlay": "comparisons/desktop/s06-populated-overlay.png",
+    "pixel_difference": "comparisons/desktop/s06-populated-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s06-populated-side-by-side.png"
+  }
+}

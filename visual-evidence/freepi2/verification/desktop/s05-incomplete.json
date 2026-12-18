@@ -1,0 +1,44 @@
+{
+  "slug": "s05-incomplete",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-incomplete",
+  "stitch_screen_id": "c3c89fd90e264499a8fbcde240212f8f",
+  "stitch_title": "05_Supplier_Profile — Incomplete Supplier Details",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Northstar Freight LLC"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 5.591,
+    "percent_pixels_over_24": 3.93,
+    "percent_pixels_over_64": 3.18,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 46.543
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 16.937
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 10.168
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s05-incomplete.png",
+    "stitch_reference": "stitch-references/desktop/s05-incomplete.png",
+    "overlay": "comparisons/desktop/s05-incomplete-overlay.png",
+    "pixel_difference": "comparisons/desktop/s05-incomplete-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s05-incomplete-side-by-side.png"
+  }
+}

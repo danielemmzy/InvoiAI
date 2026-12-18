@@ -1,0 +1,44 @@
+{
+  "slug": "s05-optional",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-optional",
+  "stitch_screen_id": "ae3e1cab76d54c47b423a52651698401",
+  "stitch_title": "05_Supplier_Profile — Optional Information Unavailable",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Zenith Logistics"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 5.501,
+    "percent_pixels_over_24": 4.04,
+    "percent_pixels_over_64": 3.19,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 45.801
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 16.667
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 10.006
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s05-optional.png",
+    "stitch_reference": "stitch-references/desktop/s05-optional.png",
+    "overlay": "comparisons/desktop/s05-optional-overlay.png",
+    "pixel_difference": "comparisons/desktop/s05-optional-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s05-optional-side-by-side.png"
+  }
+}

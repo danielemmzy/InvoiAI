@@ -1,0 +1,44 @@
+{
+  "slug": "document-requests-drawer",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-apex?state=documents",
+  "stitch_screen_id": "25725119c70146b0b81de67a6e37f17d",
+  "stitch_title": "Vendor Detail - Vendor Document Requests Drawer",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Apex Industrial Supply Co."
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 29.254,
+    "percent_pixels_over_24": 37.46,
+    "percent_pixels_over_64": 24.31,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 243.542
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 88.626
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 53.207
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/document-requests-drawer.png",
+    "stitch_reference": "stitch-references/desktop/document-requests-drawer.png",
+    "overlay": "comparisons/desktop/document-requests-drawer-overlay.png",
+    "pixel_difference": "comparisons/desktop/document-requests-drawer-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/document-requests-drawer-side-by-side.png"
+  }
+}

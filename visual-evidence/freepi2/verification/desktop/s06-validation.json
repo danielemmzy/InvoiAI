@@ -1,0 +1,44 @@
+{
+  "slug": "s06-validation",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders/po-2025-08492?state=validation",
+  "stitch_screen_id": "3dda9a5c5c8548e7ae5a0706699ffb30",
+  "stitch_title": "06_Purchase_Order_Detail — Record Goods Receipt Validation Errors",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2048
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Purchase Order"
+  },
+  "console_errors": [],
+  "metrics": {
+    "mean_absolute_channel_difference": 56.474,
+    "percent_pixels_over_24": 48.23,
+    "percent_pixels_over_64": 43,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 470.157
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 171.093
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 102.716
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s06-validation.png",
+    "stitch_reference": "stitch-references/desktop/s06-validation.png",
+    "overlay": "comparisons/desktop/s06-validation-overlay.png",
+    "pixel_difference": "comparisons/desktop/s06-validation-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s06-validation-side-by-side.png"
+  }
+}

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { approvalsApi } from "@/api/approvals";
-import { apApi } from "@/api/ap";
+import { apApi, apDashboardApi } from "@/api/ap";
 import { insightsApi } from "@/api/insights";
 import { purchaseOrdersApi, type PurchaseOrderFilters } from "@/api/purchase-orders";
 import { getErrorMessage } from "@/api/client";
@@ -132,5 +132,20 @@ export function usePurchaseOrderReceipts(purchaseOrderId: string | null, enabled
     queryFn: () => apApi.listMatchingReceipts(purchaseOrderId!),
     enabled: !!ws && !!purchaseOrderId && enabled,
     staleTime: 30_000,
+  });
+}
+
+export function useCreateGoodsReceipt(purchaseOrderId: string | null) {
+  const qc = useQueryClient();
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  return useMutation({
+    mutationFn: (body: import("@/api/ap").GoodsReceiptCreateInput) => apDashboardApi.createGoodsReceipt(body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["purchase-order-receipts", purchaseOrderId, ws] });
+      qc.invalidateQueries({ queryKey: ["purchase-order-detail", purchaseOrderId, ws] });
+      qc.invalidateQueries({ queryKey: ["purchase-orders", ws] });
+      toast.success("Goods receipt recorded.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not record this goods receipt.")),
   });
 }

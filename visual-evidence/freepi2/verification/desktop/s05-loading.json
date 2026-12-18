@@ -1,0 +1,46 @@
+{
+  "slug": "s05-loading",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-loading",
+  "stitch_screen_id": "8289c15c522048debc6e78ffb49a6702",
+  "stitch_title": "05_Supplier_Profile — Loading",
+  "declared_dimensions": {
+    "w": 2560,
+    "h": 2526
+  },
+  "capture": {
+    "viewport_css": "1280x1263",
+    "device_scale_factor": 2,
+    "data_source": "synthetic fixtures (intercepted /api/bff), unauthenticated backend",
+    "first_heading": "Supplier"
+  },
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "metrics": {
+    "mean_absolute_channel_difference": 6.155,
+    "percent_pixels_over_24": 1.95,
+    "percent_pixels_over_64": 1.62,
+    "band_means": [
+      {
+        "band": "header",
+        "meanColumnDiff": 51.315
+      },
+      {
+        "band": "upper",
+        "meanColumnDiff": 18.643
+      },
+      {
+        "band": "lower",
+        "meanColumnDiff": 11.194
+      }
+    ]
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s05-loading.png",
+    "stitch_reference": "stitch-references/desktop/s05-loading.png",
+    "overlay": "comparisons/desktop/s05-loading-overlay.png",
+    "pixel_difference": "comparisons/desktop/s05-loading-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s05-loading-side-by-side.png"
+  }
+}
