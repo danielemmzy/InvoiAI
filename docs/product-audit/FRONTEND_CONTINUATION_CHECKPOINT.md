@@ -83,8 +83,13 @@ Run: `node tests/visual/frame-compare.mjs <slug> --base=http://127.0.0.1:3121`.
 1. **Work Queue exceptions + approvals internals**: both frames are structurally short of the
    reference, not cosmetically. Exceptions worst bands are the tab strip (`y 159–188`) and the
    filter toolbar columns (`x 502–576`, 14.3k score); approvals worst band is the whole right-hand
-   detail column (`x 872–1232`, 52.4k score) — the reference detail card is much wider and starts
-   further left than the implementation's panel. These are rebuilds, not nudges.
+   detail column (`x 872–1232`, 52.4k score). **Measured:** the reference detail card is
+   `859,436 397x729` `p:16` white `r:12`; the implementation already lays out
+   `.sk-approval-split` `7fr 5fr` + 16px gap = a 400px right column at `x≈856`, i.e. the *columns*
+   agree. The 52.4k column score therefore comes from the card's **internal content and its
+   vertical start**, not its width — the reference stacks an action-required header, the amount,
+   a 3-way-match block and a decision footer that the implementation does not draw in that order.
+   Confirm the implementation's rendered detail box height/`y` before changing the grid.
 2. **Three mobile frames not captured**: `wq-invoices-mobile`, `wq-exceptions-mobile`,
    `wq-approvals-mobile` are registered in `frames.mjs` with no evidence folder yet and no
    geometry pairs (shell anchors differ on mobile).
@@ -107,8 +112,8 @@ Run: `node tests/visual/frame-compare.mjs <slug> --base=http://127.0.0.1:3121`.
 
 ## Next executable action
 
-Rebuild the Work Queue **approvals detail panel** to the `2e7707f1…` frame (right column
-`x 872–1232`): reference card spans roughly `x 1000…1256` at 60% of the content width with the
-action header, amount, 3-way-match block and decision footer stacked as drawn. Measure with
+Rebuild the Work Queue **approvals detail card internals** to the `2e7707f1…` frame. The grid is
+already correct (see above); the work is the card's content order and vertical rhythm against a
+reference card of `397x729` starting at `y=436`. Measure with
 `node tests/visual/frame-compare.mjs wq-approvals-desktop --base=<prod>`; the baseline to beat is
 28.63%. Do not re-measure `wq-invoices-desktop` (16.51%) or re-open the tab-strip deviation.
