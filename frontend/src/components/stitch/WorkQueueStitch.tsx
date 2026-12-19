@@ -1465,26 +1465,18 @@ export default function WorkQueueStitch({
                 </div>
               ) : null}
               {exceptionRows.map((exc) => (
-                <Link key={exc.id} href={`/dashboard/document/${exc.document_id}/ap-processing`} className="sk-mobile-card">
-                  <div className="sk-mobile-card-top">
-                    <span className="sk-mobile-vendor">{exc.document?.vendor_name ?? exc.title ?? "Exception"}</span>
-                    <span className="sk-mobile-amount">
-                      {moneyWithCode(Number(exc.document?.total_amount ?? 0), exc.document?.currency ?? "GBP")}
+                <Link key={exc.id} href={`/dashboard/document/${exc.document_id}/ap-processing`} className="sk-mobile-card sk-mobile-card--exception">
+                  <div className="sk-exc-card-top">
+                    <span className={`sk-mobile-badge sk-mobile-badge--${exc.severity === "critical" ? "error" : exc.severity === "high" ? "warn" : "neutral"}`}>
+                      <span className="sk-i sk-i-14">warning</span>
+                      {exc.status.replace(/_/g, " ").toUpperCase()}
                     </span>
-                  </div>
-                  <div className="sk-mobile-card-meta">
-                    <span>{exc.exception_type.replace(/_/g, " ")}</span>
-                    <span>{exc.document?.document_number ?? dateLabel(exc.created_at ?? null)}</span>
-                  </div>
-                  <div className="sk-mobile-card-foot">
-                    <div className="sk-mobile-badges">
-                      <span className={`sk-mobile-badge sk-mobile-badge--${exc.severity === "high" || exc.severity === "critical" ? "error" : "warn"}`}>
-                        <span className="sk-i sk-i-14">warning</span>
-                        {exc.severity ? exc.severity.charAt(0).toUpperCase() + exc.severity.slice(1) : "Open"}
-                      </span>
-                      <span className="sk-mobile-badge sk-mobile-badge--stage">{exc.status.replace(/_/g, " ")}</span>
-                    </div>
+                    <span className="sk-exc-code">{exc.id.slice(0, 12).toUpperCase()}</span>
                     <span className="sk-i sk-i-chev">chevron_right</span>
+                  </div>
+                  <div className="sk-exc-title">{exc.title ?? exc.message ?? exc.exception_type.replace(/_/g, " ")}</div>
+                  <div className="sk-exc-meta">
+                    {exc.document?.document_number ?? "—"} · {exc.document?.vendor_name ?? "Unknown vendor"}
                   </div>
                 </Link>
               ))}
@@ -1516,23 +1508,27 @@ export default function WorkQueueStitch({
                 </div>
               ) : null}
               {approvals.map((ap) => (
-                <Link key={`${ap.workflow_id}-${ap.step_id}`} href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-mobile-card">
-                  <div className="sk-mobile-card-top">
-                    <span className="sk-mobile-vendor">{ap.vendor_name ?? ap.document_number ?? "Approval step"}</span>
+                <Link key={`${ap.workflow_id}-${ap.step_id}`} href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-mobile-card sk-mobile-card--approval">
+                  <div className="sk-appr-head">
+                    <div className="sk-appr-who">
+                      <span className="sk-mobile-vendor">{ap.vendor_name ?? "Unknown vendor"}</span>
+                      <span className="sk-appr-sub">
+                        {ap.document_number ?? ap.document_id} · {ap.document_type}
+                      </span>
+                    </div>
                     <span className="sk-mobile-amount">{moneyWithCode(ap.total_amount, ap.currency)}</span>
                   </div>
-                  <div className="sk-mobile-card-meta">
-                    <span>{ap.document_number ?? ap.step_name}</span>
-                    <span>Due {dateLabel(ap.due_date)}</span>
+                  <div className="sk-appr-step">
+                    <span className="sk-appr-step-name">{ap.step_name} (Step {ap.step_number})</span>
+                    <span className="sk-appr-step-meta">
+                      Due {dateLabel(ap.due_date)} · Initiated {dateLabel(ap.initiated_at)}
+                    </span>
                   </div>
-                  <div className="sk-mobile-card-foot">
-                    <div className="sk-mobile-badges">
-                      <span className={`sk-mobile-badge sk-mobile-badge--${ap.is_urgent ? "error" : "warn"}`}>
-                        <span className="sk-i sk-i-14">hourglass_top</span>
-                        {ap.is_urgent ? "Urgent" : "Awaiting Approval"}
-                      </span>
-                      <span className="sk-mobile-badge sk-mobile-badge--stage">{ap.step_name}</span>
-                    </div>
+                  <div className="sk-appr-foot">
+                    <span className={`sk-mobile-badge sk-mobile-badge--${ap.is_urgent ? "error" : "warn"}`}>
+                      {ap.is_urgent ? "OVERDUE" : "PENDING"}
+                    </span>
+                    <span className="sk-action-link sk-action-link--quiet">Claim approval</span>
                     <span className="sk-i sk-i-chev">chevron_right</span>
                   </div>
                 </Link>

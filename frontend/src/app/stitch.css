@@ -1386,3 +1386,28 @@
 .sk-exc-filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sk-exc-filter-row .sk-field input,
 .sk-exc-filter-row .sk-field select { height: 44px; }
+
+/* Sidebar + drawer primitives for the canonical shell */
+.sk-workspace--button { border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.sk-workspace--button:hover { background: var(--sk-surface-container); }
+.sk-nav-drawer { width: 300px; max-width: 86vw; height: 100vh; top: 0; bottom: auto; border-radius: 0; }
+.sk-nav-drawer .sk-drawer-body { gap: 8px; }
+
+/* Mobile Exceptions + Approvals cards — composition measured from the frames:
+   108px exception card (badge/code, title, invoice · vendor) and 188px
+   approval card (who/amount, step/due, status/claim). */
+.sk-exc-card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sk-exc-code { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; font-weight: 600; color: var(--sk-text-secondary); }
+.sk-exc-card-top .sk-i-chev { margin-left: auto; color: var(--sk-text-secondary); }
+.sk-exc-title { font-size: 14px; line-height: 20px; font-weight: 600; }
+.sk-exc-meta { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
+
+.sk-appr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sk-appr-who { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.sk-appr-sub { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
+.sk-appr-step { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+.sk-appr-step-name { font-size: 14px; line-height: 20px; font-weight: 600; }
+.sk-appr-step-meta { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
+.sk-appr-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--sk-border-subtle); display: flex; align-items: center; gap: 8px; }
+.sk-appr-foot .sk-action-link { height: 32px; padding: 0 10px; font-size: 13px; }
+.sk-appr-foot .sk-i-chev { margin-left: auto; color: var(--sk-text-secondary); }
