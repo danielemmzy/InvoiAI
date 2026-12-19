@@ -147,10 +147,10 @@ function PurchaseOrderDetailInner() {
 
   return (
     <div className="sp-root">
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <PurchaseOrderMobile order={orderData} vendorName={vendorName} receipts={effectiveReceipts} lines={lines} status={isClosed ? "closed" : status === "matched" ? "matched" : status === "partial" ? "partial" : "open"} />
         </div>
-        <div className="hidden md:flex min-h-[calc(100vh-64px)] bg-[#F7F9FF]">
+        <div className="hidden lg:flex min-h-[calc(100vh-64px)] bg-[#F7F9FF]">
           {selectedEvidence ? (
             <div className="flex-1 flex flex-col xl:flex-row min-w-0">
               <section className="flex-1 min-w-0 p-6 space-y-6 overflow-y-auto">
@@ -208,24 +208,7 @@ function PurchaseOrderDetailInner() {
                   <PoClosedLayout order={orderData} lines={lines} receipts={effectiveReceipts} metrics={metrics} vendorName={vendorName} onExport={handleExport} />
                 ) : (
                   <>
-                    {!backgroundSplit && stateParam !== "no-receipts" && (
-                      <div className="space-y-6">
-                        <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
-                        {successInfo && (
-                          <div role="status" className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[#EFFAF4] border border-[#0F6B4A]/20">
-                            <div className="flex items-start gap-3">
-                              <Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" />
-                              <div>
-                                <p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p>
-                                <p className="sp-body-sm text-[#3E4863]">Recorded quantities for {successInfo.po} now reflect the saved receipt.</p>
-                              </div>
-                            </div>
-                            <button type="button" aria-label="Dismiss success message" onClick={() => setSuccessInfo(null)} className="text-[#3E4863] hover:text-[#151A32]"><Icon name="close" size={18} /></button>
-                          </div>
-                        )}
-                        {exportNote && <div role="status" className="p-3 rounded-lg bg-[#F3F2FF] border border-[#DCE3F7] sp-body-sm text-[#3E4863]">{exportNote}</div>}
-                      </div>
-                    )}
+                    {exportNote && <div role="status" className="p-3 rounded-lg bg-[#F3F2FF] border border-[#DCE3F7] sp-body-sm text-[#3E4863]">{exportNote}</div>}
                     {stateParam === "form" ? (
                       <div className="space-y-6">
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />

@@ -27,18 +27,16 @@ export function PurchaseOrderMobile({
   }[status];
   const lineByKey = new Map(lines.map((l) => [l.key, l]));
   return (
-    <div className="w-full max-w-[390px] mx-auto min-h-screen bg-[#F7F9FF] flex flex-col">
-      <header className="sticky top-0 z-30 bg-white shadow-sm flex justify-between items-center w-full px-2 h-14">
+    <div className="w-full max-w-[390px] mx-auto min-h-[calc(100dvh-60px)] pb-[88px] bg-[#F7F9FF] flex flex-col">
+      {/* Page heading + back action. Global mobile app chrome and bottom
+          navigation are owned by the shared StitchShell. */}
+      <main className="flex-1 px-4 py-4 space-y-5">
         <div className="flex items-center gap-1">
           <Link aria-label="Back to Purchase Orders" href="/dashboard/purchase-orders" className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#151A32] hover:bg-[#F3F2FF]">
             <Icon name="arrow_back" size={22} />
           </Link>
           <h1 className="sp-title-md font-bold tracking-tight text-[#151A32]">Purchase Order</h1>
         </div>
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F3F2FF] text-[#5D6886] sp-label-sm mr-2">Workspace data</span>
-      </header>
-
-      <main className="flex-1 px-4 py-4 space-y-5">
         <section aria-label="Purchase Order Summary" className="bg-white border border-[#DCE3F7] rounded-xl p-4 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <h2 className="sp-headline-sm font-bold text-[#151A32] tracking-tight tabular-nums">{order.po_number}</h2>

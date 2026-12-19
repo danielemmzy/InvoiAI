@@ -180,3 +180,23 @@ body:has(.sp-root) .dash-body > div:has(> .contextual-back-button) {
   margin: revert-layer;
   padding: revert-layer;
 }
+
+/* Canonical StitchShell pilot: the shared canvas wrapper stays unpadded because
+   the Purchase Order Detail reference content owns 24px page padding (p-6).
+   Other supplier routes remain on the legacy DashboardLayout until acceptance. */
+.sk-canvas.sp-pilot-canvas {
+  display: block;
+  max-width: none;
+  padding: 0;
+  gap: 0;
+}
+.sk-app .sp-root {
+  min-height: calc(100vh - 64px);
+}
+.sk-app .sp-root .sp-overlay.sp-overlay-validation {
+  left: 256px;
+}
+@media (max-width: 1023px) {
+  .sk-app .sp-root { min-height: calc(100vh - 60px); }
+  .sk-app .sp-root .sp-overlay.sp-overlay-validation { left: 0; }
+}
