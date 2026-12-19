@@ -12,6 +12,8 @@ import { useAppStore } from "@/store/useAppStore";
 import { canReviewIntakeDocument, getIntakeReviewStatus, type IntakeReviewDecision } from "@/lib/intake-review";
 import { isAPActionQuery } from "@/lib/ap-actions";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { MaterialIcon } from "./MaterialIcon";
+import "./hermes-fonts.css";
 import "./document-workbench.css";
 
 const fields = [
@@ -50,6 +52,12 @@ function normalizedField(key: Field, value: string): string {
   // Compare decimal representations without converting money to a binary float.
   return amounts.has(key) ? value.replace(/^0+(?=\d)/, "").replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") : value;
 }
+function formattedAmount(value: string): string {
+  if (!value.trim()) return "";
+  const numeric = Number(value.replace(/,/g, ""));
+  if (!Number.isFinite(numeric)) return value;
+  return numeric.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 function subscribeMobile(listener: () => void) {
   const media = window.matchMedia("(max-width: 600px)");
   media.addEventListener("change", listener);
@@ -75,6 +83,9 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   const [reviewError, setReviewError] = useState("");
   const [previewError, setPreviewError] = useState(false);
   const [previewExpired, setPreviewExpired] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [mobileFocus, setMobileFocus] = useState<string | null>(null);
   const [zoom, setZoom] = useState(100);
   const data = query.data;
   const source = data?.source_document;
@@ -87,6 +98,13 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
     return () => window.clearTimeout(timer);
   }, [source?.url, source?.expires_in, query.dataUpdatedAt]);
 
+  useEffect(() => {
+    if (!previewOpen && !reviewOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setPreviewOpen(false); setReviewOpen(false); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [previewOpen, reviewOpen]);
+
   const refreshPreview = async () => {
     const result = await query.refetch();
     if (sameWorkspace() && !result.error) { setPreviewError(false); setPreviewExpired(false); }
@@ -95,7 +113,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   if (query.isPending) return <DashboardLayout><div className="hc-workbench hc-loading" role="status"><Loader2 className="hc-spin" size={28}/><h1>Loading document</h1><p>Retrieving the document and its extraction results…</p></div></DashboardLayout>;
   if (query.isError || !data) {
     const status = httpStatus(query.error);
-    if (status === 404) return <main className="hc-workbench hc-notfound-shell"><div className="hc-notfound-content"><section className="hc-notfound-card" role="alert"><div className="hc-notfound-icon"><FileText size={32}/></div><div className="hc-notfound-pill"><AlertTriangle size={12}/><span>ERROR 404 • {documentId.toUpperCase()}</span></div><h1>Document not found</h1><p>This invoice may have been removed or you may not have access to it.</p><Link className="hc-button hc-primary" href="/dashboard/history"><ArrowLeft size={16}/>Return to Invoices</Link></section><footer><strong>InvoiAI</strong><span>•</span><span>Document Intelligence Workbench</span></footer></div></main>;
+    if (status === 404) return <DashboardLayout><main className="hc-workbench hc-notfound-shell"><div className="hc-notfound-content"><section className="hc-notfound-card" role="alert"><div className="hc-notfound-icon"><FileText size={32}/></div><div className="hc-notfound-pill"><AlertTriangle size={12}/><span>ERROR 404 • {documentId.toUpperCase()}</span></div><h1>Document not found</h1><p>This invoice may have been removed or you may not have access to it.</p><Link className="hc-button hc-primary" href="/dashboard/history"><ArrowLeft size={16}/>Return to Invoices</Link></section><footer><strong>InvoiAI</strong><span>•</span><span>Document Intelligence Workbench</span></footer></div></main></DashboardLayout>;
     return <DashboardLayout><div className="hc-workbench hc-error-page" role="alert"><FileSearch size={40}/><h1>{status === 403 ? "Permission denied" : "Document retrieval failed"}</h1><p>{getErrorMessage(query.error, "We couldn't retrieve this document. Your changes have not been submitted.")}</p><div className="hc-actions"><Link className="hc-button" href="/dashboard/history">Back to invoices</Link>{status !== 403 && <button className="hc-button hc-primary" onClick={() => void query.refetch()}><RefreshCw size={16}/>Try again</button>}</div></div></DashboardLayout>;
   }
 
@@ -159,6 +177,144 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
     } catch (error) { if (sameWorkspace()) setReviewError(getErrorMessage(error, "Intake review could not be saved.")); }
     finally { reviewInFlight.current = false; if (sameWorkspace()) setReviewing(false); }
   };
+
+  if (mobile) {
+    const pageCount = Number(data.ocr?.page_count ?? data.ocr?.pages?.length ?? 0) > 0 ? Number(data.ocr?.page_count ?? data.ocr?.pages?.length) : 1;
+    const fieldValue = (key: Field) => values[key] ?? "";
+    const setMobileField = (key: Field, value: string) => {
+      setDraft((current) => ({ ...(current ?? values), [key]: value }));
+      setSaved(false);
+      if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
+    };
+    const mobileNotice = <>
+      {processing && <div className="hc-m-notice blue" role="status"><MaterialIcon name="progress_activity" size={18} className="hc-spin" /><div><strong>{document.capture_status === "pending" ? "Document uploaded — waiting for extraction" : "Extraction in progress"}</strong><p>{document.processing_message || "The fields below update as extraction completes."}</p></div></div>}
+      {failed && <div className="hc-m-notice red" role="alert"><MaterialIcon name="error" size={18} /><div><strong>OCR extraction failed</strong><p>{document.capture_error || document.error_message || "The original document is preserved."}</p></div></div>}
+      {duplicate && <div className="hc-m-notice amber" role="alert"><MaterialIcon name="warning" size={18} /><div><strong>Possible duplicate document detected</strong><p>Review duplicate evidence before AP handoff.</p></div></div>}
+      {lowConfidence && !processing && <div className="hc-m-notice amber" role="status"><MaterialIcon name="warning" size={18} /><div><strong>Review extracted fields</strong><p>Extraction confidence is low. Per-field confidence is not supplied by this API.</p></div></div>}
+      {warnings.length > 0 && <div className="hc-m-notice amber"><MaterialIcon name="warning" size={18} /><div><strong>Validation requires attention</strong>{warnings.map((warning, index) => <p key={index}>{warning}</p>)}</div></div>}
+      {saved && <div className="hc-m-notice green" role="status"><MaterialIcon name="check_circle" size={18} /><div><strong>Corrections saved successfully</strong><p>The latest document has been retrieved. Financial changes may require reapproval.</p></div></div>}
+      {saveError && <div className="hc-m-notice red" role="alert"><MaterialIcon name="warning" size={18} /><div><strong>Correction save failed</strong><p>{saveError}</p><button type="button" className="hc-m-inline-btn" onClick={() => void save()} disabled={saving}>Retry save</button></div></div>}
+    </>;
+    return <DashboardLayout><div className={`hc-mobile-capture${draft ? " editing" : ""}`}>
+        <main className="hc-m-main">
+          <h1 className="hc-sr-only">{documentId} capture review</h1>
+          <button type="button" className="hc-m-status-row" onClick={() => setReviewOpen(true)} aria-haspopup="dialog" aria-controls="intake-review-sheet" title="Open intake review">
+            <div><MaterialIcon name="description" size={18} /><span>Status from document record</span></div>
+            <span className="hc-sr-only">{processing ? "Extraction in progress" : failed ? "Extraction failed" : status === "accepted" ? "Accepted for intake" : "Ready for review"}</span>
+          </button>
+          <section className="hc-m-card hc-m-preview-card" aria-labelledby="hc-m-preview-heading">
+            <div className="hc-m-card-head">
+              <h2 id="hc-m-preview-heading">Illustrative invoice preview</h2>
+              <span>Page 1 of {pageCount}</span>
+            </div>
+            <div className="hc-m-skeleton" aria-hidden="true">
+              <div className="hc-m-skel-top">
+                <div className="hc-m-skel-brand"><div className="b1" /><div className="b2" /></div>
+                <div className="hc-m-skel-pill"><span /></div>
+              </div>
+              <div className="hc-m-skel-divider" />
+              <div className="hc-m-skel-grid">
+                <div className="hc-m-skel-col"><div className="l1" /><div className="l2" /></div>
+                <div className="hc-m-skel-col right"><div className="l1" /><div className="l2" /></div>
+              </div>
+              <div className="hc-m-skel-box">
+                <div className="hc-m-skel-row"><div className="r1l" /><div className="r1r" /></div>
+                <div className="hc-m-skel-row"><div className="r2l" /><div className="r2r" /></div>
+              </div>
+            </div>
+            <button id="open-preview-btn" type="button" className="hc-m-outline-btn" onClick={() => setPreviewOpen(true)}>
+              <MaterialIcon name="visibility" size={18} /><span>View source document</span>
+            </button>
+          </section>
+          {mobileNotice}
+          <section className="hc-m-card hc-m-details" aria-labelledby="captured-details-heading">
+            <h2 id="captured-details-heading">Captured details</h2>
+            <form id="hc-mobile-form" className="hc-m-form" noValidate onSubmit={(event) => { event.preventDefault(); void save(); }}>
+              <div className="hc-m-field">
+                <label htmlFor="hc-m-vendor_name">Supplier</label>
+                <input id="hc-m-vendor_name" name="vendor_name" type="text" value={fieldValue("vendor_name")} readOnly={saving || !captureReady} aria-invalid={Boolean(errors.vendor_name)} onChange={(event) => setMobileField("vendor_name", event.target.value)} />
+                {errors.vendor_name && <p className="hc-m-field-error" role="alert">{errors.vendor_name}</p>}
+              </div>
+              <div className="hc-m-field">
+                <label htmlFor="hc-m-document_number">Invoice number</label>
+                <input id="hc-m-document_number" name="document_number" type="text" className="tnum" value={fieldValue("document_number")} readOnly={saving || !captureReady} aria-invalid={Boolean(errors.document_number)} onChange={(event) => setMobileField("document_number", event.target.value)} />
+                {errors.document_number && <p className="hc-m-field-error" role="alert">{errors.document_number}</p>}
+              </div>
+              <div className="hc-m-grid-2">
+                <div className="hc-m-field">
+                  <label htmlFor="hc-m-document_date">Invoice date</label>
+                  <input id="hc-m-document_date" name="document_date" type="text" inputMode="numeric" className="tnum" value={fieldValue("document_date")} readOnly={saving || !captureReady} aria-invalid={Boolean(errors.document_date)} onChange={(event) => setMobileField("document_date", event.target.value)} />
+                  {errors.document_date && <p className="hc-m-field-error" role="alert">{errors.document_date}</p>}
+                </div>
+                <div className="hc-m-field">
+                  <label htmlFor="hc-m-due_date">Due date</label>
+                  <input id="hc-m-due_date" name="due_date" type="text" inputMode="numeric" className="tnum" placeholder="Not provided" value={fieldValue("due_date")} readOnly={saving || !captureReady} aria-invalid={Boolean(errors.due_date)} onChange={(event) => setMobileField("due_date", event.target.value)} />
+                  {errors.due_date && <p className="hc-m-field-error" role="alert">{errors.due_date}</p>}
+                </div>
+              </div>
+              <div className="hc-m-grid-3">
+                <div className="hc-m-field">
+                  <label htmlFor="hc-m-currency">Currency</label>
+                  <input id="hc-m-currency" name="currency" type="text" value={fieldValue("currency")} readOnly={saving || !captureReady} aria-invalid={Boolean(errors.currency)} onChange={(event) => setMobileField("currency", event.target.value)} />
+                  {errors.currency && <p className="hc-m-field-error" role="alert">{errors.currency}</p>}
+                </div>
+                <div className="hc-m-field span-2">
+                  <label htmlFor="hc-m-total_amount">Total</label>
+                  <input id="hc-m-total_amount" name="total_amount" type="text" inputMode="decimal" className="tnum hc-m-total-input" value={mobileFocus === "total_amount" ? fieldValue("total_amount") : formattedAmount(fieldValue("total_amount"))} readOnly={saving || !captureReady} aria-invalid={Boolean(errors.total_amount)} onFocus={() => setMobileFocus("total_amount")} onBlur={() => setMobileFocus(null)} onChange={(event) => setMobileField("total_amount", event.target.value)} />
+                  {errors.total_amount && <p className="hc-m-field-error" role="alert">{errors.total_amount}</p>}
+                </div>
+              </div>
+            </form>
+          </section>
+        </main>
+        <div className="hc-m-actions">
+          <button type="submit" form="hc-mobile-form" className="hc-m-primary" disabled={saving || !captureReady} aria-busy={saving}>{saving ? "Saving changes…" : "Save changes"}</button>
+          {canHandoff
+            ? <Link className="hc-m-secondary" href={`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`}><span>Continue to AP</span><MaterialIcon name="arrow_forward" size={18} /></Link>
+            : <button type="button" className="hc-m-secondary" disabled title={missing ? "Complete the required fields before continuing." : duplicate ? "Resolve the suspected duplicate before continuing." : status !== "accepted" ? "Accept the document for intake before continuing." : "AP handoff is not available for this document."}><span>Continue to AP</span><MaterialIcon name="arrow_forward" size={18} /></button>}
+        </div>
+        <div className={`hc-m-sheet-backdrop${previewOpen || reviewOpen ? " open" : ""}`} aria-hidden="true" onClick={() => { setPreviewOpen(false); setReviewOpen(false); }} />
+        <div id="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="hc-m-sheet-title" aria-hidden={!previewOpen} className={`hc-m-sheet${previewOpen ? " open" : ""}`}>
+          <div className="hc-m-sheet-head">
+            <div>
+              <h3 id="hc-m-sheet-title">Source document</h3>
+              <span>{documentId} · {document.file_name || "Original source document"}</span>
+            </div>
+            <button type="button" className="hc-m-sheet-close" aria-label="Close source document preview" onClick={() => setPreviewOpen(false)}><MaterialIcon name="close" size={22} /></button>
+          </div>
+          <div className="hc-m-sheet-body">
+            {canPreview ? <div className="hc-m-sheet-doc">{isPdf ? <iframe key={source!.url} src={source!.url} title="Original invoice document" /> : <img src={source!.url} alt={source?.file_name || "Original invoice document"} onError={() => setPreviewError(true)} />}</div> : <div className="hc-m-sheet-empty">
+              <MaterialIcon name="description" size={32} />
+              <h4>{previewExpired ? "Document preview link expired" : previewError ? "Document preview unavailable" : "Source preview unavailable"}</h4>
+              <p>{previewExpired ? "For your security, document links expire. Request a new signed link to view the source." : source?.url ? "The original file has not been replaced. Retry the authorized preview." : "No authorized source preview is available for this document."}</p>
+              {(previewExpired || previewError || source?.url) && <button type="button" className="hc-m-inline-btn" onClick={() => void refreshPreview()} disabled={query.isFetching}>{query.isFetching ? "Requesting preview…" : "Retry preview"}</button>}
+            </div>}
+          </div>
+        </div>
+        <div id="intake-review-sheet" role="dialog" aria-modal="true" aria-labelledby="hc-m-review-title" aria-hidden={!reviewOpen} className={`hc-m-sheet${reviewOpen ? " open" : ""}`}>
+          <div className="hc-m-sheet-head">
+            <div>
+              <h3 id="hc-m-review-title">Intake review</h3>
+              <span>{documentId} · {status === "accepted" ? "Accepted for intake" : "Review required"}</span>
+            </div>
+            <button type="button" className="hc-m-sheet-close" aria-label="Close intake review" onClick={() => setReviewOpen(false)}><MaterialIcon name="close" size={22} /></button>
+          </div>
+          <div className="hc-m-sheet-body">
+            <section className="hc-m-review-body">
+              <p>{status === "accepted" ? "Accepted for intake. Financial approval remains a separate AP workflow." : "Accept the captured document or decline and archive it. Neither action approves an invoice."}</p>
+              {!captureReady && <p>Intake decisions become available after extraction completes.</p>}
+              {reviewError && <div className="hc-m-notice red" role="alert"><MaterialIcon name="warning" size={18} /><div><strong>Intake review could not be saved</strong><p>{reviewError}</p></div></div>}
+              {captureReady && status === "pending" && <div className="hc-m-intake-actions">
+                <button type="button" className="hc-m-outline-btn" disabled={reviewing || Boolean(draft) || saving} onClick={() => void review("reject")}>Decline &amp; archive</button>
+                <button type="button" className="hc-m-outline-btn" disabled={reviewing || Boolean(draft) || saving} onClick={() => void review("approve")}>{reviewing ? "Saving…" : "Accept document"}</button>
+              </div>}
+              {draft && <p>Save or cancel your field edits before accepting or declining.</p>}
+              <Link className="hc-m-legacy-link" href={`/dashboard/document/${encodeURIComponent(documentId)}?view=analysis`}>Analysis, exports and detailed capture editor</Link>
+            </section>
+          </div>
+        </div>
+    </div></DashboardLayout>;
+  }
 
   return <DashboardLayout><div className={`hc-workbench${draft ? " hc-editing" : ""}`}>
     <div className="hc-mobile-context"><FileText size={18}/><span>Status from document record</span><strong>{documentId}</strong></div>

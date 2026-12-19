@@ -484,6 +484,10 @@ export const documentsApi = {
             capture_status: item.capture_status,
             capture_progress: item.capture_progress,
             capture_error: item.capture_error,
+            file_size_bytes: item.file_size_bytes,
+            page_count: item.page_count,
+            source_channel: item.source_channel,
+            uploader_name: item.uploader_name,
           }),
         ),
 

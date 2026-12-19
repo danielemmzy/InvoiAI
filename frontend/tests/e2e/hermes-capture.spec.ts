@@ -133,7 +133,7 @@ for (const [status, title] of [[404, "Document not found"], [503, "Document retr
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Edit / Correct fields" })).toHaveCount(0);
     if (status === 404) {
-      await expect(page.locator(".sidebar")).toHaveCount(0);
+      await expect(page.locator(".sidebar")).toBeVisible();
       await expect(page.getByRole("link", { name: "Return to Invoices", exact: true })).toHaveAttribute("href", "/dashboard/history");
     }
   });
@@ -176,6 +176,18 @@ test("mobile capture correction remains usable without horizontal page overflow"
   await page.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(page.getByText("Corrections saved successfully")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("mobile intake review remains reachable from the document status row", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setupCapture(page);
+  await page.goto(`/dashboard/document/${id}`);
+  await page.getByRole("button", { name: /Status from document record/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Intake review" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Accept document", exact: true }).click();
+  await expect(dialog.getByText("doc-1048 · Accepted for intake", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Continue to AP/ })).toHaveAttribute("href", `/dashboard/document/${id}/ap-processing`);
 });
 
 test("expired document links offer an authorized refresh instead of continuing to expose a stale preview", async ({ page }) => {
@@ -246,7 +258,7 @@ test("connected intake uploads with idempotency and opens the processing documen
     await route.fulfill({ status: 202, json: state.fixture.document });
   });
   await page.goto("/dashboard/upload");
-  await expect(page.getByRole("heading", { name: "Invoice Intake Hub", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Invoice Upload & Intake Hub", exact: true })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({ name: "Acme_INV_1048.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic upload fixture") });
   await page.getByRole("button", { name: "Upload 1 document", exact: true }).click();
   await expect(page).toHaveURL(`/dashboard/document/${id}`, { timeout: 30_000 });
@@ -263,7 +275,7 @@ test("connected intake uploads with idempotency and opens the processing documen
   await page.getByRole("button", { name: "Review matching options" }).click();
   await page.getByRole("button", { name: "Non-PO", exact: true }).click();
   await page.getByRole("button", { name: "Start non-PO AP", exact: true }).click();
-  expect(dispatchKey).toBeTruthy();
+  await expect.poll(() => dispatchKey, { timeout: 10_000 }).toBeTruthy();
   for (const line of state.fixture.line_items) {
     await page.getByLabel(`Select GL account for ${line.description}`).selectOption(account.id);
     await expect(page.getByLabel(`Select GL account for ${line.description}`)).toHaveValue(account.id);
@@ -308,7 +320,7 @@ if (process.env.HERMES_EVIDENCE === "1") {
         await page.route("**/api/bff/documents?**", (route) => route.fulfill({ json: [{ ...state.fixture.document, file_type: "pdf", industry: "general", validation_warnings: [] }], headers: { "x-total-count": "1" } }));
       }
       await page.goto(variant.includes("intake") ? "http://127.0.0.1:3231/dashboard/upload" : `http://127.0.0.1:3231/dashboard/document/${id}`);
-      await expect(page.getByRole("heading", { name: variant.includes("intake") ? "Invoice Intake Hub" : variant === "mobile" ? "Captured details" : variant === "not-found" ? "Document not found" : variant === "retrieval-failed" ? "Document retrieval failed" : "Document Intelligence Workbench", exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: variant.includes("intake") ? "Invoice Upload & Intake Hub" : variant === "mobile" ? "Captured details" : variant === "not-found" ? "Document not found" : variant === "retrieval-failed" ? "Document retrieval failed" : "Document Intelligence Workbench", exact: true })).toBeVisible();
       if (variant === "editing") await page.getByRole("button", { name: "Edit / Correct fields" }).click();
       await page.evaluate(() => document.fonts.ready);
       const out = path.join(root, "visual-evidence/hermes");
