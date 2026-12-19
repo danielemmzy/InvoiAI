@@ -1411,3 +1411,25 @@
 .sk-appr-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--sk-border-subtle); display: flex; align-items: center; gap: 8px; }
 .sk-appr-foot .sk-action-link { height: 32px; padding: 0 10px; font-size: 13px; }
 .sk-appr-foot .sk-i-chev { margin-left: auto; color: var(--sk-text-secondary); }
+
+/* Secondary segmented control (Pending / Overdue) and the mobile filter popover */
+.sk-segment--secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sk-filter-popover { top: 52px; right: 0; left: auto; width: 200px; z-index: 50; }
+.sk-menu-item--selected { background: var(--sk-surface-container-low); }
+.sk-menu-item--selected .sk-i { color: var(--sk-primary-container); }
+
+/* Shared footer (optional — no approved frame includes one) */
+.sk-footer {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sk-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.sk-footer-note { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
+.sk-footer-links { display: flex; align-items: center; gap: 16px; }
+.sk-footer-links a { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); text-decoration: none; }
+.sk-footer-links a:hover { color: var(--sk-primary); }

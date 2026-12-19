@@ -4,7 +4,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CalendarDays, FileStack, Loader2 } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+// PILOT (isolated branch): the canonical shared shell replaces the legacy
+// layout so this page renders the same chrome as Work Queue. Business logic,
+// hooks, links and states are untouched.
+import StitchShell from "@/components/stitch/StitchShell";
+import { useAPSummary, useAPExceptionQueue } from "@/hooks/useAP";
+import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
+import { useIntegrations } from "@/hooks/useAP";
+import { useAppStore } from "@/store/useAppStore";
 import { EmptyState, PageError, PageLoading } from "@/components/ui/PageState";
 import { usePurchaseOrder, usePurchaseOrderReceipts } from "@/hooks/useApprovalsInsightsPO";
 import { useVendorStatement } from "@/hooks/useAP";
@@ -32,8 +39,34 @@ function date(value: string | null) {
   return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString(undefined, { dateStyle: "medium" });
 }
 
+function PilotShell({ children }: { children: React.ReactNode }) {
+  const user = useAppStore((s) => s.user);
+  const workspace = useAppStore((s) => s.activeWorkspace);
+  const summary = useAPSummary();
+  const exceptions = useAPExceptionQueue({ limit: 1 });
+  const approvals = usePendingApprovals();
+  const integrations = useIntegrations();
+  const erp = Array.isArray(integrations.data) ? integrations.data.find((i) => i.is_active) : undefined;
+  const displayName = user?.email ? user.email.split("@")[0].replace(/[._-]+/g, " ") : "AP Specialist";
+
+  return (
+    <StitchShell
+      counts={{
+        invoices: (exceptions.data?.page.total ?? 0) + (approvals.data?.length ?? 0) || undefined,
+        exceptions: exceptions.data?.page.total,
+      }}
+      reportingCurrency={summary.data?.currency ?? workspace?.currency}
+      erpLabel={erp ? `${erp.provider ?? "ERP"} synced` : undefined}
+      workspace={{ name: workspace?.name ?? "Workspace", entity: workspace?.type === "personal" ? "Personal workspace" : "AP entity" }}
+      user={{ name: displayName, role: workspace?.role ? workspace.role.replace(/_/g, " ") : "AP Specialist" }}
+    >
+      {children}
+    </StitchShell>
+  );
+}
+
 export default function PurchaseOrderDetailPage() {
-  return <Suspense fallback={<DashboardLayout><PageLoading /></DashboardLayout>}><PurchaseOrderDetailContent /></Suspense>;
+  return <Suspense fallback={<PilotShell><PageLoading /></PilotShell>}><PurchaseOrderDetailContent /></Suspense>;
 }
 
 function PurchaseOrderDetailContent() {
@@ -48,8 +81,8 @@ function PurchaseOrderDetailContent() {
     : "/dashboard/purchase-orders";
   const currentDetail = `/dashboard/purchase-orders/${encodeURIComponent(String(id || ""))}${searchParams.size ? `?${searchParams.toString()}` : ""}`;
 
-  return <DashboardLayout>
-    <main className={styles.page}>
+  return <PilotShell>
+    <main className={`sk-canvas ${styles.page}`}>
       <Link className={styles.backLink} href={returnTo}><ArrowLeft size={16} aria-hidden="true" />{searchParams.get("returnLabel") || "Purchase orders"}</Link>
       {order.isLoading ? <PageLoading /> : order.isError ? <PageError title="Purchase order details are unavailable" onRetry={order.refetch} /> : !order.data ? <EmptyState icon={FileStack} title="Purchase order not found" /> : <>
         {(() => {
@@ -84,5 +117,5 @@ function PurchaseOrderDetailContent() {
         </section>
       </>}
     </main>
-  </DashboardLayout>;
+  </PilotShell>;
 }
