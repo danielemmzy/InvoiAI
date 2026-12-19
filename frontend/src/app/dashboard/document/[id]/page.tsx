@@ -294,7 +294,7 @@ export default function DocumentPage() {
   if (search.get("view") === "analysis" || search.get("ap") === "1" || search.get("edit") === "1") {
     return <LegacyDocumentPage key={`${workspaceId}:${params.id}`} />;
   }
-  return <DashboardLayout><DocumentWorkbench key={`${workspaceId}:${params.id}`} documentId={String(params.id)} /></DashboardLayout>;
+  return <DocumentWorkbench key={`${workspaceId}:${params.id}`} documentId={String(params.id)} />;
 }
 
 function LegacyDocumentPage() {

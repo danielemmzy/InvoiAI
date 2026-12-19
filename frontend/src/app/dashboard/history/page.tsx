@@ -8,6 +8,8 @@ import { Activity, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Filte
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import DocumentHistoryRow from "@/components/documents/DocumentHistoryRow";
 import { useDocuments, useDocumentSummary, useIndustries } from "@/hooks/useDocuments";
+import InvoiceHistory from "@/components/documents/InvoiceHistory";
+import { useAppStore } from "@/store/useAppStore";
 
 function HistoryContent() {
   const router = useRouter();
@@ -144,6 +146,13 @@ function HistoryContent() {
   );
 }
 
+function HistoryRouter() {
+  const search = useSearchParams();
+  const workspaceId = useAppStore((state) => state.activeWorkspace?.id);
+  if (search.get("view") === "documents" || search.has("industry") || search.has("query")) return <HistoryContent />;
+  return <DashboardLayout><InvoiceHistory key={`${workspaceId}:${search.toString()}`} /></DashboardLayout>;
+}
+
 export default function HistoryPage() {
-  return <Suspense fallback={null}><HistoryContent /></Suspense>;
+  return <Suspense fallback={null}><HistoryRouter /></Suspense>;
 }

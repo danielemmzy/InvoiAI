@@ -11,6 +11,7 @@ import { useDocumentIntelligence } from "@/hooks/useDocuments";
 import { useAppStore } from "@/store/useAppStore";
 import { canReviewIntakeDocument, getIntakeReviewStatus, type IntakeReviewDecision } from "@/lib/intake-review";
 import { isAPActionQuery } from "@/lib/ap-actions";
+import DashboardLayout from "@/components/layout/DashboardLayout";
 import "./document-workbench.css";
 
 const fields = [
@@ -45,6 +46,10 @@ function money(value: string, currency: string) {
   catch { return `${value} ${currency}`.trim(); }
 }
 function httpStatus(error: unknown): number | undefined { return record(record(error).response).status as number | undefined; }
+function normalizedField(key: Field, value: string): string {
+  // Compare decimal representations without converting money to a binary float.
+  return amounts.has(key) ? value.replace(/^0+(?=\d)/, "").replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") : value;
+}
 function subscribeMobile(listener: () => void) {
   const media = window.matchMedia("(max-width: 600px)");
   media.addEventListener("change", listener);
@@ -87,10 +92,11 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
     if (sameWorkspace() && !result.error) { setPreviewError(false); setPreviewExpired(false); }
   };
 
-  if (query.isPending) return <div className="hc-workbench hc-loading" role="status"><Loader2 className="hc-spin" size={28}/><h1>Loading document</h1><p>Retrieving the document and its extraction results…</p></div>;
+  if (query.isPending) return <DashboardLayout><div className="hc-workbench hc-loading" role="status"><Loader2 className="hc-spin" size={28}/><h1>Loading document</h1><p>Retrieving the document and its extraction results…</p></div></DashboardLayout>;
   if (query.isError || !data) {
     const status = httpStatus(query.error);
-    return <div className="hc-workbench hc-error-page" role="alert"><FileSearch size={40}/><h1>{status === 404 ? "Document not found" : status === 403 ? "Permission denied" : "Document retrieval failed"}</h1><p>{status === 404 ? "This document is unavailable in the current workspace. It may have been removed or you may not have access." : getErrorMessage(query.error, "We couldn't retrieve this document. Your changes have not been submitted.")}</p><div className="hc-actions"><Link className="hc-button" href="/dashboard/history">Back to invoices</Link>{status !== 404 && status !== 403 && <button className="hc-button hc-primary" onClick={() => void query.refetch()}><RefreshCw size={16}/>Try again</button>}</div></div>;
+    if (status === 404) return <main className="hc-workbench hc-notfound-shell"><div className="hc-notfound-content"><section className="hc-notfound-card" role="alert"><div className="hc-notfound-icon"><FileText size={32}/></div><div className="hc-notfound-pill"><AlertTriangle size={12}/><span>ERROR 404 • {documentId.toUpperCase()}</span></div><h1>Document not found</h1><p>This invoice may have been removed or you may not have access to it.</p><Link className="hc-button hc-primary" href="/dashboard/history"><ArrowLeft size={16}/>Return to Invoices</Link></section><footer><strong>InvoiAI</strong><span>•</span><span>Document Intelligence Workbench</span></footer></div></main>;
+    return <DashboardLayout><div className="hc-workbench hc-error-page" role="alert"><FileSearch size={40}/><h1>{status === 403 ? "Permission denied" : "Document retrieval failed"}</h1><p>{getErrorMessage(query.error, "We couldn't retrieve this document. Your changes have not been submitted.")}</p><div className="hc-actions"><Link className="hc-button" href="/dashboard/history">Back to invoices</Link>{status !== 403 && <button className="hc-button hc-primary" onClick={() => void query.refetch()}><RefreshCw size={16}/>Try again</button>}</div></div></DashboardLayout>;
   }
 
   const document = data.document;
@@ -129,6 +135,11 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
       const refreshed = await query.refetch();
       if (!sameWorkspace()) return;
       if (refreshed.error) { setSaveError("Corrections were submitted, but the latest document could not be retrieved. Retry retrieval before continuing."); return; }
+      const persisted = refreshed.data ? valuesFrom(refreshed.data) : null;
+      if (!persisted || fields.some(([key]) => Object.hasOwn(payload, key) && normalizedField(key, persisted[key]) !== normalizedField(key, draft[key]))) {
+        setSaveError("The server did not confirm these corrections. Your edits have been preserved. Reload or contact your workspace administrator before continuing.");
+        return;
+      }
       await cache.invalidateQueries({ queryKey: ["documents", workspaceId] });
       await cache.invalidateQueries({ queryKey: ["document", workspaceId, documentId] });
       await cache.invalidateQueries({ predicate: (entry) => isAPActionQuery(entry.queryKey, workspaceId, documentId) && !["document", "documents", "document-intelligence"].includes(String(entry.queryKey[0])) });
@@ -149,7 +160,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
     finally { reviewInFlight.current = false; if (sameWorkspace()) setReviewing(false); }
   };
 
-  return <div className={`hc-workbench${draft ? " hc-editing" : ""}`}>
+  return <DashboardLayout><div className={`hc-workbench${draft ? " hc-editing" : ""}`}>
     <div className="hc-mobile-context"><FileText size={18}/><span>Status from document record</span><strong>{documentId}</strong></div>
     <header className="hc-heading">
       <div className="hc-title-group"><Link className="hc-icon-button hc-back" href="/dashboard/history" aria-label="Back to invoices"><ArrowLeft size={20}/></Link><div><div className="hc-breadcrumb">Invoices <span>/</span> <strong>{documentId}</strong></div><div className="hc-title-row"><h1>Document Intelligence Workbench</h1><span className={`hc-badge ${processing ? "hc-blue" : failed ? "hc-red" : "hc-green"}`}>{processing ? <Loader2 size={14} className="hc-spin"/> : <CheckCircle2 size={14}/>} {processing ? "Extraction in progress" : failed ? "Extraction failed" : draft ? "Manual correction mode" : "Extraction Completed"}</span></div></div></div>
@@ -183,5 +194,5 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
     </div>
     {captureReady && <section className="hc-panel hc-intake" aria-label="Document intake review"><div><h2>Intake review</h2><p>{status === "accepted" ? "Accepted for intake. Financial approval remains a separate AP workflow." : "Accept the captured document or decline and archive it. Neither action approves an invoice."}</p></div>{status === "pending" && <div className="hc-actions"><button className="hc-button" disabled={reviewing || Boolean(draft)} onClick={() => void review("reject")}>Decline &amp; archive</button><button className="hc-button hc-primary" disabled={reviewing || Boolean(draft)} onClick={() => void review("approve")}>{reviewing ? "Saving…" : "Accept document"}</button></div>}{reviewError && <p role="alert">{reviewError}</p>}</section>}
     <div className="hc-legacy-links"><Link href={`/dashboard/document/${encodeURIComponent(documentId)}?view=analysis`}>Analysis, exports and detailed capture editor</Link></div>
-  </div>;
+  </div></DashboardLayout>;
 }

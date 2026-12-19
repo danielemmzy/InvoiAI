@@ -218,7 +218,7 @@ export function useUpload(options?: { onUploaded?: (document: UploadResponse) =>
           );
 
           if (options?.onUploaded) options.onUploaded(data);
-          else router.push("/dashboard/history");
+          else router.push("/dashboard/history?view=documents");
         },
 
       onError:
@@ -513,7 +513,7 @@ export function useBatchUpload(options?: { stayOnPage?: boolean }): UseBatchUplo
                   : "s"
               } received.${options?.stayOnPage ? " Review their processing status below." : " Opening document history."}`,
             );
-            if (!options?.stayOnPage) router.push("/dashboard/history");
+            if (!options?.stayOnPage) router.push("/dashboard/history?view=documents");
             return;
           }
 
@@ -531,7 +531,7 @@ export function useBatchUpload(options?: { stayOnPage?: boolean }): UseBatchUplo
             `${data.accepted} of ${data.total} uploaded. The completed and loading documents are now in History.`,
             { icon: "⚠️" },
           );
-          if (!options?.stayOnPage) router.push("/dashboard/history");
+          if (!options?.stayOnPage) router.push("/dashboard/history?view=documents");
         },
 
       onError:

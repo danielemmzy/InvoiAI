@@ -16,13 +16,17 @@ export function captureFixture() {
     document: { id, ...fields, document_type: "invoice", file_name: "Acme_INV_1048.pdf", status: "ready", capture_status: "complete", human_review_status: "pending", intelligence_status: "not_requested", created_at: "2026-04-30T12:00:00Z" },
     structured_data: { sections: { document: fields }, raw_totals: fields, extraction_confidence: "high" },
     ocr: { confidence_score: "0.986", page_count: 2, key_value_pairs: fields },
-    line_items: [{ id: "line-1", description: "Enterprise Cloud Infrastructure (Q2)", quantity: "1", unit_price: "6500.00", amount: "6500.00" }],
+    line_items: [
+      { id: "line-1", description: "Enterprise Cloud Infrastructure (Q2)", quantity: "1", unit_price: "6500.00", amount: "6500.00" },
+      { id: "line-2", description: "API Gateway & Throughput Tier", quantity: "1", unit_price: "3500.00", amount: "3500.00" },
+      { id: "line-3", description: "Dedicated SLA Support Retainer", quantity: "1", unit_price: "1500.00", amount: "1500.00" },
+    ],
     source_document: null as { url: string; file_name?: string; file_type?: string; expires_in?: number } | null,
     analysis: null, vendor: null, ready: true, actions: ["run_ap", "run_ai_analysis"],
   };
 }
 
-export async function setupCapture(page: Page, options: { status?: number; processing?: boolean; failSave?: boolean } = {}) {
+export async function setupCapture(page: Page, options: { status?: number; processing?: boolean; failSave?: boolean; ignoreSave?: boolean } = {}) {
   await page.context().addCookies([{ name: "invoiai_bff_session", value: "synthetic-not-a-session", url: "http://127.0.0.1:3231" }]);
   await page.addInitScript((ws) => {
     localStorage.setItem("active_workspace_id", ws.id);
@@ -48,8 +52,10 @@ export async function setupCapture(page: Page, options: { status?: number; proce
       if (options.failSave) { status = 409; body = { detail: "The document changed. Reload before saving." }; }
       else {
         const payload = request.postDataJSON();
-        Object.assign(fixture.document, payload);
-        Object.assign(fixture.structured_data.sections.document, payload);
+        if (!options.ignoreSave) {
+          Object.assign(fixture.document, payload);
+          Object.assign(fixture.structured_data.sections.document, payload);
+        }
         body = { document: fixture.document };
       }
     } else if (path.endsWith("/review")) {
@@ -100,6 +106,17 @@ test("capture conflict preserves draft and does not report successful persistenc
   await expect(page.getByText("Corrections saved successfully")).toHaveCount(0);
 });
 
+test("capture does not claim persistence when a successful response is not confirmed by the document readback", async ({ page }) => {
+  await setupCapture(page, { ignoreSave: true });
+  await page.goto(`/dashboard/document/${id}`);
+  await page.getByRole("button", { name: "Edit / Correct fields" }).click();
+  await page.getByLabel("Invoice Number", { exact: true }).fill("NOT-PERSISTED");
+  await page.getByRole("button", { name: "Save corrections", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "The server did not confirm" })).toBeVisible();
+  await expect(page.getByLabel("Invoice Number", { exact: true })).toHaveValue("NOT-PERSISTED");
+  await expect(page.getByText("Corrections saved successfully")).toHaveCount(0);
+});
+
 test("capture processing polls until extracted values are available", async ({ page }) => {
   const state = await setupCapture(page, { processing: true });
   await page.goto(`/dashboard/document/${id}`);
@@ -115,6 +132,10 @@ for (const [status, title] of [[404, "Document not found"], [503, "Document retr
     await page.goto(`/dashboard/document/${id}`);
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Edit / Correct fields" })).toHaveCount(0);
+    if (status === 404) {
+      await expect(page.locator(".sidebar")).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Return to Invoices", exact: true })).toHaveAttribute("href", "/dashboard/history");
+    }
   });
 }
 
@@ -169,8 +190,54 @@ test("expired document links offer an authorized refresh instead of continuing t
 });
 
 test("connected intake uploads with idempotency and opens the processing document", async ({ page }) => {
+  test.setTimeout(120_000);
   const state = await setupCapture(page, { processing: true });
   let uploadKey: string | undefined;
+  let dispatchKey: string | undefined;
+  let decisions = 0;
+  const ap = { id, ap_status: "not_started", match_status: "pending", gl_coding_status: "pending", processing_progress: 0 };
+  const account = { id: "account-cloud", account_code: "6100", account_name: "Cloud Infrastructure", is_active: true, is_postable: true };
+  const codings: Array<Record<string, unknown>> = [];
+  const approvalStep = { org_id: workspace.id, workflow_id: "workflow-synthetic", step_id: "step-synthetic", step_name: "AP approval", step_number: 1, document_id: id, document_number: fields.document_number, vendor_name: fields.vendor_name, total_amount: 12500, currency: "USD", approver_id: "synthetic", approver_group_id: null, claimed_by: null, document_type: "invoice", due_date: null, health_score: null, risk_level: null, recommendation: null, is_urgent: false, initiated_at: "2026-04-30T12:00:00Z" };
+  await page.route("**/api/bff/ap/**", async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith("/action-access")) return route.fulfill({ json: { permissions: ["finance:view", "finance:manage", "approvals:approve"] } });
+    if (path.endsWith("/status")) return route.fulfill({ json: ap });
+    if (path.endsWith("/run")) {
+      dispatchKey = request.postDataJSON().idempotency_key;
+      Object.assign(ap, { ap_status: "coding", match_status: "not_required", processing_progress: 60 });
+      return route.fulfill({ status: 202, json: { queued: true, document_id: id, ap_status: "coding", request_id: "synthetic-dispatch" } });
+    }
+    if (path.endsWith("/chart-of-accounts")) return route.fulfill({ json: [account] });
+    if (path.includes(`/codings/${id}/line/`) && request.method() === "PUT") {
+      const lineId = path.split("/").at(-1);
+      codings.push({ id: `coding-${lineId}`, document_id: id, line_item_id: lineId, gl_account_id: account.id, account_code: account.account_code, account_name: account.account_name, status: "manual", source: "manual" });
+      return route.fulfill({ json: { saved: true, gl_account: account } });
+    }
+    if (path.endsWith(`/codings/${id}/approve`)) {
+      ap.gl_coding_status = "approved";
+      return route.fulfill({ json: { approved: true, gl_coding_status: "approved", ap_status: ap.ap_status } });
+    }
+    if (path.endsWith("/submit-for-approval")) {
+      ap.ap_status = "awaiting_approval";
+      approvalStep.document_number = state.fixture.document.document_number;
+      return route.fulfill({ json: { submitted: true, ap_status: ap.ap_status, workflow_id: approvalStep.workflow_id, already_submitted: false } });
+    }
+    if (path.endsWith(`/codings/${id}`)) return route.fulfill({ json: codings });
+    if (path.endsWith("/email-address")) return route.fulfill({ json: { email_address: "ap-synthetic@example.test" } });
+    return route.fulfill({ json: [] });
+  });
+  await page.route("**/api/bff/approvals**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/step-synthetic/decide")) {
+      expect(route.request().postDataJSON().decision).toBe("approved");
+      decisions += 1;
+      ap.ap_status = "approved";
+      return route.fulfill({ json: { approved: true } });
+    }
+    return route.fulfill({ json: path.endsWith("/approvals") && ap.ap_status === "awaiting_approval" ? [approvalStep] : [] });
+  });
   await page.route("**/api/bff/billing/plans", (route) => route.fulfill({ json: [{ id: "business", display_name: "Business", max_batch_upload: 50 }] }));
   await page.route("**/api/bff/ap/email-address", (route) => route.fulfill({ json: { email_address: "ap-synthetic@example.test" } }));
   await page.route("**/api/bff/documents?**", (route) => route.fulfill({ json: [], headers: { "x-total-count": "0" } }));
@@ -182,7 +249,7 @@ test("connected intake uploads with idempotency and opens the processing documen
   await expect(page.getByRole("heading", { name: "Invoice Intake Hub", exact: true })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({ name: "Acme_INV_1048.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic upload fixture") });
   await page.getByRole("button", { name: "Upload 1 document", exact: true }).click();
-  await expect(page).toHaveURL(`/dashboard/document/${id}`);
+  await expect(page).toHaveURL(`/dashboard/document/${id}`, { timeout: 30_000 });
   expect(uploadKey).toBeTruthy();
   await expect(page.getByRole("heading", { name: "Extraction in progress" })).toBeVisible();
   state.fixture.document.capture_status = "complete";
@@ -192,6 +259,22 @@ test("connected intake uploads with idempotency and opens the processing documen
   await expect(page.getByText("Corrections saved successfully")).toBeVisible();
   await page.getByRole("button", { name: "Accept document", exact: true }).click();
   await expect(page.getByRole("link", { name: "Continue to AP Processing" })).toBeVisible();
+  await page.getByRole("link", { name: "Continue to AP Processing" }).click();
+  await page.getByRole("button", { name: "Review matching options" }).click();
+  await page.getByRole("button", { name: "Non-PO", exact: true }).click();
+  await page.getByRole("button", { name: "Start non-PO AP", exact: true }).click();
+  expect(dispatchKey).toBeTruthy();
+  for (const line of state.fixture.line_items) {
+    await page.getByLabel(`Select GL account for ${line.description}`).selectOption(account.id);
+    await expect(page.getByLabel(`Select GL account for ${line.description}`)).toHaveValue(account.id);
+  }
+  await page.getByRole("button", { name: "Approve line coding", exact: true }).click();
+  await page.getByRole("button", { name: "Submit for approval", exact: true }).click();
+  await page.getByRole("link", { name: "Review and decide" }).click();
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm approval", exact: true }).click();
+  await expect(page.getByText("approved", { exact: true }).first()).toBeVisible();
+  expect(decisions).toBe(1);
 });
 
 if (process.env.HERMES_EVIDENCE === "1") {
