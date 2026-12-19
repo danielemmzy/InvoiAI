@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mobile Document Intelligence — Capture Review | InvoiAI Enterprise AP</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "border-strong": "#BFCBFF",
+            "surface-container": "#ececff",
+            "on-secondary-fixed-variant": "#0032c4",
+            "page-bg": "#F7F9FF",
+            "outline": "#747687",
+            "inverse-primary": "#b8c3ff",
+            "surface-variant": "#dde1ff",
+            "surface-white": "#FFFFFF",
+            "surface-tint": "#1a4ce8",
+            "warning-text": "#8A5A00",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#ededff",
+            "primary-fixed": "#dde1ff",
+            "background": "#fbf8ff",
+            "on-error": "#ffffff",
+            "tertiary-container": "#676c77",
+            "on-primary-fixed-variant": "#0036bc",
+            "warning-bg": "#FFF8E8",
+            "secondary-container": "#4866f5",
+            "on-tertiary-fixed": "#171c25",
+            "surface-dim": "#d4d8f9",
+            "surface-container-high": "#e5e6ff",
+            "on-secondary": "#ffffff",
+            "primary-container": "#315cf6",
+            "text-secondary": "#5D6886",
+            "success-text": "#0F6B4A",
+            "on-tertiary-container": "#eaeefb",
+            "on-secondary-fixed": "#001159",
+            "surface-bright": "#fbf8ff",
+            "secondary-fixed-dim": "#b9c3ff",
+            "on-primary-fixed": "#001355",
+            "secondary-fixed": "#dee1ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f3f2ff",
+            "on-background": "#151a32",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "surface": "#fbf8ff",
+            "tertiary-fixed-dim": "#c2c6d3",
+            "outline-variant": "#c4c5d8",
+            "primary-fixed-dim": "#b8c3ff",
+            "inverse-on-surface": "#f0efff",
+            "on-secondary-container": "#fffbff",
+            "error-bg": "#FDF1F2",
+            "success-bg": "#EFFAF4",
+            "tertiary-fixed": "#dee2ef",
+            "on-surface-variant": "#434655",
+            "primary": "#0040db",
+            "on-primary": "#ffffff",
+            "border-subtle": "#DCE3F7",
+            "secondary": "#294bdc",
+            "inverse-surface": "#2a2f48",
+            "on-surface": "#151a32",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#424751",
+            "accent-mint": "#93F3CA",
+            "error-text": "#B4232F",
+            "surface-container-highest": "#dde1ff",
+            "tertiary": "#4f545e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-2xl": "3rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "financial-amount-lg": ["DM Sans"],
+            "label-md": ["DM Sans"],
+            "label-sm": ["DM Sans"],
+            "headline-md": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "body-lg": ["DM Sans"],
+            "title-sm": ["DM Sans"],
+            "body-sm": ["DM Sans"],
+            "financial-amount-md": ["DM Sans"],
+            "headline-sm": ["DM Sans"],
+            "title-md": ["DM Sans"],
+            "headline-lg": ["DM Sans"],
+            "headline-lg-mobile": ["DM Sans"]
+          },
+          "fontSize": {
+            "financial-amount-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "financial-amount-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'DM Sans', sans-serif;
+    }
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+    .sheet-transition {
+      transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sheet-transition {
+        transition: none !important;
+      }
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-page-bg text-on-surface antialiased min-h-screen flex justify-center">
+<div class="w-full max-w-[390px] min-h-screen bg-page-bg flex flex-col relative shadow-sm">
+<!-- 1. Compact Header -->
+<header class="sticky top-0 z-30 bg-surface-white shadow-sm flex justify-between items-center w-full px-space-md h-14">
+<div class="flex items-center gap-space-sm min-w-0">
+<a aria-label="Back to invoice queue" class="w-[44px] h-[44px] -ml-2 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low active:scale-95 transition-all duration-150 focus:outline-none focus:ring-3 focus:ring-primary-container" href="/dashboard">
+<span class="material-symbols-outlined text-[22px]" data-icon="arrow_back">arrow_back</span>
+</a>
+<h1 class="font-title-md text-title-md font-bold tracking-tight text-on-surface truncate">doc-1048</h1>
+</div>
+<span class="inline-flex items-center px-2.5 h-6 rounded-full bg-surface-container-low text-text-secondary font-label-sm text-label-sm shrink-0">
+        Sample data
+      </span>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-space-md pt-space-md pb-[148px] flex flex-col gap-space-md">
+<!-- 2. Compact Status Slot -->
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-white border border-border-subtle">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-text-secondary" data-icon="description">description</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Status from document record</span>
+</div>
+</div>
+<!-- 3. Document Preview Panel -->
+<section aria-labelledby="preview-heading" class="bg-surface-white border border-border-subtle rounded-xl p-space-md shadow-[0_1px_2px_rgba(16,21,45,0.06)] flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<h2 class="font-title-sm text-title-sm text-on-surface" id="preview-heading">Illustrative invoice preview</h2>
+<span class="font-label-sm text-label-sm text-text-secondary">Page 1 of 1</span>
+</div>
+<!-- Illustrative Invoice Thumbnail -->
+<div aria-hidden="true" class="w-full rounded-lg border border-border-subtle bg-page-bg p-3 flex flex-col gap-2.5 select-none">
+<div class="flex justify-between items-start">
+<div class="flex flex-col gap-1">
+<div class="h-2.5 w-24 rounded bg-on-surface/80"></div>
+<div class="h-2 w-16 rounded bg-text-secondary/40"></div>
+</div>
+<div class="px-2 py-0.5 rounded bg-surface-white border border-border-subtle">
+<span class="block h-1.5 w-14 rounded bg-text-secondary/50"></span>
+</div>
+</div>
+<div class="h-px bg-border-subtle w-full"></div>
+<div class="grid grid-cols-2 gap-2">
+<div class="flex flex-col gap-1">
+<div class="h-1.5 w-10 rounded bg-text-secondary/40"></div>
+<div class="h-2 w-20 rounded bg-on-surface/60"></div>
+</div>
+<div class="flex flex-col gap-1 items-end">
+<div class="h-1.5 w-12 rounded bg-text-secondary/40"></div>
+<div class="h-2 w-14 rounded bg-on-surface/60"></div>
+</div>
+</div>
+<div class="rounded bg-surface-white border border-border-subtle p-2 flex flex-col gap-1.5">
+<div class="flex justify-between">
+<div class="h-2 w-28 rounded bg-text-secondary/50"></div>
+<div class="h-2 w-12 rounded bg-on-surface/70"></div>
+</div>
+<div class="flex justify-between">
+<div class="h-1.5 w-20 rounded bg-text-secondary/30"></div>
+<div class="h-1.5 w-10 rounded bg-text-secondary/30"></div>
+</div>
+</div>
+</div>
+<button class="w-full min-h-[44px] px-space-md rounded-lg bg-surface-white border border-border-subtle text-on-surface font-label-md text-label-md font-medium flex items-center justify-center gap-2 hover:bg-surface-container-low hover:border-border-strong active:scale-95 transition-all duration-150 focus:outline-none focus:ring-3 focus:ring-primary-container" id="open-preview-btn" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container" data-icon="visibility">visibility</span>
+<span>View source document</span>
+</button>
+</section>
+<!-- 5. Error/Save Failure Treatment -->
+
+<!-- 4. Captured Details Form -->
+<section aria-labelledby="captured-details-heading" class="bg-surface-white border border-border-subtle rounded-xl p-space-md shadow-[0_1px_2px_rgba(16,21,45,0.06)]">
+<h2 class="font-title-md text-title-md text-on-surface mb-space-md" id="captured-details-heading">Captured details</h2>
+<form class="flex flex-col gap-space-md" id="capture-review-form" novalidate="">
+<!-- Supplier -->
+<div class="flex flex-col gap-1">
+<label class="font-title-sm text-title-sm text-on-surface" for="field-supplier">Supplier</label>
+<input class="h-[44px] w-full rounded-lg bg-surface-white border border-border-strong px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-3 focus:ring-primary-container" id="field-supplier" name="supplier" type="text" value="Northstar Logistics"/>
+</div>
+<!-- Invoice number -->
+<div class="flex flex-col gap-1">
+<label class="font-title-sm text-title-sm text-on-surface" for="field-invoice-number">Invoice number</label>
+<input class="h-[44px] w-full rounded-lg bg-surface-white border border-border-strong px-3 font-body-md text-body-md text-on-surface tnum focus:outline-none focus:border-primary-container focus:ring-3 focus:ring-primary-container" id="field-invoice-number" name="invoice_number" type="text" value="INV-2026-0941"/>
+</div>
+<!-- Invoice date & Due date -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1">
+<label class="font-title-sm text-title-sm text-on-surface" for="field-invoice-date">Invoice date</label>
+<input class="h-[44px] w-full rounded-lg bg-surface-white border border-border-strong px-3 font-body-md text-body-md text-on-surface tnum focus:outline-none focus:border-primary-container focus:ring-3 focus:ring-primary-container" id="field-invoice-date" name="invoice_date" type="text" value="2026-04-01"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-title-sm text-title-sm text-on-surface" for="field-due-date">Due date</label>
+<input class="h-[44px] w-full rounded-lg bg-surface-white border border-border-strong px-3 font-body-md text-body-md text-on-surface placeholder:text-text-secondary focus:outline-none focus:border-primary-container focus:ring-3 focus:ring-primary-container" id="field-due-date" name="due_date" placeholder="Not provided" type="text"/>
+</div>
+</div>
+<!-- Currency & Total -->
+<div class="grid grid-cols-3 gap-space-sm">
+<div class="flex flex-col gap-1 col-span-1">
+<label class="font-title-sm text-title-sm text-on-surface" for="field-currency">Currency</label>
+<input class="h-[44px] w-full rounded-lg bg-surface-white border border-border-strong px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-3 focus:ring-primary-container" id="field-currency" name="currency" type="text" value="USD"/>
+</div>
+<div class="flex flex-col gap-1 col-span-2">
+<label class="font-title-sm text-title-sm text-on-surface" for="field-total">Total</label>
+<input class="h-[44px] w-full rounded-lg bg-surface-white border border-border-strong px-3 font-financial-amount-md text-financial-amount-md text-on-surface text-right tnum focus:outline-none focus:border-primary-container focus:ring-3 focus:ring-primary-container" id="field-total" name="total" type="text" value="14,820.00"/>
+</div>
+</div>
+</form>
+</section>
+</main>
+<!-- 6. Sticky Bottom Action Area -->
+<div class="fixed bottom-0 w-full max-w-[390px] z-30 bg-surface-white shadow-[0_-4px_16px_rgba(16,21,45,0.06)] px-space-md py-3 flex flex-col gap-space-sm">
+<button class="w-full min-h-[44px] rounded-lg bg-primary-container text-on-primary font-label-md text-label-md font-medium flex items-center justify-center hover:bg-primary active:scale-95 transition-all duration-150 focus:outline-none focus:ring-3 focus:ring-primary-container" form="capture-review-form" type="submit">
+        Save changes
+      </button>
+<a class="w-full min-h-[44px] rounded-lg bg-surface-white border border-border-subtle text-on-surface font-label-md text-label-md font-medium flex items-center justify-center gap-1.5 hover:bg-surface-container-low hover:border-border-strong active:scale-95 transition-all duration-150 focus:outline-none focus:ring-3 focus:ring-primary-container" href="/dashboard/document/doc-1048/ap-processing">
+<span>Continue to AP</span>
+<span class="material-symbols-outlined text-[18px] text-text-secondary" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+<!-- Contextual Document-Preview Sheet -->
+<div aria-hidden="true" class="fixed inset-0 z-40 bg-on-surface/40 opacity-0 pointer-events-none sheet-transition" id="preview-sheet-backdrop"></div>
+<div aria-labelledby="sheet-title" aria-modal="true" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-surface-white rounded-t-xl shadow-[0_22px_48px_rgba(16,21,45,0.14)] translate-y-full opacity-0 pointer-events-none sheet-transition flex flex-col max-h-[751px]" id="preview-sheet" role="dialog">
+<div class="flex items-center justify-between px-space-md py-3 border-b border-border-subtle">
+<div class="flex flex-col">
+<h3 class="font-title-md text-title-md text-on-surface" id="sheet-title">Source document</h3>
+<span class="font-body-sm text-body-sm text-text-secondary">doc-1048 · Illustrative invoice preview</span>
+</div>
+<button aria-label="Close source document preview" class="w-[44px] h-[44px] -mr-2 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low active:scale-95 transition-all duration-150 focus:outline-none focus:ring-3 focus:ring-primary-container" id="close-preview-btn" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="close">close</span>
+</button>
+</div>
+<div class="p-space-md overflow-y-auto bg-page-bg flex-1">
+<div class="bg-surface-white border border-border-subtle rounded-lg p-space-md flex flex-col gap-space-md">
+<div class="flex justify-between items-start">
+<div>
+<p class="font-title-md text-title-md text-on-surface">Northstar Logistics</p>
+<p class="font-body-sm text-body-sm text-text-secondary">Freight &amp; Customs Services</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-text-secondary">INVOICE</p>
+<p class="font-title-sm text-title-sm text-on-surface tnum">INV-2026-0941</p>
+</div>
+</div>
+<div class="h-px bg-border-subtle"></div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div>
+<p class="font-label-sm text-label-sm text-text-secondary">INVOICE DATE</p>
+<p class="font-body-md text-body-md text-on-surface tnum">2026-04-01</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-text-secondary">CURRENCY</p>
+<p class="font-body-md text-body-md text-on-surface">USD</p>
+</div>
+</div>
+<div class="rounded-lg border border-border-subtle p-3 bg-page-bg flex justify-between items-center">
+<span class="font-body-md text-body-md text-on-surface">Total Amount</span>
+<span class="font-financial-amount-lg text-financial-amount-lg text-on-surface tnum">$14,820.00</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+    (function () {
+      const openBtn = document.getElementById('open-preview-btn');
+      const closeBtn = document.getElementById('close-preview-btn');
+      const sheet = document.getElementById('preview-sheet');
+      const backdrop = document.getElementById('preview-sheet-backdrop');
+      const form = document.getElementById('capture-review-form');
+      const errorBanner = document.getElementById('save-error-banner');
+
+      function openSheet() {
+        backdrop.classList.remove('opacity-0', 'pointer-events-none');
+        backdrop.classList.add('opacity-100');
+        sheet.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+        sheet.classList.add('translate-y-0', 'opacity-100');
+        closeBtn.focus();
+      }
+
+      function closeSheet() {
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+        backdrop.classList.remove('opacity-100');
+        sheet.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+        sheet.classList.remove('translate-y-0', 'opacity-100');
+        openBtn.focus();
+      }
+
+      openBtn.addEventListener('click', openSheet);
+      closeBtn.addEventListener('click', closeSheet);
+      backdrop.addEventListener('click', closeSheet);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !sheet.classList.contains('pointer-events-none')) {
+          closeSheet();
+        }
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    })();
+  </script>
+</body></html>
