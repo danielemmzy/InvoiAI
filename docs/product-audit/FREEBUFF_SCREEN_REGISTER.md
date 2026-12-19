@@ -76,7 +76,7 @@ insights come from the APIs; the trend chart renders an "insufficient periods" s
 | Lint | `npm run lint` | 0 errors, 41 warnings (canonical phase-ii baseline; 0 warnings in Freebuff feature files) |
 | Unit tests | `npm test` | 68 passed, 0 failed |
 | Production build | `npm run build` | success; `/dashboard/ap/aging`, `/dashboard/ap/payments`, `/dashboard/insights`, `/integrations` emitted |
-| Browser tests | `npx playwright test` against the production build on port 3200 | 30 passed — 3 reconciliation inbox, 4 AP action permissions, 6 settings states, 3 vendor credits, 2 local safety, 2 intake review, 10 Work Queue reference screen |
+| Browser tests | `npx playwright test` against the production build on port 3200 | 30 passed — 3 reconciliation inbox, 4 AP action permissions, 6 settings states, 3 vendor credits, 2 local safety, 2 intake review, 9 Work Queue reference screen |
 | Visual capture | Playwright route-mocked fixtures against the production build; desktop 1280×1024 @2x, mobile 390×1386 / 390×1746 @2x viewport captures | 20 desktop + 2 mobile screenshots, 21 comparison sets (64 files) and 21 reference artifacts with hashes under `visual-evidence/freebuff/` |
 
 **Not verified / not claimed:** live authenticated sessions against a deployed backend, real OAuth
