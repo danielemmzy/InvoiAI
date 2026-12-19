@@ -11,7 +11,7 @@ Contract: `docs/product-audit/WORK_QUEUE_REFERENCE_CONTRACT.md`.
 | Area | Owner | Files | State |
 | --- | --- | --- | --- |
 | Shared design system (tokens, shell, primitives, responsive behaviour) | FreePi (this agent) | `frontend/src/app/stitch.css`, `frontend/src/components/stitch/StitchShell.tsx`, `frontend/src/app/globals.css` | candidate, awaiting visual approval |
-| Work Queue reference screen | FreePi | `frontend/src/components/stitch/WorkQueueStitch.tsx`, `frontend/src/app/dashboard/work-queue/page.tsx` | published for review at `22151ad` |
+| Work Queue reference screen | FreePi | `frontend/src/components/stitch/WorkQueueStitch.tsx`, `frontend/src/app/dashboard/work-queue/page.tsx` | published for review at `22151ad`; invoices frame verified in `batch-02` (10.46% differing pixels) |
 | Authentication, onboarding, workspace/team, settings, accounting, billing | FreePi | `frontend/src/app/(auth)/**`, `frontend/src/app/dashboard/settings/**`, `frontend/src/app/dashboard/billing/**`, `frontend/src/app/dashboard/vendors/**` etc. per assignment | in progress |
 | Feature families 01-06 (AP control centre, invoice history, document intelligence, AP exceptions, supplier profile, purchase order detail) | other frontend agent (forward run, integration branch `feat/stitch-frontend-integration`) | family route directories | owned elsewhere; not touched here |
 | FreePi 2 feature family | FreePi 2 | their assigned directories | parallel |
@@ -41,3 +41,4 @@ Contract: `docs/product-audit/WORK_QUEUE_REFERENCE_CONTRACT.md`.
 | --- | --- | --- |
 | 2026-12-18 | Stitch token layer, shell, and Work Queue reference screen published for review (`22151ad`). Shell mounted only on `/dashboard/work-queue`; all other routes keep the previous design until approval. | FreePi |
 | 2026-12-18 | Contract published (`WORK_QUEUE_REFERENCE_CONTRACT.md`) so parallel agents can read the tokens, shell props and adoption rules before the visual checkpoint clears. | FreePi |
+| 2026-12-19 | `batch-02`: frame-to-frame harness (`frontend/tests/visual/`) + measured corrections to the Work Queue invoices frame — differing pixels 28.14% → 10.46%, mean channel diff 7.85 → 5.70. Web fonts moved from `@import` to a `<link>` (the import was dropped in production CSS). Live checkpoint: `FRONTEND_CONTINUATION_CHECKPOINT.md`. | FreePi |

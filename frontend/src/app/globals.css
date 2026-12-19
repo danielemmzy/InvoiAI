@@ -1,8 +1,6 @@
-/* Google Fonts MUST be first — before any other imports */
-/* Google Fonts — MUST be first */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap');
-/* Material Symbols Outlined is linked from app/layout.tsx — an @import here is
-   dropped in the production CSS pipeline, which turns every icon into text. */
+/* Web fonts (DM Sans, Playfair Display, Material Symbols) are linked from
+   app/layout.tsx: an @import here is dropped by the production CSS pipeline, so
+   every surface fell back to a generic sans-serif in builds. */
 
 @import "tailwindcss";
 

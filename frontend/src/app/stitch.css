@@ -464,6 +464,13 @@
   box-shadow: var(--sk-shadow-sm);
 }
 .sk-kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sk-md); }
+/* Dates are single-line in the approved frame; wrapping them changed every row height. */
+.sk-date-cell {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--sk-text-secondary);
+  white-space: nowrap;
+}
 .sk-kpi-label { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; font-weight: 600; color: var(--sk-text-secondary); text-transform: uppercase; }
 .sk-kpi-value { display: flex; align-items: baseline; gap: 10px; margin-top: var(--sk-xs); }
 .sk-kpi-icon {
@@ -477,8 +484,8 @@
   flex-shrink: 0;
 }
 .sk-kpi-foot {
-  margin-top: 11px;
-  padding-top: 11px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--sk-border-subtle);
   display: flex;
   align-items: center;
@@ -1117,10 +1124,20 @@
 @media (min-width: 1024px) { .sk-canvas > .sk-desktop-only { display: flex; } }
 @media (max-width: 1023px) { .sk-canvas > .sk-desktop-only { display: none; } }
 
-/* Due-date cell: the reference lets "date · overdue" wrap inside a 160px column,
-   which is what produces the 69px row height. */
-.sk-due-cell { display: flex; flex-direction: column; gap: 4px; }
-.sk-due-overdue { display: inline-flex; align-items: center; gap: 4px; color: var(--sk-error-text); font-size: 14px; line-height: 20px; font-weight: 600; }
+/* Due-date cell: the approved frame draws "date · Overdue" as one tinted pill
+   (padding 2px 8px, radius 4px), which is what produces the 69px row height. */
+.sk-due-overdue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--sk-r);
+  background: var(--sk-error-bg);
+  color: var(--sk-error-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
 .sk-due-overdue .sk-i { font-size: 14px; }
 .sk-due-date { font-size: 14px; line-height: 20px; color: var(--sk-text-secondary); }
 
@@ -1370,7 +1387,8 @@
 .sk-approval-controls { min-height: 124px; padding: 12px 16px; }
 
 .sk-approval-detail { min-height: 729px; }
-@media (min-width: 1024px) { .sk-tabs { padding: 9px; } }
+/* The approved frame's tab strip padding is p-1.5 (6px) at every desktop width;
+   a 9px desktop override silently shifted the whole page by 6px. */
 .sk-table--exceptions tbody td { padding: 16px 12px; }
 .sk-table--exceptions thead th { height: 63px; }
 .sk-exc-filters {

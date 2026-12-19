@@ -59,6 +59,9 @@ const EXCEPTIONS_PAGE_SIZE = 8;
 // The reference renders the bare symbol ($38,420.00), not "US$38,420.00", so the
 // formatter uses narrowSymbol with the en-US grouping the design was drawn with.
 const money = (value: number, currency: string) => {
+  // A missing or non-finite amount must never reach the screen as "£NaN": an
+  // absent backend field is an em dash, not a number the user might act on.
+  if (!Number.isFinite(value)) return "—";
   try {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -71,7 +74,7 @@ const money = (value: number, currency: string) => {
   }
 };
 
-const compact = (value: number) => new Intl.NumberFormat("en-GB").format(value);
+const compact = (value: number) => (Number.isFinite(value) ? new Intl.NumberFormat("en-GB").format(value) : "—");
 
 const moneyWithCode = (value: number, currency: string) => `${money(value, currency)} ${currency}`;
 
@@ -103,7 +106,7 @@ const daysOverdue = (iso: string | null) => {
  * payment: a paid invoice reads Paid, and only payment_ready reads Ready for
  * Payment. Order matters — settlement stages are checked before generic ones.
  */
-function statusBadge(row: APInvoiceRow) {
+function statusBadge(row: APInvoiceRow, overdueDays?: number | null) {
   const stage = row.ap_status ?? null;
   if (row.status === "paid" || stage === "paid" || stage === "reconciled")
     return { tone: "ok", icon: "task_alt", label: "Paid" };
@@ -111,7 +114,10 @@ function statusBadge(row: APInvoiceRow) {
   if (stage === "payment_ready" || row.status === "payment_ready")
     return { tone: "ok", icon: "check_circle", label: "Ready for Payment" };
   if (row.status === "rejected" || stage === "rejected") return { tone: "error", icon: "block", label: "Rejected" };
-  if (row.status === "overdue") return { tone: "error", icon: "error", label: "Overdue" };
+  // An unsettled invoice past its due date is overdue whatever its workflow
+  // stage says; the due column and the status pill must agree.
+  if (row.status === "overdue" || overdueDays)
+    return { tone: "error", icon: "overdue", label: "Overdue" };
   if (row.status === "match_exception" || stage === "match_exception")
     return { tone: "warn", icon: "warning", label: "Match Exception" };
   if (row.status === "coding_exception" || stage === "coding_exception")
@@ -207,7 +213,6 @@ export default function WorkQueueStitch({
   const vendorOptions = Array.isArray(vendorsQuery.data) ? vendorsQuery.data : [];
   const exceptionQuery = useAPExceptionQueue({ limit: 1 }, tab === "exceptions");
   const exceptionListQuery = useAPExceptionQueue({ limit: EXCEPTIONS_PAGE_SIZE }, tab === "exceptions");
-  const overdueQuery = useAPInvoices({ status: "overdue", limit: 1 });
   const approvalsQuery = usePendingApprovals(tab === "approvals");
   const accessQuery = useAPActionAccess(false);
 
@@ -233,7 +238,6 @@ export default function WorkQueueStitch({
   }, null);
   const activeApprovalRow = approvals.find((a) => a.step_id === activeApproval) ?? shownApprovals[0] ?? null;
   const exceptionTotal = exceptionQuery.data?.page.total ?? exceptionQuery.data?.items.length ?? 0;
-  const overdueCount = overdueQuery.data?.total ?? 0;
 
   const activeFilters = [
     search.trim() ? { key: "search", label: `Search: ${search.trim()}`, clear: () => setSearch("") } : null,
@@ -391,10 +395,9 @@ export default function WorkQueueStitch({
               <span className="sk-kpi-label">Total invoices</span>
               <div className="sk-kpi-value">
                 <span className="sk-amount-lg">{summary ? compact(summary.total_invoices) : "—"}</span>
-                <span className="sk-trend">
-                  <span className="sk-i sk-i-14">trending_up</span>
-                  {summary ? `${compact(summary.total_vendors)} vendors` : "—"}
-                </span>
+                {/* No invoice growth delta exists in APSummary, so the frame's
+                    trend chip stays absent rather than showing a vendor count
+                    in a percentage slot. */}
               </div>
             </div>
             <div className="sk-kpi-icon">
@@ -423,10 +426,7 @@ export default function WorkQueueStitch({
           </div>
           <div className="sk-kpi-foot">
             <span>{summary ? `${compact(summary.open_invoices)} open` : "—"}</span>
-            <span className="sk-live" style={{ background: "var(--sk-surface-container-low)", color: "var(--sk-text-secondary)" }}>
-              <span className="sk-live-dot" style={{ background: "var(--sk-primary-container)" }} />
-              {summary ? `${compact(summary.open_vendors)} vendors` : "—"}
-            </span>
+            <span>{summary ? `${compact(summary.open_vendors)} vendors` : "—"}</span>
           </div>
         </div>
 
@@ -436,7 +436,9 @@ export default function WorkQueueStitch({
               <span className="sk-kpi-label">Overdue</span>
               <div className="sk-kpi-value">
                 <span className="sk-amount-lg">{summary ? money(summary.overdue_amount, summary.currency) : "—"}</span>
-                <span className="sk-trend sk-trend--error">{compact(overdueCount)} invoices</span>
+                {/* An overdue invoice count is not in the contract; the page's
+                    overdue total would be the whole dataset, which the KPI must
+                    never present as an overdue count. */}
               </div>
             </div>
             <div className="sk-kpi-icon" style={{ background: "var(--sk-error-bg)", color: "var(--sk-error-text)" }}>
@@ -617,7 +619,7 @@ export default function WorkQueueStitch({
             </button>
           ) : null}
           <span className="sk-result-count">
-            Showing <strong>{compact(rows.length)}</strong> of <strong>{compact(total)}</strong> invoices
+            Showing <strong>{compact(rows.length)}</strong> of <strong>{compact(total)}</strong> records
           </span>
         </div>
       </div>
@@ -789,9 +791,9 @@ export default function WorkQueueStitch({
                             <span className="sk-vendor-mark">{initials(row.vendor_name) || "AP"}</span>
                             <span className="sk-vendor-text">
                               <span className="sk-vendor-name">{row.vendor_name}</span>
-                              <span className="sk-vendor-meta">
-                                {row.tags.length > 0 ? row.tags.slice(0, 2).join(" · ") : "AP invoice"}
-                              </span>
+                              {row.tags.length > 0 ? (
+                                <span className="sk-vendor-meta">{row.tags.slice(0, 2).join(" · ")}</span>
+                              ) : null}
                             </span>
                           </div>
                         </td>
@@ -802,19 +804,14 @@ export default function WorkQueueStitch({
                           </div>
                         </td>
                         <td>
-                          <span className="sk-muted" style={{ fontSize: 14, lineHeight: "20px", color: "var(--sk-text-secondary)" }}>
-                            {dateLabel(row.issue_date)}
-                          </span>
+                          <span className="sk-date-cell">{dateLabel(row.issue_date)}</span>
                         </td>
                         <td>
                           {overdue ? (
-                            <div className="sk-due-cell">
-                              <span className="sk-due-date">{dateLabel(row.due_date)}</span>
-                              <span className="sk-due-overdue">
-                                <span className="sk-i sk-i-14">warning</span>
-                                {overdueDays ? `${overdueDays}d overdue` : "Overdue"}
-                              </span>
-                            </div>
+                            <span className="sk-due-overdue">
+                              <span className="sk-i sk-i-14">warning</span>
+                              {dateLabel(row.due_date)} · Overdue
+                            </span>
                           ) : (
                             <span className="sk-due-date">{dateLabel(row.due_date)}</span>
                           )}
@@ -822,7 +819,9 @@ export default function WorkQueueStitch({
                         <td className="sk-amount">
                           <div className="sk-amount-orig">{money(row.amount, row.currency)}</div>
                           <div className="sk-amount-rep">
-                            {showReporting ? `≈ ${money(reporting!, row.reporting_currency ?? row.currency)}` : row.currency}
+                            {showReporting
+                              ? `≈ ${money(reporting!, row.reporting_currency ?? row.currency)} ${row.reporting_currency ?? row.currency}`
+                              : `${row.currency} ${money(row.amount, row.currency)}`}
                           </div>
                         </td>
                         <td>
