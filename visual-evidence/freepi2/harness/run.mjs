@@ -121,18 +121,18 @@ const interactions = {
   },
 };
 
-function sha256File(file) {
+export function sha256File(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
 
-function findReferenceHtml(screenId) {
+export function findReferenceHtml(screenId) {
   const dir = path.join(RECOVERY, "screens", screenId);
   if (!fs.existsSync(dir)) return null;
   const html = fs.readdirSync(dir).find((name) => name.endsWith(".html"));
   return html ? path.join(dir, html) : null;
 }
 
-function shellFromHtml(htmlPath) {
+export function shellFromHtml(htmlPath) {
   if (!htmlPath) return { sidebarCss: 0, headerCss: 0, detected: false };
   const html = fs.readFileSync(htmlPath, "utf8");
   const aside = html.match(/<aside[^>]*class="([^"]*)"/);
@@ -146,7 +146,7 @@ function shellFromHtml(htmlPath) {
   return { sidebarCss, headerCss, detected: Boolean(aside || header) };
 }
 
-function referenceViewport(ref) {
+export function referenceViewport(ref) {
   const originalW = ref.image.w;
   const originalH = ref.image.h;
   const isMobile = ref.declared.w <= 900 || /^mobile\b/i.test(ref.title);
@@ -167,19 +167,19 @@ function referenceViewport(ref) {
   };
 }
 
-function stageDirs() {
+export function stageDirs() {
   for (const dir of [
     "desktop", "mobile", "stitch-references/desktop", "stitch-references/mobile", "stitch-references/originals",
     "comparisons/desktop", "comparisons/mobile", "verification/desktop", "verification/mobile",
   ]) fs.mkdirSync(path.join(OUT, dir), { recursive: true });
 }
 
-async function raw(file) {
+export async function raw(file) {
   const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   return { data, width: info.width, height: info.height };
 }
 
-function pixelStats(a, b) {
+export function pixelStats(a, b) {
   const w = a.width;
   const h = a.height;
   let sum = 0;
@@ -252,7 +252,7 @@ function pixelStats(a, b) {
   };
 }
 
-async function cropResize(file, box, outFile, targetBox) {
+export async function cropResize(file, box, outFile, targetBox) {
   const meta = await sharp(file).metadata();
   const x = Math.max(0, Math.min(meta.width - 1, Math.round(box.x)));
   const y = Math.max(0, Math.min(meta.height - 1, Math.round(box.y)));
@@ -266,7 +266,7 @@ async function cropResize(file, box, outFile, targetBox) {
   return { x, y, width, height };
 }
 
-async function writeVisualArtifacts(a, b, comparisonDir, slug, compW, compH) {
+export async function writeVisualArtifacts(a, b, comparisonDir, slug, compW, compH) {
   const overlay = Buffer.alloc(compW * compH * 3);
   const diff = Buffer.alloc(compW * compH * 3);
   for (let i = 0; i < compW * compH * 3; i += 3) {
@@ -298,7 +298,7 @@ async function writeVisualArtifacts(a, b, comparisonDir, slug, compW, compH) {
     .toFile(path.join(comparisonDir, `${slug}-side-by-side.png`));
 }
 
-function nonBlackBBox(img) {
+export function nonBlackBBox(img) {
   const w = img.width;
   const h = img.height;
   let minX = w;
@@ -326,7 +326,7 @@ function nonBlackBBox(img) {
   };
 }
 
-async function compare(job, actualShotPath, ref, fullShotPath = null) {
+export async function compare(job, actualShotPath, ref, fullShotPath = null) {
   const rv = referenceViewport(ref);
   const group = job.group;
   const compW = rv.comparisonWidth;
@@ -591,7 +591,7 @@ async function main() {
   console.log(`DONE ${results.length} screenshots`);
 }
 
-function writeMeasurementTables(results) {
+export function writeMeasurementTables(results) {
   const header = "| Screen | Ref ID | Frame px | MAD (0-255) | Match <=8% | Match <=16% | Match <=32% | Unmatched >32% | Unmatched >32 px | Content MAD | Content Match <=32% | Geometry delta (x,y,w) px | Discrepancy / note |";
   const divider = "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|";
   const rows = results.map((r) => {
@@ -647,4 +647,8 @@ function writeMeasurementTables(results) {
   })), null, 2));
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+// Only run the full batch when this file is executed directly; the Gate 1
+// harness imports the same metric implementation so there is exactly one
+// definition of "matching pixel", MAD and the 8/16/32 thresholds.
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (invokedDirectly) main().catch((err) => { console.error(err); process.exit(1); });

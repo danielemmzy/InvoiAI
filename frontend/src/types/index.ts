@@ -81,6 +81,12 @@ export interface HistoryItem {
   capture_status?: string | null;
   capture_progress?: number | null;
   capture_error?: string | null;
+  // Optional metadata when exposed by the documents API; omitted values are
+  // shown honestly rather than synthesized in the UI.
+  file_size_bytes?: number | null;
+  page_count?: number | null;
+  source_channel?: string | null;
+  uploader_name?: string | null;
 }
 
 export interface HistoryResponse {

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Suspense,
   useCallback,
   useMemo,
   useState,
@@ -13,6 +14,8 @@ import {
 } from "react-dropzone";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import InvoiceIntakeHub from "@/components/documents/InvoiceIntakeHub";
 
 import {
   FileText,
@@ -46,6 +49,19 @@ import { apApi } from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
 
 export default function UploadPage() {
+  return <Suspense fallback={<DashboardLayout><p role="status">Loading invoice intake…</p></DashboardLayout>}><UploadSurface /></Suspense>;
+}
+
+function UploadSurface() {
+  const search = useSearchParams();
+  const workspaceId = useAppStore((state) => state.activeWorkspace?.id);
+  // `?view=legacy` keeps the previous intake surface reachable for support and
+  // regression comparison; the approved intake hub is the default journey.
+  if (search.get("view") === "legacy") return <LegacyUploadPage key={workspaceId} />;
+  return <DashboardLayout><InvoiceIntakeHub key={workspaceId} /></DashboardLayout>;
+}
+
+function LegacyUploadPage() {
   const [
     files,
     setFiles,

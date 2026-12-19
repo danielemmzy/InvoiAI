@@ -37,6 +37,20 @@ export type BatchDuplicatePrompt = {
   duplicateFiles: string[];
 };
 
+/*
+ * Optional behaviour for surfaces that own their own post-upload journey
+ * (the intake hub routes to the document it just created and keeps batch
+ * uploads on the queue). Default behaviour is unchanged for every existing
+ * caller: none.
+ */
+export type UploadOptions = {
+  onUploaded?: (document: UploadResponse) => void;
+};
+
+export type BatchUploadOptions = {
+  stayOnPage?: boolean;
+};
+
 export type UploadVariables = {
   file: File;
   industry: string;
@@ -125,7 +139,7 @@ export type UseBatchUploadResult = {
    SINGLE UPLOAD
    ============================================================ */
 
-export function useUpload(): UseUploadResult {
+export function useUpload(options?: UploadOptions): UseUploadResult {
   const router =
     useRouter();
 
@@ -216,6 +230,11 @@ export function useUpload(): UseUploadResult {
               ? "Statement received. Transactions are being analyzed."
               : "Document received. Review it to choose AI Analysis or AP Automation.",
           );
+
+          if (options?.onUploaded) {
+            options.onUploaded(data);
+            return;
+          }
 
           router.push("/dashboard/history");
         },
@@ -355,7 +374,7 @@ export function useUpload(): UseUploadResult {
    BATCH UPLOAD
    ============================================================ */
 
-export function useBatchUpload(): UseBatchUploadResult {
+export function useBatchUpload(options?: BatchUploadOptions): UseBatchUploadResult {
   const router = useRouter();
   const queryClient =
     useQueryClient();
@@ -505,13 +524,20 @@ export function useBatchUpload(): UseBatchUploadResult {
             data.failed === 0
           ) {
             toast.success(
-              `${data.accepted} document${
-                data.accepted ===
-                1
-                  ? ""
-                  : "s"
-              } received. Opening document history.`,
+              options?.stayOnPage
+                ? `${data.accepted} document${
+                    data.accepted === 1 ? "" : "s"
+                  } received. Processing has started.`
+                : `${data.accepted} document${
+                    data.accepted ===
+                    1
+                      ? ""
+                      : "s"
+                  } received. Opening document history.`,
             );
+            if (options?.stayOnPage) {
+              return;
+            }
             router.push("/dashboard/history");
             return;
           }
