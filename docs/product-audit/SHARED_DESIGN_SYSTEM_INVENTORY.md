@@ -1,7 +1,7 @@
 # Canonical dashboard design system — inventory and adoption
 
-Candidate: `1a3d0cf` (Work Queue owns the shell; all other families keep their
-current layout until this candidate is accepted).
+Candidate: `fb5ec5b` (shell + Work Queue). Pilot: `8fde7e0` on
+`feat/stitch-shell-pilot` (Purchase Order Detail integration, isolated).
 
 Visual authority: approved Stitch project `2880789520122948086`, Work Queue
 frame `e3f66fbb70324045addf905e43105772` for desktop and
@@ -23,6 +23,7 @@ pages never mount their own shell or their own copy of these.
 | `WorkspaceSwitcher` | `WorkspaceSwitcher.tsx` | Workspace identity block, interactive only when a switcher is supplied. | ready |
 | `GlobalSearch` | `GlobalSearch.tsx` | Submits to `/dashboard/work-queue?q=`; no fake client index. | ready |
 | `ProfileMenu` | `ProfileMenu.tsx` | Account settings and sign-out (real auth action). | ready |
+| `StitchFooter` | `StitchFooter.tsx` | Shared footer for families that need one. **Not mounted by the shell** — no approved frame includes a footer. | ready |
 | Navigation model | `nav.ts` | `NAV_GROUPS`, `MOBILE_NAV`, `isActive`, `currencyLabel`, `initialsOf`. | ready |
 
 Primitives in `frontend/src/app/stitch.css` (class-based, `.sk-` prefixed):
@@ -86,11 +87,44 @@ Rules:
 6. Workspace identity appears once, in the sidebar (or the mobile drawer/pill) —
    not in the header.
 
-## 4. Pilot status
+## 4. Pilot status — executed, isolated
 
-The cross-family pilot (Work Queue + Purchase Order Detail) is **not merged**.
-Purchase Order Detail is owned by FreePi 2; touching it requires their
-coordination, which has not happened. The shell is already page-agnostic — the
-pilot is a two-line change in that page — and will be executed on an isolated
-branch once FreePi 2 confirms, then verified for identical sidebar, header,
-workspace context and mobile navigation across the two routes.
+Branch: `feat/stitch-shell-pilot`, commit `8fde7e0`. Not merged into the Work
+Queue branch, so FreePi 2 retains control of its page.
+
+The pilot changed **chrome only**: `DashboardLayout` → `StitchShell` plus
+`PilotShell`. Business logic — hooks (`usePurchaseOrder`,
+`usePurchaseOrderReceipts`, `useVendorStatement`), return-to handling, receipt
+evidence table, empty/error states — is untouched.
+
+Verified by measuring both routes in the same browser session:
+
+| Route | Rail | Top bar | Mobile bottom nav |
+| --- | --- | --- | --- |
+| Work Queue | `0,0 256×H` | `256,0 1024×65` | `0,836 390×64` |
+| Purchase Order Detail | `0,0 256×H` | `256,0 1024×65` | `0,836 390×64` |
+
+Identical brand, identical eight navigation entries with the same active states,
+identical workspace context. Screenshots: `pilot-evidence/` in the handoff
+package (`po-detail-desktop.png`, `work-queue-desktop.png`,
+`po-detail-mobile.png`, `work-queue-mobile.png`).
+
+To adopt for another family: import `StitchShell` from
+`@/components/stitch/StitchShell`, wrap the page content in
+`<div className="sk-canvas">`, and delete the family's own layout wrapper. That
+is the entire change made in the pilot.
+
+## 5. Workspace switching, search, profile, permissions
+
+- **Workspace context** comes from `useAppStore().activeWorkspace` and is
+  rendered once, by the shell. Tenancy is unchanged: every data hook still
+  scopes by workspace, and the shell never caches or forwards an id.
+- **Workspace switching** is exposed as a prop (`onSwitch`) on
+  `WorkspaceSwitcher`. It is deliberately not faked: pages that can switch
+  supply the handler; the rail renders a non-interactive identity block
+  otherwise.
+- **Search** submits to `/dashboard/work-queue?q=`, so results come from the
+  real endpoint.
+- **Profile** offers account settings and a real sign-out through `useAuth`.
+- **Permissions** are unchanged: the AP gate still fails closed in the page, not
+  the shell.

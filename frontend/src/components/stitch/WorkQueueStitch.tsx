@@ -177,6 +177,8 @@ export default function WorkQueueStitch({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [approvalFilter, setApprovalFilter] = useState<"all" | "overdue">("all");
   const [exceptionSeverity, setExceptionSeverity] = useState("");
+  const [exceptionStatus, setExceptionStatus] = useState("");
+  const [exceptionFilterOpen, setExceptionFilterOpen] = useState(false);
   const [activeApproval, setActiveApproval] = useState<string | null>(null);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({
@@ -215,9 +217,9 @@ export default function WorkQueueStitch({
   const pageCount = Math.max(1, Math.ceil(total / limit));
   const approvals = approvalsQuery.data ?? [];
   const exceptionRowsAll = exceptionListQuery.data?.items ?? [];
-  const exceptionRows = exceptionSeverity
-    ? exceptionRowsAll.filter((e) => (e.severity ?? "").toLowerCase() === exceptionSeverity)
-    : exceptionRowsAll;
+  const exceptionRows = exceptionRowsAll
+    .filter((e) => (exceptionSeverity ? (e.severity ?? "").toLowerCase() === exceptionSeverity : true))
+    .filter((e) => (exceptionStatus ? (e.status ?? "").toLowerCase() === exceptionStatus : true));
   const overdueApprovals = approvals.filter((a) => a.is_urgent).length;
   const shownApprovals = approvalFilter === "overdue" ? approvals.filter((a) => a.is_urgent) : approvals;
   const approvalsValue = approvals.reduce((sum, a) => sum + (a.total_amount ?? 0), 0);
@@ -1353,6 +1355,30 @@ export default function WorkQueueStitch({
           </button>
         </div>
 
+        {tab === "approvals" ? (
+          <div className="sk-segment sk-segment--secondary" role="tablist" aria-label="Approval scope">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={approvalFilter === "all"}
+              className={`sk-segment-btn${approvalFilter === "all" ? " sk-segment-btn--active" : ""}`}
+              onClick={() => setApprovalFilter("all")}
+            >
+              Pending
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={approvalFilter === "overdue"}
+              className={`sk-segment-btn${approvalFilter === "overdue" ? " sk-segment-btn--active" : ""}`}
+              onClick={() => setApprovalFilter("overdue")}
+            >
+              Overdue
+            </button>
+          </div>
+        ) : null}
+
+        {tab === "approvals" ? null : (
         <div className="sk-mobile-search">
           <div className="sk-field sk-mobile-search-input">
             <span className="sk-i">search</span>
@@ -1367,15 +1393,48 @@ export default function WorkQueueStitch({
               type="search"
             />
           </div>
-          <button
-            type="button"
-            className="sk-mobile-filter"
-            aria-label="Filter invoices"
-            onClick={() => setSheetOpen(true)}
-          >
-            <span className="sk-i sk-i-18">tune</span>
-          </button>
+          <div style={{ position: "relative" }}>
+            <button
+              type="button"
+              className="sk-mobile-filter"
+              aria-label={tab === "exceptions" ? "Filter exceptions" : "Filter invoices"}
+              aria-expanded={tab === "exceptions" ? exceptionFilterOpen : undefined}
+              onClick={() => (tab === "exceptions" ? setExceptionFilterOpen((v) => !v) : setSheetOpen(true))}
+            >
+              <span className="sk-i sk-i-18">tune</span>
+            </button>
+            {tab === "exceptions" && exceptionFilterOpen ? (
+              <div className="sk-menu sk-filter-popover" role="menu">
+                <div className="sk-menu-head">
+                  <span className="sk-label-sm" style={{ color: "var(--sk-text-secondary)", textTransform: "uppercase" }}>
+                    Status
+                  </span>
+                </div>
+                {[
+                  ["", "All statuses"],
+                  ["open", "Open"],
+                  ["in_review", "In review"],
+                  ["resolved", "Resolved"],
+                ].map(([value, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    role="menuitem"
+                    className={`sk-menu-item sk-menu-row${exceptionStatus === value ? " sk-menu-item--selected" : ""}`}
+                    onClick={() => {
+                      setExceptionStatus(value);
+                      setExceptionFilterOpen(false);
+                    }}
+                  >
+                    <span>{label}</span>
+                    {exceptionStatus === value ? <span className="sk-i sk-i-16">check</span> : null}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </div>
+        )}
 
         <div className="sk-mobile-list">
           {tab === "invoices" ? (
@@ -1498,7 +1557,7 @@ export default function WorkQueueStitch({
                   </button>
                 </div>
               ) : null}
-              {!approvalsQuery.isLoading && !approvalsQuery.isError && approvals.length === 0 ? (
+              {!approvalsQuery.isLoading && !approvalsQuery.isError && shownApprovals.length === 0 ? (
                 <div className="sk-state">
                   <div className="sk-state-icon">
                     <span className="sk-i">verified</span>
@@ -1507,7 +1566,7 @@ export default function WorkQueueStitch({
                   <div className="sk-state-body">Documents routed to you appear here with their step and due date.</div>
                 </div>
               ) : null}
-              {approvals.map((ap) => (
+              {shownApprovals.map((ap) => (
                 <Link key={`${ap.workflow_id}-${ap.step_id}`} href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-mobile-card sk-mobile-card--approval">
                   <div className="sk-appr-head">
                     <div className="sk-appr-who">
