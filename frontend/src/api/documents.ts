@@ -440,6 +440,10 @@ export const documentsApi = {
             item,
           ) => ({
             id: item.id,
+            purchase_order_id:
+              item.purchase_order_id ?? null,
+            vendor_id:
+              item.vendor_id ?? null,
             file_name:
               item.file_name,
             file_type:

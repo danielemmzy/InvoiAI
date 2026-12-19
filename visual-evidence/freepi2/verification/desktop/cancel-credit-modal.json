@@ -1,0 +1,210 @@
+{
+  "slug": "cancel-credit-modal",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-apex?state=cancel-credit",
+  "interaction": null,
+  "stitch_screen_id": "6e14ca96a01749a68e6952d2c7aee22c",
+  "stitch_title": "Vendor Detail - Cancel Supplier Credit Modal",
+  "provenance": {
+    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_worktree_dirty_at_capture": false,
+    "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
+    "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
+    "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_screen_id": "6e14ca96a01749a68e6952d2c7aee22c",
+    "reference_image_path": "screens/6e14ca96a01749a68e6952d2c7aee22c/6e14ca96a01749a68e6952d2c7aee22c.png",
+    "reference_html_path": "screens/6e14ca96a01749a68e6952d2c7aee22c/6e14ca96a01749a68e6952d2c7aee22c.html",
+    "reference_original_sha256": "c48ea5fe8f7bda79ce75ed94d843894b504b2005062f9b627e319f34b276263f",
+    "fixture_path": "visual-evidence/freepi2/harness/fixtures.mjs",
+    "fixture_sha256": "3d65be0ba2a4ad78f9bfff63ce5283ead7f2833fbd8e5cd0afea3472b5efb5e7",
+    "fixture_handler": {},
+    "fixture_data_source": "synthetic intercepted /api/bff fixtures; not production data and not authenticated staging E2E"
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "viewport_px": {
+      "width": 1280,
+      "height": 1024
+    },
+    "device_scale_factor": 2,
+    "reference_scale_from_original": 2,
+    "screenshot_full_page": false,
+    "animations": "disabled",
+    "wait_until": "networkidle",
+    "post_load_wait_ms": 1100,
+    "interaction": null,
+    "first_heading": "Apex Industrial Supply Co.",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-18T22:47:09.750Z"
+  },
+  "console_errors": [],
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the Stitch reference shell.",
+    "Reference shows a default reason example in the textarea; implementation leaves the field empty and requires user-entered reason before enabling cancellation."
+  ],
+  "metrics": {
+    "width": 2560,
+    "height": 2048,
+    "total_pixels": 5242880,
+    "mean_absolute_channel_difference": 13.869,
+    "mean_absolute_difference_0_1": 0.054389,
+    "matching_pixel_percent": {
+      "threshold_8": 29.04,
+      "threshold_16": 91.07,
+      "threshold_32": 94.14
+    },
+    "percent_pixels_over_8": 70.96,
+    "percent_pixels_over_16": 8.93,
+    "percent_pixels_over_32": 5.86,
+    "percent_pixels_over_24": 6.19,
+    "percent_pixels_over_64": 4.72,
+    "unmatched_area_px": 307262,
+    "unmatched_area_percent": 5.86,
+    "unmatched_bbox_px": {
+      "x": 32,
+      "y": 28,
+      "width": 2478,
+      "height": 1982
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 115.465
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 42.018
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 25.226
+      }
+    ],
+    "reference_original_sha256": "c48ea5fe8f7bda79ce75ed94d843894b504b2005062f9b627e319f34b276263f",
+    "normalized_reference_sha256": "2ac73da99e2530b726f4993f5140efdaa01b1d034a1b1ff637e091b285df95ee",
+    "actual_screenshot_sha256": "d1b7dfd673fb89c4ced7165ef989060a72a8c46234f8b0823f661dd0c9555f1e",
+    "actual_screenshot_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "overlay_sha256": "d001b4060aa8cc2970d76880c4049b54ddfaa7ebec53d2b79982e384ec96e428",
+    "pixel_difference_sha256": "5fd912a4127bdd56efe98f30bedb81a26a86a866415179c16f5d71cdca31c13f",
+    "side_by_side_sha256": "ad37bb3a0ebeea896dface450e6162ee7fd5f71f4151c83d74dd31dd0de01384",
+    "side_by_side_dimensions_px": {
+      "width": 2580,
+      "height": 1024
+    }
+  },
+  "page_content_metrics": {
+    "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+    "reference_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "actual_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "width": 2080,
+    "height": 1920,
+    "total_pixels": 3993600,
+    "mean_absolute_channel_difference": 13.422,
+    "mean_absolute_difference_0_1": 0.052635,
+    "matching_pixel_percent": {
+      "threshold_8": 36.53,
+      "threshold_16": 91.31,
+      "threshold_32": 93.98
+    },
+    "percent_pixels_over_8": 63.47,
+    "percent_pixels_over_16": 8.69,
+    "percent_pixels_over_32": 6.02,
+    "percent_pixels_over_24": 6.32,
+    "percent_pixels_over_64": 4.88,
+    "unmatched_area_px": 240339,
+    "unmatched_area_percent": 6.02,
+    "unmatched_bbox_px": {
+      "x": 49,
+      "y": 60,
+      "width": 1959,
+      "height": 1820
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 112.045
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 40.647
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 24.404
+      }
+    ]
+  },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "manifest_declared_px": {
+      "w": 2560,
+      "h": 2048
+    },
+    "reference_aspect_matches_declared": true,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_shell": {
+      "sidebarCss": 240,
+      "headerCss": 64,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 240,
+      "y": 64,
+      "width": 1040,
+      "height": 1180.5
+    },
+    "actual_dom_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 2361
+    },
+    "reference_shell_px": {
+      "x": 480,
+      "y": 128
+    },
+    "content_origin_delta_px": {
+      "x": 0,
+      "y": 0
+    },
+    "content_width_delta_px": 0,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_black_padding_percent": 0
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/cancel-credit-modal.png",
+    "stitch_reference_normalized": "stitch-references/desktop/cancel-credit-modal.png",
+    "stitch_reference_original": "stitch-references/originals/cancel-credit-modal.png",
+    "overlay": "comparisons/desktop/cancel-credit-modal-overlay.png",
+    "pixel_difference": "comparisons/desktop/cancel-credit-modal-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/cancel-credit-modal-side-by-side.png"
+  }
+}

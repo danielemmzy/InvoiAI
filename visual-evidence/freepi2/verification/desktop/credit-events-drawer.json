@@ -1,0 +1,209 @@
+{
+  "slug": "credit-events-drawer",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-apex?state=credit-events",
+  "interaction": null,
+  "stitch_screen_id": "a91e9b4699f2451cb4598e313b423e23",
+  "stitch_title": "Vendor Detail - Credit Events & History Drawer",
+  "provenance": {
+    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_worktree_dirty_at_capture": false,
+    "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
+    "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
+    "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_screen_id": "a91e9b4699f2451cb4598e313b423e23",
+    "reference_image_path": "screens/a91e9b4699f2451cb4598e313b423e23/a91e9b4699f2451cb4598e313b423e23.png",
+    "reference_html_path": "screens/a91e9b4699f2451cb4598e313b423e23/a91e9b4699f2451cb4598e313b423e23.html",
+    "reference_original_sha256": "0d6bc2c24a7c257e354cb9c93daf932ca6fdc49020c8535fed11da10bd833355",
+    "fixture_path": "visual-evidence/freepi2/harness/fixtures.mjs",
+    "fixture_sha256": "3d65be0ba2a4ad78f9bfff63ce5283ead7f2833fbd8e5cd0afea3472b5efb5e7",
+    "fixture_handler": {},
+    "fixture_data_source": "synthetic intercepted /api/bff fixtures; not production data and not authenticated staging E2E"
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "viewport_px": {
+      "width": 1280,
+      "height": 1024
+    },
+    "device_scale_factor": 2,
+    "reference_scale_from_original": 2,
+    "screenshot_full_page": false,
+    "animations": "disabled",
+    "wait_until": "networkidle",
+    "post_load_wait_ms": 1100,
+    "interaction": null,
+    "first_heading": "Apex Industrial Supply Co.",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-18T22:47:14.235Z"
+  },
+  "console_errors": [],
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the Stitch reference shell."
+  ],
+  "metrics": {
+    "width": 2560,
+    "height": 2048,
+    "total_pixels": 5242880,
+    "mean_absolute_channel_difference": 15.391,
+    "mean_absolute_difference_0_1": 0.060358,
+    "matching_pixel_percent": {
+      "threshold_8": 73.87,
+      "threshold_16": 75.92,
+      "threshold_32": 77.92
+    },
+    "percent_pixels_over_8": 26.13,
+    "percent_pixels_over_16": 24.08,
+    "percent_pixels_over_32": 22.08,
+    "percent_pixels_over_24": 22.26,
+    "percent_pixels_over_64": 3.84,
+    "unmatched_area_px": 1157819,
+    "unmatched_area_percent": 22.08,
+    "unmatched_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 2497,
+      "height": 2048
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 128.135
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 46.629
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 27.994
+      }
+    ],
+    "reference_original_sha256": "0d6bc2c24a7c257e354cb9c93daf932ca6fdc49020c8535fed11da10bd833355",
+    "normalized_reference_sha256": "510ac808c12df62722f200270a2d77f7fd9ef38a23569e98349698605c4fc829",
+    "actual_screenshot_sha256": "80ade10f22e1289989f0312a48ef918a2a2f6803784e9ea1c11b9d4725eb67ed",
+    "actual_screenshot_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "overlay_sha256": "c8cb5e3bfa9f1ae83678b3e2afc324c7154b9c4b999f46983aae5310091bdaf5",
+    "pixel_difference_sha256": "e5c6a2133e79c34a205572dd27a33fa885e1e7e1f8081b588fd7e837422bea67",
+    "side_by_side_sha256": "9a3b2b51479c7cf46f9693bc4f7e9376701404bd1b15dc69877faac4ca919dd1",
+    "side_by_side_dimensions_px": {
+      "width": 2580,
+      "height": 1024
+    }
+  },
+  "page_content_metrics": {
+    "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+    "reference_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "actual_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "width": 2080,
+    "height": 1920,
+    "total_pixels": 3993600,
+    "mean_absolute_channel_difference": 7.81,
+    "mean_absolute_difference_0_1": 0.030626,
+    "matching_pixel_percent": {
+      "threshold_8": 91.26,
+      "threshold_16": 93.44,
+      "threshold_32": 95.71
+    },
+    "percent_pixels_over_8": 8.74,
+    "percent_pixels_over_16": 6.56,
+    "percent_pixels_over_32": 4.29,
+    "percent_pixels_over_24": 4.47,
+    "percent_pixels_over_64": 3.63,
+    "unmatched_area_px": 171385,
+    "unmatched_area_percent": 4.29,
+    "unmatched_bbox_px": {
+      "x": 49,
+      "y": 0,
+      "width": 1948,
+      "height": 1853
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 65.194
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 23.651
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 14.199
+      }
+    ]
+  },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "manifest_declared_px": {
+      "w": 2560,
+      "h": 2048
+    },
+    "reference_aspect_matches_declared": true,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_shell": {
+      "sidebarCss": 240,
+      "headerCss": 64,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 240,
+      "y": 64,
+      "width": 1040,
+      "height": 1180.5
+    },
+    "actual_dom_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 2361
+    },
+    "reference_shell_px": {
+      "x": 480,
+      "y": 128
+    },
+    "content_origin_delta_px": {
+      "x": 0,
+      "y": 0
+    },
+    "content_width_delta_px": 0,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_black_padding_percent": 0
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/credit-events-drawer.png",
+    "stitch_reference_normalized": "stitch-references/desktop/credit-events-drawer.png",
+    "stitch_reference_original": "stitch-references/originals/credit-events-drawer.png",
+    "overlay": "comparisons/desktop/credit-events-drawer-overlay.png",
+    "pixel_difference": "comparisons/desktop/credit-events-drawer-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/credit-events-drawer-side-by-side.png"
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "slug": "apply-credit-modal",
+  "group": "desktop",
+  "route": "/dashboard/vendors/v-apex?state=apply-credit",
+  "interaction": null,
+  "stitch_screen_id": "1648adfc05c84c2b92bcb3e5ad097ae3",
+  "stitch_title": "Vendor Detail - Apply Supplier Credit Modal",
+  "provenance": {
+    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_worktree_dirty_at_capture": false,
+    "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
+    "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
+    "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_screen_id": "1648adfc05c84c2b92bcb3e5ad097ae3",
+    "reference_image_path": "screens/1648adfc05c84c2b92bcb3e5ad097ae3/1648adfc05c84c2b92bcb3e5ad097ae3.png",
+    "reference_html_path": "screens/1648adfc05c84c2b92bcb3e5ad097ae3/1648adfc05c84c2b92bcb3e5ad097ae3.html",
+    "reference_original_sha256": "eda3d8f076dd40281b6069833cacd6d9e3b75e04ffda5ba3fdf8ccf277e4f417",
+    "fixture_path": "visual-evidence/freepi2/harness/fixtures.mjs",
+    "fixture_sha256": "3d65be0ba2a4ad78f9bfff63ce5283ead7f2833fbd8e5cd0afea3472b5efb5e7",
+    "fixture_handler": {},
+    "fixture_data_source": "synthetic intercepted /api/bff fixtures; not production data and not authenticated staging E2E"
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "viewport_px": {
+      "width": 1280,
+      "height": 1024
+    },
+    "device_scale_factor": 2,
+    "reference_scale_from_original": 2,
+    "screenshot_full_page": false,
+    "animations": "disabled",
+    "wait_until": "networkidle",
+    "post_load_wait_ms": 1100,
+    "interaction": null,
+    "first_heading": "Apex Industrial Supply Co.",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-18T22:47:05.391Z"
+  },
+  "console_errors": [],
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the Stitch reference shell.",
+    "Reference includes an optional audit note field with no field in the approved POST /vendors/credits/{id}/apply contract; omitted rather than silently dropping user input."
+  ],
+  "metrics": {
+    "width": 2560,
+    "height": 2048,
+    "total_pixels": 5242880,
+    "mean_absolute_channel_difference": 16.99,
+    "mean_absolute_difference_0_1": 0.066629,
+    "matching_pixel_percent": {
+      "threshold_8": 29.81,
+      "threshold_16": 87.91,
+      "threshold_32": 90.65
+    },
+    "percent_pixels_over_8": 70.19,
+    "percent_pixels_over_16": 12.09,
+    "percent_pixels_over_32": 9.35,
+    "percent_pixels_over_24": 9.63,
+    "percent_pixels_over_64": 8.03,
+    "unmatched_area_px": 490223,
+    "unmatched_area_percent": 9.35,
+    "unmatched_bbox_px": {
+      "x": 32,
+      "y": 28,
+      "width": 2478,
+      "height": 1982
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 141.449
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 51.474
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 30.903
+      }
+    ],
+    "reference_original_sha256": "eda3d8f076dd40281b6069833cacd6d9e3b75e04ffda5ba3fdf8ccf277e4f417",
+    "normalized_reference_sha256": "52cdb9a495ebd96b8c434dd1545014e820d682518a2ce678756c6fdbadf130fc",
+    "actual_screenshot_sha256": "89dd7b02113d2ea9cf508754a7001e4ed96c789995f680d70c1496d24ee81900",
+    "actual_screenshot_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "overlay_sha256": "84c24cc84dbe42bf88225d31701c948d517f24e50e77da4d019a8e04434504b6",
+    "pixel_difference_sha256": "a4451bc6daff92b420ef03411ae2078256d5f81d4c4714957b9f8f693e98371f",
+    "side_by_side_sha256": "46bea9fa9544da771ee8da00783d4cf01fab5f2dee484b364c53ffa1047e5c86",
+    "side_by_side_dimensions_px": {
+      "width": 2580,
+      "height": 1024
+    }
+  },
+  "page_content_metrics": {
+    "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+    "reference_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "actual_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "width": 2080,
+    "height": 1920,
+    "total_pixels": 3993600,
+    "mean_absolute_channel_difference": 17.564,
+    "mean_absolute_difference_0_1": 0.068877,
+    "matching_pixel_percent": {
+      "threshold_8": 36,
+      "threshold_16": 87.19,
+      "threshold_32": 89.43
+    },
+    "percent_pixels_over_8": 64,
+    "percent_pixels_over_16": 12.81,
+    "percent_pixels_over_32": 10.57,
+    "percent_pixels_over_24": 10.79,
+    "percent_pixels_over_64": 9.21,
+    "unmatched_area_px": 422026,
+    "unmatched_area_percent": 10.57,
+    "unmatched_bbox_px": {
+      "x": 49,
+      "y": 60,
+      "width": 1959,
+      "height": 1820
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 146.619
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 53.19
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 31.934
+      }
+    ]
+  },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "manifest_declared_px": {
+      "w": 2560,
+      "h": 2048
+    },
+    "reference_aspect_matches_declared": true,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_shell": {
+      "sidebarCss": 240,
+      "headerCss": 64,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 240,
+      "y": 64,
+      "width": 1040,
+      "height": 1180.5
+    },
+    "actual_dom_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 2361
+    },
+    "reference_shell_px": {
+      "x": 480,
+      "y": 128
+    },
+    "content_origin_delta_px": {
+      "x": 0,
+      "y": 0
+    },
+    "content_width_delta_px": 0,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_black_padding_percent": 0
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/apply-credit-modal.png",
+    "stitch_reference_normalized": "stitch-references/desktop/apply-credit-modal.png",
+    "stitch_reference_original": "stitch-references/originals/apply-credit-modal.png",
+    "overlay": "comparisons/desktop/apply-credit-modal-overlay.png",
+    "pixel_difference": "comparisons/desktop/apply-credit-modal-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/apply-credit-modal-side-by-side.png"
+  }
+}

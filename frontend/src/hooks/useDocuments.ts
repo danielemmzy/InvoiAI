@@ -123,6 +123,24 @@ export function useExport() {
   };
 }
 
+/** Bounded lookup of AP documents linked to a purchase order.
+ * GET /documents has no purchase_order_id filter, so the 100 most recent
+ * workspace documents are inspected once and filtered client-side.
+ */
+export function useLinkedDocuments(purchaseOrderId: string | null) {
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  return useQuery({
+    queryKey: ["documents", "linked-po", ws, purchaseOrderId],
+    queryFn: async () => {
+      const result = await documentsApi.getHistory(0, 100);
+      return result.documents.filter((doc) => String(doc.purchase_order_id || "") === String(purchaseOrderId));
+    },
+    enabled: !!ws && !!purchaseOrderId,
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
 export function useDocumentIntelligence(documentId: string | null) {
   const ws = useAppStore((s) => s.activeWorkspace?.id);
   return useQuery({

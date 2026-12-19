@@ -91,6 +91,8 @@ async function openVendorDetail(page: import("@playwright/test").Page, options: 
       };
     } else if (path.endsWith("/purchase-orders")) {
       body = { items: [], total: 0, limit: 5, offset: 0 };
+    } else if (path.endsWith("/ap/action-access")) {
+      body = { permissions: ["finance:manage", "finance:view", "vendors:view", "vendors:manage"] };
     } else if (path.endsWith(`/vendors/${vendorId}/credits`)) {
       body = [{
         id: creditId,

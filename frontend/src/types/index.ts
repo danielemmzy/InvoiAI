@@ -48,6 +48,8 @@ export interface UploadResponse {
 export interface HistoryItem {
   id: string;
   file_name: string;
+  purchase_order_id?: string | null;
+  vendor_id?: string | null;
   file_type: "pdf" | "image";
   industry: string;
   document_type?: string;

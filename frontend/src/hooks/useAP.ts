@@ -104,14 +104,14 @@ export function useAPActionAccess(checkMfa = false) {
   const mfa = useQuery({
     queryKey: ["ap-financial-mfa", ws],
     queryFn: authApi.mfaFactors,
-    enabled: !!ws && checkMfa && !!permissions.data?.permissions.includes("approvals:approve"),
+    enabled: !!ws && checkMfa && !!permissions.data?.permissions?.includes("approvals:approve"),
     staleTime: 0,
     gcTime: 0,
     refetchInterval: checkMfa ? 30_000 : false,
   });
   return {
     ...apActionAccess(permissions.isError ? undefined : permissions.data?.permissions, !mfa.isError && mfa.data?.step_up_fresh),
-    canApprove: !permissions.isError && !!permissions.data?.permissions.includes("approvals:approve"),
+    canApprove: !permissions.isError && !!permissions.data?.permissions?.includes("approvals:approve"),
     isLoading: permissions.isLoading,
     isError: permissions.isError,
     workspace: ws,
@@ -254,6 +254,71 @@ export function useVendorStatement(vendorId: string | null) {
 export function useVendorsList(filters?: { search?: string; risk_level?: string }) {
   const { key, enabled } = useWorkspaceKey("vendors-list", JSON.stringify(filters ?? {}));
   return useQuery({ queryKey: key, queryFn: () => apDashboardApi.listVendors(filters), enabled, staleTime: 30_000 });
+}
+
+export function useVendorDetail(vendorId: string | null) {
+  const { key, enabled } = useWorkspaceKey("vendor-detail", vendorId ?? undefined);
+  return useQuery({
+    queryKey: key,
+    queryFn: () => apDashboardApi.getVendor(vendorId!),
+    enabled: enabled && !!vendorId,
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+export function useCreateVendor() {
+  const qc = useQueryClient();
+  const { ws } = useWorkspaceKey();
+  return useMutation({
+    mutationFn: (body: import("@/api/ap").VendorCreateInput) => apDashboardApi.createVendor(body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      void qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      void ws;
+      toast.success("Supplier master record created.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not create this supplier.")),
+  });
+}
+
+export function useUpdateVendor(vendorId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: import("@/api/ap").VendorUpdateInput) => apDashboardApi.updateVendor(vendorId, body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendor-detail", vendorId] });
+      qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      toast.success("Supplier record updated.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not update this supplier.")),
+  });
+}
+
+export function useBlockVendor(vendorId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (reason: string) => apDashboardApi.blockVendor(vendorId, reason),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendor-detail", vendorId] });
+      qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      toast.success("Supplier blocked.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not block this supplier.")),
+  });
+}
+
+export function useUnblockVendor(vendorId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => apDashboardApi.unblockVendor(vendorId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendor-detail", vendorId] });
+      qc.invalidateQueries({ queryKey: ["vendors-list"] });
+      toast.success("Supplier block removed.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not unblock this supplier.")),
+  });
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -535,7 +600,6 @@ export function useRequestVendorDocument() {
 
 export function useVerifyBankChange() {
   const qc = useQueryClient();
-  const { ws } = useWorkspaceKey();
   return useMutation({
     mutationFn: ({ requestId, approve, reason }: { requestId: string; approve: boolean; reason?: string }) =>
       vendorControlsApi.verifyBankChange(requestId, approve, reason),
@@ -563,7 +627,7 @@ export function useSetMemberApprovalLimits() {
 
 
 export function useVendorCredits(vendorId: string | null) {
-  const { key, enabled, ws } = useWorkspaceKey("vendor-credits", vendorId ?? undefined);
+  const { key, enabled } = useWorkspaceKey("vendor-credits", vendorId ?? undefined);
   return useQuery({ queryKey: key, queryFn: () => apDashboardApi.listVendorCredits(vendorId!), enabled: enabled && !!vendorId, staleTime: 20_000 });
 }
 export function useCreateVendorCredit(vendorId: string) {

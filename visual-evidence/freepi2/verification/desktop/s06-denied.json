@@ -1,0 +1,212 @@
+{
+  "slug": "s06-denied",
+  "group": "desktop",
+  "route": "/dashboard/purchase-orders/denied",
+  "interaction": null,
+  "stitch_screen_id": "4470b8f5df0c488c9f11f85662732980",
+  "stitch_title": "06_Purchase_Order_Detail — Permission Denied",
+  "provenance": {
+    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_worktree_dirty_at_capture": false,
+    "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
+    "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
+    "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_screen_id": "4470b8f5df0c488c9f11f85662732980",
+    "reference_image_path": "screens/4470b8f5df0c488c9f11f85662732980/4470b8f5df0c488c9f11f85662732980.png",
+    "reference_html_path": "screens/4470b8f5df0c488c9f11f85662732980/4470b8f5df0c488c9f11f85662732980.html",
+    "reference_original_sha256": "a5a3bdc7de1ad5c92f66bf2d4348e83a6422ad78a4b1c495b6e80cfbc46349bf",
+    "fixture_path": "visual-evidence/freepi2/harness/fixtures.mjs",
+    "fixture_sha256": "3d65be0ba2a4ad78f9bfff63ce5283ead7f2833fbd8e5cd0afea3472b5efb5e7",
+    "fixture_handler": {},
+    "fixture_data_source": "synthetic intercepted /api/bff fixtures; not production data and not authenticated staging E2E"
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "viewport_px": {
+      "width": 1280,
+      "height": 1024
+    },
+    "device_scale_factor": 2,
+    "reference_scale_from_original": 2,
+    "screenshot_full_page": false,
+    "animations": "disabled",
+    "wait_until": "networkidle",
+    "post_load_wait_ms": 1100,
+    "interaction": null,
+    "first_heading": "Access restricted",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-18T22:46:40.344Z"
+  },
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the Stitch reference shell."
+  ],
+  "metrics": {
+    "width": 2560,
+    "height": 2048,
+    "total_pixels": 5242880,
+    "mean_absolute_channel_difference": 6.032,
+    "mean_absolute_difference_0_1": 0.023654,
+    "matching_pixel_percent": {
+      "threshold_8": 93.91,
+      "threshold_16": 95.93,
+      "threshold_32": 96.64
+    },
+    "percent_pixels_over_8": 6.09,
+    "percent_pixels_over_16": 4.07,
+    "percent_pixels_over_32": 3.36,
+    "percent_pixels_over_24": 3.48,
+    "percent_pixels_over_64": 2.98,
+    "unmatched_area_px": 176010,
+    "unmatched_area_percent": 3.36,
+    "unmatched_bbox_px": {
+      "x": 32,
+      "y": 20,
+      "width": 2478,
+      "height": 1990
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 50.217
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 18.274
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 10.971
+      }
+    ],
+    "reference_original_sha256": "a5a3bdc7de1ad5c92f66bf2d4348e83a6422ad78a4b1c495b6e80cfbc46349bf",
+    "normalized_reference_sha256": "f13cb7b7a6c14eb842192716e82df43e2214f903ed88f5891952ae5fa3f3e542",
+    "actual_screenshot_sha256": "82146bbd0b7d4f004d954e743ce784d8c17711c84d0b833525e4f4b9e777d04b",
+    "actual_screenshot_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "overlay_sha256": "b5f651d0866cef3a685db639627e3920efa5139e10c3001fd982dadf8f9ab036",
+    "pixel_difference_sha256": "b0b5f7642c7c535fbd9639f099d0aae18a7eb15548cc4258c2271a4bee6c33e5",
+    "side_by_side_sha256": "a02a2b75b7de31a5a8c84ee905de532b236786adca6c97767caa98bd2f4e5b44",
+    "side_by_side_dimensions_px": {
+      "width": 2580,
+      "height": 1024
+    }
+  },
+  "page_content_metrics": {
+    "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+    "reference_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "actual_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "width": 2080,
+    "height": 1920,
+    "total_pixels": 3993600,
+    "mean_absolute_channel_difference": 5.105,
+    "mean_absolute_difference_0_1": 0.020021,
+    "matching_pixel_percent": {
+      "threshold_8": 96.07,
+      "threshold_16": 96.97,
+      "threshold_32": 97.51
+    },
+    "percent_pixels_over_8": 3.93,
+    "percent_pixels_over_16": 3.03,
+    "percent_pixels_over_32": 2.49,
+    "percent_pixels_over_24": 2.58,
+    "percent_pixels_over_64": 2.36,
+    "unmatched_area_px": 99268,
+    "unmatched_area_percent": 2.49,
+    "unmatched_bbox_px": {
+      "x": 52,
+      "y": 54,
+      "width": 1369,
+      "height": 1142
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 42.619
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 15.461
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 9.283
+      }
+    ]
+  },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "manifest_declared_px": {
+      "w": 2560,
+      "h": 2048
+    },
+    "reference_aspect_matches_declared": true,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_shell": {
+      "sidebarCss": 240,
+      "headerCss": 64,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 240,
+      "y": 64,
+      "width": 1040,
+      "height": 960
+    },
+    "actual_dom_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "reference_shell_px": {
+      "x": 480,
+      "y": 128
+    },
+    "content_origin_delta_px": {
+      "x": 0,
+      "y": 0
+    },
+    "content_width_delta_px": 0,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_black_padding_percent": 0
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/s06-denied.png",
+    "stitch_reference_normalized": "stitch-references/desktop/s06-denied.png",
+    "stitch_reference_original": "stitch-references/originals/s06-denied.png",
+    "overlay": "comparisons/desktop/s06-denied-overlay.png",
+    "pixel_difference": "comparisons/desktop/s06-denied-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/s06-denied-side-by-side.png"
+  }
+}

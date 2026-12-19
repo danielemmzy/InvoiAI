@@ -1,0 +1,182 @@
+/* InvoiAI Supplier & Procurement — Stitch design layer
+   Tokens transcribed from project 2880789520122948086 (families 05, 06, legacy
+   supplier directory, purchase orders and mobile references). Route-scoped
+   under .sp-root so shared shell/design-system ownership stays with FreePi 1. */
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
+/* Route-scoped integration with the shared shell. The 05/06 detail references
+   and legacy directory references own their page padding; the shared dashboard
+   body padding and contextual back pill are not part of either reference. */
+body:has(.sp-root) .dash-body {
+  max-width: none !important;
+  padding: 0 !important;
+}
+body:has(.sp-root) .dash-body > div:has(> .contextual-back-button) {
+  display: none !important;
+}
+
+.sp-root {
+  color: #151a32;
+  background: #f7f9ff;
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  min-height: calc(100vh - 64px);
+  overflow-x: hidden;
+}
+.sp-root *,
+.sp-root *::before,
+.sp-root *::after { box-sizing: border-box; }
+
+.sp-i {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  flex: 0 0 auto;
+}
+
+.sp-headline-lg { font-size: 32px; line-height: 40px; letter-spacing: -0.02em; font-weight: 600; }
+.sp-headline-md { font-size: 24px; line-height: 32px; letter-spacing: -0.01em; font-weight: 600; }
+.sp-headline-sm { font-size: 20px; line-height: 28px; font-weight: 600; }
+.sp-title-md { font-size: 16px; line-height: 24px; font-weight: 600; }
+.sp-title-sm { font-size: 14px; line-height: 20px; font-weight: 600; }
+.sp-body-lg { font-size: 16px; line-height: 24px; font-weight: 400; }
+.sp-body-md { font-size: 14px; line-height: 20px; font-weight: 400; }
+.sp-body-sm { font-size: 12px; line-height: 16px; font-weight: 400; }
+.sp-label-md { font-size: 13px; line-height: 16px; font-weight: 500; }
+.sp-label-sm { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; font-weight: 600; }
+.sp-financial-lg { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: 0; }
+.sp-financial-md { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 0; }
+.sp-headline-lg-mobile { font-size: 26px; line-height: 34px; letter-spacing: -0.01em; font-weight: 600; }
+
+.sp-scroll-hidden::-webkit-scrollbar { display: none; }
+
+/* Form and table primitives with enough specificity to neutralise legacy
+   shared dashboard resets without touching the shared stylesheet. */
+.sp-root.sp-root input:not([type='checkbox']):not([type='radio']),
+.sp-root.sp-root select,
+.sp-root.sp-root textarea {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: #151a32;
+  background: #ffffff;
+  border: 1px solid #dce3f7;
+  border-radius: 8px;
+  box-shadow: none;
+  min-height: 0;
+}
+.sp-root.sp-root input:not([type='checkbox']):not([type='radio']):focus,
+.sp-root.sp-root select:focus,
+.sp-root.sp-root textarea:focus {
+  outline: none;
+  border-color: #315cf6;
+  box-shadow: 0 0 0 2px rgba(49, 92, 246, 0.20);
+}
+.sp-root.sp-root input::placeholder,
+.sp-root.sp-root textarea::placeholder { color: #5d6886; }
+.sp-root.sp-root input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #315cf6;
+}
+.sp-root.sp-root table { display: table; border-collapse: collapse; border-spacing: 0; overflow: visible; max-width: 100%; width: 100%; }
+.sp-root.sp-root th { background: transparent; color: inherit; font-weight: inherit; }
+.sp-root.sp-root td { border-color: #e7ecf8; }
+.sp-root.sp-root button { font-family: inherit; }
+.sp-root.sp-root a { text-decoration: none; }
+
+.sp-card { background: #ffffff; border: 1px solid #dce3f7; border-radius: 12px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+.sp-card-lg { border-radius: 16px; }
+.sp-pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 9999px; font-size: 11px; line-height: 14px; letter-spacing: 0.04em; font-weight: 600; white-space: nowrap; }
+
+/* Skeleton pulse matches Tailwind animate-pulse timing. */
+@keyframes sp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.sp-pulse { animation: sp-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+@keyframes sp-spin { to { transform: rotate(360deg); } }
+.sp-spin { animation: sp-spin 1s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-pulse, .sp-spin { animation: none; }
+}
+
+.sp-root .sp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(21, 26, 50, 0.45);
+}
+@media (min-width: 961px) {
+  .sp-root .sp-overlay.sp-overlay-validation { left: 240px; }
+}
+.sp-root .sp-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 81;
+  background: #ffffff;
+  box-shadow: -8px 0 32px rgba(16, 21, 45, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sp-root .sp-modal {
+  position: fixed;
+  z-index: 81;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #dce3f7;
+  box-shadow: 0 22px 48px rgba(16, 21, 45, 0.18);
+  overflow: hidden;
+}
+
+/* Tailwind v4 utilities live in @layer utilities, while the legacy global reset
+   (`* { margin: 0; padding: 0; }`) is unlayered and therefore beats every
+   utility regardless of specificity. Roll margin/padding back to the utilities
+   layer (and Tailwind's base preflight when no utility applies) inside this
+   route-scoped design root only. */
+.sp-root,
+.sp-root *,
+.sp-root *::before,
+.sp-root *::after {
+  margin: revert-layer;
+  padding: revert-layer;
+}

@@ -7,6 +7,7 @@ export interface PurchaseOrderRow {
   po_number: string;
   vendor_id: string | null;
   vendor_name: string | null;
+  description?: string | null;
   amount: number;
   matched_amount: number;
   currency: string;
@@ -17,6 +18,19 @@ export interface PurchaseOrderRow {
 }
 
 /** Header returned by GET /purchase-orders/{id}; unlike list rows it has no joined vendor name or calculated match status. */
+export interface PurchaseOrderLine {
+  id?: string;
+  line_number?: number | string | null;
+  description?: string | null;
+  sku?: string | null;
+  quantity_ordered?: number | string | null;
+  quantity_received?: number | string | null;
+  unit_price?: number | string | null;
+  line_total?: number | string | null;
+  gl_account_code?: string | null;
+  gl_account?: string | null;
+}
+
 export interface PurchaseOrderDetail {
   id: string;
   org_id: string;
@@ -29,6 +43,11 @@ export interface PurchaseOrderDetail {
   is_open: boolean;
   issued_date: string | null;
   expiry_date: string | null;
+  status?: string | null;
+  metadata?: Record<string, unknown> | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  lines?: PurchaseOrderLine[] | null;
 }
 
 export interface PurchaseOrderList {
