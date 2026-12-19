@@ -1,0 +1,871 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-background": "#151a32",
+          "error-bg": "#FDF1F2",
+          "secondary-fixed": "#dee1ff",
+          "surface-container-low": "#f3f2ff",
+          "primary-fixed-dim": "#b8c3ff",
+          "success-text": "#0F6B4A",
+          "page-bg": "#F7F9FF",
+          "surface-variant": "#dde1ff",
+          "on-tertiary-fixed": "#171c25",
+          "on-secondary-fixed-variant": "#0032c4",
+          "tertiary-container": "#676c77",
+          "surface": "#fbf8ff",
+          "primary": "#0040db",
+          "accent-mint": "#93F3CA",
+          "border-strong": "#BFCBFF",
+          "on-tertiary-fixed-variant": "#424751",
+          "surface-dim": "#d4d8f9",
+          "warning-bg": "#FFF8E8",
+          "secondary-fixed-dim": "#b9c3ff",
+          "tertiary-fixed": "#dee2ef",
+          "tertiary-fixed-dim": "#c2c6d3",
+          "inverse-on-surface": "#f0efff",
+          "text-secondary": "#5D6886",
+          "surface-tint": "#1a4ce8",
+          "border-subtle": "#DCE3F7",
+          "secondary-container": "#4866f5",
+          "on-primary-fixed": "#001355",
+          "on-tertiary-container": "#eaeefb",
+          "on-tertiary": "#ffffff",
+          "on-error-container": "#93000a",
+          "warning-text": "#8A5A00",
+          "surface-container-high": "#e5e6ff",
+          "background": "#fbf8ff",
+          "on-secondary-fixed": "#001159",
+          "surface-container-highest": "#dde1ff",
+          "success-bg": "#EFFAF4",
+          "primary-container": "#315cf6",
+          "surface-bright": "#fbf8ff",
+          "outline-variant": "#c4c5d8",
+          "error": "#ba1a1a",
+          "outline": "#747687",
+          "inverse-surface": "#2a2f48",
+          "on-secondary-container": "#fffbff",
+          "error-container": "#ffdad6",
+          "on-error": "#ffffff",
+          "primary-fixed": "#dde1ff",
+          "surface-container": "#ececff",
+          "surface-container-lowest": "#ffffff",
+          "surface-white": "#FFFFFF",
+          "secondary": "#294bdc",
+          "tertiary": "#4f545e",
+          "on-primary-fixed-variant": "#0036bc",
+          "on-surface-variant": "#434655",
+          "error-text": "#B4232F",
+          "on-surface": "#151a32",
+          "on-primary-container": "#ededff",
+          "on-primary": "#ffffff",
+          "inverse-primary": "#b8c3ff",
+          "on-secondary": "#ffffff"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-xl": "2rem",
+          "space-2xl": "3rem",
+          "margin": "1.5rem",
+          "space-lg": "1.5rem",
+          "gutter": "1rem",
+          "space-sm": "0.5rem",
+          "space-md": "1rem",
+          "space-xs": "0.25rem"
+        },
+        "fontFamily": {
+          "body-md": ["DM Sans"],
+          "headline-lg-mobile": ["DM Sans"],
+          "headline-md": ["DM Sans"],
+          "headline-sm": ["DM Sans"],
+          "label-sm": ["DM Sans"],
+          "financial-amount-lg": ["DM Sans"],
+          "label-md": ["DM Sans"],
+          "title-sm": ["DM Sans"],
+          "body-sm": ["DM Sans"],
+          "financial-amount-md": ["DM Sans"],
+          "body-lg": ["DM Sans"],
+          "headline-lg": ["DM Sans"],
+          "title-md": ["DM Sans"]
+        },
+        "fontSize": {
+          "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+          "headline-lg-mobile": ["26px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+          "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+          "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+          "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600"}],
+          "financial-amount-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "600"}],
+          "label-md": ["13px", {"lineHeight": "16px", "fontWeight": "500"}],
+          "title-sm": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+          "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+          "financial-amount-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600"}],
+          "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+          "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+          "title-md": ["16px", {"lineHeight": "24px", "fontWeight": "600"}]
+        }
+      }
+    }
+  }</script></head><body class="bg-page-bg text-on-surface font-body-md text-body-md antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-white z-50 flex flex-col shadow-[0_1px_8px_rgba(16,21,45,0.06)]"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">receipt_long</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface tracking-tight leading-none">InvoiAI</span><span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider mt-1">AP Workspace</span></div></div><span class="material-symbols-outlined text-outline cursor-pointer hover:text-on-surface transition-colors text-[20px]">dock_to_right</span></div><div class="px-space-md py-space-xs"><div class="w-full p-2.5 rounded-lg bg-page-bg flex items-center justify-between cursor-pointer hover:bg-surface-container-high transition-colors"><div class="flex items-center gap-space-sm min-w-0"><div class="w-6 h-6 rounded bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0"><span class="material-symbols-outlined text-[15px]">domain</span></div><div class="truncate text-left"><div class="font-title-sm text-title-sm text-on-surface truncate">Acme Global Ops</div><div class="font-label-sm text-label-sm text-text-secondary leading-none">Entity #1042</div></div></div><span class="material-symbols-outlined text-outline text-[18px] shrink-0">unfold_more</span></div></div><div class="flex-1 overflow-y-auto px-space-md py-space-sm space-y-space-md"><nav class="space-y-space-md" data-active-classes="bg-primary-container text-on-primary font-title-sm rounded-lg shadow-sm"><div class="space-y-1"><div class="px-2 py-1 font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">AP Workflow</div><a class="flex items-center justify-between px-3 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" data-path="work-queue" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[19px]">inbox</span><span>Work Queue</span></div><span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">24</span></a><a class="flex items-center gap-space-sm px-3 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" data-path="invoices" href="#"><span class="material-symbols-outlined text-[19px]">description</span><span>Invoices</span></a><a class="flex items-center justify-between px-3 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" data-path="exceptions" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[19px]">warning</span><span>Exceptions</span></div><span class="px-2 py-0.5 rounded-full bg-warning-bg text-warning-text font-label-sm text-label-sm font-semibold">7</span></a><a class="flex items-center gap-space-sm px-3 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" data-path="approvals" href="#"><span class="material-symbols-outlined text-[19px]">fact_check</span><span>Approvals</span></a><a class="flex items-center gap-space-sm px-3 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" data-path="payment-instructions" href="#"><span class="material-symbols-outlined text-[19px]">payments</span><span>Payment Instructions &amp; Handoff</span></a></div><div class="space-y-1"><div class="px-2 py-1 font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Operations</div><a class="flex items-center gap-space-sm px-3 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" data-path="suppliers" href="#"><span class="material-symbols-outlined text-[19px]">storefront</span><span>Suppliers</span></a><a class="flex items-center gap-space-sm px-3 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" data-path="purchase-orders" href="#"><span class="material-symbols-outlined text-[19px]">inventory_2</span><span>Purchase Orders &amp; Receipts</span></a><a class="flex items-center gap-space-sm px-3 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" data-path="reports" href="#"><span class="material-symbols-outlined text-[19px]">monitoring</span><span>Reports &amp; Aging Insights</span></a></div><div class="space-y-1"><div class="px-2 py-1 font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Administration</div><a class="flex items-center justify-between px-3 h-10 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors font-label-md text-label-md" data-path="settings" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[19px]">settings</span><span>Settings</span></div><span class="material-symbols-outlined text-[18px] text-outline">expand_more</span></a><div class="pl-8 pr-1 space-y-0.5 mt-1"><a aria-current="page" class="flex items-center h-8 px-2 transition-colors bg-primary-container text-on-primary font-title-sm rounded-lg shadow-sm" data-path="settings-integrations" href="#">Integrations</a><a class="flex items-center h-8 px-2 rounded-lg text-text-secondary hover:text-on-surface hover:bg-surface-container-low font-body-sm text-body-sm transition-colors" data-path="settings-rules-limits" href="#">Rules &amp; Limits</a><a class="flex items-center h-8 px-2 rounded-lg text-text-secondary hover:text-on-surface hover:bg-surface-container-low font-body-sm text-body-sm transition-colors" data-path="settings-team" href="#">Team</a><a class="flex items-center h-8 px-2 rounded-lg text-text-secondary hover:text-on-surface hover:bg-surface-container-low font-body-sm text-body-sm transition-colors" data-path="settings-chart-of-accounts" href="#">Chart of Accounts</a></div></div></nav></div><div class="p-space-md border-t border-border-subtle bg-surface-white"><div class="flex items-center justify-between text-text-secondary font-label-sm text-label-sm"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-accent-mint inline-block"></span>ERP Sync Online</span><span class="font-medium">v4.18.2</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-white/95 backdrop-blur-md shadow-[0_1px_8px_rgba(16,21,45,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex-1 max-w-md"><div class="relative flex items-center w-full"><span class="material-symbols-outlined absolute left-3 text-text-secondary text-[20px] pointer-events-none">search</span><input class="w-full h-10 pl-10 pr-4 bg-page-bg rounded-lg font-body-md text-body-md text-on-surface placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" placeholder="Search invoices, vendors, POs... ⌘K" type="text"><span class="absolute right-3 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container-high text-on-surface-variant border border-border-subtle">⌘K</span></div></div><div class="flex items-center gap-space-md shrink-0"><div class="flex items-center gap-space-xs"><button class="h-10 px-3 rounded-lg bg-page-bg hover:bg-surface-container-high flex items-center gap-1.5 text-on-surface transition-colors font-label-md text-label-md"><span class="material-symbols-outlined text-[17px] text-text-secondary">attach_money</span><span>Reporting: USD ($)</span><span class="material-symbols-outlined text-[17px] text-outline">arrow_drop_down</span></button><button class="h-10 px-3 rounded-lg bg-page-bg hover:bg-surface-container-high flex items-center gap-1.5 text-on-surface transition-colors font-label-md text-label-md"><span class="material-symbols-outlined text-[17px] text-text-secondary">calendar_today</span><span>Period: Q4 2026</span><span class="material-symbols-outlined text-[17px] text-outline">arrow_drop_down</span></button></div><div class="h-5 w-px bg-border-subtle mx-1"></div><div class="flex items-center gap-1"><button class="w-10 h-10 rounded-lg hover:bg-surface-container-low flex items-center justify-center text-text-secondary hover:text-on-surface transition-colors relative" title="Audit History"><span class="material-symbols-outlined text-[21px]">history</span></button><button class="w-10 h-10 rounded-lg hover:bg-surface-container-low flex items-center justify-center text-text-secondary hover:text-on-surface transition-colors relative" title="Notifications"><span class="material-symbols-outlined text-[21px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface-white"></span></button></div><div class="h-5 w-px bg-border-subtle mx-1"></div><div class="flex items-center gap-space-sm pl-1 cursor-pointer"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col text-left"><span class="font-title-sm text-title-sm text-on-surface leading-tight">Sarah Jenkins</span><span class="font-label-sm text-label-sm text-text-secondary">Senior AP Specialist</span></div></div></div></header><main class="relative pt-16 bg-page-bg min-h-screen w-full px-space-lg py-space-lg"><div class="flex flex-col w-full">
+<!-- Top Context Header -->
+<div class="mb-space-lg"><!-- Breadcrumbs & Trust Tags -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-sm">
+  <nav class="flex items-center gap-1.5 text-text-secondary font-label-md text-label-md">
+    <a class="hover:text-on-surface transition-colors" href="#">Administration</a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <a class="hover:text-on-surface transition-colors" href="#">Settings</a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <span class="text-on-surface font-title-sm text-title-sm">Integrations &amp; ERP Sync</span>
+  </nav>
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm font-semibold border border-border-subtle">
+      <span class="w-2 h-2 rounded-full bg-success-text inline-block animate-pulse"></span>
+      SAP S/4HANA (Connected • Two-Way Sync Active)
+    </span>
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">
+      <span class="material-symbols-outlined text-[14px]">verified</span>
+      mTLS + OAuth 2.0
+    </span>
+  </div>
+</div>
+<!-- Main Title & Operational Actions -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md pt-1">
+  <div class="max-w-3xl">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Accounting Integrations &amp; ERP Sync Hub</h1>
+    </div>
+    <p class="mt-1 text-text-secondary font-body-md text-body-md leading-relaxed">
+      Manage enterprise general ledger connections, bidirectional synchronization cycles, chart of accounts mappings, and real-time ledger write-back queues.
+    </p>
+  </div>
+  <div class="flex items-center gap-space-sm shrink-0">
+    <button class="h-11 px-4 rounded-lg bg-surface-white hover:bg-surface-container-low text-on-surface font-title-sm text-title-sm border border-border-subtle shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]" id="btn-sync-all" onclick="triggerGlobalSync()">
+      <span class="material-symbols-outlined text-[19px] text-text-secondary transition-transform" id="sync-icon">sync</span>
+      <span>Trigger Sync Cycle</span>
+    </button>
+    <button class="h-11 px-4 rounded-lg bg-primary hover:bg-secondary text-on-primary font-title-sm text-title-sm shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]" onclick="openConnectModal()">
+      <span class="material-symbols-outlined text-[19px]">add_link</span>
+      <span>+ Connect New Accounting System</span>
+    </button>
+  </div>
+</div></div>
+<!-- Telemetry KPI Strip -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-lg"><!-- Breadcrumbs & Trust Tags -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-sm">
+  <nav class="flex items-center gap-1.5 text-text-secondary font-label-md text-label-md">
+    <a class="hover:text-on-surface transition-colors" href="#">Administration</a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <a class="hover:text-on-surface transition-colors" href="#">Settings</a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <span class="text-on-surface font-title-sm text-title-sm">Integrations &amp; ERP Sync</span>
+  </nav>
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm font-semibold border border-border-subtle">
+      <span class="w-2 h-2 rounded-full bg-success-text inline-block animate-pulse"></span>
+      SAP S/4HANA (Connected • Two-Way Sync Active)
+    </span>
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">
+      <span class="material-symbols-outlined text-[14px]">verified</span>
+      mTLS + OAuth 2.0
+    </span>
+  </div>
+</div>
+<!-- Main Title & Operational Actions -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md pt-1">
+  <div class="max-w-3xl">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Accounting Integrations &amp; ERP Sync Hub</h1>
+    </div>
+    <p class="mt-1 text-text-secondary font-body-md text-body-md leading-relaxed">
+      Manage enterprise general ledger connections, bidirectional synchronization cycles, chart of accounts mappings, and real-time ledger write-back queues.
+    </p>
+  </div>
+  <div class="flex items-center gap-space-sm shrink-0">
+    <button class="h-11 px-4 rounded-lg bg-surface-white hover:bg-surface-container-low text-on-surface font-title-sm text-title-sm border border-border-subtle shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]" id="btn-sync-all" onclick="triggerGlobalSync()">
+      <span class="material-symbols-outlined text-[19px] text-text-secondary transition-transform" id="sync-icon">sync</span>
+      <span>Trigger Sync Cycle</span>
+    </button>
+    <button class="h-11 px-4 rounded-lg bg-primary hover:bg-secondary text-on-primary font-title-sm text-title-sm shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]" onclick="openConnectModal()">
+      <span class="material-symbols-outlined text-[19px]">add_link</span>
+      <span>+ Connect New Accounting System</span>
+    </button>
+  </div>
+</div></div>
+<!-- Navigation Tab Bar -->
+<div class="flex items-center justify-between bg-surface-white rounded-xl p-1.5 shadow-sm mb-space-lg"><!-- Breadcrumbs & Trust Tags -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-sm">
+  <nav class="flex items-center gap-1.5 text-text-secondary font-label-md text-label-md">
+    <a class="hover:text-on-surface transition-colors" href="#">Administration</a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <a class="hover:text-on-surface transition-colors" href="#">Settings</a>
+    <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+    <span class="text-on-surface font-title-sm text-title-sm">Integrations &amp; ERP Sync</span>
+  </nav>
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm font-semibold border border-border-subtle">
+      <span class="w-2 h-2 rounded-full bg-success-text inline-block animate-pulse"></span>
+      SAP S/4HANA (Connected • Two-Way Sync Active)
+    </span>
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">
+      <span class="material-symbols-outlined text-[14px]">verified</span>
+      mTLS + OAuth 2.0
+    </span>
+  </div>
+</div>
+<!-- Main Title & Operational Actions -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md pt-1">
+  <div class="max-w-3xl">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Accounting Integrations &amp; ERP Sync Hub</h1>
+    </div>
+    <p class="mt-1 text-text-secondary font-body-md text-body-md leading-relaxed">
+      Manage enterprise general ledger connections, bidirectional synchronization cycles, chart of accounts mappings, and real-time ledger write-back queues.
+    </p>
+  </div>
+  <div class="flex items-center gap-space-sm shrink-0">
+    <button class="h-11 px-4 rounded-lg bg-surface-white hover:bg-surface-container-low text-on-surface font-title-sm text-title-sm border border-border-subtle shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]" id="btn-sync-all" onclick="triggerGlobalSync()">
+      <span class="material-symbols-outlined text-[19px] text-text-secondary transition-transform" id="sync-icon">sync</span>
+      <span>Trigger Sync Cycle</span>
+    </button>
+    <button class="h-11 px-4 rounded-lg bg-primary hover:bg-secondary text-on-primary font-title-sm text-title-sm shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]" onclick="openConnectModal()">
+      <span class="material-symbols-outlined text-[19px]">add_link</span>
+      <span>+ Connect New Accounting System</span>
+    </button>
+  </div>
+</div></div>
+<!-- High-Fidelity ERP Provider Cards Section -->
+<div class="mb-space-xl">
+  <div class="flex items-center justify-between mb-space-sm">
+    <h2 class="font-title-md text-title-md text-on-surface tracking-tight">Configured ERP &amp; Ledger Connectors</h2>
+    <span class="font-label-sm text-label-sm text-text-secondary">3 systems configured in workspace</span>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+    <!-- Provider 1: SAP S/4HANA -->
+    <div class="bg-surface-white rounded-xl border border-border-subtle p-space-md shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative">
+      <div>
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-lg bg-[#002D62] text-white flex items-center justify-center font-bold text-sm tracking-wide shrink-0 shadow-sm">
+              SAP
+            </div>
+            <div>
+              <h3 class="font-title-sm text-title-sm text-on-surface leading-tight">SAP S/4HANA</h3>
+              <span class="font-label-sm text-label-sm text-text-secondary">Primary • Entity #1042 (DE)</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm font-semibold shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-success-text inline-block animate-pulse"></span>
+            Connected
+          </span>
+        </div>
+        <div class="p-2.5 bg-surface-container-low rounded-lg font-body-sm text-body-sm space-y-1 mb-3">
+          <div class="flex items-center justify-between text-text-secondary">
+            <span>Sync Interval:</span>
+            <span class="font-medium text-on-surface">Every 15 mins (mTLS)</span>
+          </div>
+          <div class="flex items-center justify-between text-text-secondary">
+            <span>Last Verified Sync:</span>
+            <span class="text-success-text font-medium">Synced 4m ago</span>
+          </div>
+        </div>
+        <div class="space-y-1.5 text-body-sm mb-3">
+          <div class="flex items-center justify-between text-text-secondary">
+            <span class="flex items-center gap-1.5 text-on-surface"><span class="material-symbols-outlined text-[16px] text-success-text">check_circle</span> Invoices &amp; AP Bills</span>
+            <span class="font-mono text-[11px] font-semibold text-on-surface">Auto-post</span>
+          </div>
+          <div class="flex items-center justify-between text-text-secondary">
+            <span class="flex items-center gap-1.5 text-on-surface"><span class="material-symbols-outlined text-[16px] text-success-text">check_circle</span> Vendor Master Sync</span>
+            <span class="font-mono text-[11px] text-text-secondary">148 records</span>
+          </div>
+        </div>
+      </div>
+      <div class="pt-2 border-t border-border-subtle flex items-center justify-between gap-2">
+        <button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors flex items-center gap-1 text-[13px]" onclick="testConnection('SAP S/4HANA')">
+          <span class="material-symbols-outlined text-[16px]">tune</span>
+          <span>Configure</span>
+        </button>
+        <button class="h-9 px-3 rounded-lg bg-primary hover:bg-secondary text-on-primary font-title-sm text-title-sm shadow-sm transition-colors flex items-center gap-1 text-[13px]" onclick="triggerGlobalSync()">
+          <span class="material-symbols-outlined text-[16px]">sync</span>
+          <span>Sync Now</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Provider 2: QuickBooks Online -->
+    <div class="bg-surface-white rounded-xl border border-border-subtle p-space-md shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative">
+      <div>
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-lg bg-[#2CA01C] text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0 shadow-sm">
+              QBO
+            </div>
+            <div>
+              <h3 class="font-title-sm text-title-sm text-on-surface leading-tight">QuickBooks Online</h3>
+              <span class="font-label-sm text-label-sm text-text-secondary">Subsidiary QA Labs (US)</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-outline inline-block"></span>
+            Standby / Configured
+          </span>
+        </div>
+        <div class="p-2.5 bg-surface-container-low rounded-lg font-body-sm text-body-sm space-y-1 mb-3">
+          <div class="flex items-center justify-between text-text-secondary">
+            <span>OAuth 2.0 Auth:</span>
+            <span class="font-medium text-success-text">Token Valid (Sandbox)</span>
+          </div>
+          <div class="flex items-center justify-between text-text-secondary">
+            <span>Sync Policy:</span>
+            <span class="text-text-secondary font-medium">Manual Trigger Only</span>
+          </div>
+        </div>
+        <div class="space-y-1.5 text-body-sm mb-3">
+          <div class="flex items-center justify-between text-text-secondary">
+            <span class="flex items-center gap-1.5 text-on-surface"><span class="material-symbols-outlined text-[16px] text-text-secondary">pending</span> Chart of Accounts Seed</span>
+            <span class="font-mono text-[11px] text-text-secondary">Ready to sync</span>
+          </div>
+          <div class="flex items-center justify-between text-text-secondary">
+            <span class="flex items-center gap-1.5 text-on-surface"><span class="material-symbols-outlined text-[16px] text-text-secondary">lock_clock</span> Vendor Attachments</span>
+            <span class="font-mono text-[11px] text-text-secondary">Standby mode</span>
+          </div>
+        </div>
+      </div>
+      <div class="pt-2 border-t border-border-subtle flex items-center justify-between gap-2">
+        <button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors flex items-center gap-1 text-[13px]" onclick="testConnection('QuickBooks Online')">
+          <span class="material-symbols-outlined text-[16px]">network_ping</span>
+          <span>Test Auth</span>
+        </button>
+        <button class="h-9 px-3 rounded-lg bg-surface-white border border-border-subtle hover:bg-surface-container-low text-on-surface font-title-sm text-title-sm shadow-sm transition-colors flex items-center gap-1 text-[13px]" onclick="initiateOAuth('QuickBooks Online')">
+          <span class="material-symbols-outlined text-[16px] text-primary">bolt</span>
+          <span>Activate</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Provider 3: Xero -->
+    <div class="bg-surface-white rounded-xl border border-border-subtle p-space-md shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative">
+      <div>
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-lg bg-surface-container-high text-primary flex items-center justify-center font-bold text-sm tracking-tight shrink-0 shadow-sm">
+              <span class="material-symbols-outlined text-[20px]">account_balance</span>
+            </div>
+            <div>
+              <h3 class="font-title-sm text-title-sm text-on-surface leading-tight">Xero</h3>
+              <span class="font-label-sm text-label-sm text-text-secondary">UK &amp; APAC Subsidiaries</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold shrink-0">
+            Available to Connect
+          </span>
+        </div>
+        <div class="p-2.5 bg-surface-container-low rounded-lg font-body-sm text-body-sm space-y-1 mb-3">
+          <div class="flex items-center justify-between text-text-secondary">
+            <span>Integration Scope:</span>
+            <span class="font-medium text-on-surface">Bills, COA &amp; Contacts</span>
+          </div>
+          <div class="flex items-center justify-between text-text-secondary">
+            <span>Protocol:</span>
+            <span class="font-mono text-[11px] text-text-secondary">OAuth 2.0 PKCE</span>
+          </div>
+        </div>
+        <p class="text-body-sm text-text-secondary leading-relaxed mb-3">
+          Direct API adapter configured and ready. Authorize organization access to mirror invoices and streamline multi-currency reconciliation.
+        </p>
+      </div>
+      <div class="pt-2 border-t border-border-subtle flex items-center justify-between gap-2">
+        <a class="h-9 px-3 rounded-lg hover:bg-surface-container-low text-text-secondary hover:text-on-surface font-label-md text-label-md transition-colors flex items-center gap-1 text-[13px]" href="#">
+          <span class="material-symbols-outlined text-[16px]">menu_book</span>
+          <span>Docs</span>
+        </a>
+        <button class="h-9 px-3 rounded-lg bg-primary hover:bg-secondary text-on-primary font-title-sm text-title-sm shadow-sm transition-colors flex items-center gap-1 text-[13px]" onclick="initiateOAuth('Xero')">
+          <span class="material-symbols-outlined text-[16px]">add</span>
+          <span>Connect Xero</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Staged ERP Bill Exports Section -->
+<div class="bg-surface-white rounded-xl border border-border-subtle shadow-sm p-space-lg mb-space-lg" id="staged-queue-table">
+  <!-- Header with Live Actions -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm mb-space-md">
+    <div>
+      <div class="flex items-center gap-2">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Sync Telemetry Ledger</h2>
+        <span class="px-2.5 py-0.5 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm font-semibold border border-border-subtle">Real-Time Synchronizer</span>
+      </div>
+      <p class="font-body-sm text-body-sm text-text-secondary mt-1">
+        Automated bidirectional ledger feeds, telemetry metrics, and transactional error boundaries across active entities.
+      </p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button class="h-11 px-4 rounded-lg bg-surface-white hover:bg-surface-container-low text-on-surface font-title-sm text-title-sm border border-border-subtle shadow-sm transition-colors flex items-center gap-1.5" onclick="triggerGlobalSync()">
+        <span class="material-symbols-outlined text-[18px]">restart_alt</span>
+        <span>Run All Syncs</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Dense Telemetry Ledger Table -->
+  <div class="overflow-x-auto rounded-lg border border-border-subtle">
+    <table class="w-full text-left font-body-md text-body-md border-collapse">
+      <thead>
+        <tr class="h-10 bg-page-bg text-text-secondary font-label-sm text-label-sm uppercase tracking-wider border-b border-border-subtle">
+          <th class="px-4 py-2 font-semibold">Sync ID</th>
+          <th class="px-4 py-2 font-semibold">Entity / Subsidiary</th>
+          <th class="px-4 py-2 font-semibold">Record Type</th>
+          <th class="px-4 py-2 font-semibold text-right">Records Synced</th>
+          <th class="px-4 py-2 font-semibold text-center">Status</th>
+          <th class="px-4 py-2 font-semibold">Last Run</th>
+          <th class="px-4 py-2 font-semibold text-right min-w-[180px]">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border-subtle">
+        <!-- Row 1: Invoices Synced -->
+        <tr class="h-12 hover:bg-page-bg transition-colors">
+          <td class="px-4 py-2.5">
+            <span class="font-mono text-body-sm text-primary font-semibold">#SYNC-9481</span>
+          </td>
+          <td class="px-4 py-2.5">
+            <div class="font-title-sm text-title-sm text-on-surface">Acme Global Ops</div>
+            <span class="font-label-sm text-label-sm text-text-secondary">Entity #1042 (DE) • SAP</span>
+          </td>
+          <td class="px-4 py-2.5">
+            <div class="flex items-center gap-1.5 font-medium text-on-surface text-body-sm">
+              <span class="material-symbols-outlined text-[16px] text-text-secondary">receipt_long</span>
+              <span>Invoices &amp; AP Bills</span>
+            </div>
+          </td>
+          <td class="px-4 py-2.5 text-right font-mono text-body-sm font-semibold text-on-surface">
+            412 / 412
+          </td>
+          <td class="px-4 py-2.5 text-center">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-success-text inline-block"></span>
+              Synced
+            </span>
+          </td>
+          <td class="px-4 py-2.5 text-body-sm text-text-secondary font-mono">
+            Today, 14:32 (4m ago)
+          </td>
+          <td class="px-4 py-2.5 text-right">
+            <div class="flex items-center justify-end gap-1.5">
+              <button class="h-8 px-2.5 rounded-lg bg-surface-white hover:bg-surface-container-low text-on-surface border border-border-subtle font-title-sm text-title-sm transition-all flex items-center gap-1 text-[12px]" onclick="triggerGlobalSync()">
+                <span class="material-symbols-outlined text-[15px] text-text-secondary">sync</span>
+                <span>Trigger Sync</span>
+              </button>
+              <button class="h-8 px-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-text-secondary hover:text-on-surface font-title-sm text-title-sm transition-all flex items-center gap-1 text-[12px]" onclick="viewAuditLog('#SYNC-9481')">
+                <span class="material-symbols-outlined text-[15px]">list_alt</span>
+                <span>Logs</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 2: Vendors In Progress -->
+        <tr class="h-12 bg-primary-fixed/20 hover:bg-primary-fixed/30 transition-colors">
+          <td class="px-4 py-2.5">
+            <span class="font-mono text-body-sm text-primary font-semibold">#SYNC-9480</span>
+          </td>
+          <td class="px-4 py-2.5">
+            <div class="font-title-sm text-title-sm text-on-surface">Acme Global Ops</div>
+            <span class="font-label-sm text-label-sm text-text-secondary">Entity #1042 (DE) • SAP</span>
+          </td>
+          <td class="px-4 py-2.5">
+            <div class="flex items-center gap-1.5 font-medium text-on-surface text-body-sm">
+              <span class="material-symbols-outlined text-[16px] text-text-secondary">group</span>
+              <span>Vendors</span>
+            </div>
+          </td>
+          <td class="px-4 py-2.5 text-right font-mono text-body-sm font-semibold text-primary">
+            128 / 148
+          </td>
+          <td class="px-4 py-2.5 text-center">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary inline-block animate-pulse"></span>
+              In Progress
+            </span>
+          </td>
+          <td class="px-4 py-2.5 text-body-sm text-text-secondary font-mono">
+            Running now...
+          </td>
+          <td class="px-4 py-2.5 text-right">
+            <div class="flex items-center justify-end gap-1.5">
+              <button class="h-8 px-2.5 rounded-lg bg-surface-white hover:bg-surface-container-low text-on-surface border border-border-subtle font-title-sm text-title-sm transition-all flex items-center gap-1 text-[12px] opacity-70 cursor-not-allowed" disabled="">
+                <span class="material-symbols-outlined text-[15px] text-text-secondary animate-spin">sync</span>
+                <span>Syncing</span>
+              </button>
+              <button class="h-8 px-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-text-secondary hover:text-on-surface font-title-sm text-title-sm transition-all flex items-center gap-1 text-[12px]" onclick="viewAuditLog('#SYNC-9480')">
+                <span class="material-symbols-outlined text-[15px]">list_alt</span>
+                <span>Logs</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 3: GL Coding Synced -->
+        <tr class="h-12 hover:bg-page-bg transition-colors">
+          <td class="px-4 py-2.5">
+            <span class="font-mono text-body-sm text-primary font-semibold">#SYNC-9478</span>
+          </td>
+          <td class="px-4 py-2.5">
+            <div class="font-title-sm text-title-sm text-on-surface">Acme Global Ops</div>
+            <span class="font-label-sm text-label-sm text-text-secondary">Entity #1042 (DE) • SAP</span>
+          </td>
+          <td class="px-4 py-2.5">
+            <div class="flex items-center gap-1.5 font-medium text-on-surface text-body-sm">
+              <span class="material-symbols-outlined text-[16px] text-text-secondary">account_tree</span>
+              <span>GL Coding</span>
+            </div>
+          </td>
+          <td class="px-4 py-2.5 text-right font-mono text-body-sm font-semibold text-on-surface">
+            342 / 342
+          </td>
+          <td class="px-4 py-2.5 text-center">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-success-text inline-block"></span>
+              Synced
+            </span>
+          </td>
+          <td class="px-4 py-2.5 text-body-sm text-text-secondary font-mono">
+            Today, 08:00 (6h ago)
+          </td>
+          <td class="px-4 py-2.5 text-right">
+            <div class="flex items-center justify-end gap-1.5">
+              <button class="h-8 px-2.5 rounded-lg bg-surface-white hover:bg-surface-container-low text-on-surface border border-border-subtle font-title-sm text-title-sm transition-all flex items-center gap-1 text-[12px]" onclick="refreshGLCache()">
+                <span class="material-symbols-outlined text-[15px] text-text-secondary">sync</span>
+                <span>Trigger Sync</span>
+              </button>
+              <button class="h-8 px-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-text-secondary hover:text-on-surface font-title-sm text-title-sm transition-all flex items-center gap-1 text-[12px]" onclick="viewAuditLog('#SYNC-9478')">
+                <span class="material-symbols-outlined text-[15px]">list_alt</span>
+                <span>Logs</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 4: Tax Codes Idle -->
+        <tr class="h-12 hover:bg-page-bg transition-colors">
+          <td class="px-4 py-2.5">
+            <span class="font-mono text-body-sm text-text-secondary font-semibold">#SYNC-9472</span>
+          </td>
+          <td class="px-4 py-2.5">
+            <div class="font-title-sm text-title-sm text-on-surface">Staging QA Labs</div>
+            <span class="font-label-sm text-label-sm text-text-secondary">Entity #9901 (US) • QuickBooks</span>
+          </td>
+          <td class="px-4 py-2.5">
+            <div class="flex items-center gap-1.5 font-medium text-on-surface text-body-sm">
+              <span class="material-symbols-outlined text-[16px] text-text-secondary">percent</span>
+              <span>Tax Codes</span>
+            </div>
+          </td>
+          <td class="px-4 py-2.5 text-right font-mono text-body-sm font-semibold text-text-secondary">
+            28 / 28
+          </td>
+          <td class="px-4 py-2.5 text-center">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-outline inline-block"></span>
+              Idle
+            </span>
+          </td>
+          <td class="px-4 py-2.5 text-body-sm text-text-secondary font-mono">
+            Yesterday, 18:20
+          </td>
+          <td class="px-4 py-2.5 text-right">
+            <div class="flex items-center justify-end gap-1.5">
+              <button class="h-8 px-2.5 rounded-lg bg-surface-white hover:bg-surface-container-low text-on-surface border border-border-subtle font-title-sm text-title-sm transition-all flex items-center gap-1 text-[12px]" onclick="triggerGlobalSync()">
+                <span class="material-symbols-outlined text-[15px] text-text-secondary">sync</span>
+                <span>Trigger Sync</span>
+              </button>
+              <button class="h-8 px-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-text-secondary hover:text-on-surface font-title-sm text-title-sm transition-all flex items-center gap-1 text-[12px]" onclick="viewAuditLog('#SYNC-9472')">
+                <span class="material-symbols-outlined text-[15px]">list_alt</span>
+                <span>Logs</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Ledger Footer Status -->
+  <div class="flex flex-wrap items-center justify-between pt-space-md font-body-sm text-body-sm text-text-secondary gap-2">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-[16px] text-success-text">verified_user</span>
+      <span>All ledger writes protected by SHA-256 Idempotency Key validation (<code class="font-mono text-[11px] text-on-surface bg-surface-container-low px-1 rounded">X-InvoiAI-Doc-Hash</code>).</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="h-8 px-3 rounded bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors font-label-sm text-label-sm">Export CSV</button>
+      <button class="h-8 px-3 rounded bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-colors font-label-sm text-label-sm">View API Payload</button>
+    </div>
+  </div>
+</div>
+<!-- Compliance & Architecture Boundary Footer Banner -->
+<div class="p-space-lg rounded-xl bg-surface-container-low flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-white text-primary flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+<span class="material-symbols-outlined text-[22px]">gavel</span>
+</div>
+<div class="font-body-md text-body-md">
+<h4 class="font-title-sm text-title-sm text-on-surface tracking-tight mb-1">Architecture Boundary &amp; GL Separation of Concerns</h4>
+<p class="text-text-secondary leading-relaxed">
+<strong>InvoiAI</strong> creates staging entries and synchronized accounting bills inside authorized ERP ledgers (SAP / NetSuite / QuickBooks). <em>InvoiAI does not perform general ledger reconciliation, treasury settlement, or direct bank balance balance sheet adjustments.</em> All financial postings conform strictly to configured fiscal period locks, multi-tier segregation of duties (SoD), and dual-signoff AP policies established under corporate governance rules.
+      </p>
+</div>
+</div>
+<!-- Interactive Modal / Slide-Over Components (Hidden by default, driven by JS) -->
+<div class="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-sm hidden items-center justify-center p-4" id="modal-container">
+<div class="bg-surface-white rounded-xl shadow-xl max-w-lg w-full p-space-lg relative animate-in fade-in zoom-in-95 duration-150">
+<div class="flex items-center justify-between mb-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface" id="modal-title">Modal Action</h3>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container-low flex items-center justify-center text-text-secondary" onclick="closeModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="font-body-md text-body-md text-text-secondary mb-space-lg" id="modal-content">
+        Modal dynamic body text.
+      </div>
+<div class="flex items-center justify-end gap-space-sm" id="modal-footer">
+<button class="h-10 px-4 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm" onclick="closeModal()">Dismiss</button>
+<button class="h-10 px-4 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm" id="modal-primary-btn">Confirm</button>
+</div>
+</div>
+</div>
+<!-- Notification Toast Container -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-12 opacity-0 transition-all duration-200 pointer-events-none bg-surface-white text-on-surface px-4 py-3 rounded-lg shadow-lg flex items-center gap-2.5 font-title-sm text-title-sm" id="toast">
+<span class="material-symbols-outlined text-[20px] text-success-text" id="toast-icon">check_circle</span>
+<span id="toast-message">Operation successful</span>
+</div>
+</div>
+<script>
+  function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-message');
+    const toastIcon = document.getElementById('toast-icon');
+
+    toastMsg.textContent = message;
+    if (isError) {
+      toastIcon.textContent = 'error';
+      toastIcon.className = 'material-symbols-outlined text-[20px] text-error-text';
+    } else {
+      toastIcon.textContent = 'check_circle';
+      toastIcon.className = 'material-symbols-outlined text-[20px] text-success-text';
+    }
+
+    toast.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+    toast.classList.add('translate-y-0', 'opacity-100');
+
+    setTimeout(() => {
+      toast.classList.remove('translate-y-0', 'opacity-100');
+      toast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
+    }, 3800);
+  }
+
+  function triggerGlobalSync() {
+    const syncIcon = document.getElementById('sync-icon');
+    syncIcon.classList.add('rotate-180');
+    showToast('Triggering bidirectional delta sync across SAP S/4HANA & NetSuite...');
+    
+    setTimeout(() => {
+      syncIcon.classList.remove('rotate-180');
+      showToast('All 148 vendors and 342 GL accounts verified synchronized.');
+    }, 1800);
+  }
+
+  function testConnection(providerName) {
+    showToast(`Sending mTLS handshake packet to ${providerName}...`);
+    setTimeout(() => {
+      showToast(`Connection to ${providerName} verified: 200 OK (Latency: 42ms)`);
+    }, 1200);
+  }
+
+  function triggerVendorMasterSync() {
+    showToast('Executing NetSuite SuiteTalk Vendor Master pull...');
+    setTimeout(() => {
+      showToast('Vendors reconciled: 0 discrepancies, 148 matching records.');
+    }, 1500);
+  }
+
+  function refreshGLCache() {
+    showToast('Purging in-memory Chart of Accounts cache...');
+    setTimeout(() => {
+      showToast('342 GL accounts successfully re-seeded from SAP BKPF schema.');
+    }, 1400);
+  }
+
+  function pushBillToERP(invoiceNo, target) {
+    showToast(`Pushing ${invoiceNo} to ${target} with idempotency key...`);
+    setTimeout(() => {
+      showToast(`${invoiceNo} successfully created in ${target} as Staged Bill #DOC-7721.`);
+    }, 1600);
+  }
+
+  function retrySingleExport(invoiceNo) {
+    showToast(`Retrying export for ${invoiceNo}...`);
+    setTimeout(() => {
+      showToast(`Export queued with override header for ${invoiceNo}.`);
+    }, 1200);
+  }
+
+  function retryAllEligible() {
+    showToast('Idempotent retry executed on 3 flagged bills.');
+  }
+
+  function scrollToQueue() {
+    document.getElementById('staged-queue-table').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function openConnectModal() {
+    const modal = document.getElementById('modal-container');
+    const title = document.getElementById('modal-title');
+    const content = document.getElementById('modal-content');
+    const primaryBtn = document.getElementById('modal-primary-btn');
+
+    title.textContent = 'Connect Enterprise Accounting Provider';
+    content.innerHTML = `
+      <p class="mb-3">Select the ERP or GL system you wish to authorize for bidirectional synchronization:</p>
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 p-3 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition-colors">
+          <input type="radio" name="erp-choice" checked class="accent-primary" />
+          <div>
+            <div class="font-title-sm text-title-sm text-on-surface">QuickBooks Online (Advanced / Plus)</div>
+            <div class="font-label-sm text-label-sm text-text-secondary">Direct OAuth2 handshake with Intuit Developer Hub</div>
+          </div>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition-colors">
+          <input type="radio" name="erp-choice" class="accent-primary" />
+          <div>
+            <div class="font-title-sm text-title-sm text-on-surface">Sage Intacct (Web Services API)</div>
+            <div class="font-label-sm text-label-sm text-text-secondary">Requires Sender ID and Company Web Services credentials</div>
+          </div>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition-colors">
+          <input type="radio" name="erp-choice" class="accent-primary" />
+          <div>
+            <div class="font-title-sm text-title-sm text-on-surface">Custom OData / REST Webhook Gateway</div>
+            <div class="font-label-sm text-label-sm text-text-secondary">For on-premise SAP ECC, Microsoft Dynamics AX, or bespoke ledgers</div>
+          </div>
+        </label>
+      </div>
+    `;
+    primaryBtn.textContent = 'Proceed to Authentication';
+    primaryBtn.onclick = () => {
+      closeModal();
+      showToast('Redirecting to OAuth authorization challenge...');
+    };
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function openRemapModal(invoiceNo) {
+    const modal = document.getElementById('modal-container');
+    const title = document.getElementById('modal-title');
+    const content = document.getElementById('modal-content');
+    const primaryBtn = document.getElementById('modal-primary-btn');
+
+    title.textContent = `Remap Cost Center - ${invoiceNo}`;
+    content.innerHTML = `
+      <p class="mb-3 text-on-surface font-title-sm">Current Issue:</p>
+      <div class="p-2.5 rounded bg-error-bg text-error-text font-mono text-[12px] mb-4">
+        FI_POSTING_PERIOD_LOCKED: Cost Center 4020 locked for Nov-26 in SAP
+      </div>
+      <label class="block font-title-sm text-title-sm text-on-surface mb-1">Select Open Target Cost Center:</label>
+      <select class="w-full h-10 px-3 rounded-lg bg-page-bg text-on-surface font-body-md border-0 focus:ring-2 focus:ring-primary mb-3">
+        <option value="4030">4030 - Logistics &amp; Nordic Fulfillment (Open for Dec-26)</option>
+        <option value="4050">4050 - Global Freight Clearing (Open for Dec-26)</option>
+        <option value="9900">9900 - AP Suspense Holding (Requires manual reconciliation)</option>
+      </select>
+      <p class="text-text-secondary text-[12px]">Applying this change will rewrite the staging payload and clear the 422 conflict with an audit stamp.</p>
+    `;
+    primaryBtn.textContent = 'Apply & Re-stage Export';
+    primaryBtn.onclick = () => {
+      closeModal();
+      showToast(`Cost center remapped for ${invoiceNo}. Staged for automated write-back.`);
+    };
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function inspectPayload(invoiceNo) {
+    const modal = document.getElementById('modal-container');
+    const title = document.getElementById('modal-title');
+    const content = document.getElementById('modal-content');
+    const primaryBtn = document.getElementById('modal-primary-btn');
+
+    title.textContent = `Staged JSON Payload - ${invoiceNo}`;
+    content.innerHTML = `
+      <pre class="bg-surface-container-high text-on-surface p-3 rounded-lg font-mono text-[11px] overflow-x-auto max-h-64 leading-normal select-all">
+{
+  "documentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "invoiceId": "${invoiceNo}",
+  "vendorTaxId": "DE-948192841",
+  "currency": "EUR",
+  "totalAmount": 42150.00,
+  "sapCompanyCode": "1000",
+  "glCoding": [
+    { "account": "5100-00", "amount": 42150.00, "costCenter": "1020" }
+  ],
+  "idempotencyKey": "INVOIAI-WRITEBACK-9481-202611"
+}
+      </pre>
+    `;
+    primaryBtn.textContent = 'Copy JSON';
+    primaryBtn.onclick = () => {
+      closeModal();
+      showToast('Payload JSON copied to clipboard.');
+    };
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function resolveCompliance(invoiceNo) {
+    showToast(`Redirecting to Vendor Compliance Vault for ${invoiceNo}...`);
+  }
+
+  function viewAuditLog(invoiceNo) {
+    showToast(`Displaying immutable hash audit for ${invoiceNo}.`);
+  }
+
+  function initiateOAuth(provider) {
+    showToast(`Initializing PKCE OAuth handshake for ${provider}...`);
+  }
+
+  function confirmDisconnect(providerName) {
+    const modal = document.getElementById('modal-container');
+    const title = document.getElementById('modal-title');
+    const content = document.getElementById('modal-content');
+    const primaryBtn = document.getElementById('modal-primary-btn');
+
+    title.textContent = `Disconnect ${providerName}?`;
+    content.innerHTML = `
+      <p class="text-error-text font-semibold mb-2">Warning: Critical Ledger Disconnection</p>
+      <p>Disconnecting <strong>${providerName}</strong> will immediately halt automated vendor sync, cease purchase order matching updates, and queue outbound bills indefinitely. Active InvoiAI approval flows will remain intact.</p>
+    `;
+    primaryBtn.textContent = 'Confirm Disconnect';
+    primaryBtn.className = 'h-10 px-4 rounded-lg bg-error-text text-white font-title-sm text-title-sm';
+    primaryBtn.onclick = () => {
+      closeModal();
+      showToast(`${providerName} disconnected. Re-authentication required to restore write-back.`, true);
+    };
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('modal-container');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+</script></main></div>
+
+</body></html>

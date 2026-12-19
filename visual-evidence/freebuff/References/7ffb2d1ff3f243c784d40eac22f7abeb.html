@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AP Insights — InvoiAI Enterprise AP</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-text": "#B4232F",
+            "primary-container": "#315cf6",
+            "page-bg": "#F7F9FF",
+            "warning-bg": "#FFF8E8",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#e5e6ff",
+            "tertiary": "#4f545e",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#424751",
+            "surface-tint": "#1a4ce8",
+            "inverse-surface": "#2a2f48",
+            "on-tertiary-fixed": "#171c25",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#f3f2ff",
+            "on-surface": "#151a32",
+            "on-background": "#151a32",
+            "surface-dim": "#d4d8f9",
+            "outline-variant": "#c4c5d8",
+            "on-error-container": "#93000a",
+            "success-bg": "#EFFAF4",
+            "primary-fixed-dim": "#b8c3ff",
+            "surface-container": "#ececff",
+            "surface-container-highest": "#dde1ff",
+            "outline": "#747687",
+            "on-surface-variant": "#434655",
+            "primary-fixed": "#dde1ff",
+            "text-secondary": "#5D6886",
+            "tertiary-fixed-dim": "#c2c6d3",
+            "error": "#ba1a1a",
+            "on-primary": "#ffffff",
+            "primary": "#0040db",
+            "secondary": "#294bdc",
+            "on-secondary": "#ffffff",
+            "warning-text": "#8A5A00",
+            "surface": "#fbf8ff",
+            "tertiary-container": "#676c77",
+            "on-tertiary-container": "#eaeefb",
+            "on-secondary-fixed-variant": "#0032c4",
+            "error-bg": "#FDF1F2",
+            "on-secondary-container": "#fffbff",
+            "secondary-fixed": "#dee1ff",
+            "on-primary-fixed": "#001355",
+            "inverse-primary": "#b8c3ff",
+            "success-text": "#0F6B4A",
+            "background": "#fbf8ff",
+            "border-strong": "#BFCBFF",
+            "on-primary-container": "#ededff",
+            "accent-mint": "#93F3CA",
+            "border-subtle": "#DCE3F7",
+            "tertiary-fixed": "#dee2ef",
+            "surface-bright": "#fbf8ff",
+            "surface-variant": "#dde1ff",
+            "inverse-on-surface": "#f0efff",
+            "secondary-fixed-dim": "#b9c3ff",
+            "on-secondary-fixed": "#001159",
+            "surface-white": "#FFFFFF",
+            "on-primary-fixed-variant": "#0036bc",
+            "surface-container-lowest": "#ffffff",
+            "secondary-container": "#4866f5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-2xl": "3rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["DM Sans"],
+            "title-sm": ["DM Sans"],
+            "headline-lg-mobile": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "title-md": ["DM Sans"],
+            "financial-amount-lg": ["DM Sans"],
+            "body-lg": ["DM Sans"],
+            "label-md": ["DM Sans"],
+            "headline-md": ["DM Sans"],
+            "headline-sm": ["DM Sans"],
+            "headline-lg": ["DM Sans"],
+            "financial-amount-md": ["DM Sans"],
+            "body-sm": ["DM Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "financial-amount-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "financial-amount-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'DM Sans', sans-serif;
+    }
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-page-bg text-on-surface antialiased min-h-screen flex">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-screen w-60 px-4 py-6 justify-between shrink-0 border-r border-border-subtle dark:border-outline-variant bg-surface-white dark:bg-inverse-surface sticky top-0 left-0">
+<div class="flex flex-col gap-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div aria-label="InvoiAI Logo" class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-inverse-on-surface leading-tight">InvoiAI</span>
+<span class="text-body-sm font-body-sm text-text-secondary">Enterprise AP</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="inbox">inbox</span>
+<span>Work Queue</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="receipt_long">receipt_long</span>
+<span>Invoices</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="warning">warning</span>
+<span>Exceptions</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="check_circle">check_circle</span>
+<span>Approvals</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="business">business</span>
+<span>Suppliers</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="inventory_2">inventory_2</span>
+<span class="truncate">Purchase Orders &amp; Receipts</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 min-h-[44px] rounded-l-lg text-label-md font-label-md text-primary dark:text-inverse-primary font-semibold border-r-2 border-primary dark:border-inverse-primary bg-surface-container-low/60 hover:bg-surface-container-low dark:hover:bg-surface-dim active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="bar_chart">bar_chart</span>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="credit_card">credit_card</span>
+<span>Billing &amp; Usage</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Sidebar Context -->
+<div class="px-3 py-3 rounded-xl bg-page-bg border border-border-subtle">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-text-secondary uppercase">Entity</span>
+<span class="text-label-sm font-label-sm text-primary">US-HQ</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface mt-1 truncate">Acme Global Holdings</p>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="flex items-center justify-between w-full px-6 h-16 border-b border-border-subtle dark:border-outline-variant bg-surface-white dark:bg-inverse-surface shadow-sm dark:shadow-none sticky top-0 z-20">
+<!-- Search Bar on Left -->
+<div class="flex items-center gap-4 flex-1 max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined text-[20px] text-text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input aria-label="Search invoices, vendors, POs" class="w-full h-11 pl-10 pr-4 bg-surface-white border border-border-strong rounded-lg text-body-md font-body-md text-on-surface placeholder:text-text-secondary focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 transition-all duration-150" placeholder="Search invoices, vendors, POs..." type="search"/>
+</div>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-3">
+<div class="hidden sm:inline-flex items-center gap-1.5 px-3 h-7 rounded-full bg-success-bg text-success-text text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+<span>ERP Synced</span>
+</div>
+<button aria-label="Notifications" class="w-11 h-11 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="Help" class="w-11 h-11 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="help">help</span>
+</button>
+<div class="h-6 w-px bg-border-subtle mx-1"></div>
+<button aria-label="User profile menu" class="w-11 h-11 rounded-full flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary-container" type="button">
+<img alt="User profile avatar" class="w-9 h-9 rounded-full object-cover border border-border-subtle" data-alt="Corporate headshot of an enterprise finance controller in a bright, modern office setting. Clean light-mode aesthetic with soft neutral lighting, crisp navy blazer, and a confident, approachable expression. High-resolution professional portrait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDx88HRSGHsUSazlM9lkMFsXI93-XODm1ff5p8pOe-TkQrxEgtDMRWHqj1INo7uvIyuHg4aNsTaPZC0kOnxzvR6717W_aC5NQetzheRdvu9tZnN_Qr4CZ_pJun4SkvLP0kcMVWiSEJV3yp6JXxwlCojKrKIapaKdsv7cySaF7yJCiDBzuDpEG0vJR0Znje_A-6lQiCLQ1EwmfOwgkVCINMlmjtXQWpIu5ljtmnT2IY"/>
+</button>
+</div>
+</header>
+<!-- Page Canvas -->
+<main class="flex-1 p-6 max-w-7xl w-full mx-auto flex flex-col gap-6">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-text-secondary">
+<span>Reports</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="chevron_right">chevron_right</span>
+<span class="text-on-surface font-medium">AP Insights</span>
+</div>
+<h1 class="text-headline-lg font-headline-lg text-on-surface">AP Insights</h1>
+</div>
+<button class="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-lg bg-primary-container text-on-primary text-title-sm font-title-sm hover:bg-primary active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2" id="header-generate-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="auto_awesome">auto_awesome</span>
+<span>Generate Insights</span>
+</button>
+</div>
+<!-- Compact AP Summary & Top Vendors Context Strip -->
+<section aria-label="AP Summary and Top Vendors Context" class="bg-surface-white border border-border-subtle rounded-xl p-5 shadow-[0_1px_2px_rgba(16,21,45,0.06)]">
+<div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border-subtle">
+<div class="flex items-center gap-2.5">
+<span class="text-title-sm font-title-sm text-on-surface">AP Summary &amp; Top Vendors</span>
+<span class="inline-flex items-center px-2.5 h-6 rounded-full bg-surface-container-low text-primary text-label-sm font-label-sm uppercase">
+              Illustrative prototype data
+            </span>
+</div>
+<div class="flex items-center gap-4 text-body-sm font-body-sm text-text-secondary">
+<span class="inline-flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]" data-icon="payments">payments</span>
+<span>Currency: <strong class="text-on-surface font-semibold">USD</strong></span>
+</span>
+<span class="inline-flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]" data-icon="calendar_today">calendar_today</span>
+<span>Period: <strong class="text-on-surface font-semibold">Oct 1, 2024 – Oct 31, 2024</strong></span>
+</span>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-text-secondary uppercase">Total AP Volume</span>
+<span class="text-financial-amount-lg font-financial-amount-lg text-on-surface tnum">$1,482,910.00</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-text-secondary uppercase">Invoices Processed</span>
+<span class="text-financial-amount-lg font-financial-amount-lg text-on-surface tnum">1,248</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-text-secondary uppercase">Top Vendor</span>
+<span class="text-title-md font-title-md text-on-surface truncate">Apex Cloud Infrastructure</span>
+<span class="text-body-sm font-body-sm text-text-secondary tnum">$312,400.00 USD</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-text-secondary uppercase">Second Vendor</span>
+<span class="text-title-md font-title-md text-on-surface truncate">Meridian Logistics Group</span>
+<span class="text-body-sm font-body-sm text-text-secondary tnum">$198,750.00 USD</span>
+</div>
+</div>
+</section>
+<!-- Empty & Dismissed State Card -->
+<section aria-label="Active AP Insights" class="bg-surface-white border border-border-subtle rounded-xl p-12 shadow-[0_1px_2px_rgba(16,21,45,0.06)] flex flex-col items-center justify-center text-center min-h-[360px]">
+<div class="w-14 h-14 rounded-full bg-surface-container-low text-primary flex items-center justify-center mb-5">
+<span class="material-symbols-outlined text-[28px]" data-icon="insights">insights</span>
+</div>
+<h2 class="text-headline-sm font-headline-sm text-on-surface mb-2">
+          No active AP insights
+        </h2>
+<p class="text-body-md font-body-md text-text-secondary max-w-md mb-6">
+          All operational insights have been dismissed or none have been generated for this period.
+        </p>
+<button class="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-lg bg-primary-container text-on-primary text-title-sm font-title-sm hover:bg-primary active:scale-[0.98] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2" id="empty-generate-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="auto_awesome">auto_awesome</span>
+<span>Generate Insights</span>
+</button>
+<p aria-live="polite" class="text-body-sm font-body-sm text-text-secondary mt-4 hidden" id="status-feedback" role="status">
+          Checking ledger records for Oct 1, 2024 – Oct 31, 2024...
+        </p>
+</section>
+</main>
+</div>
+<script>
+    (function () {
+      const headerBtn = document.getElementById('header-generate-btn');
+      const emptyBtn = document.getElementById('empty-generate-btn');
+      const feedback = document.getElementById('status-feedback');
+
+      function handleGenerate() {
+        feedback.classList.remove('hidden');
+        feedback.textContent = 'Checking ledger records for Oct 1, 2024 – Oct 31, 2024...';
+      }
+
+      if (headerBtn) headerBtn.addEventListener('click', handleGenerate);
+      if (emptyBtn) emptyBtn.addEventListener('click', handleGenerate);
+    })();
+  </script>
+</body></html>

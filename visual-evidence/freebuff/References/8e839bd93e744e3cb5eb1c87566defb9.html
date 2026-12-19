@@ -1,0 +1,451 @@
+<!DOCTYPE html><html class="h-full bg-page-bg" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>InvoiAI - Export AP Aging Report &amp; Audit Snapshot</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#d4d8f9",
+            "surface-white": "#FFFFFF",
+            "on-error-container": "#93000a",
+            "on-secondary-container": "#fffbff",
+            "inverse-on-surface": "#f0efff",
+            "inverse-primary": "#b8c3ff",
+            "on-primary-fixed-variant": "#0036bc",
+            "success-bg": "#EFFAF4",
+            "page-bg": "#F7F9FF",
+            "border-subtle": "#DCE3F7",
+            "on-background": "#151a32",
+            "surface-container-high": "#e5e6ff",
+            "background": "#fbf8ff",
+            "surface-container-lowest": "#ffffff",
+            "error": "#ba1a1a",
+            "secondary-fixed": "#dee1ff",
+            "on-tertiary-container": "#eaeefb",
+            "tertiary-fixed-dim": "#c2c6d3",
+            "on-error": "#ffffff",
+            "warning-bg": "#FFF8E8",
+            "primary-container": "#315cf6",
+            "error-container": "#ffdad6",
+            "surface-bright": "#fbf8ff",
+            "warning-text": "#8A5A00",
+            "on-tertiary-fixed-variant": "#424751",
+            "inverse-surface": "#2a2f48",
+            "on-surface": "#151a32",
+            "secondary-fixed-dim": "#b9c3ff",
+            "error-text": "#B4232F",
+            "surface-container": "#ececff",
+            "tertiary": "#4f545e",
+            "secondary": "#294bdc",
+            "text-secondary": "#5D6886",
+            "tertiary-container": "#676c77",
+            "primary-fixed": "#dde1ff",
+            "outline-variant": "#c4c5d8",
+            "accent-mint": "#93F3CA",
+            "on-primary-fixed": "#001355",
+            "surface-variant": "#dde1ff",
+            "on-surface-variant": "#434655",
+            "tertiary-fixed": "#dee2ef",
+            "on-tertiary-fixed": "#171c25",
+            "surface": "#fbf8ff",
+            "on-primary-container": "#ededff",
+            "on-secondary-fixed": "#001159",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed-variant": "#0032c4",
+            "border-strong": "#BFCBFF",
+            "primary": "#0040db",
+            "surface-tint": "#1a4ce8",
+            "error-bg": "#FDF1F2",
+            "on-primary": "#ffffff",
+            "outline": "#747687",
+            "secondary-container": "#4866f5",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f3f2ff",
+            "success-text": "#0F6B4A",
+            "surface-container-highest": "#dde1ff",
+            "primary-fixed-dim": "#b8c3ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["DM Sans"],
+            "headline-md": ["DM Sans"],
+            "headline-sm": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "title-md": ["DM Sans"],
+            "label-md": ["DM Sans"],
+            "headline-lg": ["DM Sans"],
+            "body-lg": ["DM Sans"],
+            "financial-amount-lg": ["DM Sans"],
+            "label-sm": ["DM Sans"],
+            "title-sm": ["DM Sans"],
+            "financial-amount-md": ["DM Sans"],
+            "body-sm": ["DM Sans"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "financial-amount-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "financial-amount-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="h-full text-on-surface bg-page-bg font-body-md text-body-md overflow-hidden antialiased select-none">
+<!-- ================= TOP APP BAR (Shared Component Anchor) ================= -->
+<header class="w-full bg-surface-white border-b border-border-subtle shadow-sm z-10 relative">
+<div class="px-6 py-3 flex items-center justify-between">
+<!-- Left side: Brand + Search -->
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm shadow-sm">
+<span class="material-symbols-outlined text-surface-white" data-icon="account_balance">account_balance</span>
+</div>
+<span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-extrabold">InvoiAI</span>
+</div>
+<!-- Global Search (JSON: search_bar: on_left) -->
+<div class="relative w-72">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-text-secondary text-title-sm pointer-events-none" data-icon="search">search</span>
+<input class="w-full pl-9 pr-4 py-1.5 bg-page-bg border border-border-subtle rounded-lg text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container text-on-surface placeholder-text-secondary" placeholder="Search vouchers, ERP ledgers, SOX logs..." type="text">
+</div>
+<!-- Top Navigation Links (JSON Navigation) -->
+<nav class="hidden md:flex items-center space-x-1">
+<!-- Payables (Active for AP Aging Report) -->
+<a class="px-3 py-2 rounded-lg bg-surface-container text-primary font-title-sm text-title-sm flex items-center gap-1.5 transition-colors" href="#">
+<span class="material-symbols-outlined text-title-sm" data-icon="payments">payments</span>
+<span>Payables</span>
+</a>
+<a class="px-3 py-2 rounded-lg text-text-secondary hover:text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors" href="#">
+<span>Receivables</span>
+</a>
+<a class="px-3 py-2 rounded-lg text-text-secondary hover:text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors" href="#">
+<span>Cash Flow</span>
+</a>
+<a class="px-3 py-2 rounded-lg text-text-secondary hover:text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors" href="#">
+<span>Reconciliation</span>
+</a>
+<a class="px-3 py-2 rounded-lg text-text-secondary hover:text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors" href="#">
+<span>Audit &amp; Reports</span>
+</a>
+</nav>
+</div>
+<!-- Right side actions -->
+<div class="flex items-center gap-3">
+<button class="px-3.5 py-1.5 rounded-lg bg-primary-container text-surface-white font-title-sm text-title-sm flex items-center gap-1.5 shadow-sm hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-title-sm" data-icon="add_circle">add_circle</span>
+<span>Create Run</span>
+</button>
+<button class="p-2 text-text-secondary hover:text-on-surface rounded-lg hover:bg-surface-container relative">
+<span class="material-symbols-outlined text-headline-sm" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<button class="p-2 text-text-secondary hover:text-on-surface rounded-lg hover:bg-surface-container">
+<span class="material-symbols-outlined text-headline-sm" data-icon="help">help</span>
+</button>
+<div class="h-6 w-px bg-border-subtle mx-1"></div>
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center font-title-sm text-title-sm text-on-primary-fixed border border-border-strong">
+            CF
+          </div>
+<div class="hidden lg:block text-left">
+<p class="font-title-sm text-title-sm leading-tight text-on-surface">Elena Vance, CPA</p>
+<p class="font-body-sm text-body-sm text-text-secondary">Chief Financial Officer</p>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- ================= DIMMED DASHBOARD BACKDROP CANVAS ================= -->
+<main class="w-full h-[calc(100vh-57px)] p-6 overflow-y-auto filter blur-[2px] opacity-40 pointer-events-none select-none">
+<!-- Breadcrumb Shell -->
+<div class="flex items-center gap-2 mb-4 text-text-secondary font-label-md text-label-md">
+<span>Payables</span>
+<span class="material-symbols-outlined text-label-sm" data-icon="chevron_right">chevron_right</span>
+<span class="text-on-surface font-semibold">AP Aging Dashboard</span>
+<span class="material-symbols-outlined text-label-sm" data-icon="chevron_right">chevron_right</span>
+<span>Export Snapshot Modal</span>
+</div>
+<!-- Dashboard Header KPI Section -->
+<div class="flex items-center justify-between mb-6">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Accounts Payable Stratification</h1>
+<p class="text-text-secondary font-body-md text-body-md">Cutoff Date: Nov 25, 2026 · Consolidated Net Liability: €42,891,420.00</p>
+</div>
+<div class="flex gap-3">
+<button class="px-4 py-2 border border-border-subtle bg-surface-white rounded-lg font-title-sm text-title-sm">Filter Vouchers</button>
+<button class="px-4 py-2 bg-primary-container text-surface-white rounded-lg font-title-sm text-title-sm">Export Snapshot</button>
+</div>
+</div>
+<!-- Stratification Buckets Grid (Bento Layout) -->
+<div class="grid grid-cols-5 gap-4 mb-6">
+<div class="p-4 bg-surface-white border border-border-subtle rounded-xl shadow-xs">
+<span class="font-label-sm text-label-sm text-text-secondary uppercase">Current (Not Due)</span>
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface mt-1">€28,450,110</div>
+<div class="text-success-text font-body-sm text-body-sm mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-label-sm" data-icon="trending_up">trending_up</span> 66.3% portfolio
+        </div>
+</div>
+<div class="p-4 bg-surface-white border border-border-subtle rounded-xl shadow-xs">
+<span class="font-label-sm text-label-sm text-text-secondary uppercase">1 - 30 Days</span>
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface mt-1">€8,120,440</div>
+<div class="text-text-secondary font-body-sm text-body-sm mt-1">18.9% portfolio</div>
+</div>
+<div class="p-4 bg-surface-white border border-border-subtle rounded-xl shadow-xs">
+<span class="font-label-sm text-label-sm text-text-secondary uppercase">31 - 60 Days</span>
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface mt-1">€4,015,800</div>
+<div class="text-warning-text font-body-sm text-body-sm mt-1">9.4% portfolio</div>
+</div>
+<div class="p-4 bg-surface-white border border-border-subtle rounded-xl shadow-xs">
+<span class="font-label-sm text-label-sm text-text-secondary uppercase">61 - 90 Days</span>
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface mt-1">€1,450,220</div>
+<div class="text-error-text font-body-sm text-body-sm mt-1">3.4% portfolio</div>
+</div>
+<div class="p-4 bg-surface-white border border-border-subtle rounded-xl shadow-xs">
+<span class="font-label-sm text-label-sm text-text-secondary uppercase">&gt; 90 Days Past Due</span>
+<div class="font-financial-amount-lg text-financial-amount-lg text-error mt-1">€854,850</div>
+<div class="text-error-text font-body-sm text-body-sm mt-1">2.0% (Action Required)</div>
+</div>
+</div>
+<!-- Table preview backdrop -->
+<div class="bg-surface-white border border-border-subtle rounded-xl p-5 shadow-xs">
+<div class="h-8 bg-surface-container rounded mb-3 w-1/3"></div>
+<div class="space-y-3">
+<div class="h-10 bg-page-bg rounded"></div>
+<div class="h-10 bg-page-bg rounded"></div>
+<div class="h-10 bg-page-bg rounded"></div>
+<div class="h-10 bg-page-bg rounded"></div>
+<div class="h-10 bg-page-bg rounded"></div>
+</div>
+</div>
+</main>
+<!-- ================= INSTITUTIONAL EXPORT MODAL OVERLAY ================= -->
+<div class="fixed inset-0 z-50 bg-[#0A0D1F]/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+<!-- Modal Card Container (Width constrained, institutional shadow) -->
+<div class="bg-surface-white w-full max-w-3xl rounded-xl border border-border-strong shadow-2xl flex flex-col max-h-[942px] overflow-hidden animate-in fade-in zoom-in-95 duration-200"><!-- Modern Modal Header -->
+<div class="px-6 py-5 border-b border-border-subtle bg-surface-white flex items-start justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-2.5 flex-wrap mb-1.5">
+      <h2 class="font-headline-md text-headline-md text-on-surface tracking-tight font-bold">
+        Export AP Aging Report &amp; Audit Snapshot
+      </h2>
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-bg border border-[#A6E7C9] text-success-text font-label-sm text-label-sm">
+        <span class="material-symbols-outlined text-label-sm" data-icon="verified">verified</span>
+        SOX 404 &amp; IFRS 9 Compliant • Run ID: SOX-AP-202611-9482
+      </span>
+    </div>
+    <p class="text-text-secondary font-body-sm text-body-sm max-w-2xl leading-relaxed">
+      Configure reporting format, stratification breakdown, and compliance audit trail parameters for external audit or working capital review.
+    </p>
+  </div>
+  <button aria-label="Close dialog" class="text-text-secondary hover:text-on-surface hover:bg-surface-container rounded-lg p-1.5 transition-colors focus:outline-none">
+    <span class="material-symbols-outlined text-headline-sm" data-icon="close">close</span>
+  </button>
+</div>
+
+<!-- Modern High-Density Modal Body -->
+<div class="p-6 overflow-y-auto space-y-5 bg-page-bg/40 max-h-[calc(90vh-140px)]">
+  <!-- SECTION 1: File Export Format -->
+  <div>
+    <div class="flex items-center justify-between mb-2.5">
+      <div class="flex items-center gap-2">
+        <span class="w-5 h-5 rounded-full bg-primary-container text-surface-white font-label-sm text-label-sm flex items-center justify-center font-bold">1</span>
+        <h3 class="font-title-sm text-title-sm text-on-surface font-semibold">File Export Format</h3>
+      </div>
+      <span class="text-text-secondary font-label-sm text-label-sm">Single selection required</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <!-- Excel Option (Active Selection) -->
+      <label class="relative flex flex-col p-3.5 rounded-xl border-2 border-primary-container bg-surface-white shadow-xs cursor-pointer ring-2 ring-primary-container/10 transition-all">
+        <input checked="" class="sr-only" name="export_format" type="radio" value="xlsx">
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-8 h-8 rounded-lg bg-[#EBF3FF] text-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" data-icon="table_view">table_view</span>
+          </div>
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#E7F0FF] text-primary-container border border-border-strong">
+            Active Selection
+          </span>
+        </div>
+        <div class="font-title-sm text-title-sm text-on-surface font-bold text-primary-container">
+          Excel Spreadsheet (.xlsx)
+        </div>
+        <p class="text-text-secondary font-body-sm text-body-sm mt-1 leading-normal flex-1">
+          Multi-tab stratification, pivot-ready supplier ledger, formulas
+        </p>
+        <div class="mt-2.5 pt-2 border-t border-border-subtle flex items-center justify-between text-text-secondary font-label-sm text-label-sm">
+          <span class="text-primary-container font-medium flex items-center gap-1">
+            <span class="material-symbols-outlined text-label-sm" data-icon="check_circle">check_circle</span> Treasury Choice
+          </span>
+          <span>~3.2 MB</span>
+        </div>
+      </label>
+
+      <!-- CSV Option -->
+      <label class="relative flex flex-col p-3.5 rounded-xl border border-border-subtle bg-surface-white shadow-xs cursor-pointer hover:border-border-strong hover:bg-surface-white transition-all group">
+        <input class="sr-only" name="export_format" type="radio" value="csv">
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-8 h-8 rounded-lg bg-surface-container text-text-secondary flex items-center justify-center group-hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md" data-icon="data_object">data_object</span>
+          </div>
+          <span class="text-text-secondary font-label-sm text-label-sm">ERP Raw</span>
+        </div>
+        <div class="font-title-sm text-title-sm text-on-surface font-bold group-hover:text-primary-container transition-colors">
+          Delimited File (.csv)
+        </div>
+        <p class="text-text-secondary font-body-sm text-body-sm mt-1 leading-normal flex-1">
+          Raw transactional records mapped to ERP vendor codes &amp; GL dimensions
+        </p>
+        <div class="mt-2.5 pt-2 border-t border-border-subtle flex items-center justify-between text-text-secondary font-label-sm text-label-sm">
+          <span>RFC 4180</span>
+          <span>~980 KB</span>
+        </div>
+      </label>
+
+      <!-- Board Pack PDF Option -->
+      <label class="relative flex flex-col p-3.5 rounded-xl border border-border-subtle bg-surface-white shadow-xs cursor-pointer hover:border-border-strong hover:bg-surface-white transition-all group">
+        <input class="sr-only" name="export_format" type="radio" value="pdf">
+        <div class="flex items-center justify-between mb-2">
+          <div class="w-8 h-8 rounded-lg bg-surface-container text-text-secondary flex items-center justify-center group-hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-md" data-icon="picture_as_pdf">picture_as_pdf</span>
+          </div>
+          <span class="text-text-secondary font-label-sm text-label-sm">Executive</span>
+        </div>
+        <div class="font-title-sm text-title-sm text-on-surface font-bold group-hover:text-primary-container transition-colors">
+          Formal Board Pack (.pdf)
+        </div>
+        <p class="text-text-secondary font-body-sm text-body-sm mt-1 leading-normal flex-1">
+          Executive summary with distribution charts, DPO metrics &amp; signoff cover
+        </p>
+        <div class="mt-2.5 pt-2 border-t border-border-subtle flex items-center justify-between text-text-secondary font-label-sm text-label-sm">
+          <span>Print Vector</span>
+          <span>~1.8 MB</span>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Aging Date & Valuation Parameters (High-Density Layout) -->
+  <div class="bg-surface-white border border-border-subtle rounded-xl p-4 shadow-xs">
+    <div class="flex items-center gap-2 mb-3">
+      <span class="w-5 h-5 rounded-full bg-primary-container text-surface-white font-label-sm text-label-sm flex items-center justify-center font-bold">2</span>
+      <h3 class="font-title-sm text-title-sm text-on-surface font-semibold">Aging Date &amp; Valuation Parameters</h3>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-3.5">
+      <!-- Date Input -->
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-1 font-medium">
+          As of Snapshot Date
+        </label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-2.5 text-text-secondary text-title-sm pointer-events-none" data-icon="calendar_today">calendar_today</span>
+          <input class="w-full pl-9 pr-3 py-1.5 bg-page-bg border border-border-subtle rounded-lg text-body-sm font-body-sm font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container focus:bg-surface-white transition-all" type="date" value="2026-11-25">
+        </div>
+      </div>
+      <!-- Dropdown -->
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-1 font-medium">
+          Valuation Basis
+        </label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-2.5 text-text-secondary text-title-sm pointer-events-none" data-icon="account_balance_wallet">account_balance_wallet</span>
+          <select class="w-full pl-9 pr-8 py-1.5 bg-page-bg border border-border-subtle rounded-lg text-body-sm font-body-sm font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container focus:bg-surface-white appearance-none cursor-pointer transition-all">
+            <option selected="">Due Date (Contractual Terms)</option>
+            <option>Invoice Date (Issue Date)</option>
+            <option>Posting Date (GL Ledger)</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-2.5 top-2 text-text-secondary text-title-sm pointer-events-none" data-icon="expand_more">expand_more</span>
+        </div>
+      </div>
+    </div>
+    <!-- Reporting Currency Toggle -->
+    <div class="pt-3 border-t border-border-subtle">
+      <span class="block font-label-md text-label-md text-on-surface mb-2 font-medium">Reporting Currency</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="flex items-center gap-2.5 p-2 rounded-lg border border-border-subtle bg-page-bg cursor-pointer hover:bg-surface-white transition-colors">
+          <input class="text-primary-container focus:ring-primary-container" name="reporting_currency" type="radio" value="original">
+          <div>
+            <span class="font-title-sm text-title-sm text-on-surface font-semibold block">Original Transaction Currencies</span>
+            <span class="text-text-secondary font-body-sm text-body-sm">Multi-currency ISO breakdown (USD, EUR, GBP, JPY)</span>
+          </div>
+        </label>
+        <label class="flex items-center gap-2.5 p-2 rounded-lg border-2 border-primary-container bg-[#F4F7FF] cursor-pointer">
+          <input checked="" class="text-primary-container focus:ring-primary-container" name="reporting_currency" type="radio" value="consolidated">
+          <div>
+            <span class="font-title-sm text-title-sm text-on-surface font-semibold block">Consolidated Functional Currency</span>
+            <span class="text-text-secondary font-body-sm text-body-sm">EUR (€) @ ECB Benchmark Fixings</span>
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 & 4: Audit Trail & Verification Card -->
+  <div class="bg-surface-white border border-border-subtle rounded-xl p-4 shadow-xs">
+    <div class="flex items-center justify-between mb-2.5">
+      <div class="flex items-center gap-2">
+        <span class="w-5 h-5 rounded-full bg-primary-container text-surface-white font-label-sm text-label-sm flex items-center justify-center font-bold">3</span>
+        <h3 class="font-title-sm text-title-sm text-on-surface font-semibold">Audit Trail &amp; Verification</h3>
+      </div>
+      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-success-bg text-success-text border border-[#A6E7C9]">
+        <span class="material-symbols-outlined text-[12px]" data-icon="verified_user">verified_user</span> SOX-404 Controller Sign-off
+      </span>
+    </div>
+    <div class="bg-page-bg border border-border-subtle rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-body-sm font-body-sm">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded bg-[#EBF3FF] text-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-sm" data-icon="fingerprint">fingerprint</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-text-secondary font-medium">Cryptographic Hash:</span>
+            <span class="font-mono bg-surface-white px-1.5 py-0.5 rounded border border-border-subtle text-on-surface font-semibold text-[11px] select-all">SHA-256: 4f8a9e2c...b8719c2e</span>
+          </div>
+          <p class="text-text-secondary text-[11px] mt-0.5">Embedded in workbook manifest and synced to statutory ledger logs</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-text-secondary font-label-sm text-label-sm self-end sm:self-center border-t sm:border-t-0 pt-2 sm:pt-0 border-border-subtle">
+        <span class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-label-sm text-success-text" data-icon="check">check</span> Est. File Size: <strong class="text-on-surface font-semibold">~240 KB</strong>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modern Footer Actions (44px Clean Buttons) -->
+<div class="px-6 py-4 bg-surface-white border-t border-border-subtle flex flex-col sm:flex-row items-center justify-end gap-3">
+  <button class="w-full sm:w-auto h-11 px-5 rounded-lg border border-border-subtle bg-surface-white text-on-surface font-title-sm text-title-sm font-medium hover:bg-page-bg hover:border-border-strong transition-all focus:outline-none focus:ring-2 focus:ring-primary-container/20" type="button">
+    Cancel
+  </button>
+  <button class="w-full sm:w-auto h-11 px-6 rounded-lg bg-primary-container text-surface-white font-title-sm text-title-sm font-semibold hover:bg-primary shadow-sm hover:shadow flex items-center justify-center gap-2 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-container" type="button">
+    <span class="material-symbols-outlined text-title-md" data-icon="download">download</span>
+    <span>Generate &amp; Download Export (.xlsx)</span>
+  </button>
+</div></div>
+</div>
+
+
+</body></html>

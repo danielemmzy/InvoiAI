@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Mobile AP Insights — InvoiAI</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed": "#dee1ff",
+            "on-tertiary-fixed": "#171c25",
+            "on-primary-fixed": "#001355",
+            "surface-variant": "#dde1ff",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed": "#001159",
+            "accent-mint": "#93F3CA",
+            "tertiary-container": "#676c77",
+            "inverse-primary": "#b8c3ff",
+            "success-bg": "#EFFAF4",
+            "outline": "#747687",
+            "secondary-fixed-dim": "#b9c3ff",
+            "border-strong": "#BFCBFF",
+            "error": "#ba1a1a",
+            "primary-container": "#315cf6",
+            "text-secondary": "#5D6886",
+            "on-error": "#ffffff",
+            "tertiary-fixed-dim": "#c2c6d3",
+            "on-tertiary-container": "#eaeefb",
+            "warning-bg": "#FFF8E8",
+            "tertiary": "#4f545e",
+            "on-secondary-container": "#fffbff",
+            "secondary-container": "#4866f5",
+            "inverse-surface": "#2a2f48",
+            "border-subtle": "#DCE3F7",
+            "on-secondary": "#ffffff",
+            "error-bg": "#FDF1F2",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#424751",
+            "error-container": "#ffdad6",
+            "surface-tint": "#1a4ce8",
+            "error-text": "#B4232F",
+            "primary-fixed-dim": "#b8c3ff",
+            "on-tertiary": "#ffffff",
+            "background": "#fbf8ff",
+            "success-text": "#0F6B4A",
+            "secondary": "#294bdc",
+            "primary-fixed": "#dde1ff",
+            "primary": "#0040db",
+            "outline-variant": "#c4c5d8",
+            "on-secondary-fixed-variant": "#0032c4",
+            "surface-container-highest": "#dde1ff",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#ededff",
+            "on-background": "#151a32",
+            "surface-dim": "#d4d8f9",
+            "surface-container-high": "#e5e6ff",
+            "surface-white": "#FFFFFF",
+            "page-bg": "#F7F9FF",
+            "surface-bright": "#fbf8ff",
+            "on-surface-variant": "#434655",
+            "tertiary-fixed": "#dee2ef",
+            "warning-text": "#8A5A00",
+            "surface-container": "#ececff",
+            "inverse-on-surface": "#f0efff",
+            "on-primary-fixed-variant": "#0036bc",
+            "surface-container-low": "#f3f2ff",
+            "on-surface": "#151a32",
+            "surface": "#fbf8ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "gutter": "1rem",
+            "space-2xl": "3rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["DM Sans"],
+            "financial-amount-md": ["DM Sans"],
+            "headline-md": ["DM Sans"],
+            "headline-lg-mobile": ["DM Sans"],
+            "label-sm": ["DM Sans"],
+            "financial-amount-lg": ["DM Sans"],
+            "headline-lg": ["DM Sans"],
+            "body-sm": ["DM Sans"],
+            "headline-sm": ["DM Sans"],
+            "body-lg": ["DM Sans"],
+            "label-md": ["DM Sans"],
+            "title-md": ["DM Sans"],
+            "body-md": ["DM Sans"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "financial-amount-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "financial-amount-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-page-bg text-on-surface antialiased font-body-md">
+<div class="max-w-[390px] mx-auto min-h-screen bg-page-bg relative pb-24">
+<!-- 1. Compact Phone Header -->
+<header class="sticky top-0 z-40 bg-surface-white shadow-sm flex justify-between items-center w-full px-3 h-14">
+<div class="flex items-center gap-1 min-w-0">
+<button aria-label="Go back" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low focus:outline-none focus:ring-3 focus:ring-primary-container shrink-0" type="button">
+<span class="material-symbols-outlined text-[22px]">arrow_back</span>
+</button>
+<h1 class="font-title-md text-title-md font-bold tracking-tight text-on-surface truncate">AP Insights</h1>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-low text-text-secondary font-label-sm text-label-sm shrink-0">
+        Sample layout — values load from API
+      </span>
+</header>
+<main class="px-4 pt-4 space-y-4">
+<!-- 2. Filters (only supported filters) -->
+<section aria-label="Filters" class="space-y-2.5">
+<div class="grid grid-cols-2 gap-2.5">
+<div class="relative">
+<label class="sr-only" for="date-range">Date range</label>
+<select class="w-full h-11 pl-3 pr-8 bg-surface-white border border-border-strong rounded-lg font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:border-primary-container focus:ring-3 focus:ring-primary-container" id="date-range">
+<option selected="" value="last_12_months">Last 12 months</option>
+<option value="last_6_months">Last 6 months</option>
+<option value="last_90_days">Last 90 days</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-text-secondary pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">expand_more</span>
+</div>
+<div class="relative">
+<label class="sr-only" for="reporting-currency">Reporting currency</label>
+<select class="w-full h-11 pl-3 pr-8 bg-surface-white border border-border-strong rounded-lg font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:border-primary-container focus:ring-3 focus:ring-primary-container" id="reporting-currency">
+<option selected="" value="">Reporting currency</option>
+<option value="USD">USD</option>
+<option value="EUR">EUR</option>
+<option value="GBP">GBP</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-text-secondary pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">expand_more</span>
+</div>
+</div>
+<div class="relative">
+<label class="sr-only" for="search-suppliers">Search suppliers</label>
+<span class="material-symbols-outlined text-[20px] text-text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full h-11 pl-10 pr-3 bg-surface-white border border-border-strong rounded-lg font-body-md text-body-md text-on-surface placeholder:text-text-secondary focus:outline-none focus:border-primary-container focus:ring-3 focus:ring-primary-container" id="search-suppliers" placeholder="Search suppliers..." type="search"/>
+</div>
+</section>
+<!-- 3. Compact AP Summary -->
+<section aria-label="AP Summary" class="grid grid-cols-2 gap-2.5">
+<div class="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
+<p class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">OPEN AMOUNT</p>
+<p class="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">—</p>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5">—</p>
+</div>
+<div class="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
+<p class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">OVERDUE AMOUNT</p>
+<p class="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">—</p>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5">—</p>
+</div>
+<div class="col-span-2 bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">OPEN INVOICES</p>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5">Active AP portfolio</p>
+</div>
+<p class="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">—</p>
+</div>
+</section>
+<!-- 4. Billed vs. Paid Monthly Trend -->
+<section aria-label="Billed vs. Paid Monthly Trend" class="space-y-2.5">
+<div class="bg-surface-white border border-border-subtle rounded-xl p-4 shadow-sm">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Billed vs. Paid Monthly Trend</h2>
+<p class="font-body-sm text-body-sm text-text-secondary mt-0.5">Shown when ≥2 months have activity</p>
+</div>
+</div>
+<div class="flex items-center gap-4 mt-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container inline-block"></span>
+<span class="font-label-md text-label-md text-on-surface">Billed</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-border-strong inline-block"></span>
+<span class="font-label-md text-label-md text-on-surface">Paid</span>
+</div>
+</div>
+<!-- Neutral placeholder chart frame -->
+<div class="mt-3 pt-3 border-t border-border-subtle">
+<div class="flex gap-2">
+<div class="flex flex-col justify-between h-28 font-body-sm text-body-sm text-text-secondary tabular-nums py-1">
+<span>—</span>
+<span>—</span>
+<span>—</span>
+</div>
+<div class="flex-1 h-28 bg-page-bg border border-dashed border-border-strong rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px] text-text-secondary">bar_chart</span>
+</div>
+</div>
+<div class="flex justify-between pl-5 pr-2 mt-2 font-body-sm text-body-sm text-text-secondary tabular-nums">
+<span>—</span>
+<span>—</span>
+<span>—</span>
+<span>—</span>
+</div>
+</div>
+</div>
+<!-- INSUFFICIENT PERIODS STATE callout -->
+<div class="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-text-secondary shrink-0 mt-0.5">info</span>
+<div>
+<p class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">INSUFFICIENT PERIODS STATE</p>
+<p class="font-body-sm text-body-sm text-on-surface mt-0.5">Not enough monthly activity — at least 2 months of billed/paid data required.</p>
+</div>
+</div>
+</section>
+<!-- 5. Aging Bucket Summary -->
+<section aria-label="Aging Bucket Summary" class="bg-surface-white border border-border-subtle rounded-xl p-4 shadow-sm">
+<div class="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle">
+<h2 class="font-title-md text-title-md text-on-surface">Aging Bucket Summary</h2>
+<span class="font-body-sm text-body-sm text-text-secondary tabular-nums">5 buckets • —</span>
+</div>
+<div class="divide-y divide-border-subtle">
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface">Current</span>
+<div class="text-right tabular-nums">
+<p class="font-financial-amount-md text-financial-amount-md text-on-surface">—</p>
+<p class="font-body-sm text-body-sm text-text-secondary">— invoices</p>
+</div>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface">1–30</span>
+<div class="text-right tabular-nums">
+<p class="font-financial-amount-md text-financial-amount-md text-on-surface">—</p>
+<p class="font-body-sm text-body-sm text-text-secondary">— invoices</p>
+</div>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface">31–60</span>
+<div class="text-right tabular-nums">
+<p class="font-financial-amount-md text-financial-amount-md text-on-surface">—</p>
+<p class="font-body-sm text-body-sm text-text-secondary">— invoices</p>
+</div>
+</div>
+<div class="py-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface">61–90</span>
+<div class="text-right tabular-nums">
+<p class="font-financial-amount-md text-financial-amount-md text-on-surface">—</p>
+<p class="font-body-sm text-body-sm text-text-secondary">— invoices</p>
+</div>
+</div>
+<div class="pt-2.5 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface">90+</span>
+<div class="text-right tabular-nums">
+<p class="font-financial-amount-md text-financial-amount-md text-on-surface">—</p>
+<p class="font-body-sm text-body-sm text-text-secondary">— invoices</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Largest Supplier Balances -->
+<section aria-label="Largest Supplier Balances" class="space-y-2.5">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Largest Supplier Balances</h2>
+<p class="font-body-sm text-body-sm text-text-secondary">Top vendors by balance</p>
+</div>
+<div class="space-y-2.5">
+<!-- Vendor Card 1 -->
+<div class="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
+<div class="flex items-start justify-between gap-2 pb-2.5 border-b border-border-subtle">
+<div>
+<p class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">VENDOR NAME</p>
+<p class="font-title-sm text-title-sm text-on-surface mt-0.5">—</p>
+</div>
+<span class="font-body-sm text-body-sm text-text-secondary tabular-nums">ID: —</span>
+</div>
+<div class="grid grid-cols-2 gap-3 pt-2.5">
+<div>
+<p class="font-body-sm text-body-sm text-text-secondary">Current balance</p>
+<p class="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5">— <span class="font-body-sm text-body-sm text-text-secondary">—</span></p>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-text-secondary">Overdue balance</p>
+<p class="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5">— <span class="font-body-sm text-body-sm text-text-secondary">—</span></p>
+</div>
+</div>
+</div>
+<!-- Vendor Card 2 -->
+<div class="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
+<div class="flex items-start justify-between gap-2 pb-2.5 border-b border-border-subtle">
+<div>
+<p class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">VENDOR NAME</p>
+<p class="font-title-sm text-title-sm text-on-surface mt-0.5">—</p>
+</div>
+<span class="font-body-sm text-body-sm text-text-secondary tabular-nums">ID: —</span>
+</div>
+<div class="grid grid-cols-2 gap-3 pt-2.5">
+<div>
+<p class="font-body-sm text-body-sm text-text-secondary">Current balance</p>
+<p class="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5">— <span class="font-body-sm text-body-sm text-text-secondary">—</span></p>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-text-secondary">Overdue balance</p>
+<p class="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5">— <span class="font-body-sm text-body-sm text-text-secondary">—</span></p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. State Variants -->
+<section aria-label="State Variants" class="space-y-2.5 pt-1">
+<!-- LOADING STATE -->
+<div class="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
+<p class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider mb-2.5">LOADING STATE</p>
+<div class="space-y-2">
+<div class="h-3.5 w-2/3 bg-surface-container-low rounded"></div>
+<div class="h-3.5 w-full bg-surface-container-low rounded"></div>
+<div class="h-3.5 w-4/5 bg-surface-container-low rounded"></div>
+</div>
+</div>
+<!-- ERROR STATE -->
+<div class="bg-error-bg border border-error-bg rounded-xl p-3.5">
+<p class="font-label-sm text-label-sm text-error-text uppercase tracking-wider">ERROR STATE</p>
+<div class="flex items-center justify-between gap-3 mt-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-error-text shrink-0">error_outline</span>
+<p class="font-body-md text-body-md text-error-text font-medium">Unable to load AP insights</p>
+</div>
+<button class="min-h-[44px] px-4 rounded-lg bg-surface-white border border-border-subtle text-error-text font-label-md text-label-md hover:bg-error-bg focus:outline-none focus:ring-3 focus:ring-primary-container shrink-0" type="button">
+              Retry
+            </button>
+</div>
+</div>
+</section>
+</main>
+<!-- 8. Established 5-item Bottom Navigation Bar -->
+<nav aria-label="Primary Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-surface-white shadow-sm flex justify-around items-center px-1 py-1">
+<a class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-xl px-2 py-1.5 min-h-[44px] min-w-[44px] focus:outline-none focus:ring-3 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]">inbox</span>
+<span class="font-label-sm text-label-sm mt-0.5">Work Queue</span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface rounded-xl px-2 py-1.5 min-h-[44px] min-w-[44px] focus:outline-none focus:ring-3 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span class="font-label-sm text-label-sm mt-0.5">Invoices</span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface rounded-xl px-2 py-1.5 min-h-[44px] min-w-[44px] focus:outline-none focus:ring-3 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+<span class="font-label-sm text-label-sm mt-0.5">Exceptions</span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface rounded-xl px-2 py-1.5 min-h-[44px] min-w-[44px] focus:outline-none focus:ring-3 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]">fact_check</span>
+<span class="font-label-sm text-label-sm mt-0.5">Approvals</span>
+</a>
+<a class="flex flex-col items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface rounded-xl px-2 py-1.5 min-h-[44px] min-w-[44px] focus:outline-none focus:ring-3 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-label-sm text-label-sm mt-0.5">Settings</span>
+</a>
+</nav>
+</div>
+</body></html>

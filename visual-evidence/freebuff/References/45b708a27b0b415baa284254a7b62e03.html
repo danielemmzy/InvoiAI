@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-background" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary": "#0040db", "surface-container-low": "#f3f2ff", "on-tertiary-fixed": "#171c25", "secondary": "#294bdc", "primary-fixed-dim": "#b8c3ff", "on-primary": "#ffffff", "surface-container": "#ececff", "surface-variant": "#dde1ff", "border-strong": "#BFCBFF", "error-bg": "#FDF1F2", "on-surface-variant": "#434655", "surface-container-high": "#e5e6ff", "outline": "#747687", "error": "#ba1a1a", "background": "#fbf8ff", "success-bg": "#EFFAF4", "on-error-container": "#93000a", "surface": "#fbf8ff", "warning-text": "#8A5A00", "on-primary-fixed-variant": "#0036bc", "surface-container-lowest": "#ffffff", "on-secondary": "#ffffff", "on-secondary-container": "#fffbff", "on-error": "#ffffff", "page-bg": "#F7F9FF", "on-tertiary-container": "#eaeefb", "surface-tint": "#1a4ce8", "surface-bright": "#fbf8ff", "success-text": "#0F6B4A", "error-container": "#ffdad6", "on-primary-container": "#ededff", "secondary-fixed": "#dee1ff", "primary-fixed": "#dde1ff", "on-secondary-fixed-variant": "#0032c4", "accent-mint": "#93F3CA", "border-subtle": "#DCE3F7", "tertiary-fixed-dim": "#c2c6d3", "inverse-on-surface": "#f0efff", "tertiary": "#4f545e", "secondary-container": "#4866f5", "error-text": "#B4232F", "surface-container-highest": "#dde1ff", "on-primary-fixed": "#001355", "tertiary-container": "#676c77", "text-secondary": "#5D6886", "outline-variant": "#c4c5d8", "on-tertiary": "#ffffff", "warning-bg": "#FFF8E8", "surface-dim": "#d4d8f9", "surface-white": "#FFFFFF", "secondary-fixed-dim": "#b9c3ff", "on-tertiary-fixed-variant": "#424751", "inverse-surface": "#2a2f48", "on-surface": "#151a32", "inverse-primary": "#b8c3ff", "on-background": "#151a32", "tertiary-fixed": "#dee2ef", "primary-container": "#315cf6", "on-secondary-fixed": "#001159" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "gutter": "1rem", "margin": "1.5rem", "space-xl": "2rem", "space-2xl": "3rem", "space-md": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem" }, "fontFamily": { "title-md": ["DM Sans"], "body-md": ["DM Sans"], "headline-md": ["DM Sans"], "headline-lg": ["DM Sans"], "headline-sm": ["DM Sans"], "body-lg": ["DM Sans"], "headline-lg-mobile": ["DM Sans"], "label-sm": ["DM Sans"], "title-sm": ["DM Sans"], "financial-amount-lg": ["DM Sans"], "financial-amount-md": ["DM Sans"], "label-md": ["DM Sans"], "body-sm": ["DM Sans"] }, "fontSize": { "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "financial-amount-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "600" }], "financial-amount-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }] } } } };</script></head><body class="min-h-full bg-background font-body-md text-on-surface antialiased"><aside class="fixed inset-y-0 left-0 w-64 bg-surface-container-lowest z-40 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 min-h-0"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">account_balance_wallet</span></div><div class="flex flex-col"><span class="font-title-md text-title-md text-on-surface leading-tight tracking-tight">InvoiAI</span><span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">AP Workspace</span></div></div><button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">menu_open</span></button></div><div class="px-space-md py-space-xs"><div class="w-full px-space-sm py-2 rounded-lg bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></span><div class="flex flex-col min-w-0"><span class="font-title-sm text-title-sm text-on-surface truncate leading-tight">Acme Global Ops</span><span class="font-body-sm text-body-sm text-text-secondary font-mono leading-none">#1042</span></div></div><span class="material-symbols-outlined text-outline text-[16px]">unfold_more</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-sm space-y-space-md"><div class="space-y-1"><div class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-outline">AP Workflow</div><nav class="space-y-0.5" data-active-classes="bg-primary-container text-on-primary font-title-sm shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="work-queue" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">assignment</span><span>Work Queue</span></div><span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">24</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="invoices" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Invoices</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="exceptions" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">warning</span><span>Exceptions</span></div><span class="px-2 py-0.5 rounded-full bg-error-bg text-error-text font-label-sm text-label-sm">7</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="approvals" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">verified</span><span>Approvals</span></div></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-lg transition-colors bg-primary-container text-on-primary font-title-sm shadow-sm" data-path="payment-instructions" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payment Instructions</span></div></a></nav></div><div class="space-y-1"><div class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-outline">Operations</div><nav class="space-y-0.5" data-active-classes="bg-primary-container text-on-primary font-title-sm shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="suppliers" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">domain</span><span>Suppliers</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="purchase-orders-and-receipts" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">orders</span><span>Purchase Orders &amp; Receipts</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="reports" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">bar_chart</span><span>Reports</span></div></a></nav></div><div class="space-y-1"><div class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-outline">Administration</div><nav class="space-y-0.5" data-active-classes="bg-primary-container text-on-primary font-title-sm shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="settings-integrations" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">hub</span><span>Integrations</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="settings-rules-and-limits" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">tune</span><span>Rules &amp; Limits</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="settings-team" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">group</span><span>Team</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-body-md text-body-md transition-colors" data-path="settings-chart-of-accounts" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">account_tree</span><span>Chart of Accounts</span></div></a></nav></div></div></div><div class="p-space-sm bg-surface-container-low"><div class="px-space-sm py-2 rounded-lg bg-surface-container-lowest flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-accent-mint flex-shrink-0 animate-pulse"></span><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface leading-tight">SAP S/4HANA Sync</span><span class="font-body-sm text-body-sm text-text-secondary leading-none">Active • 2m ago</span></div></div><span class="material-symbols-outlined text-outline text-[18px]">sync</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/95 backdrop-blur-md z-30 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full h-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex-1 max-w-xl"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-[20px]">search</span><input class="w-full h-10 pl-10 pr-4 rounded-lg bg-page-bg text-on-surface placeholder:text-outline font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="Search invoices, PO numbers, suppliers, or ledger codes (Press / to focus)..." type="text"/></div></div><div class="flex items-center gap-space-sm"><div class="hidden lg:flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-container-low font-title-sm text-title-sm text-on-surface"><span class="material-symbols-outlined text-[16px] text-outline">attach_money</span><span>USD</span></div><div class="hidden lg:flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-container-low font-title-sm text-title-sm text-on-surface"><span class="material-symbols-outlined text-[16px] text-outline">calendar_today</span><span>Q4 2026</span></div><button class="w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" title="Audit History" type="button"><span class="material-symbols-outlined text-[20px]">history</span></button><button class="relative w-10 h-10 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" title="Notifications" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="flex items-center gap-space-sm pl-2"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col text-left"><span class="font-title-sm text-title-sm text-on-surface leading-tight">Sarah Jenkins</span><span class="font-body-sm text-body-sm text-text-secondary leading-none">Senior AP Specialist</span></div></div></div></div></header><main class="w-full pt-16 bg-page-bg min-h-screen"><div class="flex flex-col w-full relative">
+<!-- Underlying AP Payment Batches Background (Visible behind translucent scrim for deep contextual realism) -->
+<div class="px-space-lg py-space-lg space-y-space-md opacity-35 select-none pointer-events-none filter blur-[1px]">
+<!-- Breadcrumb & Top Bar -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-body-sm text-body-sm text-text-secondary">AP Workflow</span>
+<span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Payment Instructions</span>
+<span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+<span class="font-title-sm text-title-sm text-on-surface">SEPA Batch #BT-2026-8894</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">Batch In-Flight</div>
+</div>
+</div>
+<!-- Batch Summary Metrics Banner -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-label-sm uppercase text-text-secondary">Vouchers Pending</span>
+<p class="font-financial-amount-lg text-financial-amount-lg text-on-surface mt-1">4 Invoices</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-label-sm uppercase text-text-secondary">Gross Amount</span>
+<p class="font-financial-amount-lg text-financial-amount-lg text-on-surface mt-1">€181,447.60</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-label-sm uppercase text-text-secondary">Execution Target</span>
+<p class="font-financial-amount-lg text-financial-amount-lg text-on-surface mt-1">Today • 17:00 CET</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-label-sm uppercase text-text-secondary">Clearing Network</span>
+<p class="font-financial-amount-lg text-financial-amount-lg text-on-surface mt-1">EPC SEPA SCT</p>
+</div>
+</div>
+<!-- Ledger Mock Grid behind modal -->
+<div class="rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
+<div class="px-space-md py-space-sm bg-surface-container-low flex justify-between items-center">
+<span class="font-title-sm text-title-sm text-on-surface">Voucher Reconciliation Schedule</span>
+<span class="font-label-sm text-label-sm text-outline">ISO 20022 PAIN.001 MAPPING READY</span>
+</div>
+<div class="p-space-md space-y-2">
+<div class="h-10 rounded bg-page-bg w-full"></div>
+<div class="h-10 rounded bg-page-bg w-full"></div>
+<div class="h-10 rounded bg-page-bg w-full"></div>
+<div class="h-10 rounded bg-page-bg w-full"></div>
+</div>
+</div>
+</div>
+<!-- Ambient Backdrop Scrim -->
+<div class="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+<!-- Active Modal Dialog Window -->
+<div class="w-full max-w-3xl rounded-xl bg-surface-container-lowest shadow-[0_22px_48px_rgba(16,21,45,0.18)] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+<!-- Modal Header with Institutional Restraint -->
+<div class="p-space-lg bg-surface-container-lowest">
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mt-0.5 flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">enhanced_encryption</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Generating SEPA XML Instruction Package</h2>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-variant text-primary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+                  PAIN.001.001.09
+                </span>
+</div>
+<p class="font-body-md text-body-md text-text-secondary mt-1">
+                Validating 4 vouchers against EPC SEPA Rulebook 2026 and compiling pain.001.001.09 ledger artifact.
+              </p>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors" title="Dismissal unavailable while signing" type="button">
+<span class="material-symbols-outlined text-[20px]">lock</span>
+</button>
+</div>
+</div>
+<!-- Linear Micro-Progress Track -->
+<div class="w-full h-1 bg-surface-container">
+<div class="h-full bg-primary transition-all duration-700 ease-out" style="width: 78%;"></div>
+</div>
+<div class="p-space-lg space-y-space-lg">
+<!-- Batch Payload Context Envelope -->
+<div class="p-space-md rounded-xl bg-page-bg space-y-3">
+<div class="flex items-center justify-between pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]">account_balance</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary">Batch Payload Context</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-mono">SEPA-SCT-20261126-0042</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-1">
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm uppercase text-outline">Debit Account &amp; Financial Inst.</span>
+<div class="font-title-sm text-title-sm text-on-surface">Acme Global Operations GmbH</div>
+<div class="font-body-sm text-body-sm text-text-secondary font-mono tracking-tight flex items-center gap-1">
+<span>DE02 5007 0010 0987 6543 21</span>
+<span class="text-outline">•</span>
+<span>DBEUMM21XXX</span>
+</div>
+</div>
+<div class="space-y-1 md:text-right">
+<span class="font-label-sm text-label-sm uppercase text-outline">Aggregate Disbursement</span>
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface">€181,447.60 <span class="font-title-sm text-title-sm text-text-secondary">EUR</span></div>
+<div class="font-body-sm text-body-sm text-text-secondary">
+<span>4 Vouchers</span>
+<span class="text-outline">•</span>
+<span>Date: 2026-11-26</span>
+<span class="text-outline">•</span>
+<span class="font-mono text-outline">SLEV</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Multi-Step Pre-flight Verification Flow -->
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary">Verification &amp; Governance Pipeline</span>
+<span class="font-label-sm text-label-sm text-outline">3 of 4 Pipeline Phases Clear</span>
+</div>
+<div class="space-y-2">
+<!-- Step 1: Modulo-97 Verification (Completed) -->
+<div class="px-space-md py-3 rounded-lg bg-surface-container-lowest hover:bg-page-bg transition-colors flex items-center justify-between shadow-[0_1px_2px_rgba(16,21,45,0.04)]">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-success-bg flex items-center justify-center text-success-text flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface">IBAN &amp; BIC Modulo-97 Verification</span>
+<span class="px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm">ISO 7064 Pass</span>
+</div>
+<span class="font-body-sm text-body-sm text-text-secondary">All 4 creditor destination accounts valid across DE, FR, and NL routing trees.</span>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-success-text font-mono">0.08s</span>
+</div>
+<!-- Step 2: Dual Sign-off Governance (Completed) -->
+<div class="px-space-md py-3 rounded-lg bg-surface-container-lowest hover:bg-page-bg transition-colors flex items-center justify-between shadow-[0_1px_2px_rgba(16,21,45,0.04)]">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-success-bg flex items-center justify-center text-success-text flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface">Dual-Signoff &amp; SoD Governance Check</span>
+<span class="px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm">Policy Tier-3 Met</span>
+</div>
+<span class="font-body-sm text-body-sm text-text-secondary">Maker: S. Jenkins (AP Lead) • Checker: M. Vance (Corporate Controller).</span>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-success-text font-mono">0.14s</span>
+</div>
+<!-- Step 3: Sanctions Screening (Completed) -->
+<div class="px-space-md py-3 rounded-lg bg-surface-container-lowest hover:bg-page-bg transition-colors flex items-center justify-between shadow-[0_1px_2px_rgba(16,21,45,0.04)]">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-success-bg flex items-center justify-center text-success-text flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">policy</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface">Real-time Sanctions &amp; Dow Jones List Query</span>
+<span class="px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label-sm text-label-sm">0 Matches</span>
+</div>
+<span class="font-body-sm text-body-sm text-text-secondary">OFAC, EU FSFR, and PEP sanction registries query clean • 08:34:12 UTC.</span>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-success-text font-mono">0.31s</span>
+</div>
+<!-- Step 4: ISO 20022 Schema & Signature Signing (IN-PROGRESS) -->
+<div class="px-space-md py-3 rounded-lg bg-surface-container-low transition-colors flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-7 h-7 rounded-full bg-primary-container flex items-center justify-center text-on-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface">ISO 20022 XML Schema Validation &amp; Digest Signing</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-variant text-primary font-label-sm text-label-sm animate-pulse">Running</span>
+</div>
+<span class="font-body-sm text-body-sm text-text-secondary truncate">
+                    Computing SHA-256 payload hash, canonizing XML nodes, and invoking HSM key...
+                  </span>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-primary font-mono animate-pulse font-medium">Hashing...</span>
+</div>
+</div>
+</div>
+<!-- Terminal-like Real-time Telemetry Drawer -->
+<div class="p-3 rounded-lg bg-inverse-surface text-inverse-on-surface space-y-1.5 font-mono text-[11px] leading-relaxed shadow-inner">
+<div class="flex items-center justify-between text-outline-variant pb-1">
+<span class="flex items-center gap-1.5 uppercase tracking-wider font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-mint animate-pulse"></span>
+              HSM Cryptographic Engine Terminal
+            </span>
+<span>TLS 1.3 • Session #4902</span>
+</div>
+<div class="text-outline-variant flex gap-2">
+<span class="text-accent-mint">08:34:14.102</span>
+<span>[XSD] Parsed EPC Rulebook schema pain.001.001.09.xsd ... SUCCESS</span>
+</div>
+<div class="text-outline-variant flex gap-2">
+<span class="text-accent-mint">08:34:14.249</span>
+<span>[IBAN] Mod-97 check: DE025007..., FR763000..., NL91ABNA... OK</span>
+</div>
+<div class="text-inverse-on-surface flex gap-2">
+<span class="text-accent-mint">08:34:14.410</span>
+<span class="text-surface-variant">[SIGN] Assembling &lt;CstmrCdtTrfInitn&gt; GrpHdr msgId "INVOIAI-20261126-0042"</span>
+</div>
+</div>
+</div>
+<!-- Footer Bar with Controls -->
+<div class="px-space-lg py-space-md bg-page-bg flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[16px] text-outline">verified</span>
+<span class="font-body-sm text-body-sm">
+            Cryptographic signing enforces zero-tamper audit logs under ISO 27001.
+          </span>
+</div>
+<div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+<button class="h-11 px-4 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-title-sm text-title-sm transition-colors focus:ring-2 focus:ring-primary" type="button">
+            Cancel Operation
+          </button>
+<button class="h-11 px-5 rounded-lg bg-primary/70 text-on-primary font-title-sm text-title-sm flex items-center gap-2 cursor-not-allowed shadow-none" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px] animate-spin">sync</span>
+<span>Compiling Package...</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

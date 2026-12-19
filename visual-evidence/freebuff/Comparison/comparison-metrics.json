@@ -1,0 +1,278 @@
+{
+  "generated_at": "2026-12-19T09:22:54.161Z",
+  "pairs": [
+    {
+      "name": "payments-instructions-desktop",
+      "app": {
+        "w": 2560,
+        "h": 4140
+      },
+      "ref": {
+        "w": 2560,
+        "h": 3874
+      },
+      "overlapPixels": 2479360,
+      "changedPixelsPct": 10.9
+    },
+    {
+      "name": "payments-sepa-export-modal",
+      "app": {
+        "w": 2560,
+        "h": 2048
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2048
+      },
+      "overlapPixels": 1310720,
+      "changedPixelsPct": 45.3
+    },
+    {
+      "name": "payments-record-banking-status",
+      "app": {
+        "w": 2560,
+        "h": 2196
+      },
+      "ref": {
+        "w": 2560,
+        "h": 3970
+      },
+      "overlapPixels": 1405440,
+      "changedPixelsPct": 11.4
+    },
+    {
+      "name": "payments-sepa-compiling",
+      "app": {
+        "w": 2560,
+        "h": 2048
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2048
+      },
+      "overlapPixels": 1310720,
+      "changedPixelsPct": 74.4
+    },
+    {
+      "name": "payments-sepa-sanctions-modal",
+      "app": {
+        "w": 2560,
+        "h": 2048
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2048
+      },
+      "overlapPixels": 1310720,
+      "changedPixelsPct": 78
+    },
+    {
+      "name": "payments-remittance-csv-modal",
+      "app": {
+        "w": 2560,
+        "h": 2048
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2048
+      },
+      "overlapPixels": 1310720,
+      "changedPixelsPct": 69.8
+    },
+    {
+      "name": "payments-generated-batches",
+      "app": {
+        "w": 2560,
+        "h": 2974
+      },
+      "ref": {
+        "w": 2560,
+        "h": 3348
+      },
+      "overlapPixels": 1903360,
+      "changedPixelsPct": 11.6
+    },
+    {
+      "name": "payments-banking-exceptions",
+      "app": {
+        "w": 2560,
+        "h": 2380
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2588
+      },
+      "overlapPixels": 1523200,
+      "changedPixelsPct": 48.1
+    },
+    {
+      "name": "integrations-erp-sync-hub",
+      "app": {
+        "w": 2560,
+        "h": 3586
+      },
+      "ref": {
+        "w": 2560,
+        "h": 5212
+      },
+      "overlapPixels": 2295040,
+      "changedPixelsPct": 12
+    },
+    {
+      "name": "integrations-connect-provider-modal",
+      "app": {
+        "w": 2560,
+        "h": 2048
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2048
+      },
+      "overlapPixels": 1310720,
+      "changedPixelsPct": 20.9
+    },
+    {
+      "name": "integrations-sync-error-recovery",
+      "app": {
+        "w": 2560,
+        "h": 3586
+      },
+      "ref": {
+        "w": 2560,
+        "h": 3938
+      },
+      "overlapPixels": 2295040,
+      "changedPixelsPct": 28.9
+    },
+    {
+      "name": "integrations-sync-in-progress-live-logs",
+      "app": {
+        "w": 2560,
+        "h": 3586
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2520
+      },
+      "overlapPixels": 1612800,
+      "changedPixelsPct": 37.3
+    },
+    {
+      "name": "ap-aging-insights-desktop",
+      "app": {
+        "w": 2560,
+        "h": 3170
+      },
+      "ref": {
+        "w": 2560,
+        "h": 3902
+      },
+      "overlapPixels": 2028800,
+      "changedPixelsPct": 11.1
+    },
+    {
+      "name": "ap-aging-empty-zero-state",
+      "app": {
+        "w": 2560,
+        "h": 2176
+      },
+      "ref": {
+        "w": 2560,
+        "h": 3130
+      },
+      "overlapPixels": 1392640,
+      "changedPixelsPct": 12.5
+    },
+    {
+      "name": "ap-aging-export-modal",
+      "app": {
+        "w": 2560,
+        "h": 2048
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2048
+      },
+      "overlapPixels": 1310720,
+      "changedPixelsPct": 68.8
+    },
+    {
+      "name": "ap-aging-delinquency",
+      "app": {
+        "w": 2560,
+        "h": 2176
+      },
+      "ref": {
+        "w": 2560,
+        "h": 4176
+      },
+      "overlapPixels": 1392640,
+      "changedPixelsPct": 13.3
+    },
+    {
+      "name": "ap-insights-loading",
+      "app": {
+        "w": 2560,
+        "h": 2048
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2104
+      },
+      "overlapPixels": 1310720,
+      "changedPixelsPct": 3.7
+    },
+    {
+      "name": "ap-insights-empty-dismissed",
+      "app": {
+        "w": 2560,
+        "h": 2048
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2048
+      },
+      "overlapPixels": 1310720,
+      "changedPixelsPct": 5.7
+    },
+    {
+      "name": "ap-insights-load-failure",
+      "app": {
+        "w": 2560,
+        "h": 2048
+      },
+      "ref": {
+        "w": 2560,
+        "h": 2048
+      },
+      "overlapPixels": 1310720,
+      "changedPixelsPct": 5.9
+    },
+    {
+      "name": "mobile-ap-aging",
+      "app": {
+        "w": 780,
+        "h": 2772
+      },
+      "ref": {
+        "w": 780,
+        "h": 2772
+      },
+      "overlapPixels": 540540,
+      "changedPixelsPct": 10.3
+    },
+    {
+      "name": "mobile-ap-insights",
+      "app": {
+        "w": 780,
+        "h": 3492
+      },
+      "ref": {
+        "w": 780,
+        "h": 3492
+      },
+      "overlapPixels": 680940,
+      "changedPixelsPct": 11.1
+    }
+  ]
+}

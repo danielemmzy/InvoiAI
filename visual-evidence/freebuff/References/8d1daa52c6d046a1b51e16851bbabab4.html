@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AP Insights — InvoiAI Enterprise AP</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-text": "#B4232F",
+            "primary-container": "#315cf6",
+            "page-bg": "#F7F9FF",
+            "warning-bg": "#FFF8E8",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#e5e6ff",
+            "tertiary": "#4f545e",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#424751",
+            "surface-tint": "#1a4ce8",
+            "inverse-surface": "#2a2f48",
+            "on-tertiary-fixed": "#171c25",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#f3f2ff",
+            "on-surface": "#151a32",
+            "on-background": "#151a32",
+            "surface-dim": "#d4d8f9",
+            "outline-variant": "#c4c5d8",
+            "on-error-container": "#93000a",
+            "success-bg": "#EFFAF4",
+            "primary-fixed-dim": "#b8c3ff",
+            "surface-container": "#ececff",
+            "surface-container-highest": "#dde1ff",
+            "outline": "#747687",
+            "on-surface-variant": "#434655",
+            "primary-fixed": "#dde1ff",
+            "text-secondary": "#5D6886",
+            "tertiary-fixed-dim": "#c2c6d3",
+            "error": "#ba1a1a",
+            "on-primary": "#ffffff",
+            "primary": "#0040db",
+            "secondary": "#294bdc",
+            "on-secondary": "#ffffff",
+            "warning-text": "#8A5A00",
+            "surface": "#fbf8ff",
+            "tertiary-container": "#676c77",
+            "on-tertiary-container": "#eaeefb",
+            "on-secondary-fixed-variant": "#0032c4",
+            "error-bg": "#FDF1F2",
+            "on-secondary-container": "#fffbff",
+            "secondary-fixed": "#dee1ff",
+            "on-primary-fixed": "#001355",
+            "inverse-primary": "#b8c3ff",
+            "success-text": "#0F6B4A",
+            "background": "#fbf8ff",
+            "border-strong": "#BFCBFF",
+            "on-primary-container": "#ededff",
+            "accent-mint": "#93F3CA",
+            "border-subtle": "#DCE3F7",
+            "tertiary-fixed": "#dee2ef",
+            "surface-bright": "#fbf8ff",
+            "surface-variant": "#dde1ff",
+            "inverse-on-surface": "#f0efff",
+            "secondary-fixed-dim": "#b9c3ff",
+            "on-secondary-fixed": "#001159",
+            "surface-white": "#FFFFFF",
+            "on-primary-fixed-variant": "#0036bc",
+            "surface-container-lowest": "#ffffff",
+            "secondary-container": "#4866f5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-2xl": "3rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["DM Sans"],
+            "title-sm": ["DM Sans"],
+            "headline-lg-mobile": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "title-md": ["DM Sans"],
+            "financial-amount-lg": ["DM Sans"],
+            "body-lg": ["DM Sans"],
+            "label-md": ["DM Sans"],
+            "headline-md": ["DM Sans"],
+            "headline-sm": ["DM Sans"],
+            "headline-lg": ["DM Sans"],
+            "financial-amount-md": ["DM Sans"],
+            "body-sm": ["DM Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "financial-amount-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "financial-amount-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'DM Sans', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .skeleton-pulse {
+      animation: skeletonPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes skeletonPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+  </style>
+</head>
+<body class="bg-page-bg text-on-surface antialiased min-h-screen flex overflow-x-hidden">
+<aside class="docked full-height left-0 w-60 bg-surface-white border-r border-border-subtle flex flex-col h-screen px-4 py-6 justify-between shrink-0 sticky top-0 z-30">
+<div class="flex flex-col gap-6">
+<div class="flex items-center gap-3 px-2">
+<div aria-label="InvoiAI Logo" class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary text-xl">account_balance</span>
+</div>
+<div class="flex flex-col">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface leading-none">InvoiAI</span>
+<span class="text-label-sm font-label-sm text-text-secondary mt-1">Enterprise AP</span>
+</div>
+</div>
+<nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-xl">inbox</span>
+<span>Work Queue</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-xl">receipt_long</span>
+<span>Invoices</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-xl">warning</span>
+<span>Exceptions</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-xl">check_circle</span>
+<span>Approvals</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-xl">business</span>
+<span>Suppliers</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-xl">inventory_2</span>
+<span class="leading-tight">Purchase Orders &amp; Receipts</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 min-h-[44px] rounded-l-lg text-label-md font-label-md text-primary font-semibold border-r-2 border-primary bg-surface-container-low transition-all duration-150 focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">bar_chart</span>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary font-medium hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" href="#">
+<span class="material-symbols-outlined text-xl">credit_card</span>
+<span>Billing &amp; Usage</span>
+</a>
+</nav>
+</div>
+<div class="px-3 py-3 rounded-lg bg-page-bg border border-border-subtle">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-success-text shrink-0"></span>
+<span class="text-label-sm font-label-sm text-on-surface">Ledger Sync Active</span>
+</div>
+<p class="text-body-sm font-body-sm text-text-secondary mt-1">NetSuite Production</p>
+</div>
+</aside>
+<div class="flex-1 flex flex-col min-w-0">
+<header class="docked full-width top-0 h-16 bg-surface-white border-b border-border-subtle shadow-sm flex items-center justify-between w-full px-6 sticky z-20">
+<div class="flex items-center gap-4 flex-1 max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined text-text-secondary text-lg absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full h-11 pl-10 pr-4 bg-surface-white border border-border-strong rounded-lg text-body-md font-body-md text-on-surface placeholder:text-text-secondary focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container" placeholder="Search invoices, vendors, POs..." type="search"/>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-success-bg text-success-text text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-sm">sync</span>
+<span>ERP Synced</span>
+</div>
+<button aria-label="notifications" class="w-11 h-11 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+</button>
+<button aria-label="help" class="w-11 h-11 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface transition-all duration-150 focus:ring-2 focus:ring-primary-container" type="button">
+<span class="material-symbols-outlined text-xl">help</span>
+</button>
+<div class="w-px h-6 bg-border-subtle mx-1"></div>
+<button class="w-11 h-11 rounded-full flex items-center justify-center focus:ring-2 focus:ring-primary-container" type="button">
+<img alt="User profile avatar" class="w-9 h-9 rounded-full object-cover border border-border-subtle" data-alt="A corporate headshot portrait of an enterprise finance controller in modern business attire, framed against a clean, softly lit neutral white office background. The lighting is crisp and high-key, matching a bright, modern light-mode corporate software aesthetic with subtle cool slate and royal blue undertones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZswSopvwVnCAj53BpyimlZorfFCFrRHvigkoEZDYMa9A6zLGOwBIW_DImfjyHhEh90Z0oZy6cjd2is9xgkuavrxg9L5wDeaeSMIcLkld5MdWQmDdK-74qs39DMD4fSzkA4NXzXaLXJMbUMBCkQ85SRUt7eCxgClVuTLQUDPhph9aWjmhyAic5y3AvdrOOMb2gl2St_Wt-km5-emapvQ1zlv30_yAXyUVRTM1ftVc"/>
+</button>
+</div>
+</header>
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h1 class="text-headline-md font-headline-md text-on-surface">AP Insights</h1>
+<p class="text-body-md font-body-md text-text-secondary mt-1">Operational intelligence across invoice throughput, aging, and vendor concentration</p>
+</div>
+<button aria-busy="true" class="inline-flex items-center justify-center gap-2.5 min-h-[44px] px-5 rounded-lg bg-primary-container text-on-primary text-label-md font-label-md font-medium opacity-75 cursor-not-allowed shrink-0" disabled="" type="button">
+<span class="material-symbols-outlined text-lg animate-spin">progress_activity</span>
+<span>Generating Insights...</span>
+</button>
+</div>
+<div aria-live="polite" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-surface-container-low border border-border-strong text-on-surface" role="status">
+<span class="material-symbols-outlined text-primary-container text-xl animate-spin shrink-0">sync</span>
+<p class="text-body-md font-body-md text-on-surface">Analyzing AP summary, aging, and top-vendor data to generate operational insights...</p>
+</div>
+<section aria-label="AP Summary Loading">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="bg-surface-white border border-border-subtle rounded-2xl p-5 shadow-sm flex flex-col gap-3">
+<div class="h-3.5 w-28 rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-7 w-36 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3 w-24 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="bg-surface-white border border-border-subtle rounded-2xl p-5 shadow-sm flex flex-col gap-3">
+<div class="h-3.5 w-32 rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-7 w-28 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3 w-20 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="bg-surface-white border border-border-subtle rounded-2xl p-5 shadow-sm flex flex-col gap-3">
+<div class="h-3.5 w-24 rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-7 w-32 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3 w-28 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="bg-surface-white border border-border-subtle rounded-2xl p-5 shadow-sm flex flex-col gap-3">
+<div class="h-3.5 w-36 rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-7 w-24 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3 w-24 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<section aria-label="Top Vendors Loading" class="lg:col-span-5 bg-surface-white border border-border-subtle rounded-2xl p-6 shadow-sm flex flex-col gap-5">
+<div class="flex items-center justify-between">
+<div class="flex flex-col gap-2">
+<div class="h-5 w-32 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3.5 w-48 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="h-6 w-20 rounded-full bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="flex flex-col divide-y divide-border-subtle">
+<div class="py-3.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low skeleton-pulse shrink-0"></div>
+<div class="flex flex-col gap-1.5">
+<div class="h-4 w-36 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3 w-24 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+</div>
+<div class="h-4 w-20 rounded bg-surface-container skeleton-pulse"></div>
+</div>
+<div class="py-3.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low skeleton-pulse shrink-0"></div>
+<div class="flex flex-col gap-1.5">
+<div class="h-4 w-32 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3 w-20 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+</div>
+<div class="h-4 w-20 rounded bg-surface-container skeleton-pulse"></div>
+</div>
+<div class="py-3.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low skeleton-pulse shrink-0"></div>
+<div class="flex flex-col gap-1.5">
+<div class="h-4 w-40 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3 w-28 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+</div>
+<div class="h-4 w-20 rounded bg-surface-container skeleton-pulse"></div>
+</div>
+<div class="py-3.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low skeleton-pulse shrink-0"></div>
+<div class="flex flex-col gap-1.5">
+<div class="h-4 w-28 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3 w-24 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+</div>
+<div class="h-4 w-20 rounded bg-surface-container skeleton-pulse"></div>
+</div>
+<div class="pt-3.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low skeleton-pulse shrink-0"></div>
+<div class="flex flex-col gap-1.5">
+<div class="h-4 w-36 rounded bg-surface-container skeleton-pulse"></div>
+<div class="h-3 w-20 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+</div>
+<div class="h-4 w-20 rounded bg-surface-container skeleton-pulse"></div>
+</div>
+</div>
+</section>
+<section aria-label="Operational Insights Loading" class="lg:col-span-7 flex flex-col gap-4">
+<div class="bg-surface-white border border-border-subtle rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+<div class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low skeleton-pulse shrink-0"></div>
+<div class="h-5 w-48 rounded bg-surface-container skeleton-pulse"></div>
+</div>
+<div class="h-6 w-24 rounded-full bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="flex flex-col gap-2">
+<div class="h-4 w-full rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-4 w-5/6 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<div class="h-3.5 w-32 rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-9 w-28 rounded-lg bg-surface-container-low skeleton-pulse"></div>
+</div>
+</div>
+<div class="bg-surface-white border border-border-subtle rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+<div class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low skeleton-pulse shrink-0"></div>
+<div class="h-5 w-56 rounded bg-surface-container skeleton-pulse"></div>
+</div>
+<div class="h-6 w-20 rounded-full bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="flex flex-col gap-2">
+<div class="h-4 w-full rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-4 w-4/5 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<div class="h-3.5 w-28 rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-9 w-28 rounded-lg bg-surface-container-low skeleton-pulse"></div>
+</div>
+</div>
+<div class="bg-surface-white border border-border-subtle rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+<div class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low skeleton-pulse shrink-0"></div>
+<div class="h-5 w-44 rounded bg-surface-container skeleton-pulse"></div>
+</div>
+<div class="h-6 w-24 rounded-full bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="flex flex-col gap-2">
+<div class="h-4 w-full rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-4 w-3/4 rounded bg-surface-container-low skeleton-pulse"></div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<div class="h-3.5 w-36 rounded bg-surface-container-low skeleton-pulse"></div>
+<div class="h-9 w-28 rounded-lg bg-surface-container-low skeleton-pulse"></div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</body></html>

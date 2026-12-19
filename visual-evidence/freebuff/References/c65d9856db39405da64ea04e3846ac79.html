@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>InvoiAI - AP Delinquency Risk &amp; Overdue Stratification Deep-Dive</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- DM Sans Font -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#b8c3ff",
+            "surface-container-highest": "#dde1ff",
+            "border-strong": "#BFCBFF",
+            "tertiary-container": "#676c77",
+            "background": "#fbf8ff",
+            "on-tertiary-container": "#eaeefb",
+            "on-tertiary": "#ffffff",
+            "on-background": "#151a32",
+            "surface-container-low": "#f3f2ff",
+            "on-tertiary-fixed": "#171c25",
+            "error-container": "#ffdad6",
+            "error-bg": "#FDF1F2",
+            "on-error-container": "#93000a",
+            "border-subtle": "#DCE3F7",
+            "primary-fixed-dim": "#b8c3ff",
+            "surface": "#fbf8ff",
+            "error": "#ba1a1a",
+            "primary": "#0040db",
+            "surface-container-high": "#e5e6ff",
+            "warning-bg": "#FFF8E8",
+            "on-secondary": "#ffffff",
+            "on-primary-container": "#ededff",
+            "page-bg": "#F7F9FF",
+            "outline-variant": "#c4c5d8",
+            "inverse-surface": "#2a2f48",
+            "accent-mint": "#93F3CA",
+            "tertiary-fixed-dim": "#c2c6d3",
+            "surface-dim": "#d4d8f9",
+            "surface-bright": "#fbf8ff",
+            "inverse-on-surface": "#f0efff",
+            "on-secondary-container": "#fffbff",
+            "primary-fixed": "#dde1ff",
+            "error-text": "#B4232F",
+            "on-surface": "#151a32",
+            "on-primary": "#ffffff",
+            "surface-container": "#ececff",
+            "secondary-container": "#4866f5",
+            "text-secondary": "#5D6886",
+            "tertiary": "#4f545e",
+            "on-secondary-fixed-variant": "#0032c4",
+            "tertiary-fixed": "#dee2ef",
+            "on-tertiary-fixed-variant": "#424751",
+            "on-secondary-fixed": "#001159",
+            "success-text": "#0F6B4A",
+            "secondary-fixed-dim": "#b9c3ff",
+            "primary-container": "#315cf6",
+            "warning-text": "#8A5A00",
+            "on-surface-variant": "#434655",
+            "on-primary-fixed-variant": "#0036bc",
+            "outline": "#747687",
+            "on-primary-fixed": "#001355",
+            "success-bg": "#EFFAF4",
+            "surface-variant": "#dde1ff",
+            "on-error": "#ffffff",
+            "surface-tint": "#1a4ce8",
+            "surface-white": "#FFFFFF",
+            "secondary": "#294bdc",
+            "secondary-fixed": "#dee2ef",
+            "surface-container-lowest": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-2xl": "3rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["DM Sans"],
+            "body-lg": ["DM Sans"],
+            "body-sm": ["DM Sans"],
+            "headline-sm": ["DM Sans"],
+            "headline-lg-mobile": ["DM Sans"],
+            "title-md": ["DM Sans"],
+            "financial-amount-md": ["DM Sans"],
+            "title-sm": ["DM Sans"],
+            "financial-amount-lg": ["DM Sans"],
+            "label-md": ["DM Sans"],
+            "headline-md": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "label-sm": ["DM Sans"]
+          },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "financial-amount-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "financial-amount-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-page-bg text-on-surface font-body-md text-body-md antialiased min-h-full flex flex-col">
+<!-- Top Banner / Prototype Environment Notice -->
+<div class="bg-surface-container-high px-space-md py-1 text-center border-b border-border-subtle flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">info</span>
+<span class="font-label-sm text-label-sm text-text-secondary">Simulated Operations Session · ERP Synchronized (SAP S/4HANA live link active) · Ledger refreshed 8 mins ago</span>
+</div>
+<!-- Shared Component: TopNavBar -->
+<header class="bg-surface-white shadow-sm sticky top-0 z-40">
+<div class="max-w-[1720px] mx-auto px-space-md lg:px-space-lg h-16 flex items-center justify-between gap-4">
+<!-- Brand & Search cluster -->
+<div class="flex items-center gap-6 flex-1 max-w-xl">
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+</div>
+<span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold">InvoiAI</span>
+</div>
+<!-- Search Bar (on_left as specified) -->
+<div class="relative w-full max-w-sm hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+<input class="w-full pl-9 pr-4 py-1.5 bg-page-bg border border-border-subtle rounded-lg text-body-md font-body-md placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all" placeholder="Search vouchers, PO numbers, suppliers, tax IDs..." type="text"/>
+</div>
+</div>
+<!-- Navigation Links (Active: AP Aging) -->
+<nav class="hidden xl:flex items-center gap-1">
+<a class="px-3 py-2 rounded-lg font-label-md text-label-md bg-surface-container text-primary font-semibold flex items-center gap-1.5" href="#">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">analytics</span>
+          AP Aging
+        </a>
+<a class="px-3 py-2 rounded-lg font-label-md text-label-md text-text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" href="#">
+          Invoices
+        </a>
+<a class="px-3 py-2 rounded-lg font-label-md text-label-md text-text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" href="#">
+          Approval Queue
+        </a>
+<a class="px-3 py-2 rounded-lg font-label-md text-label-md text-text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" href="#">
+          Vendor Management
+        </a>
+<a class="px-3 py-2 rounded-lg font-label-md text-label-md text-text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" href="#">
+          Audit Dossiers
+        </a>
+</nav>
+<!-- Trailing Action Buttons & Profile -->
+<div class="flex items-center gap-3">
+<button class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border-subtle bg-surface-white text-on-surface font-label-md text-label-md hover:bg-page-bg transition-all shadow-xs">
+<span class="material-symbols-outlined text-base text-text-secondary">picture_as_pdf</span>
+          Export Delinquency Dossier (.pdf)
+        </button>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-secondary transition-all shadow-sm">
+<span class="material-symbols-outlined text-base">phone_in_talk</span>
+          Schedule Vendor Intervention Call
+        </button>
+<div class="h-6 w-px bg-border-subtle hidden sm:block"></div>
+<button class="flex items-center gap-2 p-1 rounded-full hover:bg-surface-container-low transition-colors" title="Finance Controller Profile Avatar">
+<img alt="Finance Controller Profile Avatar" class="w-8 h-8 rounded-full border border-border-strong object-cover" data-alt="A distinguished professional senior finance controller wearing business formal attire in a modern glass corporate headquarters. High-key natural office lighting accents clean architectural lines, captured in a polished editorial style with soft cool blue tones and deep corporate navy accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP__HP8tfqSsbcY9RAIXstTBqfs_4jbhGY_nE0wHAjm0GIvplnj3mtKJUqylh1SSfgMwvbTTjP6AgZtdv8hkmxItznaaP2lf-1DZXoTMaxlpUKRmPJ5Y96Fv-MxPc8xIInvRXRA7pzu8lZY_3hjAisjaq0weuuJK9i-WRu93VFmvY3ERNsIYQsc2dT-HvwdHRwcLSZDj3xuQXr0YYUp76YQWsQr6N-49CipOZrUys"/>
+</button>
+</div>
+</div>
+</header>
+<!-- Main View Container -->
+<main class="flex-1 max-w-[1720px] w-full mx-auto px-space-md lg:px-space-lg py-space-lg space-y-6">
+<!-- Breadcrumbs -->
+<nav aria-label="Breadcrumb" class="flex items-center space-x-2 text-text-secondary font-label-md text-label-md">
+<a class="hover:text-primary transition-colors" href="#">Operations</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Reports</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">AP Aging &amp; Cash Commitments</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-on-surface font-semibold">Delinquency &amp; Dispute Deep-Dive</span>
+</nav>
+<!-- Page Header (PageHeading) -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-border-subtle">
+<div class="space-y-1">
+<div class="flex items-center gap-2.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">AP Delinquency &amp; Dispute Risk Stratification</h1>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-error-bg text-error-text font-semibold border border-error-container">
+<span class="w-1.5 h-1.5 rounded-full bg-error-text animate-pulse"></span>
+            Critical Attention
+          </span>
+</div>
+<p class="font-body-md text-body-md text-text-secondary max-w-4xl">
+          In-depth analysis of €148,250.00 overdue payables across 14 flagged vouchers, vendor credit stops, and root-cause resolution workflows.
+        </p>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<a class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border-subtle bg-surface-white font-label-md text-label-md text-text-secondary hover:text-on-surface hover:bg-surface-container-low transition-all" href="#">
+<span class="material-symbols-outlined text-base">arrow_back</span>
+          Back to Consolidated Aging
+        </a>
+</div>
+</div>
+<!-- Stats Row: 4 Metric Cards (Stats component, style: outlined) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Metric 1: Overdue Payables (>30D) -->
+<div class="bg-surface-white rounded-xl border-2 border-error-container p-4 shadow-xs relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-label-md text-label-md text-text-secondary">Overdue Payables (&gt;30D)</span>
+<span class="p-1 rounded-md bg-error-bg text-error-text">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">warning</span>
+</span>
+</div>
+<div class="mt-2">
+<div class="font-financial-amount-lg text-financial-amount-lg text-error-text font-bold">€148,250.00</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-error-bg text-error-text font-bold">+11.9% AP</span>
+<span class="font-body-sm text-body-sm text-text-secondary">14 Flagged Vouchers across 4 vendors</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-error-text h-full rounded-full" style="width: 78%"></div>
+</div>
+</div>
+<!-- Metric 2: Severe Delinquency (>60D) -->
+<div class="bg-surface-white rounded-xl border border-border-subtle p-4 shadow-xs flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-label-md text-label-md text-text-secondary">Severe Delinquency (&gt;60D)</span>
+<span class="p-1 rounded-md bg-warning-bg text-warning-text">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">report_problem</span>
+</span>
+</div>
+<div class="mt-2">
+<div class="font-financial-amount-lg text-financial-amount-lg text-warning-text font-bold">€53,750.00</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-warning-bg text-warning-text font-bold">+36.2% sum</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Critical credit hold risk</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-warning-text h-full rounded-full" style="width: 36%"></div>
+</div>
+</div>
+<!-- Metric 3: Disputed / Hold Volume -->
+<div class="bg-surface-white rounded-xl border border-border-subtle p-4 shadow-xs flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-label-md text-label-md text-text-secondary">Disputed / Hold Volume</span>
+<span class="p-1 rounded-md bg-surface-container text-primary">
+<span class="material-symbols-outlined text-lg">gavel</span>
+</span>
+</div>
+<div class="mt-2">
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface font-bold">€84,400.00</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-primary font-bold">3 vouchers</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Pricing/goods variance holds</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 57%"></div>
+</div>
+</div>
+<!-- Metric 4: Weighted Avg Overdue Days -->
+<div class="bg-surface-white rounded-xl border border-border-subtle p-4 shadow-xs flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-label-md text-label-md text-text-secondary">Weighted Avg Overdue Days</span>
+<span class="p-1 rounded-md bg-surface-container-high text-on-surface-variant">
+<span class="material-symbols-outlined text-lg">schedule</span>
+</span>
+</div>
+<div class="mt-2">
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface font-bold">42.8 Days</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-error-bg text-error-text font-bold">+6.2 days</span>
+<span class="font-body-sm text-body-sm text-text-secondary">vs. previous 30-day cycle</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-outline h-full rounded-full" style="width: 62%"></div>
+</div>
+</div>
+</div>
+<!-- Section: Delinquency Stratification & Root Cause Matrix -->
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">splitscreen</span>
+          Delinquency Stratification by Aging Category &amp; Root Cause
+        </h2>
+<span class="font-label-md text-label-md text-text-secondary">Aggregated by internal tolerance thresholds</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Stratum 1: 31-60D -->
+<div class="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-xs hover:border-primary transition-all flex flex-col justify-between group">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md font-semibold text-secondary">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+                31–60 Days (Approaching Tolerance)
+              </span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface font-medium">18 invoices</span>
+</div>
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface font-bold">€94,500.00</div>
+<div class="mt-3 pt-3 border-t border-border-subtle">
+<div class="font-label-sm text-label-sm text-text-secondary">Primary Root Cause:</div>
+<div class="font-body-md text-body-md text-on-surface mt-0.5 font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-secondary">inventory_2</span>
+                Goods receipt delay &amp; 3-way match variance
+              </div>
+</div>
+</div>
+<div class="mt-4 flex items-center justify-between text-body-sm font-body-sm text-text-secondary">
+<span>Remediation SLA: 48h</span>
+<span class="text-primary group-hover:translate-x-0.5 transition-transform font-medium flex items-center gap-0.5">Filter items <span class="material-symbols-outlined text-sm">arrow_forward</span></span>
+</div>
+</div>
+<!-- Stratum 2: 61-90D -->
+<div class="bg-surface-white rounded-xl border border-warning-text/40 bg-warning-bg/10 p-5 shadow-xs hover:border-warning-text transition-all flex flex-col justify-between group">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md font-semibold text-warning-text">
+<span class="w-2.5 h-2.5 rounded-full bg-warning-text"></span>
+                61–90 Days (Tolerance Hold)
+              </span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-warning-bg text-warning-text font-semibold border border-warning-text/30">8 invoices</span>
+</div>
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface font-bold">€38,250.00</div>
+<div class="mt-3 pt-3 border-t border-border-subtle">
+<div class="font-label-sm text-label-sm text-text-secondary">Primary Root Cause:</div>
+<div class="font-body-md text-body-md text-on-surface mt-0.5 font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-warning-text">request_quote</span>
+                Unit rate mismatch &amp; missing vendor credit notes
+              </div>
+</div>
+</div>
+<div class="mt-4 flex items-center justify-between text-body-sm font-body-sm text-text-secondary">
+<span class="text-warning-text font-medium">Credit Hold Alert Active</span>
+<span class="text-warning-text group-hover:translate-x-0.5 transition-transform font-semibold flex items-center gap-0.5">Filter items <span class="material-symbols-outlined text-sm">arrow_forward</span></span>
+</div>
+</div>
+<!-- Stratum 3: 90+D -->
+<div class="bg-surface-white rounded-xl border border-error-text/40 bg-error-bg/10 p-5 shadow-xs hover:border-error-text transition-all flex flex-col justify-between group">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1.5 font-label-md text-label-md font-semibold text-error-text">
+<span class="w-2.5 h-2.5 rounded-full bg-error-text"></span>
+                90+ Days (Credit Dispute &amp; Blocked)
+              </span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-error-bg text-error-text font-bold border border-error-text/30">4 invoices</span>
+</div>
+<div class="font-financial-amount-lg text-financial-amount-lg text-on-surface font-bold">€15,500.00</div>
+<div class="mt-3 pt-3 border-t border-border-subtle">
+<div class="font-label-sm text-label-sm text-text-secondary">Primary Root Cause:</div>
+<div class="font-body-md text-body-md text-on-surface mt-0.5 font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-error-text">policy</span>
+                Compliance VAT expiration &amp; unresolved legal dispute
+              </div>
+</div>
+</div>
+<div class="mt-4 flex items-center justify-between text-body-sm font-body-sm text-text-secondary">
+<span class="text-error-text font-bold">Legal Escalation Enforced</span>
+<span class="text-error-text group-hover:translate-x-0.5 transition-transform font-semibold flex items-center gap-0.5">Filter items <span class="material-symbols-outlined text-sm">arrow_forward</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Grid: Detailed Table Dossier + Right Rail -->
+<div class="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
+<!-- Left / Center: Table & Filtering (3 cols on xl) -->
+<div class="xl:col-span-3 space-y-4">
+<div class="bg-surface-white rounded-xl border border-border-subtle shadow-xs overflow-hidden">
+<!-- Table Controls Header -->
+<div class="p-4 lg:p-5 border-b border-border-subtle space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">High-Risk &amp; Overdue Payables Dossier</h3>
+<p class="font-body-sm text-body-sm text-text-secondary">Individual itemized vouchers with active flags, dispute blockers, and remediation paths</p>
+</div>
+<!-- Live search in table -->
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-base">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 bg-page-bg border border-border-subtle rounded-lg text-body-sm font-body-sm placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Filter records..." type="text"/>
+</div>
+</div>
+<!-- Segmented Pill Filters & Selects -->
+<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+<!-- Bucket Filters -->
+<div class="inline-flex p-1 bg-surface-container rounded-lg border border-border-subtle">
+<button class="px-3 py-1 rounded-md font-label-sm text-label-sm font-semibold bg-surface-white text-primary shadow-xs">
+                  All Overdue (14)
+                </button>
+<button class="px-3 py-1 rounded-md font-label-sm text-label-sm font-medium text-text-secondary hover:text-on-surface transition-colors">
+                  31-60D (8)
+                </button>
+<button class="px-3 py-1 rounded-md font-label-sm text-label-sm font-medium text-text-secondary hover:text-on-surface transition-colors">
+                  61-90D (4)
+                </button>
+<button class="px-3 py-1 rounded-md font-label-sm text-label-sm font-medium text-text-secondary hover:text-on-surface transition-colors">
+                  90D+ (2)
+                </button>
+</div>
+<!-- Root Cause Dropdown & Quick Batch -->
+<div class="flex items-center gap-2">
+<div class="relative">
+<select class="appearance-none pl-3 pr-8 py-1.5 bg-surface-white border border-border-subtle rounded-lg text-body-sm font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
+<option selected="">All Causes</option>
+<option>Matching Hold</option>
+<option>Tax/Compliance Block</option>
+<option>Pricing Variance</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline text-sm pointer-events-none">expand_more</span>
+</div>
+<button class="p-1.5 border border-border-subtle rounded-lg text-text-secondary hover:text-on-surface hover:bg-page-bg transition-colors" title="Export current view">
+<span class="material-symbols-outlined text-lg">download</span>
+</button>
+<button class="p-1.5 border border-border-subtle rounded-lg text-text-secondary hover:text-on-surface hover:bg-page-bg transition-colors" title="Customize columns">
+<span class="material-symbols-outlined text-lg">view_column</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Responsive Table Container -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-text-secondary font-label-sm text-label-sm border-b border-border-subtle uppercase tracking-wider">
+<th class="py-3 px-4" scope="col">Supplier &amp; Contact</th>
+<th class="py-3 px-4" scope="col">Voucher &amp; PO #</th>
+<th class="py-3 px-4" scope="col">Aging Bucket</th>
+<th class="py-3 px-4 text-right" scope="col">Gross Overdue</th>
+<th class="py-3 px-4" scope="col">Root Cause / Risk Signal</th>
+<th class="py-3 px-4" scope="col">Escalation Status</th>
+<th class="py-3 px-4 text-center" scope="col">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-subtle font-body-sm text-body-sm">
+<!-- Row 1: Meridian Advisory Group -->
+<tr class="hover:bg-page-bg/80 transition-colors bg-error-bg/15">
+<td class="py-3.5 px-4">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Meridian Advisory Group</div>
+<div class="text-text-secondary font-body-sm text-xs">billing@meridian-adv.co.uk</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-financial-amount-md text-financial-amount-md font-mono text-on-surface">GB-MAG-41092</div>
+<div class="text-text-secondary text-xs">PO: <span class="italic text-text-secondary">Non-PO (SOW-88)</span></div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label-sm text-label-sm bg-error-bg text-error-text font-bold border border-error-container">
+                      90+ Days
+                    </span>
+<div class="text-error-text font-medium text-xs mt-0.5">112 days overdue</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="font-financial-amount-md text-financial-amount-md text-on-surface font-bold">€60,000.00</div>
+<div class="text-xs text-text-secondary">EUR Net 30</div>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<div class="flex items-start gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-base text-error-text shrink-0 mt-0.5">lock</span>
+<span class="font-medium text-error-text">Compliance Block: UK cross-border VAT exemption expired</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface font-medium border border-border-strong">
+<span class="w-1.5 h-1.5 rounded-full bg-error-text"></span>
+                      Legal/Tax Review
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-center whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold hover:bg-secondary transition-colors">
+                        Resolve Tax Block
+                      </button>
+<button class="p-1 rounded text-text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Continental Cloud AG -->
+<tr class="hover:bg-page-bg/80 transition-colors">
+<td class="py-3.5 px-4">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Continental Cloud AG</div>
+<div class="text-text-secondary font-body-sm text-xs">enterprise@cont-cloud.de</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-financial-amount-md text-financial-amount-md font-mono text-on-surface">CC-CLOUD-9092</div>
+<div class="text-text-secondary text-xs">PO #PO-90041</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container text-secondary font-semibold">
+                      31–60 Days
+                    </span>
+<div class="text-text-secondary text-xs mt-0.5">48 days overdue</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="font-financial-amount-md text-financial-amount-md text-on-surface font-bold">€42,150.00</div>
+<div class="text-xs text-text-secondary">EUR Net 45</div>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<div class="flex items-start gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-base text-warning-text shrink-0 mt-0.5">price_change</span>
+<span>Cold Storage Unit Rate Variance (+€4,200 tolerance exceeded)</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface font-medium border border-border-strong">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      Buyer Outreach
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-center whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded border border-primary text-primary font-label-sm text-label-sm font-semibold hover:bg-surface-container transition-colors">
+                        Inspect Match
+                      </button>
+<button class="p-1 rounded text-text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: CoolTech Infra Corp -->
+<tr class="hover:bg-page-bg/80 transition-colors">
+<td class="py-3.5 px-4">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">CoolTech Infra Corp</div>
+<div class="text-text-secondary font-body-sm text-xs">ap-invoices@cooltech-infra.nl</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-financial-amount-md text-financial-amount-md font-mono text-on-surface">NL-CT-8812</div>
+<div class="text-text-secondary text-xs">PO #PO-87211</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container text-secondary font-semibold">
+                      31–60 Days
+                    </span>
+<div class="text-text-secondary text-xs mt-0.5">39 days overdue</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="font-financial-amount-md text-financial-amount-md text-on-surface font-bold">€12,000.00</div>
+<div class="text-xs text-text-secondary">EUR Net 30</div>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<div class="flex items-start gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-base text-text-secondary shrink-0 mt-0.5">local_shipping</span>
+<span>Missing Signed Delivery Note (Goods Receipt not logged in SAP)</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface font-medium border border-border-strong">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                      Warehouse Followup
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-center whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded border border-primary text-primary font-label-sm text-label-sm font-semibold hover:bg-surface-container transition-colors">
+                        Log Receipt
+                      </button>
+<button class="p-1 rounded text-text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Apex Industrial Robotics (Credit Stop Alert) -->
+<tr class="hover:bg-page-bg/80 transition-colors bg-warning-bg/20">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Apex Industrial Robotics</span>
+<span class="material-symbols-outlined text-error-text text-base" title="Imminent Credit Stop">block</span>
+</div>
+<div class="text-text-secondary font-body-sm text-xs">dunning@apexrobotics.com</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-financial-amount-md text-financial-amount-md font-mono text-on-surface">US-AIR-5541</div>
+<div class="text-text-secondary text-xs">PO #PO-84190</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label-sm text-label-sm bg-warning-bg text-warning-text font-bold border border-warning-text/30">
+                      61–90 Days
+                    </span>
+<div class="text-warning-text font-semibold text-xs mt-0.5">68 days overdue</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="font-financial-amount-md text-financial-amount-md text-warning-text font-bold">€24,400.00</div>
+<div class="text-xs text-text-secondary">EUR Net 30</div>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<div class="flex items-start gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-base text-error-text shrink-0 mt-0.5">warning</span>
+<span class="font-semibold text-warning-text">Vendor threatened credit stop on spare part deliveries</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-error-bg text-error-text font-bold border border-error-container">
+<span class="w-1.5 h-1.5 rounded-full bg-error-text"></span>
+                      Executive Escalation
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-center whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold hover:bg-secondary transition-colors">
+                        Prioritize Wire
+                      </button>
+<button class="p-1 rounded text-text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Nordic Freight Solutions -->
+<tr class="hover:bg-page-bg/80 transition-colors">
+<td class="py-3.5 px-4">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Nordic Freight Solutions</div>
+<div class="text-text-secondary font-body-sm text-xs">accounts@nordic-freight.se</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-financial-amount-md text-financial-amount-md font-mono text-on-surface">SE-NFS-9102</div>
+<div class="text-text-secondary text-xs">PO #PO-88219</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container text-secondary font-semibold">
+                      31–60 Days
+                    </span>
+<div class="text-text-secondary text-xs mt-0.5">34 days overdue</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="font-financial-amount-md text-financial-amount-md text-on-surface font-bold">€7,500.00</div>
+<div class="text-xs text-text-secondary">EUR Net 30</div>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<div class="flex items-start gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-base text-text-secondary shrink-0 mt-0.5">difference</span>
+<span>Fuel surcharge variance not pre-approved in carrier contract</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface font-medium border border-border-strong">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                      Awaiting Credit Note
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-center whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded border border-primary text-primary font-label-sm text-label-sm font-semibold hover:bg-surface-container transition-colors">
+                        View Note
+                      </button>
+<button class="p-1 rounded text-text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Zeiss Optronics GmbH -->
+<tr class="hover:bg-page-bg/80 transition-colors">
+<td class="py-3.5 px-4">
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Zeiss Optronics GmbH</div>
+<div class="text-text-secondary font-body-sm text-xs">trade-invoices@zeiss-optronics.de</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-financial-amount-md text-financial-amount-md font-mono text-on-surface">DE-ZEISS-2026</div>
+<div class="text-text-secondary text-xs">PO #PO-882190</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label-sm text-label-sm bg-warning-bg text-warning-text font-bold border border-warning-text/30">
+                      61–90 Days
+                    </span>
+<div class="text-warning-text font-semibold text-xs mt-0.5">74 days overdue</div>
+</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<div class="font-financial-amount-md text-financial-amount-md text-on-surface font-bold">€2,200.00</div>
+<div class="text-xs text-text-secondary">EUR Net 60</div>
+</td>
+<td class="py-3.5 px-4 max-w-xs">
+<div class="flex items-start gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-base text-warning-text shrink-0 mt-0.5">verified_user</span>
+<span>Dual-Use Export paperwork missing from shipment manifest</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface font-medium border border-border-strong">
+<span class="w-1.5 h-1.5 rounded-full bg-warning-text"></span>
+                      Compliance Review
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-center whitespace-nowrap">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded border border-primary text-primary font-label-sm text-label-sm font-semibold hover:bg-surface-container transition-colors">
+                        Clear Hold
+                      </button>
+<button class="p-1 rounded text-text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer Pagination & Summary -->
+<div class="p-4 bg-surface-white border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-3 font-body-sm text-body-sm text-text-secondary">
+<div>
+              Showing <span class="font-medium text-on-surface">6</span> of <span class="font-medium text-on-surface">14</span> flagged overdue payables
+            </div>
+<div class="flex items-center gap-1">
+<button class="px-2 py-1 border border-border-subtle rounded text-text-secondary hover:bg-page-bg disabled:opacity-50" disabled="">Previous</button>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-semibold">1</button>
+<button class="px-2.5 py-1 rounded text-on-surface hover:bg-page-bg">2</button>
+<button class="px-2.5 py-1 rounded text-on-surface hover:bg-page-bg">3</button>
+<button class="px-2 py-1 border border-border-subtle rounded text-on-surface hover:bg-page-bg">Next</button>
+</div>
+</div>
+</div>
+<!-- Remediation Workflow Quick Actions Bento -->
+<div class="bg-surface-container-low rounded-xl p-4 border border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-white flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-xl">tune</span>
+</div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface font-semibold">Automated Batch Remediation Pipeline</div>
+<div class="font-body-sm text-body-sm text-text-secondary">Execute 3 pre-cleared tolerance overrides or send bulk supplier statement reconciliation requests.</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<button class="px-3 py-1.5 rounded-lg border border-border-strong bg-surface-white text-on-surface font-label-md text-label-md hover:bg-page-bg transition-colors shadow-xs">
+              Bulk Vendor Reconciliation
+            </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-secondary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary transition-colors shadow-sm">
+              Trigger AI Match Reconciliation
+            </button>
+</div>
+</div>
+</div>
+<!-- Right Rail / Sidebar Widgets (1 col on xl) -->
+<div class="space-y-6">
+<!-- Widget 1: Vendor Credit Stop Warning (Apex Robotics) -->
+<div class="bg-surface-white rounded-xl border-2 border-error-text shadow-sm p-4 relative overflow-hidden">
+<div class="absolute top-0 right-0 bg-error-text text-on-primary text-[10px] font-bold px-2 py-0.5 rounded-bl uppercase tracking-wider">
+            Critical Risk
+          </div>
+<div class="flex items-start gap-3">
+<div class="p-2 bg-error-bg rounded-lg text-error-text shrink-0">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">error</span>
+</div>
+<div class="space-y-1">
+<h4 class="font-title-sm text-title-sm font-bold text-on-surface">Vendor Credit Stop Warning</h4>
+<p class="font-body-sm text-body-sm text-text-secondary">Apex Industrial Robotics triggered formal Dunning Stage 3 notice.</p>
+</div>
+</div>
+<div class="mt-4 p-3 bg-error-bg/30 rounded-lg border border-error-container space-y-2">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-text-secondary font-medium">Countdown to stop:</span>
+<span class="text-error-text font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-base">timer</span>
+                3 Business Days
+              </span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-text-secondary font-medium">Impact Area:</span>
+<span class="text-on-surface font-semibold">Assembly Line Spare Parts</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-text-secondary font-medium">Overdue Balance:</span>
+<span class="font-financial-amount-md text-financial-amount-md font-bold text-error-text">€24,400.00</span>
+</div>
+</div>
+<div class="mt-4 space-y-2">
+<button class="w-full py-2 px-3 rounded-lg bg-error-text text-on-primary font-label-md text-label-md font-semibold hover:bg-error transition-all shadow-xs flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-base">compare_arrows</span>
+              Authorize Fast-Track Wire
+            </button>
+<button class="w-full py-2 px-3 rounded-lg border border-border-subtle bg-surface-white font-label-md text-label-md text-on-surface hover:bg-page-bg transition-all flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-base text-text-secondary">headset_mic</span>
+              Contact Supplier AP Desk
+            </button>
+</div>
+</div>
+<!-- Widget 2: Root Cause Pareto Breakdown -->
+<div class="bg-surface-white rounded-xl border border-border-subtle shadow-xs p-5 space-y-4">
+<div class="flex items-center justify-between">
+<h4 class="font-title-sm text-title-sm font-bold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-base">pie_chart</span>
+              Root Cause Pareto Breakdown
+            </h4>
+<span class="font-label-sm text-label-sm text-text-secondary">€148.2k Total</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary">
+            Leading operational blockers delaying voucher liquidation across current delinquency strata:
+          </p>
+<!-- Micro-Bar 1: Match Variance (45%) -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="font-medium text-on-surface flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary"></span>
+                Match Variance (PO / Invoice)
+              </span>
+<span class="font-semibold text-on-surface">45% <span class="text-xs font-normal text-text-secondary">(€66.7k)</span></span>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 45%"></div>
+</div>
+</div>
+<!-- Micro-Bar 2: Missing Evidence (30%) -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="font-medium text-on-surface flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-secondary-container"></span>
+                Missing Delivery / GR Docs
+              </span>
+<span class="font-semibold text-on-surface">30% <span class="text-xs font-normal text-text-secondary">(€44.5k)</span></span>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-secondary-container h-full rounded-full" style="width: 30%"></div>
+</div>
+</div>
+<!-- Micro-Bar 3: Compliance/Tax (25%) -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="font-medium text-on-surface flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-sm bg-error-text"></span>
+                Compliance &amp; Tax Blocks
+              </span>
+<span class="font-semibold text-on-surface">25% <span class="text-xs font-normal text-text-secondary">(€37.0k)</span></span>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+<div class="bg-error-text h-full rounded-full" style="width: 25%"></div>
+</div>
+</div>
+<div class="p-3 bg-page-bg rounded-lg border border-border-subtle text-xs text-text-secondary space-y-1">
+<div class="font-semibold text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-primary">auto_awesome</span>
+              AI Root Cause Recommendation
+            </div>
+<p>Directing buyers to auto-confirm goods receipt on PO-90041 will immediately release €42,150.00 from the 31-60D bucket.</p>
+</div>
+</div>
+<!-- Widget 3: Cash Commitment Outlook Mini-Card -->
+<div class="bg-surface-white rounded-xl border border-border-subtle shadow-xs p-5 space-y-3">
+<div class="flex items-center justify-between">
+<h4 class="font-title-sm text-title-sm font-bold text-on-surface">Treasury Cash Impact</h4>
+<span class="material-symbols-outlined text-text-secondary text-lg">account_balance</span>
+</div>
+<div class="text-body-sm font-body-sm text-text-secondary">
+            Estimated weekly liquidity required to clear critical holds before supplier disruption:
+          </div>
+<div class="space-y-2 pt-1 font-body-sm">
+<div class="flex items-center justify-between py-1.5 border-b border-border-subtle">
+<span class="text-on-surface">Immediate (Next 72h)</span>
+<span class="font-financial-amount-md text-financial-amount-md font-bold text-error-text">€24,400.00</span>
+</div>
+<div class="flex items-center justify-between py-1.5 border-b border-border-subtle">
+<span class="text-on-surface">Current Week (W11)</span>
+<span class="font-financial-amount-md text-financial-amount-md font-semibold text-on-surface">€54,150.00</span>
+</div>
+<div class="flex items-center justify-between py-1.5">
+<span class="text-on-surface">Subsequent Cycle (W12)</span>
+<span class="font-financial-amount-md text-financial-amount-md font-semibold text-text-secondary">€69,700.00</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Global Footer -->
+<footer class="bg-surface-white border-t border-border-subtle mt-12 py-6">
+<div class="max-w-[1720px] mx-auto px-space-md lg:px-space-lg flex flex-col md:flex-row items-center justify-between gap-4 font-body-sm text-body-sm text-text-secondary">
+<div class="flex items-center gap-3">
+<span class="font-headline-sm text-sm tracking-tight text-on-surface font-bold">InvoiAI</span>
+<span>·</span>
+<span>Autonomous Accounts Payable &amp; Working Capital Intelligence</span>
+<span>·</span>
+<span class="text-xs">Security: ISO 27001 &amp; SOC2 Type II Certified</span>
+</div>
+<div class="flex items-center gap-6">
+<a class="hover:text-primary transition-colors" href="#">Audit Log</a>
+<a class="hover:text-primary transition-colors" href="#">ERP Integration Settings</a>
+<a class="hover:text-primary transition-colors" href="#">Vendor Portal</a>
+<a class="hover:text-primary transition-colors" href="#">Help &amp; Documentation</a>
+</div>
+</div>
+</footer>
+</body></html>

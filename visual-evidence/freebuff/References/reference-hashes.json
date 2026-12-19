@@ -1,0 +1,426 @@
+{
+  "source": "/home/developer/stitch-recovery/screens/ (manifest docs/product-audit/visual-evidence/stitch-manifest.json)",
+  "stitch_project": "2880789520122948086",
+  "references": [
+    {
+      "screen_id": "ac91982621e9406398fd80842be7feb3",
+      "title": "AP Reports & Aging Insights",
+      "declared": {
+        "w": 2560,
+        "h": 3902
+      },
+      "image": {
+        "path": "screens/ac91982621e9406398fd80842be7feb3/ac91982621e9406398fd80842be7feb3.png",
+        "bytes": 921328,
+        "w": 2560,
+        "h": 3902,
+        "sha256": "54f2196a69a4eb50548bb3b6c508582c4f9757dce33f6219d5d190d7cfebad65"
+      },
+      "html": {
+        "path": "screens/ac91982621e9406398fd80842be7feb3/ac91982621e9406398fd80842be7feb3.html",
+        "bytes": 47716,
+        "sha256": "f35a1400a5be57603049fa8ae7ca858b00eaca5f880691d9ef6098a86350f837"
+      }
+    },
+    {
+      "screen_id": "d30f6953f6e14f9dbdc9de938edd511b",
+      "title": "Payment Instructions & Manual Status Handoff",
+      "declared": {
+        "w": 2560,
+        "h": 3874
+      },
+      "image": {
+        "path": "screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.png",
+        "bytes": 1041734,
+        "w": 2560,
+        "h": 3874,
+        "sha256": "6931552ce5d9b9301d109fdebaeef8a89448e1e32647e99b417c9f922630bb96"
+      },
+      "html": {
+        "path": "screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.html",
+        "bytes": 45335,
+        "sha256": "bc58b8843169536fac353c5801893510536784e2f1ffc77db67dc3a1ed2221ec"
+      }
+    },
+    {
+      "screen_id": "52ac51b313274fa49ff1878e0a120b33",
+      "title": "Payment Instructions - SEPA XML Export & Batch Modal",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "image": {
+        "path": "screens/52ac51b313274fa49ff1878e0a120b33/52ac51b313274fa49ff1878e0a120b33.png",
+        "bytes": 462665,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "e8326c23fb98961eeb795a33c5278dbdb0c2bc4a710157b5f18ab3d134d84cab"
+      },
+      "html": {
+        "path": "screens/52ac51b313274fa49ff1878e0a120b33/52ac51b313274fa49ff1878e0a120b33.html",
+        "bytes": 45598,
+        "sha256": "9d382939ab7019ee9d51c6cab6cabaef31a0227d82c27b1a58f7c759c2da1657"
+      }
+    },
+    {
+      "screen_id": "cc8883981d734063982fe84f414ac16e",
+      "title": "Accounting Integrations & ERP Sync Hub",
+      "declared": {
+        "w": 2560,
+        "h": 5212
+      },
+      "image": {
+        "path": "screens/cc8883981d734063982fe84f414ac16e/cc8883981d734063982fe84f414ac16e.png",
+        "bytes": 1431085,
+        "w": 2560,
+        "h": 5212,
+        "sha256": "ed017ec6a2abb1fc1bee9f3379c076633c95f2ed6c252ec853e0e124ca0e3bfc"
+      },
+      "html": {
+        "path": "screens/cc8883981d734063982fe84f414ac16e/cc8883981d734063982fe84f414ac16e.html",
+        "bytes": 59505,
+        "sha256": "1bb45271254acef1d919b0b4a129ee55ee2ccc084354cf1d00641ba16df5c2ea"
+      }
+    },
+    {
+      "screen_id": "7ee2ae4f0c0541d99b657b651406e698",
+      "title": "Accounting Integrations - Connect Provider Modal",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "image": {
+        "path": "screens/7ee2ae4f0c0541d99b657b651406e698/7ee2ae4f0c0541d99b657b651406e698.png",
+        "bytes": 504928,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "a2e41891c0ab461d82a7d6b22fd6868695d1662b14f8b852261c04ffa3c48f37"
+      },
+      "html": {
+        "path": "screens/7ee2ae4f0c0541d99b657b651406e698/7ee2ae4f0c0541d99b657b651406e698.html",
+        "bytes": 41385,
+        "sha256": "ecae2bfd9906d0312fcfd41d0401d6216920f3945d7747176bffa353e8503912"
+      }
+    },
+    {
+      "screen_id": "ed59b842d273440581a073f76daba3ec",
+      "title": "Accounting Integrations - Sync Error & Bill Recovery",
+      "declared": {
+        "w": 2560,
+        "h": 3938
+      },
+      "image": {
+        "path": "screens/ed59b842d273440581a073f76daba3ec/ed59b842d273440581a073f76daba3ec.png",
+        "bytes": 1099556,
+        "w": 2560,
+        "h": 3938,
+        "sha256": "76586d37b0f5c0e5c0437a7d4e921d0821b8e6d592a6a0c071a7b0a86d7b175f"
+      },
+      "html": {
+        "path": "screens/ed59b842d273440581a073f76daba3ec/ed59b842d273440581a073f76daba3ec.html",
+        "bytes": 58468,
+        "sha256": "50c4d90dd568ba6f864131c22d98d1d62d882116d00f31ed720c924c754d2ea2"
+      }
+    },
+    {
+      "screen_id": "f751d97c776241e2b76b916134090026",
+      "title": "Accounting Integrations - Sync In Progress & Live Logs",
+      "declared": {
+        "w": 2560,
+        "h": 2520
+      },
+      "image": {
+        "path": "screens/f751d97c776241e2b76b916134090026/f751d97c776241e2b76b916134090026.png",
+        "bytes": 770256,
+        "w": 2560,
+        "h": 2520,
+        "sha256": "f7987139365fd519fe0d1ec8b8bf8e75314a752e214b49c615cf81afce85ac31"
+      },
+      "html": {
+        "path": "screens/f751d97c776241e2b76b916134090026/f751d97c776241e2b76b916134090026.html",
+        "bytes": 47529,
+        "sha256": "6ed5c9b2660b74e7b79f9ef1fa9e92db6324c96f1a21a0756663cbeb754877af"
+      }
+    },
+    {
+      "screen_id": "1e517e3b5690435e89d84f606d6173d2",
+      "title": "Payment Instructions - Record Banking Status Handoff",
+      "declared": {
+        "w": 2560,
+        "h": 3970
+      },
+      "image": {
+        "path": "screens/1e517e3b5690435e89d84f606d6173d2/1e517e3b5690435e89d84f606d6173d2.png",
+        "bytes": 969494,
+        "w": 2560,
+        "h": 3970,
+        "sha256": "ca9bd96b4bab4a04c4300dc8b57bbdec7496fe16542233ca67e26fa2f289ae7e"
+      },
+      "html": {
+        "path": "screens/1e517e3b5690435e89d84f606d6173d2/1e517e3b5690435e89d84f606d6173d2.html",
+        "bytes": 43225,
+        "sha256": "2733b2bfee572d9a239e8db5c8382dc9ef39cffafe0da9a2f9fa736eb93314cc"
+      }
+    },
+    {
+      "screen_id": "45b708a27b0b415baa284254a7b62e03",
+      "title": "Payment Instructions - SEPA XML Compiling & In-Progress",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "image": {
+        "path": "screens/45b708a27b0b415baa284254a7b62e03/45b708a27b0b415baa284254a7b62e03.png",
+        "bytes": 515830,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "9b008780c60dafb837b5d96099ef23046bf151bdf87778db7d667e90435a04ad"
+      },
+      "html": {
+        "path": "screens/45b708a27b0b415baa284254a7b62e03/45b708a27b0b415baa284254a7b62e03.html",
+        "bytes": 28191,
+        "sha256": "00a55b1bd3698c7c86d5b48665489f0383eb07d8a02a537c83c641a8f3d6b468"
+      }
+    },
+    {
+      "screen_id": "163d9044617249fd8adb2565436372fb",
+      "title": "Payment Instructions - SEPA Batch Sanctions Exception",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "image": {
+        "path": "screens/163d9044617249fd8adb2565436372fb/163d9044617249fd8adb2565436372fb.png",
+        "bytes": 553684,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "d0803f0fe3f6082f6dba6c4a788e5fbac84b8c29756d4aa82c136f0355f9d539"
+      },
+      "html": {
+        "path": "screens/163d9044617249fd8adb2565436372fb/163d9044617249fd8adb2565436372fb.html",
+        "bytes": 33715,
+        "sha256": "3e7677f89201d89fe9352fbe707e0a51924366c55e107728be7036791f21ddf7"
+      }
+    },
+    {
+      "screen_id": "35a8df6e2f6b468bb8b01cc0f1b5e567",
+      "title": "Payment Instructions - Import Remittance CSV Modal",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "image": {
+        "path": "screens/35a8df6e2f6b468bb8b01cc0f1b5e567/35a8df6e2f6b468bb8b01cc0f1b5e567.png",
+        "bytes": 416494,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "1c97e65d6b458efcb3c8b429cd9250dcc545d855ecd7c6dab3d052b393c84480"
+      },
+      "html": {
+        "path": "screens/35a8df6e2f6b468bb8b01cc0f1b5e567/35a8df6e2f6b468bb8b01cc0f1b5e567.html",
+        "bytes": 33556,
+        "sha256": "42aa7e27ccb1c8514bf86c1ccb68237ff10a2dfb776df1051ed282f01ecbc9c6"
+      }
+    },
+    {
+      "screen_id": "cfc78f2eb18a4b758c56744496b69e7e",
+      "title": "Payment Instructions - Generated Batches Management",
+      "declared": {
+        "w": 2560,
+        "h": 3348
+      },
+      "image": {
+        "path": "screens/cfc78f2eb18a4b758c56744496b69e7e/cfc78f2eb18a4b758c56744496b69e7e.png",
+        "bytes": 930002,
+        "w": 2560,
+        "h": 3348,
+        "sha256": "55e8eeea765c63ca524c7e9957a255091ad2c9911b2576f9808f44f6b6107d54"
+      },
+      "html": {
+        "path": "screens/cfc78f2eb18a4b758c56744496b69e7e/cfc78f2eb18a4b758c56744496b69e7e.html",
+        "bytes": 44083,
+        "sha256": "33c2f143e687d0ef05606e248f91d92f85c8a63c1414ebd92d9822c5dcf1f9e9"
+      }
+    },
+    {
+      "screen_id": "505a9bcda46044b4b647e570a2017d84",
+      "title": "Payment Instructions - Banking Exceptions & Blocked Beneficiaries",
+      "declared": {
+        "w": 2560,
+        "h": 2588
+      },
+      "image": {
+        "path": "screens/505a9bcda46044b4b647e570a2017d84/505a9bcda46044b4b647e570a2017d84.png",
+        "bytes": 1155075,
+        "w": 2560,
+        "h": 2588,
+        "sha256": "6df8bc3dee70e34881ebd379e5bb4e686289b003e807b6855e80e04770238764"
+      },
+      "html": {
+        "path": "screens/505a9bcda46044b4b647e570a2017d84/505a9bcda46044b4b647e570a2017d84.html",
+        "bytes": 46269,
+        "sha256": "7e0df6cc2fba19ed47be9dc2917166c4cd0b39c62c46490d86e3111538448538"
+      }
+    },
+    {
+      "screen_id": "9d8fee2776414a6284472a22ded99c80",
+      "title": "AP Reports - Empty Filtered Zero-State & Recovery",
+      "declared": {
+        "w": 2560,
+        "h": 3130
+      },
+      "image": {
+        "path": "screens/9d8fee2776414a6284472a22ded99c80/9d8fee2776414a6284472a22ded99c80.png",
+        "bytes": 1058912,
+        "w": 2560,
+        "h": 3130,
+        "sha256": "c8a0bb90e4b25188c4d53adafe370add4c6e57461f5219e27ccaa9c4c0121597"
+      },
+      "html": {
+        "path": "screens/9d8fee2776414a6284472a22ded99c80/9d8fee2776414a6284472a22ded99c80.html",
+        "bytes": 46073,
+        "sha256": "70e86f7c71b355e1daf16c0a4914bb59a557c75ecb146e689aeb65fa5a459ca8"
+      }
+    },
+    {
+      "screen_id": "8e839bd93e744e3cb5eb1c87566defb9",
+      "title": "AP Reports - Export Aging Report & Audit Snapshot",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "image": {
+        "path": "screens/8e839bd93e744e3cb5eb1c87566defb9/8e839bd93e744e3cb5eb1c87566defb9.png",
+        "bytes": 549359,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "fc8fae38f993fff2cf53b2444ec7d392d11ba3627f489e8f5f6ecfe4133bc682"
+      },
+      "html": {
+        "path": "screens/8e839bd93e744e3cb5eb1c87566defb9/8e839bd93e744e3cb5eb1c87566defb9.html",
+        "bytes": 27260,
+        "sha256": "f56a74e49112d824b362280c93b17aef211a2138d05c449756f2ad78d1af7098"
+      }
+    },
+    {
+      "screen_id": "c65d9856db39405da64ea04e3846ac79",
+      "title": "AP Reports - Delinquency Risk & Overdue Stratification Deep-Dive",
+      "declared": {
+        "w": 2560,
+        "h": 4176
+      },
+      "image": {
+        "path": "screens/c65d9856db39405da64ea04e3846ac79/c65d9856db39405da64ea04e3846ac79.png",
+        "bytes": 1176371,
+        "w": 2560,
+        "h": 4176,
+        "sha256": "3b1f7e847862f8044e36060253f025b66a6a74f55183e053c9ac2adda40d9060"
+      },
+      "html": {
+        "path": "screens/c65d9856db39405da64ea04e3846ac79/c65d9856db39405da64ea04e3846ac79.html",
+        "bytes": 50490,
+        "sha256": "e19ab535d63056c013d4d6def3e49eadebb8ac64b0f84de6fb780874d0d7a768"
+      }
+    },
+    {
+      "screen_id": "8d1daa52c6d046a1b51e16851bbabab4",
+      "title": "AP Insights - Loading & Generating Insights",
+      "declared": {
+        "w": 2560,
+        "h": 2104
+      },
+      "image": {
+        "path": "screens/8d1daa52c6d046a1b51e16851bbabab4/8d1daa52c6d046a1b51e16851bbabab4.png",
+        "bytes": 239471,
+        "w": 2560,
+        "h": 2104,
+        "sha256": "fb65caa9c4f1af428d9842b9dfcd4109ae95ff16327c25ffe369e2b04ba3b7da"
+      },
+      "html": {
+        "path": "screens/8d1daa52c6d046a1b51e16851bbabab4/8d1daa52c6d046a1b51e16851bbabab4.html",
+        "bytes": 21715,
+        "sha256": "8c55158cbb75ba0357afc3d887d7efd168fe32645cf6a7d72dfecdb0aa50dac3"
+      }
+    },
+    {
+      "screen_id": "7ffb2d1ff3f243c784d40eac22f7abeb",
+      "title": "AP Insights - Empty & Dismissed State",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "image": {
+        "path": "screens/7ffb2d1ff3f243c784d40eac22f7abeb/7ffb2d1ff3f243c784d40eac22f7abeb.png",
+        "bytes": 273735,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "235c0b555915473a9b347e2d5488cb67bb3921ddd898bbaaed4a2aff3be12c9c"
+      },
+      "html": {
+        "path": "screens/7ffb2d1ff3f243c784d40eac22f7abeb/7ffb2d1ff3f243c784d40eac22f7abeb.html",
+        "bytes": 20586,
+        "sha256": "654395e0d4fe2be5b7b2b5afdae6b31883a563344de1d00fcdb5fd97861d2b62"
+      }
+    },
+    {
+      "screen_id": "b558f0b05c23425888fdcca279f3ede2",
+      "title": "AP Insights - Load Failure & Retry State",
+      "declared": {
+        "w": 2560,
+        "h": 2048
+      },
+      "image": {
+        "path": "screens/b558f0b05c23425888fdcca279f3ede2/b558f0b05c23425888fdcca279f3ede2.png",
+        "bytes": 295046,
+        "w": 2560,
+        "h": 2048,
+        "sha256": "c8ce57bc252de8018f9f786e50a1364b2783bfd1b758e19b90ea3af0a07b33eb"
+      },
+      "html": {
+        "path": "screens/b558f0b05c23425888fdcca279f3ede2/b558f0b05c23425888fdcca279f3ede2.html",
+        "bytes": 20477,
+        "sha256": "41940a004d21c6318d7cc1eb368a51c8d0568410c66514fb1df9b0256ccc671b"
+      }
+    },
+    {
+      "screen_id": "8656b081ff15425a825bf9401fcaa4da",
+      "title": "Mobile AP Aging \u2014 Outstanding Balance",
+      "declared": {
+        "w": 780,
+        "h": 2772
+      },
+      "image": {
+        "path": "screens/8656b081ff15425a825bf9401fcaa4da/8656b081ff15425a825bf9401fcaa4da.png",
+        "bytes": 178423,
+        "w": 780,
+        "h": 2772,
+        "sha256": "1cb590347b629b7f38d2f8c664c3b6e74137015fdd715a816832e174f9c688e5"
+      },
+      "html": {
+        "path": "screens/8656b081ff15425a825bf9401fcaa4da/8656b081ff15425a825bf9401fcaa4da.html",
+        "bytes": 18472,
+        "sha256": "285cec667617aa8bfcc24b42c7b981b9d29d3f140f658cf2a0e9461ca0229cb7"
+      }
+    },
+    {
+      "screen_id": "3c074485257340e9a7a8730ac2f9e921",
+      "title": "Mobile AP Insights",
+      "declared": {
+        "w": 780,
+        "h": 3492
+      },
+      "image": {
+        "path": "screens/3c074485257340e9a7a8730ac2f9e921/3c074485257340e9a7a8730ac2f9e921.png",
+        "bytes": 232556,
+        "w": 780,
+        "h": 3492,
+        "sha256": "7763e5bbd70b4e7e79dff3edf03a490fc001fe85023de6078e9b22c3295becfe"
+      },
+      "html": {
+        "path": "screens/3c074485257340e9a7a8730ac2f9e921/3c074485257340e9a7a8730ac2f9e921.html",
+        "bytes": 20552,
+        "sha256": "6c143d448a35be9b1953b51a9f7ac3623f6b29c0e5b20ed811368b79de6e6764"
+      }
+    }
+  ]
+}

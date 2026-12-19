@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"surface-container-highest":"#dde1ff","surface-container":"#ececff","on-primary-container":"#ededff","outline-variant":"#c4c5d8","background":"#fbf8ff","outline":"#747687","secondary-container":"#4866f5","surface-container-low":"#f3f2ff","on-surface":"#151a32","surface-container-lowest":"#ffffff","surface-tint":"#1a4ce8","inverse-primary":"#b8c3ff","on-secondary-container":"#fffbff","on-primary":"#ffffff","error-text":"#B4232F","primary-fixed":"#dde1ff","surface-variant":"#dde1ff","on-secondary":"#ffffff","on-tertiary-fixed-variant":"#424751","on-primary-fixed-variant":"#0036bc","warning-bg":"#FFF8E8","border-subtle":"#DCE3F7","error-container":"#ffdad6","page-bg":"#F7F9FF","secondary-fixed":"#dee1ff","inverse-on-surface":"#f0efff","primary-fixed-dim":"#b8c3ff","border-strong":"#BFCBFF","inverse-surface":"#2a2f48","surface-container-high":"#e5e6ff","surface-bright":"#fbf8ff","on-tertiary-fixed":"#171c25","secondary":"#294bdc","on-background":"#151a32","on-error":"#ffffff","on-surface-variant":"#434655","error-bg":"#FDF1F2","success-bg":"#EFFAF4","tertiary-fixed-dim":"#c2c6d3","surface-dim":"#d4d8f9","tertiary":"#4f545e","tertiary-fixed":"#dee2ef","primary":"#0040db","tertiary-container":"#676c77","on-primary-fixed":"#001355","on-error-container":"#93000a","primary-container":"#315cf6","success-text":"#0F6B4A","warning-text":"#8A5A00","on-tertiary-container":"#eaeefb","on-secondary-fixed-variant":"#0032c4","on-secondary-fixed":"#001159","surface-white":"#FFFFFF","on-tertiary":"#ffffff","secondary-fixed-dim":"#b9c3ff","error":"#ba1a1a","surface":"#fbf8ff","accent-mint":"#93F3CA","text-secondary":"#5D6886"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-2xl":"3rem","space-xs":"0.25rem","gutter":"1rem","space-sm":"0.5rem","space-lg":"1.5rem","margin":"1.5rem","space-xl":"2rem","space-md":"1rem"},"fontFamily":{"title-md":["DM Sans"],"body-lg":["DM Sans"],"label-sm":["DM Sans"],"headline-lg":["DM Sans"],"body-sm":["DM Sans"],"body-md":["DM Sans"],"headline-sm":["DM Sans"],"financial-amount-lg":["DM Sans"],"financial-amount-md":["DM Sans"],"headline-lg-mobile":["DM Sans"],"label-md":["DM Sans"],"headline-md":["DM Sans"],"title-sm":["DM Sans"]},"fontSize":{"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"financial-amount-lg":["24px",{"lineHeight":"32px","letterSpacing":"0em","fontWeight":"600"}],"financial-amount-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"600"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"16px","fontWeight":"500"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}]}}}}</script></head><body class="bg-page-bg text-on-surface font-body-md text-body-md"><aside class="fixed left-0 top-0 h-screen w-64 bg-surface-white shadow-[0_1px_8px_rgba(16,21,45,0.06)] z-50 flex flex-col justify-between overflow-hidden"><div class="flex flex-col h-full"><div class="px-space-md pt-space-md pb-space-sm"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm shadow-sm"><span class="material-symbols-outlined text-[20px] text-on-primary">account_balance</span></div><div class="flex flex-col"><span class="font-title-md text-title-md text-on-surface tracking-tight leading-none">InvoiAI</span><span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider mt-1">AP Workspace</span></div></div><div class="mt-space-md p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between cursor-pointer hover:bg-surface-container transition-colors"><div class="flex flex-col overflow-hidden"><span class="font-title-sm text-title-sm text-on-surface truncate">Acme Global Ops</span><span class="font-body-sm text-body-sm text-text-secondary">Entity #1042</span></div><span class="material-symbols-outlined text-text-secondary text-[20px]">unfold_more</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-xs space-y-space-md"><nav class="flex flex-col space-y-space-xs" data-active-classes="bg-surface-container text-primary font-title-sm"><div class="px-space-sm pt-space-xs pb-1"><span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">AP Workflow</span></div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="work-queue" href="#"><span class="font-body-md text-body-md">Work Queue</span><span class="bg-error-bg text-error-text font-label-sm text-label-sm px-2 py-0.5 rounded-full">24</span></a><a class="flex items-center px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="invoices" href="#"><span class="font-body-md text-body-md">Invoices</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="exceptions" href="#"><span class="font-body-md text-body-md">Exceptions</span><span class="bg-warning-bg text-warning-text font-label-sm text-label-sm px-2 py-0.5 rounded-full">7</span></a><a class="flex items-center px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="approvals" href="#"><span class="font-body-md text-body-md">Approvals</span></a><a class="flex items-center px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="payment-instructions-and-manual-status-handoff" href="#"><span class="font-body-md text-body-md">Payment Instructions &amp; Handoff</span></a></nav><nav class="flex flex-col space-y-space-xs" data-active-classes="bg-surface-container text-primary font-title-sm"><div class="px-space-sm pt-space-xs pb-1"><span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Operations</span></div><a class="flex items-center px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="suppliers" href="#"><span class="font-body-md text-body-md">Suppliers</span></a><a class="flex items-center px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="purchase-orders-and-receipts" href="#"><span class="font-body-md text-body-md">Purchase Orders &amp; Receipts</span></a><a class="flex items-center px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="ap-reports-and-aging-insights" href="#"><span class="font-body-md text-body-md">Reports &amp; Aging Insights</span></a></nav><nav class="flex flex-col space-y-space-xs" data-active-classes="bg-surface-container text-primary font-title-sm"><div class="px-space-sm pt-space-xs pb-1"><span class="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Administration</span></div><a class="flex items-center px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="font-body-md text-body-md">Settings</span></a></nav></div><div class="p-space-md bg-surface-white"><div class="flex items-center gap-space-sm p-space-xs rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors"><div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary shrink-0"><span class="font-label-md text-label-md text-on-primary font-bold">SJ</span></div><div class="flex flex-col min-w-0 flex-1"><span class="font-title-sm text-title-sm text-on-surface truncate">Sarah Jenkins</span><span class="font-body-sm text-body-sm text-text-secondary truncate">Senior AP Specialist</span></div><span class="material-symbols-outlined text-text-secondary text-[18px]">expand_more</span></div></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 z-40 bg-surface-white/95 backdrop-blur-md shadow-[0_1px_8px_rgba(16,21,45,0.04)]"><div class="h-16 w-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex-1 max-w-xl"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-text-secondary text-[20px] pointer-events-none">search</span><input class="w-full h-10 pl-10 pr-10 bg-surface-container-low text-on-surface placeholder:text-text-secondary rounded-lg font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" placeholder="Search invoices, vendors, POs... ⌘K" type="text"/><kbd class="absolute right-3 font-label-sm text-label-sm text-text-secondary bg-surface-white px-1.5 py-0.5 rounded shadow-sm border border-border-subtle pointer-events-none">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-xs px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface"><span class="material-symbols-outlined text-text-secondary text-[18px]">payments</span><span class="font-body-sm text-body-sm"><span class="text-text-secondary">Reporting:</span> <strong class="font-title-sm text-title-sm text-on-surface">USD ($)</strong></span></div><div class="hidden lg:flex items-center gap-space-xs px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface"><span class="material-symbols-outlined text-text-secondary text-[18px]">calendar_today</span><span class="font-body-sm text-body-sm"><span class="text-text-secondary">Period:</span> <strong class="font-title-sm text-title-sm text-on-surface">Q4 2026</strong></span></div><div class="h-6 w-px bg-border-subtle hidden md:block"></div><button aria-label="Audit Trail" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">history</span></button><button aria-label="Notifications" class="relative w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface-white"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-page-bg min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Utility Context & Breadcrumbs Banner -->
+<div class="px-space-lg pt-space-lg pb-space-md">
+<div class="flex flex-col gap-space-sm md:flex-row md:items-center md:justify-between">
+<nav class="flex items-center gap-2">
+<span class="font-body-sm text-body-sm text-text-secondary">Operations</span>
+<span class="material-symbols-outlined text-[14px] text-text-secondary">chevron_right</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Payments</span>
+<span class="material-symbols-outlined text-[14px] text-text-secondary">chevron_right</span>
+<span class="font-title-sm text-title-sm text-on-surface">Payment Instructions &amp; Status Handoff</span>
+</nav>
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-primary uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]">flag</span>
+          ILLUSTRATIVE PROTOTYPE DATA
+        </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-bg font-label-sm text-label-sm text-success-text">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+          ERP Disbursement Link: SAP S/4HANA &amp; NetSuite (Ready for Handoff)
+        </span>
+</div>
+</div>
+<!-- Header Title & Primary Action Area -->
+<div class="mt-space-md flex flex-col gap-space-md lg:flex-row lg:items-end lg:justify-between">
+<div class="max-w-3xl">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Payment Instructions &amp; Manual Status Handoff</h1>
+<p class="mt-1 font-body-md text-body-md text-text-secondary">
+          Prepare payment instruction files for approved vouchers, export structured bank-ready formats (CSV, SEPA XML), and record external customer-reported disbursement status. <strong class="font-title-sm text-title-sm text-on-surface">InvoiAI does not execute bank transfers.</strong>
+</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<button class="inline-flex items-center justify-center gap-2 h-11 px-space-md rounded-lg bg-surface-white text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-container-low transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px] text-text-secondary">upload_file</span>
+          Import Remittance Confirmation (CSV)
+        </button>
+<button class="inline-flex items-center justify-center gap-2 h-11 px-space-md rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm shadow-sm hover:bg-secondary transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-primary">add_circle</span>
+          + Create Payment Instruction Batch
+        </button>
+</div>
+</div>
+</div>
+<!-- KPI & Portfolio Metric Strip -->
+<div class="px-space-lg mb-space-lg">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Card 1 -->
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-text-secondary mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Ready for Instruction Batch</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-financial-amount-lg text-financial-amount-lg text-on-surface">€318,450.00</span>
+<span class="mt-1 font-body-sm text-body-sm text-text-secondary flex items-center gap-1">
+<span class="inline-block w-2 h-2 rounded-full bg-primary-container"></span>
+            18 approved vouchers pending banking export
+          </span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-text-secondary mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Active Instruction Batches</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-financial-amount-lg text-financial-amount-lg text-on-surface">3 Batches</span>
+<span class="mt-1 font-body-sm text-body-sm text-text-secondary">
+            €482,900.00 exported / awaiting treasury settlement
+          </span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-text-secondary mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Customer-Reported Paid (MTD)</span>
+<div class="w-8 h-8 rounded-lg bg-success-bg flex items-center justify-center text-success-text">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-financial-amount-lg text-financial-amount-lg text-on-surface">€892,150.00</span>
+<span class="mt-1 font-body-sm text-body-sm text-success-text flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+            46 completed disbursements logged
+          </span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-text-secondary mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Disbursement Reconciliation</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">sync_alt</span>
+</div>
+</div>
+<div class="flex flex-col">
+<div class="flex items-baseline justify-between">
+<span class="font-financial-amount-lg text-financial-amount-lg text-on-surface">98.2%</span>
+<span class="font-label-sm text-label-sm text-success-text uppercase tracking-wider">Matched</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 98.2%;"></div>
+</div>
+<span class="mt-1.5 font-body-sm text-body-sm text-text-secondary truncate">
+            Manual status linked to ERP AP cleared accounts
+          </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Navigation Tabs & Control Surface -->
+<div class="px-space-lg mb-space-md">
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-sm bg-surface-white rounded-xl p-space-sm shadow-sm">
+<!-- Tabs -->
+<div class="flex items-center gap-1 overflow-x-auto">
+<button class="flex items-center gap-2 px-space-md py-2.5 rounded-lg bg-surface-container text-primary font-title-sm text-title-sm shrink-0" type="button">
+<span>Approved Vouchers (Ready for Batch)</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm">18</span>
+</button>
+<button class="flex items-center gap-2 px-space-md py-2.5 rounded-lg text-text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors font-title-sm text-title-sm shrink-0" type="button">
+<span>Generated Payment Batches</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-text-secondary">3</span>
+</button>
+<button class="flex items-center gap-2 px-space-md py-2.5 rounded-lg text-text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors font-title-sm text-title-sm shrink-0" type="button">
+<span>Remittance History &amp; Audit</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-text-secondary">46</span>
+</button>
+</div>
+<!-- Quick Export Selection Indicator -->
+<div class="flex items-center gap-space-sm px-space-sm">
+<span class="font-body-sm text-body-sm text-text-secondary">
+          Selected: <strong class="font-title-sm text-title-sm text-on-surface">1 voucher (€42,150.00)</strong>
+</span>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-low text-primary hover:bg-surface-container font-title-sm text-title-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+          Export Selected Batch (CSV)
+        </button>
+</div>
+</div>
+</div>
+<!-- Filter Toolbar -->
+<div class="px-space-lg mb-space-lg">
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-space-sm bg-surface-white p-space-sm rounded-xl shadow-sm">
+<!-- Search Input -->
+<div class="relative flex-1 flex items-center min-w-[260px]">
+<span class="material-symbols-outlined absolute left-3 text-text-secondary text-[20px] pointer-events-none">search</span>
+<input class="w-full h-11 pl-10 pr-4 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-text-secondary focus:outline-none focus:bg-surface-white transition-colors" placeholder="Search vouchers, instruction ID, supplier, or IBAN... [Cmd+K]" type="text"/>
+</div>
+<!-- Quick Dropdown Filters -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<div class="flex items-center h-11 px-3 bg-surface-container-low rounded-lg gap-2 cursor-pointer hover:bg-surface-container transition-colors">
+<span class="font-body-sm text-body-sm text-text-secondary">Currency:</span>
+<span class="font-title-sm text-title-sm text-on-surface">EUR (€)</span>
+<span class="material-symbols-outlined text-[18px] text-text-secondary">arrow_drop_down</span>
+</div>
+<div class="flex items-center h-11 px-3 bg-surface-container-low rounded-lg gap-2 cursor-pointer hover:bg-surface-container transition-colors">
+<span class="font-body-sm text-body-sm text-text-secondary">Method:</span>
+<span class="font-title-sm text-title-sm text-on-surface">All Rails</span>
+<span class="material-symbols-outlined text-[18px] text-text-secondary">arrow_drop_down</span>
+</div>
+<div class="flex items-center h-11 px-3 bg-surface-container-low rounded-lg gap-2 cursor-pointer hover:bg-surface-container transition-colors">
+<span class="font-body-sm text-body-sm text-text-secondary">Legal Entity:</span>
+<span class="font-title-sm text-title-sm text-on-surface">Entity #1042</span>
+<span class="material-symbols-outlined text-[18px] text-text-secondary">arrow_drop_down</span>
+</div>
+<button class="w-11 h-11 flex items-center justify-center rounded-lg bg-surface-container-low text-text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" title="Reset Filters" type="button">
+<span class="material-symbols-outlined text-[20px]">filter_alt_off</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Master-Detail Work Surface -->
+<div class="px-space-lg pb-space-2xl">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column: Master Vouchers Ledger (approx 60%) -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<div class="bg-surface-white rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Table Header / Title -->
+<div class="p-space-md flex items-center justify-between bg-surface-white">
+<div class="flex items-center gap-space-sm">
+<span class="font-title-md text-title-md text-on-surface">Approved Payment Queue</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-sm text-label-sm text-text-secondary">18 Ready</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-2.5 rounded-lg bg-surface-container-low text-text-secondary hover:text-on-surface text-body-sm font-body-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+                Batch CSV
+              </button>
+<button class="h-8 px-2.5 rounded-lg bg-surface-container-low text-text-secondary hover:text-on-surface text-body-sm font-body-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+                Sync ERP
+              </button>
+</div>
+</div>
+<!-- Tabular Grid -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low h-10 text-text-secondary font-label-sm text-label-sm uppercase tracking-wider">
+<th class="w-12 px-3 py-2 text-center">
+<input checked="" class="w-4 h-4 rounded text-primary-container focus:ring-0 cursor-pointer" type="checkbox"/>
+</th>
+<th class="px-3 py-2">Voucher &amp; Supplier</th>
+<th class="px-3 py-2">Beneficiary IBAN / Rail</th>
+<th class="px-3 py-2 text-right">Amount</th>
+<th class="px-3 py-2 text-center">Status</th>
+<th class="w-16 px-3 py-2 text-center">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<!-- Row 1 (Selected Row - Continental Cloud AG) -->
+<tr class="bg-surface-container transition-colors cursor-pointer group">
+<td class="w-12 px-3 py-3 text-center">
+<input checked="" class="w-4 h-4 rounded text-primary-container focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-primary">INV-EU-9481</span>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded bg-surface-container-highest text-primary font-label-sm text-label-sm">Tier 2</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-semibold">Continental Cloud AG</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Approved: Nov 24, 2026</span>
+</div>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-mono text-on-surface font-medium">DE89 3704 0044 0532 0130 00</span>
+<span class="font-body-sm text-body-sm text-text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-primary">euro</span>
+                        SEPA Direct Credit
+                      </span>
+</div>
+</td>
+<td class="px-3 py-3 text-right">
+<div class="flex flex-col items-end">
+<span class="font-financial-amount-md text-financial-amount-md text-on-surface font-semibold">€42,150.00</span>
+<span class="font-body-sm text-body-sm text-text-secondary">EUR</span>
+</div>
+</td>
+<td class="px-3 py-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">
+                      Ready for Export
+                    </span>
+</td>
+<td class="w-16 px-3 py-3 text-center">
+<button class="w-8 h-8 rounded-lg bg-surface-white flex items-center justify-center text-primary shadow-sm hover:bg-primary-container hover:text-on-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 (Zeiss Optronics GmbH) -->
+<tr class="bg-surface-white hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="w-12 px-3 py-3 text-center">
+<input class="w-4 h-4 rounded text-primary-container focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">INV-2026-7712</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-semibold">Zeiss Optronics GmbH</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Approved: Nov 25, 2026</span>
+</div>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-mono text-on-surface">DE44 5001 0517 5422 9811 00</span>
+<span class="font-body-sm text-body-sm text-text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">euro</span>
+                        SEPA Direct Credit
+                      </span>
+</div>
+</td>
+<td class="px-3 py-3 text-right">
+<div class="flex flex-col items-end">
+<span class="font-financial-amount-md text-financial-amount-md text-on-surface font-semibold">€89,200.00</span>
+<span class="font-body-sm text-body-sm text-text-secondary">EUR</span>
+</div>
+</td>
+<td class="px-3 py-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-text-secondary font-label-sm text-label-sm">
+                      Ready for Export
+                    </span>
+</td>
+<td class="w-16 px-3 py-3 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 (Nordic Freight Solutions - Dynamic Discount) -->
+<tr class="bg-surface-white hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="w-12 px-3 py-3 text-center">
+<input class="w-4 h-4 rounded text-primary-container focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">INV-SE-8821</span>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded bg-success-bg text-success-text font-label-sm text-label-sm">2% Early Disc</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-semibold">Nordic Freight Solutions</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Approved: Nov 23, 2026</span>
+</div>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-mono text-on-surface">SE55 8000 0812 3456 7890 12</span>
+<span class="font-body-sm text-body-sm text-text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">account_balance</span>
+                        SEPA Transfer
+                      </span>
+</div>
+</td>
+<td class="px-3 py-3 text-right">
+<div class="flex flex-col items-end">
+<span class="font-financial-amount-md text-financial-amount-md text-success-text font-semibold">€50,097.60</span>
+<span class="font-body-sm text-body-sm text-text-secondary line-through">€51,120.00</span>
+</div>
+</td>
+<td class="px-3 py-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-bg text-warning-text font-label-sm text-label-sm">
+                      Batch #PB-2026-44
+                    </span>
+</td>
+<td class="w-16 px-3 py-3 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 (CoolTech Infra Corp - USD Wire) -->
+<tr class="bg-surface-white hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="w-12 px-3 py-3 text-center">
+<input class="w-4 h-4 rounded text-primary-container focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">INV-US-6602</span>
+<span class="font-body-md text-body-md text-on-surface font-semibold">CoolTech Infra Corp</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Approved: Nov 22, 2026</span>
+</div>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-mono text-on-surface">Acct: ****4491 (RT: 021000021)</span>
+<span class="font-body-sm text-body-sm text-text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">public</span>
+                        International Wire
+                      </span>
+</div>
+</td>
+<td class="px-3 py-3 text-right">
+<div class="flex flex-col items-end">
+<span class="font-financial-amount-md text-financial-amount-md text-on-surface font-semibold">$34,200.00</span>
+<span class="font-body-sm text-body-sm text-text-secondary">USD</span>
+</div>
+</td>
+<td class="px-3 py-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-text-secondary font-label-sm text-label-sm">
+                      Ready for Export
+                    </span>
+</td>
+<td class="w-16 px-3 py-3 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 (Apex Industrial Robotics) -->
+<tr class="bg-surface-white hover:bg-surface-container-low transition-colors cursor-pointer group">
+<td class="w-12 px-3 py-3 text-center">
+<input class="w-4 h-4 rounded text-primary-container focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">INV-ROB-4409</span>
+<span class="font-body-md text-body-md text-on-surface font-semibold">Apex Industrial Robotics</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Approved: Nov 20, 2026</span>
+</div>
+</td>
+<td class="px-3 py-3">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-mono text-on-surface">US78 9912 0044 8812 0000 33</span>
+<span class="font-body-sm text-body-sm text-text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">euro</span>
+                        SEPA Direct Credit
+                      </span>
+</div>
+</td>
+<td class="px-3 py-3 text-right">
+<div class="flex flex-col items-end">
+<span class="font-financial-amount-md text-financial-amount-md text-on-surface font-semibold">€24,400.00</span>
+<span class="font-body-sm text-body-sm text-text-secondary">EUR</span>
+</div>
+</td>
+<td class="px-3 py-3 text-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-text-secondary font-label-sm text-label-sm">
+                      Ready for Export
+                    </span>
+</td>
+<td class="w-16 px-3 py-3 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination & Data Footnote -->
+<div class="p-space-md bg-surface-white flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<span class="font-body-sm text-body-sm text-text-secondary">
+              Showing <strong class="font-title-sm text-title-sm text-on-surface">1–5</strong> of 18 approved vouchers ready for payment instruction | Limit: 50 | Offset: 0
+            </span>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded flex items-center justify-center text-outline-variant cursor-not-allowed" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded bg-primary-container text-on-primary font-title-sm text-title-sm flex items-center justify-center" type="button">1</button>
+<button class="w-8 h-8 rounded text-text-secondary hover:bg-surface-container font-title-sm text-title-sm flex items-center justify-center" type="button">2</button>
+<button class="w-8 h-8 rounded text-text-secondary hover:bg-surface-container font-title-sm text-title-sm flex items-center justify-center" type="button">3</button>
+<button class="w-8 h-8 rounded text-text-secondary hover:bg-surface-container flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Audit & Batch Export Advisory Strip -->
+<div class="bg-surface-white rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">security_update_good</span>
+</div>
+<div>
+<span class="font-title-sm text-title-sm text-on-surface block">Automated Integrity Hash Verification</span>
+<span class="font-body-sm text-body-sm text-text-secondary">SHA-256 batch signature applied to all XML &amp; CSV instruction packages.</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-text-secondary font-mono">ISO 20022 PAIN.001.001.03</span>
+</div>
+</div>
+<!-- Right Column: Detail Inspector & Manual Handoff Panel (approx 40%) -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<!-- Inspector Card -->
+<div class="bg-surface-white rounded-xl shadow-sm p-space-lg flex flex-col gap-space-lg">
+<!-- Inspector Header -->
+<div class="flex flex-col gap-1 pb-space-sm border-b border-surface-container">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">Active Selection</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-sm text-label-sm font-semibold">
+                Ready for Banking Handoff
+              </span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">INV-EU-9481</h2>
+<span class="font-financial-amount-lg text-financial-amount-lg text-primary">€42,150.00 EUR</span>
+</div>
+<span class="font-body-sm text-body-sm text-text-secondary">Continental Cloud AG · Entity #1042 Acme Global Ops</span>
+</div>
+<!-- Section A: Beneficiary & Banking Details -->
+<div class="flex flex-col gap-space-sm bg-surface-container-low p-space-md rounded-lg">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary font-semibold">Beneficiary Banking Profile</span>
+<div class="grid grid-cols-2 gap-y-3 gap-x-2 text-left">
+<div>
+<span class="font-body-sm text-body-sm text-text-secondary block">Beneficiary Entity:</span>
+<span class="font-title-sm text-title-sm text-on-surface">Continental Cloud AG (#SUP-9941)</span>
+</div>
+<div>
+<span class="font-body-sm text-body-sm text-text-secondary block">Bank &amp; BIC:</span>
+<span class="font-title-sm text-title-sm text-on-surface">Deutsche Bank Frankfurt (DEUTDDBFXXX)</span>
+</div>
+<div class="col-span-2">
+<span class="font-body-sm text-body-sm text-text-secondary block">Verified Destination IBAN:</span>
+<span class="font-body-md text-body-md font-mono text-on-surface font-semibold bg-surface-white px-2 py-1 rounded inline-block mt-0.5 shadow-sm">
+                  DE89 3704 0044 0532 0130 00
+                </span>
+</div>
+<div class="col-span-2">
+<span class="font-body-sm text-body-sm text-text-secondary block">Remittance Info / Unstructured:</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">INV-EU-9481 / PO-2026-8841 Cold Storage &amp; Cloud Compute</span>
+</div>
+</div>
+</div>
+<!-- Section B: Bank-Ready Handoff & Export Actions -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary font-semibold">Structured Instruction Export</span>
+<span class="font-body-sm text-body-sm text-text-secondary">Release to Corporate Portal</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary">
+              Download standard bank files to upload directly to corporate online banking or treasury management systems (e.g. Deutsche Bank Autobahn, CitiDirect).
+            </p>
+<div class="flex flex-col gap-2 mt-1">
+<button class="w-full h-11 px-space-md rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-sm hover:bg-secondary transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">download</span>
+                Download SEPA XML (pain.001.001.03)
+              </button>
+<div class="grid grid-cols-2 gap-2">
+<button class="h-10 px-space-sm rounded-lg bg-surface-white text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-container-low transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-text-secondary">picture_as_pdf</span>
+                  Remittance Advice
+                </button>
+<button class="h-10 px-space-sm rounded-lg bg-surface-white text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-container-low transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-text-secondary">table_view</span>
+                  Export CSV Record
+                </button>
+</div>
+</div>
+</div>
+<!-- Section C: Manual Payment Status Handoff Form -->
+<div class="flex flex-col gap-space-sm pt-space-sm border-t border-surface-container">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary font-semibold">Manual Status Logging</span>
+<span class="font-label-sm text-label-sm text-warning-text uppercase tracking-wider font-semibold">(Customer Reported)</span>
+</div>
+<div class="space-y-3">
+<!-- Status Selector -->
+<div class="flex flex-col gap-1">
+<label class="font-title-sm text-title-sm text-on-surface">Execution State (Disbursement Audit)</label>
+<select class="w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-white transition-colors">
+<option selected="">Customer Reported: Paid</option>
+<option>Customer Reported: In Transit (Bank Accepted)</option>
+<option>Settlement Exception / Returned by Bank</option>
+<option>Pending Treasury Approval Run</option>
+</select>
+</div>
+<!-- Transaction Trace Reference -->
+<div class="flex flex-col gap-1">
+<label class="font-title-sm text-title-sm text-on-surface">External Bank Reference / Trace ID</label>
+<input class="w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-white transition-colors" placeholder="e.g. TRN-DB-9841209 / UETR Number" type="text" value="TRN-DB-9841209"/>
+</div>
+<!-- Two Column Date & Paying Account -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1">
+<label class="font-title-sm text-title-sm text-on-surface">Disbursement Date</label>
+<input class="w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-white transition-colors" type="date" value="2026-11-25"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-title-sm text-title-sm text-on-surface">Debited Account</label>
+<select class="w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-white transition-colors">
+<option selected="">EUR Ops (DB ****4011)</option>
+<option>USD Clearing (Citi ****9912)</option>
+<option>GBP Main (Barclays ****3301)</option>
+</select>
+</div>
+</div>
+<!-- Form Submit -->
+<button class="w-full h-11 mt-2 rounded-lg bg-surface-container text-primary font-title-sm text-title-sm hover:bg-surface-container-highest transition-colors flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+                Record Manual Payment Status
+              </button>
+</div>
+</div>
+<!-- Section D: Product Boundary & Compliance Callout (Master Brief Mandatory) -->
+<div class="bg-surface-container-low p-space-md rounded-lg flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-text-secondary shrink-0 mt-0.5">policy</span>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary font-semibold">Product Boundary &amp; Treasury Guardrails</span>
+<p class="font-body-sm text-body-sm text-text-secondary leading-relaxed">
+                InvoiAI provides payment instruction file formatting and manual status audit logging. Financial disbursements and actual fund transfers are executed exclusively via your authorized enterprise banking portal or ERP payment run (SAP F110 / NetSuite Electronic Bank Payments).
+              </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

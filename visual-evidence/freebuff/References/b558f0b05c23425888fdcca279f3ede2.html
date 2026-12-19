@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AP Insights — InvoiAI Enterprise AP</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-text": "#B4232F",
+            "primary-container": "#315cf6",
+            "page-bg": "#F7F9FF",
+            "warning-bg": "#FFF8E8",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#e5e6ff",
+            "tertiary": "#4f545e",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#424751",
+            "surface-tint": "#1a4ce8",
+            "inverse-surface": "#2a2f48",
+            "on-tertiary-fixed": "#171c25",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#f3f2ff",
+            "on-surface": "#151a32",
+            "on-background": "#151a32",
+            "surface-dim": "#d4d8f9",
+            "outline-variant": "#c4c5d8",
+            "on-error-container": "#93000a",
+            "success-bg": "#EFFAF4",
+            "primary-fixed-dim": "#b8c3ff",
+            "surface-container": "#ececff",
+            "surface-container-highest": "#dde1ff",
+            "outline": "#747687",
+            "on-surface-variant": "#434655",
+            "primary-fixed": "#dde1ff",
+            "text-secondary": "#5D6886",
+            "tertiary-fixed-dim": "#c2c6d3",
+            "error": "#ba1a1a",
+            "on-primary": "#ffffff",
+            "primary": "#0040db",
+            "secondary": "#294bdc",
+            "on-secondary": "#ffffff",
+            "warning-text": "#8A5A00",
+            "surface": "#fbf8ff",
+            "tertiary-container": "#676c77",
+            "on-tertiary-container": "#eaeefb",
+            "on-secondary-fixed-variant": "#0032c4",
+            "error-bg": "#FDF1F2",
+            "on-secondary-container": "#fffbff",
+            "secondary-fixed": "#dee1ff",
+            "on-primary-fixed": "#001355",
+            "inverse-primary": "#b8c3ff",
+            "success-text": "#0F6B4A",
+            "background": "#fbf8ff",
+            "border-strong": "#BFCBFF",
+            "on-primary-container": "#ededff",
+            "accent-mint": "#93F3CA",
+            "border-subtle": "#DCE3F7",
+            "tertiary-fixed": "#dee2ef",
+            "surface-bright": "#fbf8ff",
+            "surface-variant": "#dde1ff",
+            "inverse-on-surface": "#f0efff",
+            "secondary-fixed-dim": "#b9c3ff",
+            "on-secondary-fixed": "#001159",
+            "surface-white": "#FFFFFF",
+            "on-primary-fixed-variant": "#0036bc",
+            "surface-container-lowest": "#ffffff",
+            "secondary-container": "#4866f5"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-2xl": "3rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["DM Sans"],
+            "title-sm": ["DM Sans"],
+            "headline-lg-mobile": ["DM Sans"],
+            "body-md": ["DM Sans"],
+            "title-md": ["DM Sans"],
+            "financial-amount-lg": ["DM Sans"],
+            "body-lg": ["DM Sans"],
+            "label-md": ["DM Sans"],
+            "headline-md": ["DM Sans"],
+            "headline-sm": ["DM Sans"],
+            "headline-lg": ["DM Sans"],
+            "financial-amount-md": ["DM Sans"],
+            "body-sm": ["DM Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "financial-amount-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "financial-amount-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'DM Sans', sans-serif;
+    }
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-page-bg text-on-surface antialiased min-h-screen flex">
+<!-- SideNavBar (Desktop Persistent 240px) -->
+<aside class="flex flex-col h-screen w-60 px-4 py-6 justify-between shrink-0 sticky top-0 left-0 border-r border-border-subtle dark:border-outline-variant bg-surface-white dark:bg-inverse-surface">
+<div class="flex flex-col gap-6">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_balance</span>
+</div>
+<div class="flex flex-col">
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface dark:text-inverse-on-surface leading-tight">InvoiAI</span>
+<span class="text-body-sm font-body-sm text-text-secondary">Enterprise AP</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">inbox</span>
+<span>Work Queue</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span>Invoices</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+<span>Exceptions</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span>Approvals</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">business</span>
+<span>Suppliers</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+<span class="truncate">Purchase Orders &amp; Receipts</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-primary dark:text-inverse-primary font-semibold border-r-2 border-primary dark:border-inverse-primary bg-surface-container-low/60 transition-all duration-150" href="/dashboard/insights">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">bar_chart</span>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-label-md font-label-md text-text-secondary dark:text-surface-variant font-medium hover:bg-surface-container-low dark:hover:bg-surface-dim hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">credit_card</span>
+<span>Billing &amp; Usage</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Sidebar Footer -->
+<div class="pt-4 border-t border-border-subtle px-2">
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-text-secondary">
+<span class="w-2 h-2 rounded-full bg-success-text"></span>
+<span>v2.14 Enterprise</span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 flex items-center justify-between w-full px-6 h-16 bg-surface-white dark:bg-inverse-surface border-b border-border-subtle dark:border-outline-variant shadow-sm dark:shadow-none">
+<!-- Search Bar on Left -->
+<div class="flex items-center gap-4 flex-1 max-w-md">
+<div class="relative w-full">
+<span class="material-symbols-outlined text-text-secondary text-[20px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input aria-label="Global search" class="w-full h-11 pl-10 pr-4 bg-surface-white border border-border-strong rounded-lg text-body-md font-body-md text-on-surface placeholder:text-text-secondary focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 transition-all" placeholder="Search invoices, vendors, PO numbers..." type="search"/>
+</div>
+</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-3">
+<!-- Trailing Secondary Action: ERP Synced -->
+<div class="flex items-center gap-2 px-3 h-9 rounded-full bg-success-bg text-success-text text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">sync</span>
+<span>ERP Synced</span>
+</div>
+<!-- Icon Actions -->
+<button aria-label="Notifications" class="w-11 h-11 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+</button>
+<button aria-label="Help" class="w-11 h-11 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container-low hover:text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" type="button">
+<span class="material-symbols-outlined text-[22px]">help</span>
+</button>
+<!-- Profile Avatar -->
+<button aria-label="User profile avatar" class="w-11 h-11 rounded-full flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary-container" type="button">
+<div class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center text-title-sm font-title-sm font-semibold border border-border-strong">
+            EC
+          </div>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<h1 class="text-headline-lg font-headline-lg text-on-surface">AP Insights</h1>
+<p class="text-body-md font-body-md text-text-secondary">Executive spend intelligence, anomaly detection, and vendor payment velocity.</p>
+</div>
+<button class="inline-flex items-center gap-2 bg-primary-container hover:bg-primary text-on-primary rounded-lg min-h-[44px] px-5 text-title-sm font-title-sm transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2 active:scale-[0.98]" id="generate-insights-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+<span>Generate Insights</span>
+</button>
+</div>
+<!-- Top Vendors & AP Summary Strip (Remains usable & visible) -->
+<section aria-labelledby="summary-strip-heading" class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h2 class="text-title-md font-title-md text-on-surface" id="summary-strip-heading">Top Vendors &amp; AP Summary</h2>
+<span class="inline-flex items-center gap-1.5 px-2.5 h-6 rounded-full bg-surface-container-low border border-border-subtle text-label-sm font-label-sm text-text-secondary">
+<span class="material-symbols-outlined text-[14px]">info</span>
+<span>Illustrative prototype data</span>
+</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+<!-- Metric Card 1 -->
+<div class="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-2">
+<span class="text-label-sm font-label-sm text-text-secondary uppercase">Total Open Payables</span>
+<div class="flex items-baseline justify-between gap-2">
+<span class="text-financial-amount-lg font-financial-amount-lg text-on-surface tnum">$1,428,910.50</span>
+<span class="inline-flex items-center gap-1 px-2 h-6 rounded-full bg-success-bg text-success-text text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">trending_down</span>
+<span>4.2%</span>
+</span>
+</div>
+<span class="text-body-sm font-body-sm text-text-secondary">Across 186 active invoices</span>
+</div>
+<!-- Metric Card 2 -->
+<div class="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-2">
+<span class="text-label-sm font-label-sm text-text-secondary uppercase">Pending Approvals</span>
+<div class="flex items-baseline justify-between gap-2">
+<span class="text-financial-amount-lg font-financial-amount-lg text-on-surface tnum">42</span>
+<span class="inline-flex items-center gap-1 px-2 h-6 rounded-full bg-warning-bg text-warning-text text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>11 urgent</span>
+</span>
+</div>
+<span class="text-body-sm font-body-sm text-text-secondary">Valued at $318,450.00</span>
+</div>
+<!-- Metric Card 3 -->
+<div class="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-2">
+<span class="text-label-sm font-label-sm text-text-secondary uppercase">Avg. Processing Time</span>
+<div class="flex items-baseline justify-between gap-2">
+<span class="text-financial-amount-lg font-financial-amount-lg text-on-surface tnum">2.4 days</span>
+<span class="inline-flex items-center gap-1 px-2 h-6 rounded-full bg-success-bg text-success-text text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>On target</span>
+</span>
+</div>
+<span class="text-body-sm font-body-sm text-text-secondary">SLA target: 3.0 business days</span>
+</div>
+<!-- Metric Card 4 (Top Vendor) -->
+<div class="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-2">
+<span class="text-label-sm font-label-sm text-text-secondary uppercase">Top Vendor (30D Spend)</span>
+<div class="flex items-baseline justify-between gap-2">
+<span class="text-financial-amount-lg font-financial-amount-lg text-on-surface tnum">$312,400.00</span>
+<span class="inline-flex items-center gap-1 px-2 h-6 rounded-full bg-surface-container-low text-primary-container text-label-sm font-label-sm">
+<span>21.8%</span>
+</span>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface font-medium truncate">Apex Logistics Corp</span>
+</div>
+</div>
+</section>
+<!-- Insights Section: Local Error State Card -->
+<section aria-labelledby="insights-section-heading" class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h2 class="text-title-md font-title-md text-on-surface" id="insights-section-heading">Automated AP Insights</h2>
+</div>
+<div class="bg-error-bg border border-error-text rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5" id="insights-error-card" role="alert">
+<div class="flex items-start gap-4">
+<div class="w-11 h-11 rounded-lg bg-surface-white border border-error-text/30 flex items-center justify-center text-error-text shrink-0">
+<span class="material-symbols-outlined text-[24px]">error</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="text-title-md font-title-md text-error-text">Unable to load AP insights</h3>
+<p class="text-body-md font-body-md text-error-text">
+                An unexpected error occurred while retrieving insights from <code class="font-mono text-body-sm bg-surface-white/70 px-1.5 py-0.5 rounded border border-error-text/20">/api/bff/insights</code>. Other summary data remains available.
+              </p>
+</div>
+</div>
+<div class="flex items-center shrink-0">
+<button class="inline-flex items-center justify-center gap-2 bg-surface-white hover:bg-error-text text-error-text hover:text-on-error border border-error-text rounded-lg min-h-[44px] px-5 text-title-sm font-title-sm transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-error-text focus:ring-offset-2 active:scale-[0.98]" id="retry-insights-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" id="retry-icon">refresh</span>
+<span id="retry-label">Retry</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+    (function () {
+      const retryBtn = document.getElementById('retry-insights-btn');
+      const retryIcon = document.getElementById('retry-icon');
+      const retryLabel = document.getElementById('retry-label');
+      const generateBtn = document.getElementById('generate-insights-btn');
+
+      function triggerRetryFeedback() {
+        if (retryBtn.disabled) return;
+        retryBtn.disabled = true;
+        retryIcon.classList.add('animate-spin');
+        retryLabel.textContent = 'Retrying...';
+
+        setTimeout(() => {
+          retryBtn.disabled = false;
+          retryIcon.classList.remove('animate-spin');
+          retryLabel.textContent = 'Retry';
+        }, 700);
+      }
+
+      retryBtn.addEventListener('click', triggerRetryFeedback);
+      generateBtn.addEventListener('click', triggerRetryFeedback);
+    })();
+  </script>
+</body></html>
