@@ -12,15 +12,48 @@ remain the long-form record.
 - Design authority: Stitch project `2880789520122948086`; reference package
   `/home/developer/stitch-recovery/screens/` (280 screens)
 
-## Last batch
+## Last batches
+
+### batch-02 · second batch — three desktop Work Queue frames captured (production build)
+
+| Frame | Reference | Differing pixels | Mean channel diff |
+| --- | --- | --- | --- |
+| `wq-invoices-desktop` | `e3f66fbb…` | **16.51%** | 8.99 |
+| `wq-exceptions-desktop` | `f2fe2a54…` | **37.28%** | 8.22 |
+| `wq-approvals-desktop` | `2e7707f1…` | **28.63%** | 8.86 |
+
+**Measurement correction carried forward:** the first batch's "10.46%" after-value was captured
+from a `next dev` instance and is not comparable with the production-build numbers above. The
+same tree serving a production build measures 16.51% on that frame. All frame numbers from here on
+are taken from `next start` on a fresh `npm run build`, and the reference images and application
+images are both 3200-wide native frames (no resizing).
+
+Shared header corrections in this batch, agreed by **all three** frames: page-header actions are
+44px tall (reference box `134x44` at `y=88`), the secondary action reads "Export CSV", and
+`.sk-headline-lg` tracking is `-0.025em` (reference h1 is 169px wide, was 183px).
+
+### Reference inconsistency found (do not chase it)
+
+The three approved desktop frames draw the *tab strip* three different ways:
+
+| Frame | Tab strip | First tab |
+| --- | --- | --- |
+| Invoices | bare row at `y=173`, no track | `287,173 162x32` |
+| Exceptions | bare row at `y=156`, no track | `280,156 150x34` |
+| Approvals | white track `280,152 976x52`, `p=6` | `286,158 198x40` |
+
+One shared shell cannot satisfy all three. The canonical generation is the **Approvals** frame
+(track + 40px tabs), which is what `StitchShell`/`.sk-tabs` already implement; the Invoices and
+Exceptions frames are recorded as a documented deviation pending a product-owner ruling on which
+generation wins.
+
+### batch-02 · first batch — invoices frame corrections
 
 | Field | Value |
 | --- | --- |
-| Batch | `batch-02` — Work Queue invoices frame verification + measured corrections |
 | Evidence | `docs/product-audit/visual-evidence/batch-02/wq-invoices-desktop/` |
-| Measured | differing pixels **28.14% → 10.46%**, mean channel diff **7.85 → 5.70** (identical 3200×2915 native frame, no resize) |
-| Verification | type-check clean · 68 unit tests pass · lint 0 errors / 43 warnings · production build OK |
-| Committed | see the batch commit on this branch |
+| Verification | type-check clean · 68 unit tests pass · lint 0 errors · production build OK |
+| Committed | `3ac033f` |
 
 ### Corrections in this batch
 
@@ -47,10 +80,14 @@ Run: `node tests/visual/frame-compare.mjs <slug> --base=http://127.0.0.1:3121`.
 
 ## Outstanding, in priority order
 
-1. **Work Queue frames 2–6 not captured**: `wq-exceptions-desktop`,
-   `wq-approvals-desktop`, and the three mobile frames (`wq-invoices-mobile`,
-   `wq-exceptions-mobile`, `wq-approvals-mobile`) are registered but have no
-   evidence folder yet. Mobile frames have no geometry pairs (shell anchors differ).
+1. **Work Queue exceptions + approvals internals**: both frames are structurally short of the
+   reference, not cosmetically. Exceptions worst bands are the tab strip (`y 159–188`) and the
+   filter toolbar columns (`x 502–576`, 14.3k score); approvals worst band is the whole right-hand
+   detail column (`x 872–1232`, 52.4k score) — the reference detail card is much wider and starts
+   further left than the implementation's panel. These are rebuilds, not nudges.
+2. **Three mobile frames not captured**: `wq-invoices-mobile`, `wq-exceptions-mobile`,
+   `wq-approvals-mobile` are registered in `frames.mjs` with no evidence folder yet and no
+   geometry pairs (shell anchors differ on mobile).
 2. **Auth family structural correction (07/08)**: reference is a centred card with a
    24px heading; `(auth)/reset-password` and `(auth)/verify-email` are still split-hero
    with a 48px heading.
@@ -70,6 +107,8 @@ Run: `node tests/visual/frame-compare.mjs <slug> --base=http://127.0.0.1:3121`.
 
 ## Next executable action
 
-Capture `wq-exceptions-desktop` and `wq-approvals-desktop`, triage their row/column
-difference profiles, and apply only measured corrections — then repeat for the three
-mobile frames. Do not re-audit `wq-invoices-desktop`; its baseline is frozen at 10.46%.
+Rebuild the Work Queue **approvals detail panel** to the `2e7707f1…` frame (right column
+`x 872–1232`): reference card spans roughly `x 1000…1256` at 60% of the content width with the
+action header, amount, 3-way-match block and decision footer stacked as drawn. Measure with
+`node tests/visual/frame-compare.mjs wq-approvals-desktop --base=<prod>`; the baseline to beat is
+28.63%. Do not re-measure `wq-invoices-desktop` (16.51%) or re-open the tab-strip deviation.

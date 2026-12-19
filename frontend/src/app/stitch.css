@@ -83,7 +83,7 @@
 .sk-app *::after { box-sizing: border-box; }
 
 /* ── typography scale ──────────────────────────────────────── */
-.sk-headline-lg { font-size: 32px; line-height: 40px; letter-spacing: -0.02em; font-weight: 600; }
+.sk-headline-lg { font-size: 32px; line-height: 40px; letter-spacing: -0.025em; font-weight: 600; }
 .sk-headline-md { font-size: 24px; line-height: 32px; letter-spacing: -0.01em; font-weight: 600; }
 .sk-headline-sm { font-size: 20px; line-height: 28px; font-weight: 600; }
 .sk-title-md { font-size: 16px; line-height: 24px; font-weight: 600; }
@@ -372,7 +372,11 @@
 }
 .sk-page-title { display: flex; flex-direction: column; }
 .sk-page-sub { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); margin-top: 2px; }
+/* The approved frames draw the page-header actions 44px tall, while an inline
+   action group inside a card stays 32px — so the header height is scoped here
+   rather than raised on .sk-btn. Measured: reference button box 134x44 at y=88. */
 .sk-page-actions { display: flex; align-items: center; gap: var(--sk-sm); flex-shrink: 0; }
+.sk-page-actions .sk-btn { height: 44px; }
 
 /* buttons */
 .sk-btn {

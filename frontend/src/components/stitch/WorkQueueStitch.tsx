@@ -335,7 +335,7 @@ export default function WorkQueueStitch({
         <div className="sk-page-actions">
           <button type="button" className="sk-btn sk-btn--secondary" onClick={exportCsv}>
             <span className="sk-i sk-i-18">file_download</span>
-            Export
+            Export CSV
           </button>
           <Link href="/dashboard/receive-document" className="sk-btn sk-btn--primary">
             <span className="sk-i sk-i-18">add</span>
