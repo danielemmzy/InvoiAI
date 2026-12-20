@@ -8,6 +8,7 @@
  */
 
 import * as payments from "./payments-fixtures.mjs";
+import * as integrations from "./integrations-fixtures.mjs";
 
 export const workspaceId = "local-workspace-visual";
 
@@ -173,6 +174,26 @@ export function bffRoutes(options = {}) {
       );
     }
     if (path.endsWith("/ap/action-access")) return send({ permissions });
+    if (options.integrations) {
+      if (path.endsWith("/integrations")) return send(integrations.integrationConnections());
+      if (path.endsWith("/ap/erp-sync")) {
+        const items = integrations.erpSyncAttempts();
+        return send({ items, next_cursor: null, total: items.length });
+      }
+      if (path.endsWith("/ap/erp-sync/documents")) return send(integrations.erpSyncDocument());
+      const syncDocument = path.match(/\/ap\/erp-sync\/documents\/([^/]+)$/);
+      if (syncDocument) return send(integrations.erpSyncDocument());
+      const attemptDetail = path.match(/\/ap\/erp-sync\/([^/]+)$/);
+      if (attemptDetail) {
+        const id = decodeURIComponent(attemptDetail[1]);
+        const found = integrations.erpSyncAttempts().find((a) => a.attempt_id === id);
+        return send(found ?? integrations.erpSyncAttempts()[2]);
+      }
+      if (path.endsWith("/ap/accounting-tax-mappings")) return send(integrations.accountingTaxMappings());
+      if (path.includes("/ap/erp-sync/documents/") && path.endsWith("/retry")) {
+        return send({ document_id: "doc-3", requested: true, reason: null, attempt_id: "att-1005" });
+      }
+    }
     if (options.payments) {
       if (path.endsWith("/ap/payments/queue")) return send(payments.paymentQueueRows());
       const instructionEvents = path.match(/\/ap\/payments\/instructions\/([^/]+)\/events$/);

@@ -218,18 +218,19 @@ async function main() {
     colorScheme: "light",
   });
   const isPayments = frame.fixtures === "payments";
+  const isIntegrations = frame.fixtures === "integrations";
   if (frame.authed) {
     await appContext.addCookies([{ name: "invoiai_bff_session", value: "local-only", url: base }]);
     await appContext.addInitScript(sessionScript(), {
       workspace: workspaceId,
       path: frame.route,
-      ...(isPayments
+      ...(isPayments || isIntegrations
         ? { workspaceName: "Acme Global Ops", entity: "Entity #1042", currency: "EUR", email: "sarah.jenkins@acmeglobal.example", role: "ap_specialist" }
         : {}),
     });
   }
   const appPage = await appContext.newPage();
-  await appPage.route("**/api/bff/**", bffRoutes({ permissions: frame.permissions, payments: isPayments }));
+  await appPage.route("**/api/bff/**", bffRoutes({ permissions: frame.permissions, payments: isPayments, integrations: isIntegrations }));
   await appPage.goto(`${base}${frame.route}`, { waitUntil: "networkidle" }).catch(() => {});
   await settle(appPage);
   // Drive the frame into the state the approved reference draws (dialog, tab).

@@ -10,8 +10,9 @@ instead of conversation history. Update after every substantial milestone.
 | Worktree | `/home/developer/invoiai-frontend-launch` |
 | Branch | `feat/stitch-frontend-phase-ii` |
 | Published checkpoint | Work Queue (`4fe3b7d`) pushed to `origin` — see "Work Queue" below |
-| Batch in progress | **Batch 2 — Payments** (`docs/product-audit/visual-evidence/batch-03-payments/`) |
-| Next batch | Batch 3 — ERP Integrations (recover Freebuff's implementation first) |
+| Batch 2 — Payments | implemented, verified, published (`4ee5735`) |
+| Batch 3 — ERP Integrations | Freebuff implementation recovered, verified, published (`batch-03-integrations`) |
+| Next batch | Batch 4 — Reports/Insights (Aging, Insights already recovered from Freebuff), then procurement boundary check with FreePi 2 |
 
 ## Work Queue — published, do not reopen
 
@@ -65,8 +66,19 @@ previously carried their own overlay/focus behaviour.
 - Export (CSV, SEPA, remittance advice) stays gated: no approved export contract.
 - Batch lifecycle stays gated (open decision D12); no persistence, no batch history resource.
 
+## ERP integrations — recovered and verified (Batch 3)
+
+Freebuff's `IntegrationsStitch.tsx` and `/integrations` route are preserved from `fffaaaa`
+(handoff `f9eceb9a`), with `stitch-features.css` already identical to Freebuff's version.
+Pixel-neutral fixes only: nested second `<main>` removed (`main_count` 2 → 1, identical % unchanged),
+Escape + focus-on-open for both provider dialogs, OAuth buttons gated on `finance:manage`,
+duplicate `onClick`/`onClickCapture` collapsed, shell labels via `shellIdentity`.
+Evidence: `docs/product-audit/visual-evidence/batch-03-integrations/README.md`
+(hub 57.249 %, connect modal 57.101 %, sync error 32.097 %, sync progress 30.600 %; heights match,
+0 unmatched pixels).
+
 ## Next exact task
 
-Recover Freebuff's ERP integration implementation (`feat/stitch-payments-reporting-freebuff`,
-handoff `f9eceb9a…`, implementation `fffaaaaae589cb8f9edf5d9884f40e3e29604e54`), confirm what is
-already incorporated, then implement Batch 3 route-level integration screens on the shared shell.
+Batch 4 — Reports/Insights: recover `AgingStitch.tsx` and `InsightsStitch.tsx` from `fffaaaa`
+the same way (verify contracts, anchors, permission gates, capture the approved frames), then the
+procurement/upload boundary check against FreePi 2's work before claiming the family complete.
