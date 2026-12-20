@@ -7,8 +7,8 @@
     "stitch_title": "03_Document_Intelligence_Correction — Populated Extraction Results",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/06086f005e1b432b92927d9b40ace393/06086f005e1b432b92927d9b40ace393.png",
@@ -31,7 +31,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:13:46.139Z"
+      "captured_at_utc": "2026-12-20T05:17:48.366Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -213,8 +213,8 @@
     "stitch_title": "03_Document_Intelligence_Correction — Extraction in Progress",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/2d5c6df55d1b410392862b58d23b1261/2d5c6df55d1b410392862b58d23b1261.png",
@@ -237,7 +237,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:13:49.489Z"
+      "captured_at_utc": "2026-12-20T05:17:52.218Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -419,8 +419,8 @@
     "stitch_title": "03_Document_Intelligence_Correction — Manual Correction Mode",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/0b385b15df064331a340c74af33fb813/0b385b15df064331a340c74af33fb813.png",
@@ -443,7 +443,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:13:52.929Z"
+      "captured_at_utc": "2026-12-20T05:17:55.944Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -625,8 +625,8 @@
     "stitch_title": "03_Document_Intelligence_Correction — Document Not Found",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/1e6f5d989a2f475780abd8a852ad9acd/1e6f5d989a2f475780abd8a852ad9acd.png",
@@ -649,7 +649,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:13:55.908Z"
+      "captured_at_utc": "2026-12-20T05:17:59.311Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -783,8 +783,8 @@
     "stitch_title": "03_Document_Intelligence_Correction — Document Retrieval Failed",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/ed9d3925e6ad4c649da95fb71cb21ef0/ed9d3925e6ad4c649da95fb71cb21ef0.png",
@@ -803,15 +803,15 @@
       "fonts_ready": true,
       "animations": "disabled",
       "post_load_wait_ms": 1200,
-      "first_heading": "Document retrieval failed",
+      "first_heading": "Loading document",
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:13:58.979Z"
+      "captured_at_utc": "2026-12-20T05:18:04.210Z"
     },
     "console_errors": [],
     "page_errors": [],
-    "expected_failed_responses": 3,
+    "expected_failed_responses": 4,
     "discrepancies": [
       "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
       "Gate 2 frame: measured for review, not part of the approved two-frame Gate 1 submission."
@@ -989,8 +989,8 @@
     "stitch_title": "02_Invoice_History — Populated All-Status Register",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/954fb855c0694a90b610a78ac580fc61/954fb855c0694a90b610a78ac580fc61.png",
@@ -1013,7 +1013,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:14:03.342Z"
+      "captured_at_utc": "2026-12-20T05:18:08.995Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1195,8 +1195,8 @@
     "stitch_title": "02_Invoice_History — No Search Results",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/b545dc7d7e9a43bdb61ee2c219014687/b545dc7d7e9a43bdb61ee2c219014687.png",
@@ -1219,7 +1219,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:14:06.843Z"
+      "captured_at_utc": "2026-12-20T05:18:12.657Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1401,8 +1401,8 @@
     "stitch_title": "02_Invoice_History — No Invoices Available",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/00fa383b1ca04ba59f0d868ce7e03ae7/00fa383b1ca04ba59f0d868ce7e03ae7.png",
@@ -1425,7 +1425,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:14:10.205Z"
+      "captured_at_utc": "2026-12-20T05:18:16.439Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1607,8 +1607,8 @@
     "stitch_title": "02_Invoice_History — Loading Failure",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/fc85de5edefa4072bafd895f939a0355/fc85de5edefa4072bafd895f939a0355.png",
@@ -1631,7 +1631,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:14:13.603Z"
+      "captured_at_utc": "2026-12-20T05:18:20.191Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1813,8 +1813,8 @@
     "stitch_title": "02_Invoice_History — Permission Denied",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/6de0a8bd85f04820af2583e7e7eaad4e/6de0a8bd85f04820af2583e7e7eaad4e.png",
@@ -1837,7 +1837,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:14:16.801Z"
+      "captured_at_utc": "2026-12-20T05:18:23.566Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2019,8 +2019,8 @@
     "stitch_title": "Mobile Invoice Upload & Intake",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/bb37b577ceca435fb95aa77298a6abd6/bb37b577ceca435fb95aa77298a6abd6.png",
@@ -2043,7 +2043,7 @@
       "content_selector_used": ".hi-m-main",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:14:19.434Z"
+      "captured_at_utc": "2026-12-20T05:18:26.896Z"
     },
     "console_errors": [],
     "page_errors": [],
