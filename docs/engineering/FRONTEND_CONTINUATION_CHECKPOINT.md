@@ -12,7 +12,8 @@ instead of conversation history. Update after every substantial milestone.
 | Published checkpoint | Work Queue (`4fe3b7d`) pushed to `origin` — see "Work Queue" below |
 | Batch 2 — Payments | implemented, verified, published (`4ee5735`) |
 | Batch 3 — ERP Integrations | Freebuff implementation recovered, verified, published (`batch-03-integrations`) |
-| Next batch | Batch 4 — Reports/Insights (Aging, Insights already recovered from Freebuff), then procurement boundary check with FreePi 2 |
+| Batch 4 — AP Reports | Freebuff aging/insights screens recovered and captured (default frames); per-state fixtures still open |
+| Next batch | Batch 5 — procurement/upload boundary check with FreePi 2, then report state frames |
 
 ## Work Queue — published, do not reopen
 
@@ -77,8 +78,19 @@ Evidence: `docs/product-audit/visual-evidence/batch-03-integrations/README.md`
 (hub 57.249 %, connect modal 57.101 %, sync error 32.097 %, sync progress 30.600 %; heights match,
 0 unmatched pixels).
 
+## AP reports — recovered, partially captured (Batch 4)
+
+`AgingStitch.tsx` and `InsightsStitch.tsx` recovered from `fffaaaa`; nested second `<main>` removed
+from both (`main_count` 2 → 1, pixel-neutral); contract-shaped `reports-fixtures.mjs` added.
+Captured: `reports-aging` 53.781 % (mean abs Δ 13.837), `reports-insights` 59.879 % (8.803), both
+with matching heights and 0 unmatched pixels. Evidence:
+`docs/product-audit/visual-evidence/batch-03-reports/README.md`.
+
+Still open in that file: zero-state, export-modal, delinquency, insights loading/failure/empty and
+the mobile frames — each needs its own fixture variant (and, for the two dialogs, a data-anchor).
+
 ## Next exact task
 
-Batch 4 — Reports/Insights: recover `AgingStitch.tsx` and `InsightsStitch.tsx` from `fffaaaa`
-the same way (verify contracts, anchors, permission gates, capture the approved frames), then the
-procurement/upload boundary check against FreePi 2's work before claiming the family complete.
+1. Add those per-state fixtures and anchors, capture the six remaining report frames.
+2. Then the procurement/upload boundary check against FreePi 2's work before claiming the family
+   complete, and hand Batch 2–4 candidates to Kevin for independent acceptance.

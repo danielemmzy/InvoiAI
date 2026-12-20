@@ -298,6 +298,35 @@ export const frames = [
     actions: [{ type: "click", selector: "[data-anchor='sync-logs-open']" }, { type: "wait", ms: 300 }],
     geometry: [],
   },
+  // ── AP reports family ──────────────────────────────────────────────────────
+  {
+    slug: "reports-aging",
+    family: "AP Reports",
+    state: "AP reports & aging insights",
+    reference: "ac91982621e9406398fd80842be7feb3",
+    referenceImage: "ac91982621e9406398fd80842be7feb3.png",
+    route: "/dashboard/ap/aging",
+    authed: true,
+    scale: 2,
+    viewport: { width: 1280, height: 1600 },
+    permissions: ["ap:approve", "ap:pay"],
+    fixtures: "reports",
+    geometry: [],
+  },
+  {
+    slug: "reports-insights",
+    family: "AP Reports",
+    state: "AP insights",
+    reference: "8d1daa52c6d046a1b51e16851bbabab4",
+    referenceImage: "8d1daa52c6d046a1b51e16851bbabab4.png",
+    route: "/dashboard/insights",
+    authed: true,
+    scale: 2,
+    viewport: { width: 1280, height: 1200 },
+    permissions: ["ap:approve", "ap:pay"],
+    fixtures: "reports",
+    geometry: [],
+  },
 ];
 
 export function frameBySlug(slug) {

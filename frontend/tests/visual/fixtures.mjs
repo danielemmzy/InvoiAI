@@ -9,6 +9,7 @@
 
 import * as payments from "./payments-fixtures.mjs";
 import * as integrations from "./integrations-fixtures.mjs";
+import * as reports from "./reports-fixtures.mjs";
 
 export const workspaceId = "local-workspace-visual";
 
@@ -174,6 +175,12 @@ export function bffRoutes(options = {}) {
       );
     }
     if (path.endsWith("/ap/action-access")) return send({ permissions });
+    if (options.reports) {
+      if (path.endsWith("/ap/dashboard/aging")) return send(reports.agingResponse());
+      if (path.endsWith("/ap/dashboard/top-vendors")) return send(reports.topVendors());
+      if (path.endsWith("/insights")) return send(reports.insightRows());
+      if (path.endsWith("/insights/generate")) return send(reports.insightRows());
+    }
     if (options.integrations) {
       if (path.endsWith("/integrations")) return send(integrations.integrationConnections());
       if (path.endsWith("/ap/erp-sync")) {
