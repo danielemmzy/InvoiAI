@@ -14,6 +14,8 @@
 - `verification/functional.json` — 14/14 fixture-backed Playwright functional checks (intercepted `/api/bff`; **not authenticated staging E2E**).
 - `harness/` — reproducible visual (`run.mjs`), functional (`functional.mjs`) harnesses and synthetic fixtures (`fixtures.mjs`).
 - `COMPLETION_REGISTER.md` — single ownership/completion register for all 73 allocated design objects across 38 canonical titles, plus alternate-generation reconciliation and remaining discrepancies/dependencies.
+- `HERMES_REGISTER.md` — frame register for the inherited Hermes families (intake hub, document intelligence, invoice history, mobile intake) with measured full-frame and owned-content metrics per Stitch object.
+- `CONTINUATION_CHECKPOINT.md` — on-disk continuation state: commits, workstream status, reproduce commands and the next unfinished batch.
 
 ## Published handoff copy
 
@@ -33,5 +35,7 @@ https://github.com/danielemmzy/invoiai-frontend-handoff/tree/handoff/stitch-refe
 2. Visual capture + measurements (39 screens): `node visual-evidence/freepi2/harness/run.mjs` from repository root.
 3. Fixture-backed functional suite: `node visual-evidence/freepi2/harness/functional.mjs`.
 4. Existing vendor-credits E2E (starts its own dev server; stop the manual server first): `cd frontend && npx playwright test tests/e2e/vendor-credits.spec.ts`.
+5. Hermes Gate 1 / Gate 2 captures: `node visual-evidence/freepi2/harness/hermes-gate1.mjs` and `node visual-evidence/freepi2/harness/hermes-gate2.mjs` (13 frames).
+6. Hermes regression lane: `cd frontend && npx playwright test -c playwright.hermes.config.ts` (20 checks).
 
 Fixtures are intercepted by Playwright; no backend is required. Screenshots require a running Next.js dev server on http://127.0.0.1:3100. This evidence proves implemented frontend rendering, contracts/payloads, validation, states, permissions gating and responsive layout under synthetic fixtures; it does **not** prove authenticated staging E2E or live backend/ERP behavior.
