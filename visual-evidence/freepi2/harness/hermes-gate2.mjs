@@ -195,7 +195,10 @@ async function main() {
   let dirty = null;
   try {
     candidateCommit = execFileSync("git", ["-C", REPO, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-    dirty = execFileSync("git", ["-C", REPO, "status", "--porcelain"], { encoding: "utf8" }).trim().length > 0;
+    dirty = // Dirty means the measured source is mid-edit. The harness writes its own
+    // outputs under visual-evidence/, so that directory is excluded: otherwise
+    // every frame after the first would report dirty=True.
+    execFileSync("git", ["-C", REPO, "status", "--porcelain", "--", ".", ":(exclude)visual-evidence/"], { encoding: "utf8" }).trim().length > 0;
   } catch { /* provenance stays unknown */ }
   const manifest = JSON.parse(fs.readFileSync(MANIFEST, "utf8"));
   const results = [];
@@ -278,6 +281,7 @@ async function main() {
       provenance: {
         candidate_source_commit: candidateCommit,
         candidate_worktree_dirty_at_capture: dirty,
+        dirty_check_scope: "git status excluding visual-evidence/ harness output",
         reference_manifest_path: MANIFEST,
         recovered_manifest_sha256: sha256File(MANIFEST),
         reference_image_path: entry.image.path,
