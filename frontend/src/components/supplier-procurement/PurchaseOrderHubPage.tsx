@@ -4,13 +4,14 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { PurchaseOrderRow } from "@/api/purchase-orders";
-import { usePurchaseOrder, usePurchaseOrders, usePurchaseOrderReceipts } from "@/hooks/useApprovalsInsightsPO";
+import { usePurchaseOrder, usePurchaseOrderReceipts, useWorkspacePurchaseOrders } from "@/hooks/useApprovalsInsightsPO";
 import { useAPActionAccess } from "@/hooks/useAP";
 import { GoodsReceiptsRegisterView } from "./GoodsReceiptsRegisterView";
 import { buildReceiptLines } from "./GoodsReceiptForm";
 import { MatchingVarianceView } from "./MatchingVarianceView";
 import { RecordGoodsReceiptModal } from "./RecordGoodsReceiptModal";
 import { Icon, errorDetail, fmtDate, fmtDateTime, money, titleCase } from "./ui";
+import { aggregateScopeLabel, currencyScopeLabel, summarizePurchaseOrderTotals } from "@/lib/purchaseOrderTotals";
 
 type StatusFilter = "all" | "open" | "partial" | "matched" | "closed";
 
@@ -37,7 +38,7 @@ export function PurchaseOrderHubPage() {
   const searchParams = useSearchParams();
   const view = searchParams.get("view") === "receipts" ? "receipts" : searchParams.get("view") === "variance" ? "variance" : "orders";
 
-  const ordersQuery = usePurchaseOrders({ limit: 200 });
+  const ordersQuery = useWorkspacePurchaseOrders();
   const access = useAPActionAccess();
   const canRecord = access.isLoading || access.isError ? false : access.canManage;
   const orders = useMemo(() => ordersQuery.data?.items ?? [], [ordersQuery.data]);
@@ -75,14 +76,15 @@ export function PurchaseOrderHubPage() {
   const pagedOrders = filteredOrders.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const openOrders = orders.filter((o) => o.is_open);
-  const committedValue = openOrders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
-  const totalAmount = orders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
-  const totalMatched = orders.reduce((sum, o) => sum + Number(o.matched_amount || 0), 0);
-  const unbilled = Math.max(0, totalAmount - totalMatched);
-  const billedPct = totalAmount > 0 ? (totalMatched / totalAmount) * 100 : 0;
-  const unbilledPct = totalAmount > 0 ? (unbilled / totalAmount) * 100 : 0;
-  const currency = orders[0]?.currency || "USD";
+  // POs keep their own transaction currency, so totals are summed per currency (see helper).
+  const totals = useMemo(() => summarizePurchaseOrderTotals(orders), [orders]);
+  const { currency, unbilled, billedPct, unbilledPct } = totals;
+  const committedValue = totals.totals.committed;
+  const totalMatched = totals.totals.matched;
   const totalCount = ordersQuery.data?.total ?? orders.length;
+  const aggregatesComplete = ordersQuery.data?.complete ?? true;
+  const aggregateScope = aggregateScopeLabel(orders.length, totalCount, aggregatesComplete);
+  const currencyScope = currencyScopeLabel(totals.otherCurrencies);
   const displayedCount = filteredOrders.length;
 
   function changeView(next: "orders" | "receipts" | "variance") {
@@ -180,7 +182,7 @@ export function PurchaseOrderHubPage() {
               <div className="flex items-center justify-between"><span className="sp-label-sm text-[#5D6886] uppercase tracking-wider">Committed PO Balance</span><div className="w-8 h-8 rounded-lg bg-[#F3F2FF] flex items-center justify-center text-[#315CF6]"><Icon name="account_balance_wallet" size={18} /></div></div>
               <div className="mt-3">
                 <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? money(committedValue, currency) : "—"}</div>
-                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#315CF6]">{totalCount} Total POs</span><span>in this workspace</span></div>
+                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#315CF6]">{totalCount} Total POs</span><span>{aggregateScope}{currencyScope}</span></div>
               </div>
             </div>
             <div className="p-4 rounded-xl bg-white border border-[#DCE3F7] shadow-[0_1px_2px_rgba(16,21,45,0.04)]">

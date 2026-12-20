@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { approvalsApi } from "@/api/approvals";
 import { apApi, apDashboardApi } from "@/api/ap";
 import { insightsApi } from "@/api/insights";
-import { purchaseOrdersApi, type PurchaseOrderFilters } from "@/api/purchase-orders";
+import { purchaseOrdersApi, type PurchaseOrderFilters, type PurchaseOrderRow } from "@/api/purchase-orders";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 
@@ -110,6 +110,38 @@ export function usePurchaseOrders(filters?: PurchaseOrderFilters) {
   return useQuery({
     queryKey: ["purchase-orders", ws, JSON.stringify(filters ?? {})],
     queryFn: () => purchaseOrdersApi.list(filters),
+    enabled: !!ws,
+    staleTime: 30_000,
+  });
+}
+
+const PO_PAGE_SIZE = 200;
+/** Backend caps `limit` at 200; workspace totals need every page, bounded to avoid runaway loops. */
+const PO_MAX_PAGES = 10;
+
+export interface WorkspacePurchaseOrders {
+  items: PurchaseOrderRow[];
+  total: number;
+  /** True when every PO in the workspace was loaded, so aggregates cover the whole tenant. */
+  complete: boolean;
+}
+
+export function useWorkspacePurchaseOrders() {
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  return useQuery({
+    queryKey: ["purchase-orders-all", ws],
+    queryFn: async (): Promise<WorkspacePurchaseOrders> => {
+      const first = await purchaseOrdersApi.list({ limit: PO_PAGE_SIZE, offset: 0 });
+      const items = [...first.items];
+      let page = 1;
+      while (items.length < first.total && page < PO_MAX_PAGES) {
+        const next = await purchaseOrdersApi.list({ limit: PO_PAGE_SIZE, offset: page * PO_PAGE_SIZE });
+        if (!next.items.length) break;
+        items.push(...next.items);
+        page += 1;
+      }
+      return { items, total: first.total, complete: items.length >= first.total };
+    },
     enabled: !!ws,
     staleTime: 30_000,
   });

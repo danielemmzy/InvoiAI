@@ -155,6 +155,19 @@
 4. **Alternate 05/06 generations:** distinct same-title Stitch generations beyond the canonical first instance remain unimplemented/un-captured reference reconciliation items; route/state coverage is via canonical capture. Only `94ceef3a` has a separate comparison capture.
 5. **Permissions:** supplier edit/credit manage actions and PO receipt recording fail closed while `/ap/action-access` is loading/erroring; existing vendor-credits E2E fixture was updated to mock the approved `/ap/action-access` response (the app endpoint is existing contract).
 
+## Batch S — outstanding independent-review findings (disposition)
+
+Reconciled at candidate `HEAD` after Gate 5. Each finding is classified as product defect, missing evidence, or documented dependency; no historical audit was re-run.
+
+| Finding | Class | Disposition | Verification |
+| --- | --- | --- | --- |
+| Supplier drawer overlay + focus management | **Product defect (fixed)** | `DrawerFrame`, `ModalFrame` and the statement reconciliation modal had `role="dialog" aria-modal="true"` but never moved focus inside, never trapped Tab, never restored focus to the opener, and let the page scroll behind the scrim. New `src/hooks/useFocusTrap.ts` applies the modal focus contract (initial focus, Tab wrap, Escape, body scroll lock, focus restore) to those three primitives. Credit apply/cancel dialogs already used Radix Dialog and needed nothing. | `tests/e2e/supplier-modal-focus.spec.ts` (2/2): focus enters the dialog, 40 Tab presses stay inside, Escape hides it and restores focus to `Add Supplier Master`; statement modal locks and restores `body.overflow`. |
+| PO hub totals | **Product defect (fixed)** | KPI strip summed only the first 200 rows (backend `limit` cap) while the card claimed workspace totals, and it added different transaction currencies into one figure. Now `useWorkspacePurchaseOrders()` loads every page (bounded, 10×200), the hub reports `in this workspace` only when the load is complete and otherwise `across N of M loaded POs`, and `summarizePurchaseOrderTotals` aggregates per currency and discloses excluded currencies instead of inventing a cross-currency total. | `src/lib/purchaseOrderTotals.test.ts` (4 new tests, `npm test` 72/72): per-currency isolation, empty workspace, honest scope labels. |
+| Ten-recent purchase-order boundary (GRN register) | **Documented contract dependency (no defect)** | Register scope is the 10 most recent POs because no organisation-wide paginated goods-receipt listing endpoint exists in the approved contract. The view already states this in the header chip and footnote and shows `{n} in scope`; nothing was changed. | Existing `grns-register` capture + `functional.mjs` 14/14. |
+| Credit dialogs | **Already correct (verified)** | Apply/cancel use `@radix-ui/react-dialog` (`Dialog.Content`), which supplies focus trap, restore, `aria-labelledby` and Escape handling. | `vendor-credits.spec.ts` 3/3 re-run at this candidate. |
+| Processing congestion / batch ingestion exceptions | **No regression (verified)** | No code path touched by Gate 5 or Batch S. | `hermes-batch-diagnostics.spec.ts` 7/7 re-run at this candidate. |
+| Shared-component / merge handoff to FreePi 1 | **Handoff note** | See `docs/engineering/FREEPI2_TO_FREEPI1_HANDOFF.md`: files, shared primitives touched, conflict surface, and what FreePi 1 must not re-implement. | Document review only. |
+
 ## Published evidence & reproduction
 
 - Handoff repository folder: `https://github.com/danielemmzy/invoiai-frontend-handoff/tree/handoff/stitch-reference-package/freepi2-review`

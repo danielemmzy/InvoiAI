@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apDashboardApi } from "@/api/ap";
 import type { VendorCredit, VendorDocumentRequest } from "@/api/ap";
 import { useRequestVendorDocument, useVendorDocumentRequests, useVerifyBankChange } from "@/hooks/useAP";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { Icon, errorDetail, fmtDate, fmtDateTime, money, titleCase } from "./ui";
 
 function DrawerFrame({
@@ -25,11 +26,8 @@ function DrawerFrame({
   overlay?: "credit" | "documents";
   badge?: string;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const panelRef = useRef<HTMLElement>(null);
+  useFocusTrap(panelRef, true, onClose);
   return (
     <>
       <div
@@ -38,6 +36,7 @@ function DrawerFrame({
         aria-hidden="true"
       />
       <aside
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Icon, errorDetail } from "./ui";
 import { useCreateVendorCredit, useUpdateVendor } from "@/hooks/useAP";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import type { VendorDetail } from "@/api/ap";
 
 function CloseButton({ onClick, label = "Close modal", disabled }: { onClick: () => void; label?: string; disabled?: boolean }) {
@@ -38,17 +39,13 @@ export function ModalFrame({
   labelledBy?: string;
   disabledClose?: boolean;
 }) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !disabledClose) onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, disabledClose]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(panelRef, true, disabledClose ? undefined : onClose);
 
   return (
     <div className="fixed inset-0 z-[81] flex items-center justify-center bg-[#151A32]/40 p-6 backdrop-blur-[2px] overflow-y-auto" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !disabledClose) onClose(); }}>
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}

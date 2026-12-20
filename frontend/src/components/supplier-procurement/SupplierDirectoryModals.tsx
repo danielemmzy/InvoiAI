@@ -5,6 +5,7 @@ import { useCreateVendor, useUnblockVendor, useVendorStatement } from "@/hooks/u
 import type { VendorDetail, VendorListRow } from "@/api/ap";
 import { Icon, errorDetail, fmtDate, fmtDateTime, money, titleCase } from "./ui";
 import { ModalFrame } from "./SupplierModals";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 /* ── Add Supplier Master Record (74d7257e) ─────────────────────────── */
 export function AddSupplierMasterModal({ onClose }: { onClose: () => void }) {
@@ -130,14 +131,11 @@ export function StatementReconciliationModal({ vendorId, vendorName, onClose, on
   const openInvoices = recent.filter((inv) => !["paid", "reconciled"].includes(String(inv.status || "").toLowerCase()));
   const health = total > 0 ? Math.min(100, Math.max(0, (paid / total) * 100)) : null;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const reconciliationRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(reconciliationRef, true, onClose);
 
   return (
-    <div className="fixed inset-0 z-[82] flex items-center justify-center p-4 sm:p-6 bg-[#151A32]/40 backdrop-blur-[2px] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="reconciliation-modal-title">
+    <div ref={reconciliationRef} className="fixed inset-0 z-[82] flex items-center justify-center p-4 sm:p-6 bg-[#151A32]/40 backdrop-blur-[2px] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="reconciliation-modal-title">
       <section className="relative w-full max-w-6xl my-auto bg-white rounded-xl shadow-[0_22px_48px_rgba(16,21,45,0.18)] flex flex-col max-h-[942px] overflow-hidden">
         <div className="bg-[#F3F2FF] px-6 py-2.5 flex flex-wrap items-center justify-between text-[#151A32] gap-y-2">
           <div className="flex items-center gap-2">
