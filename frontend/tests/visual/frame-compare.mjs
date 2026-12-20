@@ -238,6 +238,7 @@ async function main() {
       payments: isPayments,
       integrations: isIntegrations,
       reports: isReports,
+      reportsState: frame.reportsState,
       paymentsCurrency: frame.paymentsCurrency,
     }),
   );
@@ -249,6 +250,11 @@ async function main() {
       const target = appPage.locator(action.selector).first();
       await target.click({ timeout: 5000 }).catch((error) => {
         throw new Error(`Frame action failed for ${action.selector}: ${error.message}`);
+      });
+    }
+    if (action.type === "fill") {
+      await appPage.locator(action.selector).first().fill(action.value ?? "", { timeout: 5000 }).catch((error) => {
+        throw new Error(`Frame fill failed for ${action.selector}: ${error.message}`);
       });
     }
     if (action.type === "wait") await appPage.waitForTimeout(action.ms ?? 200);

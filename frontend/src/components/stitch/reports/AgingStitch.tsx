@@ -6,6 +6,11 @@ import Link from "next/link";
 import { useAPAging, useAPInvoices, useAPSummary } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
 import type { AgingBucket, APDashboardFilters } from "@/api/ap";
+// The payments family already ships the verified dialog surface (focus trap,
+// Escape, focus restore, scroll lock). Reused here rather than reimplemented.
+// shortcut: it still lives under `components/stitch/payments`; extract to
+// `components/ui` the next time a third family needs it.
+import { ModalShell } from "@/components/stitch/payments/payment-dialogs";
 
 const Icon = ({ name, className = "text-[18px]" }: { name: string; className?: string }) => (
   <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>
@@ -229,14 +234,14 @@ export default function AgingStitch() {
               <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
                 <div className="flex items-center gap-2 bg-surface-white px-3 py-2 rounded-lg shadow-sm"><Icon name="event_repeat" className="text-text-secondary" /><span className="font-body-sm text-body-sm text-text-secondary">As of: <strong className="text-on-surface">{new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</strong></span></div>
                 <button type="button" disabled title="Scheduled report snapshots are not an approved backend capability." className="h-10 px-3 rounded-lg bg-surface-white text-text-secondary font-title-sm text-title-sm shadow-sm flex items-center gap-2 opacity-60 cursor-not-allowed"><Icon name="schedule" /> Schedule Snapshot</button>
-                <button type="button" onClick={() => setExportOpen(true)} className="h-10 px-3 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm shadow-sm flex items-center gap-2"><Icon name="file_download" /> Export Aging Report</button>
+                <button type="button" data-anchor="aging-export-open" onClick={() => setExportOpen(true)} className="h-10 px-3 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm shadow-sm flex items-center gap-2"><Icon name="file_download" /> Export Aging Report</button>
               </div>
             </div>
 
             {/* Filter bar */}
             <div className="bg-surface-white rounded-xl shadow-sm p-4 flex flex-wrap items-end gap-3">
               <label className="flex flex-col gap-1 font-label-sm text-label-sm text-text-secondary uppercase">Search supplier / invoice
-                <input type="search" value={filters.search ?? ""} onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value || undefined }))} placeholder="Search returned aging data" className="h-10 px-2 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface normal-case" />
+                <input type="search" data-anchor="aging-search" value={filters.search ?? ""} onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value || undefined }))} placeholder="Search returned aging data" className="h-10 px-2 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface normal-case" />
               </label>
               <label className="flex flex-col gap-1 font-label-sm text-label-sm text-text-secondary uppercase">Invoice date from
                 <input type="date" value={filters.date_from ?? ""} onChange={(e) => setFilters((f) => ({ ...f, date_from: e.target.value || undefined }))} className="h-10 px-2 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface normal-case" />
@@ -251,9 +256,9 @@ export default function AgingStitch() {
               </label>
               {hasFilters && <button type="button" onClick={resetFilters} className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm flex items-center gap-2"><Icon name="restart_alt" /> Reset All Filters</button>}
               {view === "main" ? (
-                <button type="button" onClick={() => setView("delinquency")} className="h-10 px-3 rounded-lg bg-surface-container-low text-primary font-title-sm text-title-sm flex items-center gap-2 ml-auto"><Icon name="warning_amber" /> Delinquency deep-dive</button>
+                <button type="button" data-anchor="aging-delinquency" onClick={() => setView("delinquency")} className="h-10 px-3 rounded-lg bg-surface-container-low text-primary font-title-sm text-title-sm flex items-center gap-2 ml-auto"><Icon name="warning_amber" /> Delinquency deep-dive</button>
               ) : (
-                <button type="button" onClick={() => setView("main")} className="h-10 px-3 rounded-lg bg-surface-container-low text-on-primary font-title-sm text-title-sm flex items-center gap-2 ml-auto"><Icon name="arrow_back" /> Back to Consolidated Aging</button>
+                <button type="button" data-anchor="aging-main" onClick={() => setView("main")} className="h-10 px-3 rounded-lg bg-surface-container-low text-on-primary font-title-sm text-title-sm flex items-center gap-2 ml-auto"><Icon name="arrow_back" /> Back to Consolidated Aging</button>
               )}
             </div>
 
@@ -446,8 +451,8 @@ export default function AgingStitch() {
 
       {/* Export Aging Report & Audit Snapshot modal (8e83) */}
       {exportOpen && (
-        <div className="fixed inset-0 z-[70] flex items-start justify-center bg-inverse-surface/50 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Export AP Aging Report & Audit Snapshot">
-          <div className="relative w-full max-w-3xl bg-surface-white rounded-2xl shadow-xl my-8">
+        <ModalShell onClose={() => setExportOpen(false)} label="Export AP Aging Report & Audit Snapshot">
+          <div className="relative w-full max-w-3xl bg-surface-white rounded-2xl shadow-xl my-8" data-anchor="aging-export-dialog">
             <button type="button" aria-label="Close dialog" onClick={() => setExportOpen(false)} className="absolute right-4 top-4 w-10 h-10 rounded-lg flex items-center justify-center text-text-secondary hover:bg-surface-container-low"><Icon name="close" /></button>
             <div className="p-space-lg border-b border-border-subtle pr-16">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm"><Icon name="verified" className="text-[14px]" /> Report snapshot · read only</div>
@@ -482,7 +487,7 @@ export default function AgingStitch() {
               </div>
             </div>
           </div>
-        </div>
+        </ModalShell>
       )}
     </div>
   );

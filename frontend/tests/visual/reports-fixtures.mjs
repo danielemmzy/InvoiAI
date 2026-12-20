@@ -36,7 +36,22 @@ export function agingBuckets() {
   ];
 }
 
-export function agingResponse() {
+export function agingResponse({ zero = false } = {}) {
+  if (zero) {
+    // A filtered result set with no open balances: the buckets exist and are all
+    // zero, so the screen's derived zero-state wording is what the API returns.
+    return {
+      buckets: [
+        { bucket: "current", label: "Current", amount: 0, invoice_count: 0 },
+        { bucket: "1_30", label: "1–30 days", amount: 0, invoice_count: 0 },
+        { bucket: "31_60", label: "31–60 days", amount: 0, invoice_count: 0 },
+        { bucket: "61_90", label: "61–90 days", amount: 0, invoice_count: 0 },
+        { bucket: "90_plus", label: "90+ days", amount: 0, invoice_count: 0 },
+      ],
+      rows: [],
+      currency: "EUR",
+    };
+  }
   return {
     buckets: agingBuckets(),
     rows: ROWS.map(([name, current, overdue], index) => ({

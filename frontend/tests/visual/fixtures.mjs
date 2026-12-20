@@ -176,10 +176,22 @@ export function bffRoutes(options = {}) {
     }
     if (path.endsWith("/ap/action-access")) return send({ permissions });
     if (options.reports) {
-      if (path.endsWith("/ap/dashboard/aging")) return send(reports.agingResponse());
-      if (path.endsWith("/ap/dashboard/top-vendors")) return send(reports.topVendors());
-      if (path.endsWith("/insights")) return send(reports.insightRows());
-      if (path.endsWith("/insights/generate")) return send(reports.insightRows());
+      // Per-state report fixtures: `zero` is a filtered empty result set,
+      // `aging-error` / `insights-error` fail one resource only (the other stays
+      // available, which is what the frames draw), and `insights-deferred` never
+      // resolves so the loading state is captured honestly instead of faked.
+      const state = options.reportsState ?? "frame";
+      if (path.endsWith("/ap/dashboard/aging")) {
+        if (state === "aging-error") return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Aging read model is temporarily unavailable." }) });
+        if (state === "zero") return send(reports.agingResponse({ zero: true }));
+        return send(reports.agingResponse());
+      }
+      if (path.endsWith("/ap/dashboard/top-vendors")) return send(state === "zero" ? [] : reports.topVendors());
+      if (path.endsWith("/insights") || path.endsWith("/insights/generate")) {
+        if (state === "insights-error") return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "Insight generation service is unavailable." }) });
+        if (state === "insights-deferred") return undefined; // never resolves on purpose
+        return send(state === "zero" ? [] : reports.insightRows());
+      }
     }
     if (options.integrations) {
       if (path.endsWith("/integrations")) return send(integrations.integrationConnections());
