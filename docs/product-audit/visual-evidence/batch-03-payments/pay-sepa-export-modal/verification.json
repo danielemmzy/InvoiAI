@@ -1,0 +1,129 @@
+{
+  "slug": "pay-sepa-export-modal",
+  "family": "Payments",
+  "state": "SEPA pain.001 batch export dialog",
+  "route": "/dashboard/ap/payments",
+  "batch": "batch-03-payments",
+  "generated_at": "2026-12-20T06:24:40.539Z",
+  "reference": {
+    "screen_id": "52ac51b313274fa49ff1878e0a120b33",
+    "html": "../stitch-recovery/screens/52ac51b313274fa49ff1878e0a120b33/52ac51b313274fa49ff1878e0a120b33.html",
+    "image": "../stitch-recovery/screens/52ac51b313274fa49ff1878e0a120b33/52ac51b313274fa49ff1878e0a120b33.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3146",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "52ac51b313274fa49ff1878e0a120b33.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "52ac51b313274fa49ff1878e0a120b33.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 42.329,
+    "differ_percentage": 75.611
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 1465711,
+    "identical_percentage": 27.956,
+    "differing_pixel_count": 3777169,
+    "differing_percentage": 72.044,
+    "mean_absolute_channel_difference": 39.926,
+    "pixels_over_threshold_8": 3274588,
+    "pixels_over_threshold_16": 1685514,
+    "pixels_over_threshold_32": 1535098,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 1710,
+        "y_to": 1881,
+        "mean_max_channel_difference": 127.59
+      },
+      {
+        "y_from": 1881,
+        "y_to": 2048,
+        "mean_max_channel_difference": 108.06
+      },
+      {
+        "y_from": 1539,
+        "y_to": 1710,
+        "mean_max_channel_difference": 71.78
+      },
+      {
+        "y_from": 0,
+        "y_to": 171,
+        "mean_max_channel_difference": 54.74
+      },
+      {
+        "y_from": 171,
+        "y_to": 342,
+        "mean_max_channel_difference": 26.04
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/ap/payments",
+    "doc_width": 1280,
+    "doc_height": 1791,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "Payment Instructions & Manual Status Handoff",
+    "shell_count": 1,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

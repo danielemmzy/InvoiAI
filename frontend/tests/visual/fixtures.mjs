@@ -7,6 +7,8 @@
  * fixture-backed visual evidence, never authenticated backend acceptance.
  */
 
+import * as payments from "./payments-fixtures.mjs";
+
 export const workspaceId = "local-workspace-visual";
 
 const VENDORS = [
@@ -128,8 +130,15 @@ const members = [
   { id: "u-1", email: "owner@northwind.example", role: "owner", status: "active", name: "Owner" },
 ];
 
-/** Answers any `/api/bff/**` call the verified frames need. */
-export function bffRoutes() {
+/**
+ * Answers any `/api/bff/**` call the verified frames need.
+ *
+ * `options.permissions` overrides the workspace grant list (so a frame can be
+ * captured in its permission-denied state) and `options.payments` adds the
+ * payment queue / instruction contracts those frames read.
+ */
+export function bffRoutes(options = {}) {
+  const permissions = options.permissions ?? ["ap:approve", "ap:pay"];
   return async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname;
@@ -163,7 +172,14 @@ export function bffRoutes() {
         })),
       );
     }
-    if (path.endsWith("/ap/action-access")) return send({ permissions: ["ap:approve", "ap:pay"] });
+    if (path.endsWith("/ap/action-access")) return send({ permissions });
+    if (options.payments) {
+      if (path.endsWith("/ap/payments/queue")) return send(payments.paymentQueueRows());
+      const instructionEvents = path.match(/\/ap\/payments\/instructions\/([^/]+)\/events$/);
+      if (instructionEvents) return send(payments.paymentInstructionEvents());
+      const instructions = path.match(/\/ap\/payments\/([^/]+)\/instructions$/);
+      if (instructions) return send(payments.paymentInstructions());
+    }
     if (path.endsWith("/auth/mfa/factors")) return send({ factors: [], aal: "aal2", step_up_fresh: true });
     if (path.endsWith("/members")) return send(members);
     if (path.endsWith("/integrations")) {
@@ -177,15 +193,22 @@ export function bffRoutes() {
 
 /** Store state the shell reads before the first render. */
 export function sessionScript() {
-  return ({ workspace, path }) => {
+  return ({ workspace, path, workspaceName, entity, currency, email, role }) => {
     localStorage.setItem("active_workspace_id", workspace);
     localStorage.setItem(
       "invoiai-store",
       JSON.stringify({
         state: {
-          user: { id: "local-user", email: "owner@northwind.example" },
+          user: { id: "local-user", email: email ?? "owner@northwind.example" },
           isAuthenticated: true,
-          activeWorkspace: { id: workspace, name: "Northwind Trading Ltd", type: "business", role: "owner", currency: "GBP" },
+          activeWorkspace: {
+            id: workspace,
+            name: workspaceName ?? "Northwind Trading Ltd",
+            entity: entity ?? undefined,
+            type: "business",
+            role: role ?? "owner",
+            currency: currency ?? "GBP",
+          },
         },
         version: 3,
       }),

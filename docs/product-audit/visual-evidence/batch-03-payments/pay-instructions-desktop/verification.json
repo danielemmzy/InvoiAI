@@ -1,0 +1,469 @@
+{
+  "slug": "pay-instructions-desktop",
+  "family": "Payments",
+  "state": "Approved vouchers queue — default",
+  "route": "/dashboard/ap/payments",
+  "batch": "batch-03-payments",
+  "generated_at": "2026-12-20T06:24:29.590Z",
+  "reference": {
+    "screen_id": "d30f6953f6e14f9dbdc9de938edd511b",
+    "html": "../stitch-recovery/screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.html",
+    "image": "../stitch-recovery/screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3146",
+    "viewport_css": "1280x1937",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 3874
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 3874
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "d30f6953f6e14f9dbdc9de938edd511b.png",
+      "width": 2560,
+      "height": 3874
+    },
+    "html_render": {
+      "file": "d30f6953f6e14f9dbdc9de938edd511b.html",
+      "width": 2560,
+      "height": 3874
+    },
+    "mean_absolute_channel_difference": 13.093,
+    "differ_percentage": 38.535
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 3874,
+    "application_width": 2560,
+    "application_height": 3874,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 9917440,
+    "identical_pixel_count": 7030084,
+    "identical_percentage": 70.886,
+    "differing_pixel_count": 2887356,
+    "differing_percentage": 29.114,
+    "mean_absolute_channel_difference": 12.958,
+    "pixels_over_threshold_8": 1898357,
+    "pixels_over_threshold_16": 1139657,
+    "pixels_over_threshold_32": 901034,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 2261,
+        "y_to": 2584,
+        "mean_max_channel_difference": 27.15
+      },
+      {
+        "y_from": 2907,
+        "y_to": 3230,
+        "mean_max_channel_difference": 26.95
+      },
+      {
+        "y_from": 646,
+        "y_to": 969,
+        "mean_max_channel_difference": 22.85
+      },
+      {
+        "y_from": 323,
+        "y_to": 646,
+        "mean_max_channel_difference": 22.46
+      },
+      {
+        "y_from": 969,
+        "y_to": 1292,
+        "mean_max_channel_difference": 15.46
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [
+      {
+        "name": "rail",
+        "reference_selector": "aside",
+        "application_selector": ".sk-rail"
+      },
+      {
+        "name": "main",
+        "reference_selector": "main",
+        "application_selector": "main.sk-main"
+      },
+      {
+        "name": "page-header",
+        "reference_selector": "main h1",
+        "application_selector": ".sf-page-title"
+      },
+      {
+        "name": "kpi-card",
+        "reference_selector": "[class*='grid-cols-4'] > div:first-child",
+        "application_selector": "[data-anchor='kpi-card']"
+      },
+      {
+        "name": "tabs",
+        "reference_selector": "[class*='border-surface-container']",
+        "application_selector": "[data-anchor='tabs']"
+      },
+      {
+        "name": "queue-card",
+        "reference_selector": "[class*='lg:col-span-7'] > div:first-child",
+        "application_selector": "[data-anchor='queue-card']"
+      },
+      {
+        "name": "detail-card",
+        "reference_selector": "[class*='lg:col-span-5'] > div:first-child",
+        "application_selector": "[data-anchor='detail-card']"
+      }
+    ],
+    "reference": [
+      {
+        "name": "rail",
+        "found": true,
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 1937,
+        "padding": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "main",
+        "found": true,
+        "x": 256,
+        "y": 0,
+        "width": 1024,
+        "height": 1937,
+        "padding": "64px 0px 0px",
+        "background": "rgb(247, 249, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "page-header",
+        "found": true,
+        "x": 280,
+        "y": 156,
+        "width": 336,
+        "height": 80,
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "32px",
+        "fontWeight": "600",
+        "lineHeight": "40px"
+      },
+      {
+        "name": "kpi-card",
+        "found": true,
+        "x": 280,
+        "y": 356,
+        "width": 232,
+        "height": 140,
+        "padding": "16px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "tabs",
+        "found": true,
+        "x": 887.33,
+        "y": 712,
+        "width": 344.66,
+        "height": 87,
+        "padding": "0px 0px 8px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "queue-card",
+        "found": true,
+        "x": 280,
+        "y": 688,
+        "width": 559.33,
+        "height": 960,
+        "padding": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "detail-card",
+        "found": true,
+        "x": 863.33,
+        "y": 688,
+        "width": 392.66,
+        "height": 1180.5,
+        "padding": "24px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      }
+    ],
+    "application": [
+      {
+        "name": "rail",
+        "found": true,
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 1937,
+        "padding": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "main",
+        "found": true,
+        "x": 256,
+        "y": 0,
+        "width": 1024,
+        "height": 2001,
+        "padding": "64px 0px 0px",
+        "background": "rgb(247, 249, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "page-header",
+        "found": true,
+        "x": 280,
+        "y": 126,
+        "width": 336,
+        "height": 120,
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "32px",
+        "fontWeight": "600",
+        "lineHeight": "40px"
+      },
+      {
+        "name": "kpi-card",
+        "found": true,
+        "x": 280,
+        "y": 346,
+        "width": 976,
+        "height": 140,
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "tabs",
+        "found": true,
+        "x": 280,
+        "y": 510,
+        "width": 976,
+        "height": 100,
+        "padding": "6px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "queue-card",
+        "found": true,
+        "x": 280,
+        "y": 698,
+        "width": 559.33,
+        "height": 876,
+        "padding": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "detail-card",
+        "found": true,
+        "x": 863.33,
+        "y": 698,
+        "width": 392.66,
+        "height": 1044.5,
+        "padding": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      }
+    ],
+    "deltas": [
+      {
+        "name": "rail",
+        "matched": true,
+        "dx": 0,
+        "dy": 0,
+        "dwidth": 0,
+        "dheight": 0,
+        "padding": {
+          "reference": "0px",
+          "application": "0px"
+        },
+        "background": {
+          "reference": "rgb(255, 255, 255)",
+          "application": "rgb(255, 255, 255)"
+        },
+        "exact": true
+      },
+      {
+        "name": "main",
+        "matched": true,
+        "dx": 0,
+        "dy": 0,
+        "dwidth": 0,
+        "dheight": 64,
+        "padding": {
+          "reference": "64px 0px 0px",
+          "application": "64px 0px 0px"
+        },
+        "background": {
+          "reference": "rgb(247, 249, 255)",
+          "application": "rgb(247, 249, 255)"
+        },
+        "exact": false
+      },
+      {
+        "name": "page-header",
+        "matched": true,
+        "dx": 0,
+        "dy": -30,
+        "dwidth": 0,
+        "dheight": 40,
+        "padding": {
+          "reference": "0px",
+          "application": "0px"
+        },
+        "background": {
+          "reference": "rgba(0, 0, 0, 0)",
+          "application": "rgba(0, 0, 0, 0)"
+        },
+        "exact": false
+      },
+      {
+        "name": "kpi-card",
+        "matched": true,
+        "dx": 0,
+        "dy": -10,
+        "dwidth": 744,
+        "dheight": 0,
+        "padding": {
+          "reference": "16px",
+          "application": "0px"
+        },
+        "background": {
+          "reference": "rgb(255, 255, 255)",
+          "application": "rgba(0, 0, 0, 0)"
+        },
+        "exact": false
+      },
+      {
+        "name": "tabs",
+        "matched": true,
+        "dx": -607.33,
+        "dy": -202,
+        "dwidth": 631.34,
+        "dheight": 13,
+        "padding": {
+          "reference": "0px 0px 8px",
+          "application": "6px"
+        },
+        "background": {
+          "reference": "rgba(0, 0, 0, 0)",
+          "application": "rgb(255, 255, 255)"
+        },
+        "exact": false
+      },
+      {
+        "name": "queue-card",
+        "matched": true,
+        "dx": 0,
+        "dy": 10,
+        "dwidth": 0,
+        "dheight": -84,
+        "padding": {
+          "reference": "0px",
+          "application": "0px"
+        },
+        "background": {
+          "reference": "rgb(255, 255, 255)",
+          "application": "rgb(255, 255, 255)"
+        },
+        "exact": false
+      },
+      {
+        "name": "detail-card",
+        "matched": true,
+        "dx": 0,
+        "dy": 10,
+        "dwidth": 0,
+        "dheight": -136,
+        "padding": {
+          "reference": "24px",
+          "application": "0px"
+        },
+        "background": {
+          "reference": "rgb(255, 255, 255)",
+          "application": "rgb(255, 255, 255)"
+        },
+        "exact": false
+      }
+    ]
+  },
+  "page": {
+    "url": "/dashboard/ap/payments",
+    "doc_width": 1280,
+    "doc_height": 2001,
+    "viewport_width": 1280,
+    "viewport_height": 1937,
+    "has_horizontal_overflow": false,
+    "heading": "Payment Instructions & Manual Status Handoff",
+    "shell_count": 1,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

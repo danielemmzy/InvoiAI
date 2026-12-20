@@ -217,13 +217,31 @@ async function main() {
     reducedMotion: "reduce",
     colorScheme: "light",
   });
+  const isPayments = frame.fixtures === "payments";
   if (frame.authed) {
     await appContext.addCookies([{ name: "invoiai_bff_session", value: "local-only", url: base }]);
-    await appContext.addInitScript(sessionScript(), { workspace: workspaceId, path: frame.route });
+    await appContext.addInitScript(sessionScript(), {
+      workspace: workspaceId,
+      path: frame.route,
+      ...(isPayments
+        ? { workspaceName: "Acme Global Ops", entity: "Entity #1042", currency: "EUR", email: "sarah.jenkins@acmeglobal.example", role: "ap_specialist" }
+        : {}),
+    });
   }
   const appPage = await appContext.newPage();
-  await appPage.route("**/api/bff/**", bffRoutes());
+  await appPage.route("**/api/bff/**", bffRoutes({ permissions: frame.permissions, payments: isPayments }));
   await appPage.goto(`${base}${frame.route}`, { waitUntil: "networkidle" }).catch(() => {});
+  await settle(appPage);
+  // Drive the frame into the state the approved reference draws (dialog, tab).
+  for (const action of frame.actions ?? []) {
+    if (action.type === "click") {
+      const target = appPage.locator(action.selector).first();
+      await target.click({ timeout: 5000 }).catch((error) => {
+        throw new Error(`Frame action failed for ${action.selector}: ${error.message}`);
+      });
+    }
+    if (action.type === "wait") await appPage.waitForTimeout(action.ms ?? 200);
+  }
   await settle(appPage);
   await appPage.waitForTimeout(400);
   const appShot = path.join(outDir, "03-implemented.png");
