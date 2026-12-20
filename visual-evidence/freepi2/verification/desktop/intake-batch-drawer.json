@@ -6,14 +6,14 @@
   "stitch_title": "Invoice Intake - Active Batch Upload & OCR Ingestion Drawer",
   "model_status": "PENDING_INDEPENDENT_REVIEW",
   "provenance": {
-    "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+    "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
     "candidate_worktree_dirty_at_capture": true,
     "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
     "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
     "reference_image_path": "screens/a9034ad713054b25b343dc9e78bee9a8/a9034ad713054b25b343dc9e78bee9a8.jpg",
     "reference_original_sha256": "6fb2849d2b865e09da582e72015d912dcc34ca5a2970f2f927dd6f4285101779",
     "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-    "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+    "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
     "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
   },
   "capture": {
@@ -33,7 +33,7 @@
     "content_selector_used": ".ix-modal",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T12:19:24.338Z"
+    "captured_at_utc": "2026-12-20T14:21:26.270Z"
   },
   "console_errors": [],
   "page_errors": [],

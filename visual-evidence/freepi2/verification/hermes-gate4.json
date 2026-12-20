@@ -7,14 +7,14 @@
     "stitch_title": "Invoice Intake - Forwarding & Security Settings Modal",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/13530be0a982403a98ff21d56cf47494/13530be0a982403a98ff21d56cf47494.jpg",
       "reference_original_sha256": "daeeefa34302646de7ca98e12233f56ef7c51df43d8f4304af25df887ca731cf",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -34,7 +34,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:18:59.138Z"
+      "captured_at_utc": "2026-12-20T14:20:33.582Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -216,14 +216,14 @@
     "stitch_title": "Invoice Intake - Rotate Email Address Confirmation",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/a00e4a852f7e48ba8bc6cdfbd88465b3/a00e4a852f7e48ba8bc6cdfbd88465b3.png",
       "reference_original_sha256": "b0977013ad133b6a78c840935f1d5010d6fc3df69b5335697baa1d53b5b6ad39",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -243,7 +243,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:19:04.846Z"
+      "captured_at_utc": "2026-12-20T14:20:41.432Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -425,14 +425,14 @@
     "stitch_title": "Invoice Intake - Add Whitelisted Domain Modal",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/c320d80f0be24f8ba7adb819083506f8/c320d80f0be24f8ba7adb819083506f8.png",
       "reference_original_sha256": "5ef40e4f83e859e4b587f1781e831c067fca1748be884de279a9982cc14cf264",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -452,7 +452,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:19:09.492Z"
+      "captured_at_utc": "2026-12-20T14:20:49.523Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -634,14 +634,14 @@
     "stitch_title": "Invoice Intake - Strict Domain Allowlist & SPF Security",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/7a5a84fcb53a402da99fdc0ace09ac0a/7a5a84fcb53a402da99fdc0ace09ac0a.png",
       "reference_original_sha256": "39d7687bab13501df4ddc52cd6de7db164c8468070cad9c339d63b51bf172131",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -659,7 +659,7 @@
       "content_selector_used": ".ix-page",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:19:14.251Z"
+      "captured_at_utc": "2026-12-20T14:21:01.143Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -841,14 +841,14 @@
     "stitch_title": "Invoice Intake - Active Batch Upload & OCR Ingestion",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/0cf8a52d35f94da0be264f3705e794ea/0cf8a52d35f94da0be264f3705e794ea.jpg",
       "reference_original_sha256": "e2530330f578ced2b6aabe5f4dc03177ce3efcbf14d61addc8525ea536176860",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -866,7 +866,7 @@
       "content_selector_used": ".ix-batch",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:19:19.361Z"
+      "captured_at_utc": "2026-12-20T14:21:16.042Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1093,14 +1093,14 @@
     "stitch_title": "Invoice Intake - Active Batch Upload & OCR Ingestion Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/a9034ad713054b25b343dc9e78bee9a8/a9034ad713054b25b343dc9e78bee9a8.jpg",
       "reference_original_sha256": "6fb2849d2b865e09da582e72015d912dcc34ca5a2970f2f927dd6f4285101779",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1120,7 +1120,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:19:24.338Z"
+      "captured_at_utc": "2026-12-20T14:21:26.270Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1302,14 +1302,14 @@
     "stitch_title": "Invoice Intake - Batch Ingestion Paused & Worker Snapshot Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/77bfaadd46f6422aa26fcc829f475474/77bfaadd46f6422aa26fcc829f475474.png",
       "reference_original_sha256": "754f4a003c958bac0a4fd3cc11dba451baf8b2183bd8398fe949a7ab5ac0f3e9",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1329,7 +1329,7 @@
       "content_selector_used": ".ix-drawer",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:19:29.269Z"
+      "captured_at_utc": "2026-12-20T14:21:37.936Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1511,14 +1511,14 @@
     "stitch_title": "Invoice Intake - Ingestion Rate Limit & Worker Congestion Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/b98a1caf48f44478958b25056d97ad11/b98a1caf48f44478958b25056d97ad11.png",
       "reference_original_sha256": "3e774e2de5837c0e86996ca731494d7b1f7b6277964d81a198274b56c794619e",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1539,7 +1539,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:19:59.505Z"
+      "captured_at_utc": "2026-12-20T14:22:14.244Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1553,20 +1553,20 @@
       "width": 2560,
       "height": 2048,
       "total_pixels": 5242880,
-      "mean_absolute_channel_difference": 62.649,
-      "mean_absolute_difference_0_1": 0.245684,
+      "mean_absolute_channel_difference": 62.722,
+      "mean_absolute_difference_0_1": 0.24597,
       "matching_pixel_percent": {
-        "threshold_8": 26.66,
-        "threshold_16": 34.51,
-        "threshold_32": 36.01
+        "threshold_8": 26.58,
+        "threshold_16": 34.44,
+        "threshold_32": 35.97
       },
-      "percent_pixels_over_8": 73.34,
-      "percent_pixels_over_16": 65.49,
-      "percent_pixels_over_32": 63.99,
-      "percent_pixels_over_24": 64.41,
-      "percent_pixels_over_64": 62.26,
-      "unmatched_area_px": 3354847,
-      "unmatched_area_percent": 63.99,
+      "percent_pixels_over_8": 73.42,
+      "percent_pixels_over_16": 65.56,
+      "percent_pixels_over_32": 64.03,
+      "percent_pixels_over_24": 64.45,
+      "percent_pixels_over_64": 62.3,
+      "unmatched_area_px": 3357017,
+      "unmatched_area_percent": 64.03,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 0,
@@ -1576,27 +1576,27 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 521.569
+          "mean_absolute_channel_difference": 522.175
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 189.802
+          "mean_absolute_channel_difference": 190.022
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 113.948
+          "mean_absolute_channel_difference": 114.081
         }
       ],
       "reference_original_sha256": "3e774e2de5837c0e86996ca731494d7b1f7b6277964d81a198274b56c794619e",
       "normalized_reference_sha256": "5c9de57a591d42a25c4118ac4183ebd74f893fc230aed64046684d771149cc73",
-      "actual_screenshot_sha256": "bf30808472c1d55903f061ce79173fe26c42e3602f7f0696da7dac3db498ab67",
+      "actual_screenshot_sha256": "32db106c2a3faf01f1c9ee2725a173da76e3376abb5e5f1718b15539e75833e2",
       "actual_screenshot_dimensions_px": {
         "width": 2560,
         "height": 2048
       },
-      "overlay_sha256": "8da9c6af9b2493d576fcbf6b9c03941339af46093ff64918cd68d0aaac2b9bb7",
-      "pixel_difference_sha256": "6ae5fa757f64a29072c737f82b04c511f78488ab41ba53e2eb055aabf5c40cc5",
-      "side_by_side_sha256": "8489f00666fb86b9a46ecabe5268909848929b19b6092712847696b20dede419",
+      "overlay_sha256": "9da50f0b4bd95831d3481d798b84682bf68aca622d5b4c334b52de09f282435e",
+      "pixel_difference_sha256": "ce5ff9e813433ac099de9b5bb407fe6bcf2e3d76dba903f89ca278bce920eedd",
+      "side_by_side_sha256": "cbe9280ff0328043d79ee137302fcf9f1c778c4f15906bdda168976e5db6e6c6",
       "side_by_side_dimensions_px": {
         "width": 2580,
         "height": 1024
@@ -1619,20 +1619,20 @@
       "width": 2048,
       "height": 1920,
       "total_pixels": 3932160,
-      "mean_absolute_channel_difference": 43.76,
-      "mean_absolute_difference_0_1": 0.171609,
+      "mean_absolute_channel_difference": 43.887,
+      "mean_absolute_difference_0_1": 0.172107,
       "matching_pixel_percent": {
-        "threshold_8": 42,
-        "threshold_16": 55.13,
-        "threshold_32": 57.74
+        "threshold_8": 41.9,
+        "threshold_16": 55.05,
+        "threshold_32": 57.66
       },
-      "percent_pixels_over_8": 58,
-      "percent_pixels_over_16": 44.87,
-      "percent_pixels_over_32": 42.26,
-      "percent_pixels_over_24": 42.96,
-      "percent_pixels_over_64": 40.39,
-      "unmatched_area_px": 1661775,
-      "unmatched_area_percent": 42.26,
+      "percent_pixels_over_8": 58.1,
+      "percent_pixels_over_16": 44.95,
+      "percent_pixels_over_32": 42.34,
+      "percent_pixels_over_24": 43.05,
+      "percent_pixels_over_64": 40.46,
+      "unmatched_area_px": 1664749,
+      "unmatched_area_percent": 42.34,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 0,
@@ -1642,15 +1642,15 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 365.303
+          "mean_absolute_channel_difference": 366.364
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 132.523
+          "mean_absolute_channel_difference": 132.908
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 79.564
+          "mean_absolute_channel_difference": 79.795
         }
       ]
     },
@@ -1722,14 +1722,14 @@
     "stitch_title": "Invoice Intake - Completed Batch Ingestion Summary & Hand-off Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/b0a65cb1e20c4f9590b1de55d5e00ae4/b0a65cb1e20c4f9590b1de55d5e00ae4.png",
       "reference_original_sha256": "a2c241891d1fc3c4d8b6c329f3a035820cd3b19f9a0f06612f74de6937dbf4cc",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1749,7 +1749,7 @@
       "content_selector_used": ".ix-drawer",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:20:11.717Z"
+      "captured_at_utc": "2026-12-20T14:22:23.083Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1931,14 +1931,14 @@
     "stitch_title": "Invoice Intake - Duplicate Conflict Resolution Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/d7a012fde3474747852dde417de2c8b9/d7a012fde3474747852dde417de2c8b9.jpg",
       "reference_original_sha256": "7e32f272002a189f80e88aae460404605595e30b399fbe53d09bed4f878893a5",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1958,7 +1958,7 @@
       "content_selector_used": ".ix-drawer",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:20:19.456Z"
+      "captured_at_utc": "2026-12-20T14:22:31.177Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2140,14 +2140,14 @@
     "stitch_title": "Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "4d40a8eb0721fb463cc3a4695743916abfcc1651",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/47ead7e413be4fee9e9c705057527299/47ead7e413be4fee9e9c705057527299.png",
       "reference_original_sha256": "8bd5d69453fd2b1cae2dc7b85eb331dc7e53a2e1a086a5165e53a98f4c22f190",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "f3c32d4f1ec6a02e81901eeff74e6e86632be867aa4a9b1ac969be6c99b63b0a",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2165,7 +2165,7 @@
       "content_selector_used": null,
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:09:58.337Z"
+      "captured_at_utc": "2026-12-20T14:22:37.016Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2285,14 +2285,14 @@
     "stitch_title": "Invoice Intake - OCR Preprocessing & De-skew Repair Modal",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/08927eeb342d483198ccaa8867edcf61/08927eeb342d483198ccaa8867edcf61.png",
       "reference_original_sha256": "883a283aeab6a5698ce49bcc2ad13edb4a4ccea23bfae3a2b3a86d91185acdb6",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2312,7 +2312,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:20:32.353Z"
+      "captured_at_utc": "2026-12-20T14:22:45.660Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2494,14 +2494,14 @@
     "stitch_title": "Invoice Intake - Quarantine & Ingestion Exceptions Log",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/53ce72536ed4443e914ea38904c314cb/53ce72536ed4443e914ea38904c314cb.png",
       "reference_original_sha256": "dc27adbfc1d029501c073c59483860fcb276bcfed3f61fa7bdacd9095aca30bc",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2521,7 +2521,7 @@
       "content_selector_used": ".ix-page",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:20:37.624Z"
+      "captured_at_utc": "2026-12-20T14:22:52.619Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2703,14 +2703,14 @@
     "stitch_title": "Invoice Intake - Ingestion Quarantine & Dead-Letter Queue (DLQ)",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/61d73617868641558dc6db07f29ee370/61d73617868641558dc6db07f29ee370.png",
       "reference_original_sha256": "8d142cb0450802d82493a4bf056492703b458b7f070174145a911c99164e3d07",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2728,7 +2728,7 @@
       "content_selector_used": ".ix-page",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:20:41.897Z"
+      "captured_at_utc": "2026-12-20T14:22:58.588Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2910,14 +2910,14 @@
     "stitch_title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/9820ddc5a2fa4fc186ec305f58810cc5/9820ddc5a2fa4fc186ec305f58810cc5.png",
       "reference_original_sha256": "48b52fae61b6932d934ad73739d7bb2a1e83ef7bfe9af1e529d8d42529285ef4",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2935,12 +2935,10 @@
       "content_selector_used": ".ix-batch",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:20:47.751Z"
+      "captured_at_utc": "2026-12-20T14:23:08.127Z"
     },
     "console_errors": [],
-    "page_errors": [
-      "Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
-    ],
+    "page_errors": [],
     "expected_failed_responses": 0,
     "discrepancies": [
       "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
@@ -3120,14 +3118,14 @@
     "stitch_title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
+      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
       "candidate_worktree_dirty_at_capture": true,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/e4bf45b708da482082c5c84ec256094c/e4bf45b708da482082c5c84ec256094c.png",
       "reference_original_sha256": "e599f5f61b301ca1b5f01e65050a0cb357483ff554246526bd62b152b8f5c0d1",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-      "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
+      "fixture_sha256": "f34f1766d8b4893e3da9017db848664097416ad34748bb85c2f3978fc414bbc4",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -3145,12 +3143,10 @@
       "content_selector_used": ".ix-batch",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T12:20:52.724Z"
+      "captured_at_utc": "2026-12-20T14:23:15.475Z"
     },
     "console_errors": [],
-    "page_errors": [
-      "Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
-    ],
+    "page_errors": [],
     "expected_failed_responses": 0,
     "discrepancies": [
       "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
