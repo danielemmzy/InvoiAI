@@ -226,7 +226,7 @@ export function AddDomainDialog({ open, onOpenChange }: { open: boolean; onOpenC
 }
 
 /** a00e4a85 — Rotate Inbound Email Address confirmation. */
-function RotateAddressDialog({ open, onOpenChange, settings }: { open: boolean; onOpenChange: (open: boolean) => void } & { settings: ReturnType<typeof useIngestionAddress> }) {
+export function RotateAddressDialog({ open, onOpenChange, settings }: { open: boolean; onOpenChange: (open: boolean) => void } & { settings: ReturnType<typeof useIngestionAddress> }) {
   const [ack, setAck] = useState(false);
   const [ackBounce, setAckBounce] = useState(false);
   const ready = ack && ackBounce && !settings.rotate.isPending;

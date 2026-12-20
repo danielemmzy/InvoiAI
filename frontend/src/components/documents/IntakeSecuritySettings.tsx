@@ -15,7 +15,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useAppStore } from "@/store/useAppStore";
 import { MaterialIcon } from "./MaterialIcon";
-import { AddDomainDialog, IntakeSettingsDialog, useIngestionAddress } from "./IntakeSettingsDialog";
+import { AddDomainDialog, IntakeSettingsDialog, RotateAddressDialog, useIngestionAddress } from "./IntakeSettingsDialog";
 import "./intake-ops.css";
 
 const TABS = [
@@ -31,6 +31,7 @@ export default function IntakeSecuritySettings({ initialTab = "security" }: { in
   const [tab, setTab] = useState<TabKey>(initialTab);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [domainOpen, setDomainOpen] = useState(false);
+  const [rotateOpen, setRotateOpen] = useState(false);
   const settings = useIngestionAddress();
   const workspace = useAppStore((s) => s.activeWorkspace);
 
@@ -90,7 +91,7 @@ export default function IntakeSecuritySettings({ initialTab = "security" }: { in
                 </div>
                 <div className="ix-mfoot-actions">
                   <button type="button" className="ix-btn ix-btn--white" disabled={!settings.address} onClick={() => void settings.copy()}><MaterialIcon name="content_copy" size={18} />Copy Address</button>
-                  <button type="button" className="ix-btn ix-btn--white" disabled={!settings.canManage || !settings.address} onClick={() => setSettingsOpen(true)}><MaterialIcon name="cached" size={18} />Rotate Address</button>
+                  <button type="button" className="ix-btn ix-btn--white" disabled={!settings.canManage || !settings.address} onClick={() => setRotateOpen(true)}><MaterialIcon name="cached" size={18} />Rotate Address</button>
                 </div>
               </div>
               <span className="ix-foot-note"><MaterialIcon name="info" size={16} />Forwarded mail must carry PDF, TIFF, JPEG, PNG or UBL XML attachments. Accepted upload size is capped per document by the upload API.</span>
@@ -187,5 +188,6 @@ export default function IntakeSecuritySettings({ initialTab = "security" }: { in
 
     <IntakeSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
     <AddDomainDialog open={domainOpen} onOpenChange={setDomainOpen} />
+    <RotateAddressDialog open={rotateOpen} onOpenChange={setRotateOpen} settings={settings} />
   </div>;
 }
