@@ -220,6 +220,7 @@ async function main() {
   const isPayments = frame.fixtures === "payments";
   const isIntegrations = frame.fixtures === "integrations";
   const isReports = frame.fixtures === "reports";
+  const isBilling = frame.fixtures === "billing";
   if (frame.authed) {
     await appContext.addCookies([{ name: "invoiai_bff_session", value: "local-only", url: base }]);
     await appContext.addInitScript(sessionScript(), {
@@ -239,6 +240,8 @@ async function main() {
       integrations: isIntegrations,
       reports: isReports,
       reportsState: frame.reportsState,
+      billing: isBilling,
+      billingState: frame.billingState,
       paymentsCurrency: frame.paymentsCurrency,
     }),
   );

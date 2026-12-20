@@ -10,6 +10,7 @@
 import * as payments from "./payments-fixtures.mjs";
 import * as integrations from "./integrations-fixtures.mjs";
 import * as reports from "./reports-fixtures.mjs";
+import * as billing from "./billing-fixtures.mjs";
 
 export const workspaceId = "local-workspace-visual";
 
@@ -211,6 +212,29 @@ export function bffRoutes(options = {}) {
       if (path.endsWith("/ap/accounting-tax-mappings")) return send(integrations.accountingTaxMappings());
       if (path.includes("/ap/erp-sync/documents/") && path.endsWith("/retry")) {
         return send({ document_id: "doc-3", requested: true, reason: null, attempt_id: "att-1005" });
+      }
+    }
+    if (options.billing) {
+      // Billing frames: `loading` never resolves (the real pending state),
+      // `error` fails the subscription read only, `none` returns an
+      // enterprise-managed workspace with no usage or subscription row.
+      const state = options.billingState ?? "frame";
+      if (path.endsWith("/billing/subscription")) {
+        if (state === "loading") return undefined; // never resolves on purpose
+        if (state === "error") {
+          return route.fulfill({
+            status: 503,
+            contentType: "application/json",
+            body: JSON.stringify({ detail: "Billing service is temporarily unavailable." }),
+          });
+        }
+        if (state === "none") return send(billing.subscriptionEnterpriseManaged);
+        if (state === "limit") return send(billing.subscriptionLimitReached);
+        return send(billing.subscription);
+      }
+      if (path.endsWith("/billing/plans")) {
+        if (state === "loading") return undefined; // never resolves on purpose
+        return send(billing.plans);
       }
     }
     if (options.payments) {
