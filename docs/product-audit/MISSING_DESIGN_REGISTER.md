@@ -1,0 +1,63 @@
+# Missing design register (customer frontend)
+
+Design gaps recorded so the Product Owner can generate the right Stitch frames. Owner of this
+register: FreePi 1. Nothing in this file authorises a fabricated screen: a gap means the affected
+surface is **not** implemented against a reference until a frame is supplied.
+
+Categories follow the mandatory missing-screen protocol:
+
+- **A** approved design genuinely does not exist
+- **B** approved design exists but its export has not been located
+- **C** approved design exists, not yet implemented
+- **D** implemented, not yet captured
+- **E** implemented, not yet tested
+- **F** conflicting reference generations
+- **G** missing or unsupported backend contract
+
+## Batch 5 remainder (category C — approved references exist, not yet migrated)
+
+These are **not** missing designs. Each approved frame id is known and implementation is the next
+dependency-ready work.
+
+| Gap id | Area | Screen | Route | Desktop ref | Mobile ref | States required |
+|---|---|---|---|---|---|---|
+| B5-SET-01 | Settings | General settings — default landing | `/dashboard/settings` | `a7cd9d04…`, `4b2346f1…` | — | default, loading (`367c5317…`), unavailable (`42de9381…`), restricted (`880952b2…`), navigation to existing pages (`05212041…`) |
+| B5-SET-02 | Settings | Account section | `/dashboard/settings` (Account tab) | `0026d494…`, `99ee6e73…` | — | profile edit, password change, validation errors |
+| B5-SET-03 | Settings | Organization section | `/dashboard/settings` (Organization tab) | `952487937…`, `ad5b6430…` | — | business identity, entity preferences, read-only for restricted roles |
+| B5-SET-04 | Settings | Team & access section | `/dashboard/settings` (Team tab) | `9cf189f4…`, `a640c656…` | — | members list, role change, removal confirm |
+| B5-SET-05 | Settings | Chart of accounts / AP rules sections | `/dashboard/settings/accounting`, `/dashboard/settings/ap-rules` | `291d30c7…`, `2f518a6…`, `58dc1bc1…` | — | section selected, edit-tier modal (`b663a1fd…`) |
+| B5-BIL-01 | Billing | Default overview | `/dashboard/billing` | `3c87f02a…`, `ab17a00e…` | — | default, loading (`01b2cf65…`), failure (`0c88a168…`), no info (`2fd5a951…`) |
+| B5-BIL-02 | Billing | Subscription + plan details | `/dashboard/billing` | `92b4566a…`, `3476de74…` | — | current plan, plan comparison, upgrade/downgrade confirm |
+| B5-BIL-03 | Billing | Usage + entitlement limits | `/dashboard/billing` | `2049def5…`, `5ad4042e…`, `3f3fc6eb…`, `f7c707df…` | — | approaching limit, limit reached, usage detail |
+| B5-BIL-04 | Billing | Billing history (provisional) | `/dashboard/billing` | `0b410bbf…` | — | empty history, provisional wording |
+| B5-TEAM-01 | Membership | Team & approval groups | `/dashboard/settings/organization-access` | `3a22831e…`, `9ebbbbb5…` | — | invite modal (`80ded284…`), pending invites, revoke, permission denied, delegation drawer (`f5eb939c…`) |
+| B5-WS-01 | Workspace | Workspace & subsidiary switcher | `/workspace` | `201f4dd5…` | — | single workspace, multiple, role change |
+| B5-ONB-01 | Onboarding | Enterprise authentication & workspace onboarding | `/onboarding` | `9e2e6a75…` | — | step progress, completion, recovery |
+
+## Batch 6 (category A — no approved reference exists)
+
+| Gap id | Area | Screen | Route | Desktop/mobile | States required | Backend contract | Blocker |
+|---|---|---|---|---|---|---|---|
+| B6-PUB-01 | Public marketing | Landing page | `/` | desktop + mobile | default, pricing section on page, FAQ open/closed, dark theme, mobile menu open, reduced motion | none (static content) | **No approved Stitch frame exists in the export set** (`stitch-manifest.json` contains no landing/marketing design). The current `/` is a pre-Stitch implementation and must not be restyled or redesigned speculatively. |
+| B6-PUB-02 | Public marketing | Pricing page | `/pricing` (route does not exist yet) | desktop + mobile | plan comparison, per-plan detail, annual/monthly toggle if supported, FAQ, CTA to sign-up | `GET /billing/plans` (plan catalog already exists and is used by `/dashboard/billing`) | **No approved Stitch frame exists.** Plan prices and limits must come from the live catalog, never hardcoded. |
+| B6-PUB-03 | Public marketing | Public legal/trust pages | `/docs` exists; privacy/security/terms do not | desktop + mobile | default | none | No approved design. |
+| B6-PUB-04 | Public marketing | Public shareable invoice/verification page (if product wants one) | — | desktop + mobile | default, expired link | unknown | No approved design and no stated contract. |
+
+For B6-PUB-01 and B6-PUB-02 the Product Owner needs to generate: a desktop landing frame, a mobile
+landing frame, a desktop pricing frame and a mobile pricing frame. Required content per frame:
+navigation with sign-in and primary CTA, hero, platform capability block, workflow block, pricing
+block driven by the live plan catalog (Free / Starter / Pro / Business / Enterprise with seat and
+document limits), FAQ, footer with legal links. Both frame sets must be provided before Batch 6
+implementation starts.
+
+## Admin console (separate register, not started here)
+
+Staff sign-in, staff MFA, admin home, executive overview, organizations list, organization detail,
+support cases, incidents and operational queues are separate gaps owned by the Admin Console design
+pack. They are not part of the customer frontend register above and Campaign IV is out of scope for
+this worktree.
+
+## PostHog
+
+No customer-facing PostHog dashboard is authorised, and none is designed here. A workspace privacy or
+consent panel remains **conditional** on Product Owner approval plus a supported server-side contract.
