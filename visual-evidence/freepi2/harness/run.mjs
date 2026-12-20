@@ -490,7 +490,7 @@ async function main() {
       .some((line) => line.trim() && !line.slice(3).startsWith("visual-evidence/"));
   } catch { /* provenance recorded as unknown */ }
   // ONLY=<comma slugs> caps a re-measure to the frames a change can affect.
-  const only = (process.env.ONLY || "").split(",").map((v) => v.trim()).filter(Boolean);
+  const only = selectedSlugs();
   const selectedJobs = only.length ? jobs.filter((j) => only.includes(j.slug)) : jobs;
   const results = [];
   for (const job of selectedJobs) {
@@ -597,7 +597,13 @@ async function main() {
   console.log(`DONE ${results.length} screenshots`);
 }
 
+// ONLY=<comma slugs> caps a re-measure to the frames a change can affect.
+function selectedSlugs() {
+  return (process.env.ONLY || "").split(",").map((v) => v.trim()).filter(Boolean);
+}
+
 export function writeMeasurementTables(results) {
+  const only = selectedSlugs();
   const header = "| Screen | Ref ID | Frame px | MAD (0-255) | Match <=8% | Match <=16% | Match <=32% | Unmatched >32% | Unmatched >32 px | Content MAD | Content Match <=32% | Geometry delta (x,y,w) px | Discrepancy / note |";
   const divider = "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|";
   const rows = results.map((r) => {
