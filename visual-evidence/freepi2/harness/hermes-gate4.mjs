@@ -134,7 +134,7 @@ function handlerFor(job) {
           structured_data: { sections: { document: { vendor_name: workbenchDocument.vendor_name, document_number: workbenchDocument.document_number, total_amount: workbenchDocument.total_amount } } },
           ocr: { confidence: 0.142, page_count: 1, key_value_pairs: {} },
           line_items: [],
-          source_document: { url: SYNTHETIC_PREVIEW, mime_type: "image/svg+xml", file_name: workbenchDocument.file_name, expires_in: 900 },
+          source_document: { url: job.previewExpiresIn ? `${SYNTHETIC_PREVIEW}#grant` : SYNTHETIC_PREVIEW, mime_type: "image/svg+xml", file_name: workbenchDocument.file_name, expires_in: job.previewExpiresIn ?? 900 },
           analysis: null, vendor: { id: "vendor-nordic", name: workbenchDocument.vendor_name },
           ready: false, actions: ["run_ap"],
         });
@@ -164,6 +164,18 @@ function handlerFor(job) {
       return send({ id, ap_status: document?.ap_status || null, ap_enabled: Boolean(document?.ap_status) });
     }
     if (pathname.match(/^\/ap\/documents\/[^/]+\/prepare$/) && request.method() === "POST") return send({ status: "prepared" });
+    if (pathname.endsWith("/ap/dashboard/invoices")) {
+      if (job.invoices === "error") return send({ detail: "Temporary outage" }, 503);
+      if (job.invoices === "denied") return send({ detail: "Permission denied" }, 403);
+      const search = (url.searchParams.get("search") || "").toLowerCase();
+      const status = url.searchParams.get("status");
+      const filtered = job.invoices === "empty" || job.invoices === "no-search"
+        ? []
+        : invoiceRows.filter((row) => (!search || `${row.vendor_name} ${row.invoice_number}`.toLowerCase().includes(search)) && (!status || row.status === status));
+      const offset = Number(url.searchParams.get("offset") || 0);
+      const limit = Number(url.searchParams.get("limit") || 10);
+      return send({ items: filtered.slice(offset, offset + limit), total: filtered.length, limit, offset });
+    }
     if (pathname.startsWith("/ap/")) return send({});
     if (pathname === "/vendors" || pathname === "/ap/vendors") return send([]);
     return send([]);
@@ -171,6 +183,31 @@ function handlerFor(job) {
 }
 
 const BATCH_IDS = batchDocuments.map((document) => document.id).join(",");
+
+/* 02_Invoice_History rows, transcribed from the approved 954fb855 register so a
+   filtered-empty frame measures layout rather than different data. */
+const invoiceRows = [
+  ["INV-1048", "Acme Corp", "2025-04-30", "paid", "reconciled", 12500, "USD"],
+  ["INV-1047", "Global Tech", "2025-04-29", "open", "coding", 8750, "USD"],
+  ["INV-1046", "Zenith Ltd", "2025-04-28", "overdue", "matching", 6200, "USD"],
+  ["INV-1045", "Orion Group", "2025-04-27", "match_exception", "matching", 11300, "EUR"],
+  ["INV-1044", "Metro Supplies", "2025-04-26", "awaiting_approval", "approved", 7850, "USD"],
+].map(([invoice_number, vendor_name, issue_date, status, ap_status, amount, currency], index) => ({
+  id: `invoice-${invoice_number}`,
+  document_id: `doc-${invoice_number}`,
+  vendor_id: `vendor-${String(vendor_name).toLowerCase().replace(/\s+/g, "-")}`,
+  vendor_name,
+  invoice_number,
+  issue_date,
+  due_date: "2025-05-30",
+  amount,
+  currency,
+  status,
+  ap_status,
+  priority: "medium",
+  tags: [],
+  index,
+}));
 
 const jobs = [
   { slug: "intake-settings-dialog", route: "/dashboard/upload", reference: "13530be0a982403a98ff21d56cf47494", interactions: ["click:Intake Settings"] },
@@ -189,6 +226,10 @@ const jobs = [
   { slug: "intake-dlq", route: "/dashboard/upload/exceptions", reference: "61d73617868641558dc6db07f29ee370", documents: "quarantine", postWait: 900 },
   { slug: "intake-manual-keying", route: "/dashboard/document/doc-1048/manual", reference: "9820ddc5a2fa4fc186ec305f58810cc5", postWait: 1400 },
   { slug: "intake-manual-keying-compact", route: "/dashboard/document/doc-1048/manual", reference: "e4bf45b708da482082c5c84ec256094c", postWait: 1400 },
+  /* Gate 5 — residual owned state variants. */
+  { slug: "hermes-history-filtered-empty", route: "/dashboard/history?date_from=2025-04-01&date_to=2025-04-30&status=paid", reference: "6886c039a7c4425cb81d32602a68e471", invoices: "empty", postWait: 1200 },
+  { slug: "hermes-cap-preview-expired", route: "/dashboard/document/doc-1048", reference: "2b7d83259d744a99a3115bb096260069", previewExpiresIn: 1, postWait: 2600 },
+  { slug: "hermes-cap-validation-errors", route: "/dashboard/document/doc-1048", reference: "c406c65564cc4711825d5b6a05695581", interactions: ["clear:Invoice number", "click:Save changes"], postWait: 1400 },
 ];
 
 async function runInteractions(page, interactions = []) {
@@ -202,6 +243,10 @@ async function runInteractions(page, interactions = []) {
     } else if (step === "click-inspect") {
       await page.locator('button[title="Inspect extraction"]').first().click({ timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(600);
+    } else if (step.startsWith("clear:")) {
+      // Clearing a required field is how the correction form reaches its validation state.
+      await page.getByLabel(step.slice(6), { exact: true }).first().fill("", { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(300);
     }
   }
 }
@@ -337,7 +382,8 @@ async function main() {
   await browser.close();
   // Aggregate register is only rewritten by a full run so a scoped re-capture
   // cannot silently drop the other frames' measurements.
-  if (!only) fs.writeFileSync(path.join(OUT, "verification", "hermes-gate4.json"), JSON.stringify(results, null, 2));
+  const aggName = process.env.AGGREGATE || null;
+  if (!only || aggName) fs.writeFileSync(path.join(OUT, "verification", aggName || "hermes-gate4.json"), JSON.stringify(results, null, 2));
   console.log(`DONE ${results.length} captures`);
 }
 
