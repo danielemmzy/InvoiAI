@@ -6,7 +6,7 @@
   "stitch_screen_id": "6e14ca96a01749a68e6952d2c7aee22c",
   "stitch_title": "Vendor Detail - Cancel Supplier Credit Modal",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Apex Industrial Supply Co.",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:47:09.750Z"
+    "captured_at_utc": "2026-12-20T21:44:15.871Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -50,6 +50,10 @@
     "total_pixels": 5242880,
     "mean_absolute_channel_difference": 13.869,
     "mean_absolute_difference_0_1": 0.054389,
+    "exact_match_px": 801094,
+    "exact_differing_px": 4441786,
+    "exact_match_percent": 15.28,
+    "exact_differing_percent": 84.72,
     "matching_pixel_percent": {
       "threshold_8": 29.04,
       "threshold_16": 91.07,
@@ -116,6 +120,10 @@
     "total_pixels": 3993600,
     "mean_absolute_channel_difference": 13.422,
     "mean_absolute_difference_0_1": 0.052635,
+    "exact_match_px": 801092,
+    "exact_differing_px": 3192508,
+    "exact_match_percent": 20.06,
+    "exact_differing_percent": 79.94,
     "matching_pixel_percent": {
       "threshold_8": 36.53,
       "threshold_16": 91.31,

@@ -183,6 +183,7 @@ export function pixelStats(a, b) {
   const w = a.width;
   const h = a.height;
   let sum = 0;
+  let exact = 0;
   let le8 = 0;
   let le16 = 0;
   let le32 = 0;
@@ -205,6 +206,7 @@ export function pixelStats(a, b) {
       }
       const mean = row / 3;
       colDiff[x] += mean;
+      if (row === 0) exact += 1;
       if (mean <= 8) le8 += 1;
       if (mean <= 16) le16 += 1;
       if (mean <= 32) le32 += 1;
@@ -235,6 +237,11 @@ export function pixelStats(a, b) {
     total_pixels: total,
     mean_absolute_channel_difference: Number((sum / (total * 3)).toFixed(3)),
     mean_absolute_difference_0_1: Number((sum / (total * 3 * 255)).toFixed(6)),
+    // Exact RGB identity: every channel identical. Never conflate this with a threshold pass.
+    exact_match_px: exact,
+    exact_differing_px: total - exact,
+    exact_match_percent: Number(((exact / total) * 100).toFixed(2)),
+    exact_differing_percent: Number((((total - exact) / total) * 100).toFixed(2)),
     matching_pixel_percent: {
       threshold_8: Number(((le8 / total) * 100).toFixed(2)),
       threshold_16: Number(((le16 / total) * 100).toFixed(2)),
@@ -604,7 +611,7 @@ function selectedSlugs() {
 
 export function writeMeasurementTables(results) {
   const only = selectedSlugs();
-  const header = "| Screen | Ref ID | Frame px | MAD (0-255) | Match <=8% | Match <=16% | Match <=32% | Unmatched >32% | Unmatched >32 px | Content MAD | Content Match <=32% | Geometry delta (x,y,w) px | Discrepancy / note |";
+  const header = "| Screen | Ref ID | Frame px | Exact match px | Exact match % | Exact differing px | MAD (0-255) | Match <=8% | Match <=16% | Match <=32% | Unmatched (non-overlap) >32% | Unmatched >32 px | Content MAD | Content Match <=32% | Geometry delta (x,y,w) px | Discrepancy / note |";
   const divider = "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|";
   const rows = results.map((r) => {
     const m = r.metrics;
@@ -614,12 +621,12 @@ export function writeMeasurementTables(results) {
     const contentMatch = pc.used_full_frame || !pc.matching_pixel_percent ? m.matching_pixel_percent.threshold_32 : pc.matching_pixel_percent.threshold_32;
     const dx = g.content_origin_delta_px ? `${g.content_origin_delta_px.x},${g.content_origin_delta_px.y},${g.content_width_delta_px}` : "n/a";
     const note = (r.discrepancies || []).slice(1).join(" ") || (r.geometry.reference_aspect_matches_declared ? "Shared shell excluded only." : "Reference original aspect differs from manifest declared dimensions; capture uses undistorted original aspect.");
-    return `| ${r.slug} | ${r.stitch_screen_id.slice(0, 8)} | ${m.width}x${m.height} | ${m.mean_absolute_channel_difference} | ${m.matching_pixel_percent.threshold_8}% | ${m.matching_pixel_percent.threshold_16}% | ${m.matching_pixel_percent.threshold_32}% | ${m.unmatched_area_percent}% | ${m.unmatched_area_px} | ${contentMad} | ${contentMatch}% | ${dx} | ${note.replaceAll("|", "\\|")} |`;
+    return `| ${r.slug} | ${r.stitch_screen_id.slice(0, 8)} | ${m.width}x${m.height} | ${m.exact_match_px} | ${m.exact_match_percent}% | ${m.exact_differing_px} | ${m.mean_absolute_channel_difference} | ${m.matching_pixel_percent.threshold_8}% | ${m.matching_pixel_percent.threshold_16}% | ${m.matching_pixel_percent.threshold_32}% | ${m.unmatched_area_percent}% | ${m.unmatched_area_px} | ${contentMad} | ${contentMatch}% | ${dx} | ${note.replaceAll("|", "\\|")} |`;
   });
   const md = [
     "# FreePi 2 — full-frame and page-content measurements",
     "",
-    "All captures use the real Next.js application with intercepted synthetic `/api/bff` fixtures, Chromium DPR 2, reference-derived CSS viewport, animations disabled, and no full-page stitching. Reference originals are preserved under `stitch-references/originals/`; normalized references preserve the original aspect ratio. Matching pixel = mean absolute RGB channel difference <= threshold (8/16/32 of 255). `Unmatched >32 px` counts pixels exceeding threshold 32. Page-content metrics crop away the FreePi 1 shared shell using the reference HTML shell classes and the rendered `.sp-root` box; desktop captures crop the rendered page area, while mobile captures crop `.sp-root` from a full-page capture (excluding the shared mobile topbar) before resizing to the reference frame. Where a recovered reference image contains solid-black padding, the primary full-frame and page-content metrics remain unmasked and a clearly-labelled supplemental valid-region metric is also reported. Metrics are diagnostic, not an aggregate pass score.",
+    "`Exact match px` counts pixels whose R, G and B channels are byte-identical between the rendered capture and the reference original; `Exact differing px` is its complement. That is a different statement from `Match <=8/16/32%`, which is threshold similarity, and from `Unmatched >32%`, which is the geometric non-overlap of the measurable mismatch (unmatched area), not an exact-pixel complement. All captures use the real Next.js application with intercepted synthetic `/api/bff` fixtures, Chromium DPR 2, reference-derived CSS viewport, animations disabled, and no full-page stitching. Reference originals are preserved under `stitch-references/originals/`; normalized references preserve the original aspect ratio. Matching pixel = mean absolute RGB channel difference <= threshold (8/16/32 of 255). `Unmatched >32 px` counts pixels exceeding threshold 32. Page-content metrics crop away the FreePi 1 shared shell using the reference HTML shell classes and the rendered `.sp-root` box; desktop captures crop the rendered page area, while mobile captures crop `.sp-root` from a full-page capture (excluding the shared mobile topbar) before resizing to the reference frame. Where a recovered reference image contains solid-black padding, the primary full-frame and page-content metrics remain unmasked and a clearly-labelled supplemental valid-region metric is also reported. Metrics are diagnostic, not an aggregate pass score.",
     "",
     header,
     divider,
@@ -665,6 +672,10 @@ export function writeMeasurementTables(results) {
     dimensions: { width: r.metrics.width, height: r.metrics.height, viewport_css: r.capture.viewport_css, dpr: r.capture.device_scale_factor },
     full_frame: {
       mean_absolute_channel_difference: r.metrics.mean_absolute_channel_difference,
+      exact_match_px: r.metrics.exact_match_px,
+      exact_differing_px: r.metrics.exact_differing_px,
+      exact_match_percent: r.metrics.exact_match_percent,
+      exact_differing_percent: r.metrics.exact_differing_percent,
       matching_pixel_percent: r.metrics.matching_pixel_percent,
       unmatched_area_percent: r.metrics.unmatched_area_percent,
       unmatched_area_px: r.metrics.unmatched_area_px,

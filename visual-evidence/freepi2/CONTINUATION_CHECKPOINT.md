@@ -2,7 +2,7 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update at the end of every batch and before any long-running job.
 
-**Last updated:** Batch S closed at source `e84fb6b` (implementation `e4488f5`, harness `8ccedb0`), evidence published to the handoff repo at `36e3c45`.
+**Last updated:** Batch T in progress on top of Batch S (`e84fb6b`). Batch T so far: PO-hub freshness + pagination integrity + workspace fencing, batch diagnostics read/handoff corrections, exact-pixel measurement columns and a full evidence re-measure at the Batch T candidate.
 
 ## Current state
 
@@ -11,6 +11,24 @@
 - Browser lanes at `e4488f5`+: `supplier-modal-focus.spec.ts` 2/2, `po-hub-totals.spec.ts` 2/2, `vendor-credits.spec.ts` 3/3, `hermes-batch-diagnostics.spec.ts` 7/7.
 - Fixture functional harness: 14/14 (three consecutive clean runs; one cold-start run after the first `next start` reported 13/14 — timing flake, not reproduced).
 - Evidence: 39 supplier/procurement frames + Hermes gates 1–5. Four frames re-measured at this candidate (`add-supplier-modal`, `statement-reconciliation`, `po-receipts-evidence`, `grns-register`), all `dirty=false`, 0 console errors, deltas within noise.
+
+## Closed in Batch T
+
+| Finding | Class | Resolution |
+| --- | --- | --- |
+| PO hub aggregates stale after a receipt | defect | `src/lib/purchaseOrderQueries.ts` workspace-scoped predicate; goods-receipt and AP workflow mutations invalidate the whole PO family (list, all-pages aggregate, detail, receipts). Never optimistic. |
+| Offset pagination duplication/omission | defect | `src/lib/purchaseOrderPages.ts` — de-duplicate by id, stop on a changed total, bounded page budget, unique vs raw row counts, explicit incomplete reason; whole-workspace coverage requires one unchanged total **and** that many unique POs. |
+| Workspace isolation of multi-page loads | defect | React Query `signal` passed into every page request; workspace switch cancels outstanding queries before clearing cache. |
+| Read failures reported as OCR failures | defect | Distinct "status unreadable" state with "Retry read"; no re-queue, no parser-exception count, banner no longer asserts an OCR cause. |
+| Retry hit the focused healthy document | defect | `retryTargetId` rule: focused document only when it failed, else the first failed document. |
+| Partial hand-off replay / lost confirmations / uncertain outcomes | defect | `src/lib/batchHandoff.ts` per-document outcomes (confirmed never replayed, refused re-queued, uncertain held back until an authoritative status readback), applied to the diagnostics surface and the batch console. |
+| Exact-pixel identity missing | evidence | `pixelStats` now reports exact-match px / exact-differing px / exact-match %; whole evidence set re-measured. |
+
+## Next executable actions
+
+1. Publish the Batch T evidence package to the handoff repository and record the gallery URL.
+2. Remaining blockers are external: MD-01/MD-02/MD-03 (design authority), DEP-01 (organisation-wide GRN listing), MV-01 (authorized staging E2E), MV-02.
+3. Independent acceptance is Kevin's / the Lead Architect's; FreePi 2 does not self-accept.
 
 ## Closed in Batch S (`e4488f5`)
 

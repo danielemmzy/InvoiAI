@@ -6,7 +6,7 @@
   "stitch_screen_id": "74d7257e0fbe4ba7ba9c6ba6d168d6cf",
   "stitch_title": "Suppliers Directory - Add Supplier Master Modal",
   "provenance": {
-    "candidate_source_commit": "8ccedb0cd323f4c9bedce60200d13179543c248a",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Suppliers Directory",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T18:32:45.053Z"
+    "captured_at_utc": "2026-12-20T21:43:48.897Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -47,20 +47,24 @@
     "width": 2560,
     "height": 2048,
     "total_pixels": 5242880,
-    "mean_absolute_channel_difference": 12.442,
-    "mean_absolute_difference_0_1": 0.04879,
+    "mean_absolute_channel_difference": 12.464,
+    "mean_absolute_difference_0_1": 0.048879,
+    "exact_match_px": 2170602,
+    "exact_differing_px": 3072278,
+    "exact_match_percent": 41.4,
+    "exact_differing_percent": 58.6,
     "matching_pixel_percent": {
       "threshold_8": 80.93,
-      "threshold_16": 85.49,
-      "threshold_32": 90.9
+      "threshold_16": 85.5,
+      "threshold_32": 90.89
     },
     "percent_pixels_over_8": 19.07,
-    "percent_pixels_over_16": 14.51,
-    "percent_pixels_over_32": 9.1,
+    "percent_pixels_over_16": 14.5,
+    "percent_pixels_over_32": 9.11,
     "percent_pixels_over_24": 10.9,
-    "percent_pixels_over_64": 7.24,
-    "unmatched_area_px": 477201,
-    "unmatched_area_percent": 9.1,
+    "percent_pixels_over_64": 7.29,
+    "unmatched_area_px": 477792,
+    "unmatched_area_percent": 9.11,
     "unmatched_bbox_px": {
       "x": 32,
       "y": 25,
@@ -70,27 +74,27 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 103.578
+        "mean_absolute_channel_difference": 103.766
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 37.693
+        "mean_absolute_channel_difference": 37.761
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 22.629
+        "mean_absolute_channel_difference": 22.67
       }
     ],
     "reference_original_sha256": "64e2f11efd4341ff374119780548eb928c326dd970dd68a8297daafad36bdf02",
     "normalized_reference_sha256": "f18632d4a3d46982938dea7cbce3da2f86ec8826f9482d8e0594cbf1433921be",
-    "actual_screenshot_sha256": "2c467e9990fccfda16782f6a9881e8d44ea6d4ccefd8557c363c320721a6b1e0",
+    "actual_screenshot_sha256": "0bf523aa7ca4256c9b56318232c01f72d3085826eb5f59663a3af3605741ba69",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 2048
     },
-    "overlay_sha256": "854e957c7b9e75ebe01789b74dda085ab3796fb3190aa492b46ed5013441bafe",
-    "pixel_difference_sha256": "a404e81a4a8ec22a8760cda6f4a0d5e1e1097fede7a90d225f3607ee945afeee",
-    "side_by_side_sha256": "f4bfacea1f863895de851f54b72807663f4d37f1e7f8cde54582a137b447ff6b",
+    "overlay_sha256": "78ce6331e9584b6f4f17d2127d60e4dd061ac086ef8179c6aa1df2db45e54ccf",
+    "pixel_difference_sha256": "b163d6a0d6d5413eec8b690edb2b5684daa2a28f923a4f74c19a4d476cd28c28",
+    "side_by_side_sha256": "2bc87d774ac67c363d596faa41203bf0874c9eec63835b3aa6e6fd5157246caf",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1024
@@ -115,6 +119,10 @@
     "total_pixels": 3932160,
     "mean_absolute_channel_difference": 12.548,
     "mean_absolute_difference_0_1": 0.049206,
+    "exact_match_px": 1999707,
+    "exact_differing_px": 1932453,
+    "exact_match_percent": 50.86,
+    "exact_differing_percent": 49.14,
     "matching_pixel_percent": {
       "threshold_8": 82.55,
       "threshold_16": 86.71,

@@ -6,7 +6,7 @@
   "stitch_screen_id": "250d52fd4ad94c8d9c43d2bac15daa8d",
   "stitch_title": "Purchase Orders & Receipts Evidence",
   "provenance": {
-    "candidate_source_commit": "8ccedb0cd323f4c9bedce60200d13179543c248a",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Purchase Orders & Receipts Evidence",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T18:33:00.495Z"
+    "captured_at_utc": "2026-12-20T21:44:38.673Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -49,20 +49,24 @@
     "width": 2560,
     "height": 3808,
     "total_pixels": 9748480,
-    "mean_absolute_channel_difference": 47.356,
-    "mean_absolute_difference_0_1": 0.185709,
+    "mean_absolute_channel_difference": 47.272,
+    "mean_absolute_difference_0_1": 0.185382,
+    "exact_match_px": 1666872,
+    "exact_differing_px": 8081608,
+    "exact_match_percent": 17.1,
+    "exact_differing_percent": 82.9,
     "matching_pixel_percent": {
       "threshold_8": 74.45,
       "threshold_16": 77.74,
-      "threshold_32": 79.55
+      "threshold_32": 79.56
     },
     "percent_pixels_over_8": 25.55,
     "percent_pixels_over_16": 22.26,
-    "percent_pixels_over_32": 20.45,
+    "percent_pixels_over_32": 20.44,
     "percent_pixels_over_24": 20.8,
-    "percent_pixels_over_64": 19.69,
-    "unmatched_area_px": 1993087,
-    "unmatched_area_percent": 20.45,
+    "percent_pixels_over_64": 19.65,
+    "unmatched_area_px": 1992814,
+    "unmatched_area_percent": 20.44,
     "unmatched_bbox_px": {
       "x": 0,
       "y": 28,
@@ -72,27 +76,27 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 394.597
+        "mean_absolute_channel_difference": 393.903
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 143.461
+        "mean_absolute_channel_difference": 143.209
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 86.118
+        "mean_absolute_channel_difference": 85.966
       }
     ],
     "reference_original_sha256": "3b2b70871fa91bd188dc4f5790a8169cce577765fabee60ae4578999a9a01e2b",
     "normalized_reference_sha256": "5c7ccd6279ee47268894e8a9cb942239f48c94f02ba3f0d4c1290ab80c9236a3",
-    "actual_screenshot_sha256": "27e2072cbd16b46868d6641683468309603886f07bf2833c72faa4bf7336f0df",
+    "actual_screenshot_sha256": "ced3603f92471cb2c89405f94c317e93565b16f70e90792fb0ee3b459492b75c",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 3808
     },
-    "overlay_sha256": "5891550c1e50c5112363e05c9035efa647f3701bffb515285b12c82fe8d55768",
-    "pixel_difference_sha256": "3ba50bc54588385f9de9ce843cee869d1f87591b9caba44044f8bd6a24a73ee2",
-    "side_by_side_sha256": "e774acb6c8a2cc21b2d9d0001345a1623598e8680a6b88e69e19a60f23f714b5",
+    "overlay_sha256": "7f228a0f6cecc2775a0bb8a31d657d8c7084095e41f581be749232f53a25b787",
+    "pixel_difference_sha256": "61aa192d0439598489b0ecd2af7fc24f79f1a63233629d4a47d391112dbcb7c5",
+    "side_by_side_sha256": "fa17b7d48e4a1977e6b0c2d37627d89fae07c85a0f4956d7c32167c4dec7b4ce",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1904
@@ -117,6 +121,10 @@
     "total_pixels": 7536640,
     "mean_absolute_channel_difference": 49.278,
     "mean_absolute_difference_0_1": 0.193248,
+    "exact_match_px": 763896,
+    "exact_differing_px": 6772744,
+    "exact_match_percent": 10.14,
+    "exact_differing_percent": 89.86,
     "matching_pixel_percent": {
       "threshold_8": 73.13,
       "threshold_16": 76.48,
@@ -163,6 +171,10 @@
     "total_pixels": 8302080,
     "mean_absolute_channel_difference": 11.869,
     "mean_absolute_difference_0_1": 0.046546,
+    "exact_match_px": 1666872,
+    "exact_differing_px": 6635208,
+    "exact_match_percent": 20.08,
+    "exact_differing_percent": 79.92,
     "matching_pixel_percent": {
       "threshold_8": 87.42,
       "threshold_16": 91.28,

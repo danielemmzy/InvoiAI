@@ -11,6 +11,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 3.6,
+      "exact_match_px": 4875482,
+      "exact_differing_px": 367398,
+      "exact_match_percent": 92.99,
+      "exact_differing_percent": 7.01,
       "matching_pixel_percent": {
         "threshold_8": 95.85,
         "threshold_16": 96.98,
@@ -44,6 +48,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 1.941,
       "mean_absolute_difference_0_1": 0.007611,
+      "exact_match_px": 3825735,
+      "exact_differing_px": 167865,
+      "exact_match_percent": 95.8,
+      "exact_differing_percent": 4.2,
       "matching_pixel_percent": {
         "threshold_8": 97.98,
         "threshold_16": 98.32,
@@ -128,7 +136,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -159,6 +167,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 7.273,
+      "exact_match_px": 3808412,
+      "exact_differing_px": 1434468,
+      "exact_match_percent": 72.64,
+      "exact_differing_percent": 27.36,
       "matching_pixel_percent": {
         "threshold_8": 91.64,
         "threshold_16": 94.05,
@@ -192,6 +204,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 6.711,
       "mean_absolute_difference_0_1": 0.026316,
+      "exact_match_px": 2754696,
+      "exact_differing_px": 1238904,
+      "exact_match_percent": 68.98,
+      "exact_differing_percent": 31.02,
       "matching_pixel_percent": {
         "threshold_8": 93.15,
         "threshold_16": 94.5,
@@ -276,7 +292,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -309,6 +325,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 8.022,
+      "exact_match_px": 4003839,
+      "exact_differing_px": 1239041,
+      "exact_match_percent": 76.37,
+      "exact_differing_percent": 23.63,
       "matching_pixel_percent": {
         "threshold_8": 90.72,
         "threshold_16": 92.77,
@@ -342,6 +362,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 7.741,
       "mean_absolute_difference_0_1": 0.030358,
+      "exact_match_px": 2958021,
+      "exact_differing_px": 1035579,
+      "exact_match_percent": 74.07,
+      "exact_differing_percent": 25.93,
       "matching_pixel_percent": {
         "threshold_8": 91.33,
         "threshold_16": 92.8,
@@ -426,7 +450,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -457,6 +481,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 6.093,
+      "exact_match_px": 4107529,
+      "exact_differing_px": 1135351,
+      "exact_match_percent": 78.34,
+      "exact_differing_percent": 21.66,
       "matching_pixel_percent": {
         "threshold_8": 92.89,
         "threshold_16": 95.25,
@@ -490,6 +518,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 5.141,
       "mean_absolute_difference_0_1": 0.020161,
+      "exact_match_px": 3059888,
+      "exact_differing_px": 933712,
+      "exact_match_percent": 76.62,
+      "exact_differing_percent": 23.38,
       "matching_pixel_percent": {
         "threshold_8": 94.95,
         "threshold_16": 96.1,
@@ -574,7 +606,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -605,6 +637,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 5.591,
+      "exact_match_px": 4660213,
+      "exact_differing_px": 582667,
+      "exact_match_percent": 88.89,
+      "exact_differing_percent": 11.11,
       "matching_pixel_percent": {
         "threshold_8": 94.09,
         "threshold_16": 95.45,
@@ -638,6 +674,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 4.377,
       "mean_absolute_difference_0_1": 0.017163,
+      "exact_match_px": 3697830,
+      "exact_differing_px": 295770,
+      "exact_match_percent": 92.59,
+      "exact_differing_percent": 7.41,
       "matching_pixel_percent": {
         "threshold_8": 95.73,
         "threshold_16": 96.31,
@@ -722,7 +762,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -753,6 +793,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 5.501,
+      "exact_match_px": 4834428,
+      "exact_differing_px": 408452,
+      "exact_match_percent": 92.21,
+      "exact_differing_percent": 7.79,
       "matching_pixel_percent": {
         "threshold_8": 93.78,
         "threshold_16": 95.5,
@@ -786,6 +830,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 4.38,
       "mean_absolute_difference_0_1": 0.017178,
+      "exact_match_px": 3782813,
+      "exact_differing_px": 210787,
+      "exact_match_percent": 94.72,
+      "exact_differing_percent": 5.28,
       "matching_pixel_percent": {
         "threshold_8": 96.03,
         "threshold_16": 96.43,
@@ -870,7 +918,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -900,19 +948,23 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 3.63,
+      "mean_absolute_channel_difference": 6.041,
+      "exact_match_px": 2300548,
+      "exact_differing_px": 4166012,
+      "exact_match_percent": 35.58,
+      "exact_differing_percent": 64.42,
       "matching_pixel_percent": {
-        "threshold_8": 90.62,
-        "threshold_16": 96.35,
-        "threshold_32": 98.77
+        "threshold_8": 90.96,
+        "threshold_16": 95.81,
+        "threshold_32": 98.14
       },
-      "unmatched_area_percent": 1.23,
-      "unmatched_area_px": 79609,
+      "unmatched_area_percent": 1.86,
+      "unmatched_area_px": 120291,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 20,
         "width": 2478,
-        "height": 2468
+        "height": 2434
       }
     },
     "page_content": {
@@ -932,33 +984,42 @@
       "width": 2080,
       "height": 2398,
       "total_pixels": 4987840,
-      "mean_absolute_channel_difference": 2.162,
-      "mean_absolute_difference_0_1": 0.008479,
+      "mean_absolute_channel_difference": 5.474,
+      "mean_absolute_difference_0_1": 0.021465,
+      "exact_match_px": 1235569,
+      "exact_differing_px": 3752271,
+      "exact_match_percent": 24.77,
+      "exact_differing_percent": 75.23,
       "matching_pixel_percent": {
-        "threshold_8": 90.63,
-        "threshold_16": 97.2,
-        "threshold_32": 100
+        "threshold_8": 91,
+        "threshold_16": 96.41,
+        "threshold_32": 99.11
       },
-      "percent_pixels_over_8": 9.37,
-      "percent_pixels_over_16": 2.8,
-      "percent_pixels_over_32": 0,
-      "percent_pixels_over_24": 0,
-      "percent_pixels_over_64": 0,
-      "unmatched_area_px": 0,
-      "unmatched_area_percent": 0,
-      "unmatched_bbox_px": null,
+      "percent_pixels_over_8": 9,
+      "percent_pixels_over_16": 3.59,
+      "percent_pixels_over_32": 0.89,
+      "percent_pixels_over_24": 0.9,
+      "percent_pixels_over_64": 0.85,
+      "unmatched_area_px": 44441,
+      "unmatched_area_percent": 0.89,
+      "unmatched_bbox_px": {
+        "x": 236,
+        "y": 57,
+        "width": 1176,
+        "height": 601
+      },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 18.004
+          "mean_absolute_channel_difference": 45.576
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 6.555
+          "mean_absolute_channel_difference": 16.594
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 3.931
+          "mean_absolute_channel_difference": 9.951
         }
       ]
     },
@@ -1013,7 +1074,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -1047,14 +1108,18 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 5.382,
+      "mean_absolute_channel_difference": 6.183,
+      "exact_match_px": 2388636,
+      "exact_differing_px": 2854244,
+      "exact_match_percent": 45.56,
+      "exact_differing_percent": 54.44,
       "matching_pixel_percent": {
-        "threshold_8": 94.6,
-        "threshold_16": 96.21,
-        "threshold_32": 96.86
+        "threshold_8": 90.31,
+        "threshold_16": 95.82,
+        "threshold_32": 97.71
       },
-      "unmatched_area_percent": 3.14,
-      "unmatched_area_px": 164484,
+      "unmatched_area_percent": 2.29,
+      "unmatched_area_px": 120065,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 20,
@@ -1079,38 +1144,42 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 4.319,
-      "mean_absolute_difference_0_1": 0.016938,
+      "mean_absolute_channel_difference": 5.372,
+      "mean_absolute_difference_0_1": 0.021065,
+      "exact_match_px": 1336220,
+      "exact_differing_px": 2657380,
+      "exact_match_percent": 33.46,
+      "exact_differing_percent": 66.54,
       "matching_pixel_percent": {
-        "threshold_8": 96.39,
-        "threshold_16": 97.38,
-        "threshold_32": 97.75
+        "threshold_8": 90.75,
+        "threshold_16": 96.86,
+        "threshold_32": 98.86
       },
-      "percent_pixels_over_8": 3.61,
-      "percent_pixels_over_16": 2.62,
-      "percent_pixels_over_32": 2.25,
-      "percent_pixels_over_24": 2.27,
-      "percent_pixels_over_64": 2.15,
-      "unmatched_area_px": 89878,
-      "unmatched_area_percent": 2.25,
+      "percent_pixels_over_8": 9.25,
+      "percent_pixels_over_16": 3.14,
+      "percent_pixels_over_32": 1.14,
+      "percent_pixels_over_24": 1.15,
+      "percent_pixels_over_64": 1.08,
+      "unmatched_area_px": 45459,
+      "unmatched_area_percent": 1.14,
       "unmatched_bbox_px": {
-        "x": 669,
-        "y": 147,
-        "width": 743,
-        "height": 1085
+        "x": 236,
+        "y": 57,
+        "width": 1176,
+        "height": 1175
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 36.055
+          "mean_absolute_channel_difference": 44.842
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 13.08
+          "mean_absolute_channel_difference": 16.268
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 7.853
+          "mean_absolute_channel_difference": 9.767
         }
       ]
     },
@@ -1139,13 +1208,13 @@
         "x": 240,
         "y": 64,
         "width": 1040,
-        "height": 960
+        "height": 1010
       },
       "actual_dom_content_box_px": {
         "x": 480,
         "y": 128,
         "width": 2080,
-        "height": 1920
+        "height": 2020
       },
       "reference_shell_px": {
         "x": 480,
@@ -1165,7 +1234,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -1196,6 +1265,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 7.334,
+      "exact_match_px": 2320593,
+      "exact_differing_px": 2922287,
+      "exact_match_percent": 44.26,
+      "exact_differing_percent": 55.74,
       "matching_pixel_percent": {
         "threshold_8": 88.96,
         "threshold_16": 94.94,
@@ -1229,6 +1302,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 6.732,
       "mean_absolute_difference_0_1": 0.026401,
+      "exact_match_px": 1303354,
+      "exact_differing_px": 2690246,
+      "exact_match_percent": 32.64,
+      "exact_differing_percent": 67.36,
       "matching_pixel_percent": {
         "threshold_8": 89.87,
         "threshold_16": 95.75,
@@ -1313,7 +1390,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -1344,6 +1421,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 4.634,
+      "exact_match_px": 3996245,
+      "exact_differing_px": 1246635,
+      "exact_match_percent": 76.22,
+      "exact_differing_percent": 23.78,
       "matching_pixel_percent": {
         "threshold_8": 94.89,
         "threshold_16": 96.82,
@@ -1377,6 +1458,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 3.344,
       "mean_absolute_difference_0_1": 0.013114,
+      "exact_match_px": 2945218,
+      "exact_differing_px": 1048382,
+      "exact_match_percent": 73.75,
+      "exact_differing_percent": 26.25,
       "matching_pixel_percent": {
         "threshold_8": 97.49,
         "threshold_16": 98.06,
@@ -1435,13 +1520,13 @@
         "x": 240,
         "y": 64,
         "width": 1040,
-        "height": 960
+        "height": 1010
       },
       "actual_dom_content_box_px": {
         "x": 480,
         "y": 128,
         "width": 2080,
-        "height": 1920
+        "height": 2020
       },
       "reference_shell_px": {
         "x": 480,
@@ -1461,7 +1546,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -1492,6 +1577,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 10.493,
+      "exact_match_px": 3757202,
+      "exact_differing_px": 1485678,
+      "exact_match_percent": 71.66,
+      "exact_differing_percent": 28.34,
       "matching_pixel_percent": {
         "threshold_8": 89.66,
         "threshold_16": 91.75,
@@ -1525,6 +1614,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 10.882,
       "mean_absolute_difference_0_1": 0.042674,
+      "exact_match_px": 2726219,
+      "exact_differing_px": 1267381,
+      "exact_match_percent": 68.26,
+      "exact_differing_percent": 31.74,
       "matching_pixel_percent": {
         "threshold_8": 89.88,
         "threshold_16": 91.53,
@@ -1609,7 +1702,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -1640,6 +1733,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 12.954,
+      "exact_match_px": 2983090,
+      "exact_differing_px": 2259790,
+      "exact_match_percent": 56.9,
+      "exact_differing_percent": 43.1,
       "matching_pixel_percent": {
         "threshold_8": 87.31,
         "threshold_16": 89.83,
@@ -1673,6 +1770,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 13.971,
       "mean_absolute_difference_0_1": 0.054788,
+      "exact_match_px": 1979038,
+      "exact_differing_px": 2014562,
+      "exact_match_percent": 49.56,
+      "exact_differing_percent": 50.44,
       "matching_pixel_percent": {
         "threshold_8": 87.69,
         "threshold_16": 89.12,
@@ -1757,7 +1858,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -1788,6 +1889,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 12.499,
+      "exact_match_px": 2996653,
+      "exact_differing_px": 2246227,
+      "exact_match_percent": 57.16,
+      "exact_differing_percent": 42.84,
       "matching_pixel_percent": {
         "threshold_8": 87.37,
         "threshold_16": 89.95,
@@ -1821,6 +1926,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 13.486,
       "mean_absolute_difference_0_1": 0.052887,
+      "exact_match_px": 1948904,
+      "exact_differing_px": 2044696,
+      "exact_match_percent": 48.8,
+      "exact_differing_percent": 51.2,
       "matching_pixel_percent": {
         "threshold_8": 87.69,
         "threshold_16": 89.18,
@@ -1905,7 +2014,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -1936,6 +2045,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 14.987,
+      "exact_match_px": 2821336,
+      "exact_differing_px": 2421544,
+      "exact_match_percent": 53.81,
+      "exact_differing_percent": 46.19,
       "matching_pixel_percent": {
         "threshold_8": 76.85,
         "threshold_16": 83.5,
@@ -1969,6 +2082,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 16.858,
       "mean_absolute_difference_0_1": 0.066111,
+      "exact_match_px": 1770786,
+      "exact_differing_px": 2222814,
+      "exact_match_percent": 44.34,
+      "exact_differing_percent": 55.66,
       "matching_pixel_percent": {
         "threshold_8": 73.85,
         "threshold_16": 80.75,
@@ -2053,7 +2170,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -2084,14 +2201,18 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 14.031,
+      "mean_absolute_channel_difference": 14.033,
+      "exact_match_px": 3026696,
+      "exact_differing_px": 2216184,
+      "exact_match_percent": 57.73,
+      "exact_differing_percent": 42.27,
       "matching_pixel_percent": {
         "threshold_8": 83.77,
         "threshold_16": 85.8,
         "threshold_32": 88.37
       },
       "unmatched_area_percent": 11.63,
-      "unmatched_area_px": 609815,
+      "unmatched_area_px": 609853,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 28,
@@ -2116,8 +2237,12 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 16.933,
-      "mean_absolute_difference_0_1": 0.066404,
+      "mean_absolute_channel_difference": 16.935,
+      "mean_absolute_difference_0_1": 0.066412,
+      "exact_match_px": 2122664,
+      "exact_differing_px": 1870936,
+      "exact_match_percent": 53.15,
+      "exact_differing_percent": 46.85,
       "matching_pixel_percent": {
         "threshold_8": 80.99,
         "threshold_16": 83.21,
@@ -2128,7 +2253,7 @@
       "percent_pixels_over_32": 13.7,
       "percent_pixels_over_24": 13.87,
       "percent_pixels_over_64": 11.28,
-      "unmatched_area_px": 546966,
+      "unmatched_area_px": 547004,
       "unmatched_area_percent": 13.7,
       "unmatched_bbox_px": {
         "x": 32,
@@ -2139,15 +2264,15 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 141.354
+          "mean_absolute_channel_difference": 141.371
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 51.28
+          "mean_absolute_channel_difference": 51.286
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 30.787
+          "mean_absolute_channel_difference": 30.791
         }
       ]
     },
@@ -2202,7 +2327,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -2233,6 +2358,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 11.964,
+      "exact_match_px": 2947154,
+      "exact_differing_px": 2295726,
+      "exact_match_percent": 56.21,
+      "exact_differing_percent": 43.79,
       "matching_pixel_percent": {
         "threshold_8": 88.63,
         "threshold_16": 90.64,
@@ -2266,6 +2395,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 12.702,
       "mean_absolute_difference_0_1": 0.049814,
+      "exact_match_px": 1998291,
+      "exact_differing_px": 1995309,
+      "exact_match_percent": 50.04,
+      "exact_differing_percent": 49.96,
       "matching_pixel_percent": {
         "threshold_8": 88.62,
         "threshold_16": 90.07,
@@ -2350,7 +2483,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -2381,6 +2514,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 14.531,
+      "exact_match_px": 2638233,
+      "exact_differing_px": 2604647,
+      "exact_match_percent": 50.32,
+      "exact_differing_percent": 49.68,
       "matching_pixel_percent": {
         "threshold_8": 80.99,
         "threshold_16": 89.31,
@@ -2414,6 +2551,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 15.039,
       "mean_absolute_difference_0_1": 0.058976,
+      "exact_match_px": 1663458,
+      "exact_differing_px": 2330142,
+      "exact_match_percent": 41.65,
+      "exact_differing_percent": 58.35,
       "matching_pixel_percent": {
         "threshold_8": 80.11,
         "threshold_16": 88.95,
@@ -2472,13 +2613,13 @@
         "x": 240,
         "y": 64,
         "width": 1040,
-        "height": 1996
+        "height": 1934
       },
       "actual_dom_content_box_px": {
         "x": 480,
         "y": 128,
         "width": 2080,
-        "height": 3992
+        "height": 3868
       },
       "reference_shell_px": {
         "x": 480,
@@ -2498,7 +2639,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -2530,6 +2671,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 8.634,
+      "exact_match_px": 3929682,
+      "exact_differing_px": 1313198,
+      "exact_match_percent": 74.95,
+      "exact_differing_percent": 25.05,
       "matching_pixel_percent": {
         "threshold_8": 89.69,
         "threshold_16": 91.49,
@@ -2563,6 +2708,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 8.912,
       "mean_absolute_difference_0_1": 0.034948,
+      "exact_match_px": 2922290,
+      "exact_differing_px": 1071310,
+      "exact_match_percent": 73.17,
+      "exact_differing_percent": 26.83,
       "matching_pixel_percent": {
         "threshold_8": 89.58,
         "threshold_16": 90.9,
@@ -2647,7 +2796,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -2679,6 +2828,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 6.065,
+      "exact_match_px": 2693071,
+      "exact_differing_px": 2549809,
+      "exact_match_percent": 51.37,
+      "exact_differing_percent": 48.63,
       "matching_pixel_percent": {
         "threshold_8": 83.34,
         "threshold_16": 95.18,
@@ -2712,6 +2865,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 5.107,
       "mean_absolute_difference_0_1": 0.020026,
+      "exact_match_px": 1649489,
+      "exact_differing_px": 2344111,
+      "exact_match_percent": 41.3,
+      "exact_differing_percent": 58.7,
       "matching_pixel_percent": {
         "threshold_8": 82.52,
         "threshold_16": 96.02,
@@ -2796,7 +2953,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -2830,14 +2987,18 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 9.447,
+      "mean_absolute_channel_difference": 9.448,
+      "exact_match_px": 3325003,
+      "exact_differing_px": 1917877,
+      "exact_match_percent": 63.42,
+      "exact_differing_percent": 36.58,
       "matching_pixel_percent": {
         "threshold_8": 89.27,
         "threshold_16": 90.54,
         "threshold_32": 91.97
       },
       "unmatched_area_percent": 8.03,
-      "unmatched_area_px": 420803,
+      "unmatched_area_px": 420842,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 28,
@@ -2862,8 +3023,12 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 10.812,
-      "mean_absolute_difference_0_1": 0.042402,
+      "mean_absolute_channel_difference": 10.814,
+      "mean_absolute_difference_0_1": 0.042408,
+      "exact_match_px": 2352883,
+      "exact_differing_px": 1640717,
+      "exact_match_percent": 58.92,
+      "exact_differing_percent": 41.08,
       "matching_pixel_percent": {
         "threshold_8": 88.23,
         "threshold_16": 89.41,
@@ -2873,8 +3038,8 @@
       "percent_pixels_over_16": 10.59,
       "percent_pixels_over_32": 8.98,
       "percent_pixels_over_24": 9.15,
-      "percent_pixels_over_64": 8.23,
-      "unmatched_area_px": 358502,
+      "percent_pixels_over_64": 8.24,
+      "unmatched_area_px": 358541,
       "unmatched_area_percent": 8.98,
       "unmatched_bbox_px": {
         "x": 49,
@@ -2885,15 +3050,15 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 90.261
+          "mean_absolute_channel_difference": 90.273
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 32.744
+          "mean_absolute_channel_difference": 32.749
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 19.659
+          "mean_absolute_channel_difference": 19.662
         }
       ]
     },
@@ -2948,7 +3113,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -2981,14 +3146,18 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 6.682,
+      "mean_absolute_channel_difference": 6.684,
+      "exact_match_px": 3692964,
+      "exact_differing_px": 1549916,
+      "exact_match_percent": 70.44,
+      "exact_differing_percent": 29.56,
       "matching_pixel_percent": {
         "threshold_8": 90.57,
         "threshold_16": 92.24,
-        "threshold_32": 93.88
+        "threshold_32": 93.87
       },
-      "unmatched_area_percent": 6.12,
-      "unmatched_area_px": 321122,
+      "unmatched_area_percent": 6.13,
+      "unmatched_area_px": 321165,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 28,
@@ -3013,19 +3182,23 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 6.296,
-      "mean_absolute_difference_0_1": 0.02469,
+      "mean_absolute_channel_difference": 6.298,
+      "mean_absolute_difference_0_1": 0.024699,
+      "exact_match_px": 2734012,
+      "exact_differing_px": 1259588,
+      "exact_match_percent": 68.46,
+      "exact_differing_percent": 31.54,
       "matching_pixel_percent": {
-        "threshold_8": 91.02,
+        "threshold_8": 91.01,
         "threshold_16": 92.66,
         "threshold_32": 94.41
       },
-      "percent_pixels_over_8": 8.98,
+      "percent_pixels_over_8": 8.99,
       "percent_pixels_over_16": 7.34,
       "percent_pixels_over_32": 5.59,
       "percent_pixels_over_24": 5.78,
       "percent_pixels_over_64": 2.77,
-      "unmatched_area_px": 223337,
+      "unmatched_area_px": 223380,
       "unmatched_area_percent": 5.59,
       "unmatched_bbox_px": {
         "x": 49,
@@ -3036,15 +3209,15 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 52.558
+          "mean_absolute_channel_difference": 52.577
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 19.067
+          "mean_absolute_channel_difference": 19.074
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 11.447
+          "mean_absolute_channel_difference": 11.452
         }
       ]
     },
@@ -3099,7 +3272,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -3133,6 +3306,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 5.786,
+      "exact_match_px": 3792860,
+      "exact_differing_px": 1450020,
+      "exact_match_percent": 72.34,
+      "exact_differing_percent": 27.66,
       "matching_pixel_percent": {
         "threshold_8": 94.69,
         "threshold_16": 95.91,
@@ -3166,6 +3343,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 4.855,
       "mean_absolute_difference_0_1": 0.019041,
+      "exact_match_px": 2739849,
+      "exact_differing_px": 1253751,
+      "exact_match_percent": 68.61,
+      "exact_differing_percent": 31.39,
       "matching_pixel_percent": {
         "threshold_8": 96.43,
         "threshold_16": 96.89,
@@ -3250,7 +3431,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -3281,6 +3462,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 7.751,
+      "exact_match_px": 3954314,
+      "exact_differing_px": 1426806,
+      "exact_match_percent": 73.48,
+      "exact_differing_percent": 26.52,
       "matching_pixel_percent": {
         "threshold_8": 91.61,
         "threshold_16": 93.55,
@@ -3314,6 +3499,10 @@
       "total_pixels": 4105920,
       "mean_absolute_channel_difference": 7.2,
       "mean_absolute_difference_0_1": 0.028235,
+      "exact_match_px": 2945725,
+      "exact_differing_px": 1160195,
+      "exact_match_percent": 71.74,
+      "exact_differing_percent": 28.26,
       "matching_pixel_percent": {
         "threshold_8": 92.49,
         "threshold_16": 93.98,
@@ -3398,7 +3587,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -3429,6 +3618,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 6.032,
+      "exact_match_px": 3379889,
+      "exact_differing_px": 1862991,
+      "exact_match_percent": 64.47,
+      "exact_differing_percent": 35.53,
       "matching_pixel_percent": {
         "threshold_8": 93.91,
         "threshold_16": 95.93,
@@ -3462,6 +3655,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 5.105,
       "mean_absolute_difference_0_1": 0.020021,
+      "exact_match_px": 2323572,
+      "exact_differing_px": 1670028,
+      "exact_match_percent": 58.18,
+      "exact_differing_percent": 41.82,
       "matching_pixel_percent": {
         "threshold_8": 96.07,
         "threshold_16": 96.97,
@@ -3546,7 +3743,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -3577,6 +3774,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 11.816,
+      "exact_match_px": 5164590,
+      "exact_differing_px": 5372370,
+      "exact_match_percent": 49.01,
+      "exact_differing_percent": 50.99,
       "matching_pixel_percent": {
         "threshold_8": 80.69,
         "threshold_16": 90.87,
@@ -3610,6 +3811,10 @@
       "total_pixels": 8167424,
       "mean_absolute_channel_difference": 12.782,
       "mean_absolute_difference_0_1": 0.050127,
+      "exact_match_px": 4191529,
+      "exact_differing_px": 3975895,
+      "exact_match_percent": 51.32,
+      "exact_differing_percent": 48.68,
       "matching_pixel_percent": {
         "threshold_8": 78.92,
         "threshold_16": 89.66,
@@ -3694,7 +3899,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -3725,14 +3930,18 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 12.442,
+      "mean_absolute_channel_difference": 12.464,
+      "exact_match_px": 2170602,
+      "exact_differing_px": 3072278,
+      "exact_match_percent": 41.4,
+      "exact_differing_percent": 58.6,
       "matching_pixel_percent": {
         "threshold_8": 80.93,
-        "threshold_16": 85.49,
-        "threshold_32": 90.9
+        "threshold_16": 85.5,
+        "threshold_32": 90.89
       },
-      "unmatched_area_percent": 9.1,
-      "unmatched_area_px": 477201,
+      "unmatched_area_percent": 9.11,
+      "unmatched_area_px": 477792,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 25,
@@ -3759,6 +3968,10 @@
       "total_pixels": 3932160,
       "mean_absolute_channel_difference": 12.548,
       "mean_absolute_difference_0_1": 0.049206,
+      "exact_match_px": 1999707,
+      "exact_differing_px": 1932453,
+      "exact_match_percent": 50.86,
+      "exact_differing_percent": 49.14,
       "matching_pixel_percent": {
         "threshold_8": 82.55,
         "threshold_16": 86.71,
@@ -3843,7 +4056,7 @@
       "reference_black_padding_percent": 0.01
     },
     "provenance": {
-      "candidate_source_commit": "8ccedb0cd323f4c9bedce60200d13179543c248a",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -3874,6 +4087,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 13.331,
+      "exact_match_px": 4070206,
+      "exact_differing_px": 2985154,
+      "exact_match_percent": 57.69,
+      "exact_differing_percent": 42.31,
       "matching_pixel_percent": {
         "threshold_8": 80.14,
         "threshold_16": 90.05,
@@ -3907,6 +4124,10 @@
       "total_pixels": 5382144,
       "mean_absolute_channel_difference": 14.495,
       "mean_absolute_difference_0_1": 0.056842,
+      "exact_match_px": 3050755,
+      "exact_differing_px": 2331389,
+      "exact_match_percent": 56.68,
+      "exact_differing_percent": 43.32,
       "matching_pixel_percent": {
         "threshold_8": 79.89,
         "threshold_16": 88.94,
@@ -3991,7 +4212,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -4022,14 +4243,18 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 17.811,
+      "mean_absolute_channel_difference": 17.823,
+      "exact_match_px": 124549,
+      "exact_differing_px": 5118331,
+      "exact_match_percent": 2.38,
+      "exact_differing_percent": 97.62,
       "matching_pixel_percent": {
         "threshold_8": 77.15,
-        "threshold_16": 83.79,
-        "threshold_32": 86.89
+        "threshold_16": 83.78,
+        "threshold_32": 86.88
       },
-      "unmatched_area_percent": 13.11,
-      "unmatched_area_px": 687304,
+      "unmatched_area_percent": 13.12,
+      "unmatched_area_px": 687862,
       "unmatched_bbox_px": {
         "x": 31,
         "y": 25,
@@ -4056,6 +4281,10 @@
       "total_pixels": 3932160,
       "mean_absolute_channel_difference": 18.39,
       "mean_absolute_difference_0_1": 0.072116,
+      "exact_match_px": 109110,
+      "exact_differing_px": 3823050,
+      "exact_match_percent": 2.77,
+      "exact_differing_percent": 97.23,
       "matching_pixel_percent": {
         "threshold_8": 76.71,
         "threshold_16": 83.45,
@@ -4140,7 +4369,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "8ccedb0cd323f4c9bedce60200d13179543c248a",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -4171,6 +4400,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 16.99,
+      "exact_match_px": 774814,
+      "exact_differing_px": 4468066,
+      "exact_match_percent": 14.78,
+      "exact_differing_percent": 85.22,
       "matching_pixel_percent": {
         "threshold_8": 29.81,
         "threshold_16": 87.91,
@@ -4204,6 +4437,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 17.564,
       "mean_absolute_difference_0_1": 0.068877,
+      "exact_match_px": 774813,
+      "exact_differing_px": 3218787,
+      "exact_match_percent": 19.4,
+      "exact_differing_percent": 80.6,
       "matching_pixel_percent": {
         "threshold_8": 36,
         "threshold_16": 87.19,
@@ -4288,7 +4525,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -4320,6 +4557,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 13.869,
+      "exact_match_px": 801094,
+      "exact_differing_px": 4441786,
+      "exact_match_percent": 15.28,
+      "exact_differing_percent": 84.72,
       "matching_pixel_percent": {
         "threshold_8": 29.04,
         "threshold_16": 91.07,
@@ -4353,6 +4594,10 @@
       "total_pixels": 3993600,
       "mean_absolute_channel_difference": 13.422,
       "mean_absolute_difference_0_1": 0.052635,
+      "exact_match_px": 801092,
+      "exact_differing_px": 3192508,
+      "exact_match_percent": 20.06,
+      "exact_differing_percent": 79.94,
       "matching_pixel_percent": {
         "threshold_8": 36.53,
         "threshold_16": 91.31,
@@ -4437,7 +4682,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -4468,18 +4713,22 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 15.391,
+      "mean_absolute_channel_difference": 15.417,
+      "exact_match_px": 2139063,
+      "exact_differing_px": 3103817,
+      "exact_match_percent": 40.8,
+      "exact_differing_percent": 59.2,
       "matching_pixel_percent": {
-        "threshold_8": 73.87,
-        "threshold_16": 75.92,
-        "threshold_32": 77.92
+        "threshold_8": 73.82,
+        "threshold_16": 75.88,
+        "threshold_32": 77.87
       },
-      "unmatched_area_percent": 22.08,
-      "unmatched_area_px": 1157819,
+      "unmatched_area_percent": 22.13,
+      "unmatched_area_px": 1160194,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 0,
-        "width": 2497,
+        "width": 2540,
         "height": 2048
       }
     },
@@ -4500,38 +4749,42 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 7.81,
-      "mean_absolute_difference_0_1": 0.030626,
+      "mean_absolute_channel_difference": 7.815,
+      "mean_absolute_difference_0_1": 0.030646,
+      "exact_match_px": 1999339,
+      "exact_differing_px": 1994261,
+      "exact_match_percent": 50.06,
+      "exact_differing_percent": 49.94,
       "matching_pixel_percent": {
-        "threshold_8": 91.26,
-        "threshold_16": 93.44,
-        "threshold_32": 95.71
+        "threshold_8": 91.25,
+        "threshold_16": 93.43,
+        "threshold_32": 95.7
       },
-      "percent_pixels_over_8": 8.74,
-      "percent_pixels_over_16": 6.56,
-      "percent_pixels_over_32": 4.29,
-      "percent_pixels_over_24": 4.47,
+      "percent_pixels_over_8": 8.75,
+      "percent_pixels_over_16": 6.57,
+      "percent_pixels_over_32": 4.3,
+      "percent_pixels_over_24": 4.48,
       "percent_pixels_over_64": 3.63,
-      "unmatched_area_px": 171385,
-      "unmatched_area_percent": 4.29,
+      "unmatched_area_px": 171741,
+      "unmatched_area_percent": 4.3,
       "unmatched_bbox_px": {
         "x": 49,
         "y": 0,
-        "width": 1948,
+        "width": 2002,
         "height": 1853
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 65.194
+          "mean_absolute_channel_difference": 65.237
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 23.651
+          "mean_absolute_channel_difference": 23.666
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 14.199
+          "mean_absolute_channel_difference": 14.209
         }
       ]
     },
@@ -4586,7 +4839,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -4616,18 +4869,22 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 24.03,
+      "mean_absolute_channel_difference": 24.056,
+      "exact_match_px": 1700564,
+      "exact_differing_px": 3542316,
+      "exact_match_percent": 32.44,
+      "exact_differing_percent": 67.56,
       "matching_pixel_percent": {
-        "threshold_8": 72.5,
-        "threshold_16": 75.42,
-        "threshold_32": 76.45
+        "threshold_8": 72.45,
+        "threshold_16": 75.38,
+        "threshold_32": 76.41
       },
-      "unmatched_area_percent": 23.55,
-      "unmatched_area_px": 1234605,
+      "unmatched_area_percent": 23.59,
+      "unmatched_area_px": 1236980,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 0,
-        "width": 2497,
+        "width": 2540,
         "height": 2048
       }
     },
@@ -4648,38 +4905,42 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 8.867,
-      "mean_absolute_difference_0_1": 0.034772,
+      "mean_absolute_channel_difference": 8.872,
+      "mean_absolute_difference_0_1": 0.034792,
+      "exact_match_px": 1554516,
+      "exact_differing_px": 2439084,
+      "exact_match_percent": 38.93,
+      "exact_differing_percent": 61.07,
       "matching_pixel_percent": {
-        "threshold_8": 89.3,
-        "threshold_16": 92.59,
-        "threshold_32": 93.81
+        "threshold_8": 89.29,
+        "threshold_16": 92.58,
+        "threshold_32": 93.8
       },
-      "percent_pixels_over_8": 10.7,
-      "percent_pixels_over_16": 7.41,
-      "percent_pixels_over_32": 6.19,
-      "percent_pixels_over_24": 6.36,
+      "percent_pixels_over_8": 10.71,
+      "percent_pixels_over_16": 7.42,
+      "percent_pixels_over_32": 6.2,
+      "percent_pixels_over_24": 6.37,
       "percent_pixels_over_64": 5.46,
-      "unmatched_area_px": 247085,
-      "unmatched_area_percent": 6.19,
+      "unmatched_area_px": 247441,
+      "unmatched_area_percent": 6.2,
       "unmatched_bbox_px": {
         "x": 49,
         "y": 0,
-        "width": 1950,
+        "width": 2002,
         "height": 1853
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 74.018
+          "mean_absolute_channel_difference": 74.061
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 26.852
+          "mean_absolute_channel_difference": 26.868
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 16.121
+          "mean_absolute_channel_difference": 16.131
         }
       ]
     },
@@ -4734,7 +4995,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -4764,14 +5025,18 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 47.356,
+      "mean_absolute_channel_difference": 47.272,
+      "exact_match_px": 1666872,
+      "exact_differing_px": 8081608,
+      "exact_match_percent": 17.1,
+      "exact_differing_percent": 82.9,
       "matching_pixel_percent": {
         "threshold_8": 74.45,
         "threshold_16": 77.74,
-        "threshold_32": 79.55
+        "threshold_32": 79.56
       },
-      "unmatched_area_percent": 20.45,
-      "unmatched_area_px": 1993087,
+      "unmatched_area_percent": 20.44,
+      "unmatched_area_px": 1992814,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 28,
@@ -4798,6 +5063,10 @@
       "total_pixels": 7536640,
       "mean_absolute_channel_difference": 49.278,
       "mean_absolute_difference_0_1": 0.193248,
+      "exact_match_px": 763896,
+      "exact_differing_px": 6772744,
+      "exact_match_percent": 10.14,
+      "exact_differing_percent": 89.86,
       "matching_pixel_percent": {
         "threshold_8": 73.13,
         "threshold_16": 76.48,
@@ -4844,6 +5113,10 @@
       "total_pixels": 8302080,
       "mean_absolute_channel_difference": 11.869,
       "mean_absolute_difference_0_1": 0.046546,
+      "exact_match_px": 1666872,
+      "exact_differing_px": 6635208,
+      "exact_match_percent": 20.08,
+      "exact_differing_percent": 79.92,
       "matching_pixel_percent": {
         "threshold_8": 87.42,
         "threshold_16": 91.28,
@@ -4927,7 +5200,7 @@
       "reference_black_padding_percent": 14.84
     },
     "provenance": {
-      "candidate_source_commit": "8ccedb0cd323f4c9bedce60200d13179543c248a",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -4959,14 +5232,18 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 13.038,
+      "mean_absolute_channel_difference": 12.936,
+      "exact_match_px": 3503844,
+      "exact_differing_px": 7263516,
+      "exact_match_percent": 32.54,
+      "exact_differing_percent": 67.46,
       "matching_pixel_percent": {
-        "threshold_8": 84.17,
-        "threshold_16": 91.78,
-        "threshold_32": 92.93
+        "threshold_8": 83.99,
+        "threshold_16": 91.83,
+        "threshold_32": 92.99
       },
-      "unmatched_area_percent": 7.07,
-      "unmatched_area_px": 760853,
+      "unmatched_area_percent": 7.01,
+      "unmatched_area_px": 754636,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 28,
@@ -4991,20 +5268,24 @@
       "width": 2048,
       "height": 4078,
       "total_pixels": 8351744,
-      "mean_absolute_channel_difference": 14.465,
-      "mean_absolute_difference_0_1": 0.056724,
+      "mean_absolute_channel_difference": 14.33,
+      "mean_absolute_difference_0_1": 0.056195,
+      "exact_match_px": 2493447,
+      "exact_differing_px": 5858297,
+      "exact_match_percent": 29.86,
+      "exact_differing_percent": 70.14,
       "matching_pixel_percent": {
-        "threshold_8": 83.02,
-        "threshold_16": 90.73,
-        "threshold_32": 91.91
+        "threshold_8": 82.84,
+        "threshold_16": 90.79,
+        "threshold_32": 91.98
       },
-      "percent_pixels_over_8": 16.98,
-      "percent_pixels_over_16": 9.27,
-      "percent_pixels_over_32": 8.09,
-      "percent_pixels_over_24": 8.43,
-      "percent_pixels_over_64": 7.14,
-      "unmatched_area_px": 676072,
-      "unmatched_area_percent": 8.09,
+      "percent_pixels_over_8": 17.16,
+      "percent_pixels_over_16": 9.21,
+      "percent_pixels_over_32": 8.02,
+      "percent_pixels_over_24": 8.34,
+      "percent_pixels_over_64": 7.07,
+      "unmatched_area_px": 669588,
+      "unmatched_area_percent": 8.02,
       "unmatched_bbox_px": {
         "x": 49,
         "y": 45,
@@ -5014,15 +5295,15 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 120.627
+          "mean_absolute_channel_difference": 119.503
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 43.823
+          "mean_absolute_channel_difference": 43.415
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 26.298
+          "mean_absolute_channel_difference": 26.053
         }
       ]
     },
@@ -5077,7 +5358,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -5108,14 +5389,18 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 55.2,
+      "mean_absolute_channel_difference": 55.091,
+      "exact_match_px": 2645122,
+      "exact_differing_px": 4789118,
+      "exact_match_percent": 35.58,
+      "exact_differing_percent": 64.42,
       "matching_pixel_percent": {
         "threshold_8": 67.57,
         "threshold_16": 73.01,
-        "threshold_32": 75.71
+        "threshold_32": 75.72
       },
-      "unmatched_area_percent": 24.29,
-      "unmatched_area_px": 1805474,
+      "unmatched_area_percent": 24.28,
+      "unmatched_area_px": 1805201,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 28,
@@ -5142,6 +5427,10 @@
       "total_pixels": 5685248,
       "mean_absolute_channel_difference": 57.749,
       "mean_absolute_difference_0_1": 0.226468,
+      "exact_match_px": 1746204,
+      "exact_differing_px": 3939044,
+      "exact_match_percent": 30.71,
+      "exact_differing_percent": 69.29,
       "matching_pixel_percent": {
         "threshold_8": 65.51,
         "threshold_16": 71.28,
@@ -5188,6 +5477,10 @@
       "total_pixels": 6105600,
       "mean_absolute_channel_difference": 13.384,
       "mean_absolute_difference_0_1": 0.052486,
+      "exact_match_px": 2645122,
+      "exact_differing_px": 3460478,
+      "exact_match_percent": 43.32,
+      "exact_differing_percent": 56.68,
       "matching_pixel_percent": {
         "threshold_8": 82.27,
         "threshold_16": 88.9,
@@ -5271,7 +5564,7 @@
       "reference_black_padding_percent": 17.88
     },
     "provenance": {
-      "candidate_source_commit": "8ccedb0cd323f4c9bedce60200d13179543c248a",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -5304,6 +5597,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 14.18,
+      "exact_match_px": 3076332,
+      "exact_differing_px": 6738708,
+      "exact_match_percent": 31.34,
+      "exact_differing_percent": 68.66,
       "matching_pixel_percent": {
         "threshold_8": 81.67,
         "threshold_16": 90.45,
@@ -5337,6 +5634,10 @@
       "total_pixels": 7589888,
       "mean_absolute_channel_difference": 15.771,
       "mean_absolute_difference_0_1": 0.061845,
+      "exact_match_px": 2111268,
+      "exact_differing_px": 5478620,
+      "exact_match_percent": 27.82,
+      "exact_differing_percent": 72.18,
       "matching_pixel_percent": {
         "threshold_8": 80.33,
         "threshold_16": 89.18,
@@ -5421,7 +5722,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -5451,19 +5752,23 @@
       "dpr": 2
     },
     "full_frame": {
-      "mean_absolute_channel_difference": 10.298,
+      "mean_absolute_channel_difference": 10.291,
+      "exact_match_px": 1118152,
+      "exact_differing_px": 4124728,
+      "exact_match_percent": 21.33,
+      "exact_differing_percent": 78.67,
       "matching_pixel_percent": {
-        "threshold_8": 85.74,
-        "threshold_16": 88.72,
-        "threshold_32": 93.08
+        "threshold_8": 85.75,
+        "threshold_16": 88.73,
+        "threshold_32": 93.09
       },
-      "unmatched_area_percent": 6.92,
-      "unmatched_area_px": 362605,
+      "unmatched_area_percent": 6.91,
+      "unmatched_area_px": 362121,
       "unmatched_bbox_px": {
         "x": 31,
         "y": 28,
         "width": 2482,
-        "height": 2020
+        "height": 1982
       }
     },
     "page_content": {
@@ -5483,38 +5788,42 @@
       "width": 2048,
       "height": 1920,
       "total_pixels": 3932160,
-      "mean_absolute_channel_difference": 11.997,
-      "mean_absolute_difference_0_1": 0.047048,
+      "mean_absolute_channel_difference": 11.987,
+      "mean_absolute_difference_0_1": 0.047007,
+      "exact_match_px": 1016352,
+      "exact_differing_px": 2915808,
+      "exact_match_percent": 25.85,
+      "exact_differing_percent": 74.15,
       "matching_pixel_percent": {
-        "threshold_8": 84.82,
-        "threshold_16": 87.77,
-        "threshold_32": 92.27
+        "threshold_8": 84.84,
+        "threshold_16": 87.78,
+        "threshold_32": 92.28
       },
-      "percent_pixels_over_8": 15.18,
-      "percent_pixels_over_16": 12.23,
-      "percent_pixels_over_32": 7.73,
-      "percent_pixels_over_24": 9.24,
-      "percent_pixels_over_64": 6.01,
-      "unmatched_area_px": 303958,
-      "unmatched_area_percent": 7.73,
+      "percent_pixels_over_8": 15.16,
+      "percent_pixels_over_16": 12.22,
+      "percent_pixels_over_32": 7.72,
+      "percent_pixels_over_24": 9.23,
+      "percent_pixels_over_64": 6,
+      "unmatched_area_px": 303421,
+      "unmatched_area_percent": 7.72,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 0,
         "width": 1971,
-        "height": 1920
+        "height": 1866
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 100.15
+          "mean_absolute_channel_difference": 100.063
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 36.332
+          "mean_absolute_channel_difference": 36.3
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 21.813
+          "mean_absolute_channel_difference": 21.794
         }
       ]
     },
@@ -5543,13 +5852,13 @@
         "x": 240,
         "y": 64,
         "width": 1040,
-        "height": 1508
+        "height": 960
       },
       "actual_dom_content_box_px": {
         "x": 480,
         "y": 128,
         "width": 2080,
-        "height": 3016
+        "height": 1920
       },
       "reference_shell_px": {
         "x": 512,
@@ -5569,7 +5878,7 @@
       "reference_black_padding_percent": 0.01
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -5600,6 +5909,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 11.578,
+      "exact_match_px": 1038720,
+      "exact_differing_px": 277920,
+      "exact_match_percent": 78.89,
+      "exact_differing_percent": 21.11,
       "matching_pixel_percent": {
         "threshold_8": 84.82,
         "threshold_16": 89.39,
@@ -5633,6 +5946,10 @@
       "total_pixels": 1316640,
       "mean_absolute_channel_difference": 6.272,
       "mean_absolute_difference_0_1": 0.024595,
+      "exact_match_px": 1106955,
+      "exact_differing_px": 209685,
+      "exact_match_percent": 84.07,
+      "exact_differing_percent": 15.93,
       "matching_pixel_percent": {
         "threshold_8": 89.65,
         "threshold_16": 93.33,
@@ -5717,7 +6034,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -5748,6 +6065,10 @@
     },
     "full_frame": {
       "mean_absolute_channel_difference": 16.529,
+      "exact_match_px": 620332,
+      "exact_differing_px": 696308,
+      "exact_match_percent": 47.11,
+      "exact_differing_percent": 52.89,
       "matching_pixel_percent": {
         "threshold_8": 79.03,
         "threshold_16": 86.72,
@@ -5781,6 +6102,10 @@
       "total_pixels": 1316640,
       "mean_absolute_channel_difference": 10.031,
       "mean_absolute_difference_0_1": 0.039338,
+      "exact_match_px": 839539,
+      "exact_differing_px": 477101,
+      "exact_match_percent": 63.76,
+      "exact_differing_percent": 36.24,
       "matching_pixel_percent": {
         "threshold_8": 84.53,
         "threshold_16": 90.53,
@@ -5865,7 +6190,7 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+      "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
       "candidate_worktree_dirty_at_capture": false,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",

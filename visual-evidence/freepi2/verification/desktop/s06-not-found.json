@@ -6,7 +6,7 @@
   "stitch_screen_id": "8388bf5e32054123bf2ab8152fabe2b7",
   "stitch_title": "06_Purchase_Order_Detail — Purchase Order Not Found",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Purchase order not found",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:46:32.301Z"
+    "captured_at_utc": "2026-12-20T21:43:23.029Z"
   },
   "console_errors": [
     "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -52,6 +52,10 @@
     "total_pixels": 5242880,
     "mean_absolute_channel_difference": 5.786,
     "mean_absolute_difference_0_1": 0.02269,
+    "exact_match_px": 3792860,
+    "exact_differing_px": 1450020,
+    "exact_match_percent": 72.34,
+    "exact_differing_percent": 27.66,
     "matching_pixel_percent": {
       "threshold_8": 94.69,
       "threshold_16": 95.91,
@@ -118,6 +122,10 @@
     "total_pixels": 3993600,
     "mean_absolute_channel_difference": 4.855,
     "mean_absolute_difference_0_1": 0.019041,
+    "exact_match_px": 2739849,
+    "exact_differing_px": 1253751,
+    "exact_match_percent": 68.61,
+    "exact_differing_percent": 31.39,
     "matching_pixel_percent": {
       "threshold_8": 96.43,
       "threshold_16": 96.89,

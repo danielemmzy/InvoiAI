@@ -6,7 +6,7 @@
   "stitch_screen_id": "6788ca9084bd4e5dadb719deddd1d5bd",
   "stitch_title": "06_Purchase_Order_Detail — Record Goods Receipt Submission in Progress",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -39,7 +39,7 @@
     "first_heading": "Purchase Order",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:46:24.350Z"
+    "captured_at_utc": "2026-12-20T21:43:13.240Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -50,8 +50,12 @@
     "width": 2560,
     "height": 2048,
     "total_pixels": 5242880,
-    "mean_absolute_channel_difference": 9.447,
-    "mean_absolute_difference_0_1": 0.037048,
+    "mean_absolute_channel_difference": 9.448,
+    "mean_absolute_difference_0_1": 0.037053,
+    "exact_match_px": 3325003,
+    "exact_differing_px": 1917877,
+    "exact_match_percent": 63.42,
+    "exact_differing_percent": 36.58,
     "matching_pixel_percent": {
       "threshold_8": 89.27,
       "threshold_16": 90.54,
@@ -62,7 +66,7 @@
     "percent_pixels_over_32": 8.03,
     "percent_pixels_over_24": 8.25,
     "percent_pixels_over_64": 7.2,
-    "unmatched_area_px": 420803,
+    "unmatched_area_px": 420842,
     "unmatched_area_percent": 8.03,
     "unmatched_bbox_px": {
       "x": 32,
@@ -73,27 +77,27 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 78.651
+        "mean_absolute_channel_difference": 78.66
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 28.621
+        "mean_absolute_channel_difference": 28.625
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 17.183
+        "mean_absolute_channel_difference": 17.185
       }
     ],
     "reference_original_sha256": "6c83021be6010ab8a67c944c26bb3677b6e04f5021d8fa3432b9ffe2d6eb29b9",
     "normalized_reference_sha256": "85fb10361de51efd49723c04fec91452f073181722f1f12a94f19cdd779b1c9c",
-    "actual_screenshot_sha256": "4fc6f5d735f3c7ff11d86530694c1691d41fb937669674d669c1fa052e9240d2",
+    "actual_screenshot_sha256": "9d8baefbaf0ee99443f6bfaad00179df13be7a3e37561f4d7ef2c48fbdf29247",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 2048
     },
-    "overlay_sha256": "7ceabfb9819c138254d740bdab00ccbcabcb51d0ff8df5285eedbc256dc54534",
-    "pixel_difference_sha256": "26bbd14d7f6c484ba56fa4376e0961f22cbbbbf980ffe711573c5d47f16b6de4",
-    "side_by_side_sha256": "c67250fe0a08605724acbaedc7b0a7d20d45c4d4fe86ed612420fba8233970e2",
+    "overlay_sha256": "ce0b534dddd852922ca47dca157cb39d51ae54627954d4ae923e1c6a944560ca",
+    "pixel_difference_sha256": "1ce510b99d83a72dc8ba441580c25e7d674e950c65d02bb698c2a7994e1a5127",
+    "side_by_side_sha256": "531cc9b4328712918e707e426e1170d604b00775a10899bea99a1bef1b3e65c6",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1024
@@ -116,8 +120,12 @@
     "width": 2080,
     "height": 1920,
     "total_pixels": 3993600,
-    "mean_absolute_channel_difference": 10.812,
-    "mean_absolute_difference_0_1": 0.042402,
+    "mean_absolute_channel_difference": 10.814,
+    "mean_absolute_difference_0_1": 0.042408,
+    "exact_match_px": 2352883,
+    "exact_differing_px": 1640717,
+    "exact_match_percent": 58.92,
+    "exact_differing_percent": 41.08,
     "matching_pixel_percent": {
       "threshold_8": 88.23,
       "threshold_16": 89.41,
@@ -127,8 +135,8 @@
     "percent_pixels_over_16": 10.59,
     "percent_pixels_over_32": 8.98,
     "percent_pixels_over_24": 9.15,
-    "percent_pixels_over_64": 8.23,
-    "unmatched_area_px": 358502,
+    "percent_pixels_over_64": 8.24,
+    "unmatched_area_px": 358541,
     "unmatched_area_percent": 8.98,
     "unmatched_bbox_px": {
       "x": 49,
@@ -139,15 +147,15 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 90.261
+        "mean_absolute_channel_difference": 90.273
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 32.744
+        "mean_absolute_channel_difference": 32.749
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 19.659
+        "mean_absolute_channel_difference": 19.662
       }
     ]
   },

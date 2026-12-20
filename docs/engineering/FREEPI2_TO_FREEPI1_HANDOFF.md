@@ -14,8 +14,13 @@ purchase orders, goods receipts, matching/variance and the inherited Hermes docu
 | `frontend/src/hooks/useFocusTrap.ts` | FreePi 2 (new) | Modal focus contract: initial focus, Tab wrap, Escape, body scroll lock, restore-to-opener. | None (new file). FreePi 1 dialogs may adopt it; do not fork a second copy. |
 | `frontend/src/hooks/useApprovalsInsightsPO.ts` | FreePi 2 | Added `useWorkspacePurchaseOrders()` (bounded all-pages load). `usePurchaseOrders` unchanged. | Low. Additions only. |
 | `frontend/src/lib/purchaseOrderTotals.ts` (+ test) | FreePi 2 (new) | Per-currency PO aggregation and honest scope labels. | None (new file). |
+| `frontend/src/lib/purchaseOrderPages.ts` (+ test) | FreePi 2 (new, Batch T) | Bounded, de-duplicating offset-page collector; reports unique vs raw rows and why coverage is partial. | None (new file). |
+| `frontend/src/lib/purchaseOrderQueries.ts` (+ test) | FreePi 2 (new, Batch T) | Workspace-scoped purchase-order query predicate used by mutations to refresh the whole PO family. | None (new file). |
+| `frontend/src/lib/batchHandoff.ts` (+ test) | FreePi 2 (new, Batch T) | AP hand-off outcome rules (confirmed never replayed, refused retryable, uncertain blocked pending authoritative readback). | None (new file). Adopt rather than fork if another surface needs batch hand-off. |
+| `frontend/src/hooks/useWorkspaces.ts` | **Shared** | Batch T added `cancelQueries()` before `clear()` on workspace switch so in-flight reads abort. | **Medium** — FreePi 1 owns the shell/workspace flow; keep the cancel-before-clear ordering. |
+| `frontend/src/hooks/useAP.ts` | FreePi 2 | Batch T: workflow action invalidation now also refreshes workspace-scoped purchase-order caches (matching/coding/approval move matched amounts). | Low (predicate union only). |
 | `frontend/src/components/supplier-procurement/{VendorDrawers,SupplierModals,SupplierDirectoryModals}.tsx` | FreePi 2 | Wired `useFocusTrap` into the existing dialog/drawer primitives. No visual change. | None if FreePi 1 does not edit these files. |
-| `frontend/package.json` (`test` script) | Shared | Registered `src/lib/purchaseOrderTotals.test.ts` in the explicit `node --test` list. | **Medium** — FreePi 1's package.json edits in the same script line will conflict; keep both test paths. |
+| `frontend/package.json` (`test` script) | Shared | Registered `src/lib/purchaseOrderTotals.test.ts`, then Batch T added `src/lib/purchaseOrderPages.test.ts`, `src/lib/purchaseOrderQueries.test.ts` and `src/lib/batchHandoff.test.ts`. | **Medium** — FreePi 1's package.json edits in the same script line will conflict; keep the union of test paths (`node --test` count: 90). |
 
 ## 2. Explicit non-ownership
 
@@ -38,8 +43,12 @@ purchase orders, goods receipts, matching/variance and the inherited Hermes docu
 
 - `useFocusTrap(ref, active, onEscape)` — any dialog/drawer that renders `role="dialog"`.
 - `summarizePurchaseOrderTotals(orders)` — currency-safe PO aggregates.
-- `aggregateScopeLabel(loaded, total, complete)` / `currencyScopeLabel(otherCurrencies)` —
-  honest "partial load" and "other currency excluded" wording.
+- `aggregateScopeLabel(loaded, total, complete, rawRows)` / `currencyScopeLabel(otherCurrencies)` —
+  honest "partial load", "duplicate rows discarded" and "other currency excluded" wording.
+- `collectPurchaseOrderPages(fetchPage, {pageSize,maxPages})` — any bounded all-pages read where
+  offset paging can duplicate or omit rows.
+- `isPurchaseOrderQuery(key, workspace)` — refresh every purchase-order cache for a workspace.
+- `handoffQueue` / `classifyHandoffError` / `handoffSummary` — replay-safe batch mutations.
 
 ## 5. Open items that need a joint decision
 

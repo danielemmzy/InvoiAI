@@ -6,7 +6,7 @@
   "stitch_screen_id": "4eb9a11590d043a2a196a387503257de",
   "stitch_title": "05_Supplier_Profile — Related Invoice History",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Apex Industrial Supply Co.",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:44:43.483Z"
+    "captured_at_utc": "2026-12-20T21:41:05.146Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -49,6 +49,10 @@
     "total_pixels": 5242880,
     "mean_absolute_channel_difference": 8.022,
     "mean_absolute_difference_0_1": 0.031458,
+    "exact_match_px": 4003839,
+    "exact_differing_px": 1239041,
+    "exact_match_percent": 76.37,
+    "exact_differing_percent": 23.63,
     "matching_pixel_percent": {
       "threshold_8": 90.72,
       "threshold_16": 92.77,
@@ -115,6 +119,10 @@
     "total_pixels": 3993600,
     "mean_absolute_channel_difference": 7.741,
     "mean_absolute_difference_0_1": 0.030358,
+    "exact_match_px": 2958021,
+    "exact_differing_px": 1035579,
+    "exact_match_percent": 74.07,
+    "exact_differing_percent": 25.93,
     "matching_pixel_percent": {
       "threshold_8": 91.33,
       "threshold_16": 92.8,

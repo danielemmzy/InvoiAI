@@ -6,7 +6,7 @@
   "stitch_screen_id": "01159baa5a56419d9303e9396d544fb3",
   "stitch_title": "05_Supplier_Profile — No Invoice History",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Meridian Packaging Co.",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:44:47.642Z"
+    "captured_at_utc": "2026-12-20T21:41:10.756Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -49,6 +49,10 @@
     "total_pixels": 5242880,
     "mean_absolute_channel_difference": 6.093,
     "mean_absolute_difference_0_1": 0.023893,
+    "exact_match_px": 4107529,
+    "exact_differing_px": 1135351,
+    "exact_match_percent": 78.34,
+    "exact_differing_percent": 21.66,
     "matching_pixel_percent": {
       "threshold_8": 92.89,
       "threshold_16": 95.25,
@@ -115,6 +119,10 @@
     "total_pixels": 3993600,
     "mean_absolute_channel_difference": 5.141,
     "mean_absolute_difference_0_1": 0.020161,
+    "exact_match_px": 3059888,
+    "exact_differing_px": 933712,
+    "exact_match_percent": 76.62,
+    "exact_differing_percent": 23.38,
     "matching_pixel_percent": {
       "threshold_8": 94.95,
       "threshold_16": 96.1,

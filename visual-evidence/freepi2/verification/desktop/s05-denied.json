@@ -6,7 +6,7 @@
   "stitch_screen_id": "561d696536a946a694d96295b355b977",
   "stitch_title": "05_Supplier_Profile — Permission Denied",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Access restricted",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:45:21.803Z"
+    "captured_at_utc": "2026-12-20T21:41:47.270Z"
   },
   "console_errors": [
     "Failed to load resource: the server responded with a status of 403 (Forbidden)",
@@ -53,6 +53,10 @@
     "total_pixels": 5242880,
     "mean_absolute_channel_difference": 7.334,
     "mean_absolute_difference_0_1": 0.028762,
+    "exact_match_px": 2320593,
+    "exact_differing_px": 2922287,
+    "exact_match_percent": 44.26,
+    "exact_differing_percent": 55.74,
     "matching_pixel_percent": {
       "threshold_8": 88.96,
       "threshold_16": 94.94,
@@ -119,6 +123,10 @@
     "total_pixels": 3993600,
     "mean_absolute_channel_difference": 6.732,
     "mean_absolute_difference_0_1": 0.026401,
+    "exact_match_px": 1303354,
+    "exact_differing_px": 2690246,
+    "exact_match_percent": 32.64,
+    "exact_differing_percent": 67.36,
     "matching_pixel_percent": {
       "threshold_8": 89.87,
       "threshold_16": 95.75,

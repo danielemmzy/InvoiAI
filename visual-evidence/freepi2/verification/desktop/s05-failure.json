@@ -6,7 +6,7 @@
   "stitch_screen_id": "c332a47c59d5490e9937bd375903f85d",
   "stitch_title": "05_Supplier_Profile — Load Failure",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Unable to load supplier profile",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:45:25.904Z"
+    "captured_at_utc": "2026-12-20T21:41:52.817Z"
   },
   "console_errors": [
     "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
@@ -53,6 +53,10 @@
     "total_pixels": 5242880,
     "mean_absolute_channel_difference": 4.634,
     "mean_absolute_difference_0_1": 0.018173,
+    "exact_match_px": 3996245,
+    "exact_differing_px": 1246635,
+    "exact_match_percent": 76.22,
+    "exact_differing_percent": 23.78,
     "matching_pixel_percent": {
       "threshold_8": 94.89,
       "threshold_16": 96.82,
@@ -119,6 +123,10 @@
     "total_pixels": 3993600,
     "mean_absolute_channel_difference": 3.344,
     "mean_absolute_difference_0_1": 0.013114,
+    "exact_match_px": 2945218,
+    "exact_differing_px": 1048382,
+    "exact_match_percent": 73.75,
+    "exact_differing_percent": 26.25,
     "matching_pixel_percent": {
       "threshold_8": 97.49,
       "threshold_16": 98.06,
@@ -177,13 +185,13 @@
       "x": 240,
       "y": 64,
       "width": 1040,
-      "height": 960
+      "height": 1010
     },
     "actual_dom_content_box_px": {
       "x": 480,
       "y": 128,
       "width": 2080,
-      "height": 1920
+      "height": 2020
     },
     "reference_shell_px": {
       "x": 480,

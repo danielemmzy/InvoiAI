@@ -6,7 +6,7 @@
   "stitch_screen_id": "ea844e0561e742dfb48fce517238a325",
   "stitch_title": "06_Purchase_Order_Detail — Goods Receipt Successfully Recorded",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Purchase Order",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:45:58.295Z"
+    "captured_at_utc": "2026-12-20T21:42:42.100Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -50,6 +50,10 @@
     "total_pixels": 5242880,
     "mean_absolute_channel_difference": 14.531,
     "mean_absolute_difference_0_1": 0.056985,
+    "exact_match_px": 2638233,
+    "exact_differing_px": 2604647,
+    "exact_match_percent": 50.32,
+    "exact_differing_percent": 49.68,
     "matching_pixel_percent": {
       "threshold_8": 80.99,
       "threshold_16": 89.31,
@@ -116,6 +120,10 @@
     "total_pixels": 3993600,
     "mean_absolute_channel_difference": 15.039,
     "mean_absolute_difference_0_1": 0.058976,
+    "exact_match_px": 1663458,
+    "exact_differing_px": 2330142,
+    "exact_match_percent": 41.65,
+    "exact_differing_percent": 58.35,
     "matching_pixel_percent": {
       "threshold_8": 80.11,
       "threshold_16": 88.95,
@@ -174,13 +182,13 @@
       "x": 240,
       "y": 64,
       "width": 1040,
-      "height": 1996
+      "height": 1934
     },
     "actual_dom_content_box_px": {
       "x": 480,
       "y": 128,
       "width": 2080,
-      "height": 3992
+      "height": 3868
     },
     "reference_shell_px": {
       "x": 480,

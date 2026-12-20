@@ -6,7 +6,7 @@
   "stitch_screen_id": "8d55f5b4f42b4ac88a0ad3ab5bd9469b",
   "stitch_title": "Mobile Supplier Profile — Overview",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Northstar Logistics",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:47:48.563Z"
+    "captured_at_utc": "2026-12-20T21:45:11.942Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -49,6 +49,10 @@
     "total_pixels": 1316640,
     "mean_absolute_channel_difference": 11.578,
     "mean_absolute_difference_0_1": 0.045403,
+    "exact_match_px": 1038720,
+    "exact_differing_px": 277920,
+    "exact_match_percent": 78.89,
+    "exact_differing_percent": 21.11,
     "matching_pixel_percent": {
       "threshold_8": 84.82,
       "threshold_16": 89.39,
@@ -115,6 +119,10 @@
     "total_pixels": 1316640,
     "mean_absolute_channel_difference": 6.272,
     "mean_absolute_difference_0_1": 0.024595,
+    "exact_match_px": 1106955,
+    "exact_differing_px": 209685,
+    "exact_match_percent": 84.07,
+    "exact_differing_percent": 15.93,
     "matching_pixel_percent": {
       "threshold_8": 89.65,
       "threshold_16": 93.33,
