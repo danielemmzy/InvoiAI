@@ -2,7 +2,7 @@
 
 **Owner:** FreePi 2 (inherited Hermes intake, document intelligence, invoice history and mobile intake families)
 **Branch:** `feat/stitch-supplier-procurement-freepi2`
-**Source commit at last capture:** `842a7e4` (worktree clean; `candidate_worktree_dirty_at_capture=false` for the Gate 1 refresh at `4925320`, Gate 2 captured at `842a7e4`)
+**Source commit at last capture:** Gate 1 `ab15ae5`, Gate 2 `ec078eb`; worktree clean at every capture (`candidate_worktree_dirty_at_capture=false`)
 **Reference package:** recovered Stitch package `/home/developer/stitch-recovery` (`manifest.json` sha256 recorded per frame)
 **Gate 1 lineage:** the approved two-frame submission was published from `feat/stitch-hermes-takeover-visual` (`4167c7cb` / evidence `11cd9eb`). This branch carries the same implementation plus the reference channel-card/queue layout, the mobile intake composition and the invoice-history routing; Gate 1 was re-measured here at `4925320` so both packages report the same metric definitions.
 
@@ -25,6 +25,11 @@
 | `bb37b577ceca435fb95aa77298a6abd6` | Mobile Invoice Upload & Intake | `/dashboard/upload` | Gate 2 | 25.645 | 78.82% | 84.07% | n/a (content taller than frame) | — | `verification/mobile/hermes-mobile-intake.json` |
 
 Metric definition (single implementation in `harness/run.mjs`): channel delta = `max(|dR|,|dG|,|dB|)` on 0–255 sRGB; thresholds at delta > 8/16/32; MAD = mean absolute channel difference; owned content is the page-content crop (shared FreePi 1 shell excluded) and is reported as *not applicable* when the owned content is taller than the reference frame, because a crop would misrepresent it.
+
+## Published package
+
+`https://github.com/danielemmzy/invoiai-frontend-handoff/tree/handoff/stitch-reference-package/hermes-gate2`
+(commit `bf0efdf`) — 13 frames, references, comparisons, per-frame JSON and the shared harness. The approved two-frame Gate 1 submission remains in `hermes-takeover-gate1/`.
 
 ## Implementation coverage (not only the measured frames)
 

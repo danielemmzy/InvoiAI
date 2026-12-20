@@ -2,7 +2,7 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update this file at the end of every working batch, before any long-running job.
 
-**Last updated:** batch `842a7e4` (Hermes mobile intake composition + Gate 2 evidence)
+**Last updated:** batch `1c8c499` (Hermes mobile intake composition + Gate 2 evidence published as `bf0efdf`)
 
 ## Identity and workspace
 
@@ -15,6 +15,9 @@
 
 | Commit | Content |
 | --- | --- |
+| `1c8c499` | Gate 2 provenance refreshed at a clean worktree |
+| `2ad0c6c`, `ec078eb` | Gate 1 / Gate 2 re-measured at the current commit |
+| `ab15ae5` | Hermes frame register + on-disk continuation checkpoint |
 | `842a7e4` | Approved mobile intake composition, responsive guard for the desktop channel grid, Gate 2 harness + 10 measured frames |
 | `adbe485` | Hermes regression lane restored (`playwright.hermes.config.ts`, port 3234) + 5 invoice-history contract checks |
 | `17eb505` | Gate 1 evidence refreshed at a clean commit |
@@ -71,7 +74,7 @@ Order of work inside the batch, per the standing rules:
 
 ## Publish (handoff repository)
 
-Clone available at `/tmp/invoiai-frontend-handoff` (branch `handoff/stitch-reference-package`). FreePi 2's folder is `freepi2-review/` for the supplier package and `hermes-takeover-gate1/` for the approved Gate 1 submission. Publish Gate 2 under `hermes-gate2/` with the same layout (README, measurements table, comparisons, application captures) and keep the GitHub links in the registers pointing at the same paths.
+Clone available at `/tmp/invoiai-frontend-handoff` (branch `handoff/stitch-reference-package`). FreePi 2's folders: `freepi2-review/` (supplier package), `hermes-takeover-gate1/` (approved Gate 1), `hermes-gate2/` (published at `bf0efdf`, 13 frames). Publish future batches under a new folder with the same layout (README, measurements table, comparisons, application captures, harness) and keep the GitHub links in the registers pointing at the same paths.
 
 ## Do not repeat
 
