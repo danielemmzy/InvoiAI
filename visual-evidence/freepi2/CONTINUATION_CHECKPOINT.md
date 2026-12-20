@@ -93,7 +93,7 @@ Order of work, per the standing rules:
 
 ## Publish (handoff repository)
 
-Clone available at `/tmp/invoiai-frontend-handoff` (branch `handoff/stitch-reference-package`). FreePi 2's folders: `freepi2-review/` (supplier package), `hermes-takeover-gate1/` (approved Gate 1), `hermes-gate2/` (published at `bf0efdf`, 13 frames). Publish future batches under a new folder with the same layout (README, measurements table, comparisons, application captures, harness) and keep the GitHub links in the registers pointing at the same paths.
+Clone available at `/tmp/invoiai-frontend-handoff` (branch `handoff/stitch-reference-package`, last push `b2c6689`). Gate 4 published at `hermes-gate4/`; the source branch is pushed at `3f70834`. FreePi 2's folders: `freepi2-review/` (supplier package), `hermes-takeover-gate1/` (approved Gate 1), `hermes-gate2/` (published at `bf0efdf`, 13 frames). Publish future batches under a new folder with the same layout (README, measurements table, comparisons, application captures, harness) and keep the GitHub links in the registers pointing at the same paths.
 
 ## Do not repeat
 

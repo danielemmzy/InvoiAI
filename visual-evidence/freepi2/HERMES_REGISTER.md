@@ -28,8 +28,11 @@ Metric definition (single implementation in `harness/run.mjs`): channel delta = 
 
 ## Published package
 
-`https://github.com/danielemmzy/invoiai-frontend-handoff/tree/handoff/stitch-reference-package/hermes-gate2`
-(commit `bf0efdf`) — 13 frames, references, comparisons, per-frame JSON and the shared harness. The approved two-frame Gate 1 submission remains in `hermes-takeover-gate1/`.
+- `https://github.com/danielemmzy/invoiai-frontend-handoff/tree/handoff/stitch-reference-package/hermes-gate4`
+  (commit `b2c6689`) — 16 frames of the `Invoice Intake` operational family: README, measurements table, per-frame JSON, application captures, references, comparisons and the harness. Provenance `17cc8ed`, clean worktree, 0 console/page errors.
+- `hermes-gate2/` (commit `bf0efdf`) — 10 frames + Gate 1 re-measured.
+- `hermes-takeover-gate1/` — the approved two-frame Gate 1 submission.
+- Source branch pushed for review: `feat/stitch-supplier-procurement-freepi2` at `3f70834` on `danielemmzy/InvoiAI`.
 
 ## Implementation coverage (not only the measured frames)
 
