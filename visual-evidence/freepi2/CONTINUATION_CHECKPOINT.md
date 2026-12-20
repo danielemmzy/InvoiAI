@@ -6,7 +6,7 @@
 
 ## Current HEAD: `4d40a8e` (implementation) / evidence commit follows it
 
-- Gates at `4d40a8e`: `tsc` 0, `lint` 0 errors / 40 warnings, `node --test` 68/68, Hermes Playwright lane 27/27, `next build` exit 0 (44 routes).
+- Gates at `4d40a8e`/`17cc8ed`: `tsc` 0, `lint` 0 errors / 40 warnings, `node --test` 68/68, Hermes Playwright lane 27/27, `next build` exit 0 (44 routes).
 - **Closed in this batch:** the parser-exception placeholder modal is gone. `/dashboard/upload/batch/diagnostics?ids=…&name=…&doc=…` is the approved 47ead7e4 surface, linked from the exceptions drawer. Frame re-measured at a clean `4d40a8e`: MAD **16.104** (was 63.408), ≤8 67.05% (was 25.83%), ≤16 85.64% (was 32.44%), ≤32 90.34%, 0 console/page errors, 0 failed responses.
 - Corrections made on top of the interrupted code: the failure banner and the "execution halted" badge no longer render for a healthy batch (they were unconditional); a "reading capture status" live region covers the pending read; the batch stream badge distinguishes halted / still-processing / healthy instead of always "healthy"; `ocr.confidence_score` is accepted next to `ocr.confidence`; footer count grammar fixed.
 - Residual on that frame: shared FreePi 1 shell (header band MAD 134.07) and the reference's engine telemetry (DPI / skew / token loss / pod identity / CloudWatch feed), which the published API does not expose. Cells state the gap; nothing is invented.
@@ -22,6 +22,8 @@
 
 | Commit | Content |
 | --- | --- |
+| `17cc8ed` | Gate 4 evidence: all 16 frames re-captured at one provenance (`dirty=false`, 0 console/page errors) |
+| `7fe5b5a` | Harness fix: no storage seeding inside opaque-origin preview frames |
 | `4d40a8e` | Approved parser-exception diagnostic surface replaces the placeholder; 7 batch-diagnostics checks; frame re-measured at a clean tree |
 | `f405a61` | Gate 4 evidence checkpoint (intake family aligned) |
 | `2298ed7` | Intake batch surfaces aligned + duplicate conflict drawer |

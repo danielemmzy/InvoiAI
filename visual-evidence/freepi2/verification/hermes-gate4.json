@@ -7,8 +7,8 @@
     "stitch_title": "Invoice Intake - Forwarding & Security Settings Modal",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/13530be0a982403a98ff21d56cf47494/13530be0a982403a98ff21d56cf47494.jpg",
@@ -34,7 +34,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:20:33.582Z"
+      "captured_at_utc": "2026-12-20T14:24:58.840Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -216,8 +216,8 @@
     "stitch_title": "Invoice Intake - Rotate Email Address Confirmation",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/a00e4a852f7e48ba8bc6cdfbd88465b3/a00e4a852f7e48ba8bc6cdfbd88465b3.png",
@@ -243,7 +243,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:20:41.432Z"
+      "captured_at_utc": "2026-12-20T14:25:10.132Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -425,8 +425,8 @@
     "stitch_title": "Invoice Intake - Add Whitelisted Domain Modal",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/c320d80f0be24f8ba7adb819083506f8/c320d80f0be24f8ba7adb819083506f8.png",
@@ -452,7 +452,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:20:49.523Z"
+      "captured_at_utc": "2026-12-20T14:25:20.908Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -634,8 +634,8 @@
     "stitch_title": "Invoice Intake - Strict Domain Allowlist & SPF Security",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/7a5a84fcb53a402da99fdc0ace09ac0a/7a5a84fcb53a402da99fdc0ace09ac0a.png",
@@ -659,7 +659,7 @@
       "content_selector_used": ".ix-page",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:21:01.143Z"
+      "captured_at_utc": "2026-12-20T14:25:32.556Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -841,8 +841,8 @@
     "stitch_title": "Invoice Intake - Active Batch Upload & OCR Ingestion",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/0cf8a52d35f94da0be264f3705e794ea/0cf8a52d35f94da0be264f3705e794ea.jpg",
@@ -866,7 +866,7 @@
       "content_selector_used": ".ix-batch",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:21:16.042Z"
+      "captured_at_utc": "2026-12-20T14:25:41.364Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1093,8 +1093,8 @@
     "stitch_title": "Invoice Intake - Active Batch Upload & OCR Ingestion Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/a9034ad713054b25b343dc9e78bee9a8/a9034ad713054b25b343dc9e78bee9a8.jpg",
@@ -1120,7 +1120,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:21:26.270Z"
+      "captured_at_utc": "2026-12-20T14:25:52.749Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1302,8 +1302,8 @@
     "stitch_title": "Invoice Intake - Batch Ingestion Paused & Worker Snapshot Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/77bfaadd46f6422aa26fcc829f475474/77bfaadd46f6422aa26fcc829f475474.png",
@@ -1329,7 +1329,7 @@
       "content_selector_used": ".ix-drawer",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:21:37.936Z"
+      "captured_at_utc": "2026-12-20T14:26:00.078Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1511,8 +1511,8 @@
     "stitch_title": "Invoice Intake - Ingestion Rate Limit & Worker Congestion Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/b98a1caf48f44478958b25056d97ad11/b98a1caf48f44478958b25056d97ad11.png",
@@ -1539,7 +1539,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:22:14.244Z"
+      "captured_at_utc": "2026-12-20T14:26:32.841Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1553,20 +1553,20 @@
       "width": 2560,
       "height": 2048,
       "total_pixels": 5242880,
-      "mean_absolute_channel_difference": 62.722,
-      "mean_absolute_difference_0_1": 0.24597,
+      "mean_absolute_channel_difference": 62.682,
+      "mean_absolute_difference_0_1": 0.245811,
       "matching_pixel_percent": {
         "threshold_8": 26.58,
-        "threshold_16": 34.44,
-        "threshold_32": 35.97
+        "threshold_16": 34.45,
+        "threshold_32": 36.01
       },
       "percent_pixels_over_8": 73.42,
-      "percent_pixels_over_16": 65.56,
-      "percent_pixels_over_32": 64.03,
-      "percent_pixels_over_24": 64.45,
-      "percent_pixels_over_64": 62.3,
-      "unmatched_area_px": 3357017,
-      "unmatched_area_percent": 64.03,
+      "percent_pixels_over_16": 65.55,
+      "percent_pixels_over_32": 63.99,
+      "percent_pixels_over_24": 64.42,
+      "percent_pixels_over_64": 62.24,
+      "unmatched_area_px": 3354903,
+      "unmatched_area_percent": 63.99,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 0,
@@ -1576,27 +1576,27 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 522.175
+          "mean_absolute_channel_difference": 521.838
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 190.022
+          "mean_absolute_channel_difference": 189.9
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 114.081
+          "mean_absolute_channel_difference": 114.007
         }
       ],
       "reference_original_sha256": "3e774e2de5837c0e86996ca731494d7b1f7b6277964d81a198274b56c794619e",
       "normalized_reference_sha256": "5c9de57a591d42a25c4118ac4183ebd74f893fc230aed64046684d771149cc73",
-      "actual_screenshot_sha256": "32db106c2a3faf01f1c9ee2725a173da76e3376abb5e5f1718b15539e75833e2",
+      "actual_screenshot_sha256": "dcc26c1ad16f8a9b26f7d8063b224e3e0b72d0f02fbe6d9133d743e30ff83b1f",
       "actual_screenshot_dimensions_px": {
         "width": 2560,
         "height": 2048
       },
-      "overlay_sha256": "9da50f0b4bd95831d3481d798b84682bf68aca622d5b4c334b52de09f282435e",
-      "pixel_difference_sha256": "ce5ff9e813433ac099de9b5bb407fe6bcf2e3d76dba903f89ca278bce920eedd",
-      "side_by_side_sha256": "cbe9280ff0328043d79ee137302fcf9f1c778c4f15906bdda168976e5db6e6c6",
+      "overlay_sha256": "9cb609d74d8638d1fe1275f999c5fbc0cac6a918257c4e600d4f0b773b8c7400",
+      "pixel_difference_sha256": "371698cad88823aa7c2d6360955d5a29779475a648625ccbca7af90bb7519055",
+      "side_by_side_sha256": "f966db6ccf66d09cb586ff681ea436a7ba5e428c5b8bf0bc8f7ad1029b433558",
       "side_by_side_dimensions_px": {
         "width": 2580,
         "height": 1024
@@ -1619,8 +1619,8 @@
       "width": 2048,
       "height": 1920,
       "total_pixels": 3932160,
-      "mean_absolute_channel_difference": 43.887,
-      "mean_absolute_difference_0_1": 0.172107,
+      "mean_absolute_channel_difference": 43.932,
+      "mean_absolute_difference_0_1": 0.172282,
       "matching_pixel_percent": {
         "threshold_8": 41.9,
         "threshold_16": 55.05,
@@ -1630,8 +1630,8 @@
       "percent_pixels_over_16": 44.95,
       "percent_pixels_over_32": 42.34,
       "percent_pixels_over_24": 43.05,
-      "percent_pixels_over_64": 40.46,
-      "unmatched_area_px": 1664749,
+      "percent_pixels_over_64": 40.47,
+      "unmatched_area_px": 1664741,
       "unmatched_area_percent": 42.34,
       "unmatched_bbox_px": {
         "x": 0,
@@ -1642,15 +1642,15 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 366.364
+          "mean_absolute_channel_difference": 366.736
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 132.908
+          "mean_absolute_channel_difference": 133.043
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 79.795
+          "mean_absolute_channel_difference": 79.876
         }
       ]
     },
@@ -1722,8 +1722,8 @@
     "stitch_title": "Invoice Intake - Completed Batch Ingestion Summary & Hand-off Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/b0a65cb1e20c4f9590b1de55d5e00ae4/b0a65cb1e20c4f9590b1de55d5e00ae4.png",
@@ -1749,7 +1749,7 @@
       "content_selector_used": ".ix-drawer",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:22:23.083Z"
+      "captured_at_utc": "2026-12-20T14:26:42.875Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1931,8 +1931,8 @@
     "stitch_title": "Invoice Intake - Duplicate Conflict Resolution Drawer",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/d7a012fde3474747852dde417de2c8b9/d7a012fde3474747852dde417de2c8b9.jpg",
@@ -1958,7 +1958,7 @@
       "content_selector_used": ".ix-drawer",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:22:31.177Z"
+      "captured_at_utc": "2026-12-20T14:26:52.268Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2140,8 +2140,8 @@
     "stitch_title": "Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/47ead7e413be4fee9e9c705057527299/47ead7e413be4fee9e9c705057527299.png",
@@ -2165,7 +2165,7 @@
       "content_selector_used": null,
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:22:37.016Z"
+      "captured_at_utc": "2026-12-20T14:26:58.087Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2285,8 +2285,8 @@
     "stitch_title": "Invoice Intake - OCR Preprocessing & De-skew Repair Modal",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/08927eeb342d483198ccaa8867edcf61/08927eeb342d483198ccaa8867edcf61.png",
@@ -2312,7 +2312,7 @@
       "content_selector_used": ".ix-modal",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:22:45.660Z"
+      "captured_at_utc": "2026-12-20T14:27:07.905Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2494,8 +2494,8 @@
     "stitch_title": "Invoice Intake - Quarantine & Ingestion Exceptions Log",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/53ce72536ed4443e914ea38904c314cb/53ce72536ed4443e914ea38904c314cb.png",
@@ -2521,7 +2521,7 @@
       "content_selector_used": ".ix-page",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:22:52.619Z"
+      "captured_at_utc": "2026-12-20T14:27:14.404Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2703,8 +2703,8 @@
     "stitch_title": "Invoice Intake - Ingestion Quarantine & Dead-Letter Queue (DLQ)",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/61d73617868641558dc6db07f29ee370/61d73617868641558dc6db07f29ee370.png",
@@ -2728,7 +2728,7 @@
       "content_selector_used": ".ix-page",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:22:58.588Z"
+      "captured_at_utc": "2026-12-20T14:27:20.220Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2910,8 +2910,8 @@
     "stitch_title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/9820ddc5a2fa4fc186ec305f58810cc5/9820ddc5a2fa4fc186ec305f58810cc5.png",
@@ -2935,7 +2935,7 @@
       "content_selector_used": ".ix-batch",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:23:08.127Z"
+      "captured_at_utc": "2026-12-20T14:27:30.086Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -3118,8 +3118,8 @@
     "stitch_title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+      "candidate_worktree_dirty_at_capture": false,
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/e4bf45b708da482082c5c84ec256094c/e4bf45b708da482082c5c84ec256094c.png",
@@ -3143,7 +3143,7 @@
       "content_selector_used": ".ix-batch",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T14:23:15.475Z"
+      "captured_at_utc": "2026-12-20T14:27:38.309Z"
     },
     "console_errors": [],
     "page_errors": [],

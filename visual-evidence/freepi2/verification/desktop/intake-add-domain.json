@@ -6,8 +6,8 @@
   "stitch_title": "Invoice Intake - Add Whitelisted Domain Modal",
   "model_status": "PENDING_INDEPENDENT_REVIEW",
   "provenance": {
-    "candidate_source_commit": "7fe5b5a0a27eb9bb19ec06e27aa543fe468dabca",
-    "candidate_worktree_dirty_at_capture": true,
+    "candidate_source_commit": "17cc8eda0fd15012605b95e82d35262af5739e9b",
+    "candidate_worktree_dirty_at_capture": false,
     "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
     "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
     "reference_image_path": "screens/c320d80f0be24f8ba7adb819083506f8/c320d80f0be24f8ba7adb819083506f8.png",
@@ -33,7 +33,7 @@
     "content_selector_used": ".ix-modal",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T14:20:49.523Z"
+    "captured_at_utc": "2026-12-20T14:25:20.908Z"
   },
   "console_errors": [],
   "page_errors": [],

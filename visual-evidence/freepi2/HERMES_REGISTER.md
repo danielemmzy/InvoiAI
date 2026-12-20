@@ -46,30 +46,30 @@ Metric definition (single implementation in `harness/run.mjs`): channel delta = 
 
 ## Gate 4 — Invoice Intake operational family (16 frames)
 
-Measured against the recovered Stitch package at candidate `4d40a8e` (`candidate_worktree_dirty_at_capture=false` for the re-measured frame; the other 15 remain at `2d84cac` and are recorded as such per frame). Compiled from `verification/hermes-gate4.json`.
+All 16 frames, one provenance: source commit `17cc8ed`, `candidate_worktree_dirty_at_capture=false`, one harness (`fixture_sha256 f34f1766…`), zero console errors, zero page errors and zero failed responses on every frame. Compiled from `verification/hermes-gate4.json`.
 
-| Stitch object | Frame | Route | Full-frame MAD (0–255) | ≤16 | ≤32 | console/page/failed-response | Evidence |
-|---|---|---|---:|---:|---:|---:|---|
-| `13530be0` | Invoice Intake - Forwarding & Security Settings Modal | `/dashboard/upload` | 45.552 | 52.30% | 53.70% | 0/0/0 | `verification/desktop/intake-settings-dialog.json` |
-| `a00e4a85` | Invoice Intake - Rotate Email Address Confirmation | `/dashboard/settings/intake` | 79.879 | 9.99% | 11.24% | 0/0/0 | `verification/desktop/intake-rotate-confirm.json` |
-| `c320d80f` | Invoice Intake - Add Whitelisted Domain Modal | `/dashboard/settings/intake` | 67.001 | 26.21% | 26.53% | 0/0/0 | `verification/desktop/intake-add-domain.json` |
-| `7a5a84fc` | Invoice Intake - Strict Domain Allowlist & SPF Security | `/dashboard/settings/intake` | 12.192 | 91.87% | 93.13% | 0/0/0 | `verification/desktop/intake-security-policies.json` |
-| `0cf8a52d` | Invoice Intake - Active Batch Upload & OCR Ingestion | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07&name=Batch_Nov26_Logistics.zip` | 41.520 | 80.85% | 82.20% | 0/0/0 | `verification/desktop/intake-batch-console.json` |
-| `a9034ad7` | Invoice Intake - Active Batch Upload & OCR Ingestion Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 25.321 | 72.91% | 74.53% | 0/0/0 | `verification/desktop/intake-batch-drawer.json` |
-| `77bfaadd` | Invoice Intake - Batch Ingestion Paused & Worker Snapshot Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 24.273 | 73.53% | 76.59% | 0/0/0 | `verification/desktop/intake-batch-paused.json` |
-| `b98a1caf` | Invoice Intake - Ingestion Rate Limit & Worker Congestion Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 62.649 | 34.51% | 36.01% | 0/0/0 | `verification/desktop/intake-batch-congestion.json` |
-| `b0a65cb1` | Invoice Intake - Completed Batch Ingestion Summary & Hand-off Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 24.799 | 72.78% | 75.41% | 0/0/0 | `verification/desktop/intake-batch-completed.json` |
-| `d7a012fd` | Invoice Intake - Duplicate Conflict Resolution Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 12.669 | 88.73% | 93.37% | 0/0/0 | `verification/desktop/intake-batch-duplicate.json` |
-| `47ead7e4` | Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception | `/dashboard/upload/batch/diagnostics?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07&doc=doc-b04` | 16.104 | 85.64% | 90.34% | 0/0/0 | `verification/desktop/intake-batch-exceptions.json` |
-| `08927eeb` | Invoice Intake - OCR Preprocessing & De-skew Repair Modal | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 60.258 | 34.34% | 36.62% | 0/0/0 | `verification/desktop/intake-batch-preprocess.json` |
-| `53ce7253` | Invoice Intake - Quarantine & Ingestion Exceptions Log | `/dashboard/upload/exceptions` | 11.317 | 90.56% | 93.70% | 0/0/0 | `verification/desktop/intake-quarantine-inbound.json` |
-| `61d73617` | Invoice Intake - Ingestion Quarantine & Dead-Letter Queue (DLQ) | `/dashboard/upload/exceptions` | 17.893 | 82.47% | 84.23% | 0/0/0 | `verification/desktop/intake-dlq.json` |
-| `9820ddc5` | Invoice Intake - Manual Key-From-Image Extraction Workbench | `/dashboard/document/doc-1048/manual` | 27.158 | 84.13% | 85.59% | 0/1/0 | `verification/desktop/intake-manual-keying.json` |
-| `e4bf45b7` | Invoice Intake - Manual Key-From-Image Extraction Workbench | `/dashboard/document/doc-1048/manual` | 43.009 | 75.17% | 77.65% | 0/1/0 | `verification/desktop/intake-manual-keying-compact.json` |
+| Stitch object | Frame | Route | Full-frame MAD (0–255) | ≤8 | ≤16 | ≤32 | console/page/failed-response | Evidence |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| `c320d80f` | Invoice Intake - Add Whitelisted Domain Modal | `/dashboard/settings/intake` | 67.001 | 23.51% | 26.21% | 26.53% | 0/0/0 | `verification/desktop/intake-add-domain.json` |
+| `b0a65cb1` | Invoice Intake - Completed Batch Ingestion Summary & Hand-off Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 24.799 | 62.58% | 72.78% | 75.41% | 0/0/0 | `verification/desktop/intake-batch-completed.json` |
+| `b98a1caf` | Invoice Intake - Ingestion Rate Limit & Worker Congestion Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 62.682 | 26.58% | 34.45% | 36.01% | 0/0/0 | `verification/desktop/intake-batch-congestion.json` |
+| `0cf8a52d` | Invoice Intake - Active Batch Upload & OCR Ingestion | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07&name=Batch_Nov26_Logistics.zip` | 41.520 | 77.39% | 80.85% | 82.20% | 0/0/0 | `verification/desktop/intake-batch-console.json` |
+| `a9034ad7` | Invoice Intake - Active Batch Upload & OCR Ingestion Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 25.321 | 66.09% | 72.91% | 74.53% | 0/0/0 | `verification/desktop/intake-batch-drawer.json` |
+| `d7a012fd` | Invoice Intake - Duplicate Conflict Resolution Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 12.669 | 60.78% | 88.73% | 93.37% | 0/0/0 | `verification/desktop/intake-batch-duplicate.json` |
+| `47ead7e4` | Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception | `/dashboard/upload/batch/diagnostics?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07&doc=doc-b04` | 16.104 | 67.05% | 85.64% | 90.34% | 0/0/0 | `verification/desktop/intake-batch-exceptions.json` |
+| `77bfaadd` | Invoice Intake - Batch Ingestion Paused & Worker Snapshot Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 24.273 | 54.86% | 73.53% | 76.59% | 0/0/0 | `verification/desktop/intake-batch-paused.json` |
+| `08927eeb` | Invoice Intake - OCR Preprocessing & De-skew Repair Modal | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 60.258 | 24.08% | 34.34% | 36.62% | 0/0/0 | `verification/desktop/intake-batch-preprocess.json` |
+| `61d73617` | Invoice Intake - Ingestion Quarantine & Dead-Letter Queue (DLQ) | `/dashboard/upload/exceptions` | 17.893 | 73.98% | 82.47% | 84.23% | 0/0/0 | `verification/desktop/intake-dlq.json` |
+| `9820ddc5` | Invoice Intake - Manual Key-From-Image Extraction Workbench | `/dashboard/document/doc-1048/manual` | 27.158 | 74.91% | 84.13% | 85.59% | 0/0/0 | `verification/desktop/intake-manual-keying.json` |
+| `e4bf45b7` | Invoice Intake - Manual Key-From-Image Extraction Workbench | `/dashboard/document/doc-1048/manual` | 43.009 | 59.58% | 75.17% | 77.65% | 0/0/0 | `verification/desktop/intake-manual-keying-compact.json` |
+| `53ce7253` | Invoice Intake - Quarantine & Ingestion Exceptions Log | `/dashboard/upload/exceptions` | 11.317 | 81.62% | 90.56% | 93.70% | 0/0/0 | `verification/desktop/intake-quarantine-inbound.json` |
+| `a00e4a85` | Invoice Intake - Rotate Email Address Confirmation | `/dashboard/settings/intake` | 79.879 | 8.80% | 9.99% | 11.24% | 0/0/0 | `verification/desktop/intake-rotate-confirm.json` |
+| `7a5a84fc` | Invoice Intake - Strict Domain Allowlist & SPF Security | `/dashboard/settings/intake` | 12.192 | 81.03% | 91.87% | 93.13% | 0/0/0 | `verification/desktop/intake-security-policies.json` |
+| `13530be0` | Invoice Intake - Forwarding & Security Settings Modal | `/dashboard/upload` | 45.552 | 48.69% | 52.30% | 53.70% | 0/0/0 | `verification/desktop/intake-settings-dialog.json` |
 
-`intake-batch-exceptions` (`47ead7e4`) was re-measured at `4d40a8e` after the placeholder modal was replaced by the real diagnostic surface: MAD **63.408 → 16.104**, ≤8 **25.83% → 67.05%**, ≤16 **32.44% → 85.64%**, ≤32 **90.34%** with 0 console errors, 0 page errors and 0 failed responses. The residual difference is the shared FreePi 1 shell (header band MAD 134.07) plus the reference frame's engine telemetry (DPI / skew / token loss / worker pod / CloudWatch feed), which the published API does not expose; those cells state the gap instead of inventing numbers.
+`intake-batch-exceptions` (`47ead7e4`) is the frame reworked in this batch: the reference is a full parser-exception diagnostic surface, so the placeholder modal was replaced by `/dashboard/upload/batch/diagnostics`. MAD **63.408 → 16.104**, ≤8 **25.83% → 67.05%**, ≤16 **32.44% → 85.64%**, ≤32 **90.34%**. The residual is the shared FreePi 1 shell (header band MAD 134.07) plus the reference's engine telemetry (DPI / skew / token loss / worker pod identity / CloudWatch feed), which the published API does not expose; those cells state the gap instead of inventing numbers.
 
-Reference/actual/overlay/difference images stay separate under `stitch-references/`, `desktop/` and `comparisons/desktop/`; no claim of pixel-perfect fidelity is made for this frame — it is a measured, reviewed candidate.
+Frames whose reference composition is dominated by a modal or drawer over a dimmed console (`a00e4a85`, `c320d80f`, `13530be0`, `b98a1caf`, `08927eeb`) keep the highest MAD because the reference dims the whole shell behind the overlay while the implementation renders the overlay over the live console. That is a known, documented composition decision, not a masked measurement. No frame claims pixel-perfect fidelity; every number above is measured.
 
 ## Known discrepancies and blockers
 
