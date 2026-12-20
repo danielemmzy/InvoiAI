@@ -6,7 +6,7 @@
   "stitch_screen_id": "84057dc093be4f9594c8a1adf62f8f66",
   "stitch_title": "Purchase Orders - Goods Receipts Register (GRNs)",
   "provenance": {
-    "candidate_source_commit": "299a83e0d736ee88bd76dace2803e3545aa066e4",
+    "candidate_source_commit": "8ccedb0cd323f4c9bedce60200d13179543c248a",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Goods Receipts Register (GRNs)",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-18T22:47:35.609Z"
+    "captured_at_utc": "2026-12-20T18:33:09.637Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -49,20 +49,20 @@
     "width": 2560,
     "height": 2904,
     "total_pixels": 7434240,
-    "mean_absolute_channel_difference": 55.091,
-    "mean_absolute_difference_0_1": 0.216042,
+    "mean_absolute_channel_difference": 55.2,
+    "mean_absolute_difference_0_1": 0.216471,
     "matching_pixel_percent": {
       "threshold_8": 67.57,
       "threshold_16": 73.01,
-      "threshold_32": 75.72
+      "threshold_32": 75.71
     },
     "percent_pixels_over_8": 32.43,
     "percent_pixels_over_16": 26.99,
-    "percent_pixels_over_32": 24.28,
+    "percent_pixels_over_32": 24.29,
     "percent_pixels_over_24": 24.95,
-    "percent_pixels_over_64": 23.5,
-    "unmatched_area_px": 1805201,
-    "unmatched_area_percent": 24.28,
+    "percent_pixels_over_64": 23.55,
+    "unmatched_area_px": 1805474,
+    "unmatched_area_percent": 24.29,
     "unmatched_bbox_px": {
       "x": 0,
       "y": 28,
@@ -72,27 +72,27 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 459.722
+        "mean_absolute_channel_difference": 460.635
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 166.823
+        "mean_absolute_channel_difference": 167.154
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 100.177
+        "mean_absolute_channel_difference": 100.376
       }
     ],
     "reference_original_sha256": "bce707057ae2fc6d5e5f12778c266edf07b3104443f6e106378b0721cda5ca38",
     "normalized_reference_sha256": "2556860db7bbb10d6ffd2567453d231cbb5d08abc5e0dd55ad02b9a9233d7804",
-    "actual_screenshot_sha256": "6c15b5534f40f5abbf37c173b1d7f6c66ac3e6177357c7f9218eb5838cb7c209",
+    "actual_screenshot_sha256": "140f9ebb71dc0a2bdc5e8d8b747e2af08620925a9c93501bd31fabb195399beb",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 2904
     },
-    "overlay_sha256": "69d20d6a3b35aee31a387e992c85882142d9801547c33298f0ced145dcaa4d65",
-    "pixel_difference_sha256": "c8bd94cf6f2cd83feb2f5b2b928c2d54fc5b2e327ce3f6cd79a632bc5fbb5b3e",
-    "side_by_side_sha256": "0adbf2d83844bc855d7117307e9bd8a725af2db59739e9bb58021f4304ab2fa4",
+    "overlay_sha256": "6d768d3a2cef92bea4aa48dab822547329069b91f2ae659719b2b0a07ca1299e",
+    "pixel_difference_sha256": "833fbb6e5bff4d651869fb5978131e09f8e4ab5e9dda41b5d350a30c08d69426",
+    "side_by_side_sha256": "0d08513872587fce1cc0cf6b6a579152838ccda7d91a8526bd80fbb4f7df0ff5",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1452

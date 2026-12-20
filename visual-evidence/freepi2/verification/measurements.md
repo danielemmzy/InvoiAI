@@ -29,16 +29,16 @@ All captures use the real Next.js application with intercepted synthetic `/api/b
 | s06-closed | e96bba41 | 2560x2102 | 7.751 | 91.61% | 93.55% | 95.47% | 4.53% | 243727 | 7.2 | 96.03% | 0,0,0 | Shared shell excluded only. |
 | s06-denied | 4470b8f5 | 2560x2048 | 6.032 | 93.91% | 95.93% | 96.64% | 3.36% | 176010 | 5.105 | 97.51% | 0,0,0 | Shared shell excluded only. |
 | suppliers-directory | 0ecc49c7 | 2560x4116 | 11.816 | 80.69% | 90.87% | 93.25% | 6.75% | 710817 | 12.782 | 92.4% | -32,0,32 | Reference legacy shell uses a 256px dark sidebar; FreePi 1 owns the shared shell and renders its own sidebar/topbar. Owned page-content metrics exclude the shared shell. |
-| add-supplier-modal | 74d7257e | 2560x2048 | 12.439 | 80.98% | 85.54% | 90.93% | 9.07% | 475473 | 12.515 | 91.27% | -32,0,32 | Shared shell excluded only. |
+| add-supplier-modal | 74d7257e | 2560x2048 | 12.442 | 80.93% | 85.49% | 90.9% | 9.1% | 477201 | 12.548 | 91.21% | -32,0,32 | Shared shell excluded only. |
 | blocked-vendor-drawer | fbfbc843 | 2560x2756 | 13.331 | 80.14% | 90.05% | 91.64% | 8.36% | 589671 | 14.495 | 90.6% | -32,0,32 | Authoritative fbfbc843 HTML and image show an in-flow 460px right-column dossier beside the directory table with no scrim/backdrop; implemented that reference structure (not a fixed modal overlay). |
-| statement-reconciliation | 354f5473 | 2560x2048 | 17.8 | 77.19% | 83.83% | 86.93% | 13.07% | 685496 | 18.359 | 86.68% | -32,0,32 | Shared shell excluded only. |
+| statement-reconciliation | 354f5473 | 2560x2048 | 17.811 | 77.15% | 83.79% | 86.89% | 13.11% | 687304 | 18.39 | 86.62% | -32,0,32 | Shared shell excluded only. |
 | apply-credit-modal | 1648adfc | 2560x2048 | 16.99 | 29.81% | 87.91% | 90.65% | 9.35% | 490223 | 17.564 | 89.43% | 0,0,0 | Reference includes an optional audit note field with no field in the approved POST /vendors/credits/{id}/apply contract; omitted rather than silently dropping user input. |
 | cancel-credit-modal | 6e14ca96 | 2560x2048 | 13.869 | 29.04% | 91.07% | 94.14% | 5.86% | 307262 | 13.422 | 93.98% | 0,0,0 | Reference shows a default reason example in the textarea; implementation leaves the field empty and requires user-entered reason before enabling cancellation. |
 | credit-events-drawer | a91e9b46 | 2560x2048 | 15.391 | 73.87% | 75.92% | 77.92% | 22.08% | 1157819 | 7.81 | 95.71% | 0,0,0 | Shared shell excluded only. |
 | document-requests-drawer | 25725119 | 2560x2048 | 24.03 | 72.5% | 75.42% | 76.45% | 23.55% | 1234605 | 8.867 | 93.81% | 0,0,0 | Shared shell excluded only. |
-| po-receipts-evidence | 250d52fd | 2560x3808 | 47.347 | 74.39% | 77.74% | 79.54% | 20.46% | 1994194 | 49.364 | 78.45% | -32,0,32 | Recovered 250d52fd reference has an internal package defect: its HTML contains the 3-card KPI strip and table+inspector, while its rendered image has a large blank band where the KPI strip should appear. Implementation follows the HTML. Genuine layout conflict with alternate 94ceef3a (4 KPI cards + tab bar) submitted for architectural disposition. Recovered reference image contains 14.84% solid-black padding outside its non-black bbox; primary metrics are unmasked and a supplemental valid-region metric is reported. |
+| po-receipts-evidence | 250d52fd | 0,0 2560x3243 | 14.84% | 11.869 | 87.42% | 91.28% | 93.41% | 546726 |
 | po-receipts-evidence-v2 | 94ceef3a | 2560x4206 | 13.038 | 84.17% | 91.78% | 92.93% | 7.07% | 760853 | 14.465 | 91.91% | -32,0,32 | Alternate same-title Stitch generation 94ceef3a differs structurally from canonical 250d52fd (4 KPI cards, tab bar, procurement register table). Route implements 250d52fd; this capture is comparison evidence only. |
-| grns-register | 84057dc0 | 2560x2904 | 55.091 | 67.57% | 73.01% | 75.72% | 24.28% | 1805201 | 57.749 | 74.29% | -32,0,32 | No organization-wide goods-receipt listing endpoint exists in the approved backend contract. UI aggregates GET /ap/matching/receipts/{po} for the 10 most recent POs with local 10-row pagination and states the limited scope; request for a global paginated endpoint is a pending dependency. Recovered reference image contains 17.88% solid-black padding outside its non-black bbox; primary metrics are unmasked and a supplemental valid-region metric is reported. |
+| grns-register | 84057dc0 | 0,0 2560x2385 | 17.88% | 13.384 | 82.27% | 88.9% | 92.19% | 476873 |
 | variance-rules | f777a254 | 2560x3834 | 14.18 | 81.67% | 90.45% | 92.11% | 7.89% | 774410 | 15.771 | 90.96% | -32,0,32 | Shared shell excluded only. |
 | record-grn-modal | 5c46468b | 2560x2048 | 10.298 | 85.74% | 88.72% | 93.08% | 6.92% | 362605 | 11.997 | 92.27% | -32,0,32 | Shared shell excluded only. |
 | mobile-supplier-overview | 8d55f5b4 | 780x1688 | 11.578 | 84.82% | 89.39% | 93.61% | 6.39% | 84103 | 6.272 | 96.52% | 0,128,0 | Reference original aspect differs from manifest declared dimensions; capture uses undistorted original aspect. |
@@ -50,5 +50,5 @@ These diagnostics are supplementary to the unmasked metrics above. They exclude 
 
 | Screen | Ref ID | Non-black bbox px | Reference black % | Valid-region MAD | Match <=8% | Match <=16% | Match <=32% | Unmatched >32 px |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| po-receipts-evidence | 250d52fd | 0,0 2560x3243 | 14.84% | 11.957 | 87.35% | 91.29% | 93.4% | 548106 |
+| po-receipts-evidence | 250d52fd | 0,0 2560x3243 | 14.84% | 11.869 | 87.42% | 91.28% | 93.41% | 546726 |
 | grns-register | 84057dc0 | 0,0 2560x2385 | 17.88% | 13.384 | 82.27% | 88.9% | 92.19% | 476873 |
