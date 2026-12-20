@@ -1,69 +1,75 @@
 # FreePi 2 — continuation checkpoint
 
-**Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update this file at the end of every working batch, before any long-running job.
+**Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update at the end of every batch and before any long-running job.
 
-**Last updated:** batch `34479c1` — Gate 5 closed: the three residual owned state frames were re-captured *and* corrected, and all 34 families-02/03 frames now carry one clean provenance. Gate 5 package published to the handoff repo at `5f9975e`.
+**Last updated:** Batch S closed at source `e84fb6b` (implementation `e4488f5`, harness `8ccedb0`), evidence published to the handoff repo at `36e3c45`.
 
-## Current HEAD: `34479c1` (evidence) / implementation `8abcce3`, harness `a081645`
+## Current state
 
-- Gates at `8abcce3`: `tsc` 0, `lint` 0 errors / 40 warnings, `node --test` 68/68, Hermes Playwright lane **27/27**, `next build` exit 0 (44 routes).
-- **Closed in this batch:**
-  - `c406c655` Validation Errors After Correction — was a no-op capture (editor is gated on `capture_status === "complete"`). Now: new validation rules in `DocumentWorkbench` (total must equal subtotal + tax; due date must not precede issue date) plus the approved summary banner with jump links. Owned-content MAD 17.646 on a genuinely reachable state.
-  - `2b7d8325` Document Preview Link Expired — was captured on a failed-capture document; now on a capture-complete fixture (`INV-2025-1048`, 98.4%, 8/8 fields) with a real expiry. MAD 12.125 → 10.708.
-  - `6886c039` Filtered Empty State — route now carries the frame's own `status=rejected&currency=JPY`; `InvoiceHistory` renders the approved active-filter chip row (`hh-active-filters` / `hh-chip`, per-chip removal + Reset all filters).
-  - Harness provenance fix: `dirty` now ignores `visual-evidence/` harness output (`dirty_check_scope` recorded per frame); previously every frame after the first was flagged dirty.
-- **Coverage:** `02_Invoice_History` 14/14 and `03_Document_Intelligence_Correction` 17/17 approved frames measured, plus Gate 1 (2) and mobile intake (1) re-captured = 34 frames at `a0816455`, all `dirty=false`, 0 console/page errors on content frames.
-- Pushed: source branch `feat/stitch-supplier-procurement-freepi2` → `34479c1`; handoff repo `handoff/stitch-reference-package` → `5f9975e` (`hermes-gate5/`).
+- Branch `feat/stitch-supplier-procurement-freepi2`, worktree `/tmp/freepi2`, local == origin `e84fb6b`.
+- Gates at `e4488f5`: `tsc` 0, `lint` 0 errors / 40 warnings, `node --test` **72/72**, `next build` exit 0 (44 routes).
+- Browser lanes at `e4488f5`: `supplier-modal-focus.spec.ts` 2/2 (new), `vendor-credits.spec.ts` 3/3, `hermes-batch-diagnostics.spec.ts` 7/7.
+- Fixture functional harness: 14/14 (three consecutive clean runs; one cold-start run after the first `next start` reported 13/14 — timing flake, not reproduced).
+- Evidence: 39 supplier/procurement frames + Hermes gates 1–5. Four frames re-measured at this candidate (`add-supplier-modal`, `statement-reconciliation`, `po-receipts-evidence`, `grns-register`), all `dirty=false`, 0 console errors, deltas within noise.
 
-## Identity and workspace
+## Closed in Batch S (`e4488f5`)
 
-- Agent: FreePi 2. Branch: `feat/stitch-supplier-procurement-freepi2`, worktree `/tmp/freepi2`.
-- Ownership: supplier management, purchase orders, goods receipts, matching, **and the inherited Hermes families** (invoice intake, document intelligence/capture, invoice history, mobile intake).
-- Shared components, the `DashboardLayout` shell and the Stitch shell pilot belong to FreePi 1. Do not restyle or fork them; report shell-level deltas instead.
-- FreePi 1's canonical engineering foundation was adopted at `124283b`. Adoption is **complete**; do not repeat it.
-
-## Workstream state
-
-| Workstream | State | Evidence |
+| Finding | Class | Resolution |
 | --- | --- | --- |
-| Supplier / procurement / GRN / matching (73 objects, 38 titles) | Complete and published at `299a83e0` | `COMPLETION_REGISTER.md`, `verification/measurements.{md,json}` |
-| Hermes families 02 + 03 (31 approved frames) | **Complete**: implemented + measured at one provenance | `HERMES_REGISTER.md`, `verification/hermes-gate{1,2,3,5}.json` |
-| Hermes `Invoice Intake` operational family (16 frames) | Complete at `17cc8ed` | `verification/hermes-gate4.json` |
-| Remaining independent findings | See `COMPLETION_REGISTER.md` disposition before reopening | §Next |
+| Supplier drawer / modal focus | defect | `src/hooks/useFocusTrap.ts`; applied to `DrawerFrame`, `ModalFrame`, statement reconciliation modal (focus in, Tab wrap, Escape, scroll lock, restore to opener). Radix credit dialogs already correct. |
+| PO hub totals | defect | `useWorkspacePurchaseOrders()` (bounded all-pages) + `src/lib/purchaseOrderTotals.ts` (per-currency, honest partial-load labels). No cross-currency summing. |
+| Ten-PO GRN register scope | dependency | Documented contract gap; already disclosed in UI. No change. |
+| Credit dialogs, batch diagnostics | verified | No change; lanes re-run green. |
+| FreePi 1 integration | handoff | `docs/engineering/FREEPI2_TO_FREEPI1_HANDOFF.md`, published in the handoff repo. |
 
-## Next unfinished task (start here)
+## Ownership
 
-Batch S — reconcile the outstanding independent review findings that touch owned surfaces, in this order:
+- Agent: FreePi 2 — supplier directory/profile, purchase orders, goods receipts, matching/variance, plus the inherited Hermes families (invoice intake, document intelligence/capture, invoice history, mobile intake).
+- Shared shell, `DashboardLayout`, Stitch shell pilot, design foundation: **FreePi 1**. Never restyle or add page-level overrides; record shell deltas.
+- Foundation adopted at `124283b` — do not re-adopt.
 
-1. Read `COMPLETION_REGISTER.md` dispositions and any Kevin review file; list which findings are genuinely open (evidence-missing vs product defect).
-2. Supplier drawer overlay + focus management.
-3. Ten-recent purchase-order boundary.
-4. Credit dialogs; PO hub totals.
-5. Processing congestion / batch ingestion exceptions — verify still correct after this batch (no code path was touched).
-6. Merge-conflict + shared-component handoff for FreePi 1 (integration note).
+## Registers
 
-## Reproduce (in this order)
+- `COMPLETION_REGISTER.md` — 73 objects / 38 titles, alternate generations, Batch S dispositions.
+- `HERMES_REGISTER.md` — gates 1–5, 34 frames, contract gaps.
+- `MISSING_DESIGN_REGISTER.md` — MD-01..04, DEP-01..07, MV-01..02.
+
+## Next executable actions (in order)
+
+1. **None blocking in owned scope.** Every allocated Stitch object is implemented and measured at one provenance per family.
+2. Await external inputs only: MD-01 (mobile 03 reference), MD-02/MD-03 (product decision on alternate generations / PO hub structure), MV-01 (authorized staging E2E).
+3. When any of those land: re-measure only the affected frames with `ONLY=<slug,...> node visual-evidence/freepi2/harness/run.mjs`, then publish as in the procedure below.
+4. Kevin review feedback: apply to `COMPLETION_REGISTER.md` §Batch S rather than reopening closed audits; fix genuine defects, cite the lane that proves it.
+
+## Reproduce (order matters)
 
 ```bash
 cd frontend && npx tsc --noEmit && npm run lint && npm test
-cd frontend && npx playwright test -c playwright.hermes.config.ts      # spawns its own dev server on 3234
+cd frontend && npx playwright test -c playwright.config.ts tests/e2e/supplier-modal-focus.spec.ts tests/e2e/vendor-credits.spec.ts tests/e2e/hermes-batch-diagnostics.spec.ts
+cd frontend && npx playwright test -c playwright.hermes.config.ts   # spawns its own dev server on 3234
 cd frontend && rm -rf .next && npm run build
-# kill the listening pid on 3100 first (ss -lptn 'sport = :3100'), then:
+# kill the LISTENING pid on 3100 first: ss -lptn 'sport = :3100'
 cd frontend && npx next start -H 127.0.0.1 -p 3100 &
-cd /tmp/freepi2 && node visual-evidence/freepi2/harness/hermes-gate1.mjs
-cd /tmp/freepi2 && node visual-evidence/freepi2/harness/hermes-gate2.mjs
-cd /tmp/freepi2 && node visual-evidence/freepi2/harness/hermes-gate3.mjs
-cd /tmp/freepi2 && ONLY=hermes-history-filtered-empty,hermes-cap-preview-expired,hermes-cap-validation-errors AGGREGATE=hermes-gate5.json node visual-evidence/freepi2/harness/hermes-gate4.mjs
+cd /tmp/freepi2 && node visual-evidence/freepi2/harness/functional.mjs
+cd /tmp/freepi2 && ONLY=<slugs> node visual-evidence/freepi2/harness/run.mjs   # omit ONLY for the full 39-frame batch
 ```
 
-Traps already paid for: `next start` cannot serve a stale `.next` (restart after every build); kill the *listening* pid, not the npm wrapper; `rm -rf .next` before a capture build; never `pkill -f "next start"`; capture with a clean tree so `dirty=false`.
+Traps already paid for: `next start` cannot serve a stale `.next` (rebuild); kill the listening pid, not the npm wrapper; never `pkill -f "next start"`; capture on a clean tree so `dirty=false` (harness now ignores `visual-evidence/` in the dirty check); Playwright drops clicks before hydration — wait for `networkidle`.
 
 ## Publish
 
-Clone: `/tmp/invoiai-frontend-handoff` (branch `handoff/stitch-reference-package`). Packages: `freepi2-review/`, `hermes-takeover-gate1/`, `hermes-gate2/`, `hermes-gate4/`, `hermes-gate5/`. Images are gitignored in the source repo — the handoff repo is the only place the PNG evidence is published.
+```bash
+cd /tmp/freepi2 && git push origin feat/stitch-supplier-procurement-freepi2
+# copy changed desktop PNGs, comparisons, verification/*, registers into
+/tmp/invoiai-frontend-handoff/freepi2-review/ then
+cd /tmp/invoiai-frontend-handoff && git commit -am "evidence: ..." && git push origin handoff/stitch-reference-package
+```
+
+Images are gitignored in the source repo; the handoff repo is the only published copy of the PNGs.
 
 ## Do not repeat
 
-- Do not re-adopt the engineering foundation, re-run the 39-frame supplier batch for regression, or re-measure frames whose JSON already records the current commit.
+- Do not re-adopt the foundation, re-run the full 39-frame supplier batch without a change that affects it, or re-measure frames whose JSON already records the current commit.
 - Do not add page-level overrides for the shared shell.
-- Do not create a second implementation of any Hermes screen; extend these components.
+- Do not create a second implementation of any Hermes screen; extend the existing components.
+- Do not declare independent acceptance on Kevin's behalf, and do not treat fixture-backed passes as authenticated backend execution.
