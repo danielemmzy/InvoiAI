@@ -8,7 +8,7 @@
 
 - Branch `feat/stitch-supplier-procurement-freepi2`, worktree `/tmp/freepi2`, local == origin `e84fb6b`.
 - Gates at `e4488f5`: `tsc` 0, `lint` 0 errors / 40 warnings, `node --test` **72/72**, `next build` exit 0 (44 routes).
-- Browser lanes at `e4488f5`: `supplier-modal-focus.spec.ts` 2/2 (new), `vendor-credits.spec.ts` 3/3, `hermes-batch-diagnostics.spec.ts` 7/7.
+- Browser lanes at `e4488f5`+: `supplier-modal-focus.spec.ts` 2/2, `po-hub-totals.spec.ts` 2/2, `vendor-credits.spec.ts` 3/3, `hermes-batch-diagnostics.spec.ts` 7/7.
 - Fixture functional harness: 14/14 (three consecutive clean runs; one cold-start run after the first `next start` reported 13/14 — timing flake, not reproduced).
 - Evidence: 39 supplier/procurement frames + Hermes gates 1–5. Four frames re-measured at this candidate (`add-supplier-modal`, `statement-reconciliation`, `po-receipts-evidence`, `grns-register`), all `dirty=false`, 0 console errors, deltas within noise.
 
