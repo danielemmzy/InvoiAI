@@ -128,6 +128,20 @@ function handlerFor(job) {
     if (intelligenceMatch) {
       const id = decodeURIComponent(intelligenceMatch[1]);
       if (job.wholePageUnavailable) return send({ detail: "Document retrieval failed." }, 503);
+      if (id === "doc-1048" && job.workbench === "ready") {
+        return send({
+          document: correctionDocument,
+          structured_data: {
+            sections: { document: { vendor_name: correctionDocument.vendor_name, document_number: correctionDocument.document_number, document_date: correctionDocument.document_date, due_date: correctionDocument.due_date, currency: correctionDocument.currency, subtotal: correctionDocument.subtotal, tax_amount: correctionDocument.tax_amount, total_amount: correctionDocument.total_amount } },
+            extraction_confidence: "high",
+          },
+          ocr: { confidence: 0.984, page_count: 1, key_value_pairs: { vendor_name: correctionDocument.vendor_name, invoice_number: correctionDocument.document_number } },
+          line_items: [],
+          source_document: { url: job.previewExpiresIn ? `${SYNTHETIC_PREVIEW}#grant` : SYNTHETIC_PREVIEW, mime_type: "image/svg+xml", file_name: correctionDocument.file_name, expires_in: job.previewExpiresIn ?? 900 },
+          analysis: null, vendor: { id: "vendor-apex", name: correctionDocument.vendor_name },
+          ready: true, actions: ["run_ap", "run_ai_analysis"],
+        });
+      }
       if (id === "doc-1048") {
         return send({
           document: workbenchDocument,
@@ -146,7 +160,7 @@ function handlerFor(job) {
     const documentMatch = pathname.match(/^\/documents\/([^/]+)$/);
     if (documentMatch) {
       const id = decodeURIComponent(documentMatch[1]);
-      if (id === "doc-1048") return send(workbenchDocument);
+      if (id === "doc-1048") return send(job.workbench === "ready" ? correctionDocument : workbenchDocument);
       const document = batchDocuments.find((item) => item.id === id);
       if (!document) return send({ detail: "not found" }, 404);
       return send({ ...document, status: document.capture_status });
@@ -181,6 +195,20 @@ function handlerFor(job) {
     return send([]);
   };
 }
+
+/* 03_Document_Intelligence_Correction correction fixture. Capture completed, so
+   the correction editor, the validation rules and the intake review are all
+   reachable; the amounts are inconsistent on purpose because that is the state
+   the approved frame records (total does not reconcile with subtotal + tax, and
+   the due date precedes the issue date). */
+const correctionDocument = {
+  id: "doc-1048", document_type: "invoice", file_name: "INV-2025-1048.pdf", status: "ready",
+  processing_step: "capture_complete", processing_progress: 100, vendor_name: "Apex Cloud Infrastructure Ltd.",
+  document_number: "INV-2025-1048", total_amount: "14250.00", subtotal: "12500.00", tax_amount: "1250.00",
+  currency: "USD", document_date: "2025-02-24", due_date: "2025-02-10", vat_number: "US-94-3829104",
+  capture_status: "complete", capture_progress: 100, capture_error: null, error_message: null,
+  human_review_status: "pending", intelligence_status: "complete", created_at: "2025-02-25T09:20:00Z",
+};
 
 const BATCH_IDS = batchDocuments.map((document) => document.id).join(",");
 
@@ -227,9 +255,11 @@ const jobs = [
   { slug: "intake-manual-keying", route: "/dashboard/document/doc-1048/manual", reference: "9820ddc5a2fa4fc186ec305f58810cc5", postWait: 1400 },
   { slug: "intake-manual-keying-compact", route: "/dashboard/document/doc-1048/manual", reference: "e4bf45b708da482082c5c84ec256094c", postWait: 1400 },
   /* Gate 5 — residual owned state variants. */
-  { slug: "hermes-history-filtered-empty", route: "/dashboard/history?date_from=2025-04-01&date_to=2025-04-30&status=paid", reference: "6886c039a7c4425cb81d32602a68e471", invoices: "empty", postWait: 1200 },
-  { slug: "hermes-cap-preview-expired", route: "/dashboard/document/doc-1048", reference: "2b7d83259d744a99a3115bb096260069", previewExpiresIn: 1, postWait: 2600 },
-  { slug: "hermes-cap-validation-errors", route: "/dashboard/document/doc-1048", reference: "c406c65564cc4711825d5b6a05695581", interactions: ["clear:Invoice number", "click:Save changes"], postWait: 1400 },
+  /* The approved 6886c039 frame records the register filtered to Rejected / JPY; the
+     route carries the same filters so the frame measures layout, not different data. */
+  { slug: "hermes-history-filtered-empty", route: "/dashboard/history?status=rejected&currency=JPY", reference: "6886c039a7c4425cb81d32602a68e471", invoices: "empty", postWait: 1200 },
+  { slug: "hermes-cap-preview-expired", route: "/dashboard/document/doc-1048", reference: "2b7d83259d744a99a3115bb096260069", workbench: "ready", previewExpiresIn: 1, postWait: 2600 },
+  { slug: "hermes-cap-validation-errors", route: "/dashboard/document/doc-1048", reference: "c406c65564cc4711825d5b6a05695581", workbench: "ready", interactions: ["click:Edit / Correct fields", "click:Save corrections"], postWait: 1400 },
 ];
 
 async function runInteractions(page, interactions = []) {
@@ -311,7 +341,7 @@ async function main() {
     await runInteractions(page, job.interactions);
     await page.evaluate(() => document.fonts.ready).catch(() => {});
     await page.waitForTimeout(job.postWait ?? 1200);
-    const selectors = [".ix-modal", ".ix-drawer", ".ix-page", ".ix-batch"];
+    const selectors = [".ix-modal", ".ix-drawer", ".ix-page", ".ix-batch", ".hc-workbench", ".hh-history", ".ix"];
     const actualDomBox = await page.evaluate((candidates) => {
       for (const selector of candidates) {
         const nodes = Array.from(document.querySelectorAll(selector));

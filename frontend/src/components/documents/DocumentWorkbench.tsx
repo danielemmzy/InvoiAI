@@ -40,8 +40,17 @@ function validate(values: Values): Partial<Record<Field, string>> {
     if ((key === "document_date" || key === "due_date") && values[key] && (!/^\d{4}-\d{2}-\d{2}$/.test(values[key]) || Number.isNaN(Date.parse(values[key])))) errors[key] = "Enter a valid date (YYYY-MM-DD).";
     if (key === "currency" && values[key] && !/^[A-Z]{3}$/.test(values[key])) errors[key] = "Use a three-letter ISO currency code.";
   }
+  const cents = (value: string) => Math.round(Number(value) * 100);
+  if (values.subtotal && values.tax_amount && values.total_amount && !errors.subtotal && !errors.tax_amount && !errors.total_amount) {
+    // Financial accuracy: the stated total must reconcile with its own breakdown.
+    const sum = cents(values.subtotal) + cents(values.tax_amount);
+    const reconciled = `${(sum / 100).toFixed(2)} ${values.currency || ""}`.trim();
+    if (Number.isFinite(sum) && sum !== cents(values.total_amount)) errors.total_amount = `Total does not match subtotal + tax (${reconciled}).`;
+  }
+  if (values.document_date && values.due_date && !errors.document_date && !errors.due_date && values.due_date < values.document_date) errors.due_date = "Due date cannot be earlier than the issue date.";
   return errors;
 }
+const fieldLabel = (key: Field) => fields.find(([field]) => field === key)?.[1] ?? key;
 function money(value: string, currency: string) {
   if (!value) return "";
   try { return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(Number(value)); }
@@ -125,7 +134,9 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   const status = getIntakeReviewStatus(document.human_review_status, reviewState);
   const warnings = document.validation_warnings ?? [];
   const duplicate = Boolean(data.analysis?.is_duplicate) || warnings.some((warning) => /duplicate|same file hash|file hash matches previous document/i.test(warning));
-  const missing = Object.keys(validate(values)).length > 0;
+  const validationErrors = validate(values);
+  const missing = Object.keys(validationErrors).length > 0;
+  const errorEntries = Object.entries(errors).filter(([, message]) => message) as Array<[Field, string]>;
   const confidence = Number(data.ocr?.confidence_score ?? data.ocr?.confidence);
   const hasConfidence = Number.isFinite(confidence) && (data.ocr?.confidence_score != null || data.ocr?.confidence != null);
   const confidenceLabel = hasConfidence ? `${(confidence <= 1 ? confidence * 100 : confidence).toFixed(1)}%` : "Not available";
@@ -161,7 +172,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
       await cache.invalidateQueries({ queryKey: ["documents", workspaceId] });
       await cache.invalidateQueries({ queryKey: ["document", workspaceId, documentId] });
       await cache.invalidateQueries({ predicate: (entry) => isAPActionQuery(entry.queryKey, workspaceId, documentId) && !["document", "documents", "document-intelligence"].includes(String(entry.queryKey[0])) });
-      setDraft(null); setSaved(true);
+      setDraft(null); setErrors({}); setSaved(true);
     } catch (error) {
       if (sameWorkspace()) setSaveError(getErrorMessage(error, "Could not save corrections. Your edits have been preserved."));
     } finally { inFlight.current = false; if (sameWorkspace()) setSaving(false); }
@@ -271,7 +282,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
           <button type="submit" form="hc-mobile-form" className="hc-m-primary" disabled={saving || !captureReady} aria-busy={saving}>{saving ? "Saving changes…" : "Save changes"}</button>
           {canHandoff
             ? <Link className="hc-m-secondary" href={`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`}><span>Continue to AP</span><MaterialIcon name="arrow_forward" size={18} /></Link>
-            : <button type="button" className="hc-m-secondary" disabled title={missing ? "Complete the required fields before continuing." : duplicate ? "Resolve the suspected duplicate before continuing." : status !== "accepted" ? "Accept the document for intake before continuing." : "AP handoff is not available for this document."}><span>Continue to AP</span><MaterialIcon name="arrow_forward" size={18} /></button>}
+            : <button type="button" className="hc-m-secondary" disabled title={missing ? "Resolve the field validation errors before continuing." : duplicate ? "Resolve the suspected duplicate before continuing." : status !== "accepted" ? "Accept the document for intake before continuing." : "AP handoff is not available for this document."}><span>Continue to AP</span><MaterialIcon name="arrow_forward" size={18} /></button>}
         </div>
         <div className={`hc-m-sheet-backdrop${previewOpen || reviewOpen ? " open" : ""}`} aria-hidden="true" onClick={() => { setPreviewOpen(false); setReviewOpen(false); }} />
         <div id="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="hc-m-sheet-title" aria-hidden={!previewOpen} className={`hc-m-sheet${previewOpen ? " open" : ""}`}>
@@ -327,6 +338,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
     {duplicate && <div className="hc-notice hc-amber" role="alert"><AlertTriangle size={20}/><div><strong>Possible duplicate document detected</strong><p>Review the duplicate evidence before AP handoff. No invoice has been deleted or automatically approved.</p></div></div>}
     {lowConfidence && !processing && <div className="hc-notice hc-amber" role="status"><AlertTriangle size={20}/><div><strong>Review extracted fields</strong><p>Extraction confidence is low. Check the original document and correct any inaccurate values. Per-field confidence is not supplied by this API.</p></div></div>}
     {warnings.length > 0 && <div className="hc-notice hc-amber"><AlertTriangle size={20}/><div><strong>Validation requires attention</strong><ul>{warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></div></div>}
+    {errorEntries.length > 0 && draft && <div className="hc-notice hc-red" role="alert"><AlertTriangle size={20}/><div><strong>{errorEntries.length === 1 ? "1 validation error must be fixed before saving." : `${errorEntries.length} validation errors must be fixed before saving.`}</strong><p>{errorEntries.map(([key, message], index) => <span key={key}>{index > 0 && <i aria-hidden="true"> · </i>}{message} <a href={`#hc-${key}`}>Jump to {fieldLabel(key)}</a></span>)}</p></div></div>}
     {saved && <div className="hc-notice hc-green" role="status"><CheckCircle2 size={20}/><div><strong>Corrections saved successfully</strong><p>The latest document has been retrieved. Financial changes may require reapproval.</p></div></div>}
     {saveError && <div className="hc-notice hc-red" role="alert"><AlertTriangle size={20}/><div><strong>Correction save failed</strong><p>{saveError}</p><button className="hc-button" onClick={() => void save()} disabled={saving}>Retry save</button></div></div>}
     <div className="hc-columns">
@@ -345,7 +357,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
           </div>)}
         </form>
         {mobile ? <div className="hc-mobile-actions"><button type="submit" form="hc-correction-form" className="hc-button hc-primary" disabled={saving || !draft || !captureReady} aria-busy={saving}>{saving ? "Saving changes…" : "Save changes"}</button>{canHandoff ? <Link className="hc-button" href={`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`}>Continue to AP <ArrowRight size={16}/></Link> : <button className="hc-button" disabled>Continue to AP <ArrowRight size={16}/></button>}</div> : <div className="hc-field-actions">{draft ? <><button className="hc-button" disabled={saving} onClick={() => { setDraft(null); setSaveError(""); setErrors({}); }}>Cancel</button><button type="submit" form="hc-correction-form" className="hc-button hc-primary" disabled={saving} aria-busy={saving}>{saving ? <Loader2 size={16} className="hc-spin"/> : <Check size={16}/>} {saving ? "Saving corrections…" : "Save corrections"}</button></> : <><button className="hc-button" disabled={!captureReady} onClick={() => { setDraft(valuesFrom(data)); setSaved(false); setSaveError(""); }}><Pencil size={16}/> Edit / Correct fields</button>{canHandoff ? <Link className="hc-button hc-primary" href={`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`}>Continue to AP Processing <ArrowRight size={16}/></Link> : <button className="hc-button hc-primary" disabled>Continue to AP Processing <ArrowRight size={16}/></button>}</>}</div>}
-        {!draft && !canHandoff && captureReady && <p className="hc-handoff-note">{missing ? "Complete the required fields before continuing." : duplicate ? "Resolve the suspected duplicate before continuing." : status !== "accepted" ? "Accept the document for intake before continuing. This is not financial approval." : "AP handoff is not available for this document."}</p>}
+        {!draft && !canHandoff && captureReady && <p className="hc-handoff-note">{missing ? "Resolve the field validation errors before continuing." : duplicate ? "Resolve the suspected duplicate before continuing." : status !== "accepted" ? "Accept the document for intake before continuing. This is not financial approval." : "AP handoff is not available for this document."}</p>}
       </section>
     </div>
     {captureReady && <section className="hc-panel hc-intake" aria-label="Document intake review"><div><h2>Intake review</h2><p>{status === "accepted" ? "Accepted for intake. Financial approval remains a separate AP workflow." : "Accept the captured document or decline and archive it. Neither action approves an invoice."}</p></div>{status === "pending" && <div className="hc-actions"><button className="hc-button" disabled={reviewing || Boolean(draft)} onClick={() => void review("reject")}>Decline &amp; archive</button><button className="hc-button hc-primary" disabled={reviewing || Boolean(draft)} onClick={() => void review("approve")}>{reviewing ? "Saving…" : "Accept document"}</button></div>}{reviewError && <p role="alert">{reviewError}</p>}</section>}
