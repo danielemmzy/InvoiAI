@@ -2,7 +2,13 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update this file at the end of every working batch, before any long-running job.
 
-**Last updated:** batch `1c8c499` (Hermes mobile intake composition + Gate 2 evidence published as `bf0efdf`)
+**Last updated:** batch `2298ed7` — intake batch surfaces aligned, duplicate conflict drawer added, all 16 Gate 4 frames re-measured at a clean build.
+
+## Current HEAD: `2298ed7`
+
+- Gates at `2298ed7`: `tsc` clean, `lint` 0 errors / 40 warnings, `node --test` 68/68 pass, `next build` clean.
+- Gate 4 register: `visual-evidence/freepi2/verification/hermes-gate4.json` (16 frames, `PENDING_INDEPENDENT_REVIEW`, 0 console errors, 0 failed responses per frame).
+- **Known real gap found at `2298ed7`:** the approved reference for `intake-batch-exceptions` (`47ead7e4`) is **not** a modal over the batch console. It is a full parser-exception *diagnostic page* in the content area: KPI strip (Ready for Review / Parser Exception / Awaiting Worker / Worker Isolated), "UNRESOLVED INTAKE FAILURE" header with event id, red failure banner with confidence-vs-required and error code, ingested-artifact preview with skew badge, "Failure Diagnostic Breakdown" metric cards (DPI / skew / bounding token loss), "CRITICAL FINANCIAL FIELDS UNEXTRACTED" list, a truncated parser dump, and a footer with Download Diagnostic (.JSON) / CloudWatch feed state / Retry Failed Document / Send Ready Invoices to Work Queue. The current modal is a placeholder that must be replaced by that surface. Next task starts here.
 
 ## Identity and workspace
 
@@ -56,6 +62,8 @@ cd /tmp/freepi2 && node visual-evidence/freepi2/harness/run.mjs
 Traps already paid for:
 
 - `next start` does **not** support this repo's `output: "standalone"` config. It serves correctly only if the process was started after the current `npm run build`. If a build runs while a `next start` process lives, chunk hashes change and every frame renders unstyled (CSS 404). Restart the server after every build and check `expected_failed_responses` per frame.
+- Killing `next start` by the npm/sh wrapper pid leaves the `next-server` child holding port 3100. The next server then fails with `EADDRINUSE` **silently** (the log shows the old server's output), and frames capture against the stale build: one chunk 500s, `ChunkLoadError` appears in 2-3 frames nondeterministically, and MAD jumps around. Always kill the listening pid from `ss -lptn 'sport = :3100'` and re-check that the port is free before starting, then confirm the log has no `EADDRINUSE`.
+- `next build` (Turbopack) emits HTML that references chunks it does not always write when a previous `.next` is reused, so a suspect frame can 500 on one chunk. `rm -rf .next` before a capture build.
 - `pkill -f "next start"` also kills the invoking shell. Kill by pid instead.
 - Harness provenance records `git status --porcelain`, so capture after committing implementation to get `dirty=false`.
 
