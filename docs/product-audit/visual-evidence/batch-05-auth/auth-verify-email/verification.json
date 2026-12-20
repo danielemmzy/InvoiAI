@@ -1,0 +1,129 @@
+{
+  "slug": "auth-verify-email",
+  "family": "Authentication",
+  "state": "Email verification — code entry",
+  "route": "/verify-email?email=elena.vance%40acmecorp.com",
+  "batch": "batch-05-auth",
+  "generated_at": "2026-12-20T12:47:33.472Z",
+  "reference": {
+    "screen_id": "527742fd58b14afd8fe70e97e6b1538f",
+    "html": "../stitch-recovery/screens/527742fd58b14afd8fe70e97e6b1538f/527742fd58b14afd8fe70e97e6b1538f.html",
+    "image": "../stitch-recovery/screens/527742fd58b14afd8fe70e97e6b1538f/527742fd58b14afd8fe70e97e6b1538f.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3167",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "527742fd58b14afd8fe70e97e6b1538f.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "527742fd58b14afd8fe70e97e6b1538f.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 0.155,
+    "differ_percentage": 0.388
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 4891371,
+    "identical_percentage": 93.295,
+    "differing_pixel_count": 351509,
+    "differing_percentage": 6.705,
+    "mean_absolute_channel_difference": 3.569,
+    "pixels_over_threshold_8": 222553,
+    "pixels_over_threshold_16": 197668,
+    "pixels_over_threshold_32": 184790,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 1197,
+        "y_to": 1368,
+        "mean_max_channel_difference": 32.53
+      },
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 7.33
+      },
+      {
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 6.99
+      },
+      {
+        "y_from": 684,
+        "y_to": 855,
+        "mean_max_channel_difference": 4.22
+      },
+      {
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 3.87
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/verify-email?email=elena.vance%40acmecorp.com",
+    "doc_width": 1280,
+    "doc_height": 1024,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "Verify your email",
+    "shell_count": 0,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

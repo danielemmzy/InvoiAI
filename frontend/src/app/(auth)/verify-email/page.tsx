@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import "@/app/stitch-features.css";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Suspense,
@@ -14,20 +14,12 @@ import type {
   FormEvent,
   KeyboardEvent,
 } from "react";
-import {
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle2,
-  Loader2,
-  Mail,
-  RefreshCw,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { authApi } from "@/api/auth";
 import { getErrorMessage } from "@/api/client";
+import { AuthCardLayout, AuthNotice, BackToSignIn } from "@/components/auth/AuthStitchLayout";
 import {
   OTP_LENGTH,
   distributeOtpDigits,
@@ -364,257 +356,110 @@ function VerifyEmailContent() {
   }
 
   return (
-    <div className="verify-page">
-      {/* ======================================================
-          VISUAL PANEL
-          ====================================================== */}
-
-      <aside className="verify-visual">
-        <div className="verify-orb verify-orb-one" />
-        <div className="verify-orb verify-orb-two" />
-
-        <div className="verify-brand">
-          <div className="verify-brand-icon">
-            <Zap size={16} />
-          </div>
-
-          <span>
-            Invoi<span>AI</span>
-          </span>
+    <AuthCardLayout
+      title="Verify your email"
+      description={
+        <>
+          We sent a 6-digit verification code to{" "}
+          <span className="font-title-sm text-title-sm text-on-surface">{email || "your email address"}</span>. Enter it below to continue.
+        </>
+      }
+      footer={<BackToSignIn />}
+    >
+      <div className="flex flex-col items-center text-center">
+        <div className="mb-space-lg flex h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-surface-container-low">
+          <span aria-hidden="true" className="material-symbols-outlined text-primary-container">mail</span>
         </div>
+      </div>
 
-        <div className="verify-visual-center">
-          <div className="verify-mail-art">
-            <div className="verify-mail-glow" />
-
-            <div className="verify-mail-icon">
-              <Mail size={32} />
-            </div>
-
-            <div className="verify-check">
-              <CheckCircle2 size={18} />
-            </div>
-          </div>
-
-          <p className="verify-visual-kicker">
-            ACCOUNT SECURITY
-          </p>
-
-          <h2>
-            Six digits.
-            <br />
-            <span>Then you&apos;re in.</span>
-          </h2>
-
-          <p>
-            Email verification protects your account and keeps your
-            finance workspace connected to the right person.
-          </p>
+      {!email && (
+        <div className="mb-space-md">
+          <label className="mb-1 block font-title-sm text-title-sm text-on-surface" htmlFor="verify-email">
+            Email address
+          </label>
+          <input
+            id="verify-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@company.com"
+            className="h-11 w-full rounded-lg border border-border-strong bg-surface-white pl-3.5 pr-3 text-body-md font-body-md text-on-surface placeholder:text-text-secondary focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/30"
+          />
         </div>
+      )}
 
-        <div className="verify-visual-footer">
-          <ShieldCheck size={14} />
-          <span>Secure account onboarding</span>
-        </div>
-      </aside>
-
-      {/* ======================================================
-          FORM
-          ====================================================== */}
-
-      <main className="verify-form-panel">
-        <div className="verify-card">
-          <Link
-            href="/signup"
-            className="verify-back"
-          >
-            <ArrowLeft size={15} />
-            Back to signup
-          </Link>
-
-          <div className="verify-icon">
-            <Mail size={25} />
-          </div>
-
-          <p className="verify-eyebrow">
-            Step 02 of 03
-          </p>
-
-          <h1>
-            Enter your{" "}
-            <br />
-            <span>code.</span>
-          </h1>
-
-          <p className="verify-description">
-            We emailed a six-digit verification code. Enter it
-            below to confirm your address.
-          </p>
-
-          {email ? (
-            <div className="verify-email-display">
-              <Mail size={16} />
-
-              <span>{email}</span>
-            </div>
-          ) : (
-            <div className="form-group verify-email-field">
-              <label
-                className="form-label"
-                htmlFor="verify-email"
-              >
-                Email address
-              </label>
+      <form onSubmit={handleVerifyCode} noValidate className="flex flex-col gap-space-lg">
+        <div>
+          <div role="group" aria-label="6-digit verification code" aria-describedby="otp-expiry" className="grid grid-cols-6 gap-space-sm">
+            {digits.map((digit, index) => (
               <input
-                id="verify-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(event) =>
-                  setEmail(event.target.value)
-                }
-                placeholder="you@company.com"
-                className="form-input"
+                key={index}
+                ref={(element) => {
+                  inputRefs.current[index] = element;
+                }}
+                value={digit}
+                onChange={(event) => handleChange(index, event)}
+                onKeyDown={(event) => handleKeyDown(index, event)}
+                onPaste={handlePaste}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={1}
+                autoComplete={index === 0 ? "one-time-code" : "off"}
+                aria-label={`Digit ${index + 1} of 6`}
+                aria-invalid={tone === "error" ? true : undefined}
+                className={`tnum h-12 w-full rounded-lg border bg-surface-white text-center font-headline-sm text-headline-sm text-on-surface transition-all focus:border-primary-container focus:outline-none focus:ring-[3px] focus:ring-primary-container/25 ${
+                  tone === "error" ? "border-[color:var(--danger)]" : "border-border-strong"
+                }`}
+                autoFocus={index === 0}
               />
-            </div>
-          )}
-
-          <form onSubmit={handleVerifyCode} noValidate>
-            <div
-              className="otp-fieldset"
-              role="group"
-              aria-label="Six-digit verification code"
-              aria-describedby="otp-expiry"
-            >
-              {digits.map((digit, index) => (
-                <input
-                  key={index}
-                  ref={(element) => {
-                    inputRefs.current[index] = element;
-                  }}
-                  value={digit}
-                  onChange={(event) =>
-                    handleChange(index, event)
-                  }
-                  onKeyDown={(event) =>
-                    handleKeyDown(index, event)
-                  }
-                  onPaste={handlePaste}
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={1}
-                  autoComplete={
-                    index === 0 ? "one-time-code" : "off"
-                  }
-                  aria-label={`Digit ${index + 1}`}
-                  className={`otp-box${tone === "error" ? " error" : ""}`}
-                  autoFocus={index === 0}
-                />
-              ))}
-            </div>
-
-            <p
-              className={`otp-expiry${expired ? " expired" : ""}`}
-              id="otp-expiry"
-              aria-live="polite"
-            >
-              {expired
-                ? "This code has expired. Request a new one."
-                : `Code expires in ${formatOtpCountdown(secondsLeft)}`}
-            </p>
-
-            {message && (
-              <div
-                className={`verify-notice ${tone}`}
-                role="status"
-                aria-live="polite"
-              >
-                {tone === "error" ? (
-                  <AlertCircle size={16} />
-                ) : (
-                  <CheckCircle2 size={16} />
-                )}
-                <span>{message}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={busy || !complete || !email.trim()}
-              className="form-submit otp-submit"
-            >
-              {busy ? (
-                <>
-                  <Loader2
-                    size={15}
-                    className="animate-spin"
-                  />
-                  Verifying...
-                </>
-              ) : (
-                "Verify email"
-              )}
-            </button>
-          </form>
-
-          <div className="verify-resend">
-            <div>
-              <strong>Didn&apos;t receive the code?</strong>
-
-              <span>
-                Check spam, then request a fresh code.
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleResendCode}
-              disabled={
-                resendBusy ||
-                !email.trim() ||
-                cooldownLeft > 0
-              }
-              className="verify-resend-button"
-            >
-              {resendBusy ? (
-                <>
-                  <Loader2
-                    size={15}
-                    className="animate-spin"
-                  />
-                  Sending
-                </>
-              ) : cooldownLeft > 0 ? (
-                <>
-                  <RefreshCw size={15} />
-                  Resend in{" "}
-                  {formatOtpCountdown(cooldownLeft)}
-                </>
-              ) : (
-                <>
-                  <RefreshCw size={15} />
-                  Resend code
-                </>
-              )}
-            </button>
+            ))}
           </div>
-
-          <Link
-            href="/login"
-            className="verify-login-button otp-login-link"
-          >
-            I&apos;ve verified my email — sign in
-            <ShieldCheck size={17} />
-          </Link>
-
-          <p className="verify-footnote">
-            Verification must be completed before you can access
-            your finance workspace.
-          </p>
         </div>
-      </main>
-    </div>
+
+        <p id="otp-expiry" aria-live="polite" className={`text-center font-body-sm text-body-sm ${expired ? "text-[color:var(--danger)]" : "text-text-secondary"}`}>
+          {expired ? "This code has expired. Request a new one." : `Code expires in ${formatOtpCountdown(secondsLeft)}`}
+        </p>
+
+        {message && (
+          <AuthNotice tone={tone}>
+            <span className="flex items-start gap-2">
+              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">{tone === "error" ? "error" : "check_circle"}</span>
+              <span>{message}</span>
+            </span>
+          </AuthNotice>
+        )}
+
+        <button
+          type="submit"
+          disabled={busy || !complete || !email.trim()}
+          aria-busy={busy}
+          className="sf-focus flex h-11 min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-primary-container font-label-md text-label-md font-medium text-on-primary transition-all hover:bg-primary active:scale-[0.99] disabled:opacity-60"
+        >
+          {busy ? "Verifying…" : "Verify email"}
+        </button>
+      </form>
+
+      <div className="mt-space-md flex items-center justify-center">
+        <p className="font-body-md text-body-md text-text-secondary">
+          Didn&apos;t receive the code?{" "}
+          <button
+            type="button"
+            onClick={handleResendCode}
+            disabled={resendBusy || !email.trim() || cooldownLeft > 0}
+            aria-busy={resendBusy}
+            className="sf-focus inline-flex min-h-[44px] items-center rounded px-1.5 font-label-md text-label-md font-semibold text-primary-container transition-colors hover:text-primary disabled:opacity-60"
+          >
+            {resendBusy ? "Sending…" : cooldownLeft > 0 ? `Resend in ${formatOtpCountdown(cooldownLeft)}` : "Resend code"}
+          </button>
+        </p>
+      </div>
+
+      <p className="mt-space-sm text-center font-body-sm text-body-sm text-text-secondary">
+        Verification must be completed before you can access your finance workspace.
+      </p>
+    </AuthCardLayout>
   );
 }
 

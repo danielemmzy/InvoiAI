@@ -7,6 +7,11 @@
 /* Ticket 13: one semantic token layer. See src/styles/design-tokens.css. */
 @import "../styles/design-tokens.css";
 
+/* Approved standalone authentication surfaces (login, sign-up, verification,
+   password reset, MFA). Loaded here because component-level CSS imports are not
+   emitted for these routes in the production CSS pipeline. */
+@import "../components/auth/auth-stitch.css";
+
 /* ─────────────────────────────────────────────
    INVOIAI DESIGN SYSTEM
    All styles extracted from the approved JSX design.
