@@ -6,14 +6,14 @@
   "stitch_title": "Invoice Intake - OCR Preprocessing & De-skew Repair Modal",
   "model_status": "PENDING_INDEPENDENT_REVIEW",
   "provenance": {
-    "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+    "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
     "candidate_worktree_dirty_at_capture": true,
     "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
     "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
     "reference_image_path": "screens/08927eeb342d483198ccaa8867edcf61/08927eeb342d483198ccaa8867edcf61.png",
     "reference_original_sha256": "883a283aeab6a5698ce49bcc2ad13edb4a4ccea23bfae3a2b3a86d91185acdb6",
     "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-    "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+    "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
     "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
   },
   "capture": {
@@ -30,10 +30,10 @@
       "click-inspect"
     ],
     "first_heading": "Active Batch Upload & OCR Ingestion",
-    "content_selector_used": ".ix-batch",
+    "content_selector_used": ".ix-modal",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T07:13:47.135Z"
+    "captured_at_utc": "2026-12-20T12:20:32.353Z"
   },
   "console_errors": [],
   "page_errors": [],
@@ -46,50 +46,50 @@
     "width": 2560,
     "height": 2048,
     "total_pixels": 5242880,
-    "mean_absolute_channel_difference": 51.604,
-    "mean_absolute_difference_0_1": 0.202369,
+    "mean_absolute_channel_difference": 60.258,
+    "mean_absolute_difference_0_1": 0.236304,
     "matching_pixel_percent": {
-      "threshold_8": 30.52,
-      "threshold_16": 37.78,
-      "threshold_32": 40.16
+      "threshold_8": 24.08,
+      "threshold_16": 34.34,
+      "threshold_32": 36.62
     },
-    "percent_pixels_over_8": 69.48,
-    "percent_pixels_over_16": 62.22,
-    "percent_pixels_over_32": 59.84,
-    "percent_pixels_over_24": 60.45,
-    "percent_pixels_over_64": 53.56,
-    "unmatched_area_px": 3137489,
-    "unmatched_area_percent": 59.84,
+    "percent_pixels_over_8": 75.92,
+    "percent_pixels_over_16": 65.66,
+    "percent_pixels_over_32": 63.38,
+    "percent_pixels_over_24": 64.23,
+    "percent_pixels_over_64": 60.45,
+    "unmatched_area_px": 3323182,
+    "unmatched_area_percent": 63.38,
     "unmatched_bbox_px": {
       "x": 0,
       "y": 0,
-      "width": 2512,
+      "width": 2560,
       "height": 2048
     },
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 429.615
+        "mean_absolute_channel_difference": 501.657
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 156.339
+        "mean_absolute_channel_difference": 182.556
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 93.859
+        "mean_absolute_channel_difference": 109.598
       }
     ],
     "reference_original_sha256": "883a283aeab6a5698ce49bcc2ad13edb4a4ccea23bfae3a2b3a86d91185acdb6",
     "normalized_reference_sha256": "f0a893bd31dbdd218f64e2c771240af55b9fe875423a83935ab7e78b269a1401",
-    "actual_screenshot_sha256": "d2d832edeb4edfe18629a5bc6daa6c9b6a3e2a4e97d9586c427414d2512cda57",
+    "actual_screenshot_sha256": "d4af523a6325e46bf905bdfb6e461d6dc1f27ae1d1e0da1dd3900665e3dde7e6",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 2048
     },
-    "overlay_sha256": "311dc5672d6d4e4a87d1f1206016e566ce153b6c74848fc790291bd1a5062f5b",
-    "pixel_difference_sha256": "7a235590760535e258858f7cca1135fe9643718a607361dfbf3f2800dd4a8ff8",
-    "side_by_side_sha256": "5f2a7a25bdb19e476ec93eedae3a51db797fbcef35383fe702a4d609b70def63",
+    "overlay_sha256": "563e1571675b2be7808a2d96b99a78382f04e2f9421b1fdfeb4545b329f52e82",
+    "pixel_difference_sha256": "ae671eec3ea0ac6cc2861a65d7db5c1c2b148eba541e4faa3f57bd696231bb4e",
+    "side_by_side_sha256": "98615f11707cccb798f9ac9da3aa53e8aad2ab6fbb1c46dafefe8ac2a2c86083",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1024
@@ -104,28 +104,28 @@
       "height": 1920
     },
     "actual_content_box_px": {
-      "x": 556,
-      "y": 327,
-      "width": 1928,
-      "height": 1721
+      "x": 128,
+      "y": 566,
+      "width": 2304,
+      "height": 1482
     },
     "width": 2048,
     "height": 1920,
     "total_pixels": 3932160,
-    "mean_absolute_channel_difference": 45.303,
-    "mean_absolute_difference_0_1": 0.177659,
+    "mean_absolute_channel_difference": 49.3,
+    "mean_absolute_difference_0_1": 0.193334,
     "matching_pixel_percent": {
-      "threshold_8": 39.77,
-      "threshold_16": 46.91,
-      "threshold_32": 49.71
+      "threshold_8": 29.76,
+      "threshold_16": 45.48,
+      "threshold_32": 53.16
     },
-    "percent_pixels_over_8": 60.23,
-    "percent_pixels_over_16": 53.09,
-    "percent_pixels_over_32": 50.29,
-    "percent_pixels_over_24": 51.07,
-    "percent_pixels_over_64": 44.23,
-    "unmatched_area_px": 1977615,
-    "unmatched_area_percent": 50.29,
+    "percent_pixels_over_8": 70.24,
+    "percent_pixels_over_16": 54.52,
+    "percent_pixels_over_32": 46.84,
+    "percent_pixels_over_24": 49.65,
+    "percent_pixels_over_64": 44.59,
+    "unmatched_area_px": 1841991,
+    "unmatched_area_percent": 46.84,
     "unmatched_bbox_px": {
       "x": 0,
       "y": 0,
@@ -135,15 +135,15 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 378.182
+        "mean_absolute_channel_difference": 411.55
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 137.195
+        "mean_absolute_channel_difference": 149.3
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 82.369
+        "mean_absolute_channel_difference": 89.637
       }
     ]
   },
@@ -169,27 +169,27 @@
       "detected": true
     },
     "actual_dom_content_box_css": {
-      "x": 278,
-      "y": 163.5,
-      "width": 964,
-      "height": 834,
-      "selector": ".ix-batch"
+      "x": 64,
+      "y": 283,
+      "width": 1152,
+      "height": 458,
+      "selector": ".ix-modal"
     },
     "actual_dom_content_box_px": {
-      "x": 556,
-      "y": 327,
-      "width": 1928,
-      "height": 1668
+      "x": 128,
+      "y": 566,
+      "width": 2304,
+      "height": 916
     },
     "reference_shell_px": {
       "x": 512,
       "y": 128
     },
     "content_origin_delta_px": {
-      "x": 44,
-      "y": 199
+      "x": -384,
+      "y": 438
     },
-    "content_width_delta_px": -120,
+    "content_width_delta_px": 256,
     "reference_nonblack_bbox_px": {
       "x": 0,
       "y": 0,

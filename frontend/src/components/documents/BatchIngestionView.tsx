@@ -69,6 +69,10 @@ function money(document: DocumentIntelligence["document"] | undefined) {
   return { value: `$${value}`, currency: document?.currency || "" };
 }
 
+export function isDuplicate(row: BatchRow) {
+  return row.warnings.some((warning) => /duplicate|hash match|already exists/i.test(warning));
+}
+
 export function isRateLimited(error: unknown) {
   const status = (error as { response?: { status?: number } } | null)?.response?.status;
   const message = getErrorMessage(error, "").toLowerCase();
@@ -82,7 +86,7 @@ export default function BatchIngestionView({ ids, batchName }: { ids: string[]; 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [showConfidence, setShowConfidence] = useState(true);
-  const [drawer, setDrawer] = useState<null | "ingestion" | "paused" | "congestion" | "exceptions" | "completed" | "preprocess">(null);
+  const [drawer, setDrawer] = useState<DrawerKind>(null);
   const [focused, setFocused] = useState<string | null>(null);
 
   const results = useQueries({
@@ -117,6 +121,7 @@ export default function BatchIngestionView({ ids, batchName }: { ids: string[]; 
     parsed: rows.filter((row) => row.state === "parsed").length,
     active: rows.filter((row) => row.state === "queued" || row.state === "extracting").length,
     flagged: rows.filter((row) => row.state === "failed" || (row.state === "parsed" && row.warnings.length > 0)).length,
+    duplicate: rows.filter((row) => isDuplicate(row)).length,
   }), [rows]);
 
   const filtered = rows.filter((row) => {
@@ -227,6 +232,7 @@ export default function BatchIngestionView({ ids, batchName }: { ids: string[]; 
             </div>
             <button type="button" className="ix-btn ix-btn--white" style={{ minHeight: 32, fontSize: 12 }} aria-pressed={showConfidence} onClick={() => setShowConfidence((current) => !current)}><MaterialIcon name="tune" size={16} />Columns</button>
             <button type="button" className="ix-btn ix-btn--white" style={{ minHeight: 32, fontSize: 12 }} onClick={() => setDrawer("exceptions")}><MaterialIcon name="warning" size={16} />Exceptions ({counts.flagged})</button>
+            <button type="button" className="ix-btn ix-btn--white" style={{ minHeight: 32, fontSize: 12 }} disabled={!counts.duplicate} title={counts.duplicate ? undefined : "No document in this batch carries a duplicate conflict signal."} onClick={() => setDrawer("duplicate")}><MaterialIcon name="difference" size={16} />Duplicate Conflict{counts.duplicate ? ` (${counts.duplicate})` : ""}</button>
           </div>
         </div>
 
@@ -315,13 +321,13 @@ export default function BatchIngestionView({ ids, batchName }: { ids: string[]; 
 
 // Drawer implementations are appended below to keep this module readable.
 
-type DrawerKind = null | "ingestion" | "paused" | "congestion" | "exceptions" | "completed" | "preprocess";
+type DrawerKind = null | "ingestion" | "paused" | "congestion" | "exceptions" | "completed" | "preprocess" | "duplicate";
 
 type DrawerProps = {
   open: DrawerKind;
   onOpenChange: (open: DrawerKind) => void;
   rows: BatchRow[];
-  counts: { total: number; parsed: number; active: number; flagged: number };
+  counts: { total: number; parsed: number; active: number; flagged: number; duplicate: number };
   percent: number;
   batchLabel: string;
   batchName?: string;
@@ -339,19 +345,50 @@ const DRAWER_TITLES: Record<Exclude<DrawerKind, null>, string> = {
   exceptions: "Batch Ingestion OCR Extraction Failure & Parser Exception",
   completed: "Completed Batch Summary",
   preprocess: "OCR Preprocessing & Geometry Review",
+  duplicate: "Duplicate Conflict Resolution",
 };
 
-function DrawerShell({ kind, onClose, children, footer, wide }: { kind: Exclude<DrawerKind, null>; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }) {
-  return <>
-    <div className="ix-drawer-overlay" role="presentation" onClick={onClose} />
-    <aside className={`ix ix-drawer${wide ? " ix-drawer--wide" : ""}`} role="dialog" aria-modal="true" aria-label={DRAWER_TITLES[kind]}>
-      <div className="ix-drawer-head">
-        <div className="ix-mhead-copy">
-          <span className="ix-eyebrow">Batch ingestion</span>
-          <h2>{DRAWER_TITLES[kind]}</h2>
-        </div>
-        <button type="button" className="ix-close" aria-label="Close drawer" onClick={onClose}><MaterialIcon name="close" size={20} /></button>
+/**
+ * Each approved frame fixes its own surface: some states are right slide-overs in
+ * the content area, two are viewport-centred dialogs, and the ingestion stream is
+ * a centred panel over a content-area scrim. Geometry follows the reference so the
+ * measured frame compares like for like.
+ */
+const DRAWER_SURFACES: Record<Exclude<DrawerKind, null>, { layout: "sheet" | "modal"; panel: string; overlay: string }> = {
+  ingestion: { layout: "modal", panel: "ix-modal ix-modal--lg", overlay: "ix-overlay ix-overlay--content ix-overlay--thick" },
+  paused: { layout: "sheet", panel: "ix-drawer ix-drawer--paused", overlay: "ix-drawer-overlay ix-drawer-overlay--content ix-drawer-overlay--soft" },
+  congestion: { layout: "modal", panel: "ix-modal ix-modal--telemetry", overlay: "ix-overlay ix-overlay--content ix-overlay--telemetry" },
+  completed: { layout: "sheet", panel: "ix-drawer ix-drawer--wide", overlay: "ix-drawer-overlay ix-drawer-overlay--content ix-drawer-overlay--blur" },
+  duplicate: { layout: "sheet", panel: "ix-drawer ix-drawer--conflict", overlay: "ix-drawer-overlay ix-drawer-overlay--content ix-drawer-overlay--blur" },
+  exceptions: { layout: "modal", panel: "ix-modal ix-modal--xl", overlay: "ix-overlay ix-overlay--backdrop" },
+  preprocess: { layout: "modal", panel: "ix-modal ix-modal--2xl", overlay: "ix-overlay ix-overlay--backdrop" },
+};
+
+function DrawerShell({ kind, onClose, children, footer, head: customHead }: { kind: Exclude<DrawerKind, null>; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; head?: React.ReactNode }) {
+  const surface = DRAWER_SURFACES[kind];
+  const head = customHead
+    ? <div className="ix-drawer-head ix-drawer-head--custom">
+      {customHead}
+      <button type="button" className="ix-close" aria-label="Close drawer" onClick={onClose}><MaterialIcon name="close" size={20} /></button>
+    </div>
+    : <div className="ix-drawer-head">
+      <div className="ix-mhead-copy">
+        <span className="ix-eyebrow">Batch ingestion</span>
+        <h2>{DRAWER_TITLES[kind]}</h2>
       </div>
+      <button type="button" className="ix-close" aria-label="Close drawer" onClick={onClose}><MaterialIcon name="close" size={20} /></button>
+    </div>;
+  if (surface.layout === "modal") return <div className={surface.overlay} role="presentation" onClick={onClose}>
+    <div className={`ix ${surface.panel}`} role="dialog" aria-modal="true" aria-label={DRAWER_TITLES[kind]} onClick={(event) => event.stopPropagation()}>
+      {head}
+      <div className="ix-drawer-body">{children}</div>
+      {footer && <div className="ix-drawer-foot">{footer}</div>}
+    </div>
+  </div>;
+  return <>
+    <div className={surface.overlay} role="presentation" onClick={onClose} />
+    <aside className={`ix ${surface.panel}`} role="dialog" aria-modal="true" aria-label={DRAWER_TITLES[kind]}>
+      {head}
       <div className="ix-drawer-body">{children}</div>
       {footer && <div className="ix-drawer-foot">{footer}</div>}
     </aside>
@@ -366,6 +403,14 @@ function BatchDrawers(props: DrawerProps) {
   const { open, onOpenChange, rows, counts, percent, batchLabel, batchName, focused, onRetry, onRunOcr, retrying, running } = props;
   const close = () => onOpenChange(null);
   const failed = rows.filter((row) => row.state === "failed");
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const onDelete = (id: string) => {
+    setDeleting(id);
+    documentsApi.delete(id).then(
+      () => { toast.success("Duplicate rejected and removed from this batch."); onOpenChange(null); },
+      (error: unknown) => toast.error(getErrorMessage(error, "The duplicate could not be rejected. Nothing was deleted.")),
+    ).finally(() => setDeleting(null));
+  };
   const focusedRow = rows.find((row) => row.id === focused) || failed[0] || rows[0];
   const [handoffAck, setHandoffAck] = useState(false);
   const [handingOff, setHandingOff] = useState(false);
@@ -471,21 +516,69 @@ function BatchDrawers(props: DrawerProps) {
     <WorkerUnavailable />
   </DrawerShell>;
 
-  if (open === "congestion") return <DrawerShell kind="congestion" onClose={close} footer={<>
-    <button type="button" className="ix-btn ix-btn--secondary" onClick={close}>Dismiss</button>
-    <button type="button" className="ix-btn ix-btn--primary" onClick={() => failed[0] ? onRetry(failed[0].id) : close()} disabled={!failed.length || retrying}><MaterialIcon name="refresh" size={18} />Retry after back-off</button>
-  </>}>
-    <div className="ix-notice ix-notice--red" role="alert"><MaterialIcon name="bolt" size={18} /><p>The last extraction request was rejected for rate limiting. The API refuses further work until its window resets, so nothing was queued twice.</p></div>
-    <dl className="ix-snapshot">
-      <div><dt>Rejected request</dt><dd>Retry extraction</dd></div>
-      <div><dt>Documents waiting</dt><dd>{counts.active + failed.length}</dd></div>
-      <div><dt>Worker queue depth</dt><dd>Not published</dd></div>
-      <div><dt>Recommended action</dt><dd>Retry after back-off</dd></div>
-    </dl>
-    <WorkerUnavailable />
-  </DrawerShell>;
+  if (open === "congestion") {
+    const extracted = counts.parsed;
+    const deferred = rows.length - extracted;
+    return <DrawerShell kind="congestion" onClose={close} head={<div className="ix-tel-head">
+      <span className="ix-tel-icon"><MaterialIcon name="radar" size={22} /></span>
+      <div className="ix-tel-copy">
+        <div className="ix-tel-eyebrow-row">
+          <span className="ix-eyebrow">AP pipeline diagnostics</span>
+          <span className="ix-tel-pill">Rate limit engaged</span>
+        </div>
+        <h2 className="ix-tel-title">Batch Intake Telemetry &amp; Parser Diagnostics</h2>
+        <p className="ix-tel-sub">The capture service rejected the last extraction request with a rate-limit response. Work already accepted is deferred in the published queue; nothing was queued twice.</p>
+      </div>
+    </div>} footer={<>
+      <button type="button" className="ix-btn ix-btn--danger-soft" disabled title="No ingestion worker control endpoint is published, so remaining documents cannot be cancelled."><MaterialIcon name="cancel" size={18} />Cancel Remaining ({deferred})</button>
+      <div className="ix-mfoot-actions">
+        <button type="button" className="ix-btn ix-btn--white" disabled title="No worker pause endpoint is published."><MaterialIcon name="pause" size={18} />Pause Batch</button>
+        <button type="button" className="ix-btn ix-btn--primary" onClick={close}><MaterialIcon name="check" size={18} />Leave Running in Background</button>
+      </div>
+    </>}>
+      <div className="ix-tel-chips">
+        <span className="ix-tel-chip"><MaterialIcon name="grid_view" size={14} />Batch #{batchLabel}</span>
+        <span className="ix-tel-chip"><MaterialIcon name="folder_zip" size={14} />{batchName || `${rows.length} document${rows.length === 1 ? "" : "s"}`}</span>
+        <span className="ix-tel-node"><span className="ix-tel-dot" aria-hidden="true" />Worker node: not published by the API</span>
+      </div>
 
-  if (open === "exceptions") return <DrawerShell kind="exceptions" onClose={close} wide footer={<>
+      <div className="ix-tel-banner" role="alert">
+        <MaterialIcon name="warning" size={20} />
+        <span>OCR parser congestion • Exponential backoff active</span>
+        <MaterialIcon name="hourglass_top" size={64} className="ix-tel-watermark" />
+      </div>
+
+      <section className="ix-tel-card" aria-label="Ingestion progress">
+        <div className="ix-tel-card-head">
+          <div>
+            <span className="ix-tel-card-title">Ingestion progress</span>
+            <span className="ix-tel-card-sub">{extracted} of {rows.length} documents extracted • {Math.max(deferred - failed.length, 0)} deferred in queue</span>
+          </div>
+          <div className="ix-tel-figures">
+            <span className="ix-tel-eta" title="No elapsed-time or ETA field is published by the API."><MaterialIcon name="hourglass_empty" size={14} />No ETA published</span>
+            <span className="ix-tel-percent">{percent}%</span>
+          </div>
+        </div>
+        <div className="ix-tel-track">
+          <span className="ix-tel-bar ix-tel-bar--done" style={{ width: `${rows.length ? (extracted / rows.length) * 100 : 0}%` }} />
+          <span className="ix-tel-bar ix-tel-bar--deferred" style={{ width: `${rows.length ? ((deferred - failed.length) / rows.length) * 100 : 0}%` }} />
+        </div>
+        <ul className="ix-tel-legend">
+          {rows.slice(0, 6).map((row) => <li key={row.id} className={`ix-tel-legend-item ix-tel-legend-item--${row.state}`}>
+            <MaterialIcon name={row.state === "parsed" ? "check" : row.state === "failed" ? "error" : "schedule"} size={14} />
+            <span>
+              {row.document?.vendor_name || row.document?.file_name || row.id}
+              {row.state === "parsed" ? " (Done)" : row.state === "failed" ? " (Failed)" : row.state === "extracting" ? ` (Extracting ${Math.round(row.progress)}%)` : " (Deferred)"}
+            </span>
+          </li>)}
+        </ul>
+      </section>
+
+      <div className="ix-tel-note"><MaterialIcon name="info" size={16} /><p>Documents route to the AP work queue once extraction completes. Pause, cancel and queue-depth controls are not exposed by the published API, so they stay disabled rather than reporting work this console cannot perform.</p></div>
+    </DrawerShell>;
+  }
+
+  if (open === "exceptions") return <DrawerShell kind="exceptions" onClose={close} footer={<>
     <button type="button" className="ix-btn ix-btn--secondary" onClick={close}>Close Drawer</button>
     <div className="ix-mfoot-actions">
       <button type="button" className="ix-btn ix-btn--white" disabled={!focusedRow} onClick={() => focusedRow && onRunOcr(focusedRow.id)}><MaterialIcon name="document_scanner" size={18} />Re-run OCR</button>
@@ -519,6 +612,49 @@ function BatchDrawers(props: DrawerProps) {
     </>}
   </DrawerShell>;
 
+  if (open === "duplicate") {
+    const conflict = rows.find((row) => isDuplicate(row)) || rows[0];
+    const keys = conflict ? conflict.warnings.filter((warning) => /duplicate|hash|match/i.test(warning)) : [];
+    return <DrawerShell kind="duplicate" onClose={close} footer={<>
+      <button type="button" className="ix-btn ix-btn--secondary" onClick={close}>Keep both copies</button>
+      <div className="ix-mfoot-actions">
+        <Link className="ix-btn ix-btn--white" href={`/dashboard/document/${encodeURIComponent(conflict?.id || "")}`}><MaterialIcon name="open_in_new" size={18} />Open incoming document</Link>
+        <button type="button" className="ix-btn ix-btn--danger" disabled={!conflict || Boolean(deleting)} onClick={() => conflict && onDelete(conflict.id)} aria-busy={Boolean(deleting)}>
+          <MaterialIcon name={deleting ? "progress_activity" : "delete_forever"} size={18} />{deleting ? "Rejecting…" : "Reject as Duplicate"}
+        </button>
+      </div>
+    </>}>
+      <div className="ix-mhead-copy">
+        <span className="ix-eyebrow">Action required</span>
+        <span className="ix-card-sub">Document #{conflict ? voucherLabel(conflict) : "—"} • Conflict detected by the capture service</span>
+      </div>
+      <div className="ix-notice ix-notice--red" role="alert"><MaterialIcon name="warning" size={18} /><p><strong>Potential duplicate payment hazard.</strong> The capture service flagged this incoming document against an earlier voucher in the workspace. Paying both copies would duplicate the liability.</p></div>
+      <section className="ix-card" aria-label="Conflict comparison grid">
+        <div className="ix-card-head">
+          <span className="ix-card-title"><MaterialIcon name="difference" size={18} /> Conflict Comparison Grid</span>
+          <span className="ix-badge ix-badge--muted">{keys.length ? `${keys.length} service match signal${keys.length === 1 ? "" : "s"}` : "No match detail returned"}</span>
+        </div>
+        <div className="ix-itable-wrap">
+          <table className="ix-itable ix-itable--conflict">
+            <thead><tr><th>Field Attribute</th><th>Incoming Document</th><th>Existing Master Voucher</th></tr></thead>
+            <tbody>
+              <tr><td>File &amp; Date</td><td>{conflict?.document?.file_name || "—"}</td><td>Not linked by the published API</td></tr>
+              <tr><td>Vendor</td><td>{conflict?.document?.vendor_name || "—"}</td><td>Not linked by the published API</td></tr>
+              <tr><td>Invoice #</td><td>{conflict ? voucherLabel(conflict) : "—"}</td><td>Not linked by the published API</td></tr>
+              <tr><td>Total Gross</td><td>{conflict ? `${money(conflict.document).value || "—"} ${money(conflict.document).currency}`.trim() : "—"}</td><td>Not linked by the published API</td></tr>
+              <tr><td>Service match signals</td><td colSpan={2}>{keys.length ? keys.join(" · ") : "The capture service flagged no machine-readable match key."}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="ix-card" aria-label="Resolution decision">
+        <span className="ix-card-title">Resolution decision</span>
+        <span className="ix-card-sub"><strong>Reject as duplicate</strong> permanently deletes the incoming document from this workspace through the published delete endpoint. Quarantine storage with release has no published endpoint, so rejection is a delete, not a recoverable quarantine.</span>
+        <span className="ix-card-sub"><strong>Keep both copies</strong> leaves the incoming document in the batch for AP review. Nothing is merged and neither voucher is altered.</span>
+      </section>
+    </DrawerShell>;
+  }
+
   if (open === "preprocess") return <DrawerShell kind="preprocess" onClose={close} footer={<>
     <button type="button" className="ix-btn ix-btn--secondary" onClick={close}>Cancel</button>
     <button type="button" className="ix-btn ix-btn--primary" disabled={!focusedRow || running} onClick={() => focusedRow && onRunOcr(focusedRow.id)}><MaterialIcon name="document_scanner" size={18} />Re-run OCR</button>
@@ -535,7 +671,7 @@ function BatchDrawers(props: DrawerProps) {
     </> : <div className="ix-notice ix-notice--blue"><p>Select a document row to inspect its preprocessing state.</p></div>}
   </DrawerShell>;
 
-  return <DrawerShell kind="completed" onClose={close} wide footer={<>
+  return <DrawerShell kind="completed" onClose={close} footer={<>
     <button type="button" className="ix-btn ix-btn--secondary" onClick={close}>Close</button>
     <div className="ix-mfoot-actions">
       <button type="button" className="ix-btn ix-btn--white" onClick={downloadManifest}><MaterialIcon name="download" size={18} />Download Batch Report (.csv)</button>

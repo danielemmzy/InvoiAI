@@ -6,14 +6,14 @@
   "stitch_title": "Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception",
   "model_status": "PENDING_INDEPENDENT_REVIEW",
   "provenance": {
-    "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+    "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
     "candidate_worktree_dirty_at_capture": true,
     "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
     "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
     "reference_image_path": "screens/47ead7e413be4fee9e9c705057527299/47ead7e413be4fee9e9c705057527299.png",
     "reference_original_sha256": "8bd5d69453fd2b1cae2dc7b85eb331dc7e53a2e1a086a5165e53a98f4c22f190",
     "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-    "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+    "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
     "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
   },
   "capture": {
@@ -30,10 +30,10 @@
       "click:Parser Exceptions"
     ],
     "first_heading": "Active Batch Upload & OCR Ingestion",
-    "content_selector_used": ".ix-batch",
+    "content_selector_used": ".ix-modal",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T07:13:41.928Z"
+    "captured_at_utc": "2026-12-20T12:20:26.415Z"
   },
   "console_errors": [],
   "page_errors": [],
@@ -46,50 +46,50 @@
     "width": 2560,
     "height": 2048,
     "total_pixels": 5242880,
-    "mean_absolute_channel_difference": 46.527,
-    "mean_absolute_difference_0_1": 0.182457,
+    "mean_absolute_channel_difference": 63.408,
+    "mean_absolute_difference_0_1": 0.248661,
     "matching_pixel_percent": {
-      "threshold_8": 35.75,
-      "threshold_16": 45.81,
-      "threshold_32": 48.13
+      "threshold_8": 25.83,
+      "threshold_16": 32.44,
+      "threshold_32": 34.44
     },
-    "percent_pixels_over_8": 64.25,
-    "percent_pixels_over_16": 54.19,
-    "percent_pixels_over_32": 51.87,
-    "percent_pixels_over_24": 52.79,
-    "percent_pixels_over_64": 48.91,
-    "unmatched_area_px": 2719347,
-    "unmatched_area_percent": 51.87,
+    "percent_pixels_over_8": 74.17,
+    "percent_pixels_over_16": 67.56,
+    "percent_pixels_over_32": 65.56,
+    "percent_pixels_over_24": 66.05,
+    "percent_pixels_over_64": 63.24,
+    "unmatched_area_px": 3437455,
+    "unmatched_area_percent": 65.56,
     "unmatched_bbox_px": {
       "x": 0,
       "y": 0,
-      "width": 2512,
+      "width": 2560,
       "height": 2048
     },
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 387.343
+        "mean_absolute_channel_difference": 527.889
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 140.956
+        "mean_absolute_channel_difference": 192.101
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 84.624
+        "mean_absolute_channel_difference": 115.329
       }
     ],
     "reference_original_sha256": "8bd5d69453fd2b1cae2dc7b85eb331dc7e53a2e1a086a5165e53a98f4c22f190",
     "normalized_reference_sha256": "b6657ce6ca0e452d1dca7f83e53aef6f60d9adedf0d8bc7de6b28c158bb8d367",
-    "actual_screenshot_sha256": "b3fd266aece34b336a56629a48096cca990db9e8a1dcf3a58e9480485594d82e",
+    "actual_screenshot_sha256": "f38cbc9e4d0d68711b543cd82c9612f3896cd892c903acd9273769ce569adf2a",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 2048
     },
-    "overlay_sha256": "ed2796be07123177404ecbe7fb5723cd2bf72e2f187bdc654373fea42d0d9e5b",
-    "pixel_difference_sha256": "db662fa0b77d3fe0e00bfb3189f1dea5e44b678634e0b226153f776ad8660334",
-    "side_by_side_sha256": "371a6099c35fcbd8b6485597502a19c6af5db2f8c0590d34470bff6b51061bd9",
+    "overlay_sha256": "6eaad4279eb70e280976ba389792ebb85a699133d97ef2d8c562792d08564704",
+    "pixel_difference_sha256": "c10af24511aa27de29c53332fe917deec5d3a1e660bc4739e7ca0f02ba5f97c8",
+    "side_by_side_sha256": "0a1b16bbdcceefdef4538e989c38e930fcfe2ac9a5106a53785dbdbf4ea423fd",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1024
@@ -104,28 +104,28 @@
       "height": 1920
     },
     "actual_content_box_px": {
-      "x": 556,
-      "y": 327,
-      "width": 1928,
-      "height": 1721
+      "x": 256,
+      "y": 527,
+      "width": 2048,
+      "height": 1521
     },
     "width": 2048,
     "height": 1920,
     "total_pixels": 3932160,
-    "mean_absolute_channel_difference": 37.64,
-    "mean_absolute_difference_0_1": 0.147609,
+    "mean_absolute_channel_difference": 46.514,
+    "mean_absolute_difference_0_1": 0.182409,
     "matching_pixel_percent": {
-      "threshold_8": 50.25,
-      "threshold_16": 57.58,
-      "threshold_32": 60.41
+      "threshold_8": 32.38,
+      "threshold_16": 51.58,
+      "threshold_32": 55.64
     },
-    "percent_pixels_over_8": 49.75,
-    "percent_pixels_over_16": 42.42,
-    "percent_pixels_over_32": 39.59,
-    "percent_pixels_over_24": 40.88,
-    "percent_pixels_over_64": 35.88,
-    "unmatched_area_px": 1556716,
-    "unmatched_area_percent": 39.59,
+    "percent_pixels_over_8": 67.62,
+    "percent_pixels_over_16": 48.42,
+    "percent_pixels_over_32": 44.36,
+    "percent_pixels_over_24": 45.99,
+    "percent_pixels_over_64": 41.99,
+    "unmatched_area_px": 1744453,
+    "unmatched_area_percent": 44.36,
     "unmatched_bbox_px": {
       "x": 0,
       "y": 0,
@@ -135,15 +135,15 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 314.214
+        "mean_absolute_channel_difference": 388.292
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 113.989
+        "mean_absolute_channel_difference": 140.863
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 68.437
+        "mean_absolute_channel_difference": 84.571
       }
     ]
   },
@@ -169,27 +169,27 @@
       "detected": true
     },
     "actual_dom_content_box_css": {
-      "x": 278,
-      "y": 163.5,
-      "width": 964,
-      "height": 834,
-      "selector": ".ix-batch"
+      "x": 128,
+      "y": 263.5,
+      "width": 1024,
+      "height": 497,
+      "selector": ".ix-modal"
     },
     "actual_dom_content_box_px": {
-      "x": 556,
-      "y": 327,
-      "width": 1928,
-      "height": 1668
+      "x": 256,
+      "y": 527,
+      "width": 2048,
+      "height": 994
     },
     "reference_shell_px": {
       "x": 512,
       "y": 128
     },
     "content_origin_delta_px": {
-      "x": 44,
-      "y": 199
+      "x": -256,
+      "y": 399
     },
-    "content_width_delta_px": -120,
+    "content_width_delta_px": 0,
     "reference_nonblack_bbox_px": {
       "x": 0,
       "y": 0,

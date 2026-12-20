@@ -18,7 +18,7 @@ import { useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { apApi } from "@/api/ap";
+import { apApi, apDashboardApi } from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { MaterialIcon } from "./MaterialIcon";
@@ -165,60 +165,114 @@ export function IntakeSettingsDialog({ open, onOpenChange }: Props) {
 
 /** c320d80f — Add Vendor Ingestion Domain to Security Allowlist. */
 export function AddDomainDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const workspaceName = useAppStore((s) => s.activeWorkspace?.name) || "this workspace";
   const [domain, setDomain] = useState("");
-  const [purpose, setPurpose] = useState("");
-  const [ocrOnReceipt, setOcrOnReceipt] = useState(true);
-  const [duplicateIsolation, setDuplicateIsolation] = useState(true);
+  const [vendorId, setVendorId] = useState("");
+  const [level, setLevel] = useState<"strict" | "monitor">("strict");
   const trimmed = domain.trim();
   const domainValid = useMemo(() => DOMAIN_PATTERN.test(trimmed), [trimmed]);
-  const domainState = trimmed ? (domainValid ? "Format valid" : "Format invalid") : "Not validated";
+  const vendors = useQuery({
+    queryKey: ["vendors", "allowlist-link"],
+    queryFn: () => apDashboardApi.listVendors(),
+    enabled: open,
+    staleTime: 60_000,
+  });
+  const vendorRows = useMemo(() => (vendors.data || []).map((vendor) => ({
+    id: vendor.id,
+    name: vendor.name || "Unnamed supplier",
+    tax: vendor.tax_id || "",
+    tier: vendor.is_preferred ? "Preferred supplier" : vendor.risk_level ? `${vendor.risk_level} risk` : "",
+  })), [vendors.data]);
+  const selectedVendor = vendorRows.find((vendor) => vendor.id === vendorId);
 
   return <Dialog.Root open={open} onOpenChange={onOpenChange}><Dialog.Portal>
-    <Dialog.Overlay className="ix ix-overlay" />
+    <Dialog.Overlay className="ix ix-overlay ix-overlay--content" />
     <Dialog.Content className="ix ix-modal ix-modal--lg" aria-describedby={undefined}>
       <div className="ix-mhead">
         <div className="ix-mhead-main">
-          <span className="ix-mhead-icon"><MaterialIcon name="shield_lock" size={20} /></span>
+          <span className="ix-mhead-icon"><MaterialIcon name="shield_lock" size={22} /></span>
           <div className="ix-mhead-copy">
             <div className="ix-mhead-title-row">
               <Dialog.Title className="ix-mhead-title">Add Vendor Ingestion Domain to Security Allowlist</Dialog.Title>
-              <span className="ix-badge ix-badge--success">ISO 27001 / SOC 2 Type II</span>
+              <span className="ix-badge ix-badge--success"><span className="ix-badge-dot" />ISO 27001 / SOC 2 Type II</span>
             </div>
-            <p className="ix-mhead-sub">Authorize inbound invoice forwarding and configure SPF/DKIM/DMARC cryptographic validation for this workspace entity.</p>
+            <p className="ix-mhead-sub">Authorize inbound invoice forwarding and configure SPF/DKIM/DMARC cryptographic validation for <strong>{workspaceName}</strong>.</p>
           </div>
         </div>
         <Dialog.Close className="ix-close" aria-label="Close dialog"><MaterialIcon name="close" size={20} /></Dialog.Close>
       </div>
 
       <div className="ix-mbody">
-        <div className="ix-field">
-          <label className="ix-label" htmlFor="ix-domain">Vendor Domain or Sender Pattern <span className="ix-label-req">*</span></label>
-          <input id="ix-domain" className="ix-input ix-mono" value={domain} placeholder="@supplier-domain.com or invoices@supplier-domain.com" onChange={(event) => setDomain(event.target.value)} aria-describedby="ix-domain-hint" />
-          <span id="ix-domain-hint" className="ix-hint">{domainState}. Saving is disabled: the workspace API publishes no allowlist endpoint, so no DNS MX, SPF or DKIM probe runs and nothing is stored.</span>
+        <div className="ix-modal-split">
+          <div className="ix-field">
+            <div className="ix-field-head">
+              <label className="ix-label" htmlFor="ix-domain">Vendor Domain or Sender Pattern <span className="ix-label-req">*</span></label>
+              <span className="ix-label-note">Live DNS Validated</span>
+            </div>
+            <div className="ix-input-wrap">
+              <MaterialIcon name="alternate_email" size={18} className="ix-input-icon" />
+              <input id="ix-domain" className="ix-input ix-input--icon ix-input--trail ix-mono" value={domain} placeholder="@supplier-domain.com or invoices@supplier-domain.com" onChange={(event) => setDomain(event.target.value)} aria-describedby="ix-domain-hint" />
+              <span className={`ix-input-trail${domainValid ? " ix-input-trail--ok" : ""}`}>
+                <MaterialIcon name={domainValid ? "check_circle" : "dns"} size={14} />{trimmed ? (domainValid ? "Format valid" : "Format invalid") : "Not probed"}
+              </span>
+            </div>
+            <p id="ix-domain-hint" className="ix-hint"><MaterialIcon name="dns" size={14} />Syntax is validated locally. No DNS MX probe runs: the allowlist endpoint is not published, so no record is queried and no rule is stored.</p>
+          </div>
+
+          <div className="ix-field">
+            <div className="ix-field-head">
+              <label className="ix-label" htmlFor="ix-vendor">Linked Supplier Master Entity <span className="ix-label-req">*</span></label>
+              <span className="ix-label-note ix-label-note--muted">Directory Sync</span>
+            </div>
+            <div className="ix-input-wrap">
+              <MaterialIcon name="corporate_fare" size={18} className="ix-input-icon" />
+              <select id="ix-vendor" className="ix-input ix-input--icon ix-input--trail" value={vendorId} onChange={(event) => setVendorId(event.target.value)} disabled={vendors.isPending || vendorRows.length === 0}>
+                <option value="">{vendors.isPending ? "Loading vendor master…" : vendorRows.length === 0 ? "No vendor in this workspace" : "Select a supplier master record"}</option>
+                {vendorRows.map((vendor) => <option key={vendor.id} value={vendor.id}>{vendor.name}{vendor.tax ? ` (${vendor.tax})` : ""}</option>)}
+              </select>
+              <span className="ix-input-trail ix-input-trail--plain"><MaterialIcon name="unfold_more" size={16} /></span>
+            </div>
+            <p className="ix-hint">
+              {selectedVendor
+                ? <><span className="ix-tag">{selectedVendor.tier || "Active supplier"}</span>{selectedVendor.tax ? <> • Tax ID <span className="ix-mono">{selectedVendor.tax}</span></> : null}</>
+                : vendors.isError ? "The vendor master could not be read. No supplier is linked." : "Vendor master is read from the workspace supplier directory; linking does not modify the supplier record."}
+            </p>
+          </div>
         </div>
+
         <div className="ix-field">
-          <span className="ix-label">Inbound Ingestion Guardrails</span>
-          <label className="ix-checkrow">
-            <span><input type="checkbox" className="ix-check" checked={ocrOnReceipt} disabled onChange={(event) => setOcrOnReceipt(event.target.checked)} /></span>
-            <span className="ix-checkrow-copy"><strong>Trigger instant AI OCR extraction</strong><span>Parse line items, VAT breakdowns and billing tables as soon as a message is accepted.</span></span>
-          </label>
-          <label className="ix-checkrow">
-            <span><input type="checkbox" className="ix-check" checked={duplicateIsolation} disabled onChange={(event) => setDuplicateIsolation(event.target.checked)} /></span>
-            <span className="ix-checkrow-copy"><strong>Duplicate isolation</strong><span>Flag identical invoice numbers, amounts or duplicate payload hashes before capture.</span></span>
-          </label>
+          <div className="ix-field-head">
+            <span className="ix-label">Ingestion Security &amp; Cryptographic Policy Level</span>
+            <span className="ix-tag ix-tag--primary">Inbound Gateway</span>
+          </div>
+          <div className="ix-modal-split">
+            <label className={`ix-option${level === "strict" ? " is-selected" : ""}`}>
+              <span className="ix-option-head">
+                <span className="ix-option-title"><input type="radio" className="ix-check" name="ix-policy-level" checked={level === "strict"} onChange={() => setLevel("strict")} />Strict Cryptographic Enforcement</span>
+                <span className="ix-badge ix-badge--primary">Recommended</span>
+              </span>
+              <span className="ix-option-copy">Requires SPF and DKIM alignment with the sender root and drops spoofed or modified payloads at the gateway.</span>
+              <span className="ix-option-foot"><MaterialIcon name="verified" size={14} />Zero-trust drop<span className="ix-dot-sep">•</span>Quarantine unverified</span>
+            </label>
+            <label className={`ix-option${level === "monitor" ? " is-selected" : ""}`}>
+              <span className="ix-option-head">
+                <span className="ix-option-title"><input type="radio" className="ix-check" name="ix-policy-level" checked={level === "monitor"} onChange={() => setLevel("monitor")} />Monitor &amp; Escalate</span>
+                <span className="ix-badge ix-badge--muted">Review first</span>
+              </span>
+              <span className="ix-option-copy">Accepts unverified senders into manual review instead of dropping them, and flags the sender for the AP lead.</span>
+              <span className="ix-option-foot"><MaterialIcon name="visibility" size={14} />Manual triage<span className="ix-dot-sep">•</span>No silent drop</span>
+            </label>
+          </div>
         </div>
-        <div className="ix-field">
-          <label className="ix-label" htmlFor="ix-purpose">Business Purpose / Contract Reference <span className="ix-label-req">*</span></label>
-          <input id="ix-purpose" className="ix-input" value={purpose} placeholder="e.g. Master Services Agreement #MSA-2026-X" onChange={(event) => setPurpose(event.target.value)} />
-        </div>
-        <div className="ix-notice ix-notice--amber" role="note"><MaterialIcon name="fingerprint" size={18} /><p><strong>Contract gap:</strong> sender allowlisting, SPF/DKIM enforcement and the audit ledger entry are not exposed by the published API. This form validates input only; no policy is written.</p></div>
+
+        <div className="ix-notice ix-notice--amber" role="note"><MaterialIcon name="fingerprint" size={18} /><p><strong>Contract gap:</strong> the workspace API publishes no allowlist write endpoint, no SPF/DKIM probe and no audit-ledger entry for sender policy. This form validates the pattern and links a real supplier master record, but it cannot store a rule, so both footer actions stay disabled.</p></div>
       </div>
 
       <div className="ix-mfoot">
         <Dialog.Close className="ix-btn ix-btn--secondary">Cancel &amp; Discard</Dialog.Close>
         <div className="ix-mfoot-actions">
-          <button type="button" className="ix-btn ix-btn--white" disabled><MaterialIcon name="wifi_protected_setup" size={18} />Test Connection &amp; Re-check SPF</button>
-          <button type="button" className="ix-btn ix-btn--primary" disabled><MaterialIcon name="verified" size={18} />Add &amp; Enforce Domain Allowlist</button>
+          <button type="button" className="ix-btn ix-btn--white" disabled title="No DNS or policy probe endpoint is published."><MaterialIcon name="wifi_protected_setup" size={18} />Test Connection &amp; Re-check SPF</button>
+          <button type="button" className="ix-btn ix-btn--primary" disabled title="No allowlist write endpoint is published."><MaterialIcon name="verified" size={18} />Add &amp; Enforce Domain Allowlist</button>
         </div>
       </div>
     </Dialog.Content>

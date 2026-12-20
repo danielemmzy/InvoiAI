@@ -6,14 +6,14 @@
   "stitch_title": "Invoice Intake - Rotate Email Address Confirmation",
   "model_status": "PENDING_INDEPENDENT_REVIEW",
   "provenance": {
-    "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+    "candidate_source_commit": "2d84cacb0ab907036e0bdce67deea2aafe624752",
     "candidate_worktree_dirty_at_capture": true,
     "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
     "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
     "reference_image_path": "screens/a00e4a852f7e48ba8bc6cdfbd88465b3/a00e4a852f7e48ba8bc6cdfbd88465b3.png",
     "reference_original_sha256": "b0977013ad133b6a78c840935f1d5010d6fc3df69b5335697baa1d53b5b6ad39",
     "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
-    "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+    "fixture_sha256": "56df6732294a63b60b8364d0d132cf81339f3bbb4610a3368a8ea9376d84bfee",
     "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
   },
   "capture": {
@@ -30,10 +30,10 @@
       "click:Rotate Address"
     ],
     "first_heading": "Invoice Intake & Email Forwarding Settings",
-    "content_selector_used": ".ix-page",
+    "content_selector_used": ".ix-modal",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T07:12:38.789Z"
+    "captured_at_utc": "2026-12-20T12:19:04.846Z"
   },
   "console_errors": [],
   "page_errors": [],
@@ -104,28 +104,28 @@
       "height": 1920
     },
     "actual_content_box_px": {
-      "x": 556,
-      "y": 327,
-      "width": 1928,
-      "height": 1721
+      "x": 0,
+      "y": 2047,
+      "width": 1344,
+      "height": 1
     },
     "width": 2048,
     "height": 1920,
     "total_pixels": 3932160,
-    "mean_absolute_channel_difference": 76.254,
-    "mean_absolute_difference_0_1": 0.299034,
+    "mean_absolute_channel_difference": 74.286,
+    "mean_absolute_difference_0_1": 0.291318,
     "matching_pixel_percent": {
-      "threshold_8": 11.39,
-      "threshold_16": 13.22,
-      "threshold_32": 14.69
+      "threshold_8": 12.17,
+      "threshold_16": 13.79,
+      "threshold_32": 14.94
     },
-    "percent_pixels_over_8": 88.61,
-    "percent_pixels_over_16": 86.78,
-    "percent_pixels_over_32": 85.31,
-    "percent_pixels_over_24": 85.83,
-    "percent_pixels_over_64": 84.31,
-    "unmatched_area_px": 3354703,
-    "unmatched_area_percent": 85.31,
+    "percent_pixels_over_8": 87.83,
+    "percent_pixels_over_16": 86.21,
+    "percent_pixels_over_32": 85.06,
+    "percent_pixels_over_24": 85.74,
+    "percent_pixels_over_64": 84.29,
+    "unmatched_area_px": 3344659,
+    "unmatched_area_percent": 85.06,
     "unmatched_bbox_px": {
       "x": 0,
       "y": 0,
@@ -135,15 +135,15 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 636.553
+        "mean_absolute_channel_difference": 620.126
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 230.926
+        "mean_absolute_channel_difference": 224.967
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 138.643
+        "mean_absolute_channel_difference": 135.065
       }
     ]
   },
@@ -169,27 +169,27 @@
       "detected": true
     },
     "actual_dom_content_box_css": {
-      "x": 278,
-      "y": 163.5,
-      "width": 964,
-      "height": 1707,
-      "selector": ".ix-page"
+      "x": 0,
+      "y": 1908.5,
+      "width": 672,
+      "height": 775,
+      "selector": ".ix-modal"
     },
     "actual_dom_content_box_px": {
-      "x": 556,
-      "y": 327,
-      "width": 1928,
-      "height": 3414
+      "x": 0,
+      "y": 3817,
+      "width": 1344,
+      "height": 1550
     },
     "reference_shell_px": {
       "x": 512,
       "y": 128
     },
     "content_origin_delta_px": {
-      "x": 44,
-      "y": 199
+      "x": -512,
+      "y": 3689
     },
-    "content_width_delta_px": -120,
+    "content_width_delta_px": -704,
     "reference_nonblack_bbox_px": {
       "x": 0,
       "y": 0,

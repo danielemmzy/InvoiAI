@@ -40,7 +40,7 @@ const batchDocuments = [
   { id: "doc-b02", file_name: "zeiss_optics_lens_nov.pdf", vendor_name: "Carl Zeiss Industrial", document_number: "ZB-77120", total_amount: "9800.00", currency: "EUR", confidence: null, capture_status: "processing", capture_progress: 74, ap_status: null },
   { id: "doc-b03", file_name: "nordic_freight_sea_8819.pdf", vendor_name: "Nordic Maritime Logistics", document_number: "NFS-8819", total_amount: null, currency: "EUR", confidence: 0.42, capture_status: "processing", capture_progress: 42, ap_status: null },
   { id: "doc-b04", file_name: "INV-88910-DUPLICATE.pdf", vendor_name: "Fastenal Industrial Co.", document_number: "INV-88910", total_amount: "3410.00", currency: "USD", confidence: 0.945, capture_status: "failed", capture_error: "ERR_OCR_UNREADABLE_MATRIX: halftone noise below threshold; no reliable line table recovered.", ap_status: null },
-  { id: "doc-b05", file_name: "DHL_Express_AirWaybill_6601.pdf", vendor_name: "DHL Global Forwarding", document_number: "DHL-6601", total_amount: "1850.75", currency: "USD", confidence: 0.994, capture_status: "complete", ap_status: "matching" },
+  { id: "doc-b05", file_name: "DHL_Express_AirWaybill_6601.pdf", vendor_name: "DHL Global Forwarding", document_number: "DHL-6601", total_amount: "1850.75", currency: "USD", confidence: 0.994, capture_status: "complete", ap_status: "matching", validation_warnings: ["File hash matches previous document INV-2026-0418 (duplicate suspected)", "Invoice number duplicates voucher DHL-6601"] },
   { id: "doc-b06", file_name: "Honeywell_Sensors_Q4.pdf", vendor_name: "Honeywell Process Solutions", document_number: "HON-Q4-4412", total_amount: "22430.00", currency: "USD", confidence: 0.967, capture_status: "complete", ap_status: null },
   { id: "doc-b07", file_name: "aws_cloud_monthly_oct.pdf", vendor_name: "Amazon Web Services Inc.", document_number: null, total_amount: null, currency: "USD", confidence: null, capture_status: "pending", ap_status: null },
 ];
@@ -60,7 +60,7 @@ function intelligence(document) {
       capture_status: document.capture_status, capture_progress: document.capture_progress ?? (document.capture_status === "complete" ? 100 : 0),
       capture_error: document.capture_error || null, error_message: document.capture_error || null,
       human_review_status: "pending", intelligence_status: "not_requested",
-      validation_warnings: document.capture_status === "failed" ? ["capture_failed"] : [],
+      validation_warnings: document.capture_status === "failed" ? ["capture_failed"] : (document.validation_warnings || []),
       created_at: "2026-11-19T08:14:00Z",
     },
     structured_data: { sections: { document: { vendor_name: document.vendor_name, document_number: document.document_number, total_amount: document.total_amount, currency: document.currency } } },
@@ -182,6 +182,7 @@ const jobs = [
   { slug: "intake-batch-paused", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "77bfaadd46f6422aa26fcc829f475474", interactions: ["click:Paused / Worker Snapshot"], postWait: 900 },
   { slug: "intake-batch-congestion", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "b98a1caf48f44478958b25056d97ad11", interactions: ["click:Exceptions (", "click:Retry"], congestion: true, postWait: 1200 },
   { slug: "intake-batch-completed", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "b0a65cb1e20c4f9590b1de55d5e00ae4", interactions: ["click:Completed Batch Summary"], postWait: 1200 },
+  { slug: "intake-batch-duplicate", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "d7a012fde3474747852dde417de2c8b9", interactions: ["click:Duplicate Conflict"], postWait: 900 },
   { slug: "intake-batch-exceptions", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "47ead7e413be4fee9e9c705057527299", interactions: ["click:Parser Exceptions"], postWait: 900 },
   { slug: "intake-batch-preprocess", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "08927eeb342d483198ccaa8867edcf61", interactions: ["click-inspect"], postWait: 900 },
   { slug: "intake-quarantine-inbound", route: "/dashboard/upload/exceptions", reference: "53ce72536ed4443e914ea38904c314cb", interactions: ["click:SPF / Security block"], documents: "quarantine", postWait: 900 },
@@ -216,8 +217,10 @@ async function main() {
     dirty = execFileSync("git", ["-C", REPO, "status", "--porcelain"], { encoding: "utf8" }).trim().length > 0;
   } catch { /* provenance stays unknown */ }
   const manifest = JSON.parse(fs.readFileSync(MANIFEST, "utf8"));
+  const only = process.env.ONLY ? process.env.ONLY.split(",").map((slug) => slug.trim()).filter(Boolean) : null;
+  const queue = only ? jobs.filter((job) => only.includes(job.slug)) : jobs;
   const results = [];
-  for (const job of jobs) {
+  for (const job of queue) {
     const entry = manifest.screens.find((screen) => screen.screen_id === job.reference);
     if (!entry) throw new Error(`Reference ${job.reference} missing from the recovered manifest`);
     const ref = { screen_id: job.reference, ...entry };
@@ -255,7 +258,7 @@ async function main() {
     await runInteractions(page, job.interactions);
     await page.evaluate(() => document.fonts.ready).catch(() => {});
     await page.waitForTimeout(job.postWait ?? 1200);
-    const selectors = [".ix-page", ".ix-batch", ".ix-modal", ".ix-drawer"];
+    const selectors = [".ix-modal", ".ix-drawer", ".ix-page", ".ix-batch"];
     const actualDomBox = await page.evaluate((candidates) => {
       for (const selector of candidates) {
         const nodes = Array.from(document.querySelectorAll(selector));
@@ -324,7 +327,9 @@ async function main() {
     await context.close();
   }
   await browser.close();
-  fs.writeFileSync(path.join(OUT, "verification", "hermes-gate4.json"), JSON.stringify(results, null, 2));
+  // Aggregate register is only rewritten by a full run so a scoped re-capture
+  // cannot silently drop the other frames' measurements.
+  if (!only) fs.writeFileSync(path.join(OUT, "verification", "hermes-gate4.json"), JSON.stringify(results, null, 2));
   console.log(`DONE ${results.length} captures`);
 }
 
