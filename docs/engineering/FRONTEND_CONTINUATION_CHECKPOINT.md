@@ -9,13 +9,14 @@ instead of conversation history. Update after every substantial milestone.
 |---|---|
 | Worktree | `/home/developer/invoiai-frontend-launch` |
 | Branch | `feat/stitch-frontend-phase-ii` |
-| HEAD | `56c3a0a` — Batch 5 authentication family |
+| HEAD | `e4429fb` + working change (settings hub, auth panel fix, evidence manifest) |
 | Foundation | `95c470f` (shared frontend engineering skill foundation) |
 | Batch 2 — Payments | implemented, verified, published (`4ee5735`), mixed-currency defect corrected (`94a710c`) |
 | Batch 3 — ERP Integrations | recovered, verified, published (`c5ca21f`) |
 | Batch 4 — AP Reports | 10 frames captured, all per-state fixtures in place (`b38594a`) |
-| Batch 5 — Auth family | 6 screens rebuilt on approved frames, 6 frames captured, published (`56c3a0a`) |
-| Batch 5 remainder | settings, billing, team/invitations, workspace switcher, onboarding — approved frames known, not migrated |
+| Batch 5 — Auth family | 6 screens rebuilt on approved frames; forgot-password panel corrected (30.29→40.52 %) |
+| Batch 5 — Settings hub | `/dashboard/settings` rebuilt as the approved hub (`a7cd9d04…`), 83.93 % identical |
+| Batch 5 remainder | billing, team/invitations, workspace switcher, onboarding — approved frames known, not migrated |
 | Batch 6 | **blocked on design authority** — no approved landing or pricing frame exists in the export set; see `docs/product-audit/MISSING_DESIGN_REGISTER.md` |
 
 ## Batch 2–4 defect closure (this session)
@@ -89,11 +90,24 @@ design system already owns `.auth-form`, `.auth-field`, `.auth-submit`).
   `docs/product-audit/MISSING_DESIGN_REGISTER.md` (B6-PUB-01/02). Implementation must not start
   before the Product Owner supplies those frames.
 
+## Settings hub (`a7cd9d04…`) — done this session
+
+`/dashboard/settings` is now the approved hub (`SettingsHubStitch`, `components/stitch/settings/`),
+7 category tiles, transcribed from the frame. The comprehensive settings form that used to live on
+`/dashboard/settings` was moved intact to `/dashboard/settings/organization` (supports `?section=` so
+tiles deep-link). Added `Billing & Usage` to the shared `nav.ts` Administration group (every approved
+reference sidebar shows it). Captured `settings-hub-desktop` in `batch-05-settings/`: identical 83.93 %,
+mean abs Δ 5.74, 0 unmatched px, no 390 px overflow. Remaining gap is the shared shell (sidebar
+identity/topbar differ from reference on every screen), not the hub content.
+
+Shared shell change to flag to FreePi 2: `nav.ts` now includes Billing & Usage.
+
 ## Next exact task
 
-1. Migrate `/dashboard/settings` to the Stitch shell on `a7cd9d04…` (+ loading, unavailable,
-   restricted states), then `/dashboard/billing` on `3c87f02a…`.
-2. Then `/dashboard/settings/organization-access` on `3a22831e…` (invite modal `80ded284…`) and
-   `/workspace` on `201f4dd5…`, capturing each frame per the batch-05 method.
+1. Migrate `/dashboard/billing` to the Stitch shell on `3c87f02a…` (+ subscription, usage, history,
+   plan-details, approaching-limit, limit-reached, failure, no-billing-info states).
+2. Then `/dashboard/settings/organization-access` (team) on `3a22831e…` (invite modal `80ded284…`),
+   `/workspace` on `201f4dd5…`, `/onboarding` on `9e2e6a75…`, capturing each frame per the batch-05
+   method (register the frame in `tests/visual/frames.mjs`, build, `next start -p 3167`, frame-compare).
 3. Hand the Batch 2–5 candidates to Kevin for independent acceptance; do not treat publication as
    acceptance.

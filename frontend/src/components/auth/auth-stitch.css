@@ -669,7 +669,10 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 32px;
-  background: var(--surface-inverse);
+  /* Measured from approved frame 587e212b (recovery panel): base #2a2f48, not the
+     global --surface-inverse #10152d. The recovery frame draws a lighter navy than the
+     login/sign-up split panels, so it carries its own base rather than the shared token. */
+  background: #2a2f48;
   color: var(--ink-inverse);
 }
 
@@ -694,7 +697,8 @@
   width: 256px;
   height: 256px;
   border-radius: 999px;
-  background: rgba(147, 243, 202, 0.1);
+  /* Reference bottom-right glow measures ~#5a657b — lavender-grey, not mint. */
+  background: rgba(200, 205, 235, 0.28);
   filter: blur(28px);
   pointer-events: none;
 }

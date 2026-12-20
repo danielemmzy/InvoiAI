@@ -24,7 +24,10 @@ export const NAV_GROUPS: { heading: string; items: NavItem[] }[] = [
   },
   {
     heading: "Administration",
-    items: [{ label: "Settings", href: "/dashboard/settings", icon: "settings" }],
+    items: [
+      { label: "Settings", href: "/dashboard/settings", icon: "settings" },
+      { label: "Billing & Usage", href: "/dashboard/billing", icon: "credit_card" },
+    ],
   },
 ];
 

@@ -532,6 +532,20 @@ export const frames = [
     viewport: { width: 1280, height: 1067 },
     geometry: [],
   },
+  // ── Settings family (Batch 5) ─────────────────────────────────────────────
+  {
+    slug: "settings-hub-desktop",
+    family: "Settings",
+    state: "Settings hub — default",
+    reference: "a7cd9d04d5604e1a83dc4bd1b3d7e522",
+    referenceImage: "a7cd9d04d5604e1a83dc4bd1b3d7e522.png",
+    route: "/dashboard/settings",
+    authed: true,
+    scale: 2,
+    viewport: { width: 1280, height: 1024 },
+    permissions: ["ap:approve", "ap:pay", "settings:update"],
+    geometry: [],
+  },
 ];
 
 export function frameBySlug(slug) {
