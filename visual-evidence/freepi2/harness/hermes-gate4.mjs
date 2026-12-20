@@ -183,7 +183,7 @@ const jobs = [
   { slug: "intake-batch-congestion", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "b98a1caf48f44478958b25056d97ad11", interactions: ["click:Exceptions (", "click:Retry"], congestion: true, postWait: 1200 },
   { slug: "intake-batch-completed", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "b0a65cb1e20c4f9590b1de55d5e00ae4", interactions: ["click:Completed Batch Summary"], postWait: 1200 },
   { slug: "intake-batch-duplicate", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "d7a012fde3474747852dde417de2c8b9", interactions: ["click:Duplicate Conflict"], postWait: 900 },
-  { slug: "intake-batch-exceptions", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "47ead7e413be4fee9e9c705057527299", interactions: ["click:Parser Exceptions"], postWait: 900 },
+  { slug: "intake-batch-exceptions", route: `/dashboard/upload/batch/diagnostics?ids=${BATCH_IDS}&doc=doc-b04`, reference: "47ead7e413be4fee9e9c705057527299", postWait: 1200 },
   { slug: "intake-batch-preprocess", route: `/dashboard/upload/batch?ids=${BATCH_IDS}`, reference: "08927eeb342d483198ccaa8867edcf61", interactions: ["click-inspect"], postWait: 900 },
   { slug: "intake-quarantine-inbound", route: "/dashboard/upload/exceptions", reference: "53ce72536ed4443e914ea38904c314cb", interactions: ["click:SPF / Security block"], documents: "quarantine", postWait: 900 },
   { slug: "intake-dlq", route: "/dashboard/upload/exceptions", reference: "61d73617868641558dc6db07f29ee370", documents: "quarantine", postWait: 900 },

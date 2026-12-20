@@ -582,6 +582,7 @@ function BatchDrawers(props: DrawerProps) {
     <button type="button" className="ix-btn ix-btn--secondary" onClick={close}>Close Drawer</button>
     <div className="ix-mfoot-actions">
       <button type="button" className="ix-btn ix-btn--white" disabled={!focusedRow} onClick={() => focusedRow && onRunOcr(focusedRow.id)}><MaterialIcon name="document_scanner" size={18} />Re-run OCR</button>
+      <Link className="ix-btn ix-btn--white" href={`/dashboard/upload/batch/diagnostics?ids=${rows.map((row) => row.id).join(",")}${batchName ? `&name=${encodeURIComponent(batchName)}` : ""}&doc=${encodeURIComponent(focusedRow?.id || "")}`}><MaterialIcon name="open_in_new" size={18} />Full diagnostic</Link>
       <button type="button" className="ix-btn ix-btn--primary" disabled={!focusedRow || retrying} onClick={() => focusedRow && onRetry(focusedRow.id)}><MaterialIcon name="refresh" size={18} />Retry Extraction</button>
     </div>
   </>}>
