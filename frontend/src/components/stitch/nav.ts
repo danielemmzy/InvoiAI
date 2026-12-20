@@ -26,6 +26,9 @@ export const NAV_GROUPS: { heading: string; items: NavItem[] }[] = [
     heading: "Administration",
     items: [
       { label: "Settings", href: "/dashboard/settings", icon: "settings" },
+      // Every approved Administration sidebar in the Team frames (`3a22831e…`,
+      // `9ebbbbb5…`, `80ded284…`, `f5eb939c…`) lists Team beside Settings.
+      { label: "Team", href: "/dashboard/settings/organization-access", icon: "group" },
       { label: "Billing & Usage", href: "/dashboard/billing", icon: "credit_card" },
     ],
   },

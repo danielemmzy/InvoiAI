@@ -17,6 +17,8 @@ export function ModalShell({
   children,
   onClose,
   wide,
+  widthClass,
+  variant = "dialog",
   label,
   busy,
   describedBy,
@@ -24,6 +26,10 @@ export function ModalShell({
   children: React.ReactNode;
   onClose: () => void;
   wide?: boolean;
+  /** Exact panel width, for frames transcribed from a fixed-width approved screen. */
+  widthClass?: string;
+  /** `drawer` pins the panel to the right edge full-height, as several approved frames do. */
+  variant?: "dialog" | "drawer";
   label: string;
   /** While true, Escape and the close button are ignored (an action is in flight). */
   busy?: boolean;
@@ -87,13 +93,25 @@ export function ModalShell({
 
   return (
     <div
-      className="sf-focus fixed inset-0 z-[70] flex items-start justify-center bg-surface-dim/40 backdrop-blur-[2px] p-6 overflow-y-auto"
+      className={
+        variant === "drawer"
+          ? "sf-focus fixed inset-0 z-[70] flex items-stretch justify-end bg-on-surface/20 backdrop-blur-[2px]"
+          : "sf-focus fixed inset-0 z-[70] flex items-start justify-center bg-surface-dim/40 backdrop-blur-[2px] p-6 overflow-y-auto"
+      }
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={describedBy}
     >
-      <div ref={panelRef} tabIndex={-1} className={`relative w-full ${wide ? "max-w-[1228px]" : "max-w-2xl"} bg-surface-white rounded-2xl shadow-xl my-6 outline-none`}>
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        className={
+          variant === "drawer"
+            ? "relative w-full h-full max-w-[560px] bg-surface-white shadow-[0_22px_48px_rgba(16,21,45,0.16)] flex flex-col outline-none"
+            : `relative w-full ${widthClass ?? (wide ? "max-w-[1228px]" : "max-w-2xl")} bg-surface-white rounded-2xl shadow-xl my-6 outline-none`
+        }
+      >
         <span id={titleId} className="sr-only">{label}</span>
         <button
           type="button"

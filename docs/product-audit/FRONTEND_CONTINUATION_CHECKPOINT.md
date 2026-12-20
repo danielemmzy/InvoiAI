@@ -7,32 +7,51 @@ measured state instead of re-auditing. Keep it short; the registers remain the l
 
 - Worktree: `/home/developer/invoiai-frontend-launch`
 - Branch: `feat/stitch-frontend-phase-ii`
-- Published: `e109e81` is the current remote head (pushed in Batch 5 session 2; the remote was
-  one commit behind before that push).
 - Design authority: Stitch project `2880789520122948086`; reference package
   `/home/developer/stitch-recovery/screens/` (280 screens).
 - Screens by family: Billing → `stitch/billing/`, Settings → `stitch/settings/`,
-  Payments → `stitch/payments/`, Reports → `stitch/reports/`, Integrations → `stitch/integrations/`.
+  Payments → `stitch/payments/`, Reports → `stitch/reports/`, Integrations → `stitch/integrations/`,
+  Team → `stitch/settings/` (`3a22831e`, `9ebbbbb5`, `80ded284`, `f5eb939c`).
+
+## Capture base — read this before capturing
+
+- Use `--base=http://localhost:3131` (dev server for this worktree).
+  `http://127.0.0.1:3131` is blocked as a cross-origin dev host, so the page hydrates without
+  data and every KPI renders `Not reported` — that produced one invalid frame in session 2.
+- `:3141` is a stale `next start` build of an older revision. Never capture from it.
+- Every batch-05 frame was re-captured at `localhost:3131` on the current source.
 
 ## Batch 5 — completed families
 
-| Family | Route(s) | Frames captured | Notes |
+| Family | Route(s) | Frames | Notes |
 | --- | --- | --- | --- |
-| Authentication (5 screens) | `/(auth)/*` | 5 | rebuilt on approved frames, `56c3a0a` |
-| General settings hub | `/dashboard/settings` | 1 | `55c39b9`/`e109e81`; comprehensive form moved to `/settings/organization` |
-| Payments family | `/dashboard/ap/payments` | 7 | mixed-currency grouping, shared dialogs |
+| Authentication (5) | `/(auth)/*` | 5 | `56c3a0a` |
+| General settings hub | `/dashboard/settings` | 1 | `55c39b9`/`e109e81`; full form lives at `/settings/organization` |
+| Payments | `/dashboard/ap/payments` | 7 | mixed-currency grouping, shared dialogs |
 | Reports (aging + insights) | `/dashboard/ap/aging`, `/dashboard/insights` | 10 | per-state fixtures |
 | ERP integrations | `/integrations` | 4 | retry gating preserved |
-| Billing & Usage | `/dashboard/billing` | 5 | default (`3c87f02a`), loading (`01b2cf65`), failure (`0c88a168`), enterprise-managed (`2fd5a951`), allowance exhausted (`f7c707df`, state evidence); attribution in `visual-evidence/batch-05/BILLING_ATTRIBUTION.md` |
+| Billing & Usage | `/dashboard/billing` | 5 | data-honesty rules below; attribution in `visual-evidence/batch-05/BILLING_ATTRIBUTION.md` |
+| Team, access & approval groups | `/dashboard/settings/organization-access` | 4 | members/RBAC, approval authority, invite modal, delegation drawer |
 
-## Batch 5 — remaining families (dependency-ready)
+### Team family — measured mean absolute channel difference (2560×2048)
 
-1. Team management + invitations/membership — `/dashboard/settings/organization-access`
-   (refs `3a22831e`, `9ebbbbb5`, invite modal `80ded284`, delegation drawer `f5eb939c`).
-2. Workspace switching — `/workspace` (ref `201f4dd5`).
-3. Onboarding — `/onboarding` (ref `9e2e6a75`).
-4. Settings sub-sections B5-SET-02/03/05 (`/settings/organization?section=…`,
-   `/settings/accounting`, `/settings/ap-rules`).
+| Frame | mean_abs |
+| --- | --- |
+| `team-members-rbac` | 13.99 |
+| `team-approval-authority` | 14.50 |
+| `team-invite-modal` | 48.69 |
+| `team-delegation-drawer` | 19.94 |
+
+Known, accepted deviations (reference draws an illustrative enterprise prototype):
+
+1. `team-members-rbac`: the reference's meta badge names a 32-seat enterprise org; ours reports the
+   live workspace and real membership. `Create Approval Group` is disabled because the customer API
+   exposes no approval-group contract — the position and styling are the frame's.
+2. `team-invite-modal`: the reference prefills an email and validates the org domain client-side;
+   ours starts empty and states the server-side domain policy. The modal body (eyebrow, vertical
+   role list with descriptions and capability tags, SoD guardrail, policy footer) matches.
+3. Most residual difference in the invite frame is the reference's background page (pending
+   invitation cards) which this screen does not draw.
 
 ## Billing screen — data honesty decisions (do not regress)
 
@@ -41,23 +60,21 @@ measured state instead of re-auditing. Keep it short; the registers remain the l
 - The approved frame is an illustrative enterprise prototype (`[Provisional Plan]`,
   `3,400 / 5,000`, fabricated invoice rows). Fields the billing service does not report render
   `Pending Confirmation` / `Not reported`, never an estimate.
-- No billing-history, invoice-download or payment-method contract exists in the client API
-  surface, so the cycle table states that instead of drawing past cycles.
-- Plan comparison keeps the real catalog + Stripe checkout contract (upgrade/downgrade) and the
-  cancel-at-period-end action; both are gated by what the API returns.
-- Enterprise-managed is derived from plan identity + the missing Stripe subscription row. The
+- No billing-history, invoice-download or payment-method contract exists, so the cycle table says
+  so instead of drawing past cycles.
+- Enterprise-managed is derived from plan identity + the missing Stripe subscription row; the
   deployed endpoint always returns a `usage` object, so usage counters are never treated as proof
-  of a billing record (this was corrected after reading `backend/app/routers/billing_v2.py`).
-- Self-serve upgrade/cancel are gated on `billing:manage`, held by `owner` only in
-  `backend/app/core/permissions.py`; other roles get a read-only plan view.
-- Known contract gap: `PlanCatalogEntry` carries no currency field, and the spec records
-  GBP/USD pricing as unapproved, so the price is rendered with the catalog's historical `$`.
-  Raise with backend before checkout is enabled publicly.
+  of a billing record.
+- Self-serve upgrade/cancel are gated on `billing:manage` (owner only in
+  `backend/app/core/permissions.py`); other roles get a read-only plan view.
+- Known contract gap: `PlanCatalogEntry` carries no currency field, so the price renders with the
+  catalog's historical `$`. Raise with backend before checkout is enabled publicly.
 
-## Verification receipts
+## Verification receipts (current source, before the Team commit)
 
-- At `e109e81`: type-check clean, eslint 0 errors, 79/79 unit tests, production build OK.
-- Billing batch: see `docs/product-audit/visual-evidence/batch-05/billing-*/verification.json`.
+- `npm run type-check` exit 0, `npm run lint` exit 0 (0 errors, 40 pre-existing warnings),
+  `npm test` 79/79, `npm run build` exit 0.
+- Per-frame receipts: `docs/product-audit/visual-evidence/batch-05/<frame>/verification.json`.
 
 ## Boundaries
 
@@ -66,8 +83,17 @@ measured state instead of re-auditing. Keep it short; the registers remain the l
   claimed by any screenshot in this worktree.
 - Frozen Campaign III/IV acceptance candidates are untouched (ownership register, rule 4).
 
+## Remaining ordered tasks
+
+1. Workspace switching — `/workspace` (ref `201f4dd5`).
+2. Onboarding — `/onboarding` (ref `9e2e6a75`).
+3. Settings sub-sections B5-SET-02/03/05 (`/settings/organization?section=…`,
+   `/settings/accounting`, `/settings/ap-rules`).
+4. Mobile frames for the Batch 5 families (no mobile reference exported yet — missing-design
+   register).
+
 ## Next executable action
 
-Team + invitations on `/dashboard/settings/organization-access` against refs `3a22831e` /
-`9ebbbbb5` (invite modal `80ded284`, delegation drawer `f5eb939c`), then workspace switching
-(`201f4dd5`) and onboarding (`9e2e6a75`).
+Implement the workspace-switching frame `201f4dd5` on `/workspace` using the real workspace
+contracts and the existing `stitch/` shell components, capture it at `localhost:3131`, then
+onboarding (`9e2e6a75`).

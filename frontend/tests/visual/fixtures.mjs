@@ -11,6 +11,7 @@ import * as payments from "./payments-fixtures.mjs";
 import * as integrations from "./integrations-fixtures.mjs";
 import * as reports from "./reports-fixtures.mjs";
 import * as billing from "./billing-fixtures.mjs";
+import * as team from "./team-fixtures.mjs";
 
 export const workspaceId = "local-workspace-visual";
 
@@ -245,6 +246,19 @@ export function bffRoutes(options = {}) {
       if (instructions) return send(payments.paymentInstructions());
     }
     if (path.endsWith("/auth/mfa/factors")) return send({ factors: [], aal: "aal2", step_up_fresh: true });
+    if (options.team) {
+      // Team frames read the organization-access family plus seats. A denied
+      // read is part of the contract, so `teamState: "denied"` answers 403.
+      if (options.teamState === "denied" && /\/organization-access\//.test(path)) {
+        return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ detail: "Missing permission." }) });
+      }
+      if (path.endsWith("/members")) return send(team.members);
+      if (path.endsWith("/billing/seats")) return send(team.seats);
+      if (path.endsWith("/organization-access/roles")) return send(team.roles);
+      if (path.endsWith("/organization-access/authorities")) return send(team.authorities);
+      if (path.endsWith("/organization-access/delegations")) return send(team.delegations);
+      if (path.endsWith("/organization-access/sod-rules")) return send(team.sodRules);
+    }
     if (path.endsWith("/members")) return send(members);
     if (path.endsWith("/integrations")) {
       return send([

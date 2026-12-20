@@ -33,6 +33,19 @@ export interface OrganizationRoleProfile {
   is_active: boolean;
 }
 
+/**
+ * `GET /organization-access/sod-rules` returns raw policy rows. Only the fields the
+ * customer screen reads are typed; anything else stays unknown instead of guessed.
+ */
+export interface SodRule {
+  id?: string;
+  rule_key?: string;
+  description?: string | null;
+  enabled?: boolean;
+  is_active?: boolean;
+  [key: string]: unknown;
+}
+
 export const organizationAccessApi = {
   authorities: async () => (await client.get<ApprovalAuthority[]>("/organization-access/authorities")).data,
   upsertAuthority: async (payload: Omit<ApprovalAuthority, "id" | "is_active">) =>
@@ -43,5 +56,5 @@ export const organizationAccessApi = {
   revokeDelegation: async (id: string) =>
     (await client.post(`/organization-access/delegations/${id}/revoke`)).data,
   roles: async () => (await client.get<OrganizationRoleProfile[]>("/organization-access/roles")).data,
-  sodRules: async () => (await client.get("/organization-access/sod-rules")).data,
+  sodRules: async () => (await client.get<SodRule[]>("/organization-access/sod-rules")).data,
 };
