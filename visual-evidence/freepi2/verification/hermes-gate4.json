@@ -1,0 +1,3180 @@
+[
+  {
+    "slug": "intake-settings-dialog",
+    "group": "desktop",
+    "route": "/dashboard/upload",
+    "stitch_screen_id": "13530be0a982403a98ff21d56cf47494",
+    "stitch_title": "Invoice Intake - Forwarding & Security Settings Modal",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/13530be0a982403a98ff21d56cf47494/13530be0a982403a98ff21d56cf47494.jpg",
+      "reference_original_sha256": "daeeefa34302646de7ca98e12233f56ef7c51df43d8f4304af25df887ca731cf",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2.5,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 1200,
+      "interactions": [
+        "click:Intake Settings"
+      ],
+      "first_heading": "Invoice Intake Hub",
+      "content_selector_used": ".ix-modal",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:12:33.288Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 45.552,
+      "mean_absolute_difference_0_1": 0.178636,
+      "matching_pixel_percent": {
+        "threshold_8": 48.69,
+        "threshold_16": 52.3,
+        "threshold_32": 53.7
+      },
+      "percent_pixels_over_8": 51.31,
+      "percent_pixels_over_16": 47.7,
+      "percent_pixels_over_32": 46.3,
+      "percent_pixels_over_24": 46.92,
+      "percent_pixels_over_64": 45.68,
+      "unmatched_area_px": 2427484,
+      "unmatched_area_percent": 46.3,
+      "unmatched_bbox_px": {
+        "x": 32,
+        "y": 28,
+        "width": 2480,
+        "height": 2020
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 379.231
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 138.004
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 82.851
+        }
+      ],
+      "reference_original_sha256": "daeeefa34302646de7ca98e12233f56ef7c51df43d8f4304af25df887ca731cf",
+      "normalized_reference_sha256": "760082d64d2062bf3d5f654eaa7e471372b812f9707757ad5db041b95f0a4e56",
+      "actual_screenshot_sha256": "4c823ee26f4299fcad2367ea0f1cc161c8866bf5ac849c0839ec98d6a29bad10",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "cad6094abd73095213c588dfec995352a33ad76e9e915af5b5b0652068f911aa",
+      "pixel_difference_sha256": "e85ede5d5dee66d91695b0343e15552b2fd4e38af0e4ea664b392a61c9278230",
+      "side_by_side_sha256": "b5bc585098b407a366df5f8610496517afb49411d9fc09b122d35b0857c84241",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 0,
+        "y": 2047,
+        "width": 1360,
+        "height": 1
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 54.014,
+      "mean_absolute_difference_0_1": 0.211818,
+      "matching_pixel_percent": {
+        "threshold_8": 37.37,
+        "threshold_16": 41.47,
+        "threshold_32": 43
+      },
+      "percent_pixels_over_8": 62.63,
+      "percent_pixels_over_16": 58.53,
+      "percent_pixels_over_32": 57,
+      "percent_pixels_over_24": 57.59,
+      "percent_pixels_over_64": 56.92,
+      "unmatched_area_px": 2241147,
+      "unmatched_area_percent": 57,
+      "unmatched_bbox_px": {
+        "x": 85,
+        "y": 0,
+        "width": 1363,
+        "height": 1920
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 450.896
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 163.574
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 98.207
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 3200,
+        "height": 2560
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2.5,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 0,
+        "y": 1244,
+        "width": 680,
+        "height": 841,
+        "selector": ".ix-modal"
+      },
+      "actual_dom_content_box_px": {
+        "x": 0,
+        "y": 2488,
+        "width": 1360,
+        "height": 1682
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": -512,
+        "y": 2360
+      },
+      "content_width_delta_px": -688,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-settings-dialog.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-settings-dialog.png",
+      "stitch_reference_original": "stitch-references/originals/intake-settings-dialog.jpg",
+      "overlay": "comparisons/desktop/intake-settings-dialog-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-settings-dialog-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-settings-dialog-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-rotate-confirm",
+    "group": "desktop",
+    "route": "/dashboard/settings/intake",
+    "stitch_screen_id": "a00e4a852f7e48ba8bc6cdfbd88465b3",
+    "stitch_title": "Invoice Intake - Rotate Email Address Confirmation",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/a00e4a852f7e48ba8bc6cdfbd88465b3/a00e4a852f7e48ba8bc6cdfbd88465b3.png",
+      "reference_original_sha256": "b0977013ad133b6a78c840935f1d5010d6fc3df69b5335697baa1d53b5b6ad39",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 1200,
+      "interactions": [
+        "click:Rotate Address"
+      ],
+      "first_heading": "Invoice Intake & Email Forwarding Settings",
+      "content_selector_used": ".ix-page",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:12:38.789Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 79.879,
+      "mean_absolute_difference_0_1": 0.31325,
+      "matching_pixel_percent": {
+        "threshold_8": 8.8,
+        "threshold_16": 9.99,
+        "threshold_32": 11.24
+      },
+      "percent_pixels_over_8": 91.2,
+      "percent_pixels_over_16": 90.01,
+      "percent_pixels_over_32": 88.76,
+      "percent_pixels_over_24": 89.39,
+      "percent_pixels_over_64": 87.79,
+      "unmatched_area_px": 4653329,
+      "unmatched_area_percent": 88.76,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 665.007
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 242
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 145.286
+        }
+      ],
+      "reference_original_sha256": "b0977013ad133b6a78c840935f1d5010d6fc3df69b5335697baa1d53b5b6ad39",
+      "normalized_reference_sha256": "632f351551f9259afa757f8e1558be1eeead376364afbfc2a55b221de3c00dc1",
+      "actual_screenshot_sha256": "655ee7ade7804daad0fc2a4f8fabbf6309d45a7342b3f3a470ea9eaa583e1412",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "e58dfa1e768f7978d70d101bfc7c561dbac1473a7fd53863a59d1893c95d344b",
+      "pixel_difference_sha256": "a6077edfcbdd4c50ee27d544e6eb4b2a220cdc0027e7800ce3b1d91610010cda",
+      "side_by_side_sha256": "ca2a21820c3375200a10ca66b2a0ded84e06f237c18d8ce9c649619466b05168",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1721
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 76.254,
+      "mean_absolute_difference_0_1": 0.299034,
+      "matching_pixel_percent": {
+        "threshold_8": 11.39,
+        "threshold_16": 13.22,
+        "threshold_32": 14.69
+      },
+      "percent_pixels_over_8": 88.61,
+      "percent_pixels_over_16": 86.78,
+      "percent_pixels_over_32": 85.31,
+      "percent_pixels_over_24": 85.83,
+      "percent_pixels_over_64": 84.31,
+      "unmatched_area_px": 3354703,
+      "unmatched_area_percent": 85.31,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2048,
+        "height": 1920
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 636.553
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 230.926
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 138.643
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 1707,
+        "selector": ".ix-page"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 3414
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-rotate-confirm.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-rotate-confirm.png",
+      "stitch_reference_original": "stitch-references/originals/intake-rotate-confirm.png",
+      "overlay": "comparisons/desktop/intake-rotate-confirm-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-rotate-confirm-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-rotate-confirm-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-add-domain",
+    "group": "desktop",
+    "route": "/dashboard/settings/intake",
+    "stitch_screen_id": "c320d80f0be24f8ba7adb819083506f8",
+    "stitch_title": "Invoice Intake - Add Whitelisted Domain Modal",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/c320d80f0be24f8ba7adb819083506f8/c320d80f0be24f8ba7adb819083506f8.png",
+      "reference_original_sha256": "5ef40e4f83e859e4b587f1781e831c067fca1748be884de279a9982cc14cf264",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 1200,
+      "interactions": [
+        "click:Add Allowed Domain"
+      ],
+      "first_heading": "Invoice Intake & Email Forwarding Settings",
+      "content_selector_used": ".ix-page",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:12:43.534Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 87.537,
+      "mean_absolute_difference_0_1": 0.343283,
+      "matching_pixel_percent": {
+        "threshold_8": 1.77,
+        "threshold_16": 2.72,
+        "threshold_32": 2.96
+      },
+      "percent_pixels_over_8": 98.23,
+      "percent_pixels_over_16": 97.28,
+      "percent_pixels_over_32": 97.04,
+      "percent_pixels_over_24": 97.15,
+      "percent_pixels_over_64": 96.11,
+      "unmatched_area_px": 5087945,
+      "unmatched_area_percent": 97.04,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 728.765
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 265.201
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 159.215
+        }
+      ],
+      "reference_original_sha256": "5ef40e4f83e859e4b587f1781e831c067fca1748be884de279a9982cc14cf264",
+      "normalized_reference_sha256": "64083f3cd6e09f8c4aa20b54666639645229441a623caf6ae562d491a4a85b26",
+      "actual_screenshot_sha256": "68f7ed3be801f87c1453c81608c06b3fd20ff6179b3908752663308cbf182188",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "6dae37607f47cc739c34575f107f1ef665fe6f0186fceebd85acde52f4cc0562",
+      "pixel_difference_sha256": "7369e931051f821c114aa75d6950ac5f58c00dabdd8261e36b744559657a7cdd",
+      "side_by_side_sha256": "9ef15b9050481f443a61f8f2ed7c96aedb66ededc5dc2f1067cb7c0bdbe876d2",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 0,
+        "width": 1928,
+        "height": 2048
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 86.62,
+      "mean_absolute_difference_0_1": 0.339688,
+      "matching_pixel_percent": {
+        "threshold_8": 1.95,
+        "threshold_16": 3.34,
+        "threshold_32": 3.62
+      },
+      "percent_pixels_over_8": 98.05,
+      "percent_pixels_over_16": 96.66,
+      "percent_pixels_over_32": 96.38,
+      "percent_pixels_over_24": 96.48,
+      "percent_pixels_over_64": 95.51,
+      "unmatched_area_px": 3789684,
+      "unmatched_area_percent": 96.38,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2048,
+        "height": 1920
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 723.093
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 262.321
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 157.492
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": -503.5,
+        "width": 964,
+        "height": 1707,
+        "selector": ".ix-page"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": -1007,
+        "width": 1928,
+        "height": 3414
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": -1135
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-add-domain.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-add-domain.png",
+      "stitch_reference_original": "stitch-references/originals/intake-add-domain.png",
+      "overlay": "comparisons/desktop/intake-add-domain-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-add-domain-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-add-domain-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-security-policies",
+    "group": "desktop",
+    "route": "/dashboard/settings/intake",
+    "stitch_screen_id": "7a5a84fcb53a402da99fdc0ace09ac0a",
+    "stitch_title": "Invoice Intake - Strict Domain Allowlist & SPF Security",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/7a5a84fcb53a402da99fdc0ace09ac0a/7a5a84fcb53a402da99fdc0ace09ac0a.png",
+      "reference_original_sha256": "39d7687bab13501df4ddc52cd6de7db164c8468070cad9c339d63b51bf172131",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1766",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 1200,
+      "interactions": [],
+      "first_heading": "Invoice Intake & Email Forwarding Settings",
+      "content_selector_used": ".ix-page",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:12:48.133Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 3532,
+      "total_pixels": 9041920,
+      "mean_absolute_channel_difference": 12.192,
+      "mean_absolute_difference_0_1": 0.047811,
+      "matching_pixel_percent": {
+        "threshold_8": 81.03,
+        "threshold_16": 91.87,
+        "threshold_32": 93.13
+      },
+      "percent_pixels_over_8": 18.97,
+      "percent_pixels_over_16": 8.13,
+      "percent_pixels_over_32": 6.87,
+      "percent_pixels_over_24": 7.13,
+      "percent_pixels_over_64": 5.92,
+      "unmatched_area_px": 621162,
+      "unmatched_area_percent": 6.87,
+      "unmatched_bbox_px": {
+        "x": 32,
+        "y": 28,
+        "width": 2480,
+        "height": 3430
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 101.559
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 36.962
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 22.162
+        }
+      ],
+      "reference_original_sha256": "39d7687bab13501df4ddc52cd6de7db164c8468070cad9c339d63b51bf172131",
+      "normalized_reference_sha256": "74af872034495af8cfb7eee4ba2fe502f53f6cbae8de03998139dcebb9e592c7",
+      "actual_screenshot_sha256": "ca392f998018c4f9135153030b4439c5f52634cf751587d1c197ca335fb0bef3",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 3532
+      },
+      "overlay_sha256": "1dd3cdb3dd457985e3aa1057e5da612abb317ee2f02215957a4bb2cfb4451714",
+      "pixel_difference_sha256": "8a33fdbba4d97d45303a89a533cbc454fb1588ba92af30c22985704300c1d8f3",
+      "side_by_side_sha256": "f6eab3d8577744e9537dee782a8311c14cb1df1f21cd39f2b2d33f74a14e66ed",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1766
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 3404
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 3205
+      },
+      "width": 2048,
+      "height": 3404,
+      "total_pixels": 6971392,
+      "mean_absolute_channel_difference": 13.245,
+      "mean_absolute_difference_0_1": 0.05194,
+      "matching_pixel_percent": {
+        "threshold_8": 79.67,
+        "threshold_16": 90.81,
+        "threshold_32": 92.02
+      },
+      "percent_pixels_over_8": 20.33,
+      "percent_pixels_over_16": 9.19,
+      "percent_pixels_over_32": 7.98,
+      "percent_pixels_over_24": 8.41,
+      "percent_pixels_over_64": 6.85,
+      "unmatched_area_px": 556194,
+      "unmatched_area_percent": 7.98,
+      "unmatched_bbox_px": {
+        "x": 1,
+        "y": 25,
+        "width": 2025,
+        "height": 3301
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 110.503
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 40.111
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 24.084
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 3532
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 3532
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 3532
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 1707,
+        "selector": ".ix-page"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 3414
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 3532
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-security-policies.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-security-policies.png",
+      "stitch_reference_original": "stitch-references/originals/intake-security-policies.png",
+      "overlay": "comparisons/desktop/intake-security-policies-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-security-policies-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-security-policies-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-batch-console",
+    "group": "desktop",
+    "route": "/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07&name=Batch_Nov26_Logistics.zip",
+    "stitch_screen_id": "0cf8a52d35f94da0be264f3705e794ea",
+    "stitch_title": "Invoice Intake - Active Batch Upload & OCR Ingestion",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/0cf8a52d35f94da0be264f3705e794ea/0cf8a52d35f94da0be264f3705e794ea.jpg",
+      "reference_original_sha256": "e2530330f578ced2b6aabe5f4dc03177ce3efcbf14d61addc8525ea536176860",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1218",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2.5,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 1200,
+      "interactions": [],
+      "first_heading": "Active Batch Upload & OCR Ingestion",
+      "content_selector_used": ".ix-batch",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:12:53.103Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2436,
+      "total_pixels": 6236160,
+      "mean_absolute_channel_difference": 41.45,
+      "mean_absolute_difference_0_1": 0.162551,
+      "matching_pixel_percent": {
+        "threshold_8": 77.46,
+        "threshold_16": 80.92,
+        "threshold_32": 82.24
+      },
+      "percent_pixels_over_8": 22.54,
+      "percent_pixels_over_16": 19.08,
+      "percent_pixels_over_32": 17.76,
+      "percent_pixels_over_24": 17.97,
+      "percent_pixels_over_64": 17.21,
+      "unmatched_area_px": 1107419,
+      "unmatched_area_percent": 17.76,
+      "unmatched_bbox_px": {
+        "x": 32,
+        "y": 28,
+        "width": 2528,
+        "height": 2408
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 345.799
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 125.589
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 75.353
+        }
+      ],
+      "reference_original_sha256": "e2530330f578ced2b6aabe5f4dc03177ce3efcbf14d61addc8525ea536176860",
+      "normalized_reference_sha256": "dd5449e4fdff7014b5af5b4d8181fb94de0e42cab2bf374a8461e42ecbdf2eb1",
+      "actual_screenshot_sha256": "f4456ff79b2fc4e834f56aa979c874487fb6b2b26ae76ecaeea8dcb3dfbe80a2",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2436
+      },
+      "overlay_sha256": "59b6fb4d1632c61e88ce420cbf3c641b82021cfb7e6be51f44895cc5cc6c14a1",
+      "pixel_difference_sha256": "ac94eab5a7e5041e006c79365d3a2f1636c4d5cf604480ba6efe7e6f6396d786",
+      "side_by_side_sha256": "57949b1a470781b7f1b1247742803ab6f5719a0867133e848461f074717ccd3f",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1218
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 2308
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 2109
+      },
+      "width": 2048,
+      "height": 2308,
+      "total_pixels": 4726784,
+      "mean_absolute_channel_difference": 52.065,
+      "mean_absolute_difference_0_1": 0.204175,
+      "matching_pixel_percent": {
+        "threshold_8": 73.56,
+        "threshold_16": 76.91,
+        "threshold_32": 78.29
+      },
+      "percent_pixels_over_8": 26.44,
+      "percent_pixels_over_16": 23.09,
+      "percent_pixels_over_32": 21.71,
+      "percent_pixels_over_24": 21.95,
+      "percent_pixels_over_64": 21.14,
+      "unmatched_area_px": 1026274,
+      "unmatched_area_percent": 21.71,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 7,
+        "width": 2048,
+        "height": 2301
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 433.809
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 157.697
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 94.693
+        }
+      ]
+    },
+    "valid_reference_region_metrics": {
+      "note": "Supplemental diagnostic only. The primary full-frame and page-content metrics above are unmasked. This supplemental metric excludes the recovered reference image's solid-black padding area, which is a capture/asset defect (not rendered app UI).",
+      "region_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2436
+      },
+      "width": 2560,
+      "height": 2436,
+      "total_pixels": 6236160,
+      "mean_absolute_channel_difference": 41.45,
+      "mean_absolute_difference_0_1": 0.162551,
+      "matching_pixel_percent": {
+        "threshold_8": 77.46,
+        "threshold_16": 80.92,
+        "threshold_32": 82.24
+      },
+      "percent_pixels_over_8": 22.54,
+      "percent_pixels_over_16": 19.08,
+      "percent_pixels_over_32": 17.76,
+      "percent_pixels_over_24": 17.97,
+      "percent_pixels_over_64": 17.21,
+      "unmatched_area_px": 1107419,
+      "unmatched_area_percent": 17.76,
+      "unmatched_bbox_px": {
+        "x": 32,
+        "y": 28,
+        "width": 2528,
+        "height": 2408
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 345.799
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 125.589
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 75.353
+        }
+      ]
+    },
+    "geometry": {
+      "reference_original_px": {
+        "width": 3200,
+        "height": 3045
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2852
+      },
+      "reference_aspect_matches_declared": false,
+      "reference_scale": 2.5,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2436
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 834,
+        "selector": ".ix-batch"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1668
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2436
+      },
+      "reference_black_padding_percent": 12.74
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-batch-console.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-batch-console.png",
+      "stitch_reference_original": "stitch-references/originals/intake-batch-console.jpg",
+      "overlay": "comparisons/desktop/intake-batch-console-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-batch-console-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-batch-console-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-batch-drawer",
+    "group": "desktop",
+    "route": "/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07",
+    "stitch_screen_id": "a9034ad713054b25b343dc9e78bee9a8",
+    "stitch_title": "Invoice Intake - Active Batch Upload & OCR Ingestion Drawer",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/a9034ad713054b25b343dc9e78bee9a8/a9034ad713054b25b343dc9e78bee9a8.jpg",
+      "reference_original_sha256": "6fb2849d2b865e09da582e72015d912dcc34ca5a2970f2f927dd6f4285101779",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2.5,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 900,
+      "interactions": [
+        "click:Ingestion Drawer"
+      ],
+      "first_heading": "Active Batch Upload & OCR Ingestion",
+      "content_selector_used": ".ix-batch",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:12:57.893Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 44.462,
+      "mean_absolute_difference_0_1": 0.174362,
+      "matching_pixel_percent": {
+        "threshold_8": 44.53,
+        "threshold_16": 49.81,
+        "threshold_32": 50.85
+      },
+      "percent_pixels_over_8": 55.47,
+      "percent_pixels_over_16": 50.19,
+      "percent_pixels_over_32": 49.15,
+      "percent_pixels_over_24": 49.29,
+      "percent_pixels_over_64": 48.55,
+      "unmatched_area_px": 2577035,
+      "unmatched_area_percent": 49.15,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2512,
+        "height": 2048
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 370.157
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 134.702
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 80.869
+        }
+      ],
+      "reference_original_sha256": "6fb2849d2b865e09da582e72015d912dcc34ca5a2970f2f927dd6f4285101779",
+      "normalized_reference_sha256": "e9f820fe74d9b2b4a71a4a350485dfeb0c0cd655719071bfbc00a3a3325fbf29",
+      "actual_screenshot_sha256": "ab386640dda74ed2a578eec2263a6e44ea0989f7f91738c7eb69f53c0966a704",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "d1e9163b4e9b7c55b7d64e50b47157da1df14969178092b2a1251db5f49113ea",
+      "pixel_difference_sha256": "34d164ede659e9308463ec3f5f8fa6ad1ee32b3943bc8b6f4de25e236a546116",
+      "side_by_side_sha256": "da94470a54e5e1262c9a3ccfc588711e2e9b1490ebbcd65daed0408b3af9630b",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1721
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 35.772,
+      "mean_absolute_difference_0_1": 0.140281,
+      "matching_pixel_percent": {
+        "threshold_8": 55.47,
+        "threshold_16": 62.21,
+        "threshold_32": 63.49
+      },
+      "percent_pixels_over_8": 44.53,
+      "percent_pixels_over_16": 37.79,
+      "percent_pixels_over_32": 36.51,
+      "percent_pixels_over_24": 37.1,
+      "percent_pixels_over_64": 35.89,
+      "unmatched_area_px": 1435681,
+      "unmatched_area_percent": 36.51,
+      "unmatched_bbox_px": {
+        "x": 1,
+        "y": 0,
+        "width": 2047,
+        "height": 1920
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 298.615
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 108.33
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 65.039
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 3200,
+        "height": 2560
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2.5,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 834,
+        "selector": ".ix-batch"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1668
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-batch-drawer.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-batch-drawer.png",
+      "stitch_reference_original": "stitch-references/originals/intake-batch-drawer.jpg",
+      "overlay": "comparisons/desktop/intake-batch-drawer-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-batch-drawer-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-batch-drawer-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-batch-paused",
+    "group": "desktop",
+    "route": "/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07",
+    "stitch_screen_id": "77bfaadd46f6422aa26fcc829f475474",
+    "stitch_title": "Invoice Intake - Batch Ingestion Paused & Worker Snapshot Drawer",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/77bfaadd46f6422aa26fcc829f475474/77bfaadd46f6422aa26fcc829f475474.png",
+      "reference_original_sha256": "754f4a003c958bac0a4fd3cc11dba451baf8b2183bd8398fe949a7ab5ac0f3e9",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 900,
+      "interactions": [
+        "click:Paused / Worker Snapshot"
+      ],
+      "first_heading": "Active Batch Upload & OCR Ingestion",
+      "content_selector_used": ".ix-batch",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:13:03.066Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 53.319,
+      "mean_absolute_difference_0_1": 0.209092,
+      "matching_pixel_percent": {
+        "threshold_8": 25.85,
+        "threshold_16": 37.54,
+        "threshold_32": 39.51
+      },
+      "percent_pixels_over_8": 74.15,
+      "percent_pixels_over_16": 62.46,
+      "percent_pixels_over_32": 60.49,
+      "percent_pixels_over_24": 61.07,
+      "percent_pixels_over_64": 58.39,
+      "unmatched_area_px": 3171600,
+      "unmatched_area_percent": 60.49,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2512,
+        "height": 2048
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 443.888
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 161.533
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 96.977
+        }
+      ],
+      "reference_original_sha256": "754f4a003c958bac0a4fd3cc11dba451baf8b2183bd8398fe949a7ab5ac0f3e9",
+      "normalized_reference_sha256": "e8c21a5e9c7bac2159c0951f91b810347204b27c6fc8872221395230c9e691cd",
+      "actual_screenshot_sha256": "207a0b04fa5448613628b7d1f94883a74dce717c83b5ffb6c622e3b811b01f0c",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "b707cdf6e149dc026fa786006123c27e3719aaa401d2ffff28c6f5936435975c",
+      "pixel_difference_sha256": "0ee24495534f17407658c0f2cdc1a1d8d7f77320073939765b159390f5dfd6a5",
+      "side_by_side_sha256": "239276dd71a11b734d7df66f1a7fb56080c0bc05f3637aba997b26e5f88b3868",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1721
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 47.82,
+      "mean_absolute_difference_0_1": 0.18753,
+      "matching_pixel_percent": {
+        "threshold_8": 32.19,
+        "threshold_16": 45.51,
+        "threshold_32": 47.91
+      },
+      "percent_pixels_over_8": 67.81,
+      "percent_pixels_over_16": 54.49,
+      "percent_pixels_over_32": 52.09,
+      "percent_pixels_over_24": 52.93,
+      "percent_pixels_over_64": 49.04,
+      "unmatched_area_px": 2048432,
+      "unmatched_area_percent": 52.09,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2048,
+        "height": 1920
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 399.194
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 144.818
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 86.946
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 834,
+        "selector": ".ix-batch"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1668
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-batch-paused.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-batch-paused.png",
+      "stitch_reference_original": "stitch-references/originals/intake-batch-paused.png",
+      "overlay": "comparisons/desktop/intake-batch-paused-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-batch-paused-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-batch-paused-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-batch-congestion",
+    "group": "desktop",
+    "route": "/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07",
+    "stitch_screen_id": "b98a1caf48f44478958b25056d97ad11",
+    "stitch_title": "Invoice Intake - Ingestion Rate Limit & Worker Congestion Drawer",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/b98a1caf48f44478958b25056d97ad11/b98a1caf48f44478958b25056d97ad11.png",
+      "reference_original_sha256": "3e774e2de5837c0e86996ca731494d7b1f7b6277964d81a198274b56c794619e",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 1200,
+      "interactions": [
+        "click:Exceptions (",
+        "click:Retry"
+      ],
+      "first_heading": "Active Batch Upload & OCR Ingestion",
+      "content_selector_used": ".ix-batch",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:13:31.775Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied.",
+      "Congestion drawer opened by a real 429 from the retry endpoint, not by a URL flag."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 45.427,
+      "mean_absolute_difference_0_1": 0.178145,
+      "matching_pixel_percent": {
+        "threshold_8": 41.82,
+        "threshold_16": 47.81,
+        "threshold_32": 48.92
+      },
+      "percent_pixels_over_8": 58.18,
+      "percent_pixels_over_16": 52.19,
+      "percent_pixels_over_32": 51.08,
+      "percent_pixels_over_24": 51.5,
+      "percent_pixels_over_64": 48.95,
+      "unmatched_area_px": 2678155,
+      "unmatched_area_percent": 51.08,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2512,
+        "height": 2048
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 378.189
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 137.625
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 82.624
+        }
+      ],
+      "reference_original_sha256": "3e774e2de5837c0e86996ca731494d7b1f7b6277964d81a198274b56c794619e",
+      "normalized_reference_sha256": "5c9de57a591d42a25c4118ac4183ebd74f893fc230aed64046684d771149cc73",
+      "actual_screenshot_sha256": "dda3b534bce8c049bd4441bfb41923babdad2d3eaf25205567d9945a3e35cfc6",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "e7eef4fc4e26bd725246082ce8938d009ecfcd4a17501c695760e8c7f4d83fe2",
+      "pixel_difference_sha256": "634cf7c3c26ec6af9dbea152d9951d2af62060e05de8da2f2e5e6ad487c7243b",
+      "side_by_side_sha256": "79f7f6f8369b3b242c838099f5a38ab300587c2b80e19b28e16941b5bac0871b",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 303,
+        "width": 1928,
+        "height": 1745
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 36.161,
+      "mean_absolute_difference_0_1": 0.141809,
+      "matching_pixel_percent": {
+        "threshold_8": 53.99,
+        "threshold_16": 60.15,
+        "threshold_32": 61.45
+      },
+      "percent_pixels_over_8": 46.01,
+      "percent_pixels_over_16": 39.85,
+      "percent_pixels_over_32": 38.55,
+      "percent_pixels_over_24": 39.21,
+      "percent_pixels_over_64": 35.95,
+      "unmatched_area_px": 1515805,
+      "unmatched_area_percent": 38.55,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2048,
+        "height": 1920
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 301.869
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 109.511
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 65.748
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 151.5,
+        "width": 964,
+        "height": 834,
+        "selector": ".ix-batch"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 303,
+        "width": 1928,
+        "height": 1668
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 175
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-batch-congestion.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-batch-congestion.png",
+      "stitch_reference_original": "stitch-references/originals/intake-batch-congestion.png",
+      "overlay": "comparisons/desktop/intake-batch-congestion-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-batch-congestion-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-batch-congestion-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-batch-completed",
+    "group": "desktop",
+    "route": "/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07",
+    "stitch_screen_id": "b0a65cb1e20c4f9590b1de55d5e00ae4",
+    "stitch_title": "Invoice Intake - Completed Batch Ingestion Summary & Hand-off Drawer",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/b0a65cb1e20c4f9590b1de55d5e00ae4/b0a65cb1e20c4f9590b1de55d5e00ae4.png",
+      "reference_original_sha256": "a2c241891d1fc3c4d8b6c329f3a035820cd3b19f9a0f06612f74de6937dbf4cc",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 1200,
+      "interactions": [
+        "click:Completed Batch Summary"
+      ],
+      "first_heading": "Active Batch Upload & OCR Ingestion",
+      "content_selector_used": ".ix-batch",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:13:36.941Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 44.981,
+      "mean_absolute_difference_0_1": 0.176395,
+      "matching_pixel_percent": {
+        "threshold_8": 40.93,
+        "threshold_16": 46.2,
+        "threshold_32": 48.25
+      },
+      "percent_pixels_over_8": 59.07,
+      "percent_pixels_over_16": 53.8,
+      "percent_pixels_over_32": 51.75,
+      "percent_pixels_over_24": 52.54,
+      "percent_pixels_over_64": 49.1,
+      "unmatched_area_px": 2713328,
+      "unmatched_area_percent": 51.75,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2512,
+        "height": 2048
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 374.473
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 136.273
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 81.812
+        }
+      ],
+      "reference_original_sha256": "a2c241891d1fc3c4d8b6c329f3a035820cd3b19f9a0f06612f74de6937dbf4cc",
+      "normalized_reference_sha256": "2166eeb07d14140b9717db260cd4a446d02bc57a22dc7b4c7bae259cfac3e5ec",
+      "actual_screenshot_sha256": "339857fce73e072864651be458bbe18325f3c513f9c8dd99e98eb97662db5f54",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "1ecba3a6f8c9848e93daa133e9a8671f8fa954ebf3af6ea13e9c4a6bd943b8b3",
+      "pixel_difference_sha256": "32bee2d099bce9db8e367d6e25552c73a2f8ef81f46a6e25b62dd2da593131c9",
+      "side_by_side_sha256": "6ab614eeb63c301b72f0ccf909d4be035e8f8954c9a1c4406692648b711da86e",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1721
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 36.06,
+      "mean_absolute_difference_0_1": 0.14141,
+      "matching_pixel_percent": {
+        "threshold_8": 53.98,
+        "threshold_16": 57.36,
+        "threshold_32": 60.1
+      },
+      "percent_pixels_over_8": 46.02,
+      "percent_pixels_over_16": 42.64,
+      "percent_pixels_over_32": 39.9,
+      "percent_pixels_over_24": 41.06,
+      "percent_pixels_over_64": 36.83,
+      "unmatched_area_px": 1568797,
+      "unmatched_area_percent": 39.9,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2048,
+        "height": 1920
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 301.019
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 109.202
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 65.563
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 834,
+        "selector": ".ix-batch"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1668
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-batch-completed.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-batch-completed.png",
+      "stitch_reference_original": "stitch-references/originals/intake-batch-completed.png",
+      "overlay": "comparisons/desktop/intake-batch-completed-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-batch-completed-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-batch-completed-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-batch-exceptions",
+    "group": "desktop",
+    "route": "/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07",
+    "stitch_screen_id": "47ead7e413be4fee9e9c705057527299",
+    "stitch_title": "Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/47ead7e413be4fee9e9c705057527299/47ead7e413be4fee9e9c705057527299.png",
+      "reference_original_sha256": "8bd5d69453fd2b1cae2dc7b85eb331dc7e53a2e1a086a5165e53a98f4c22f190",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 900,
+      "interactions": [
+        "click:Parser Exceptions"
+      ],
+      "first_heading": "Active Batch Upload & OCR Ingestion",
+      "content_selector_used": ".ix-batch",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:13:41.928Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 46.527,
+      "mean_absolute_difference_0_1": 0.182457,
+      "matching_pixel_percent": {
+        "threshold_8": 35.75,
+        "threshold_16": 45.81,
+        "threshold_32": 48.13
+      },
+      "percent_pixels_over_8": 64.25,
+      "percent_pixels_over_16": 54.19,
+      "percent_pixels_over_32": 51.87,
+      "percent_pixels_over_24": 52.79,
+      "percent_pixels_over_64": 48.91,
+      "unmatched_area_px": 2719347,
+      "unmatched_area_percent": 51.87,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2512,
+        "height": 2048
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 387.343
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 140.956
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 84.624
+        }
+      ],
+      "reference_original_sha256": "8bd5d69453fd2b1cae2dc7b85eb331dc7e53a2e1a086a5165e53a98f4c22f190",
+      "normalized_reference_sha256": "b6657ce6ca0e452d1dca7f83e53aef6f60d9adedf0d8bc7de6b28c158bb8d367",
+      "actual_screenshot_sha256": "b3fd266aece34b336a56629a48096cca990db9e8a1dcf3a58e9480485594d82e",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "ed2796be07123177404ecbe7fb5723cd2bf72e2f187bdc654373fea42d0d9e5b",
+      "pixel_difference_sha256": "db662fa0b77d3fe0e00bfb3189f1dea5e44b678634e0b226153f776ad8660334",
+      "side_by_side_sha256": "371a6099c35fcbd8b6485597502a19c6af5db2f8c0590d34470bff6b51061bd9",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1721
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 37.64,
+      "mean_absolute_difference_0_1": 0.147609,
+      "matching_pixel_percent": {
+        "threshold_8": 50.25,
+        "threshold_16": 57.58,
+        "threshold_32": 60.41
+      },
+      "percent_pixels_over_8": 49.75,
+      "percent_pixels_over_16": 42.42,
+      "percent_pixels_over_32": 39.59,
+      "percent_pixels_over_24": 40.88,
+      "percent_pixels_over_64": 35.88,
+      "unmatched_area_px": 1556716,
+      "unmatched_area_percent": 39.59,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2048,
+        "height": 1920
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 314.214
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 113.989
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 68.437
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 834,
+        "selector": ".ix-batch"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1668
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-batch-exceptions.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-batch-exceptions.png",
+      "stitch_reference_original": "stitch-references/originals/intake-batch-exceptions.png",
+      "overlay": "comparisons/desktop/intake-batch-exceptions-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-batch-exceptions-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-batch-exceptions-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-batch-preprocess",
+    "group": "desktop",
+    "route": "/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07",
+    "stitch_screen_id": "08927eeb342d483198ccaa8867edcf61",
+    "stitch_title": "Invoice Intake - OCR Preprocessing & De-skew Repair Modal",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/08927eeb342d483198ccaa8867edcf61/08927eeb342d483198ccaa8867edcf61.png",
+      "reference_original_sha256": "883a283aeab6a5698ce49bcc2ad13edb4a4ccea23bfae3a2b3a86d91185acdb6",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 900,
+      "interactions": [
+        "click-inspect"
+      ],
+      "first_heading": "Active Batch Upload & OCR Ingestion",
+      "content_selector_used": ".ix-batch",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:13:47.135Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 51.604,
+      "mean_absolute_difference_0_1": 0.202369,
+      "matching_pixel_percent": {
+        "threshold_8": 30.52,
+        "threshold_16": 37.78,
+        "threshold_32": 40.16
+      },
+      "percent_pixels_over_8": 69.48,
+      "percent_pixels_over_16": 62.22,
+      "percent_pixels_over_32": 59.84,
+      "percent_pixels_over_24": 60.45,
+      "percent_pixels_over_64": 53.56,
+      "unmatched_area_px": 3137489,
+      "unmatched_area_percent": 59.84,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2512,
+        "height": 2048
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 429.615
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 156.339
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 93.859
+        }
+      ],
+      "reference_original_sha256": "883a283aeab6a5698ce49bcc2ad13edb4a4ccea23bfae3a2b3a86d91185acdb6",
+      "normalized_reference_sha256": "f0a893bd31dbdd218f64e2c771240af55b9fe875423a83935ab7e78b269a1401",
+      "actual_screenshot_sha256": "d2d832edeb4edfe18629a5bc6daa6c9b6a3e2a4e97d9586c427414d2512cda57",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "311dc5672d6d4e4a87d1f1206016e566ce153b6c74848fc790291bd1a5062f5b",
+      "pixel_difference_sha256": "7a235590760535e258858f7cca1135fe9643718a607361dfbf3f2800dd4a8ff8",
+      "side_by_side_sha256": "5f2a7a25bdb19e476ec93eedae3a51db797fbcef35383fe702a4d609b70def63",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1721
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 45.303,
+      "mean_absolute_difference_0_1": 0.177659,
+      "matching_pixel_percent": {
+        "threshold_8": 39.77,
+        "threshold_16": 46.91,
+        "threshold_32": 49.71
+      },
+      "percent_pixels_over_8": 60.23,
+      "percent_pixels_over_16": 53.09,
+      "percent_pixels_over_32": 50.29,
+      "percent_pixels_over_24": 51.07,
+      "percent_pixels_over_64": 44.23,
+      "unmatched_area_px": 1977615,
+      "unmatched_area_percent": 50.29,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2048,
+        "height": 1920
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 378.182
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 137.195
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 82.369
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 834,
+        "selector": ".ix-batch"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1668
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-batch-preprocess.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-batch-preprocess.png",
+      "stitch_reference_original": "stitch-references/originals/intake-batch-preprocess.png",
+      "overlay": "comparisons/desktop/intake-batch-preprocess-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-batch-preprocess-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-batch-preprocess-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-quarantine-inbound",
+    "group": "desktop",
+    "route": "/dashboard/upload/exceptions",
+    "stitch_screen_id": "53ce72536ed4443e914ea38904c314cb",
+    "stitch_title": "Invoice Intake - Quarantine & Ingestion Exceptions Log",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/53ce72536ed4443e914ea38904c314cb/53ce72536ed4443e914ea38904c314cb.png",
+      "reference_original_sha256": "dc27adbfc1d029501c073c59483860fcb276bcfed3f61fa7bdacd9095aca30bc",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 900,
+      "interactions": [
+        "click:SPF / Security block"
+      ],
+      "first_heading": "Invoice Intake — Ingestion Quarantine & Dead-Letter Queue",
+      "content_selector_used": ".ix-page",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:13:51.429Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 11.317,
+      "mean_absolute_difference_0_1": 0.044381,
+      "matching_pixel_percent": {
+        "threshold_8": 81.62,
+        "threshold_16": 90.56,
+        "threshold_32": 93.7
+      },
+      "percent_pixels_over_8": 18.38,
+      "percent_pixels_over_16": 9.44,
+      "percent_pixels_over_32": 6.3,
+      "percent_pixels_over_24": 7.41,
+      "percent_pixels_over_64": 5.56,
+      "unmatched_area_px": 330082,
+      "unmatched_area_percent": 6.3,
+      "unmatched_bbox_px": {
+        "x": 32,
+        "y": 28,
+        "width": 2480,
+        "height": 1971
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 94.218
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 34.286
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 20.584
+        }
+      ],
+      "reference_original_sha256": "dc27adbfc1d029501c073c59483860fcb276bcfed3f61fa7bdacd9095aca30bc",
+      "normalized_reference_sha256": "c512575585fd0e68a2af14baa375fde2f94ee9cb7eca924f66791fa3b43b7eb6",
+      "actual_screenshot_sha256": "63508541b5887120161e1b2b0b154f5fdd863ee3a00d994ba4a2da4aeb995796",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "231725a17842f57dbbbfce3626a15c604bed78f53ff05e59ef4cf2f1b8021d57",
+      "pixel_difference_sha256": "0535d4e0af908d4ecbc86820543f6defd2a3ff26b783594d3674952a4d67297c",
+      "side_by_side_sha256": "c3dde0528230e6fd34410fb198b15bcc734747220a754eb356160970678369ab",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1721
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 13.164,
+      "mean_absolute_difference_0_1": 0.051625,
+      "matching_pixel_percent": {
+        "threshold_8": 73.5,
+        "threshold_16": 88.97,
+        "threshold_32": 93.04
+      },
+      "percent_pixels_over_8": 26.5,
+      "percent_pixels_over_16": 11.03,
+      "percent_pixels_over_32": 6.96,
+      "percent_pixels_over_24": 8.49,
+      "percent_pixels_over_64": 6.23,
+      "unmatched_area_px": 273699,
+      "unmatched_area_percent": 6.96,
+      "unmatched_bbox_px": {
+        "x": 2,
+        "y": 0,
+        "width": 2024,
+        "height": 1252
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 109.894
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 39.867
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 23.935
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 405,
+        "selector": ".ix-page"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 810
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-quarantine-inbound.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-quarantine-inbound.png",
+      "stitch_reference_original": "stitch-references/originals/intake-quarantine-inbound.png",
+      "overlay": "comparisons/desktop/intake-quarantine-inbound-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-quarantine-inbound-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-quarantine-inbound-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-dlq",
+    "group": "desktop",
+    "route": "/dashboard/upload/exceptions",
+    "stitch_screen_id": "61d73617868641558dc6db07f29ee370",
+    "stitch_title": "Invoice Intake - Ingestion Quarantine & Dead-Letter Queue (DLQ)",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/61d73617868641558dc6db07f29ee370/61d73617868641558dc6db07f29ee370.png",
+      "reference_original_sha256": "8d142cb0450802d82493a4bf056492703b458b7f070174145a911c99164e3d07",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1024",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 900,
+      "interactions": [],
+      "first_heading": "Invoice Intake — Ingestion Quarantine & Dead-Letter Queue",
+      "content_selector_used": ".ix-page",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:13:55.100Z"
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2048,
+      "total_pixels": 5242880,
+      "mean_absolute_channel_difference": 17.893,
+      "mean_absolute_difference_0_1": 0.070168,
+      "matching_pixel_percent": {
+        "threshold_8": 73.98,
+        "threshold_16": 82.47,
+        "threshold_32": 84.23
+      },
+      "percent_pixels_over_8": 26.02,
+      "percent_pixels_over_16": 17.53,
+      "percent_pixels_over_32": 15.77,
+      "percent_pixels_over_24": 16.34,
+      "percent_pixels_over_64": 14.52,
+      "unmatched_area_px": 826781,
+      "unmatched_area_percent": 15.77,
+      "unmatched_bbox_px": {
+        "x": 32,
+        "y": 28,
+        "width": 2478,
+        "height": 1971
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 148.961
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 54.208
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 32.544
+        }
+      ],
+      "reference_original_sha256": "8d142cb0450802d82493a4bf056492703b458b7f070174145a911c99164e3d07",
+      "normalized_reference_sha256": "4f99e66eb0b5c3f3fffd03f65226cbdc9bdc37fad234bb0080a277cfa20b4172",
+      "actual_screenshot_sha256": "9ed152061e5bad2d06826a96a0b436319cdeb59e6058ef55e231643e88bc0939",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "overlay_sha256": "1047596b9b49a798b82ab5b082aad669b0b882dee392646153388baf71bee848",
+      "pixel_difference_sha256": "132c315077d93e6ca2c293374b98367d483f535699e0f894f2d6145c5ad29bf1",
+      "side_by_side_sha256": "f6a77f5ec65ef69a33abfc9155b88bee8c4fbd4330c574ce5c9ef9ec9ee7c281",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1024
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1920
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1721
+      },
+      "width": 2048,
+      "height": 1920,
+      "total_pixels": 3932160,
+      "mean_absolute_channel_difference": 19.703,
+      "mean_absolute_difference_0_1": 0.077266,
+      "matching_pixel_percent": {
+        "threshold_8": 72.51,
+        "threshold_16": 78.98,
+        "threshold_32": 81.74
+      },
+      "percent_pixels_over_8": 27.49,
+      "percent_pixels_over_16": 21.02,
+      "percent_pixels_over_32": 18.26,
+      "percent_pixels_over_24": 19.31,
+      "percent_pixels_over_64": 16.83,
+      "unmatched_area_px": 717861,
+      "unmatched_area_percent": 18.26,
+      "unmatched_bbox_px": {
+        "x": 2,
+        "y": 0,
+        "width": 2024,
+        "height": 970
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 164.476
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 59.668
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 35.823
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2048
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 478,
+        "selector": ".ix-page"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 956
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2048
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-dlq.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-dlq.png",
+      "stitch_reference_original": "stitch-references/originals/intake-dlq.png",
+      "overlay": "comparisons/desktop/intake-dlq-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-dlq-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-dlq-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-manual-keying",
+    "group": "desktop",
+    "route": "/dashboard/document/doc-1048/manual",
+    "stitch_screen_id": "9820ddc5a2fa4fc186ec305f58810cc5",
+    "stitch_title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/9820ddc5a2fa4fc186ec305f58810cc5/9820ddc5a2fa4fc186ec305f58810cc5.png",
+      "reference_original_sha256": "48b52fae61b6932d934ad73739d7bb2a1e83ef7bfe9af1e529d8d42529285ef4",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1962",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 1400,
+      "interactions": [],
+      "first_heading": "Manual Key-From-Image Extraction Workbench",
+      "content_selector_used": ".ix-batch",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:14:00.605Z"
+    },
+    "console_errors": [],
+    "page_errors": [
+      "Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
+    ],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied.",
+      "The signed source preview is a synthetic data URL fixture standing in for the signed URL the API issues."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 3924,
+      "total_pixels": 10045440,
+      "mean_absolute_channel_difference": 27.158,
+      "mean_absolute_difference_0_1": 0.106501,
+      "matching_pixel_percent": {
+        "threshold_8": 74.91,
+        "threshold_16": 84.13,
+        "threshold_32": 85.59
+      },
+      "percent_pixels_over_8": 25.09,
+      "percent_pixels_over_16": 15.87,
+      "percent_pixels_over_32": 14.41,
+      "percent_pixels_over_24": 14.82,
+      "percent_pixels_over_64": 13.43,
+      "unmatched_area_px": 1447821,
+      "unmatched_area_percent": 14.41,
+      "unmatched_bbox_px": {
+        "x": 32,
+        "y": 28,
+        "width": 2528,
+        "height": 3820
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 226.258
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 82.292
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 49.383
+        }
+      ],
+      "reference_original_sha256": "48b52fae61b6932d934ad73739d7bb2a1e83ef7bfe9af1e529d8d42529285ef4",
+      "normalized_reference_sha256": "00c978cff0ef970681136c3ef667d32ea1af8e9e5b2fa42ab7878046664cf869",
+      "actual_screenshot_sha256": "b6d92fa02ed7dc0316973de3e5331f1cbf62451bd161544462545203e6526ca1",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 3924
+      },
+      "overlay_sha256": "37a50ab13ea0297927cb9e46d524ddad787f669d5e3e2a5f9d98fa33cc622bce",
+      "pixel_difference_sha256": "57ef11d327461ecc56176fc4bfa9fc6b076ea577d442f53427caa4e7bc645cdd",
+      "side_by_side_sha256": "28048ed4bbba20487cd99246420d132621bb53eb2c4bedc669a3c6d93ffd33e5",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1962
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 3796
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 3597
+      },
+      "width": 2048,
+      "height": 3796,
+      "total_pixels": 7774208,
+      "mean_absolute_channel_difference": 33.848,
+      "mean_absolute_difference_0_1": 0.132736,
+      "matching_pixel_percent": {
+        "threshold_8": 73.88,
+        "threshold_16": 80.37,
+        "threshold_32": 81.87
+      },
+      "percent_pixels_over_8": 26.12,
+      "percent_pixels_over_16": 19.63,
+      "percent_pixels_over_32": 18.13,
+      "percent_pixels_over_24": 18.59,
+      "percent_pixels_over_64": 17.13,
+      "unmatched_area_px": 1409505,
+      "unmatched_area_percent": 18.13,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 6,
+        "width": 2048,
+        "height": 3475
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 281.768
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 102.625
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 61.536
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 3924
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 3924
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 3924
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 1193,
+        "selector": ".ix-batch"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 2386
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 3924
+      },
+      "reference_black_padding_percent": 0.06
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-manual-keying.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-manual-keying.png",
+      "stitch_reference_original": "stitch-references/originals/intake-manual-keying.png",
+      "overlay": "comparisons/desktop/intake-manual-keying-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-manual-keying-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-manual-keying-side-by-side.png"
+    }
+  },
+  {
+    "slug": "intake-manual-keying-compact",
+    "group": "desktop",
+    "route": "/dashboard/document/doc-1048/manual",
+    "stitch_screen_id": "e4bf45b708da482082c5c84ec256094c",
+    "stitch_title": "Invoice Intake - Manual Key-From-Image Extraction Workbench",
+    "model_status": "PENDING_INDEPENDENT_REVIEW",
+    "provenance": {
+      "candidate_source_commit": "0c3b7bfeed503d5a8e1ba507653aab3d6265d880",
+      "candidate_worktree_dirty_at_capture": true,
+      "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+      "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+      "reference_image_path": "screens/e4bf45b708da482082c5c84ec256094c/e4bf45b708da482082c5c84ec256094c.png",
+      "reference_original_sha256": "e599f5f61b301ca1b5f01e65050a0cb357483ff554246526bd62b152b8f5c0d1",
+      "fixture_path": "visual-evidence/freepi2/harness/hermes-gate4.mjs",
+      "fixture_sha256": "d257a504b74867314b217075a5619ce2ab0d990a0d33833d61560dbf6a54d69f",
+      "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+    },
+    "capture": {
+      "viewport_css": "1280x1060",
+      "device_scale_factor": 2,
+      "reference_scale_from_original": 2,
+      "locale": "en-US",
+      "timezone": "UTC",
+      "reduced_motion": "reduce",
+      "fonts_ready": true,
+      "animations": "disabled",
+      "post_load_wait_ms": 1400,
+      "interactions": [],
+      "first_heading": "Manual Key-From-Image Extraction Workbench",
+      "content_selector_used": ".ix-batch",
+      "chromium_version": "159.0.8154.6",
+      "playwright_version": "1.65.2",
+      "captured_at_utc": "2026-12-20T07:14:06.402Z"
+    },
+    "console_errors": [],
+    "page_errors": [
+      "Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
+    ],
+    "expected_failed_responses": 0,
+    "discrepancies": [
+      "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+      "Gate 4 frame: measured for review; independent disposition is not implied.",
+      "The signed source preview is a synthetic data URL fixture standing in for the signed URL the API issues."
+    ],
+    "metrics": {
+      "width": 2560,
+      "height": 2120,
+      "total_pixels": 5427200,
+      "mean_absolute_channel_difference": 43.009,
+      "mean_absolute_difference_0_1": 0.168665,
+      "matching_pixel_percent": {
+        "threshold_8": 59.58,
+        "threshold_16": 75.17,
+        "threshold_32": 77.65
+      },
+      "percent_pixels_over_8": 40.42,
+      "percent_pixels_over_16": 24.83,
+      "percent_pixels_over_32": 22.35,
+      "percent_pixels_over_24": 22.74,
+      "percent_pixels_over_64": 21.5,
+      "unmatched_area_px": 1213055,
+      "unmatched_area_percent": 22.35,
+      "unmatched_bbox_px": {
+        "x": 32,
+        "y": 28,
+        "width": 2480,
+        "height": 2047
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 358.977
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 130.257
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 78.199
+        }
+      ],
+      "reference_original_sha256": "e599f5f61b301ca1b5f01e65050a0cb357483ff554246526bd62b152b8f5c0d1",
+      "normalized_reference_sha256": "d23979f77fe1f8947d72a91597d1b8cab6041aab92bab7ff241131138e4a261b",
+      "actual_screenshot_sha256": "73b14913ce406576ca0ea4bf10387e2c7adf48e1a9ce3c243dd73aade50fadc5",
+      "actual_screenshot_dimensions_px": {
+        "width": 2560,
+        "height": 2120
+      },
+      "overlay_sha256": "bbbae336870e10039e957f709311e425cf674e105b178499075afa9dcf4633df",
+      "pixel_difference_sha256": "a18249a133315d228203304be22fcf1f821abe2594107effdbc32985fa392dbc",
+      "side_by_side_sha256": "45529bb0d2a89a62e8744c5badc1a91aae953d0fb40db39768e2c9de0ecdab13",
+      "side_by_side_dimensions_px": {
+        "width": 2580,
+        "height": 1060
+      }
+    },
+    "page_content_metrics": {
+      "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+      "reference_content_box_px": {
+        "x": 512,
+        "y": 128,
+        "width": 2048,
+        "height": 1992
+      },
+      "actual_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 1793
+      },
+      "width": 2048,
+      "height": 1992,
+      "total_pixels": 4079616,
+      "mean_absolute_channel_difference": 59.213,
+      "mean_absolute_difference_0_1": 0.232209,
+      "matching_pixel_percent": {
+        "threshold_8": 51.81,
+        "threshold_16": 66.67,
+        "threshold_32": 69.34
+      },
+      "percent_pixels_over_8": 48.19,
+      "percent_pixels_over_16": 33.33,
+      "percent_pixels_over_32": 30.66,
+      "percent_pixels_over_24": 31.07,
+      "percent_pixels_over_64": 29.64,
+      "unmatched_area_px": 1250875,
+      "unmatched_area_percent": 30.66,
+      "unmatched_bbox_px": {
+        "x": 0,
+        "y": 6,
+        "width": 2000,
+        "height": 1937
+      },
+      "band_means": [
+        {
+          "band": "header",
+          "mean_absolute_channel_difference": 493.528
+        },
+        {
+          "band": "upper",
+          "mean_absolute_channel_difference": 179.533
+        },
+        {
+          "band": "lower",
+          "mean_absolute_channel_difference": 107.621
+        }
+      ]
+    },
+    "valid_reference_region_metrics": null,
+    "geometry": {
+      "reference_original_px": {
+        "width": 2560,
+        "height": 2120
+      },
+      "manifest_declared_px": {
+        "w": 2560,
+        "h": 2120
+      },
+      "reference_aspect_matches_declared": true,
+      "reference_scale": 2,
+      "comparison_dimensions_px": {
+        "width": 2560,
+        "height": 2120
+      },
+      "reference_shell": {
+        "sidebarCss": 256,
+        "headerCss": 64,
+        "detected": true
+      },
+      "actual_dom_content_box_css": {
+        "x": 278,
+        "y": 163.5,
+        "width": 964,
+        "height": 1193,
+        "selector": ".ix-batch"
+      },
+      "actual_dom_content_box_px": {
+        "x": 556,
+        "y": 327,
+        "width": 1928,
+        "height": 2386
+      },
+      "reference_shell_px": {
+        "x": 512,
+        "y": 128
+      },
+      "content_origin_delta_px": {
+        "x": 44,
+        "y": 199
+      },
+      "content_width_delta_px": -120,
+      "reference_nonblack_bbox_px": {
+        "x": 0,
+        "y": 0,
+        "width": 2560,
+        "height": 2120
+      },
+      "reference_black_padding_percent": 0
+    },
+    "artifacts": {
+      "desktop_or_mobile_screenshot": "desktop/intake-manual-keying-compact.png",
+      "stitch_reference_normalized": "stitch-references/desktop/intake-manual-keying-compact.png",
+      "stitch_reference_original": "stitch-references/originals/intake-manual-keying-compact.png",
+      "overlay": "comparisons/desktop/intake-manual-keying-compact-overlay.png",
+      "pixel_difference": "comparisons/desktop/intake-manual-keying-compact-pixel-diff.png",
+      "side_by_side": "comparisons/desktop/intake-manual-keying-compact-side-by-side.png"
+    }
+  }
+]
