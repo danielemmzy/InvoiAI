@@ -248,9 +248,17 @@ async function main() {
     page.on("pageerror", (error) => pageErrors.push(error.message));
     page.on("response", (response) => { if (response.status() >= 400) failedResponses += 1; });
     await context.addCookies([{ name: "invoiai_bff_session", value: "synthetic-not-a-session", url: BASE }]);
+    // Init scripts run in every frame, including the inert `data:` URL preview iframes the
+    // manual-keying fixture renders. Those documents have no storage, so seeding must be
+    // skipped there or the capture records a harness artefact as a page error.
     await page.addInitScript(({ workspace, user }) => {
-      localStorage.setItem("active_workspace_id", workspace.id);
-      localStorage.setItem("invoiai-store", JSON.stringify({ state: { isAuthenticated: true, user, activeWorkspace: workspace }, version: 3 }));
+      try {
+        if (!/^https?:$/.test(window.location.protocol)) return;
+        localStorage.setItem("active_workspace_id", workspace.id);
+        localStorage.setItem("invoiai-store", JSON.stringify({ state: { isAuthenticated: true, user, activeWorkspace: workspace }, version: 3 }));
+      } catch {
+        /* opaque-origin frame: nothing to seed */
+      }
     }, { workspace: WORKSPACE, user: USER });
     await page.route("**/api/bff/**", handlerFor(job));
     await page.goto(`${BASE}${job.route}`, { waitUntil: job.waitUntil || "networkidle", timeout: 45000 }).catch(() => {});
