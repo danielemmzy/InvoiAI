@@ -6,7 +6,7 @@
   "stitch_title": "03_Document_Intelligence_Correction — Populated Extraction Results",
   "model_status": "PENDING_INDEPENDENT_REVIEW",
   "provenance": {
-    "candidate_source_commit": "adbe4853cd1358bea54e7b4edc17b1344b96c672",
+    "candidate_source_commit": "2ad0c6c085643913e5a98cca3bcaf2748d2af476",
     "candidate_worktree_dirty_at_capture": true,
     "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
     "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
@@ -30,7 +30,7 @@
     "content_selector_used": ".hc-workbench",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T05:07:17.811Z"
+    "captured_at_utc": "2026-12-20T05:13:46.139Z"
   },
   "console_errors": [],
   "page_errors": [],
