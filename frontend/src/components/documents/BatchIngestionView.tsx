@@ -20,6 +20,13 @@ import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { apApi, apAutomationApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
+import {
+  classifyHandoffError,
+  handoffQueue,
+  handoffSummary,
+  uncertainIds,
+  type HandoffOutcome,
+} from "@/lib/batchHandoff";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { MaterialIcon } from "./MaterialIcon";
@@ -414,6 +421,9 @@ function BatchDrawers(props: DrawerProps) {
   const focusedRow = rows.find((row) => row.id === focused) || failed[0] || rows[0];
   const [handoffAck, setHandoffAck] = useState(false);
   const [handingOff, setHandingOff] = useState(false);
+  // A confirmed hand-off is recorded per document so a second run cannot replay it, and an
+  // unanswered attempt is never repeated automatically (see lib/batchHandoff.ts).
+  const [handoffOutcomes, setHandoffOutcomes] = useState<Record<string, HandoffOutcome>>({});
   const workspaceId = useAppStore((s) => s.activeWorkspace?.id);
   const cache = useQueryClient();
 
@@ -431,19 +441,40 @@ function BatchDrawers(props: DrawerProps) {
   const handOff = async () => {
     if (!handoffAck || handingOff) return;
     setHandingOff(true);
-    let accepted = 0;
-    let rejected = 0;
-    for (const row of readyRows) {
+    const readyIds = readyRows.map((row) => row.id);
+    const queue = handoffQueue(readyIds, handoffOutcomes);
+    const next: Record<string, HandoffOutcome> = { ...handoffOutcomes };
+    for (const id of queue) {
       try {
-        await apAutomationApi.prepare(row.id);
-        accepted += 1;
-      } catch { rejected += 1; }
+        await apAutomationApi.prepare(id);
+        next[id] = "confirmed";
+      } catch (error: unknown) {
+        next[id] = classifyHandoffError(error);
+      }
+      setHandoffOutcomes({ ...next });
+    }
+    // Authoritative readback resolves an unanswered attempt instead of blindly retrying it.
+    for (const id of uncertainIds(queue, next)) {
+      try {
+        await apApi.getStatus(id);
+        next[id] = "confirmed";
+      } catch {
+        // Still unconfirmed: held back, never replayed.
+      }
+      setHandoffOutcomes({ ...next });
     }
     setHandingOff(false);
     await cache.invalidateQueries({ queryKey: ["ap-status", workspaceId] });
-    if (accepted) toast.success(`${accepted} document${accepted === 1 ? "" : "s"} handed off to AP matching.`);
-    if (rejected) toast.error(`${rejected} document${rejected === 1 ? "" : "s"} could not be handed off. Open the document to see why.`);
+    const counts = { confirmed: 0, refused: 0, uncertain: 0 };
+    for (const id of readyIds) {
+      const outcome = next[id];
+      if (outcome) counts[outcome] += 1;
+    }
+    const { success, problem } = handoffSummary(counts);
+    if (success) toast.success(success);
+    if (problem) toast.error(problem);
   };
+  const handoffRemaining = handoffQueue(readyRows.map((row) => row.id), handoffOutcomes).length;
 
   const downloadManifest = () => {
     const header = ["voucher", "file_name", "supplier", "total_amount", "currency", "confidence", "stage"];
@@ -676,7 +707,7 @@ function BatchDrawers(props: DrawerProps) {
     <button type="button" className="ix-btn ix-btn--secondary" onClick={close}>Close</button>
     <div className="ix-mfoot-actions">
       <button type="button" className="ix-btn ix-btn--white" onClick={downloadManifest}><MaterialIcon name="download" size={18} />Download Batch Report (.csv)</button>
-      <button type="button" className="ix-btn ix-btn--primary" disabled={!handoffAck || handingOff || readyRows.length === 0} onClick={() => void handOff()} aria-busy={handingOff}>
+      <button type="button" className="ix-btn ix-btn--primary" disabled={!handoffAck || handingOff || handoffRemaining === 0} onClick={() => void handOff()} aria-busy={handingOff}>
         <MaterialIcon name={handingOff ? "progress_activity" : "arrow_forward"} size={18} />{handingOff ? "Handing off…" : `Hand-off ${readyRows.length} to Matching`}
       </button>
     </div>

@@ -41,7 +41,12 @@ function doc(id: string, state: DocState, overrides: Record<string, unknown> = {
   };
 }
 
-async function setup(page: Page, docs: Record<string, DocState>, calls: { retried: string[]; prepared: string[] }) {
+async function setup(
+  page: Page,
+  docs: Record<string, DocState>,
+  calls: { retried: string[]; prepared: string[] },
+  options: { unreadable?: string[]; prepareFails?: Record<string, "refused" | "uncertain">; apStatusFails?: string[] } = {},
+) {
   await page.context().addCookies([{ name: "invoiai_bff_session", value: "synthetic-not-a-session", url: "http://127.0.0.1:3100" }]);
   await page.addInitScript((ws) => {
     localStorage.setItem("active_workspace_id", ws.id);
@@ -60,12 +65,34 @@ async function setup(page: Page, docs: Record<string, DocState>, calls: { retrie
     else if (path.endsWith("/auth/me")) body = { user_id: "synthetic", email: "el@example.test", plan: "business", is_verified: true, onboarding_complete: true };
     else if (/\/documents\/[^/]+\/intelligence$/.test(path)) {
       const id = path.split("/documents/")[1].split("/")[0];
+      if (options.unreadable?.includes(id)) {
+        await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Status read unavailable" }) });
+        return;
+      }
       body = fixtures[id] ?? { detail: "Document not found" };
+    } else if (/\/ap\/documents\/[^/]+\/status$/.test(path)) {
+      const id = path.split("/ap/documents/")[1].split("/")[0];
+      if (options.apStatusFails?.includes(id)) {
+        await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "No AP workflow for this document" }) });
+        return;
+      }
+      body = { ap_status: "matched" };
     } else if (/\/documents\/[^/]+\/retry-processing$/.test(path)) {
       calls.retried.push(path.split("/documents/")[1].split("/")[0]);
       body = { ok: true };
     } else if (path.endsWith("/ap/documents/" + path.split("/ap/documents/")[1]) && path.includes("/prepare")) {
-      calls.prepared.push(path.split("/ap/documents/")[1].split("/")[0]);
+      const id = path.split("/ap/documents/")[1].split("/")[0];
+      calls.prepared.push(id);
+      const failure = options.prepareFails?.[id];
+      if (failure === "refused") {
+        await route.fulfill({ status: 422, contentType: "application/json", body: JSON.stringify({ detail: "Document is not ready for AP matching" }) });
+        return;
+      }
+      if (failure === "uncertain") {
+        // No response at all: the outcome of the mutation is unknown.
+        await route.abort("connectionreset");
+        return;
+      }
       body = { ok: true };
     }
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
@@ -99,7 +126,7 @@ test("shows the unresolved-failure banner only for a halted document", async ({ 
   await setup(page, { "doc-a1": "complete", "doc-a2": "failed" }, calls);
   await page.goto(`/dashboard/upload/batch/diagnostics?ids=doc-a1,doc-a2&doc=doc-a2`);
 
-  await expect(page.locator('[role="alert"].bdx-failure-banner')).toContainText("OCR extraction failed — parser exception threshold exceeded");
+  await expect(page.locator('[role="alert"].bdx-failure-banner')).toContainText("Extraction failed — the capture service reported this document as failed");
   await expect(page.locator('[role="alert"].bdx-failure-banner')).toContainText("ERR_OCR_UNREADABLE_MATRIX");
   await expect(page.locator('[role="alert"].bdx-failure-banner')).toContainText("28.4%");
   await expect(page.getByText("Required minimum")).toBeVisible();
@@ -154,4 +181,79 @@ test("mobile diagnostics remain usable without horizontal page overflow", async 
   await expect(page.getByRole("heading", { name: "Batch Intake Telemetry & Parser Diagnostics" })).toBeVisible();
   await expect(page.locator('[role="alert"].bdx-failure-banner')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("a failed status read is never presented as an OCR failure", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  await setup(page, { "doc-e1": "complete", "doc-e2": "complete" }, calls, { unreadable: ["doc-e1"] });
+  await page.goto(`/dashboard/upload/batch/diagnostics?ids=doc-e1,doc-e2&doc=doc-e1`);
+
+  // The read failure is reported as a read problem, not as a parser exception.
+  await expect(page.getByText("Status read failed — extraction state unknown")).toBeVisible();
+  await expect(page.getByText(/This is a failed status read, not an extraction failure/)).toBeVisible();
+  await expect(page.getByText(/OCR extraction failed/)).toHaveCount(0);
+  await expect(page.getByText(/parser exception threshold exceeded/)).toHaveCount(0);
+  // No parser-exception KPI count and no re-queue were fabricated.
+  await expect(page.locator(".ix-kpi", { hasText: "Parser exceptions" }).locator(".ix-kpi-value")).toHaveText("0");
+  await expect(page.getByRole("button", { name: /Retry failed document/ })).toBeDisabled();
+  expect(calls.retried).toEqual([]);
+});
+
+test("retry re-queues the failed document even when a healthy document is focused", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  await setup(page, { "doc-f1": "complete", "doc-f2": "failed" }, calls);
+  // doc-f1 (healthy) is the focused document.
+  await page.goto(`/dashboard/upload/batch/diagnostics?ids=doc-f1,doc-f2&doc=doc-f1`);
+
+  await page.getByRole("button", { name: /Retry failed document/ }).click();
+  await expect.poll(() => calls.retried).toEqual(["doc-f2"]);
+});
+
+test("a re-run never replays a confirmed hand-off and holds back an unconfirmed one", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  await setup(page, { "doc-g1": "complete", "doc-g2": "complete" }, calls, {
+    prepareFails: { "doc-g2": "uncertain" },
+    apStatusFails: ["doc-g2"],
+  });
+  await page.goto(`/dashboard/upload/batch/diagnostics?ids=doc-g1,doc-g2&doc=doc-g1`);
+
+  await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
+
+  // doc-g2 never answered: reported as unconfirmed, and it is not claimed as success.
+  await expect(page.getByText(/unconfirmed — check the document before retrying/)).toBeVisible();
+  await expect(page.getByText("1 document handed to AP matching.")).toBeVisible();
+  await expect(page.getByText("1 hand-off confirmed")).toBeVisible();
+  await expect(page.getByText("Unconfirmed", { exact: true })).toBeVisible();
+  expect(calls.prepared).toEqual(["doc-g1", "doc-g2"]);
+
+  // The queue now excludes the confirmed and the unconfirmed document.
+  await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
+  expect(calls.prepared).toEqual(["doc-g1", "doc-g2"]);
+});
+
+test("a refused hand-off stays retryable without replaying confirmed successes", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  await setup(page, { "doc-h1": "complete", "doc-h2": "complete" }, calls, { prepareFails: { "doc-h2": "refused" } });
+  await page.goto(`/dashboard/upload/batch/diagnostics?ids=doc-h1,doc-h2&doc=doc-h1`);
+
+  await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
+  await expect(page.getByText(/1 document refused by the AP endpoint/)).toBeVisible();
+  await expect(page.getByText("Refused by AP", { exact: true })).toBeVisible();
+
+  // Only the refused document remains in the queue.
+  await expect(page.getByRole("button", { name: /Send 1 ready invoice to work queue/ })).toBeEnabled();
+});
+
+test("an unconfirmed hand-off is resolved by the authoritative status readback, not by a replay", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  await setup(page, { "doc-i1": "complete", "doc-i2": "complete" }, calls, { prepareFails: { "doc-i2": "uncertain" } });
+  await page.goto(`/dashboard/upload/batch/diagnostics?ids=doc-i1,doc-i2&doc=doc-i1`);
+
+  await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
+
+  // The status read proves doc-i2 is already in the matching workflow, so it counts as confirmed
+  // and is never sent a second time.
+  await expect(page.getByText("2 documents handed to AP matching.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
+  expect(calls.prepared).toEqual(["doc-i1", "doc-i2"]);
 });

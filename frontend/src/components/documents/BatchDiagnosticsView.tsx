@@ -16,8 +16,16 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { apAutomationApi } from "@/api/ap";
+import { apApi, apAutomationApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
+import {
+  classifyHandoffError,
+  handoffQueue,
+  handoffSummary,
+  retryTargetId,
+  uncertainIds,
+  type HandoffOutcome,
+} from "@/lib/batchHandoff";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { MaterialIcon } from "./MaterialIcon";
@@ -103,6 +111,9 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   const cache = useQueryClient();
   const [retryingId, setRetryingId] = useState<string | null>(null);
   const [handingOff, setHandingOff] = useState(false);
+  // Confirmed hand-offs are recorded per document so a re-run can never replay one, and an
+  // unconfirmed attempt is held back rather than repeated. See lib/batchHandoff.ts.
+  const [outcomes, setOutcomes] = useState<Record<string, HandoffOutcome>>({});
 
   const results = useQueries({
     queries: ids.map((id) => ({
@@ -130,14 +141,19 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
     };
   }), [ids, results]);
 
-  const failed = rows.filter((row) => row.state === "failed" || row.state === "error");
+  // A failed status read is not an extraction failure: it is counted separately everywhere.
+  const readFailures = rows.filter((row) => row.state === "error");
+  const failed = rows.filter((row) => row.state === "failed");
   const ready = rows.filter((row) => row.state === "parsed");
   const active = rows.filter((row) => row.state === "queued" || row.state === "extracting");
   const pending = rows.filter((row) => row.state === "loading").length;
   const focused = rows.find((row) => row.id === focusedId) || failed[0] || rows[0];
-  // The failure banner is a real state, not the default one: only the document the
-  // read actually reports as halted may claim "execution halted".
-  const focusedFailed = focused?.state === "failed" || focused?.state === "error";
+  // The failure banner is a real state, not the default one: only a document the read actually
+  // reports as failed may claim "execution halted". An unreadable status is shown as a read
+  // problem, never as an OCR/parser failure.
+  const focusedFailed = focused?.state === "failed";
+  const focusedUnreadable = focused?.state === "error";
+  const retryTarget = retryTargetId(rows, focused?.id);
 
   const detail = useQuery({
     queryKey: ["document-intelligence", workspaceId, focused?.id],
@@ -158,6 +174,12 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   const fileName = intelligence?.document?.file_name || focused?.document?.file_name || "Document";
   const backHref = `/dashboard/upload/batch?ids=${ids.join(",")}${batchName ? `&name=${encodeURIComponent(batchName)}` : ""}`;
 
+  const retryRead = (id: string) => {
+    const index = ids.indexOf(id);
+    void results[index]?.refetch();
+    if (focused?.id === id) void detail.refetch();
+  };
+
   const retry = (id: string) => {
     setRetryingId(id);
     documentsApi.retryProcessing(id).then(
@@ -168,21 +190,52 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
 
   const handOff = useMutation({
     mutationFn: async () => {
-      let accepted = 0;
-      const rejected: string[] = [];
-      for (const row of ready) {
-        try { await apAutomationApi.prepare(row.id); accepted += 1; }
-        catch { rejected.push(row.document?.file_name || row.id); }
+      const pendingIds = handoffQueue(ready.map((row) => row.id), outcomes);
+      const next: Record<string, HandoffOutcome> = { ...outcomes };
+      for (const id of pendingIds) {
+        try {
+          await apAutomationApi.prepare(id);
+          next[id] = "confirmed";
+        } catch (error: unknown) {
+          next[id] = classifyHandoffError(error);
+        }
+        setOutcomes({ ...next });
       }
-      return { accepted, rejected };
+
+      // Authoritative readback before any retry: an unconfirmed attempt is resolved by asking the
+      // AP status read whether the document really is in the matching workflow.
+      for (const id of uncertainIds(pendingIds, next)) {
+        try {
+          await apApi.getStatus(id);
+          next[id] = "confirmed";
+        } catch {
+          // Still no authoritative answer: leave it uncertain and never replay it automatically.
+        }
+        setOutcomes({ ...next });
+      }
+
+      return next;
     },
-    onSuccess: ({ accepted, rejected }) => {
-      if (accepted) toast.success(`${accepted} document${accepted === 1 ? "" : "s"} handed to AP matching.`);
-      if (rejected.length) toast.error(`${rejected.length} document${rejected.length === 1 ? "" : "s"} were refused by the AP endpoint.`);
+    onSuccess: (next) => {
+      const counts = { confirmed: 0, refused: 0, uncertain: 0 };
+      for (const row of ready) {
+        const outcome = next[row.id];
+        if (outcome) counts[outcome] += 1;
+      }
+      const { success, problem } = handoffSummary(counts);
+      if (success) toast.success(success);
+      if (problem) toast.error(problem);
+      void cache.invalidateQueries({ queryKey: ["document-intelligence", workspaceId] });
+      void cache.invalidateQueries({ queryKey: ["ap-status", workspaceId] });
     },
     onError: (error: unknown) => toast.error(getErrorMessage(error, "The AP hand-off failed.")),
     onSettled: () => setHandingOff(false),
   });
+
+  const readyIds = ready.map((row) => row.id);
+  const queue = handoffQueue(readyIds, outcomes);
+  const unconfirmed = uncertainIds(readyIds, outcomes);
+  const confirmedHandoffs = readyIds.filter((id) => outcomes[id] === "confirmed").length;
 
   const downloadDiagnostic = () => {
     const payload = {
@@ -275,6 +328,29 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
       <p>Reading capture status for {pending} document{pending === 1 ? "" : "s"} in this batch…</p>
     </div>}
 
+    {readFailures.length > 0 && <div className="ix-notice ix-notice--blue" role="status" aria-live="polite">
+      <MaterialIcon name="cloud_off" size={16} />
+      <p>
+        Status unreadable for {readFailures.length} document{readFailures.length === 1 ? "" : "s"}. This is a failed status read, not an extraction failure — nothing was re-queued.{" "}
+        <button type="button" className="ix-btn ix-btn--white" style={{ minHeight: 28, fontSize: 12 }} onClick={() => readFailures.forEach((row) => retryRead(row.id))}><MaterialIcon name="refresh" size={14} />Retry the read</button>
+      </p>
+    </div>}
+
+    {focusedUnreadable && <section className="bdx-failure" aria-label="Unreadable document status">
+      <div className="bdx-failure-head">
+        <span className="bdx-failure-title"><MaterialIcon name="cloud_off" size={18} />Status read failed — extraction state unknown</span>
+        <span className="bdx-event">Document {focused?.id || "—"}</span>
+      </div>
+      <div className="bdx-failure-banner" role="alert">
+        <span className="bdx-failure-icon"><MaterialIcon name="sync_problem" size={22} /></span>
+        <div className="bdx-failure-copy">
+          <span className="bdx-failure-banner-title">The document status could not be read</span>
+          <p>{errorText || "The status read did not answer, so the document keeps whatever extraction state the server last confirmed."}</p>
+        </div>
+        <button type="button" className="ix-btn ix-btn--white" onClick={() => focused && retryRead(focused.id)}><MaterialIcon name="refresh" size={18} />Retry read</button>
+      </div>
+    </section>}
+
     {focusedFailed && <section className="bdx-failure" aria-label="Unresolved intake failure">
       <div className="bdx-failure-head">
         <span className="bdx-failure-title"><MaterialIcon name="warning" size={18} />Unresolved intake failure (requires AP specialist intervention)</span>
@@ -283,7 +359,7 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
       <div className="bdx-failure-banner" role="alert">
         <span className="bdx-failure-icon"><MaterialIcon name="cancel_presentation" size={22} /></span>
         <div className="bdx-failure-copy">
-          <span className="bdx-failure-banner-title">OCR extraction failed — parser exception threshold exceeded</span>
+          <span className="bdx-failure-banner-title">Extraction failed — the capture service reported this document as failed</span>
           <p>
             Capture score <strong className="bdx-figure">{percent(confidenceValue)}</strong>
             <span className="bdx-sep">•</span>
@@ -364,7 +440,7 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
       <div className="ix-card-head">
         <span className="ix-card-title">Other documents in batch ({others.length})</span>
         <span className={`ix-badge ix-badge--${failed.length ? "error" : pending || active.length ? "warning" : "success"}`}>
-          Batch stream status: {failed.length ? `${failed.length} halted` : pending || active.length ? `${pending + active.length} still processing` : "healthy"}
+          Batch stream status: {failed.length ? `${failed.length} halted` : readFailures.length ? `${readFailures.length} status read${readFailures.length === 1 ? "" : "s"} failed` : pending || active.length ? `${pending + active.length} still processing` : "healthy"}
         </span>
       </div>
       <div className="ix-itable-wrap">
@@ -401,6 +477,10 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
                   <div className="ix-row-actions">
                     <Link className="ix-btn ix-btn--white" style={{ minHeight: 28, fontSize: 12 }} href={`/dashboard/upload/batch/diagnostics?ids=${ids.join(",")}${batchName ? `&name=${encodeURIComponent(batchName)}` : ""}&doc=${encodeURIComponent(row.id)}`}>Inspect</Link>
                     {row.state === "failed" && <button type="button" className="ix-btn ix-btn--primary" style={{ minHeight: 28, fontSize: 12 }} disabled={retryingId === row.id} onClick={() => retry(row.id)}><MaterialIcon name={retryingId === row.id ? "progress_activity" : "refresh"} size={14} />{retryingId === row.id ? "Retrying…" : "Retry"}</button>}
+                    {row.state === "error" && <button type="button" className="ix-btn ix-btn--white" style={{ minHeight: 28, fontSize: 12 }} onClick={() => retryRead(row.id)}><MaterialIcon name="refresh" size={14} />Retry read</button>}
+                    {outcomes[row.id] === "confirmed" && <span className="ix-badge ix-badge--success">Handed off</span>}
+                    {outcomes[row.id] === "refused" && <span className="ix-badge ix-badge--error">Refused by AP</span>}
+                    {outcomes[row.id] === "uncertain" && <span className="ix-badge ix-badge--warning">Unconfirmed</span>}
                     {row.state === "parsed" && <Link className="ix-btn ix-btn--primary" style={{ minHeight: 28, fontSize: 12 }} href={`/dashboard/document/${encodeURIComponent(row.id)}`}>Review</Link>}
                   </div>
                 </td>
@@ -414,15 +494,17 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
     <div className="bdx-foot">
       <button type="button" className="ix-btn ix-btn--white" onClick={downloadDiagnostic}><MaterialIcon name="download_for_offline" size={18} />Download full diagnostic (.JSON)</button>
       <span className="bdx-foot-note">
-        <span className="bdx-dot" aria-hidden="true" />{failed.length} file{failed.length === 1 ? "" : "s"} {failed.length === 1 ? "requires" : "require"} action
+        <span className="bdx-dot" aria-hidden="true" />{failed.length + readFailures.length} file{failed.length + readFailures.length === 1 ? "" : "s"} {failed.length + readFailures.length === 1 ? "requires" : "require"} action
         <span className="bdx-sep">•</span>{ready.length} invoice{ready.length === 1 ? "" : "s"} validated
+        {confirmedHandoffs > 0 && <><span className="bdx-sep">•</span>{confirmedHandoffs} hand-off{confirmedHandoffs === 1 ? "" : "s"} confirmed</>}
+        {unconfirmed.length > 0 && <><span className="bdx-sep">•</span>{unconfirmed.length} hand-off unconfirmed (not retried)</>}
       </span>
       <div className="ix-mfoot-actions">
-        <button type="button" className="ix-btn ix-btn--white" disabled={!failed.length || Boolean(retryingId)} onClick={() => focused && retry(focused.id)}>
+        <button type="button" className="ix-btn ix-btn--white" disabled={!retryTarget || Boolean(retryingId)} onClick={() => retryTarget && retry(retryTarget)}>
           <MaterialIcon name={retryingId ? "progress_activity" : "sync_problem"} size={18} />Retry failed document ({failed.length})
         </button>
-        <button type="button" className="ix-btn ix-btn--primary" disabled={!ready.length || handingOff || handOff.isPending} onClick={() => { setHandingOff(true); handOff.mutate(); }} aria-busy={handingOff || handOff.isPending}>
-          <MaterialIcon name={handingOff || handOff.isPending ? "progress_activity" : "fact_check"} size={18} />Send {ready.length} ready invoice{ready.length === 1 ? "" : "s"} to work queue
+        <button type="button" className="ix-btn ix-btn--primary" disabled={!queue.length || handingOff || handOff.isPending} onClick={() => { setHandingOff(true); handOff.mutate(); }} aria-busy={handingOff || handOff.isPending}>
+          <MaterialIcon name={handingOff || handOff.isPending ? "progress_activity" : "fact_check"} size={18} />Send {queue.length} ready invoice{queue.length === 1 ? "" : "s"} to work queue
         </button>
       </div>
     </div>
