@@ -680,9 +680,8 @@ export function writeMeasurementTables(results) {
   if (only.length && fs.existsSync(jsonPath)) {
     const previousRows = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
     const bySlug = new Map(capturedRows.map((row) => [row.slug, row]));
-    const previouslyCaptured = new Set(captured);
     mergedRows = [
-      ...previousRows.filter((row) => !previouslyCaptured.has(row.slug)).map((row) => bySlug.get(row.slug) ?? row),
+      ...previousRows.map((row) => bySlug.get(row.slug) ?? row),
       ...capturedRows.filter((row) => !previousRows.some((prev) => prev.slug === row.slug)),
     ].sort((a, b) => {
       const order = jobs.findIndex((j) => j.slug === a.slug) - jobs.findIndex((j) => j.slug === b.slug);
