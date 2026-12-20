@@ -233,3 +233,30 @@ test("switching workspace never shows the previous workspace's purchase orders",
   await expect(page.getByText("PO-a", { exact: true })).toBeHidden();
   await expect(page.getByText("PO-b", { exact: true })).toBeHidden();
 });
+
+test("a receipt recorded on the PO detail page leaves the Hub aggregates fresh (no Hub-local refetch)", async ({ page }) => {
+  await signIn(page, workspaceA);
+  await mockHub(page, { rows: [po("a"), po("b"), po("c")], onReceipt: "apply" });
+
+  // Prime the aggregate cache from the Hub: three open POs, £300 committed.
+  await page.goto("/dashboard/purchase-orders", { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText("£300.00").first()).toBeVisible({ timeout: 20_000 });
+
+  // Record the receipt somewhere else entirely — the detail route, which never refetches the Hub
+  // aggregate itself. Only a correct workspace-scoped invalidation can make the Hub fresh again.
+  // Navigation is client-side so the TanStack cache survives, which is where staleness shows.
+  await page.getByRole("link", { name: "Inspect PO" }).first().click();
+  await page.waitForURL("**/dashboard/purchase-orders/a", { timeout: 20_000 });
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /^Record Goods Receipt$/ }).first().click();
+  await expect(page.getByRole("dialog", { name: /Record goods receipt/i })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /^(Post|Submit) Goods Receipt$/i }).click();
+  await expect(page.getByText(/GRN-2026-0001|Goods receipt recorded/i).first()).toBeVisible({ timeout: 20_000 });
+
+  // Back to the Hub client-side, still inside the 30s stale window: a stale cache would show £300.
+  await page.getByRole("link", { name: /Purchase Orders & Receipts/ }).first().click();
+  await page.waitForURL("**/dashboard/purchase-orders", { timeout: 20_000 });
+  await expect(page.getByText("£200.00").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("£100.00").first()).toBeVisible({ timeout: 20_000 });
+});

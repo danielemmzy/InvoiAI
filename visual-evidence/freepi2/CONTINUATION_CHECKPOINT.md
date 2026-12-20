@@ -16,7 +16,7 @@
 
 | Finding | Class | Resolution |
 | --- | --- | --- |
-| PO hub aggregates stale after a receipt | defect | `src/lib/purchaseOrderQueries.ts` workspace-scoped predicate; goods-receipt and AP workflow mutations invalidate the whole PO family (list, all-pages aggregate, detail, receipts). Never optimistic. |
+| PO hub aggregates stale after a receipt | defect | `src/lib/purchaseOrderQueries.ts` workspace-scoped predicate; goods-receipt and AP workflow mutations invalidate the whole PO family (list, all-pages aggregate, detail, receipts). Never optimistic. Proved red-green: `po-hub-freshness.spec.ts` "receipt recorded on the PO detail page" fails on the old key and passes on the fix. |
 | Offset pagination duplication/omission | defect | `src/lib/purchaseOrderPages.ts` — de-duplicate by id, stop on a changed total, bounded page budget, unique vs raw row counts, explicit incomplete reason; whole-workspace coverage requires one unchanged total **and** that many unique POs. |
 | Workspace isolation of multi-page loads | defect | React Query `signal` passed into every page request; workspace switch cancels outstanding queries before clearing cache. |
 | Read failures reported as OCR failures | defect | Distinct "status unreadable" state with "Retry read"; no re-queue, no parser-exception count, banner no longer asserts an OCR cause. |
@@ -26,7 +26,7 @@
 
 ## Next executable actions
 
-1. Publish the Batch T evidence package to the handoff repository and record the gallery URL.
+1. ~~Publish the Batch T evidence package~~ — done: handoff repo commit `8dede88`, folder `freepi2-review/`; source branch pushed to `origin` at `c12bfb1`.
 2. Remaining blockers are external: MD-01/MD-02/MD-03 (design authority), DEP-01 (organisation-wide GRN listing), MV-01 (authorized staging E2E), MV-02.
 3. Independent acceptance is Kevin's / the Lead Architect's; FreePi 2 does not self-accept.
 
