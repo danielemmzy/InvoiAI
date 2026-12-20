@@ -7,7 +7,18 @@ import { apApi, apDashboardApi } from "@/api/ap";
 import { insightsApi } from "@/api/insights";
 import { purchaseOrdersApi, type PurchaseOrderFilters, type PurchaseOrderRow } from "@/api/purchase-orders";
 import { getErrorMessage } from "@/api/client";
+import { collectPurchaseOrderPages } from "@/lib/purchaseOrderPages";
+import { isPurchaseOrderQuery } from "@/lib/purchaseOrderQueries";
 import { useAppStore } from "@/store/useAppStore";
+
+/**
+ * Refreshes every purchase-order cache in the active workspace. Any mutation that can move a PO
+ * amount, receipt status, received/outstanding quantity or PO status must call this so the
+ * workspace aggregates in the Purchase Order Hub cannot go stale.
+ */
+function invalidatePurchaseOrders(qc: ReturnType<typeof useQueryClient>, workspace: string | undefined) {
+  void qc.invalidateQueries({ predicate: (query) => isPurchaseOrderQuery(query.queryKey, workspace) });
+}
 
 /* ── Approvals ─────────────────────────────────────────────── */
 
@@ -120,28 +131,32 @@ const PO_PAGE_SIZE = 200;
 const PO_MAX_PAGES = 10;
 
 export interface WorkspacePurchaseOrders {
+  /** Unique purchase orders, de-duplicated by authoritative id. */
   items: PurchaseOrderRow[];
+  /** Workspace total last reported by the backend. */
   total: number;
-  /** True when every PO in the workspace was loaded, so aggregates cover the whole tenant. */
+  /** Rows returned across all requests, before de-duplication. */
+  rawRows: number;
+  /** True only when one unchanged total was reported and that many unique POs were loaded. */
   complete: boolean;
+  /** Why coverage is not complete; `null` when it is. */
+  incompleteReason: string | null;
 }
 
 export function useWorkspacePurchaseOrders() {
   const ws = useAppStore((s) => s.activeWorkspace?.id);
   return useQuery({
     queryKey: ["purchase-orders-all", ws],
-    queryFn: async (): Promise<WorkspacePurchaseOrders> => {
-      const first = await purchaseOrdersApi.list({ limit: PO_PAGE_SIZE, offset: 0 });
-      const items = [...first.items];
-      let page = 1;
-      while (items.length < first.total && page < PO_MAX_PAGES) {
-        const next = await purchaseOrdersApi.list({ limit: PO_PAGE_SIZE, offset: page * PO_PAGE_SIZE });
-        if (!next.items.length) break;
-        items.push(...next.items);
-        page += 1;
-      }
-      return { items, total: first.total, complete: items.length >= first.total };
-    },
+    // The key is workspace scoped, and `signal` cancels outstanding pages when this query is
+    // cancelled or the workspace changes, so a delayed answer cannot land in another workspace.
+    queryFn: ({ signal }): Promise<WorkspacePurchaseOrders> =>
+      collectPurchaseOrderPages(
+        async (offset, limit) => {
+          const page = await purchaseOrdersApi.list({ limit, offset }, signal);
+          return { items: page.items, total: page.total };
+        },
+        { pageSize: PO_PAGE_SIZE, maxPages: PO_MAX_PAGES },
+      ),
     enabled: !!ws,
     staleTime: 30_000,
   });
@@ -167,15 +182,15 @@ export function usePurchaseOrderReceipts(purchaseOrderId: string | null, enabled
   });
 }
 
-export function useCreateGoodsReceipt(purchaseOrderId: string | null) {
+export function useCreateGoodsReceipt() {
   const qc = useQueryClient();
   const ws = useAppStore((s) => s.activeWorkspace?.id);
   return useMutation({
     mutationFn: (body: import("@/api/ap").GoodsReceiptCreateInput) => apDashboardApi.createGoodsReceipt(body),
+    // Only after the mutation actually resolved: a failed or uncertain receipt must not move a
+    // financial figure, so nothing here is optimistic.
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["purchase-order-receipts", purchaseOrderId, ws] });
-      qc.invalidateQueries({ queryKey: ["purchase-order-detail", purchaseOrderId, ws] });
-      qc.invalidateQueries({ queryKey: ["purchase-orders", ws] });
+      invalidatePurchaseOrders(qc, ws);
       toast.success("Goods receipt recorded.");
     },
     onError: (e) => toast.error(getErrorMessage(e, "Could not record this goods receipt.")),

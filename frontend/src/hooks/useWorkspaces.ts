@@ -174,6 +174,9 @@ export function useSwitchWorkspace() {
       return;
     }
 
+    // Abort outstanding reads (multi-page purchase-order loads included) before the cache is
+    // dropped, so a delayed answer for the previous workspace cannot land anywhere.
+    void queryClient.cancelQueries();
     queryClient.clear();
     setActiveWorkspace(workspace);
 

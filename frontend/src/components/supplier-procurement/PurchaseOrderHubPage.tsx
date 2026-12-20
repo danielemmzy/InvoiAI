@@ -83,7 +83,7 @@ export function PurchaseOrderHubPage() {
   const totalMatched = totals.totals.matched;
   const totalCount = ordersQuery.data?.total ?? orders.length;
   const aggregatesComplete = ordersQuery.data?.complete ?? true;
-  const aggregateScope = aggregateScopeLabel(orders.length, totalCount, aggregatesComplete);
+  const aggregateScope = aggregateScopeLabel(orders.length, totalCount, aggregatesComplete, ordersQuery.data?.rawRows ?? orders.length);
   const currencyScope = currencyScopeLabel(totals.otherCurrencies);
   const displayedCount = filteredOrders.length;
 

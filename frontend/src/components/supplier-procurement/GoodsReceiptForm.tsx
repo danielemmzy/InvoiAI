@@ -109,7 +109,7 @@ export function GoodsReceiptForm({
   useEffect(() => {
     if (!externalId.current) externalId.current = `grn-${order.id}-${crypto.randomUUID()}`;
   }, [order.id]);
-  const createReceipt = useCreateGoodsReceipt(order.id);
+  const createReceipt = useCreateGoodsReceipt();
   const submitting = createReceipt.isPending;
   const phase: "form" | "validation" | "submitting" | "failure" = submitError ? "failure" : submitting ? "submitting" : summaryErrors.length ? "validation" : "form";
 

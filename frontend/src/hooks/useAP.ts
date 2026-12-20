@@ -14,6 +14,7 @@ import {
   isAPActionQuery,
   type APAction,
 } from "@/lib/ap-actions";
+import { isPurchaseOrderQuery } from "@/lib/purchaseOrderQueries";
 import {
   apApi,
   apDashboardApi,
@@ -161,7 +162,12 @@ export function useAPWorkflowAction(action: APAction) {
       toast.error(apActionError(status, fallback));
     },
     onSettled: (_result, _error, input) => {
-      void qc.invalidateQueries({ predicate: (query) => isAPActionQuery(query.queryKey, ws, input.documentId) });
+      // Purchase orders are refreshed too: matching, coding and approvals move a PO's matched
+      // amount, status and outstanding quantity, which the Purchase Order Hub aggregates over.
+      void qc.invalidateQueries({
+        predicate: (query) =>
+          isAPActionQuery(query.queryKey, ws, input.documentId) || isPurchaseOrderQuery(query.queryKey, ws),
+      });
     },
   });
   return {

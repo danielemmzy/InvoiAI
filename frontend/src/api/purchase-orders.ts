@@ -79,8 +79,9 @@ function toQuery(filters?: PurchaseOrderFilters) {
 
 // Backed by app/routers/purchase_orders.py.
 export const purchaseOrdersApi = {
-  list: async (filters?: PurchaseOrderFilters) =>
-    (await client.get<PurchaseOrderList>(`/purchase-orders${toQuery(filters)}`)).data,
+  /** `signal` lets a workspace switch abort an in-flight page instead of letting it land. */
+  list: async (filters?: PurchaseOrderFilters, signal?: AbortSignal) =>
+    (await client.get<PurchaseOrderList>(`/purchase-orders${toQuery(filters)}`, { signal })).data,
   get: async (id: string) => (await client.get<PurchaseOrderDetail>(`/purchase-orders/${id}`)).data,
   create: async (input: Partial<PurchaseOrderRow>) =>
     (await client.post<PurchaseOrderRow>("/purchase-orders", input)).data,

@@ -47,8 +47,14 @@ export function summarizePurchaseOrderTotals(orders: PurchaseOrderRow[]): Purcha
   };
 }
 
-export function aggregateScopeLabel(loaded: number, total: number, complete: boolean): string {
-  return complete ? "in this workspace" : `across ${loaded} of ${total} loaded POs`;
+/**
+ * Describes what the aggregates actually cover. `loaded` is the unique count; pass `rawRows` when
+ * the backend returned repeats so the label states how many rows were discarded by de-duplication
+ * instead of hiding the difference between unique records and raw returned rows.
+ */
+export function aggregateScopeLabel(loaded: number, total: number, complete: boolean, rawRows = loaded): string {
+  const duplicates = rawRows > loaded ? ` (${rawRows - loaded} duplicate row${rawRows - loaded === 1 ? "" : "s"} discarded)` : "";
+  return (complete ? "in this workspace" : `across ${loaded} of ${total} loaded POs`) + duplicates;
 }
 
 export function currencyScopeLabel(otherCurrencies: string[]): string {
