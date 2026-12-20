@@ -4,14 +4,14 @@
   "state": "Approved vouchers queue — default",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-20T06:24:29.590Z",
+  "generated_at": "2026-12-20T08:45:16.952Z",
   "reference": {
     "screen_id": "d30f6953f6e14f9dbdc9de938edd511b",
     "html": "../stitch-recovery/screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.html",
     "image": "../stitch-recovery/screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3146",
+    "base": "http://127.0.0.1:3155",
     "viewport_css": "1280x1937",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -54,31 +54,26 @@
       "height": false
     },
     "compared_pixel_count": 9917440,
-    "identical_pixel_count": 7030084,
-    "identical_percentage": 70.886,
-    "differing_pixel_count": 2887356,
-    "differing_percentage": 29.114,
-    "mean_absolute_channel_difference": 12.958,
-    "pixels_over_threshold_8": 1898357,
-    "pixels_over_threshold_16": 1139657,
-    "pixels_over_threshold_32": 901034,
+    "identical_pixel_count": 6951902,
+    "identical_percentage": 70.098,
+    "differing_pixel_count": 2965538,
+    "differing_percentage": 29.902,
+    "mean_absolute_channel_difference": 13.236,
+    "pixels_over_threshold_8": 2203837,
+    "pixels_over_threshold_16": 1229124,
+    "pixels_over_threshold_32": 911460,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
-        "y_from": 2261,
-        "y_to": 2584,
-        "mean_max_channel_difference": 27.15
-      },
-      {
         "y_from": 2907,
         "y_to": 3230,
-        "mean_max_channel_difference": 26.95
+        "mean_max_channel_difference": 28.06
       },
       {
-        "y_from": 646,
-        "y_to": 969,
-        "mean_max_channel_difference": 22.85
+        "y_from": 2261,
+        "y_to": 2584,
+        "mean_max_channel_difference": 24.66
       },
       {
         "y_from": 323,
@@ -86,9 +81,14 @@
         "mean_max_channel_difference": 22.46
       },
       {
+        "y_from": 646,
+        "y_to": 969,
+        "mean_max_channel_difference": 22.32
+      },
+      {
         "y_from": 969,
         "y_to": 1292,
-        "mean_max_channel_difference": 15.46
+        "mean_max_channel_difference": 18.61
       }
     ],
     "metric_definitions": {
@@ -275,7 +275,7 @@
         "x": 280,
         "y": 346,
         "width": 976,
-        "height": 140,
+        "height": 204,
         "padding": "0px",
         "background": "rgba(0, 0, 0, 0)",
         "fontSize": "14px",
@@ -286,7 +286,7 @@
         "name": "tabs",
         "found": true,
         "x": 280,
-        "y": 510,
+        "y": 574,
         "width": 976,
         "height": 100,
         "padding": "6px",
@@ -299,7 +299,7 @@
         "name": "queue-card",
         "found": true,
         "x": 280,
-        "y": 698,
+        "y": 762,
         "width": 559.33,
         "height": 876,
         "padding": "0px",
@@ -312,7 +312,7 @@
         "name": "detail-card",
         "found": true,
         "x": 863.33,
-        "y": 698,
+        "y": 762,
         "width": 392.66,
         "height": 1044.5,
         "padding": "0px",
@@ -380,7 +380,7 @@
         "dx": 0,
         "dy": -10,
         "dwidth": 744,
-        "dheight": 0,
+        "dheight": 64,
         "padding": {
           "reference": "16px",
           "application": "0px"
@@ -395,7 +395,7 @@
         "name": "tabs",
         "matched": true,
         "dx": -607.33,
-        "dy": -202,
+        "dy": -138,
         "dwidth": 631.34,
         "dheight": 13,
         "padding": {
@@ -412,7 +412,7 @@
         "name": "queue-card",
         "matched": true,
         "dx": 0,
-        "dy": 10,
+        "dy": 74,
         "dwidth": 0,
         "dheight": -84,
         "padding": {
@@ -429,7 +429,7 @@
         "name": "detail-card",
         "matched": true,
         "dx": 0,
-        "dy": 10,
+        "dy": 74,
         "dwidth": 0,
         "dheight": -136,
         "padding": {

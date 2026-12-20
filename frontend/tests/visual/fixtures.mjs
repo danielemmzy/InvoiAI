@@ -202,7 +202,7 @@ export function bffRoutes(options = {}) {
       }
     }
     if (options.payments) {
-      if (path.endsWith("/ap/payments/queue")) return send(payments.paymentQueueRows());
+      if (path.endsWith("/ap/payments/queue")) return send(payments.paymentQueueRows(options.paymentsCurrency ?? "frame"));
       const instructionEvents = path.match(/\/ap\/payments\/instructions\/([^/]+)\/events$/);
       if (instructionEvents) return send(payments.paymentInstructionEvents());
       const instructions = path.match(/\/ap\/payments\/([^/]+)\/instructions$/);

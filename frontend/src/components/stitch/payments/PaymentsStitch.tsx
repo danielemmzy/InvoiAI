@@ -19,6 +19,7 @@ import { getErrorMessage } from "@/api/client";
 import { ConfirmDialog, ModalShell, SanctionsModal } from "./payment-dialogs";
 import { Icon, STATUS_LABEL, STATUS_TONE, dateLabel, money, todayIso } from "./payment-ui";
 import { nextSortDirection, sortPaymentRows, type PaymentSortDirection, type PaymentSortKey } from "@/lib/paymentQueue";
+import { currencyScopeNote, formatCurrencyTotals, singleCurrency, totalsByCurrency } from "@/lib/paymentCurrency";
 
 type Tab = "queue" | "batches" | "history";
 type Modal = null | "sepa" | "compiling" | "sanctions" | "remittance" | "remediate" | "handoff";
@@ -112,25 +113,27 @@ export default function PaymentsStitch() {
   const reconcile = useReconcilePaymentInstruction(selectedDocId ?? "");
 
   const currencies = useMemo(() => Array.from(new Set(rows.map((r) => r.currency).filter(Boolean))) as string[], [rows]);
+  // Amounts are never added across currencies: each KPI keeps its rows and the
+  // figure is rendered per currency (see `@/lib/paymentCurrency`).
   const kpis = useMemo(() => {
-    const sum = (list: PaymentQueueRow[]) => list.reduce((t, r) => t + (r.amount ?? 0), 0);
     const by = (s: PaymentAuthorizationStatus) => rows.filter((r) => r.authorization_status === s);
     const authorized = by("authorized");
     const review = by("needs_review");
     const blocked = [...by("blocked"), ...by("override_required")];
     return {
-      authorized: { count: authorized.length, total: sum(authorized) },
-      review: { count: review.length, total: sum(review) },
-      blocked: { count: blocked.length, total: sum(blocked) },
-      total: { count: rows.length, total: sum(rows) },
+      authorized: { count: authorized.length, rows: authorized },
+      review: { count: review.length, rows: review },
+      blocked: { count: blocked.length, rows: blocked },
+      total: { count: rows.length, rows },
     };
   }, [rows]);
+  const kpiScope = currencyScopeNote(rows);
+  const totalOf = (list: PaymentQueueRow[]) => formatCurrencyTotals(list, money, ws?.currency);
   const blockedRows = useMemo(
     () => rows.filter((r) => r.authorization_status === "blocked" || r.authorization_status === "override_required"),
     [rows],
   );
   const selectedBlocked = blockedRows.find((r) => r.document_id === selected?.document_id) ?? blockedRows[0] ?? null;
-  const queueCurrency = currencies[0] ?? ws?.currency ?? "USD";
 
   function toggleChecked(id: string) {
     setChecked((prev) => {
@@ -142,6 +145,9 @@ export default function PaymentsStitch() {
   }
   const checkedRows = rows.filter((r) => checked.has(r.document_id));
   const batchRows = checkedRows.length ? checkedRows : rows.filter((r) => r.authorization_status === "authorized").slice(0, 4);
+  /** Single currency of the batch composition, or null when the selection is mixed. */
+  const batchCurrency = singleCurrency(batchRows);
+  const queueCurrency = batchCurrency ?? currencies[0] ?? ws?.currency ?? "USD";
 
   async function submitManualStatus() {
     if (!selected || !canAuthorize || schedule.isPending) return;
@@ -297,10 +303,10 @@ export default function PaymentsStitch() {
             {/* KPI strip (derived from returned queue rows) */}
             <div className="px-space-lg mb-space-lg">
               <div data-anchor="kpi-card" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
-                <KpiCard label="Ready for Instruction Batch" icon="account_balance_wallet" value={money(kpis.authorized.total, queueCurrency)} foot={`${kpis.authorized.count} authorized vouchers pending banking export`} dot />
-                <KpiCard label="Needs Review" icon="receipt_long" value={money(kpis.review.total, queueCurrency)} foot={`${kpis.review.count} vouchers require payment review`} />
-                <KpiCard label="Blocked / Override Required" icon="verified" value={money(kpis.blocked.total, queueCurrency)} foot={`${kpis.blocked.count} vouchers blocked by authorization checks`} />
-                <KpiCard label="Queue Records" icon="sync_alt" value={`${kpis.total.count} Records`} foot={`${money(kpis.total.total, queueCurrency)} total returned value`} />
+                <KpiCard label="Ready for Instruction Batch" icon="account_balance_wallet" value={totalOf(kpis.authorized.rows)} foot={`${kpis.authorized.count} authorized vouchers pending banking export${kpiScope}`} dot />
+                <KpiCard label="Needs Review" icon="receipt_long" value={totalOf(kpis.review.rows)} foot={`${kpis.review.count} vouchers require payment review`} />
+                <KpiCard label="Blocked / Override Required" icon="verified" value={totalOf(kpis.blocked.rows)} foot={`${kpis.blocked.count} vouchers blocked by authorization checks`} />
+                <KpiCard label="Queue Records" icon="sync_alt" value={`${kpis.total.count} Records`} foot={`${totalOf(kpis.total.rows)} total returned value${kpiScope}`} />
               </div>
             </div>
 
@@ -315,7 +321,7 @@ export default function PaymentsStitch() {
                 <div className="flex flex-wrap items-center gap-space-sm pr-1.5">
                   <span className="font-body-sm text-body-sm text-text-secondary">
                     Selected: <strong className="text-on-surface">{checkedRows.length}</strong> voucher{checkedRows.length === 1 ? "" : "s"}
-                    {checkedRows.length > 0 && <> ({money(checkedRows.reduce((t, r) => t + (r.amount ?? 0), 0), queueCurrency)})</>}
+                    {checkedRows.length > 0 && <> ({totalOf(checkedRows)})</>}
                   </span>
                   <Link
                     href="/dashboard/ap/payments/exceptions"
@@ -894,8 +900,12 @@ function TabButton({ active, onClick, label, count, anchor }: { active: boolean;
   );
 }
 
-function SepaBatchModal({ rows, currency, workspaceName, bankRef, setBankRef, onClose, onGenerate }: { rows: PaymentQueueRow[]; currency: string; workspaceName: string; bankRef: string; setBankRef: (v: string) => void; onClose: () => void; onGenerate: () => void }) {
-  const total = rows.reduce((t, r) => t + (r.amount ?? 0), 0);
+function SepaBatchModal({ rows, currency, workspaceName, bankRef, setBankRef, onClose, onGenerate }: { rows: PaymentQueueRow[]; currency: string | null; workspaceName: string; bankRef: string; setBankRef: (v: string) => void; onClose: () => void; onGenerate: () => void }) {
+  // A pain.001 message carries one currency, so the payload total is stated per
+  // currency instead of being summed into a single figure.
+  const totals = totalsByCurrency(rows);
+  const mixed = totals.length > 1;
+  const total = formatCurrencyTotals(rows, money);
   return (
     <ModalShell onClose={onClose} wide label="Generate SEPA Payment Instruction Batch">
       <div className="flex">
@@ -916,13 +926,16 @@ function SepaBatchModal({ rows, currency, workspaceName, bankRef, setBankRef, on
               <label className="mt-2 block font-body-sm text-body-sm text-text-secondary">Requested execution date
                 <input type="date" defaultValue={todayIso()} className="mt-1 w-full h-10 px-2 rounded-lg bg-surface-white font-body-md text-body-md text-on-surface" />
               </label>
-              <div className="mt-2 font-body-sm text-body-sm text-text-secondary">Charge bearer: SLEV / Shared · Voucher count: {rows.length} · Batch currency: {currency}</div>
+              <div className="mt-2 font-body-sm text-body-sm text-text-secondary">
+                Charge bearer: SLEV / Shared · Voucher count: {rows.length} · Batch currency:{" "}
+                {mixed ? `${totals.map((t) => t.currency).join(" + ")} (one message per currency)` : currency ?? "—"}
+              </div>
             </div>
           </div>
           <div className="border border-border-subtle rounded-xl overflow-hidden">
             <div className="p-space-md flex items-center justify-between bg-surface-container-low">
               <div className="flex items-center gap-2 font-title-md text-title-md text-on-surface"><Icon name="receipt_long" className="text-[20px]" /> Included Vouchers in Batch Payload</div>
-              <span className="font-title-sm text-title-sm text-on-surface">Total: {money(total, currency)}</span>
+              <span className="font-title-sm text-title-sm text-on-surface">Total: {total}</span>
             </div>
             <div className="overflow-x-auto sf-scroll-hide">
               <table className="w-full text-left border-collapse">

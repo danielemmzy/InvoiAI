@@ -231,7 +231,16 @@ async function main() {
     });
   }
   const appPage = await appContext.newPage();
-  await appPage.route("**/api/bff/**", bffRoutes({ permissions: frame.permissions, payments: isPayments, integrations: isIntegrations, reports: isReports }));
+  await appPage.route(
+    "**/api/bff/**",
+    bffRoutes({
+      permissions: frame.permissions,
+      payments: isPayments,
+      integrations: isIntegrations,
+      reports: isReports,
+      paymentsCurrency: frame.paymentsCurrency,
+    }),
+  );
   await appPage.goto(`${base}${frame.route}`, { waitUntil: "networkidle" }).catch(() => {});
   await settle(appPage);
   // Drive the frame into the state the approved reference draws (dialog, tab).

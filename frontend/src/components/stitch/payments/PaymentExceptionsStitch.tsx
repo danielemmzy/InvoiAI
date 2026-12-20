@@ -9,6 +9,7 @@ import { apApi, type PaymentQueueRow } from "@/api/ap";
 import { useAppStore } from "@/store/useAppStore";
 import { SanctionsModal } from "./payment-dialogs";
 import { Icon, STATUS_LABEL, STATUS_TONE_SUCCESS as STATUS_TONE, dateLabel, initials, money } from "./payment-ui";
+import { formatCurrencyTotals, isMixedCurrency, singleCurrency, totalsByCurrency } from "@/lib/paymentCurrency";
 
 /**
  * Banking Exceptions & Blocked Beneficiaries — approved Stitch frame
@@ -41,7 +42,8 @@ export default function PaymentExceptionsStitch() {
   const canRemediate = !permissions.isError && !!permissions.data?.permissions.includes("payments:authorize");
 
   const rows = useMemo(() => queue.data ?? [], [queue.data]);
-  const currency = rows.find((row) => row.currency)?.currency ?? ws?.currency ?? "USD";
+  /** Reporting currency of the returned set; null when the rows span currencies. */
+  const currency = singleCurrency(rows) ?? ws?.currency ?? "USD";
 
   const blocked = useMemo(
     () => rows.filter((row) => row.authorization_status === "blocked" || row.authorization_status === "override_required"),
@@ -49,7 +51,9 @@ export default function PaymentExceptionsStitch() {
   );
   const review = useMemo(() => rows.filter((row) => row.authorization_status === "needs_review"), [rows]);
   const ready = useMemo(() => rows.filter((row) => row.authorization_status === "authorized"), [rows]);
-  const total = (list: PaymentQueueRow[]) => list.reduce((sum, row) => sum + (row.amount ?? 0), 0);
+  // Per-currency aggregation: a lane that spans currencies shows one amount per
+  // currency rather than a cross-currency sum under a single code.
+  const total = (list: PaymentQueueRow[]) => formatCurrencyTotals(list, money, ws?.currency);
 
   const visible = useMemo(() => {
     const base = lane === "exceptions" ? blocked : lane === "ready" ? ready : rows;
@@ -64,7 +68,8 @@ export default function PaymentExceptionsStitch() {
     );
   }, [lane, blocked, ready, rows, search]);
 
-  const currencyIsMixed = new Set(rows.map((row) => row.currency ?? "")).size > 1;
+  const currencyIsMixed = isMixedCurrency(rows);
+  const currencyCodes = useMemo(() => totalsByCurrency(rows).map((group) => group.currency), [rows]);
 
   return (
     <div className="sf-frame">
@@ -117,10 +122,10 @@ export default function PaymentExceptionsStitch() {
           </div>
 
           <div data-anchor="exceptions-kpi" className="mt-space-md grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
-            <TriageCard tone="error" label="Blocked / Exceptions" icon="error_outline" value={money(total(blocked), currency)} pill={`${blocked.length} Vouchers`} foot="Requires manual AP compliance sign-off" />
-            <TriageCard tone="success" label="Ready for Batch" icon="check_circle" value={money(total(ready), currency)} pill={`${ready.length} Vouchers`} foot="Cleared payment authorization checks" />
-            <TriageCard tone="muted" label="Needs Review" icon="lock_clock" value={`${review.length} Vouchers`} pill={money(total(review), currency)} foot="Awaiting a manual review decision" />
-            <TriageCard tone="muted" label="Queue Returned" icon="account_balance" value={`${rows.length} Records`} pill={currency} foot={currencyIsMixed ? "Rows span more than one currency; no combined total is shown" : "Single reporting currency returned"} />
+            <TriageCard tone="error" label="Blocked / Exceptions" icon="error_outline" value={total(blocked)} pill={`${blocked.length} Vouchers`} foot="Requires manual AP compliance sign-off" />
+            <TriageCard tone="success" label="Ready for Batch" icon="check_circle" value={total(ready)} pill={`${ready.length} Vouchers`} foot="Cleared payment authorization checks" />
+            <TriageCard tone="muted" label="Needs Review" icon="lock_clock" value={`${review.length} Vouchers`} pill={total(review)} foot="Awaiting a manual review decision" />
+            <TriageCard tone="muted" label="Queue Returned" icon="account_balance" value={`${rows.length} Records`} pill={currencyIsMixed ? `${currencyCodes.length} currencies` : currency} foot={currencyIsMixed ? "Rows span more than one currency; no combined total is shown" : "Single reporting currency returned"} />
           </div>
 
           <div data-anchor="exceptions-lanes" className="mt-space-md flex flex-wrap items-center justify-between gap-space-sm">

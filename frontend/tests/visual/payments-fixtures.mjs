@@ -34,8 +34,16 @@ export const PAYMENT_ROWS = [
   { vendor: "Caspian Trade Partners", inv: "INV-2026-7002", due: "2026-11-26", amount: 3147.6, currency: "EUR", erp: "ERP-7002-EU", status: "override_required", reasons: ["Beneficiary bank country does not match the supplier master record"] },
 ];
 
-export function paymentQueueRows() {
-  return PAYMENT_ROWS.map((row, index) => ({
+/**
+ * Queue rows for one capture.
+ *
+ * `frame` returns the approved frame's own mixed-currency rows (EUR with one USD
+ * voucher), `single` returns the same queue settled into one currency, and
+ * `empty` returns a queue with no approved vouchers.
+ */
+export function paymentQueueRows(mode = "frame") {
+  const source = mode === "empty" ? [] : mode === "single" ? PAYMENT_ROWS.map((row) => ({ ...row, currency: "EUR" })) : PAYMENT_ROWS;
+  return source.map((row, index) => ({
     document_id: `doc-pay-${index + 1}`,
     vendor_name: row.vendor,
     amount: row.amount,
