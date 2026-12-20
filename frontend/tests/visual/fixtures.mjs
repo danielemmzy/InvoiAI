@@ -12,6 +12,7 @@ import * as integrations from "./integrations-fixtures.mjs";
 import * as reports from "./reports-fixtures.mjs";
 import * as billing from "./billing-fixtures.mjs";
 import * as team from "./team-fixtures.mjs";
+import * as workspaceFixtures from "./workspace-fixtures.mjs";
 
 export const workspaceId = "local-workspace-visual";
 
@@ -149,7 +150,18 @@ export function bffRoutes(options = {}) {
     const send = (body, status = 200) =>
       route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-    if (path.endsWith("/workspaces")) return send([{ id: workspaceId, name: "Northwind Trading Ltd", type: "business" }]);
+    if (path.endsWith("/workspaces")) {
+      // The switcher frame reads the multi-workspace state; other frames keep the
+      // single-workspace default the shell expects.
+      if (options.workspaces) {
+        if (options.workspacesState === "empty") return send([]);
+        if (options.workspacesState === "error") {
+          return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Workspace service is unavailable." }) });
+        }
+        return send(workspaceFixtures.workspaces);
+      }
+      return send([{ id: workspaceId, name: "Northwind Trading Ltd", type: "business" }]);
+    }
     if (path.endsWith("/ap/dashboard/summary")) return send(summary);
     if (path.endsWith("/ap/dashboard/invoices")) {
       const limit = Number(url.searchParams.get("limit") ?? 50);

@@ -32,6 +32,7 @@ measured state instead of re-auditing. Keep it short; the registers remain the l
 | ERP integrations | `/integrations` | 4 | retry gating preserved |
 | Billing & Usage | `/dashboard/billing` | 5 | data-honesty rules below; attribution in `visual-evidence/batch-05/BILLING_ATTRIBUTION.md` |
 | Team, access & approval groups | `/dashboard/settings/organization-access` | 4 | members/RBAC, approval authority, invite modal, delegation drawer |
+| Workspace switching | `/workspace` | 3 | default, no-workspace, read-failed (`workspace-switcher*`) |
 
 ### Team family — measured mean absolute channel difference (2560×2048)
 
@@ -83,17 +84,36 @@ Known, accepted deviations (reference draws an illustrative enterprise prototype
   claimed by any screenshot in this worktree.
 - Frozen Campaign III/IV acceptance candidates are untouched (ownership register, rule 4).
 
+### Workspace family — measured mean absolute channel difference (2560×2048)
+
+| Frame | mean_abs |
+| --- | --- |
+| `workspace-switcher` | 9.38 |
+| `workspace-switcher-empty` | 8.59 |
+| `workspace-switcher-error` | 8.17 |
+
+Route behaviour: `/workspace` renders the switcher frame; `/workspace?create=business|personal`
+renders the existing create-workspace flow (moved to `WorkspaceOnboardingFlow.tsx`). The shell's
+workspace menu gained a "Manage workspaces" entry. The old "redirect to /dashboard when the user
+already has a workspace" effect was removed — it made switching impossible.
+
+Deviation from the frame: the reference card carries a jurisdiction, VAT number, ERP connector and
+per-workspace invoice counts. The workspace contract has none of them, so the card shows name, kind,
+workspace id, slug, currency, role, plan and join date and invents nothing.
+
 ## Remaining ordered tasks
 
-1. Workspace switching — `/workspace` (ref `201f4dd5`).
-2. Onboarding — `/onboarding` (ref `9e2e6a75`).
-3. Settings sub-sections B5-SET-02/03/05 (`/settings/organization?section=…`,
-   `/settings/accounting`, `/settings/ap-rules`).
-4. Mobile frames for the Batch 5 families (no mobile reference exported yet — missing-design
+1. Settings sub-sections B5-SET-02/03/04/05 — `/dashboard/settings/organization?section=…`
+   (legacy comprehensive form, needs the approved frame), `/settings/accounting`,
+   `/settings/ap-rules`.
+2. Onboarding — **blocked**, see `MISSING_DESIGN_REGISTER.md` note on B5-ONB-01: `9e2e6a75` is an
+   illustrative enterprise SSO authentication prototype with no customer contract, not an
+   onboarding design. Needs purpose-built per-step frames from the Product Owner.
+3. Mobile frames for the Batch 5 families (no mobile reference exported yet — missing-design
    register).
 
 ## Next executable action
 
-Implement the workspace-switching frame `201f4dd5` on `/workspace` using the real workspace
-contracts and the existing `stitch/` shell components, capture it at `localhost:3131`, then
-onboarding (`9e2e6a75`).
+Take B5-SET-05: `/dashboard/settings/accounting` (chart of accounts, ref `291d30c7…`) and
+`/dashboard/settings/ap-rules` (ref `58dc1bc1…`, edit-tier modal `b663a1fd…`) — both pages already
+work on the legacy layout and need the approved frame. Capture at `localhost:3131`, batch-05.

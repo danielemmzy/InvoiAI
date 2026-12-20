@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, Check, ChevronDown, Plus, User } from "lucide-react";
+import { Building2, Check, ChevronDown, LayoutGrid, Plus, User } from "lucide-react";
 import { useWorkspaces, useSwitchWorkspace } from "@/hooks/useWorkspaces";
 import { useRouter } from "next/navigation";
 import { useAppStore } from "@/store/useAppStore";
@@ -29,6 +29,7 @@ export default function WorkspaceSwitcher() {
           {active?.id === workspace.id && <Check size={16}/>} 
         </button>)}
         <div className="workspace-menu-divider"/>
+        <button className="workspace-create-link" onClick={() => { setOpen(false); router.push("/workspace"); }}><LayoutGrid size={15}/> Manage workspaces</button>
         <button className="workspace-create-link" onClick={() => { setOpen(false); router.push("/workspace?create=business"); }}><Plus size={15}/> Create business workspace</button>
         {!data.some((w) => w.type === "personal") && <button className="workspace-create-link" onClick={() => { setOpen(false); router.push("/workspace?create=personal"); }}><Plus size={15}/> Create personal workspace</button>}
       </div>

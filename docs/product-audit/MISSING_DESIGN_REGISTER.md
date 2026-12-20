@@ -31,8 +31,26 @@ dependency-ready work.
 | B5-BIL-03 | Billing | Usage + entitlement limits | `/dashboard/billing` | `2049def5…`, `5ad4042e…`, `3f3fc6eb…`, `f7c707df…` | — | approaching limit, limit reached, usage detail |
 | B5-BIL-04 | Billing | Billing history (provisional) | `/dashboard/billing` | `0b410bbf…` | — | empty history, provisional wording |
 | B5-TEAM-01 | Membership | Team & approval groups | `/dashboard/settings/organization-access` | `3a22831e…`, `9ebbbbb5…` | — | invite modal (`80ded284…`), pending invites, revoke, permission denied, delegation drawer (`f5eb939c…`) |
-| B5-WS-01 | Workspace | Workspace & subsidiary switcher | `/workspace` | `201f4dd5…` | — | single workspace, multiple, role change |
-| B5-ONB-01 | Onboarding | Enterprise authentication & workspace onboarding | `/onboarding` | `9e2e6a75…` | — | step progress, completion, recovery |
+| ~~B5-WS-01~~ | Workspace | Workspace & subsidiary switcher | `/workspace` | `201f4dd5…` | — | **Implemented** — `workspace-switcher`, `workspace-switcher-empty`, `workspace-switcher-error` |
+| B5-ONB-01 | Onboarding | Enterprise authentication & workspace onboarding | `/onboarding` | `9e2e6a75…` | — | **Reclassified A — reference is not an onboarding design (see note)** |
+
+### B5-ONB-01 — why the reference cannot be implemented as an onboarding screen
+
+`9e2e6a75…` is watermarked **ILLUSTRATIVE PROTOTYPE** and is an *institutional access gate*: a
+corporate ID + encrypted password form, third-party SSO buttons (Okta / Azure AD SAML, Google
+Workspace OIDC), TOTP step-up, WebAuthn / FIDO2 / YubiKey enforcement, tenant access tokens
+(`ADM-9428-TX`), a manual audit stream to Datadog / Splunk, and a multi-tenant router. None of that
+is the six-step business setup our `/onboarding` wizard performs, and none of it has a customer
+contract — `backend/app` exposes no SAML, OIDC or WebAuthn endpoint, and only a static
+`sso_provider` / `sso_config` pair on the organization settings record. Sign-in and MFA are already
+delivered on the approved authentication frames (`56c3a0a`), and an approved design is locked, so
+drawing this prototype over them would fabricate capability and override accepted work.
+
+Needed from the Product Owner: a purpose-built onboarding frame per step (business identity,
+business details, workload, accounting software, invite teammates, review) plus its loading,
+validation-error, save-failure and completion states. The working six-step wizard stays on the
+pre-Stitch, token-aligned styling until that frame exists; it is functional and is not restyled
+speculatively.
 
 ## Batch 6 (category A — no approved reference exists)
 
