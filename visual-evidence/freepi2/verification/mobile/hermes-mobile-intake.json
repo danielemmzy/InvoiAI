@@ -6,14 +6,15 @@
   "stitch_title": "Mobile Invoice Upload & Intake",
   "model_status": "PENDING_INDEPENDENT_REVIEW",
   "provenance": {
-    "candidate_source_commit": "ec078eb5873496fc634f7a5bf0dd6141465db1a0",
+    "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
     "candidate_worktree_dirty_at_capture": false,
+    "dirty_check_scope": "git status excluding visual-evidence/ harness output",
     "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
     "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
     "reference_image_path": "screens/bb37b577ceca435fb95aa77298a6abd6/bb37b577ceca435fb95aa77298a6abd6.png",
     "reference_original_sha256": "5caa8a38e2c4fcd586f62e114df114a0b23e2a5408b43fc40a8776cf7d9e15d1",
     "fixture_path": "visual-evidence/freepi2/harness/hermes-gate2.mjs",
-    "fixture_sha256": "13d0fc8409b0c1c19a827cb179de283f30d69a54ac6521ad39be22a4be46a810",
+    "fixture_sha256": "6b649a16a165fdf80b73a9d51b8e4ef6ef59588184413cf198a15dd12696f235",
     "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
   },
   "capture": {
@@ -30,7 +31,7 @@
     "content_selector_used": ".hi-m-main",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T05:18:26.896Z"
+    "captured_at_utc": "2026-12-20T16:15:52.526Z"
   },
   "console_errors": [],
   "page_errors": [],

@@ -7,14 +7,15 @@
     "stitch_title": "02_Invoice_History — Search Results",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/9d11f884287c4fc1b80d8cb46d1c7c8a/9d11f884287c4fc1b80d8cb46d1c7c8a.png",
       "reference_original_sha256": "ae815ce17c2f50eff0c263481a6a4906aeb06d057c09c56c069e1529a651eb7b",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -32,7 +33,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:21:44.873Z"
+      "captured_at_utc": "2026-12-20T16:15:59.425Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -45,20 +46,20 @@
       "width": 2560,
       "height": 2048,
       "total_pixels": 5242880,
-      "mean_absolute_channel_difference": 8.044,
-      "mean_absolute_difference_0_1": 0.031544,
+      "mean_absolute_channel_difference": 8.11,
+      "mean_absolute_difference_0_1": 0.031803,
       "matching_pixel_percent": {
-        "threshold_8": 90.72,
-        "threshold_16": 93.08,
-        "threshold_32": 95.49
+        "threshold_8": 90.51,
+        "threshold_16": 92.93,
+        "threshold_32": 95.47
       },
-      "percent_pixels_over_8": 9.28,
-      "percent_pixels_over_16": 6.92,
-      "percent_pixels_over_32": 4.51,
-      "percent_pixels_over_24": 4.69,
+      "percent_pixels_over_8": 9.49,
+      "percent_pixels_over_16": 7.07,
+      "percent_pixels_over_32": 4.53,
+      "percent_pixels_over_24": 4.72,
       "percent_pixels_over_64": 3.87,
-      "unmatched_area_px": 236360,
-      "unmatched_area_percent": 4.51,
+      "unmatched_area_px": 237389,
+      "unmatched_area_percent": 4.53,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 28,
@@ -68,27 +69,27 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 66.965
+          "mean_absolute_channel_difference": 67.516
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 24.369
+          "mean_absolute_channel_difference": 24.57
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 14.63
+          "mean_absolute_channel_difference": 14.75
         }
       ],
       "reference_original_sha256": "ae815ce17c2f50eff0c263481a6a4906aeb06d057c09c56c069e1529a651eb7b",
       "normalized_reference_sha256": "3ebd43b803156716d6eff60de8def83b858ce5f615487dc0bb6c4eda197c4671",
-      "actual_screenshot_sha256": "1af9a3d533a0b26d11462240f8b94ba694d767e8578fb3d97c3c981c8afb0b7a",
+      "actual_screenshot_sha256": "b40e25862e06e9bb1f7882e796cd240e6fed662901f8029e884d3d4c63e1b33f",
       "actual_screenshot_dimensions_px": {
         "width": 2560,
         "height": 2048
       },
-      "overlay_sha256": "7d0f731fa455b88e0fb34fb41925170deacaae10b7a16c02d4e20519dc4ab947",
-      "pixel_difference_sha256": "d3e25dadd081a7e622aefd49be9b3be4009555223702b6e641f70bf127dbc91a",
-      "side_by_side_sha256": "a52ea68387b6ca4922d3c1850b411ea67f6746c664658c0803ff0354a64e3b83",
+      "overlay_sha256": "683ad0f42c08b0d36f40c2d4bb4240a9e1fccd593ed5f3910db1f324edcce25a",
+      "pixel_difference_sha256": "3f8d276ddeeb5f940007d369502edbf54b05b8ede15dbc252d90d72d6b5e160d",
+      "side_by_side_sha256": "e42d35b44080d2813896f8c31963e987b9a7e31c890f16c6234055a1da20e941",
       "side_by_side_dimensions_px": {
         "width": 2580,
         "height": 1024
@@ -111,38 +112,38 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 8.026,
-      "mean_absolute_difference_0_1": 0.031474,
+      "mean_absolute_channel_difference": 7.854,
+      "mean_absolute_difference_0_1": 0.0308,
       "matching_pixel_percent": {
-        "threshold_8": 89.94,
-        "threshold_16": 92.57,
-        "threshold_32": 95.39
+        "threshold_8": 90.7,
+        "threshold_16": 92.92,
+        "threshold_32": 95.52
       },
-      "percent_pixels_over_8": 10.06,
-      "percent_pixels_over_16": 7.43,
-      "percent_pixels_over_32": 4.61,
-      "percent_pixels_over_24": 5.02,
-      "percent_pixels_over_64": 3.94,
-      "unmatched_area_px": 183925,
-      "unmatched_area_percent": 4.61,
+      "percent_pixels_over_8": 9.3,
+      "percent_pixels_over_16": 7.08,
+      "percent_pixels_over_32": 4.48,
+      "percent_pixels_over_24": 4.93,
+      "percent_pixels_over_64": 3.79,
+      "unmatched_area_px": 178809,
+      "unmatched_area_percent": 4.48,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 14,
         "width": 2080,
-        "height": 1165
+        "height": 1319
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 66.998
+          "mean_absolute_channel_difference": 65.563
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 24.305
+          "mean_absolute_channel_difference": 23.785
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 14.592
+          "mean_absolute_channel_difference": 14.28
         }
       ]
     },
@@ -171,14 +172,14 @@
         "x": 278,
         "y": 163.5,
         "width": 964,
-        "height": 531.5,
+        "height": 600.5,
         "selector": ".hh-history"
       },
       "actual_dom_content_box_px": {
         "x": 556,
         "y": 327,
         "width": 1928,
-        "height": 1063
+        "height": 1201
       },
       "reference_shell_px": {
         "x": 480,
@@ -214,14 +215,15 @@
     "stitch_title": "02_Invoice_History — Status-Filtered Results",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/eaf2b8cf412d43f4a8d7bfcdcf24c385/eaf2b8cf412d43f4a8d7bfcdcf24c385.png",
       "reference_original_sha256": "7be16c4ca4078bb2a17581f8160339a9705cfb4f38d34e85583fe7a5696635a6",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -239,7 +241,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:21:48.943Z"
+      "captured_at_utc": "2026-12-20T16:16:05.954Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -252,20 +254,20 @@
       "width": 2560,
       "height": 2048,
       "total_pixels": 5242880,
-      "mean_absolute_channel_difference": 10.066,
-      "mean_absolute_difference_0_1": 0.039476,
+      "mean_absolute_channel_difference": 9.638,
+      "mean_absolute_difference_0_1": 0.037795,
       "matching_pixel_percent": {
-        "threshold_8": 88.41,
-        "threshold_16": 91.78,
-        "threshold_32": 94.38
+        "threshold_8": 88.51,
+        "threshold_16": 91.69,
+        "threshold_32": 94.41
       },
-      "percent_pixels_over_8": 11.59,
-      "percent_pixels_over_16": 8.22,
-      "percent_pixels_over_32": 5.62,
-      "percent_pixels_over_24": 5.87,
-      "percent_pixels_over_64": 4.79,
-      "unmatched_area_px": 294814,
-      "unmatched_area_percent": 5.62,
+      "percent_pixels_over_8": 11.49,
+      "percent_pixels_over_16": 8.31,
+      "percent_pixels_over_32": 5.59,
+      "percent_pixels_over_24": 5.84,
+      "percent_pixels_over_64": 4.71,
+      "unmatched_area_px": 293179,
+      "unmatched_area_percent": 5.59,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 28,
@@ -275,27 +277,27 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 83.804
+          "mean_absolute_channel_difference": 80.237
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 30.497
+          "mean_absolute_channel_difference": 29.199
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 18.309
+          "mean_absolute_channel_difference": 17.53
         }
       ],
       "reference_original_sha256": "7be16c4ca4078bb2a17581f8160339a9705cfb4f38d34e85583fe7a5696635a6",
       "normalized_reference_sha256": "c70ce3fbac7e1b5c921e85a0033c2caa15d65580d5485536fa0779f17c034d4a",
-      "actual_screenshot_sha256": "ef9ef700a3804a85fd7f92d7fd9e46ff7c25fcbfa3a7515942ac01d0efda795b",
+      "actual_screenshot_sha256": "f088957d63aa6c50e28651facdb5c16a1a2037212167cbfe7e543cd6746df645",
       "actual_screenshot_dimensions_px": {
         "width": 2560,
         "height": 2048
       },
-      "overlay_sha256": "99232db6f9513224a025d55aa4e0ed9f887b25ad1a1fb5c7cfd51cd5a7c7f575",
-      "pixel_difference_sha256": "228c7cb30f4d1e89a1fb65e699029b0f7e93e2209eceb8d799f241921883afcb",
-      "side_by_side_sha256": "9327d2389534ecc33746a06f45ac650cd97c7434f0320d5500ab00d3afe0f7c8",
+      "overlay_sha256": "c26548fdb2cf469c1c8280d754e6fa4386cc2e4120d5704c1e5a3ca66ead894e",
+      "pixel_difference_sha256": "ba01c8075993cacf9f16cea5f44adeca700ca8546dc7ee37336241c92a45a305",
+      "side_by_side_sha256": "c155ba875373dc2b81781206a1de412bd4c9f6587fb6cbb42036170c95b3654c",
       "side_by_side_dimensions_px": {
         "width": 2580,
         "height": 1024
@@ -318,38 +320,38 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 10.971,
-      "mean_absolute_difference_0_1": 0.043024,
+      "mean_absolute_channel_difference": 11.176,
+      "mean_absolute_difference_0_1": 0.043829,
       "matching_pixel_percent": {
-        "threshold_8": 86.24,
-        "threshold_16": 90.57,
-        "threshold_32": 93.69
+        "threshold_8": 85.81,
+        "threshold_16": 90.41,
+        "threshold_32": 93.56
       },
-      "percent_pixels_over_8": 13.76,
-      "percent_pixels_over_16": 9.43,
-      "percent_pixels_over_32": 6.31,
-      "percent_pixels_over_24": 6.94,
-      "percent_pixels_over_64": 5.38,
-      "unmatched_area_px": 251929,
-      "unmatched_area_percent": 6.31,
+      "percent_pixels_over_8": 14.19,
+      "percent_pixels_over_16": 9.59,
+      "percent_pixels_over_32": 6.44,
+      "percent_pixels_over_24": 7.15,
+      "percent_pixels_over_64": 5.46,
+      "unmatched_area_px": 257186,
+      "unmatched_area_percent": 6.44,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 14,
         "width": 2080,
-        "height": 1482
+        "height": 1540
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 91.586
+          "mean_absolute_channel_difference": 93.299
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 33.225
+          "mean_absolute_channel_difference": 33.846
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 19.948
+          "mean_absolute_channel_difference": 20.321
         }
       ]
     },
@@ -378,14 +380,14 @@
         "x": 278,
         "y": 163.5,
         "width": 964,
-        "height": 630.5,
+        "height": 699.5,
         "selector": ".hh-history"
       },
       "actual_dom_content_box_px": {
         "x": 556,
         "y": 327,
         "width": 1928,
-        "height": 1261
+        "height": 1399
       },
       "reference_shell_px": {
         "x": 480,
@@ -421,14 +423,15 @@
     "stitch_title": "02_Invoice_History — Date-Range Filtered Results",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/355faba8a50141b6bbb5e3b7e5c12195/355faba8a50141b6bbb5e3b7e5c12195.png",
       "reference_original_sha256": "d454787429389ed0a861439732dc25ab221d753d9c83d0adf0ab050ceffcf58c",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -446,7 +449,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:21:52.963Z"
+      "captured_at_utc": "2026-12-20T16:16:12.974Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -459,20 +462,20 @@
       "width": 2560,
       "height": 2048,
       "total_pixels": 5242880,
-      "mean_absolute_channel_difference": 10.92,
-      "mean_absolute_difference_0_1": 0.042824,
+      "mean_absolute_channel_difference": 10.91,
+      "mean_absolute_difference_0_1": 0.042785,
       "matching_pixel_percent": {
-        "threshold_8": 86.37,
-        "threshold_16": 90.73,
-        "threshold_32": 93.84
+        "threshold_8": 85.72,
+        "threshold_16": 90.52,
+        "threshold_32": 93.67
       },
-      "percent_pixels_over_8": 13.63,
-      "percent_pixels_over_16": 9.27,
-      "percent_pixels_over_32": 6.16,
-      "percent_pixels_over_24": 6.38,
-      "percent_pixels_over_64": 5.28,
-      "unmatched_area_px": 322777,
-      "unmatched_area_percent": 6.16,
+      "percent_pixels_over_8": 14.28,
+      "percent_pixels_over_16": 9.48,
+      "percent_pixels_over_32": 6.33,
+      "percent_pixels_over_24": 6.56,
+      "percent_pixels_over_64": 5.39,
+      "unmatched_area_px": 331632,
+      "unmatched_area_percent": 6.33,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 28,
@@ -482,27 +485,27 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 90.912
+          "mean_absolute_channel_difference": 90.83
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 33.083
+          "mean_absolute_channel_difference": 33.053
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 19.862
+          "mean_absolute_channel_difference": 19.844
         }
       ],
       "reference_original_sha256": "d454787429389ed0a861439732dc25ab221d753d9c83d0adf0ab050ceffcf58c",
       "normalized_reference_sha256": "f4b4ea3eead07bb2310d12424ca5bea1602aa3479e7eedc7a8e489b511188e32",
-      "actual_screenshot_sha256": "81cc67ce561cf1d76b956922e4f139018105509472581534f24a94816c6e4808",
+      "actual_screenshot_sha256": "8b97a2a06179268ac816a170572771159303c8d906680d656181839cf4bc7348",
       "actual_screenshot_dimensions_px": {
         "width": 2560,
         "height": 2048
       },
-      "overlay_sha256": "033a4370af04cf4807be05ba9223d3f893ffcb6dde8a8541bf4c5adfdcb409a5",
-      "pixel_difference_sha256": "22b31f747cf66be95722d47b7cc0aca37b5dee3fff771b47f93eda2bc1598059",
-      "side_by_side_sha256": "a57ba9e58fd547bfd3184a8ed7b493905874f96b417618c9d380ee6e6619d81f",
+      "overlay_sha256": "4ea50ab535b708284824f0980d02c667af1914a576977f865fbdf4dc520cd215",
+      "pixel_difference_sha256": "d84bc5b75871f2fd7e418c343341dc7ea7278b70cf4c45715a83fab77203211e",
+      "side_by_side_sha256": "33054f023d7565111b215bd5ced78f72366365719b74da5d6f4463d4216a8703",
       "side_by_side_dimensions_px": {
         "width": 2580,
         "height": 1024
@@ -525,38 +528,38 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 12.156,
-      "mean_absolute_difference_0_1": 0.047671,
+      "mean_absolute_channel_difference": 12.362,
+      "mean_absolute_difference_0_1": 0.048478,
       "matching_pixel_percent": {
-        "threshold_8": 83.12,
-        "threshold_16": 89.01,
-        "threshold_32": 92.93
+        "threshold_8": 82.73,
+        "threshold_16": 88.83,
+        "threshold_32": 92.76
       },
-      "percent_pixels_over_8": 16.88,
-      "percent_pixels_over_16": 10.99,
-      "percent_pixels_over_32": 7.07,
-      "percent_pixels_over_24": 7.77,
-      "percent_pixels_over_64": 6.01,
-      "unmatched_area_px": 282192,
-      "unmatched_area_percent": 7.07,
+      "percent_pixels_over_8": 17.27,
+      "percent_pixels_over_16": 11.17,
+      "percent_pixels_over_32": 7.24,
+      "percent_pixels_over_24": 8.06,
+      "percent_pixels_over_64": 6.13,
+      "unmatched_area_px": 288975,
+      "unmatched_area_percent": 7.24,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 14,
         "width": 2080,
-        "height": 1652
+        "height": 1761
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 101.477
+          "mean_absolute_channel_difference": 103.194
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 36.814
+          "mean_absolute_channel_difference": 37.436
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 22.102
+          "mean_absolute_channel_difference": 22.476
         }
       ]
     },
@@ -585,14 +588,14 @@
         "x": 278,
         "y": 163.5,
         "width": 964,
-        "height": 729.5,
+        "height": 798.5,
         "selector": ".hh-history"
       },
       "actual_dom_content_box_px": {
         "x": 556,
         "y": 327,
         "width": 1928,
-        "height": 1459
+        "height": 1597
       },
       "reference_shell_px": {
         "x": 480,
@@ -628,14 +631,15 @@
     "stitch_title": "02_Invoice_History — Vendor-Filtered Results",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/8ffd10a18f0c4422aaa8274681551172/8ffd10a18f0c4422aaa8274681551172.png",
       "reference_original_sha256": "c3a68e05f4715a1591bf54353a1477dcd3a8e2c9da3caaa8428246b88e1a7541",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -653,7 +657,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:21:57.130Z"
+      "captured_at_utc": "2026-12-20T16:16:20.946Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -666,20 +670,20 @@
       "width": 2560,
       "height": 2048,
       "total_pixels": 5242880,
-      "mean_absolute_channel_difference": 11.72,
-      "mean_absolute_difference_0_1": 0.045963,
+      "mean_absolute_channel_difference": 11.056,
+      "mean_absolute_difference_0_1": 0.043355,
       "matching_pixel_percent": {
-        "threshold_8": 88,
-        "threshold_16": 90.89,
-        "threshold_32": 93.54
+        "threshold_8": 88.16,
+        "threshold_16": 91.04,
+        "threshold_32": 93.5
       },
-      "percent_pixels_over_8": 12,
-      "percent_pixels_over_16": 9.11,
-      "percent_pixels_over_32": 6.46,
-      "percent_pixels_over_24": 6.7,
-      "percent_pixels_over_64": 5.54,
-      "unmatched_area_px": 338933,
-      "unmatched_area_percent": 6.46,
+      "percent_pixels_over_8": 11.84,
+      "percent_pixels_over_16": 8.96,
+      "percent_pixels_over_32": 6.5,
+      "percent_pixels_over_24": 6.75,
+      "percent_pixels_over_64": 5.55,
+      "unmatched_area_px": 340594,
+      "unmatched_area_percent": 6.5,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 28,
@@ -689,27 +693,27 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 97.575
+          "mean_absolute_channel_difference": 92.039
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 35.508
+          "mean_absolute_channel_difference": 33.494
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 21.318
+          "mean_absolute_channel_difference": 20.108
         }
       ],
       "reference_original_sha256": "c3a68e05f4715a1591bf54353a1477dcd3a8e2c9da3caaa8428246b88e1a7541",
       "normalized_reference_sha256": "b320747a3d191e17329a48faa22b362c3ec6600ec99b56f341bb216d2b1600a7",
-      "actual_screenshot_sha256": "18cc77cf1d773ea7e5b6dba748a2691a56e2c72b18474d3ec083eab56e925f91",
+      "actual_screenshot_sha256": "dcfb7c7db46d7679b1fca80bd7c5e1a7d508785e9c7cc0b006553dea4cedd7ea",
       "actual_screenshot_dimensions_px": {
         "width": 2560,
         "height": 2048
       },
-      "overlay_sha256": "6e6417c731a261e2146c54bff4277fd3829e4a2ca491df90df21a9623ec6e9e0",
-      "pixel_difference_sha256": "b5b943494f5e47db035236b22b450e994adbd632540df066720a3a84bfd8f1a2",
-      "side_by_side_sha256": "e9f978782b357564e459a7701804e9a6a04c8b327ad3484f03c382b54877e3ef",
+      "overlay_sha256": "2372aedc0521f1b08abd3bbb156583dfd356d15a1e8f3fdf4adbfb5812e514c0",
+      "pixel_difference_sha256": "2618ccf011fe3d39f64d99e3f45b28cf33421d4cb90a0e2f6ad19b17b33d2f92",
+      "side_by_side_sha256": "858af7473ec84912d1b70a4d17b3fb28c1829ecfb01e89456bbd88d945fb9e1e",
       "side_by_side_dimensions_px": {
         "width": 2580,
         "height": 1024
@@ -732,20 +736,20 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 13.048,
-      "mean_absolute_difference_0_1": 0.051167,
+      "mean_absolute_channel_difference": 12.937,
+      "mean_absolute_difference_0_1": 0.050733,
       "matching_pixel_percent": {
-        "threshold_8": 86.47,
-        "threshold_16": 89.9,
-        "threshold_32": 93.16
+        "threshold_8": 86.05,
+        "threshold_16": 89.69,
+        "threshold_32": 93.05
       },
-      "percent_pixels_over_8": 13.53,
-      "percent_pixels_over_16": 10.1,
-      "percent_pixels_over_32": 6.84,
-      "percent_pixels_over_24": 7.34,
-      "percent_pixels_over_64": 5.83,
-      "unmatched_area_px": 273330,
-      "unmatched_area_percent": 6.84,
+      "percent_pixels_over_8": 13.95,
+      "percent_pixels_over_16": 10.31,
+      "percent_pixels_over_32": 6.95,
+      "percent_pixels_over_24": 7.47,
+      "percent_pixels_over_64": 5.92,
+      "unmatched_area_px": 277697,
+      "unmatched_area_percent": 6.95,
       "unmatched_bbox_px": {
         "x": 0,
         "y": 14,
@@ -755,15 +759,15 @@
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 108.92
+          "mean_absolute_channel_difference": 107.994
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 39.514
+          "mean_absolute_channel_difference": 39.178
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 23.723
+          "mean_absolute_channel_difference": 23.521
         }
       ]
     },
@@ -792,14 +796,14 @@
         "x": 278,
         "y": 163.5,
         "width": 964,
-        "height": 531.5,
+        "height": 600.5,
         "selector": ".hh-history"
       },
       "actual_dom_content_box_px": {
         "x": 556,
         "y": 327,
         "width": 1928,
-        "height": 1063
+        "height": 1201
       },
       "reference_shell_px": {
         "x": 480,
@@ -835,14 +839,15 @@
     "stitch_title": "02_Invoice_History — Pagination",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/c9be865f47114eeaaff2df21964ab9e7/c9be865f47114eeaaff2df21964ab9e7.png",
       "reference_original_sha256": "90da40372948990e5390dfd8bab703cf1b360e88e3ddca5628367e446f9a06c9",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -860,7 +865,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:00.894Z"
+      "captured_at_utc": "2026-12-20T16:16:26.496Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1042,14 +1047,15 @@
     "stitch_title": "02_Invoice_History — Advanced Filters Expanded",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/35195389e168497797ae51a140af8b29/35195389e168497797ae51a140af8b29.png",
       "reference_original_sha256": "cccd15a09e5b1f11ecd3ebbacb9c8fde0cf157e6df8de25f6820cecd3e590a56",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1067,7 +1073,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:05.272Z"
+      "captured_at_utc": "2026-12-20T16:16:33.534Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1249,14 +1255,15 @@
     "stitch_title": "02_Invoice_History — Cleared Filters and Restored Results",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/9226e6cef3da4e61917cf25f61785165/9226e6cef3da4e61917cf25f61785165.png",
       "reference_original_sha256": "8c46e2ef1d956662cf550f2479d34b509df1b056f27da564c2bea5a203766d2a",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1276,7 +1283,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:09.739Z"
+      "captured_at_utc": "2026-12-20T16:16:55.342Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1289,50 +1296,50 @@
       "width": 2560,
       "height": 2048,
       "total_pixels": 5242880,
-      "mean_absolute_channel_difference": 11.432,
-      "mean_absolute_difference_0_1": 0.044832,
+      "mean_absolute_channel_difference": 8.937,
+      "mean_absolute_difference_0_1": 0.035046,
       "matching_pixel_percent": {
-        "threshold_8": 86.58,
-        "threshold_16": 90.41,
-        "threshold_32": 93.78
+        "threshold_8": 89.54,
+        "threshold_16": 92.49,
+        "threshold_32": 95.05
       },
-      "percent_pixels_over_8": 13.42,
-      "percent_pixels_over_16": 9.59,
-      "percent_pixels_over_32": 6.22,
-      "percent_pixels_over_24": 6.41,
-      "percent_pixels_over_64": 5.39,
-      "unmatched_area_px": 325899,
-      "unmatched_area_percent": 6.22,
+      "percent_pixels_over_8": 10.46,
+      "percent_pixels_over_16": 7.51,
+      "percent_pixels_over_32": 4.95,
+      "percent_pixels_over_24": 5.12,
+      "percent_pixels_over_64": 4.19,
+      "unmatched_area_px": 259642,
+      "unmatched_area_percent": 4.95,
       "unmatched_bbox_px": {
         "x": 32,
         "y": 28,
         "width": 2478,
-        "height": 1960
+        "height": 1954
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 95.176
+          "mean_absolute_channel_difference": 74.4
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 34.635
+          "mean_absolute_channel_difference": 27.075
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 20.793
+          "mean_absolute_channel_difference": 16.254
         }
       ],
       "reference_original_sha256": "8c46e2ef1d956662cf550f2479d34b509df1b056f27da564c2bea5a203766d2a",
       "normalized_reference_sha256": "255de29ecd53cd9d88a81b58c5513d0786385fc274ad947bd0a292cccbf342fc",
-      "actual_screenshot_sha256": "9922eeaf90c582b37d41541f977a78697f9e267be13fa1e851c51c528e8ec981",
+      "actual_screenshot_sha256": "69fc82274401e0da9275e24d6478df4573844770a58d7ded24e81f73ef6df64d",
       "actual_screenshot_dimensions_px": {
         "width": 2560,
         "height": 2048
       },
-      "overlay_sha256": "b6673dee7a0bda55378c6f1a09172fe558505b8b8537df10bd2acfa0bac555fe",
-      "pixel_difference_sha256": "5e1c7bd30b26f329964cdffaf9e61629a2983522901b8d5c7b074798a2786534",
-      "side_by_side_sha256": "956d6eef8a22194e7411c936c0031498ae27a7ea8f654b9f1854d5ad6e20a07a",
+      "overlay_sha256": "2390471e1912a7a306f4cd45ae34106d91df3217e832d566683aa7155f227825",
+      "pixel_difference_sha256": "8a21c37ea351ed56ef24c0f9129ef123745ca2fec50e8be5d2429bd3dd04fa8d",
+      "side_by_side_sha256": "a2c2690e6edb7980a79d3bdd9f698368526ead60e20ef92f6b8885f716cda1db",
       "side_by_side_dimensions_px": {
         "width": 2580,
         "height": 1024
@@ -1355,38 +1362,38 @@
       "width": 2080,
       "height": 1920,
       "total_pixels": 3993600,
-      "mean_absolute_channel_difference": 13.653,
-      "mean_absolute_difference_0_1": 0.053539,
+      "mean_absolute_channel_difference": 10.171,
+      "mean_absolute_difference_0_1": 0.039885,
       "matching_pixel_percent": {
-        "threshold_8": 78.68,
-        "threshold_16": 88.68,
-        "threshold_32": 92.71
+        "threshold_8": 84.36,
+        "threshold_16": 91.89,
+        "threshold_32": 94.78
       },
-      "percent_pixels_over_8": 21.32,
-      "percent_pixels_over_16": 11.32,
-      "percent_pixels_over_32": 7.29,
-      "percent_pixels_over_24": 7.97,
-      "percent_pixels_over_64": 6.35,
-      "unmatched_area_px": 291270,
-      "unmatched_area_percent": 7.29,
+      "percent_pixels_over_8": 15.64,
+      "percent_pixels_over_16": 8.11,
+      "percent_pixels_over_32": 5.22,
+      "percent_pixels_over_24": 5.71,
+      "percent_pixels_over_64": 4.48,
+      "unmatched_area_px": 208342,
+      "unmatched_area_percent": 5.22,
       "unmatched_bbox_px": {
-        "x": 2,
+        "x": 0,
         "y": 14,
-        "width": 2078,
-        "height": 1840
+        "width": 2080,
+        "height": 1416
       },
       "band_means": [
         {
           "band": "header",
-          "mean_absolute_channel_difference": 113.969
+          "mean_absolute_channel_difference": 84.904
         },
         {
           "band": "upper",
-          "mean_absolute_channel_difference": 41.345
+          "mean_absolute_channel_difference": 30.801
         },
         {
           "band": "lower",
-          "mean_absolute_channel_difference": 24.823
+          "mean_absolute_channel_difference": 18.492
         }
       ]
     },
@@ -1415,14 +1422,14 @@
         "x": 278,
         "y": 163.5,
         "width": 964,
-        "height": 927.5,
+        "height": 600.5,
         "selector": ".hh-history"
       },
       "actual_dom_content_box_px": {
         "x": 556,
         "y": 327,
         "width": 1928,
-        "height": 1855
+        "height": 1201
       },
       "reference_shell_px": {
         "x": 480,
@@ -1458,14 +1465,15 @@
     "stitch_title": "02_Invoice_History — Loading State",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/baf67bb44eee4c57b7a74dbdf96ae5a6/baf67bb44eee4c57b7a74dbdf96ae5a6.png",
       "reference_original_sha256": "2e1831c47bc4cb4afbc4d4b9089ab99f97c4a3329711ccba9337a5e39bb48d75",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1483,7 +1491,7 @@
       "content_selector_used": ".hh-history",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:11.680Z"
+      "captured_at_utc": "2026-12-20T16:16:58.133Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1665,14 +1673,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Document Uploaded (Processing)",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/58e5ade3053643f08ebc6cbc8bf6a464/58e5ade3053643f08ebc6cbc8bf6a464.png",
       "reference_original_sha256": "772ff7aac0b0ee16ad409f328212c0ebeac49348ffe343caf9891dcbe6b2fce9",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1690,7 +1699,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:15.491Z"
+      "captured_at_utc": "2026-12-20T16:17:15.618Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -1872,14 +1881,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Low-Confidence Fields",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/1582fc7004914666987edbaf11e1276d/1582fc7004914666987edbaf11e1276d.png",
       "reference_original_sha256": "b1f204186bd09b8af5e50ca36b020622d90a2d75a21885615703a04725aee7c6",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -1897,7 +1907,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:19.289Z"
+      "captured_at_utc": "2026-12-20T16:17:29.938Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2079,14 +2089,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Document Preview Unavailable",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/9a8c4916648144f3b17f05368f8854ed/9a8c4916648144f3b17f05368f8854ed.png",
       "reference_original_sha256": "63352805fd8ba5d155f8d6a86a6a475943198e74ae4a84d48ada8a305e734419",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2104,7 +2115,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:23.480Z"
+      "captured_at_utc": "2026-12-20T16:17:38.908Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2286,14 +2297,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Incomplete Required Fields",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/4582eb6771554a739f690b8758e84de6/4582eb6771554a739f690b8758e84de6.png",
       "reference_original_sha256": "708409ad7cd1bb6a4e87870aeec65055d2221ae20b6d8672c3837880d7f69b29",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2311,7 +2323,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:27.120Z"
+      "captured_at_utc": "2026-12-20T16:17:45.948Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2493,14 +2505,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Individual Field Being Edited",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/9d7ea7356a6045c89fa0869d1a8c9ef6/9d7ea7356a6045c89fa0869d1a8c9ef6.png",
       "reference_original_sha256": "fb09b0f06c99965bad71334c13318be45ceea894fc8de6bbe8239d3afb130854",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2521,7 +2534,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:31.133Z"
+      "captured_at_utc": "2026-12-20T16:17:52.470Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2703,14 +2716,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Saving Corrections in Progress",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/48e54de1608945afa19ea6f7c432f76f/48e54de1608945afa19ea6f7c432f76f.png",
       "reference_original_sha256": "17827de7f75ad7d8e9b9d84ac90c3a7ffd8871cd9ad87ccac0c971c5b9f33a6d",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2732,7 +2746,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:34.522Z"
+      "captured_at_utc": "2026-12-20T16:18:02.215Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -2914,14 +2928,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Correction Save Failed",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/69ddf201b2fe4b4b9b74304774f09c4d/69ddf201b2fe4b4b9b74304774f09c4d.png",
       "reference_original_sha256": "886c137b410cf29c9f5dbcc5996ef595ff51272e237c9bba2f0ab3c06c6ee9f8",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -2944,7 +2959,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:38.542Z"
+      "captured_at_utc": "2026-12-20T16:18:13.680Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -3126,14 +3141,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Correction Save Successful",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/4cc5551b3a1e40e8a41cec9a4ac17aec/4cc5551b3a1e40e8a41cec9a4ac17aec.png",
       "reference_original_sha256": "bd7b275e0a3524f4faac18c1795e952a10297526b2bdfa9a7eb8f9932cba212b",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -3156,7 +3172,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:42.621Z"
+      "captured_at_utc": "2026-12-20T16:18:21.659Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -3338,14 +3354,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Duplicate Document Detected",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/e14f96eb524b4b79b87ca4f1cd76e095/e14f96eb524b4b79b87ca4f1cd76e095.png",
       "reference_original_sha256": "11f93b4a7e3c89ce4a2661e0ac1fec3b7eccfba2297f638ad48b3dc678e6d54e",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -3363,7 +3380,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:46.252Z"
+      "captured_at_utc": "2026-12-20T16:18:28.823Z"
     },
     "console_errors": [],
     "page_errors": [],
@@ -3545,14 +3562,15 @@
     "stitch_title": "03_Document_Intelligence_Correction — Ready for AP Handoff",
     "model_status": "PENDING_INDEPENDENT_REVIEW",
     "provenance": {
-      "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-      "candidate_worktree_dirty_at_capture": true,
+      "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+      "candidate_worktree_dirty_at_capture": false,
+      "dirty_check_scope": "git status excluding visual-evidence/ harness output",
       "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
       "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
       "reference_image_path": "screens/fa747d2c473949cfa1e93a433d025eef/fa747d2c473949cfa1e93a433d025eef.png",
       "reference_original_sha256": "c48c818533277904b3e820ac75a5466c10e9e2776c23d72e843c9ca8822d577f",
       "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-      "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+      "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
       "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
     },
     "capture": {
@@ -3570,7 +3588,7 @@
       "content_selector_used": ".hc-workbench",
       "chromium_version": "159.0.8154.6",
       "playwright_version": "1.65.2",
-      "captured_at_utc": "2026-12-20T05:22:50.344Z"
+      "captured_at_utc": "2026-12-20T16:18:37.399Z"
     },
     "console_errors": [],
     "page_errors": [],

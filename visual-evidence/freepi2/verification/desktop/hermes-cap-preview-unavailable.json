@@ -6,14 +6,15 @@
   "stitch_title": "03_Document_Intelligence_Correction — Document Preview Unavailable",
   "model_status": "PENDING_INDEPENDENT_REVIEW",
   "provenance": {
-    "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-    "candidate_worktree_dirty_at_capture": true,
+    "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+    "candidate_worktree_dirty_at_capture": false,
+    "dirty_check_scope": "git status excluding visual-evidence/ harness output",
     "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
     "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
     "reference_image_path": "screens/9a8c4916648144f3b17f05368f8854ed/9a8c4916648144f3b17f05368f8854ed.png",
     "reference_original_sha256": "63352805fd8ba5d155f8d6a86a6a475943198e74ae4a84d48ada8a305e734419",
     "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-    "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+    "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
     "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
   },
   "capture": {
@@ -31,7 +32,7 @@
     "content_selector_used": ".hc-workbench",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T05:22:23.480Z"
+    "captured_at_utc": "2026-12-20T16:17:38.908Z"
   },
   "console_errors": [],
   "page_errors": [],

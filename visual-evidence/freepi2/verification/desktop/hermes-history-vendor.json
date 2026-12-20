@@ -6,14 +6,15 @@
   "stitch_title": "02_Invoice_History — Vendor-Filtered Results",
   "model_status": "PENDING_INDEPENDENT_REVIEW",
   "provenance": {
-    "candidate_source_commit": "f6cd2e01156fd68e15467a28b832640b5098ffd0",
-    "candidate_worktree_dirty_at_capture": true,
+    "candidate_source_commit": "a08164558cf96024663ecf893845f658ab563085",
+    "candidate_worktree_dirty_at_capture": false,
+    "dirty_check_scope": "git status excluding visual-evidence/ harness output",
     "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
     "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
     "reference_image_path": "screens/8ffd10a18f0c4422aaa8274681551172/8ffd10a18f0c4422aaa8274681551172.png",
     "reference_original_sha256": "c3a68e05f4715a1591bf54353a1477dcd3a8e2c9da3caaa8428246b88e1a7541",
     "fixture_path": "visual-evidence/freepi2/harness/hermes-gate3.mjs",
-    "fixture_sha256": "a6f1db896ac054a9107597808064d4dc2439c3f6e17fa87929f4ae6d54661b61",
+    "fixture_sha256": "1d2d27452f2303e5edce4b32a68247067895424afe27ec63d762a76fe466aa58",
     "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
   },
   "capture": {
@@ -31,7 +32,7 @@
     "content_selector_used": ".hh-history",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T05:21:57.130Z"
+    "captured_at_utc": "2026-12-20T16:16:20.946Z"
   },
   "console_errors": [],
   "page_errors": [],
@@ -44,20 +45,20 @@
     "width": 2560,
     "height": 2048,
     "total_pixels": 5242880,
-    "mean_absolute_channel_difference": 11.72,
-    "mean_absolute_difference_0_1": 0.045963,
+    "mean_absolute_channel_difference": 11.056,
+    "mean_absolute_difference_0_1": 0.043355,
     "matching_pixel_percent": {
-      "threshold_8": 88,
-      "threshold_16": 90.89,
-      "threshold_32": 93.54
+      "threshold_8": 88.16,
+      "threshold_16": 91.04,
+      "threshold_32": 93.5
     },
-    "percent_pixels_over_8": 12,
-    "percent_pixels_over_16": 9.11,
-    "percent_pixels_over_32": 6.46,
-    "percent_pixels_over_24": 6.7,
-    "percent_pixels_over_64": 5.54,
-    "unmatched_area_px": 338933,
-    "unmatched_area_percent": 6.46,
+    "percent_pixels_over_8": 11.84,
+    "percent_pixels_over_16": 8.96,
+    "percent_pixels_over_32": 6.5,
+    "percent_pixels_over_24": 6.75,
+    "percent_pixels_over_64": 5.55,
+    "unmatched_area_px": 340594,
+    "unmatched_area_percent": 6.5,
     "unmatched_bbox_px": {
       "x": 32,
       "y": 28,
@@ -67,27 +68,27 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 97.575
+        "mean_absolute_channel_difference": 92.039
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 35.508
+        "mean_absolute_channel_difference": 33.494
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 21.318
+        "mean_absolute_channel_difference": 20.108
       }
     ],
     "reference_original_sha256": "c3a68e05f4715a1591bf54353a1477dcd3a8e2c9da3caaa8428246b88e1a7541",
     "normalized_reference_sha256": "b320747a3d191e17329a48faa22b362c3ec6600ec99b56f341bb216d2b1600a7",
-    "actual_screenshot_sha256": "18cc77cf1d773ea7e5b6dba748a2691a56e2c72b18474d3ec083eab56e925f91",
+    "actual_screenshot_sha256": "dcfb7c7db46d7679b1fca80bd7c5e1a7d508785e9c7cc0b006553dea4cedd7ea",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 2048
     },
-    "overlay_sha256": "6e6417c731a261e2146c54bff4277fd3829e4a2ca491df90df21a9623ec6e9e0",
-    "pixel_difference_sha256": "b5b943494f5e47db035236b22b450e994adbd632540df066720a3a84bfd8f1a2",
-    "side_by_side_sha256": "e9f978782b357564e459a7701804e9a6a04c8b327ad3484f03c382b54877e3ef",
+    "overlay_sha256": "2372aedc0521f1b08abd3bbb156583dfd356d15a1e8f3fdf4adbfb5812e514c0",
+    "pixel_difference_sha256": "2618ccf011fe3d39f64d99e3f45b28cf33421d4cb90a0e2f6ad19b17b33d2f92",
+    "side_by_side_sha256": "858af7473ec84912d1b70a4d17b3fb28c1829ecfb01e89456bbd88d945fb9e1e",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1024
@@ -110,20 +111,20 @@
     "width": 2080,
     "height": 1920,
     "total_pixels": 3993600,
-    "mean_absolute_channel_difference": 13.048,
-    "mean_absolute_difference_0_1": 0.051167,
+    "mean_absolute_channel_difference": 12.937,
+    "mean_absolute_difference_0_1": 0.050733,
     "matching_pixel_percent": {
-      "threshold_8": 86.47,
-      "threshold_16": 89.9,
-      "threshold_32": 93.16
+      "threshold_8": 86.05,
+      "threshold_16": 89.69,
+      "threshold_32": 93.05
     },
-    "percent_pixels_over_8": 13.53,
-    "percent_pixels_over_16": 10.1,
-    "percent_pixels_over_32": 6.84,
-    "percent_pixels_over_24": 7.34,
-    "percent_pixels_over_64": 5.83,
-    "unmatched_area_px": 273330,
-    "unmatched_area_percent": 6.84,
+    "percent_pixels_over_8": 13.95,
+    "percent_pixels_over_16": 10.31,
+    "percent_pixels_over_32": 6.95,
+    "percent_pixels_over_24": 7.47,
+    "percent_pixels_over_64": 5.92,
+    "unmatched_area_px": 277697,
+    "unmatched_area_percent": 6.95,
     "unmatched_bbox_px": {
       "x": 0,
       "y": 14,
@@ -133,15 +134,15 @@
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 108.92
+        "mean_absolute_channel_difference": 107.994
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 39.514
+        "mean_absolute_channel_difference": 39.178
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 23.723
+        "mean_absolute_channel_difference": 23.521
       }
     ]
   },
@@ -170,14 +171,14 @@
       "x": 278,
       "y": 163.5,
       "width": 964,
-      "height": 531.5,
+      "height": 600.5,
       "selector": ".hh-history"
     },
     "actual_dom_content_box_px": {
       "x": 556,
       "y": 327,
       "width": 1928,
-      "height": 1063
+      "height": 1201
     },
     "reference_shell_px": {
       "x": 480,
