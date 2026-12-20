@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -75,9 +75,21 @@ function fileIcon(document: HistoryItem) {
 function channelIcon(document: HistoryItem) {
   return /mail|ingest/i.test(document.source_channel || "") ? "mail" : "cloud";
 }
+function subscribeMobile(listener: () => void) {
+  const media = window.matchMedia("(max-width: 760px)");
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+function fileSizeLabel(file: File) {
+  const bytes = file.size;
+  return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
 
 export default function InvoiceIntakeHub() {
   const router = useRouter();
+  // The approved mobile frame (bb37b577) is a compact single-column intake
+  // surface, not the desktop channel grid at a narrow width.
+  const mobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia("(max-width: 760px)").matches, () => false);
   const workspace = useAppStore((s) => s.activeWorkspace);
   const user = useAppStore((s) => s.user);
   const progress = useAppStore((s) => s.uploadProgress);
@@ -152,6 +164,45 @@ export default function InvoiceIntakeHub() {
     { key: "review", label: "Ready for Review", count: statusCounts.review },
     { key: "duplicate", label: "Duplicate / Conflict", count: statusCounts.duplicate },
   ];
+
+  // Shared dialogs (forwarding settings and duplicate resolution) are used by
+  // both compositions so neither surface drifts from the other.
+  const modals = <>
+    <Dialog.Root open={settings} onOpenChange={setSettings}><Dialog.Portal><Dialog.Overlay className="hi-overlay" /><Dialog.Content className="hi-dialog"><Dialog.Title>Email Forwarding &amp; Security</Dialog.Title><Dialog.Description>Forward supplier invoices to your workspace address. Sender-policy administration is not supported by the published API.</Dialog.Description><code>{email.data?.email_address || "No forwarding address configured"}</code><div className="hi-notice hi-notice-amber"><MaterialIcon name="shield" size={18} /><p>Domain allowlist editing, SPF enforcement settings, quarantine release, worker pause/resume and DLQ replay are unavailable here. Address rotation is not exposed on this surface; no simulated settings are saved.</p></div><div className="hi-dialog-actions"><Dialog.Close className="hi-btn hi-btn-secondary">Close</Dialog.Close></div></Dialog.Content></Dialog.Portal></Dialog.Root>
+    <Dialog.Root open={Boolean(duplicatePrompt)} onOpenChange={(open) => { if (!open && !uploading) cancelDuplicate(); }}><Dialog.Portal><Dialog.Overlay className="hi-overlay" /><Dialog.Content className="hi-dialog hi-duplicate"><Dialog.Title>Duplicate Conflict Resolution</Dialog.Title><Dialog.Description>{single.duplicate?.message || batch.duplicate?.message || "This file may already exist in your workspace. Review it before uploading another copy."}</Dialog.Description><ul>{(single.duplicate ? [single.duplicate.file.name] : batch.duplicate?.duplicateFiles || []).map((name, index) => <li key={index}>{name}</li>)}</ul>{single.duplicate?.existingDocumentId && <Link className="hi-btn hi-btn-secondary" href={`/dashboard/document/${encodeURIComponent(single.duplicate.existingDocumentId)}`}>Review existing document</Link>}<p>Keeping a separate copy is an explicit duplicate override. It does not merge or delete the original invoice.</p><div className="hi-dialog-actions"><button type="button" className="hi-btn hi-btn-secondary" disabled={uploading} onClick={cancelDuplicate}>Cancel upload</button><button type="button" className="hi-btn hi-btn-primary" disabled={uploading} onClick={() => single.duplicate ? single.confirmDuplicate() : batch.confirmDuplicate()}>{uploading ? "Uploading…" : "Upload separate copy"}</button></div></Dialog.Content></Dialog.Portal></Dialog.Root>
+  </>;
+
+  if (mobile) return <div className="hi-hub hi-mobile">
+    <main className="hi-m-main">
+      <header className="hi-m-head">
+        <h1>Invoice Upload &amp; Intake</h1>
+        <p>Upload supplier invoices for capture and AP review.</p>
+      </header>
+      <div {...dropzone.getRootProps({ className: `hi-m-drop${dropzone.isDragActive ? " dragging" : ""}` })} aria-label="Tap to select invoice files">
+        <input {...dropzone.getInputProps()} />
+        <span className="hi-m-drop-icon"><MaterialIcon name="upload_file" size={26} /></span>
+        <p className="hi-m-drop-title">Tap to select invoice files</p>
+        <button type="button" className="hi-m-choose" disabled={uploading} onClick={(event) => { event.stopPropagation(); dropzone.open(); }}>Choose files</button>
+      </div>
+      <span className="hi-sr-only" role="status">{dropzone.isDragActive ? "Drop files to select them" : ""}</span>
+      {rejections.length > 0 && <div className="hi-notice hi-notice-red" role="alert"><MaterialIcon name="warning" size={18} /><div>{rejections.map((rejection, index) => <p key={index}>{rejection.file.name}: {describeUploadRejection(rejection.errors)}</p>)}</div></div>}
+      {files.length > 0 && <ul className="hi-m-files">{files.map((file, index) => <li key={`${file.name}:${index}`}>
+        <span className="hi-m-file-icon"><MaterialIcon name={/\.pdf$/i.test(file.name) ? "picture_as_pdf" : "description"} size={20} /></span>
+        <div className="hi-m-file-copy"><strong>{file.name}</strong><span>{String(file.name.split(".").pop() || "file").toUpperCase()} &bull; {fileSizeLabel(file)}</span><em>Selected</em></div>
+        <button type="button" aria-label={`Remove ${file.name}`} disabled={uploading} onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}><MaterialIcon name="close" size={18} /></button>
+      </li>)}</ul>}
+      {Boolean(single.uploadError || batch.error) && !duplicatePrompt && <div className="hi-notice hi-notice-red" role="alert"><MaterialIcon name="warning" size={18} /><p>{getErrorMessage(single.uploadError || batch.error, "Upload failed. Your selected files are preserved for retry.")}</p></div>}
+      <button type="button" className="hi-m-primary" disabled={!files.length || uploading} onClick={send} aria-busy={uploading}>{uploading ? "Uploading…" : "Upload invoice"}</button>
+      {uploading && <progress className="hi-m-progress" aria-label="Upload progress" value={progress} max={100} />}
+      <section className="hi-m-card" aria-label="Email forwarding">
+        <div className="hi-m-card-head"><MaterialIcon name="mail" size={20} className="hi-primary-icon" /><h2>Email Forwarding</h2></div>
+        <p>Forward supplier invoices to your workspace intake address.</p>
+        <button type="button" className="hi-m-secondary" onClick={() => setSettings(true)}>Manage forwarding address</button>
+      </section>
+      {batch.result && <section className="hi-m-card" aria-label="Batch upload results"><h2>Batch upload results</h2><p>{batch.result.accepted} accepted &middot; {batch.result.failed} failed &middot; {batch.result.total} submitted. Acceptance does not mean OCR or AP processing is complete.</p><ul>{batch.result.results.map((result, index) => <li key={index}><span>{result.filename}</span><span>{result.status === "accepted" ? "Received for processing" : result.error || "Upload failed"}</span></li>)}</ul></section>}
+    </main>
+    {modals}
+  </div>;
 
   return <div className="hi-hub">
     <div className="hi-top">
@@ -301,7 +352,6 @@ export default function InvoiceIntakeHub() {
       </div>
     </section>
 
-    <Dialog.Root open={settings} onOpenChange={setSettings}><Dialog.Portal><Dialog.Overlay className="hi-overlay" /><Dialog.Content className="hi-dialog"><Dialog.Title>Email Forwarding &amp; Security</Dialog.Title><Dialog.Description>Forward supplier invoices to your workspace address. Sender-policy administration is not supported by the published API.</Dialog.Description><code>{email.data?.email_address || "No forwarding address configured"}</code><div className="hi-notice hi-notice-amber"><MaterialIcon name="shield" size={18} /><p>Domain allowlist editing, SPF enforcement settings, quarantine release, worker pause/resume and DLQ replay are unavailable here. Address rotation is not exposed on this surface; no simulated settings are saved.</p></div><div className="hi-dialog-actions"><Dialog.Close className="hi-btn hi-btn-secondary">Close</Dialog.Close></div></Dialog.Content></Dialog.Portal></Dialog.Root>
-    <Dialog.Root open={Boolean(duplicatePrompt)} onOpenChange={(open) => { if (!open && !uploading) cancelDuplicate(); }}><Dialog.Portal><Dialog.Overlay className="hi-overlay" /><Dialog.Content className="hi-dialog hi-duplicate"><Dialog.Title>Duplicate Conflict Resolution</Dialog.Title><Dialog.Description>{single.duplicate?.message || batch.duplicate?.message || "This file may already exist in your workspace. Review it before uploading another copy."}</Dialog.Description><ul>{(single.duplicate ? [single.duplicate.file.name] : batch.duplicate?.duplicateFiles || []).map((name, index) => <li key={index}>{name}</li>)}</ul>{single.duplicate?.existingDocumentId && <Link className="hi-btn hi-btn-secondary" href={`/dashboard/document/${encodeURIComponent(single.duplicate.existingDocumentId)}`}>Review existing document</Link>}<p>Keeping a separate copy is an explicit duplicate override. It does not merge or delete the original invoice.</p><div className="hi-dialog-actions"><button type="button" className="hi-btn hi-btn-secondary" disabled={uploading} onClick={cancelDuplicate}>Cancel upload</button><button type="button" className="hi-btn hi-btn-primary" disabled={uploading} onClick={() => single.duplicate ? single.confirmDuplicate() : batch.confirmDuplicate()}>{uploading ? "Uploading…" : "Upload separate copy"}</button></div></Dialog.Content></Dialog.Portal></Dialog.Root>
+    {modals}
   </div>;
 }

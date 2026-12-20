@@ -1,0 +1,158 @@
+{
+  "slug": "hermes-mobile-intake",
+  "group": "mobile",
+  "route": "/dashboard/upload",
+  "stitch_screen_id": "bb37b577ceca435fb95aa77298a6abd6",
+  "stitch_title": "Mobile Invoice Upload & Intake",
+  "model_status": "PENDING_INDEPENDENT_REVIEW",
+  "provenance": {
+    "candidate_source_commit": "adbe4853cd1358bea54e7b4edc17b1344b96c672",
+    "candidate_worktree_dirty_at_capture": true,
+    "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_image_path": "screens/bb37b577ceca435fb95aa77298a6abd6/bb37b577ceca435fb95aa77298a6abd6.png",
+    "reference_original_sha256": "5caa8a38e2c4fcd586f62e114df114a0b23e2a5408b43fc40a8776cf7d9e15d1",
+    "fixture_path": "visual-evidence/freepi2/harness/hermes-gate2.mjs",
+    "fixture_sha256": "13d0fc8409b0c1c19a827cb179de283f30d69a54ac6521ad39be22a4be46a810",
+    "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+  },
+  "capture": {
+    "viewport_css": "390x844",
+    "device_scale_factor": 2,
+    "reference_scale_from_original": 2,
+    "locale": "en-US",
+    "timezone": "UTC",
+    "reduced_motion": "reduce",
+    "fonts_ready": true,
+    "animations": "disabled",
+    "post_load_wait_ms": 1200,
+    "first_heading": "Invoice Upload & Intake",
+    "content_selector_used": ".hi-m-main",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-20T05:07:49.942Z"
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "expected_failed_responses": 0,
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+    "Gate 2 frame: measured for review, not part of the approved two-frame Gate 1 submission."
+  ],
+  "metrics": {
+    "width": 780,
+    "height": 1688,
+    "total_pixels": 1316640,
+    "mean_absolute_channel_difference": 25.645,
+    "mean_absolute_difference_0_1": 0.100568,
+    "matching_pixel_percent": {
+      "threshold_8": 72.47,
+      "threshold_16": 78.82,
+      "threshold_32": 84.07
+    },
+    "percent_pixels_over_8": 27.53,
+    "percent_pixels_over_16": 21.18,
+    "percent_pixels_over_32": 15.93,
+    "percent_pixels_over_24": 16.44,
+    "percent_pixels_over_64": 14.57,
+    "unmatched_area_px": 209742,
+    "unmatched_area_percent": 15.93,
+    "unmatched_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 748,
+      "height": 1667
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 213.243
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 77.717
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 46.647
+      }
+    ],
+    "reference_original_sha256": "5caa8a38e2c4fcd586f62e114df114a0b23e2a5408b43fc40a8776cf7d9e15d1",
+    "normalized_reference_sha256": "b00612744e045de606b5ce9e0a602e97411e8d74cc1f252bd6829a93e40af3a3",
+    "actual_screenshot_sha256": "fa4d03230f219a4524a0c7def0f368da5ed7638c8ad832ab6303545d26e03084",
+    "actual_screenshot_dimensions_px": {
+      "width": 780,
+      "height": 1688
+    },
+    "overlay_sha256": "a491c01a3e4b8a38c527917848795fe2ea8c24ce5d7141c441cd605883425f14",
+    "pixel_difference_sha256": "b49dae0d3af0be7ae5ff38d5b8a826cf264477a84a03a32089ec73750bf94828",
+    "side_by_side_sha256": "65b9e8d4e775a6e1b4a8b220f43978ffd747a905093cee20ad1e4b5bdd118eec",
+    "side_by_side_dimensions_px": {
+      "width": 800,
+      "height": 844
+    }
+  },
+  "page_content_metrics": {
+    "note": "Page-content crop unavailable for this capture; full-frame metrics apply.",
+    "used_full_frame": true
+  },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 780,
+      "height": 1688
+    },
+    "manifest_declared_px": {
+      "w": 780,
+      "h": 2310
+    },
+    "reference_aspect_matches_declared": false,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 780,
+      "height": 1688
+    },
+    "reference_shell": {
+      "sidebarCss": 0,
+      "headerCss": 0,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 16,
+      "y": 149.5,
+      "width": 358,
+      "height": 631,
+      "selector": ".hi-m-main"
+    },
+    "actual_dom_content_box_px": {
+      "x": 32,
+      "y": 299,
+      "width": 716,
+      "height": 1262
+    },
+    "reference_shell_px": {
+      "x": 0,
+      "y": 0
+    },
+    "content_origin_delta_px": {
+      "x": 32,
+      "y": 299
+    },
+    "content_width_delta_px": -64,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 780,
+      "height": 1688
+    },
+    "reference_black_padding_percent": 0
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "mobile/hermes-mobile-intake.png",
+    "stitch_reference_normalized": "stitch-references/mobile/hermes-mobile-intake.png",
+    "stitch_reference_original": "stitch-references/originals/hermes-mobile-intake.png",
+    "overlay": "comparisons/mobile/hermes-mobile-intake-overlay.png",
+    "pixel_difference": "comparisons/mobile/hermes-mobile-intake-pixel-diff.png",
+    "side_by_side": "comparisons/mobile/hermes-mobile-intake-side-by-side.png"
+  }
+}

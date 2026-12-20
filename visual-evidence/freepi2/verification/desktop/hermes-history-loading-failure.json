@@ -1,0 +1,206 @@
+{
+  "slug": "hermes-history-loading-failure",
+  "group": "desktop",
+  "route": "/dashboard/history",
+  "stitch_screen_id": "fc85de5edefa4072bafd895f939a0355",
+  "stitch_title": "02_Invoice_History — Loading Failure",
+  "model_status": "PENDING_INDEPENDENT_REVIEW",
+  "provenance": {
+    "candidate_source_commit": "adbe4853cd1358bea54e7b4edc17b1344b96c672",
+    "candidate_worktree_dirty_at_capture": true,
+    "reference_manifest_path": "/home/developer/stitch-recovery/manifest.json",
+    "recovered_manifest_sha256": "8699f5564b3fbb4e25b6bcf850178e2fd5c6ef87b725542c0b14551c929e7674",
+    "reference_image_path": "screens/fc85de5edefa4072bafd895f939a0355/fc85de5edefa4072bafd895f939a0355.png",
+    "reference_original_sha256": "935e78ced47195ac9d180984f7e4e8e98c5584cc899353402388f1b0c614182e",
+    "fixture_path": "visual-evidence/freepi2/harness/hermes-gate2.mjs",
+    "fixture_sha256": "13d0fc8409b0c1c19a827cb179de283f30d69a54ac6521ad39be22a4be46a810",
+    "fixture_data_source": "synthetic intercepted /api/bff responses; not authenticated staging E2E"
+  },
+  "capture": {
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "reference_scale_from_original": 2,
+    "locale": "en-US",
+    "timezone": "UTC",
+    "reduced_motion": "reduce",
+    "fonts_ready": true,
+    "animations": "disabled",
+    "post_load_wait_ms": 1200,
+    "first_heading": "Invoice History",
+    "content_selector_used": ".hh-history",
+    "chromium_version": "159.0.8154.6",
+    "playwright_version": "1.65.2",
+    "captured_at_utc": "2026-12-20T05:07:44.327Z"
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "expected_failed_responses": 2,
+  "discrepancies": [
+    "Full-frame metrics include the FreePi 1-owned shared shell, which differs from the reference shell; owned page-content metrics are reported separately.",
+    "Gate 2 frame: measured for review, not part of the approved two-frame Gate 1 submission."
+  ],
+  "metrics": {
+    "width": 2560,
+    "height": 2048,
+    "total_pixels": 5242880,
+    "mean_absolute_channel_difference": 7.594,
+    "mean_absolute_difference_0_1": 0.02978,
+    "matching_pixel_percent": {
+      "threshold_8": 85.59,
+      "threshold_16": 94.43,
+      "threshold_32": 95.94
+    },
+    "percent_pixels_over_8": 14.41,
+    "percent_pixels_over_16": 5.57,
+    "percent_pixels_over_32": 4.06,
+    "percent_pixels_over_24": 4.19,
+    "percent_pixels_over_64": 3.53,
+    "unmatched_area_px": 212656,
+    "unmatched_area_percent": 4.06,
+    "unmatched_bbox_px": {
+      "x": 32,
+      "y": 28,
+      "width": 2478,
+      "height": 1970
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 63.221
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 23.006
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 13.812
+      }
+    ],
+    "reference_original_sha256": "935e78ced47195ac9d180984f7e4e8e98c5584cc899353402388f1b0c614182e",
+    "normalized_reference_sha256": "b1b50c65ebdaa8c8dc1488edc96c2b4b55515dcfa3b2c48f5c765e1c7114949a",
+    "actual_screenshot_sha256": "99df97dffdaf117773b0856922a36df3128fe1a5551451b1e4e578216ad006e3",
+    "actual_screenshot_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "overlay_sha256": "573222508037bd8507904735922f650704c708d38ffbd1b5f3d74b2fb9dc691d",
+    "pixel_difference_sha256": "78237bb1ad1b0d79ff3736261cd43c8a4b6e7c5e1ce625d52d2e4c05b4d08645",
+    "side_by_side_sha256": "7972c3f20fd1235643c69170c19acd5af891c61c420cb3d70c22a9578f1abe0e",
+    "side_by_side_dimensions_px": {
+      "width": 2580,
+      "height": 1024
+    }
+  },
+  "page_content_metrics": {
+    "note": "Shared shell excluded. Reference content origin is derived from the recovered HTML shell classes (w-60/w-64 sidebar, h-16 header); actual origin is the rendered .sp-root bounding box. Actual crop is resized to the reference content crop only for comparison, so this metric is diagnostic and not a full-frame proof.",
+    "reference_content_box_px": {
+      "x": 480,
+      "y": 128,
+      "width": 2080,
+      "height": 1920
+    },
+    "actual_content_box_px": {
+      "x": 556,
+      "y": 327,
+      "width": 1928,
+      "height": 1721
+    },
+    "width": 2080,
+    "height": 1920,
+    "total_pixels": 3993600,
+    "mean_absolute_channel_difference": 7.622,
+    "mean_absolute_difference_0_1": 0.029892,
+    "matching_pixel_percent": {
+      "threshold_8": 83.42,
+      "threshold_16": 94.38,
+      "threshold_32": 95.97
+    },
+    "percent_pixels_over_8": 16.58,
+    "percent_pixels_over_16": 5.62,
+    "percent_pixels_over_32": 4.03,
+    "percent_pixels_over_24": 4.34,
+    "percent_pixels_over_64": 3.51,
+    "unmatched_area_px": 160998,
+    "unmatched_area_percent": 4.03,
+    "unmatched_bbox_px": {
+      "x": 0,
+      "y": 14,
+      "width": 2080,
+      "height": 1515
+    },
+    "band_means": [
+      {
+        "band": "header",
+        "mean_absolute_channel_difference": 63.63
+      },
+      {
+        "band": "upper",
+        "mean_absolute_channel_difference": 23.084
+      },
+      {
+        "band": "lower",
+        "mean_absolute_channel_difference": 13.859
+      }
+    ]
+  },
+  "valid_reference_region_metrics": null,
+  "geometry": {
+    "reference_original_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "manifest_declared_px": {
+      "w": 2560,
+      "h": 2048
+    },
+    "reference_aspect_matches_declared": true,
+    "reference_scale": 2,
+    "comparison_dimensions_px": {
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_shell": {
+      "sidebarCss": 240,
+      "headerCss": 64,
+      "detected": true
+    },
+    "actual_dom_content_box_css": {
+      "x": 278,
+      "y": 163.5,
+      "width": 964,
+      "height": 688,
+      "selector": ".hh-history"
+    },
+    "actual_dom_content_box_px": {
+      "x": 556,
+      "y": 327,
+      "width": 1928,
+      "height": 1376
+    },
+    "reference_shell_px": {
+      "x": 480,
+      "y": 128
+    },
+    "content_origin_delta_px": {
+      "x": 76,
+      "y": 199
+    },
+    "content_width_delta_px": -152,
+    "reference_nonblack_bbox_px": {
+      "x": 0,
+      "y": 0,
+      "width": 2560,
+      "height": 2048
+    },
+    "reference_black_padding_percent": 0
+  },
+  "artifacts": {
+    "desktop_or_mobile_screenshot": "desktop/hermes-history-loading-failure.png",
+    "stitch_reference_normalized": "stitch-references/desktop/hermes-history-loading-failure.png",
+    "stitch_reference_original": "stitch-references/originals/hermes-history-loading-failure.png",
+    "overlay": "comparisons/desktop/hermes-history-loading-failure-overlay.png",
+    "pixel_difference": "comparisons/desktop/hermes-history-loading-failure-pixel-diff.png",
+    "side_by_side": "comparisons/desktop/hermes-history-loading-failure-side-by-side.png"
+  }
+}

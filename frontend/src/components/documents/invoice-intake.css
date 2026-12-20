@@ -268,3 +268,58 @@
 .hi-amount-ccy { font-size: 11px; line-height: 14px; color: var(--hi-muted); letter-spacing: .04em; }
 .hi-auto-refresh { display: inline-flex; align-items: center; gap: 4px; color: var(--hi-primary); font-weight: 600; }
 .hi-noshrink { flex-shrink: 0; }
+
+/* ------------------------------------------------------------------
+   Responsive guard for the reference channel/queue layout above. These
+   rules must stay after the reference block: that block raises specificity
+   with `.hi-hub ...`, so an earlier media query can no longer win.
+   ------------------------------------------------------------------ */
+@media (max-width: 1100px) {
+  .hi-hub .hi-channel-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hi-hub .hi-channel-card:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .hi-hub .hi-channel-cards { grid-template-columns: minmax(0, 1fr); }
+  .hi-hub .hi-queue-toolbar { flex-wrap: wrap; row-gap: 8px; }
+  .hi-hub .hi-queue-tools { width: 100%; justify-content: flex-start; }
+  .hi-hub .hi-queue-tools .hi-search { width: 100%; }
+  .hi-hub .hi-title-actions .hi-btn { flex: 1 1 auto; justify-content: center; }
+  .hi-hub .hi-table { min-width: 720px; }
+}
+
+/* ------------------------------------------------------------------
+   Mobile intake composition (reference bb37b577) — compact single column:
+   title, tap-to-select dropzone, selected files, primary upload action and
+   the email-forwarding card. Desktop channel cards are not squeezed here.
+   ------------------------------------------------------------------ */
+.hi-mobile { display: block; width: 100%; }
+.hi-m-main { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 24px; }
+.hi-m-head h1 { margin: 0; font-family: 'DM Sans', sans-serif; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -.01em; color: var(--hi-ink); }
+.hi-m-head p { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--hi-muted); }
+.hi-m-drop { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 20px; border: 1.5px dashed #c9d2f0; border-radius: 16px; background: #f4f6fe; text-align: center; cursor: pointer; outline: none; }
+.hi-m-drop:hover, .hi-m-drop.dragging { background: #eef2ff; border-color: var(--hi-primary-container); }
+.hi-m-drop:focus-visible { outline: 2px solid var(--hi-primary-container); outline-offset: 2px; }
+.hi-m-drop-icon { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 9999px; background: #e6ebff; color: var(--hi-primary-container); }
+.hi-m-drop-title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--hi-ink); }
+.hi-m-choose { min-height: 40px; padding: 0 18px; border: 1px solid #c9d2f0; border-radius: 10px; background: #fff; color: var(--hi-ink); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+.hi-m-choose:hover:not(:disabled) { background: #f7f8fd; }
+.hi-m-choose:disabled { opacity: .55; cursor: not-allowed; }
+.hi-m-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.hi-m-files li { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid #e3e8f7; border-radius: 14px; background: #fff; }
+.hi-m-file-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #eef2ff; color: var(--hi-primary-container); flex: 0 0 auto; }
+.hi-m-file-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.hi-m-file-copy strong { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--hi-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hi-m-file-copy span { font-size: 12px; line-height: 16px; color: var(--hi-muted); }
+.hi-m-file-copy em { align-self: flex-start; margin-top: 4px; padding: 2px 8px; border-radius: 6px; background: #eef2ff; color: var(--hi-primary-container); font-size: 11px; line-height: 15px; font-style: normal; font-weight: 600; }
+.hi-m-files li > button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--hi-muted); cursor: pointer; flex: 0 0 auto; }
+.hi-m-files li > button:hover:not(:disabled) { background: #f2f4fb; color: var(--hi-ink); }
+.hi-m-primary { min-height: 48px; width: 100%; padding: 0 18px; border: 0; border-radius: 12px; background: var(--hi-primary-container); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
+.hi-m-primary:disabled { background: #c9d2f0; color: #64708f; cursor: not-allowed; }
+.hi-m-progress { width: 100%; height: 6px; }
+.hi-m-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid #e3e8f7; border-radius: 14px; background: #fff; }
+.hi-m-card-head { display: flex; align-items: center; gap: 8px; }
+.hi-m-card-head h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--hi-ink); }
+.hi-m-card > p { margin: 0; font-size: 13px; line-height: 19px; color: var(--hi-muted); }
+.hi-m-card ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 19px; color: var(--hi-ink); }
+.hi-m-secondary { align-self: flex-start; min-height: 44px; padding: 0 16px; border: 1px solid #c9d2f0; border-radius: 10px; background: #fff; color: var(--hi-ink); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+.hi-m-secondary:hover { background: #f7f8fd; }
