@@ -40,9 +40,36 @@ Metric definition (single implementation in `harness/run.mjs`): channel delta = 
 
 ## Functional verification
 
-- `npx playwright test -c playwright.hermes.config.ts` — **20/20 passed** (15 intake/capture checks incl. the connected upload→correction→AP handoff journey with idempotency key assertion, 5 invoice-history contract checks).
-- `npm test` — 68/68. `npx tsc --noEmit` — 0. `npm run lint` — 0 errors, 39 warnings (2 are the intentional raw `<img>` document previews). `npm run build` — 0.
+- `npx playwright test -c playwright.hermes.config.ts` — **27/27 passed** at `4d40a8e` (20 intake/capture/history checks incl. the connected upload→correction→AP handoff journey with idempotency key assertion, plus 7 batch-diagnostics checks: KPI counts from the published read, failure banner only for a halted document, healthy batch without a false alarm, retry through the real endpoint, AP hand-off excluding failed documents, the no-selection empty state, and 390px usability without horizontal overflow).
+- `npm test` — 68/68. `npx tsc --noEmit` — 0. `npm run lint` — 0 errors, 40 warnings (2 are the intentional raw `<img>` document previews). `npm run build` — 0 (exit 0, 44 routes, `/dashboard/upload/batch/diagnostics` prerendered).
 - These are fixture-backed checks (`/api/bff/**` intercepted). They prove rendering, contracts, validation, states, permission fail-closed gating and responsive layout; they do **not** prove authenticated staging E2E.
+
+## Gate 4 — Invoice Intake operational family (16 frames)
+
+Measured against the recovered Stitch package at candidate `4d40a8e` (`candidate_worktree_dirty_at_capture=false` for the re-measured frame; the other 15 remain at `2d84cac` and are recorded as such per frame). Compiled from `verification/hermes-gate4.json`.
+
+| Stitch object | Frame | Route | Full-frame MAD (0–255) | ≤16 | ≤32 | console/page/failed-response | Evidence |
+|---|---|---|---:|---:|---:|---:|---|
+| `13530be0` | Invoice Intake - Forwarding & Security Settings Modal | `/dashboard/upload` | 45.552 | 52.30% | 53.70% | 0/0/0 | `verification/desktop/intake-settings-dialog.json` |
+| `a00e4a85` | Invoice Intake - Rotate Email Address Confirmation | `/dashboard/settings/intake` | 79.879 | 9.99% | 11.24% | 0/0/0 | `verification/desktop/intake-rotate-confirm.json` |
+| `c320d80f` | Invoice Intake - Add Whitelisted Domain Modal | `/dashboard/settings/intake` | 67.001 | 26.21% | 26.53% | 0/0/0 | `verification/desktop/intake-add-domain.json` |
+| `7a5a84fc` | Invoice Intake - Strict Domain Allowlist & SPF Security | `/dashboard/settings/intake` | 12.192 | 91.87% | 93.13% | 0/0/0 | `verification/desktop/intake-security-policies.json` |
+| `0cf8a52d` | Invoice Intake - Active Batch Upload & OCR Ingestion | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07&name=Batch_Nov26_Logistics.zip` | 41.520 | 80.85% | 82.20% | 0/0/0 | `verification/desktop/intake-batch-console.json` |
+| `a9034ad7` | Invoice Intake - Active Batch Upload & OCR Ingestion Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 25.321 | 72.91% | 74.53% | 0/0/0 | `verification/desktop/intake-batch-drawer.json` |
+| `77bfaadd` | Invoice Intake - Batch Ingestion Paused & Worker Snapshot Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 24.273 | 73.53% | 76.59% | 0/0/0 | `verification/desktop/intake-batch-paused.json` |
+| `b98a1caf` | Invoice Intake - Ingestion Rate Limit & Worker Congestion Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 62.649 | 34.51% | 36.01% | 0/0/0 | `verification/desktop/intake-batch-congestion.json` |
+| `b0a65cb1` | Invoice Intake - Completed Batch Ingestion Summary & Hand-off Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 24.799 | 72.78% | 75.41% | 0/0/0 | `verification/desktop/intake-batch-completed.json` |
+| `d7a012fd` | Invoice Intake - Duplicate Conflict Resolution Drawer | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 12.669 | 88.73% | 93.37% | 0/0/0 | `verification/desktop/intake-batch-duplicate.json` |
+| `47ead7e4` | Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception | `/dashboard/upload/batch/diagnostics?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07&doc=doc-b04` | 16.104 | 85.64% | 90.34% | 0/0/0 | `verification/desktop/intake-batch-exceptions.json` |
+| `08927eeb` | Invoice Intake - OCR Preprocessing & De-skew Repair Modal | `/dashboard/upload/batch?ids=doc-b01,doc-b02,doc-b03,doc-b04,doc-b05,doc-b06,doc-b07` | 60.258 | 34.34% | 36.62% | 0/0/0 | `verification/desktop/intake-batch-preprocess.json` |
+| `53ce7253` | Invoice Intake - Quarantine & Ingestion Exceptions Log | `/dashboard/upload/exceptions` | 11.317 | 90.56% | 93.70% | 0/0/0 | `verification/desktop/intake-quarantine-inbound.json` |
+| `61d73617` | Invoice Intake - Ingestion Quarantine & Dead-Letter Queue (DLQ) | `/dashboard/upload/exceptions` | 17.893 | 82.47% | 84.23% | 0/0/0 | `verification/desktop/intake-dlq.json` |
+| `9820ddc5` | Invoice Intake - Manual Key-From-Image Extraction Workbench | `/dashboard/document/doc-1048/manual` | 27.158 | 84.13% | 85.59% | 0/1/0 | `verification/desktop/intake-manual-keying.json` |
+| `e4bf45b7` | Invoice Intake - Manual Key-From-Image Extraction Workbench | `/dashboard/document/doc-1048/manual` | 43.009 | 75.17% | 77.65% | 0/1/0 | `verification/desktop/intake-manual-keying-compact.json` |
+
+`intake-batch-exceptions` (`47ead7e4`) was re-measured at `4d40a8e` after the placeholder modal was replaced by the real diagnostic surface: MAD **63.408 → 16.104**, ≤8 **25.83% → 67.05%**, ≤16 **32.44% → 85.64%**, ≤32 **90.34%** with 0 console errors, 0 page errors and 0 failed responses. The residual difference is the shared FreePi 1 shell (header band MAD 134.07) plus the reference frame's engine telemetry (DPI / skew / token loss / worker pod / CloudWatch feed), which the published API does not expose; those cells state the gap instead of inventing numbers.
+
+Reference/actual/overlay/difference images stay separate under `stitch-references/`, `desktop/` and `comparisons/desktop/`; no claim of pixel-perfect fidelity is made for this frame — it is a measured, reviewed candidate.
 
 ## Known discrepancies and blockers
 
@@ -52,4 +79,4 @@ Metric definition (single implementation in `harness/run.mjs`): channel delta = 
    - `032358c2`: HTML has no `Back to Documents` control; the image has one. The implementation carries the reference HTML header row and a real back affordance.
 3. **Contract gaps, reported honestly rather than fabricated.** Per-field OCR confidence chips in the reference are not supplied by `/documents/{id}/intelligence`, so extraction confidence is shown at document level; signed source preview is not supplied, so the preview is labelled illustrative/unavailable; email forwarding domain allowlist, SPF enforcement, quarantine release, worker pause and DLQ replay have no published API and are described as unavailable in the settings dialog instead of being simulated; no packed-slip attachment preview API.
 4. **Reference asset defects.** `bb37b577` declares 780×2310 but ships a 780×1688 PNG (capture uses the undistorted shipped aspect); `032358c2` declares 780×1990 and ships 780×1688. Both are reported in each frame's `geometry` block instead of being stretched to the declared size.
-5. **Remaining unmeasured reference frames.** The `Invoice Intake` operational family (`0cf8a52d`, `d7a012fd`, `13530be0`, `a00e4a85`, `7a5a84fc`, `53ce7253`, `c320d80f`, `a9034ad7`, `47ead7e4`, `77bfaadd`, `b0a65cb1`, `b98a1caf`, `08927eeb`, `61d73617`, `9820ddc5`, `e4bf45b7`) and the remaining state variants of `02_Invoice_History` / `03_Document_Intelligence_Correction` are not implemented or measured yet. They are the next batches; no capture claims them.
+5. **Remaining unmeasured reference frames.** The `Invoice Intake` operational family is now implemented and measured as Gate 4 (16 frames above); its remaining state variants (email-forwarding security settings at `/dashboard/upload`, DLQ replay, worker pause, quarantine release) are displayed as unavailable wherever no API is published, not simulated. Still unmeasured: the residual `02_Invoice_History` filter-state variants and the `03_Document_Intelligence_Correction` mobile state variants. They are the next batches; no capture claims them.

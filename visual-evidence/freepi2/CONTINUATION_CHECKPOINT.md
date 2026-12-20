@@ -2,13 +2,14 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update this file at the end of every working batch, before any long-running job.
 
-**Last updated:** batch `2298ed7` — intake batch surfaces aligned, duplicate conflict drawer added, all 16 Gate 4 frames re-measured at a clean build.
+**Last updated:** batch `4d40a8e` — the parser-exception placeholder was replaced by the approved diagnostic surface; `intake-batch-exceptions` re-measured at a clean tree from a build of the same source.
 
-## Current HEAD: `2298ed7`
+## Current HEAD: `4d40a8e` (implementation) / evidence commit follows it
 
-- Gates at `2298ed7`: `tsc` clean, `lint` 0 errors / 40 warnings, `node --test` 68/68 pass, `next build` clean.
-- Gate 4 register: `visual-evidence/freepi2/verification/hermes-gate4.json` (16 frames, `PENDING_INDEPENDENT_REVIEW`, 0 console errors, 0 failed responses per frame).
-- **Known real gap found at `2298ed7`:** the approved reference for `intake-batch-exceptions` (`47ead7e4`) is **not** a modal over the batch console. It is a full parser-exception *diagnostic page* in the content area: KPI strip (Ready for Review / Parser Exception / Awaiting Worker / Worker Isolated), "UNRESOLVED INTAKE FAILURE" header with event id, red failure banner with confidence-vs-required and error code, ingested-artifact preview with skew badge, "Failure Diagnostic Breakdown" metric cards (DPI / skew / bounding token loss), "CRITICAL FINANCIAL FIELDS UNEXTRACTED" list, a truncated parser dump, and a footer with Download Diagnostic (.JSON) / CloudWatch feed state / Retry Failed Document / Send Ready Invoices to Work Queue. The current modal is a placeholder that must be replaced by that surface. Next task starts here.
+- Gates at `4d40a8e`: `tsc` 0, `lint` 0 errors / 40 warnings, `node --test` 68/68, Hermes Playwright lane 27/27, `next build` exit 0 (44 routes).
+- **Closed in this batch:** the parser-exception placeholder modal is gone. `/dashboard/upload/batch/diagnostics?ids=…&name=…&doc=…` is the approved 47ead7e4 surface, linked from the exceptions drawer. Frame re-measured at a clean `4d40a8e`: MAD **16.104** (was 63.408), ≤8 67.05% (was 25.83%), ≤16 85.64% (was 32.44%), ≤32 90.34%, 0 console/page errors, 0 failed responses.
+- Corrections made on top of the interrupted code: the failure banner and the "execution halted" badge no longer render for a healthy batch (they were unconditional); a "reading capture status" live region covers the pending read; the batch stream badge distinguishes halted / still-processing / healthy instead of always "healthy"; `ocr.confidence_score` is accepted next to `ocr.confidence`; footer count grammar fixed.
+- Residual on that frame: shared FreePi 1 shell (header band MAD 134.07) and the reference's engine telemetry (DPI / skew / token loss / pod identity / CloudWatch feed), which the published API does not expose. Cells state the gap; nothing is invented.
 
 ## Identity and workspace
 
@@ -21,6 +22,10 @@
 
 | Commit | Content |
 | --- | --- |
+| `4d40a8e` | Approved parser-exception diagnostic surface replaces the placeholder; 7 batch-diagnostics checks; frame re-measured at a clean tree |
+| `f405a61` | Gate 4 evidence checkpoint (intake family aligned) |
+| `2298ed7` | Intake batch surfaces aligned + duplicate conflict drawer |
+| `2d84cac`, `c77815a`, `0c3b7bf` | Gate 4 measurements, rotate confirmation dialog, intake operational family |
 | `1c8c499` | Gate 2 provenance refreshed at a clean worktree |
 | `2ad0c6c`, `ec078eb` | Gate 1 / Gate 2 re-measured at the current commit |
 | `ab15ae5` | Hermes frame register + on-disk continuation checkpoint |
@@ -38,7 +43,7 @@
 | Supplier / procurement / GRN / matching (73 objects, 38 titles) | Complete and published | `visual-evidence/freepi2/COMPLETION_REGISTER.md`, `verification/measurements.{md,json}` |
 | Hermes Gate 1 (2 approved frames) | Implemented, measured, published for review | `visual-evidence/freepi2/HERMES_REGISTER.md`, `verification/hermes-gate1.json` |
 | Hermes Gate 2 (10 further frames) | Implemented and measured, pending review | `verification/hermes-gate2.json` |
-| Hermes `Invoice Intake` operational family (16 frames) | **Not started** — next batch | none yet |
+| Hermes `Invoice Intake` operational family (16 frames) | Implemented and measured (Gate 4); `intake-batch-exceptions` re-measured at clean `4d40a8e` | `verification/hermes-gate4.json`, `HERMES_REGISTER.md` §Gate 4 |
 | Remaining `02_Invoice_History` / `03_Document_Intelligence` state variants | Partial: core states implemented, filter-state frames unmeasured | `HERMES_REGISTER.md` §5 |
 
 ## Reproduce (in this order)
@@ -69,16 +74,20 @@ Traps already paid for:
 
 ## Next unfinished task (start here)
 
-Batch H3 — the `Invoice Intake` operational family: email forwarding and security settings (`13530be0`, `7a5a84fc`, `c320d80f`, `a00e4a85`), batch upload / OCR ingestion drawers (`0cf8a52d`, `a9034ad7`, `77bfaadd`, `b0a65cb1`, `b98a1caf`, `47ead7e4`, `08927eeb`), quarantine/DLQ (`53ce7253`, `61d73617`), and manual key-from-image workbench (`9820ddc5`, `e4bf45b7`).
+Batch H4 — residual state variants, in this order:
 
-Order of work inside the batch, per the standing rules:
+1. `02_Invoice_History` filter-state frames (advanced filters open, AP-stage filter applied, pagination at the last page) — extend `InvoiceHistory`, do not rebuild it.
+2. `03_Document_Intelligence_Correction` mobile state variants (processing on 390px, retrieval failure on 390px) — extend `DocumentWorkbench`.
+3. Outstanding independent findings still needing reconciliation (check `COMPLETION_REGISTER.md` disposition before reopening): desktop/mobile shell fidelity (FreePi 1), supplier drawer overlay + focus, ten-recent-purchase-order boundary, credit dialogs, PO hub totals.
+
+Order of work, per the standing rules:
 
 1. Read the recovered reference HTML **and** image for each object; record any image/HTML conflict instead of silently choosing.
-2. Implement only what the approved contracts support. Where an endpoint does not exist (SPF/allowlist, DLQ replay, worker pause, attachment preview), the surface must say so — never simulate state.
-3. Reuse existing hooks (`useUpload`, `useBatchUpload`, `useDocuments`, `useDocumentIntelligence`, `useAPInvoices`) and the existing `hi-*` / `hc-*` styles; no new design tokens.
-4. Extend `harness/hermes-gate2.mjs` (or add `hermes-gate3.mjs`) with the new frames; keep the metric implementation shared from `run.mjs`.
+2. Implement only what the approved contracts support. Where an endpoint does not exist, the surface must say so — never simulate state.
+3. Reuse existing hooks and the `hi-*` / `hc-*` / `ix-*` styles; no new design tokens.
+4. Add the frames to a `hermes-gate4.mjs`-style harness (`ONLY=<slug>` re-captures one frame without rewriting the aggregate register; merge the per-frame JSON into `verification/hermes-gate4.json` afterwards).
 5. Gates before committing: `tsc`, `lint` (0 errors), `npm test`, the Hermes Playwright lane, `npm run build`.
-6. Commit as one coherent candidate, publish to the handoff repo, then update this checkpoint.
+6. Commit the implementation first, then re-capture at a clean tree (`git stash -u` the docs/evidence edits, capture, unstash) so `candidate_worktree_dirty_at_capture=false`, then commit the evidence.
 
 ## Publish (handoff repository)
 
