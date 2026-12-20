@@ -14,6 +14,8 @@ import { apApi } from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
 import { describeUploadRejection } from "@/lib/uploadErrors";
 import type { HistoryItem } from "@/types";
+import { IntakeSettingsDialog } from "./IntakeSettingsDialog";
+import "./intake-ops.css";
 import { MaterialIcon } from "./MaterialIcon";
 import "./hermes-fonts.css";
 import "./document-workbench.css";
@@ -143,6 +145,8 @@ export default function InvoiceIntakeHub() {
   });
   const totalDocuments = documents.total || allDocs.length;
   const duplicatePrompt = single.duplicate || batch.duplicate;
+  const acceptedBatchIds = (batch.result?.results || []).filter((item) => item.status === "accepted" && item.document_id).map((item) => item.document_id as string);
+  const batchConsoleHref = acceptedBatchIds.length ? `/dashboard/upload/batch?ids=${acceptedBatchIds.map(encodeURIComponent).join(",")}` : "";
   const cancelDuplicate = () => single.duplicate ? single.cancelDuplicate() : batch.cancelDuplicate();
   const send = () => {
     if (!files.length || uploading) return;
@@ -168,7 +172,7 @@ export default function InvoiceIntakeHub() {
   // Shared dialogs (forwarding settings and duplicate resolution) are used by
   // both compositions so neither surface drifts from the other.
   const modals = <>
-    <Dialog.Root open={settings} onOpenChange={setSettings}><Dialog.Portal><Dialog.Overlay className="hi-overlay" /><Dialog.Content className="hi-dialog"><Dialog.Title>Email Forwarding &amp; Security</Dialog.Title><Dialog.Description>Forward supplier invoices to your workspace address. Sender-policy administration is not supported by the published API.</Dialog.Description><code>{email.data?.email_address || "No forwarding address configured"}</code><div className="hi-notice hi-notice-amber"><MaterialIcon name="shield" size={18} /><p>Domain allowlist editing, SPF enforcement settings, quarantine release, worker pause/resume and DLQ replay are unavailable here. Address rotation is not exposed on this surface; no simulated settings are saved.</p></div><div className="hi-dialog-actions"><Dialog.Close className="hi-btn hi-btn-secondary">Close</Dialog.Close></div></Dialog.Content></Dialog.Portal></Dialog.Root>
+    <IntakeSettingsDialog open={settings} onOpenChange={setSettings} />
     <Dialog.Root open={Boolean(duplicatePrompt)} onOpenChange={(open) => { if (!open && !uploading) cancelDuplicate(); }}><Dialog.Portal><Dialog.Overlay className="hi-overlay" /><Dialog.Content className="hi-dialog hi-duplicate"><Dialog.Title>Duplicate Conflict Resolution</Dialog.Title><Dialog.Description>{single.duplicate?.message || batch.duplicate?.message || "This file may already exist in your workspace. Review it before uploading another copy."}</Dialog.Description><ul>{(single.duplicate ? [single.duplicate.file.name] : batch.duplicate?.duplicateFiles || []).map((name, index) => <li key={index}>{name}</li>)}</ul>{single.duplicate?.existingDocumentId && <Link className="hi-btn hi-btn-secondary" href={`/dashboard/document/${encodeURIComponent(single.duplicate.existingDocumentId)}`}>Review existing document</Link>}<p>Keeping a separate copy is an explicit duplicate override. It does not merge or delete the original invoice.</p><div className="hi-dialog-actions"><button type="button" className="hi-btn hi-btn-secondary" disabled={uploading} onClick={cancelDuplicate}>Cancel upload</button><button type="button" className="hi-btn hi-btn-primary" disabled={uploading} onClick={() => single.duplicate ? single.confirmDuplicate() : batch.confirmDuplicate()}>{uploading ? "Uploading…" : "Upload separate copy"}</button></div></Dialog.Content></Dialog.Portal></Dialog.Root>
   </>;
 
@@ -199,7 +203,7 @@ export default function InvoiceIntakeHub() {
         <p>Forward supplier invoices to your workspace intake address.</p>
         <button type="button" className="hi-m-secondary" onClick={() => setSettings(true)}>Manage forwarding address</button>
       </section>
-      {batch.result && <section className="hi-m-card" aria-label="Batch upload results"><h2>Batch upload results</h2><p>{batch.result.accepted} accepted &middot; {batch.result.failed} failed &middot; {batch.result.total} submitted. Acceptance does not mean OCR or AP processing is complete.</p><ul>{batch.result.results.map((result, index) => <li key={index}><span>{result.filename}</span><span>{result.status === "accepted" ? "Received for processing" : result.error || "Upload failed"}</span></li>)}</ul></section>}
+      {batch.result && <section className="hi-m-card" aria-label="Batch upload results"><h2>Batch upload results</h2><p>{batch.result.accepted} accepted &middot; {batch.result.failed} failed &middot; {batch.result.total} submitted. Acceptance does not mean OCR or AP processing is complete.</p>{batchConsoleHref && <Link className="hi-m-secondary" href={batchConsoleHref}>Open ingestion console</Link>}<ul>{batch.result.results.map((result, index) => <li key={index}><span>{result.filename}</span><span>{result.status === "accepted" ? "Received for processing" : result.error || "Upload failed"}</span></li>)}</ul></section>}
     </main>
     {modals}
   </div>;
@@ -297,7 +301,7 @@ export default function InvoiceIntakeHub() {
       </div>
     </div>
 
-    {batch.result && <section className="hi-card hi-batch" aria-label="Batch upload results"><h2>Batch upload results</h2><p>{batch.result.accepted} accepted · {batch.result.failed} failed · {batch.result.total} submitted. Acceptance does not mean OCR or AP processing is complete.</p><ul>{batch.result.results.map((result, index) => <li key={index}><span>{result.filename}</span><span>{result.status === "accepted" ? "Received for processing" : result.error || "Upload failed"}</span>{result.document_id && <Link className="hi-inline-link" href={`/dashboard/document/${encodeURIComponent(result.document_id)}`}>Review document <MaterialIcon name="arrow_forward" size={14} /></Link>}</li>)}</ul></section>}
+    {batch.result && <section className="hi-card hi-batch" aria-label="Batch upload results"><h2>Batch upload results</h2><p>{batch.result.accepted} accepted · {batch.result.failed} failed · {batch.result.total} submitted. Acceptance does not mean OCR or AP processing is complete.</p>{batchConsoleHref && <div className="hi-title-actions" style={{ marginTop: 12 }}><Link className="hi-btn hi-btn-primary" href={batchConsoleHref}>Open ingestion console<MaterialIcon name="arrow_forward" size={16} /></Link></div>}<ul>{batch.result.results.map((result, index) => <li key={index}><span>{result.filename}</span><span>{result.status === "accepted" ? "Received for processing" : result.error || "Upload failed"}</span>{result.document_id && <Link className="hi-inline-link" href={`/dashboard/document/${encodeURIComponent(result.document_id)}`}>Review document <MaterialIcon name="arrow_forward" size={14} /></Link>}</li>)}</ul></section>}
 
     <section className="hi-card hi-queue" aria-label="Ingestion queue">
       <div className="hi-queue-toolbar">
