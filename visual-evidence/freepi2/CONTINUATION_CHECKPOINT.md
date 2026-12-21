@@ -2,7 +2,15 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update at the end of every batch and before any long-running job.
 
-**Last updated:** Batch T in progress on top of Batch S (`e84fb6b`). Batch T so far: PO-hub freshness + pagination integrity + workspace fencing, batch diagnostics read/handoff corrections, exact-pixel measurement columns and a full evidence re-measure at the Batch T candidate.
+**Last updated:** Batch U (single application shell) code complete and uncommitted on top of Batch T `6a98332`. Gates so far at the working tree: `tsc` 0, `lint` 0 errors / 43 warnings, `node --test` **90/90**. `next build` + browser lanes + commit/publish are the remaining steps before the checkpoint is released.
+
+## Batch U in progress (uncommitted)
+
+- Scope: retire the legacy `components/layout/DashboardLayout` from the rendering path; mount the canonical `StitchShell` once from `app/dashboard/layout.tsx` and `app/integrations/layout.tsx`. 36 owned authenticated routes migrated, 0 remaining.
+- New files: `frontend/src/components/stitch/DashboardShell.tsx`, `stitch/ShellWorkspacePicker.tsx`, `frontend/src/app/dashboard/layout.tsx`, `frontend/src/app/integrations/layout.tsx`, `frontend/src/app/stitch.css`, `frontend/tests/e2e/shell-consistency.spec.ts`.
+- Register: `docs/engineering/BATCH_U_SHELL_MIGRATION_REGISTER.md` (canonical source pinned `7c10549`).
+- Evidence: `visual-evidence/freepi2/batch-u/{before,after}/{desktop,mobile,routes}` captured with `batch-u/capture-routes.mjs`.
+- Known trap paid for: the shell must never assume an API envelope shape (`exceptions.data?.page?.total`), because it renders on every route.
 
 ## Current state
 
@@ -26,9 +34,10 @@
 
 ## Next executable actions
 
-1. ~~Publish the Batch T evidence package~~ — done: handoff repo commit `8dede88`, folder `freepi2-review/`; source branch pushed to `origin` at `c12bfb1`.
-2. Remaining blockers are external: MD-01/MD-02/MD-03 (design authority), DEP-01 (organisation-wide GRN listing), MV-01 (authorized staging E2E), MV-02.
-3. Independent acceptance is Kevin's / the Lead Architect's; FreePi 2 does not self-accept.
+1. `next build` at the Batch U tree, then the browser lanes (`shell-consistency.spec.ts` plus the Batch S/T lanes) against a fresh `next start`.
+2. Commit Batch U, push the source branch, publish the before/after package to the handoff repo.
+3. Remaining blockers are external: MD-01/MD-02/MD-03 (design authority), DEP-01 (organisation-wide GRN listing), MV-01 (authorized staging E2E), MV-02.
+4. Independent acceptance is Kevin's / the Lead Architect's; FreePi 2 does not self-accept.
 
 ## Closed in Batch S (`e4488f5`)
 

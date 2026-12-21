@@ -6,7 +6,7 @@
   "stitch_screen_id": "1c1354448d294962aca99105199fc949",
   "stitch_title": "06_Purchase_Order_Detail — Record Goods Receipt Form",
   "provenance": {
-    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
+    "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Purchase Order",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T21:42:28.598Z"
+    "captured_at_utc": "2026-12-21T09:28:59.780Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -49,32 +49,32 @@
     "total_pixels": 5242880,
     "mean_absolute_channel_difference": 14.033,
     "mean_absolute_difference_0_1": 0.05503,
-    "exact_match_px": 3026696,
-    "exact_differing_px": 2216184,
-    "exact_match_percent": 57.73,
-    "exact_differing_percent": 42.27,
+    "exact_match_px": 2923381,
+    "exact_differing_px": 2319499,
+    "exact_match_percent": 55.76,
+    "exact_differing_percent": 44.24,
     "matching_pixel_percent": {
       "threshold_8": 83.77,
-      "threshold_16": 85.8,
+      "threshold_16": 85.81,
       "threshold_32": 88.37
     },
     "percent_pixels_over_8": 16.23,
-    "percent_pixels_over_16": 14.2,
+    "percent_pixels_over_16": 14.19,
     "percent_pixels_over_32": 11.63,
-    "percent_pixels_over_24": 11.85,
-    "percent_pixels_over_64": 9.39,
-    "unmatched_area_px": 609853,
+    "percent_pixels_over_24": 11.86,
+    "percent_pixels_over_64": 9.3,
+    "unmatched_area_px": 609940,
     "unmatched_area_percent": 11.63,
     "unmatched_bbox_px": {
       "x": 32,
-      "y": 28,
+      "y": 30,
       "width": 2480,
-      "height": 1982
+      "height": 1978
     },
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 116.826
+        "mean_absolute_channel_difference": 116.824
       },
       {
         "band": "upper",
@@ -87,14 +87,14 @@
     ],
     "reference_original_sha256": "5978a6f8130b0e7c2c07b868ff0d89194871b3ec91d85fd04c0008b4cb1db41e",
     "normalized_reference_sha256": "40761c58d9e8f3e1655a10fb77be0ff6dc2d3cf02d487f21ba30139a0e20b790",
-    "actual_screenshot_sha256": "bb76f08659a6d3f0f5d8edd53b935ed67934ba75d5c9c14796653eea561366be",
+    "actual_screenshot_sha256": "458c503663fe0f31604c4414a018035db863bbca8dd1f375f5b3dbc76a7ae2ed",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 2048
     },
-    "overlay_sha256": "2066fe723f3bdd64eb5e1168f7ff13272271fa34eeabeed827656344ef964a2c",
-    "pixel_difference_sha256": "58bccf627714f79042500e6544bc4ee18ecd03064e0b67ae7df6dec0225b35d9",
-    "side_by_side_sha256": "5f759c1ae1106b1afccf43670d013af4c476826033042ea6ebc6b0a805d24864",
+    "overlay_sha256": "7a896b3cc2b2c175feed11681506ec684c39ad071c8e53f8d740f1333cbae8b8",
+    "pixel_difference_sha256": "a7fa3df3df17aba50eb5f556abd978a9bdccce7cafeaa694411999826aa364ea",
+    "side_by_side_sha256": "85dada11593d869b1d45bc80f1f1b897949e2da256c4e46ec6ce5aa5f39bb263",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1024
@@ -109,50 +109,50 @@
       "height": 1920
     },
     "actual_content_box_px": {
-      "x": 480,
+      "x": 576,
       "y": 128,
-      "width": 2080,
+      "width": 1984,
       "height": 1920
     },
     "width": 2080,
     "height": 1920,
     "total_pixels": 3993600,
-    "mean_absolute_channel_difference": 16.935,
-    "mean_absolute_difference_0_1": 0.066412,
-    "exact_match_px": 2122664,
-    "exact_differing_px": 1870936,
-    "exact_match_percent": 53.15,
-    "exact_differing_percent": 46.85,
+    "mean_absolute_channel_difference": 19.496,
+    "mean_absolute_difference_0_1": 0.076454,
+    "exact_match_px": 2006945,
+    "exact_differing_px": 1986655,
+    "exact_match_percent": 50.25,
+    "exact_differing_percent": 49.75,
     "matching_pixel_percent": {
-      "threshold_8": 80.99,
-      "threshold_16": 83.21,
-      "threshold_32": 86.3
+      "threshold_8": 77.9,
+      "threshold_16": 81,
+      "threshold_32": 83.97
     },
-    "percent_pixels_over_8": 19.01,
-    "percent_pixels_over_16": 16.79,
-    "percent_pixels_over_32": 13.7,
-    "percent_pixels_over_24": 13.87,
-    "percent_pixels_over_64": 11.28,
-    "unmatched_area_px": 547004,
-    "unmatched_area_percent": 13.7,
+    "percent_pixels_over_8": 22.1,
+    "percent_pixels_over_16": 19,
+    "percent_pixels_over_32": 16.03,
+    "percent_pixels_over_24": 16.71,
+    "percent_pixels_over_64": 13.23,
+    "unmatched_area_px": 640309,
+    "unmatched_area_percent": 16.03,
     "unmatched_bbox_px": {
-      "x": 32,
+      "x": 0,
       "y": 55,
-      "width": 2000,
-      "height": 1639
+      "width": 2032,
+      "height": 1640
     },
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 141.371
+        "mean_absolute_channel_difference": 162.748
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 51.286
+        "mean_absolute_channel_difference": 59.041
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 30.791
+        "mean_absolute_channel_difference": 35.447
       }
     ]
   },
@@ -178,15 +178,15 @@
       "detected": true
     },
     "actual_dom_content_box_css": {
-      "x": 240,
+      "x": 288,
       "y": 64,
-      "width": 1040,
+      "width": 992,
       "height": 960
     },
     "actual_dom_content_box_px": {
-      "x": 480,
+      "x": 576,
       "y": 128,
-      "width": 2080,
+      "width": 1984,
       "height": 1920
     },
     "reference_shell_px": {
@@ -194,10 +194,10 @@
       "y": 128
     },
     "content_origin_delta_px": {
-      "x": 0,
+      "x": 96,
       "y": 0
     },
-    "content_width_delta_px": 0,
+    "content_width_delta_px": -96,
     "reference_nonblack_bbox_px": {
       "x": 0,
       "y": 0,

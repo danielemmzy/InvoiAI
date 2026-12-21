@@ -1,0 +1,325 @@
+{
+  "label": "before",
+  "base": "http://127.0.0.1:3101",
+  "viewport": {
+    "desktop": "1440x900@2",
+    "mobile": "390x844@2"
+  },
+  "rows": [
+    {
+      "slug": "work-queue",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/work-queue.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Work Queue"
+    },
+    {
+      "slug": "overview",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/overview.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": ""
+    },
+    {
+      "slug": "invoices",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/invoices.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "AP control center"
+    },
+    {
+      "slug": "exceptions",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/exceptions.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Exceptions"
+    },
+    {
+      "slug": "approvals",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/approvals.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Approvals"
+    },
+    {
+      "slug": "suppliers-directory",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/suppliers-directory.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "supplier-profile",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/supplier-profile.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Apex Industrial Supply Co."
+    },
+    {
+      "slug": "supplier-statement-reconciliation",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/supplier-statement-reconciliation.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "add-supplier-modal",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/add-supplier-modal.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "po-hub",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/po-hub.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Purchase Orders & Receipts Evidence"
+    },
+    {
+      "slug": "po-detail",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/po-detail.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Purchase Order"
+    },
+    {
+      "slug": "goods-receipt-register",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/goods-receipt-register.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Goods Receipts Register (GRNs)"
+    },
+    {
+      "slug": "document-intake",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/document-intake.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Invoice Intake Hub"
+    },
+    {
+      "slug": "documents-history",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/documents-history.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Invoice History"
+    },
+    {
+      "slug": "reports-insights",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/reports-insights.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "AP insights"
+    },
+    {
+      "slug": "settings",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/settings.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Settings center"
+    },
+    {
+      "slug": "team",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/team.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": ""
+    },
+    {
+      "slug": "billing",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/billing.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Billing & Usage"
+    },
+    {
+      "slug": "integrations",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/desktop/integrations.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Integrations"
+    },
+    {
+      "slug": "mobile-suppliers-directory",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/mobile/mobile-suppliers-directory.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "mobile-po-detail",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch-u/before/routes/mobile/mobile-po-detail.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": false,
+      "legacy_shell": true,
+      "rail_width": null,
+      "header_h": null,
+      "h1": "Purchase Order"
+    }
+  ]
+}

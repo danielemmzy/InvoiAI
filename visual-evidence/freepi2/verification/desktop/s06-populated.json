@@ -6,7 +6,7 @@
   "stitch_screen_id": "ce8e25f198e04a6cade993ff308c9744",
   "stitch_title": "06_Purchase_Order_Detail — Populated",
   "provenance": {
-    "candidate_source_commit": "85a479214ee888e8234709db2cc80c92d7311a14",
+    "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
     "candidate_worktree_dirty_at_capture": false,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Purchase Order",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-20T21:42:06.396Z"
+    "captured_at_utc": "2026-12-21T09:28:39.478Z"
   },
   "console_errors": [],
   "discrepancies": [
@@ -47,54 +47,54 @@
     "width": 2560,
     "height": 2048,
     "total_pixels": 5242880,
-    "mean_absolute_channel_difference": 10.493,
-    "mean_absolute_difference_0_1": 0.04115,
-    "exact_match_px": 3757202,
-    "exact_differing_px": 1485678,
-    "exact_match_percent": 71.66,
-    "exact_differing_percent": 28.34,
+    "mean_absolute_channel_difference": 11.057,
+    "mean_absolute_difference_0_1": 0.043362,
+    "exact_match_px": 3282386,
+    "exact_differing_px": 1960494,
+    "exact_match_percent": 62.61,
+    "exact_differing_percent": 37.39,
     "matching_pixel_percent": {
-      "threshold_8": 89.66,
-      "threshold_16": 91.75,
-      "threshold_32": 93.76
+      "threshold_8": 86.46,
+      "threshold_16": 91.42,
+      "threshold_32": 93.65
     },
-    "percent_pixels_over_8": 10.34,
-    "percent_pixels_over_16": 8.25,
-    "percent_pixels_over_32": 6.24,
-    "percent_pixels_over_24": 6.44,
-    "percent_pixels_over_64": 5.5,
-    "unmatched_area_px": 327162,
-    "unmatched_area_percent": 6.24,
+    "percent_pixels_over_8": 13.54,
+    "percent_pixels_over_16": 8.58,
+    "percent_pixels_over_32": 6.35,
+    "percent_pixels_over_24": 6.55,
+    "percent_pixels_over_64": 5.59,
+    "unmatched_area_px": 333130,
+    "unmatched_area_percent": 6.35,
     "unmatched_bbox_px": {
       "x": 32,
       "y": 20,
       "width": 2480,
-      "height": 1990
+      "height": 1988
     },
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 87.358
+        "mean_absolute_channel_difference": 92.055
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 31.79
+        "mean_absolute_channel_difference": 33.499
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 19.085
+        "mean_absolute_channel_difference": 20.111
       }
     ],
     "reference_original_sha256": "57707b93bc428a30b42167176a90f243615a718070b58460565098ec08cc70ac",
     "normalized_reference_sha256": "ce50200901302da26430218f2d1b9aa92689dc7563f5c4a9d86a5d4904b930b7",
-    "actual_screenshot_sha256": "bcb23e3ffc118f833835e72a234f1ea9330eeaf82d862f4cfafeb793af62c974",
+    "actual_screenshot_sha256": "fed4edd3232e0ad0cef8415c7885cf16acf9741790221d467ef536abd31d3d28",
     "actual_screenshot_dimensions_px": {
       "width": 2560,
       "height": 2048
     },
-    "overlay_sha256": "108391198591ceb8841bd121365595a01fa6722fc6be3733372dd9adccb48af2",
-    "pixel_difference_sha256": "1598dcf8b0ff081bdf6c8b1d404e047e4722cff3186bb08896f7468e6acfbb7a",
-    "side_by_side_sha256": "7cc288cc8c61f7ec12228e1249d8b93514b3465beb714bed4a6de97d6dbfb136",
+    "overlay_sha256": "aeaf308d690c6637b5db42da6e4517b9abc0a80c35b8681e7665697129b4cea7",
+    "pixel_difference_sha256": "571211823f3c35cdfdb78b2bc922cda458de741cf6fc40ab8e826e10db313fb8",
+    "side_by_side_sha256": "4bf7a8067fc04c16d0f3ae7c40187bd843d11eedffcfc5ccb61976189d36045e",
     "side_by_side_dimensions_px": {
       "width": 2580,
       "height": 1024
@@ -109,50 +109,50 @@
       "height": 1920
     },
     "actual_content_box_px": {
-      "x": 480,
+      "x": 576,
       "y": 128,
-      "width": 2080,
+      "width": 1984,
       "height": 1920
     },
     "width": 2080,
     "height": 1920,
     "total_pixels": 3993600,
-    "mean_absolute_channel_difference": 10.882,
-    "mean_absolute_difference_0_1": 0.042674,
-    "exact_match_px": 2726219,
-    "exact_differing_px": 1267381,
-    "exact_match_percent": 68.26,
-    "exact_differing_percent": 31.74,
+    "mean_absolute_channel_difference": 11.544,
+    "mean_absolute_difference_0_1": 0.045272,
+    "exact_match_px": 2483231,
+    "exact_differing_px": 1510369,
+    "exact_match_percent": 62.18,
+    "exact_differing_percent": 37.82,
     "matching_pixel_percent": {
-      "threshold_8": 89.88,
-      "threshold_16": 91.53,
-      "threshold_32": 93.76
+      "threshold_8": 88.64,
+      "threshold_16": 90.94,
+      "threshold_32": 93.26
     },
-    "percent_pixels_over_8": 10.12,
-    "percent_pixels_over_16": 8.47,
-    "percent_pixels_over_32": 6.24,
-    "percent_pixels_over_24": 6.43,
-    "percent_pixels_over_64": 5.64,
-    "unmatched_area_px": 249028,
-    "unmatched_area_percent": 6.24,
+    "percent_pixels_over_8": 11.36,
+    "percent_pixels_over_16": 9.06,
+    "percent_pixels_over_32": 6.74,
+    "percent_pixels_over_24": 7.23,
+    "percent_pixels_over_64": 5.96,
+    "unmatched_area_px": 269225,
+    "unmatched_area_percent": 6.74,
     "unmatched_bbox_px": {
-      "x": 49,
-      "y": 54,
-      "width": 1983,
-      "height": 1338
+      "x": 50,
+      "y": 55,
+      "width": 1980,
+      "height": 1418
     },
     "band_means": [
       {
         "band": "header",
-        "mean_absolute_channel_difference": 90.839
+        "mean_absolute_channel_difference": 96.37
       },
       {
         "band": "upper",
-        "mean_absolute_channel_difference": 32.954
+        "mean_absolute_channel_difference": 34.961
       },
       {
         "band": "lower",
-        "mean_absolute_channel_difference": 19.785
+        "mean_absolute_channel_difference": 20.99
       }
     ]
   },
@@ -178,15 +178,15 @@
       "detected": true
     },
     "actual_dom_content_box_css": {
-      "x": 240,
+      "x": 288,
       "y": 64,
-      "width": 1040,
+      "width": 992,
       "height": 960
     },
     "actual_dom_content_box_px": {
-      "x": 480,
+      "x": 576,
       "y": 128,
-      "width": 2080,
+      "width": 1984,
       "height": 1920
     },
     "reference_shell_px": {
@@ -194,10 +194,10 @@
       "y": 128
     },
     "content_origin_delta_px": {
-      "x": 0,
+      "x": 96,
       "y": 0
     },
-    "content_width_delta_px": 0,
+    "content_width_delta_px": -96,
     "reference_nonblack_bbox_px": {
       "x": 0,
       "y": 0,
