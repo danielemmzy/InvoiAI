@@ -17,8 +17,8 @@ continuously, not only at the end.
 
 | | |
 |---|---|
-| Local SHA | `5b582b9` (pushed, in sync with origin) |
-| Remote SHA | `5b582b9` |
+| Local SHA | `a668992` (pushed, in sync with origin) |
+| Remote SHA | `a668992` |
 | Foundation | `95c470f` |
 | Published candidates | auth (`56c3a0a`), billing (`ddeeafa`), team+access (`0e7fac4`), workspace (`7c10549`), AP rules (`0afcd88`), settings hub (`e109e81`), chart of accounts (`5af15a2`), general settings sections (`5f64339`), Work Queue mobile frames (`15098eb`) |
 | In progress | none — every declared frame in `frontend/tests/visual/frames.mjs` now has captured evidence |
@@ -26,6 +26,7 @@ continuously, not only at the end.
 ### Gate receipts
 
 - `5f64339`: type-check 0, lint 0, test 91/91, build 0. Settings sections captured at 79.42 / 74.44 / 76.52 % identical.
+- `a668992`: per-family rail width. 15 desktop frames improved, 1 regressed. type-check 0, lint 0, test 91/91, build 0.
 - `5b582b9`: shared rail restored to 256px + Work Queue canvas top padding; all 53 frames recaptured at this
   source. wq desktop 83.44 / 62.68 / 71.33; billing 60.20 / 84.44 / 83.23 / 52.31 / 46.76; settings
   75.57-79.53; team 61.90 / 49.34 / 20.71 / 36.47 (288px reference rail, see B5-SHELL-01).
@@ -43,9 +44,9 @@ continuously, not only at the end.
   `Sample data` header pill, 4-item nav in the approvals frame. Kept the 5-item nav + 60px header.
 - B5-MOB-02 duplicate mobile generations (`ada6083d`, `373e3692`, `ffcc77e2`) — PO must name the
   canonical generation.
-- B5-SHELL-01 shared shell rail width differs per approved family (240 / 256 / 288px). Canonical set to
-  256px (19 of 37 frames). Optional next step: a per-family rail prop in `StitchShell` so the settings,
-  billing and insights frames get 240px and the team frames 288px.
+- B5-SHELL-01 (resolved in `a668992`): `StitchShell` takes `rail={240|256|288}`; each page passes the
+  width of its own frame. Settings hub 90.11 %, billing 48-86 %, insights 59-81 %, team 65.95 %. The one
+  regression is settings-team-desktop (79.53 -> 75.86) although its heading now aligns at x=264.
 - No mobile reference exists for settings, billing, team, auth families.
 - Independent acceptance: not claimed; candidates are published for Kevin.
 
