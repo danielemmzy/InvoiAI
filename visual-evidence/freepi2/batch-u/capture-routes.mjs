@@ -76,10 +76,10 @@ const ROUTES = [
   { slug: "personal-import", route: "/dashboard/personal/import" },
 ];
 
-const MOBILE_ROUTES = [
-  { slug: "mobile-suppliers-directory", route: "/dashboard/vendors" },
-  { slug: "mobile-po-detail", route: "/dashboard/purchase-orders/po-99412?state=populated" },
-];
+// Every owned route on a phone as well: the mobile composition is a separate
+// design surface (mobile header, drawer, bottom navigation), not a scaled
+// desktop, so each route needs its own render at 390x844.
+const MOBILE_ROUTES = ROUTES.map((job) => ({ slug: `mobile-${job.slug}`, route: job.route }));
 
 async function signIn(context) {
   await context.addCookies([{ name: "invoiai_bff_session", value: "local-only", url: BASE }]);
