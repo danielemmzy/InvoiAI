@@ -7,17 +7,44 @@ instead of conversation history. Update after every substantial milestone.
 
 | | |
 |---|---|
-| Worktree | `/home/developer/invoiai-frontend-launch` |
+| Worktree | `/home/developer/invoiai-frontend-launch` (FreePi 1) |
 | Branch | `feat/stitch-frontend-phase-ii` |
-| HEAD | `e4429fb` + working change (settings hub, auth panel fix, evidence manifest) |
+| HEAD | `0afcd88` |
 | Foundation | `95c470f` (shared frontend engineering skill foundation) |
 | Batch 2 — Payments | implemented, verified, published (`4ee5735`), mixed-currency defect corrected (`94a710c`) |
 | Batch 3 — ERP Integrations | recovered, verified, published (`c5ca21f`) |
-| Batch 4 — AP Reports | 10 frames captured, all per-state fixtures in place (`b38594a`) |
-| Batch 5 — Auth family | 6 screens rebuilt on approved frames; forgot-password panel corrected (30.29→40.52 %) |
-| Batch 5 — Settings hub | `/dashboard/settings` rebuilt as the approved hub (`a7cd9d04…`), 83.93 % identical |
-| Batch 5 remainder | billing, team/invitations, workspace switcher, onboarding — approved frames known, not migrated |
+| Batch 4 — AP Reports | 10 frames captured (`b38594a`) |
+| Batch 5 — Auth | 6 screens rebuilt (`56c3a0a`) |
+| Batch 5 — Settings hub | rebuilt (`e109e81`), 83.93 % identical |
+| Batch 5 — Billing / Team / Workspace | rebuilt (`ddeeafa`, `0e7fac4`, `7c10549`) |
+| Batch 5 — AP rules & governance | rebuilt and captured (`0afcd88`) — see below |
 | Batch 6 | **blocked on design authority** — no approved landing or pricing frame exists in the export set; see `docs/product-audit/MISSING_DESIGN_REGISTER.md` |
+
+## Next exact task
+
+1. `/dashboard/settings/accounting` on `291d30c7…` / `2f518a6…` (chart of accounts section).
+2. Settings sections still on legacy styling inside `/dashboard/settings/organization`:
+   Account (`0026d494…`, `99ee6e73…`), Organization (`952487937…`, `ad5b6430…`), Team tab
+   (`9cf189f4…`, `a640c656…`).
+3. Capture each frame per the batch-05 method (register in `tests/visual/frames.mjs`, build,
+   `next start -p 3167`, `frame-compare`).
+4. Hand the Batch 2–5 candidates to Kevin for independent acceptance; publication is not acceptance.
+
+## Build/capture trap (cost a whole session's fetches)
+
+`next.config.ts` uses `output: standalone`. A server started over a half-replaced `.next` serves
+stale chunk names, every chunk 500s and **all client fetches silently stop** — which looks exactly
+like broken fixtures (empty members, endless loading, zero `/api/bff` requests). Always
+`rm -rf .next && npm run build`, then start exactly one `next start -p 3167`.
+
+## Batch 5 — AP rules (`0afcd88`)
+
+`/dashboard/settings/ap-rules` on the verified shell; page `58dc1bc1…`, dialog `b663a1fd…`.
+`ap-rules-governance` 44.342 % identical / mean abs Δ 15.19; `ap-rules-edit-threshold` 30.249 % /
+51.31; both 2560×2048, 0 unmatched px, no overflow. Evidence and the data-honesty mapping:
+`docs/product-audit/visual-evidence/batch-05/AP_RULES_ATTRIBUTION.md`. Tiers are derived from the
+members' reported limits and saved per member; tolerances, GL coding, dual sign-off, SoD, the
+escalation timeout and the audit stream have no customer write contract and say so.
 
 ## Batch 2–4 defect closure (this session)
 
