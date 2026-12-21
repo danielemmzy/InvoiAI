@@ -25,7 +25,8 @@ dependency-ready work.
 | B5-SET-02 | Settings | Account section | `/dashboard/settings` (Account tab) | `0026d494…`, `99ee6e73…` | — | profile edit, password change, validation errors |
 | B5-SET-03 | Settings | Organization section | `/dashboard/settings` (Organization tab) | `952487937…`, `ad5b6430…` | — | business identity, entity preferences, read-only for restricted roles |
 | B5-SET-04 | Settings | Team & access section | `/dashboard/settings` (Team tab) | `9cf189f4…`, `a640c656…` | — | members list, role change, removal confirm |
-| B5-SET-05 | Settings | Chart of accounts / AP rules sections | `/dashboard/settings/accounting`, `/dashboard/settings/ap-rules` | `291d30c7…`, `2f518a6…`, `58dc1bc1…` | — | section selected, edit-tier modal (`b663a1fd…`) |
+| ~~B5-SET-05~~ | Settings | Chart of accounts / AP rules sections | `/dashboard/settings/accounting`, `/dashboard/settings/ap-rules` | `291d30c7…`, `58dc1bc1…` | — | **Implemented** — `settings-accounting-desktop`, `ap-rules-governance`, `ap-rules-edit-threshold` |
+| B5-SET-06 | Settings | Chart of accounts — second generation frame | `/dashboard/settings/accounting` | `2f518a6…` (**category B — export not located**) | — | unknown; the id is recorded in the earlier register but exists neither in `/home/developer/stitch-recovery/screens/` nor in the manifest. Implementation proceeded on `291d30c7…`. |
 | B5-BIL-01 | Billing | Default overview | `/dashboard/billing` | `3c87f02a…`, `ab17a00e…` | — | default, loading (`01b2cf65…`), failure (`0c88a168…`), no info (`2fd5a951…`) |
 | B5-BIL-02 | Billing | Subscription + plan details | `/dashboard/billing` | `92b4566a…`, `3476de74…` | — | current plan, plan comparison, upgrade/downgrade confirm |
 | B5-BIL-03 | Billing | Usage + entitlement limits | `/dashboard/billing` | `2049def5…`, `5ad4042e…`, `3f3fc6eb…`, `f7c707df…` | — | approaching limit, limit reached, usage detail |

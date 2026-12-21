@@ -22,13 +22,21 @@ instead of conversation history. Update after every substantial milestone.
 
 ## Next exact task
 
-1. `/dashboard/settings/accounting` on `291d30c7…` / `2f518a6…` (chart of accounts section).
+1. `/dashboard/settings/accounting` — **done this session** on `291d30c7…`. `ChartOfAccountsStitch`
+   + `ChartOfAccountsPanels` + tested selection rules in `src/lib/chartOfAccounts.ts`; frame
+   `settings-accounting-desktop` 68.189 % identical / mean abs Δ 8.104 / 0 unmatched px.
+   Evidence: `docs/product-audit/visual-evidence/batch-05-settings/CHART_OF_ACCOUNTS_ATTRIBUTION.md`.
+   `2f518a6…` does not exist in the recovered export → register entry B5-SET-06, category B.
 2. Settings sections still on legacy styling inside `/dashboard/settings/organization`:
    Account (`0026d494…`, `99ee6e73…`), Organization (`952487937…`, `ad5b6430…`), Team tab
    (`9cf189f4…`, `a640c656…`).
-3. Capture each frame per the batch-05 method (register in `tests/visual/frames.mjs`, build,
-   `next start -p 3167`, `frame-compare`).
-4. Hand the Batch 2–5 candidates to Kevin for independent acceptance; publication is not acceptance.
+3. Hand the Batch 2–5 candidates to Kevin for independent acceptance; publication is not acceptance.
+
+## Verification receipts (this checkpoint)
+
+`npx tsc --noEmit` clean · `npx eslint .` 0 errors / 40 pre-existing warnings · `npm test` 84/84 ·
+`npm run build` success · `node tests/visual/accounting-check.mjs` 18/18 assertions · frame metrics
+above. Fixture-backed; no live-API write was performed.
 
 ## Build/capture trap (cost a whole session's fetches)
 

@@ -142,6 +142,19 @@ const members = [
  * captured in its permission-denied state) and `options.payments` adds the
  * payment queue / instruction contracts those frames read.
  */
+/**
+ * Chart of accounts the approved accounting frame draws, in contract shape.
+ * Exactly the three rows the frame shows, so the comparison measures the design
+ * rather than a different dataset.
+ */
+export function chartOfAccounts() {
+  return [
+    { id: "acct-1", account_code: "5120-00", account_name: "Industrial Supplies", account_type: "expense", account_subtype: "cogs_direct_materials", is_active: true, is_postable: true },
+    { id: "acct-2", account_code: "6120-00", account_name: "Freight & Logistics", account_type: "expense", account_subtype: "operating_expense", is_active: true, is_postable: true },
+    { id: "acct-3", account_code: "6240-00", account_name: "Cloud Infrastructure", account_type: "expense", account_subtype: "it_and_software", is_active: true, is_postable: true },
+  ];
+}
+
 export function bffRoutes(options = {}) {
   const permissions = options.permissions ?? ["ap:approve", "ap:pay"];
   return async (route) => {
@@ -286,6 +299,15 @@ export function bffRoutes(options = {}) {
       if (path.endsWith("/ap/groups")) return send([{ id: "grp-1", name: "AP Processing Team", description: "First eligible member claims the task" }]);
       const groupMembers = path.match(/\/ap\/groups\/([^/]+)\/members$/);
       if (groupMembers) return send([{ id: "gm-1", group_id: groupMembers[1], user_id: "user-3", created_at: "2026-02-02T09:00:00Z" }]);
+    }
+    if (options.accounts) {
+      // Chart-of-accounts frame reads the real contract shape (code, name, type,
+      // subtype, active/postable flags). Accounts match the approved frame's
+      // sample rows; no volume or coverage figure is served because the
+      // contract has none.
+      if (path.endsWith("/ap/chart-of-accounts/seed")) return send({ created: 0, skipped: 6 });
+      if (path.endsWith("/ap/chart-of-accounts/sync")) return send({ synced: 6, provider: "quickbooks" });
+      if (path.endsWith("/ap/chart-of-accounts")) return send(chartOfAccounts());
     }
     if (path.endsWith("/auth/mfa/factors")) return send({ factors: [], aal: "aal2", step_up_fresh: true });
     if (options.team) {

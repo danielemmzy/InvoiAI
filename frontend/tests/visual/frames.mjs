@@ -761,6 +761,20 @@ export const frames = [
     ],
     geometry: [],
   },
+  {
+    slug: "settings-accounting-desktop",
+    family: "Settings",
+    state: "General settings — chart of accounts",
+    reference: "291d30c7ec0d40c1b99ea7fa32ef895a",
+    referenceImage: "291d30c7ec0d40c1b99ea7fa32ef895a.png",
+    route: "/dashboard/settings/accounting",
+    authed: true,
+    fixtures: "accounts",
+    scale: 2,
+    viewport: { width: 1280, height: 1024 },
+    permissions: ["ap:approve", "ap:pay", "settings:update"],
+    geometry: [],
+  },
   // ── Settings family (Batch 5) ─────────────────────────────────────────────
   {
     slug: "settings-hub-desktop",
