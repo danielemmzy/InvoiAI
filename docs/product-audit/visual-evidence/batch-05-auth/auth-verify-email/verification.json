@@ -4,7 +4,7 @@
   "state": "Email verification — code entry",
   "route": "/verify-email?email=elena.vance%40acmecorp.com",
   "batch": "batch-05-auth",
-  "generated_at": "2026-12-21T10:43:39.639Z",
+  "generated_at": "2026-12-21T11:21:11.160Z",
   "reference": {
     "screen_id": "527742fd58b14afd8fe70e97e6b1538f",
     "html": "../stitch-recovery/screens/527742fd58b14afd8fe70e97e6b1538f/527742fd58b14afd8fe70e97e6b1538f.html",
@@ -54,14 +54,14 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 4891367,
+    "identical_pixel_count": 4891371,
     "identical_percentage": 93.295,
-    "differing_pixel_count": 351513,
+    "differing_pixel_count": 351509,
     "differing_percentage": 6.705,
     "mean_absolute_channel_difference": 3.569,
-    "pixels_over_threshold_8": 222550,
-    "pixels_over_threshold_16": 197672,
-    "pixels_over_threshold_32": 184798,
+    "pixels_over_threshold_8": 222553,
+    "pixels_over_threshold_16": 197668,
+    "pixels_over_threshold_32": 184790,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [

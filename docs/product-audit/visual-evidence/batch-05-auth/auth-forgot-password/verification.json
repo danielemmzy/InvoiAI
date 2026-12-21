@@ -4,7 +4,7 @@
   "state": "Forgot password request",
   "route": "/forgot-password",
   "batch": "batch-05-auth",
-  "generated_at": "2026-12-21T10:42:50.946Z",
+  "generated_at": "2026-12-21T11:20:28.638Z",
   "reference": {
     "screen_id": "587e212bcc164c46ad12e61fe2d7e924",
     "html": "../stitch-recovery/screens/587e212bcc164c46ad12e61fe2d7e924/587e212bcc164c46ad12e61fe2d7e924.html",
@@ -60,8 +60,8 @@
     "differing_percentage": 59.48,
     "mean_absolute_channel_difference": 9.079,
     "pixels_over_threshold_8": 1064491,
-    "pixels_over_threshold_16": 575227,
-    "pixels_over_threshold_32": 377768,
+    "pixels_over_threshold_16": 575230,
+    "pixels_over_threshold_32": 377774,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [

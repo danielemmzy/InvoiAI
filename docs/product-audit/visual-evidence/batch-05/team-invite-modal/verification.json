@@ -4,7 +4,7 @@
   "state": "Invite workspace member",
   "route": "/dashboard/settings/organization-access",
   "batch": "batch-05",
-  "generated_at": "2026-12-21T10:52:21.532Z",
+  "generated_at": "2026-12-21T11:30:58.911Z",
   "reference": {
     "screen_id": "80ded284c47e4079ac119f2845349eb1",
     "html": "../stitch-recovery/screens/80ded284c47e4079ac119f2845349eb1/80ded284c47e4079ac119f2845349eb1.html",
@@ -58,27 +58,27 @@
     "identical_percentage": 20.712,
     "differing_pixel_count": 4156976,
     "differing_percentage": 79.288,
-    "mean_absolute_channel_difference": 48.523,
-    "pixels_over_threshold_8": 4078356,
-    "pixels_over_threshold_16": 3175835,
-    "pixels_over_threshold_32": 2929387,
+    "mean_absolute_channel_difference": 48.644,
+    "pixels_over_threshold_8": 4078436,
+    "pixels_over_threshold_16": 3176078,
+    "pixels_over_threshold_32": 2929596,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 1881,
         "y_to": 2048,
-        "mean_max_channel_difference": 74.63
+        "mean_max_channel_difference": 74.75
       },
       {
         "y_from": 0,
         "y_to": 171,
-        "mean_max_channel_difference": 67.54
+        "mean_max_channel_difference": 67.59
       },
       {
         "y_from": 1710,
         "y_to": 1881,
-        "mean_max_channel_difference": 62.37
+        "mean_max_channel_difference": 62.36
       },
       {
         "y_from": 1539,
@@ -88,7 +88,7 @@
       {
         "y_from": 171,
         "y_to": 342,
-        "mean_max_channel_difference": 51.07
+        "mean_max_channel_difference": 51.25
       }
     ],
     "metric_definitions": {

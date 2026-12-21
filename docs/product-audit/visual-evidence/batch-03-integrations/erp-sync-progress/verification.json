@@ -4,7 +4,7 @@
   "state": "Sync in progress and live logs",
   "route": "/integrations",
   "batch": "batch-03-integrations",
-  "generated_at": "2026-12-21T10:46:13.205Z",
+  "generated_at": "2026-12-21T11:24:03.246Z",
   "reference": {
     "screen_id": "f751d97c776241e2b76b916134090026",
     "html": "../stitch-recovery/screens/f751d97c776241e2b76b916134090026/f751d97c776241e2b76b916134090026.html",
@@ -40,8 +40,8 @@
       "width": 2560,
       "height": 2520
     },
-    "mean_absolute_channel_difference": 9.181,
-    "differ_percentage": 31.941
+    "mean_absolute_channel_difference": 9.176,
+    "differ_percentage": 31.953
   },
   "metrics": {
     "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
@@ -58,10 +58,10 @@
     "identical_percentage": 30.562,
     "differing_pixel_count": 4479589,
     "differing_percentage": 69.438,
-    "mean_absolute_channel_difference": 38.382,
+    "mean_absolute_channel_difference": 38.384,
     "pixels_over_threshold_8": 3651552,
-    "pixels_over_threshold_16": 2456008,
-    "pixels_over_threshold_32": 2374568,
+    "pixels_over_threshold_16": 2456002,
+    "pixels_over_threshold_32": 2374585,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -73,7 +73,7 @@
       {
         "y_from": 210,
         "y_to": 420,
-        "mean_max_channel_difference": 74.98
+        "mean_max_channel_difference": 74.95
       },
       {
         "y_from": 2100,
@@ -83,7 +83,7 @@
       {
         "y_from": 0,
         "y_to": 210,
-        "mean_max_channel_difference": 41.19
+        "mean_max_channel_difference": 41.2
       },
       {
         "y_from": 420,

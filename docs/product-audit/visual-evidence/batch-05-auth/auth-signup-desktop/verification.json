@@ -4,7 +4,7 @@
   "state": "Sign up — split brand view",
   "route": "/signup",
   "batch": "batch-05-auth",
-  "generated_at": "2026-12-21T10:43:28.971Z",
+  "generated_at": "2026-12-21T11:21:02.332Z",
   "reference": {
     "screen_id": "e48f68a035c64c4e8a49b650c46efdc3",
     "html": "../stitch-recovery/screens/e48f68a035c64c4e8a49b650c46efdc3/e48f68a035c64c4e8a49b650c46efdc3.html",
@@ -40,8 +40,8 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 0.199,
-    "differ_percentage": 7.444
+    "mean_absolute_channel_difference": 0.183,
+    "differ_percentage": 7.239
   },
   "metrics": {
     "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
@@ -54,14 +54,14 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 3615638,
-    "identical_percentage": 68.963,
-    "differing_pixel_count": 1627242,
-    "differing_percentage": 31.037,
-    "mean_absolute_channel_difference": 10.774,
-    "pixels_over_threshold_8": 754801,
-    "pixels_over_threshold_16": 578106,
-    "pixels_over_threshold_32": 306293,
+    "identical_pixel_count": 3614627,
+    "identical_percentage": 68.944,
+    "differing_pixel_count": 1628253,
+    "differing_percentage": 31.056,
+    "mean_absolute_channel_difference": 10.776,
+    "pixels_over_threshold_8": 755734,
+    "pixels_over_threshold_16": 578075,
+    "pixels_over_threshold_32": 306288,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -78,7 +78,7 @@
       {
         "y_from": 513,
         "y_to": 684,
-        "mean_max_channel_difference": 20.52
+        "mean_max_channel_difference": 20.54
       },
       {
         "y_from": 342,

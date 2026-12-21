@@ -4,7 +4,7 @@
   "state": "Accounting integrations & ERP sync hub",
   "route": "/integrations",
   "batch": "batch-03-integrations",
-  "generated_at": "2026-12-21T10:45:41.834Z",
+  "generated_at": "2026-12-21T11:23:25.422Z",
   "reference": {
     "screen_id": "cc8883981d734063982fe84f414ac16e",
     "html": "../stitch-recovery/screens/cc8883981d734063982fe84f414ac16e/cc8883981d734063982fe84f414ac16e.html",
@@ -40,7 +40,7 @@
       "width": 2560,
       "height": 5212
     },
-    "mean_absolute_channel_difference": 14.332,
+    "mean_absolute_channel_difference": 14.329,
     "differ_percentage": 65.702
   },
   "metrics": {
@@ -58,10 +58,10 @@
     "identical_percentage": 57.231,
     "differing_pixel_count": 5706574,
     "differing_percentage": 42.769,
-    "mean_absolute_channel_difference": 11.809,
-    "pixels_over_threshold_8": 2769660,
-    "pixels_over_threshold_16": 1499012,
-    "pixels_over_threshold_32": 1041910,
+    "mean_absolute_channel_difference": 11.806,
+    "pixels_over_threshold_8": 2769657,
+    "pixels_over_threshold_16": 1499009,
+    "pixels_over_threshold_32": 1041904,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -73,12 +73,12 @@
       {
         "y_from": 0,
         "y_to": 434,
-        "mean_max_channel_difference": 32.23
+        "mean_max_channel_difference": 32.22
       },
       {
         "y_from": 1302,
         "y_to": 1736,
-        "mean_max_channel_difference": 23.93
+        "mean_max_channel_difference": 23.91
       },
       {
         "y_from": 2170,

@@ -4,7 +4,7 @@
   "state": "AP reports & aging insights",
   "route": "/dashboard/ap/aging",
   "batch": "batch-03-reports",
-  "generated_at": "2026-12-21T10:48:13.886Z",
+  "generated_at": "2026-12-21T11:26:37.444Z",
   "reference": {
     "screen_id": "ac91982621e9406398fd80842be7feb3",
     "html": "../stitch-recovery/screens/ac91982621e9406398fd80842be7feb3/ac91982621e9406398fd80842be7feb3.html",

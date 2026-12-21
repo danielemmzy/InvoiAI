@@ -4,7 +4,7 @@
   "state": "Allowance exhausted",
   "route": "/dashboard/billing",
   "batch": "batch-05",
-  "generated_at": "2026-12-21T10:44:20.525Z",
+  "generated_at": "2026-12-21T11:21:47.285Z",
   "reference": {
     "screen_id": "f7c707df2c174f51935a172bf59fbdfb",
     "html": "../stitch-recovery/screens/f7c707df2c174f51935a172bf59fbdfb/f7c707df2c174f51935a172bf59fbdfb.html",
@@ -54,41 +54,41 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 2742409,
-    "identical_percentage": 52.307,
-    "differing_pixel_count": 2500471,
-    "differing_percentage": 47.693,
-    "mean_absolute_channel_difference": 16.036,
-    "pixels_over_threshold_8": 1477419,
-    "pixels_over_threshold_16": 751398,
-    "pixels_over_threshold_32": 639430,
+    "identical_pixel_count": 2834614,
+    "identical_percentage": 54.066,
+    "differing_pixel_count": 2408266,
+    "differing_percentage": 45.934,
+    "mean_absolute_channel_difference": 15.92,
+    "pixels_over_threshold_8": 1475838,
+    "pixels_over_threshold_16": 749907,
+    "pixels_over_threshold_32": 638929,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 342,
         "y_to": 513,
-        "mean_max_channel_difference": 35.72
+        "mean_max_channel_difference": 35.41
       },
       {
         "y_from": 1197,
         "y_to": 1368,
-        "mean_max_channel_difference": 34.22
+        "mean_max_channel_difference": 34.35
       },
       {
         "y_from": 855,
         "y_to": 1026,
-        "mean_max_channel_difference": 33.84
+        "mean_max_channel_difference": 34.18
       },
       {
         "y_from": 171,
         "y_to": 342,
-        "mean_max_channel_difference": 30.22
+        "mean_max_channel_difference": 30.11
       },
       {
         "y_from": 513,
         "y_to": 684,
-        "mean_max_channel_difference": 24.18
+        "mean_max_channel_difference": 24.17
       }
     ],
     "metric_definitions": {
@@ -107,7 +107,7 @@
   "page": {
     "url": "/dashboard/billing",
     "doc_width": 1280,
-    "doc_height": 1413,
+    "doc_height": 1381,
     "viewport_width": 1280,
     "viewport_height": 1024,
     "has_horizontal_overflow": false,

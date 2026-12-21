@@ -55,6 +55,7 @@ function BillingContent() {
 
   return (
     <StitchShell
+      rail={240}
       counts={{
         invoices: summary.data?.total_invoices,
         exceptions: exceptions.data?.page.total,

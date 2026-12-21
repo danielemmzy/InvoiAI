@@ -4,7 +4,7 @@
   "state": "Import remittance confirmation CSV",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-21T10:47:20.025Z",
+  "generated_at": "2026-12-21T11:25:25.194Z",
   "reference": {
     "screen_id": "35a8df6e2f6b468bb8b01cc0f1b5e567",
     "html": "../stitch-recovery/screens/35a8df6e2f6b468bb8b01cc0f1b5e567/35a8df6e2f6b468bb8b01cc0f1b5e567.html",
@@ -40,7 +40,7 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 21.133,
+    "mean_absolute_channel_difference": 21.132,
     "differ_percentage": 68.586
   },
   "metrics": {

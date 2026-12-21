@@ -27,6 +27,7 @@ export default function OrganizationAccessPage() {
 
   return (
     <StitchShell
+      rail={288}
       counts={{
         invoices: summary.data?.total_invoices,
         exceptions: exceptions.data?.page.total,

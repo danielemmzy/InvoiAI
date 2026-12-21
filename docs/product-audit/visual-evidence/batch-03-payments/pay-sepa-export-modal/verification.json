@@ -4,7 +4,7 @@
   "state": "SEPA pain.001 batch export dialog",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-21T10:47:48.176Z",
+  "generated_at": "2026-12-21T11:26:02.855Z",
   "reference": {
     "screen_id": "52ac51b313274fa49ff1878e0a120b33",
     "html": "../stitch-recovery/screens/52ac51b313274fa49ff1878e0a120b33/52ac51b313274fa49ff1878e0a120b33.html",

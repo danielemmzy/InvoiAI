@@ -4,7 +4,7 @@
   "state": "SEPA batch sanctions exception",
   "route": "/dashboard/ap/payments/exceptions",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-21T10:48:01.609Z",
+  "generated_at": "2026-12-21T11:26:21.502Z",
   "reference": {
     "screen_id": "163d9044617249fd8adb2565436372fb",
     "html": "../stitch-recovery/screens/163d9044617249fd8adb2565436372fb/163d9044617249fd8adb2565436372fb.html",
@@ -40,7 +40,7 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 55.235,
+    "mean_absolute_channel_difference": 55.236,
     "differ_percentage": 82.126
   },
   "metrics": {
@@ -58,7 +58,7 @@
     "identical_percentage": 9.596,
     "differing_pixel_count": 4739764,
     "differing_percentage": 90.404,
-    "mean_absolute_channel_difference": 54.592,
+    "mean_absolute_channel_difference": 54.593,
     "pixels_over_threshold_8": 4485962,
     "pixels_over_threshold_16": 3863333,
     "pixels_over_threshold_32": 2441879,

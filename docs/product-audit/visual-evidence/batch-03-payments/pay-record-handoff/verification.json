@@ -4,7 +4,7 @@
   "state": "Record external banking status handoff",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-21T10:47:04.239Z",
+  "generated_at": "2026-12-21T11:25:07.664Z",
   "reference": {
     "screen_id": "1e517e3b5690435e89d84f606d6173d2",
     "html": "../stitch-recovery/screens/1e517e3b5690435e89d84f606d6173d2/1e517e3b5690435e89d84f606d6173d2.html",
@@ -40,7 +40,7 @@
       "width": 2560,
       "height": 3970
     },
-    "mean_absolute_channel_difference": 3.232,
+    "mean_absolute_channel_difference": 3.233,
     "differ_percentage": 14.499
   },
   "metrics": {
@@ -61,7 +61,7 @@
     "mean_absolute_channel_difference": 12.642,
     "pixels_over_threshold_8": 2031948,
     "pixels_over_threshold_16": 931170,
-    "pixels_over_threshold_32": 785201,
+    "pixels_over_threshold_32": 785206,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [

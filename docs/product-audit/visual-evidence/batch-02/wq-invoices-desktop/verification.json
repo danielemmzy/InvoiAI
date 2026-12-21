@@ -4,7 +4,7 @@
   "state": "Invoices — default",
   "route": "/dashboard/work-queue?view=invoices",
   "batch": "batch-02",
-  "generated_at": "2026-12-21T11:08:31.911Z",
+  "generated_at": "2026-12-21T11:36:58.550Z",
   "reference": {
     "screen_id": "e3f66fbb70324045addf905e43105772",
     "html": "../stitch-recovery/screens/e3f66fbb70324045addf905e43105772/e3f66fbb70324045addf905e43105772.html",

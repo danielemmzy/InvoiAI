@@ -4,7 +4,7 @@
   "state": "SEPA XML compiling and in-progress",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-21T10:47:33.199Z",
+  "generated_at": "2026-12-21T11:25:43.584Z",
   "reference": {
     "screen_id": "45b708a27b0b415baa284254a7b62e03",
     "html": "../stitch-recovery/screens/45b708a27b0b415baa284254a7b62e03/45b708a27b0b415baa284254a7b62e03.html",

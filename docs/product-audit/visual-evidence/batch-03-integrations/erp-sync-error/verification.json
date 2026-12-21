@@ -4,7 +4,7 @@
   "state": "Sync error and bill recovery",
   "route": "/integrations",
   "batch": "batch-03-integrations",
-  "generated_at": "2026-12-21T10:45:57.920Z",
+  "generated_at": "2026-12-21T11:23:46.723Z",
   "reference": {
     "screen_id": "ed59b842d273440581a073f76daba3ec",
     "html": "../stitch-recovery/screens/ed59b842d273440581a073f76daba3ec/ed59b842d273440581a073f76daba3ec.html",
@@ -40,7 +40,7 @@
       "width": 2560,
       "height": 3938
     },
-    "mean_absolute_channel_difference": 6.878,
+    "mean_absolute_channel_difference": 6.879,
     "differ_percentage": 19.497
   },
   "metrics": {
@@ -58,7 +58,7 @@
     "identical_percentage": 32.073,
     "differing_pixel_count": 6847936,
     "differing_percentage": 67.927,
-    "mean_absolute_channel_difference": 51.343,
+    "mean_absolute_channel_difference": 51.344,
     "pixels_over_threshold_8": 6181182,
     "pixels_over_threshold_16": 5556841,
     "pixels_over_threshold_32": 5322699,
@@ -73,7 +73,7 @@
       {
         "y_from": 328,
         "y_to": 656,
-        "mean_max_channel_difference": 85.4
+        "mean_max_channel_difference": 85.41
       },
       {
         "y_from": 2952,

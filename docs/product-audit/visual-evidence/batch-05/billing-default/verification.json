@@ -4,7 +4,7 @@
   "state": "Default overview",
   "route": "/dashboard/billing",
   "batch": "batch-05",
-  "generated_at": "2026-12-21T10:43:51.274Z",
+  "generated_at": "2026-12-21T11:21:19.636Z",
   "reference": {
     "screen_id": "3c87f02a4f764030b2e6d68233ac2148",
     "html": "../stitch-recovery/screens/3c87f02a4f764030b2e6d68233ac2148/3c87f02a4f764030b2e6d68233ac2148.html",
@@ -54,41 +54,41 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 3156338,
-    "identical_percentage": 60.202,
-    "differing_pixel_count": 2086542,
-    "differing_percentage": 39.798,
-    "mean_absolute_channel_difference": 9.384,
-    "pixels_over_threshold_8": 848940,
-    "pixels_over_threshold_16": 628516,
-    "pixels_over_threshold_32": 344032,
+    "identical_pixel_count": 3304385,
+    "identical_percentage": 63.026,
+    "differing_pixel_count": 1938495,
+    "differing_percentage": 36.974,
+    "mean_absolute_channel_difference": 8.549,
+    "pixels_over_threshold_8": 795208,
+    "pixels_over_threshold_16": 585142,
+    "pixels_over_threshold_32": 307798,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
-        "y_from": 342,
-        "y_to": 513,
-        "mean_max_channel_difference": 17.67
-      },
-      {
         "y_from": 1881,
         "y_to": 2048,
-        "mean_max_channel_difference": 17.64
+        "mean_max_channel_difference": 17.96
       },
       {
-        "y_from": 0,
-        "y_to": 171,
-        "mean_max_channel_difference": 14.52
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 17.3
       },
       {
         "y_from": 1197,
         "y_to": 1368,
-        "mean_max_channel_difference": 13.37
+        "mean_max_channel_difference": 13.57
       },
       {
-        "y_from": 855,
-        "y_to": 1026,
-        "mean_max_channel_difference": 13.11
+        "y_from": 0,
+        "y_to": 171,
+        "mean_max_channel_difference": 13.52
+      },
+      {
+        "y_from": 1368,
+        "y_to": 1539,
+        "mean_max_channel_difference": 12.18
       }
     ],
     "metric_definitions": {
@@ -107,7 +107,7 @@
   "page": {
     "url": "/dashboard/billing",
     "doc_width": 1280,
-    "doc_height": 1319,
+    "doc_height": 1287,
     "viewport_width": 1280,
     "viewport_height": 1024,
     "has_horizontal_overflow": false,

@@ -4,7 +4,7 @@
   "state": "Password reset — default form",
   "route": "/reset-password#access_token=visual-fixture-token",
   "batch": "batch-05-auth",
-  "generated_at": "2026-12-21T10:43:20.335Z",
+  "generated_at": "2026-12-21T11:20:52.303Z",
   "reference": {
     "screen_id": "5300b47d5a56409393d4aebf15ae686f",
     "html": "../stitch-recovery/screens/5300b47d5a56409393d4aebf15ae686f/5300b47d5a56409393d4aebf15ae686f.html",

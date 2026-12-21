@@ -4,7 +4,7 @@
   "state": "Exceptions — default",
   "route": "/dashboard/work-queue?view=exceptions",
   "batch": "batch-02",
-  "generated_at": "2026-12-21T11:10:12.123Z",
+  "generated_at": "2026-12-21T11:35:14.274Z",
   "reference": {
     "screen_id": "f2fe2a54e916453f80744cff4235c4a0",
     "html": "../stitch-recovery/screens/f2fe2a54e916453f80744cff4235c4a0/f2fe2a54e916453f80744cff4235c4a0.html",

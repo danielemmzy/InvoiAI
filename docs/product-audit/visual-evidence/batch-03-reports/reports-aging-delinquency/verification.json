@@ -4,7 +4,7 @@
   "state": "Delinquency risk & overdue stratification deep-dive",
   "route": "/dashboard/ap/aging",
   "batch": "batch-03-reports",
-  "generated_at": "2026-12-21T10:48:26.513Z",
+  "generated_at": "2026-12-21T11:26:56.279Z",
   "reference": {
     "screen_id": "c65d9856db39405da64ea04e3846ac79",
     "html": "../stitch-recovery/screens/c65d9856db39405da64ea04e3846ac79/c65d9856db39405da64ea04e3846ac79.html",

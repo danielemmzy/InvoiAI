@@ -125,7 +125,7 @@
   left: 0;
   top: 0;
   height: 100vh;
-  width: 256px;
+  width: var(--sk-rail-w, 256px);
   background: var(--sk-surface-white);
   box-shadow: var(--sk-shadow-rail);
   z-index: 50;
@@ -238,11 +238,11 @@
 .sk-user-role { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── shell: top bar ────────────────────────────────────────── */
-.sk-shell { padding-left: 256px; }
+.sk-shell { padding-left: var(--sk-rail-w, 256px); }
 .sk-topbar {
   position: fixed;
   top: 0;
-  left: 256px;
+  left: var(--sk-rail-w, 256px);
   right: 0;
   z-index: 40;
   background: rgba(255, 255, 255, 0.95);

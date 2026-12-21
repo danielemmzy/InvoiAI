@@ -4,7 +4,7 @@
   "state": "No self-serve billing record",
   "route": "/dashboard/billing",
   "batch": "batch-05",
-  "generated_at": "2026-12-21T10:44:02.573Z",
+  "generated_at": "2026-12-21T11:21:29.096Z",
   "reference": {
     "screen_id": "2fd5a951315648eba1f1930e355eadda",
     "html": "../stitch-recovery/screens/2fd5a951315648eba1f1930e355eadda/2fd5a951315648eba1f1930e355eadda.html",
@@ -54,41 +54,41 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 4427356,
-    "identical_percentage": 84.445,
-    "differing_pixel_count": 815524,
-    "differing_percentage": 15.555,
-    "mean_absolute_channel_difference": 5.437,
-    "pixels_over_threshold_8": 480888,
-    "pixels_over_threshold_16": 271205,
-    "pixels_over_threshold_32": 216103,
+    "identical_pixel_count": 4504752,
+    "identical_percentage": 85.921,
+    "differing_pixel_count": 738128,
+    "differing_percentage": 14.079,
+    "mean_absolute_channel_difference": 4.961,
+    "pixels_over_threshold_8": 462090,
+    "pixels_over_threshold_16": 256888,
+    "pixels_over_threshold_32": 203093,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 1197,
         "y_to": 1368,
-        "mean_max_channel_difference": 20.07
+        "mean_max_channel_difference": 19.97
       },
       {
         "y_from": 171,
         "y_to": 342,
-        "mean_max_channel_difference": 15.2
+        "mean_max_channel_difference": 14.7
       },
       {
         "y_from": 0,
         "y_to": 171,
-        "mean_max_channel_difference": 14.46
+        "mean_max_channel_difference": 13.82
       },
       {
         "y_from": 1368,
         "y_to": 1539,
-        "mean_max_channel_difference": 13.67
+        "mean_max_channel_difference": 13.34
       },
       {
-        "y_from": 1026,
-        "y_to": 1197,
-        "mean_max_channel_difference": 8.56
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 5.94
       }
     ],
     "metric_definitions": {

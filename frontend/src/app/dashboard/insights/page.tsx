@@ -23,6 +23,7 @@ export default function InsightsPage() {
 
   return (
     <StitchShell
+      rail={240}
       counts={{ invoices: summary.data?.total_invoices, exceptions: exceptions.data?.page.total, approvals: approvals.data?.length }}
       reportingCurrency={summary.data?.currency ?? workspace?.currency}
       workspace={{ name: workspace?.name ?? "Workspace", entity: workspace?.type === "personal" ? "Personal workspace" : "AP entity" }}

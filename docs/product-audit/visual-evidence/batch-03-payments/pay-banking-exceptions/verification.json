@@ -4,7 +4,7 @@
   "state": "Banking exceptions and blocked beneficiaries",
   "route": "/dashboard/ap/payments/exceptions",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-21T10:46:25.993Z",
+  "generated_at": "2026-12-21T11:24:18.886Z",
   "reference": {
     "screen_id": "505a9bcda46044b4b647e570a2017d84",
     "html": "../stitch-recovery/screens/505a9bcda46044b4b647e570a2017d84/505a9bcda46044b4b647e570a2017d84.html",
@@ -41,7 +41,7 @@
       "height": 2628
     },
     "mean_absolute_channel_difference": 12.614,
-    "differ_percentage": 31.498
+    "differ_percentage": 31.501
   },
   "metrics": {
     "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
@@ -61,7 +61,7 @@
     "mean_absolute_channel_difference": 47.763,
     "pixels_over_threshold_8": 4499566,
     "pixels_over_threshold_16": 3888106,
-    "pixels_over_threshold_32": 3511284,
+    "pixels_over_threshold_32": 3511283,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
