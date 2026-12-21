@@ -165,3 +165,178 @@ test("the summary separates queued, not-admitted and unconfirmed outcomes", () =
   // A run with nothing confirmed is never reported as success.
   assert.equal(handoffSummary({ confirmed: 0, queued: 1, refused: 0, not_admitted: 0, uncertain: 0 }).success, null);
 });
+
+// ── the lifecycle: ordering, settlement and workspace fencing ────────────────────────────────────
+
+import { reconcilePendingHandoffs, runHandoff, type HandoffStore, type PendingRecord } from "./batchHandoff.ts";
+
+/** In-memory store that records the order of every write, so the ordering rule is observable. */
+function fakeStore(options: { failWrites?: boolean } = {}) {
+  const data = new Map<string, PendingRecord[]>();
+  const writes: string[][] = [];
+  const store: HandoffStore = {
+    read(workspaceId) {
+      return [...(data.get(workspaceId) ?? [])];
+    },
+    write(workspaceId, records) {
+      if (options.failWrites) return false;
+      const copy = records.map((record) => ({ ...record }));
+      if (copy.length === 0) data.delete(workspaceId);
+      else data.set(workspaceId, copy);
+      writes.push(copy.map((record) => record.documentId));
+      return true;
+    },
+  };
+  return { store, writes, data };
+}
+
+test("runHandoff records the attempt before the request is dispatched", async () => {
+  const events: string[] = [];
+  const { store } = fakeStore();
+  const traced: HandoffStore = {
+    read: (ws) => store.read(ws),
+    write: (ws, records) => {
+      events.push("record:" + records.map((record) => record.documentId).join(","));
+      return store.write(ws, records);
+    },
+  };
+
+  await runHandoff(["doc-1", "doc-2"], {
+    workspaceId: "ws-1",
+    store: traced,
+    prepare: async (id) => {
+      events.push("dispatch:" + id);
+      return { ready: false, queued: true };
+    },
+    readStatus: async () => ({ ap_enabled: true }),
+  });
+
+  // Every dispatch is preceded by a write that already contains that document.
+  const firstDispatch = events.findIndex((event) => event === "dispatch:doc-1");
+  expectOrdering: {
+    const before = events.slice(0, firstDispatch);
+    assert.ok(before.includes("record:doc-1"), "the first attempt was recorded before it was dispatched");
+  }
+  const secondDispatch = events.findIndex((event) => event === "dispatch:doc-2");
+  // The write before the second dispatch contains both attempts: doc-1 is already confirmed/queued so
+  // it has been removed, and doc-2 is present before its request goes out. Either way, the write that
+  // immediately precedes every dispatch contains that dispatch's document.
+  const beforeSecond = events.slice(0, secondDispatch).reverse().find((event) => event.startsWith("record:"));
+  assert.ok(
+    beforeSecond !== undefined && beforeSecond.split(":").slice(1).flatMap((ids) => ids.split(",")).includes("doc-2"),
+    "the second attempt was recorded before it was dispatched",
+  );
+});
+
+test("a confirmed or queued answer clears the record; an unresolved one keeps it", async () => {
+  const { store } = fakeStore();
+  const run = await runHandoff(["doc-q", "doc-lost"], {
+    workspaceId: "ws-1",
+    store,
+    prepare: async (id) => {
+      if (id === "doc-lost") throw Object.assign(new Error("network"), { code: "ECONNABORTED" });
+      return { ready: false, queued: true };
+    },
+    // The lost answer stays unknown: the read settles nothing.
+    readStatus: async () => ({}),
+  });
+
+  assert.equal(run.outcomes["doc-q"], "queued");
+  assert.equal(run.outcomes["doc-lost"], "uncertain");
+  assert.equal(run.storageReliable, true);
+  assert.deepEqual(store.read("ws-1").map((record) => record.documentId), ["doc-lost"]);
+});
+
+test("non-admission is only trusted after the settle window", async () => {
+  const { store } = fakeStore();
+  let clock = 10_000;
+  const deps = {
+    workspaceId: "ws-1",
+    store,
+    now: () => clock,
+    settleWindowMs: 30_000,
+    prepare: async () => {
+      throw Object.assign(new Error("no response"), { code: "ECONNABORTED" });
+    },
+    readStatus: async () => ({ ap_enabled: false }),
+  };
+
+  // A negative inside the window may still be a request that is committing: held.
+  const early = await runHandoff(["doc-early"], deps);
+  assert.equal(early.outcomes["doc-early"], "uncertain");
+  assert.deepEqual(store.read("ws-1").map((record) => record.documentId), ["doc-early"]);
+
+  // After the window the same read is authoritative: a safe retry is unlocked and the record clears.
+  clock = 10_000 + 31_000;
+  const late = await runHandoff([], {
+    ...deps,
+    prepare: async () => ({ ready: false, queued: false }),
+  });
+  assert.deepEqual(late.outcomes, {});
+  const reconciled = await reconcilePendingHandoffs(deps);
+  assert.equal(reconciled.outcomes["doc-early"], "not_admitted");
+  assert.deepEqual(store.read("ws-1"), []);
+});
+
+test("storage refusal is reported, and the attempt still runs", async () => {
+  const { store } = fakeStore({ failWrites: true });
+  const run = await runHandoff(["doc-ns"], {
+    workspaceId: "ws-1",
+    store,
+    prepare: async () => ({ ready: false, queued: true }),
+    readStatus: async () => ({}),
+  });
+  assert.equal(run.storageReliable, false);
+  assert.equal(run.outcomes["doc-ns"], "queued");
+});
+
+test("late results are not delivered after the workspace changes", async () => {
+  const { store } = fakeStore();
+  const delivered: string[] = [];
+  let current = true;
+  const run = await runHandoff(["doc-w"], {
+    workspaceId: "ws-a",
+    store,
+    isWorkspaceCurrent: () => current,
+    prepare: async () => {
+      // The user switches workspace while this request is in flight.
+      current = false;
+      return { ready: false, queued: true };
+    },
+    readStatus: async () => ({ ap_enabled: true }),
+    onOutcome: (id) => delivered.push(id),
+  });
+
+  assert.equal(run.crossWorkspace, true);
+  assert.deepEqual(delivered, []);
+  // The outcome is still recorded against the workspace it belongs to, and no other workspace is touched.
+  assert.deepEqual(run.outcomes, { "doc-w": "queued" });
+  assert.deepEqual(store.read("ws-b"), []);
+});
+
+test("a duplicate id is dispatched once, and reconciliation never dispatches at all", async () => {
+  const { store } = fakeStore();
+  const dispatched: string[] = [];
+  const run = await runHandoff(["doc-d", "doc-d", "doc-d"], {
+    workspaceId: "ws-1",
+    store,
+    prepare: async (id) => {
+      dispatched.push(id);
+      return { ready: false, queued: true };
+    },
+    readStatus: async () => ({}),
+  });
+  assert.deepEqual(dispatched, ["doc-d"]);
+  assert.equal(run.outcomes["doc-d"], "queued");
+
+  // Reconciliation has no prepare dependency: an unresolved attempt can only be read, never re-sent.
+  const held = fakeStore();
+  held.store.write("ws-1", [{ documentId: "doc-r", startedAt: 0 }]);
+  const reconciled = await reconcilePendingHandoffs({
+    workspaceId: "ws-1",
+    store: held.store,
+    readStatus: async () => ({ ap_enabled: true, ap_status: "received" }),
+  });
+  assert.equal(reconciled.outcomes["doc-r"], "confirmed");
+  assert.deepEqual(held.store.read("ws-1"), []);
+});

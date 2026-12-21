@@ -270,7 +270,7 @@ test("an unconfirmed hand-off is resolved by the authoritative status readback, 
   expect(calls.prepared).toEqual(["doc-i1", "doc-i2"]);
 });
 
-test("a 202 that queued nothing, with a read showing no AP record, is reported as not admitted", async ({ page }) => {
+test("a 202 that queued nothing is held while the request could still commit, never offered as a retry", async ({ page }) => {
   const calls = { retried: [] as string[], prepared: [] as string[] };
   await setup(page, { "doc-j1": "complete", "doc-j2": "complete" }, calls, {
     // Documented "accepted, nothing queued" answer: the invoice is still in intelligence.
@@ -288,14 +288,14 @@ test("a 202 that queued nothing, with a read showing no AP record, is reported a
 
   await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
 
-  // The run is reported as two documents the AP endpoint did not take, never as a hand-off.
-  await expect(page.getByText(/2 documents confirmed not in the AP workflow/).first()).toBeVisible();
+  // Both attempts were dispatched moments ago, so a read that shows no AP record *yet* cannot be
+  // trusted as "safe to send again": the requests may still be committing. They are held, not
+  // reported as successful and not offered for a second hand-off.
+  // The held state is reported on the page, not only in a transient toast.
+  await expect(page.getByText(/hand-off unconfirmed/).first()).toBeVisible();
   await expect(page.getByText(/ready for AP matching/)).toHaveCount(0);
-  await expect(page.getByText("Not handed off").first()).toBeVisible();
   expect(calls.prepared).toEqual(["doc-j1", "doc-j2"]);
-  // The one state that unlocks a retry: a second run prepares both again.
-  await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
-  await expect.poll(() => calls.prepared).toEqual(["doc-j1", "doc-j2", "doc-j1", "doc-j2"]);
+  await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
 });
 
 test("a queued AP extraction is accepted, reported as queued and never replayed", async ({ page }) => {
@@ -352,7 +352,8 @@ test("an unavailable readback leaves a lost hand-off held, never confirmed and n
 
   await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
 
-  await expect(page.getByText(/2 documents unconfirmed/).first()).toBeVisible();
+  // The held state is reported on the page, not only in a transient toast.
+  await expect(page.getByText(/hand-off unconfirmed/).first()).toBeVisible();
   await expect(page.getByText(/ready for AP matching/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
   expect(calls.prepared).toEqual(["doc-m1", "doc-m2"]);

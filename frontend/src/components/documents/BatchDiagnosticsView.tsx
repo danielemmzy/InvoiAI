@@ -19,18 +19,14 @@ import toast from "react-hot-toast";
 import { apApi, apAutomationApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import {
-  classifyHandoffError,
   countOutcomes,
   handoffQueue,
   handoffSummary,
-  interpretPrepareResponse,
-  outcomeFromAdmission,
   pendingOutcomes,
-  readPendingHandoffs,
-  reconcileApAdmission,
+  reconcilePendingHandoffs,
   retryTargetId,
+  runHandoff,
   uncertainIds,
-  writePendingHandoffs,
   type HandoffOutcome,
 } from "@/lib/batchHandoff";
 import { getErrorMessage } from "@/api/client";
@@ -124,19 +120,21 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   // across a reload or a navigation and its retry stays blocked.
   const [outcomes, setOutcomes] = useState<Record<string, HandoffOutcome>>(() => pendingOutcomes(workspaceId));
 
-  // Read-only reconciliation of those held attempts: ask the authoritative status once. No prepare
-  // call is repeated, and nothing is promoted to success without the AP fields saying so.
+  // Read-only reconciliation of those held attempts through the shared lifecycle: it has no prepare
+  // dependency at all, so mounting this page can never re-send a hand-off. Late results are dropped
+  // when the workspace has changed under us.
   useEffect(() => {
-    const held = readPendingHandoffs(workspaceId);
-    if (held.length === 0) return;
+    if (!workspaceId) return;
     let cancelled = false;
-    void (async () => {
-      for (const id of held) {
-        const outcome = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
+    void reconcilePendingHandoffs({
+      workspaceId,
+      readStatus: (id) => apApi.getStatus(id),
+      isWorkspaceCurrent: () => useAppStore.getState().activeWorkspace?.id === workspaceId,
+      onOutcome: (id, outcome) => {
         if (cancelled) return;
         setOutcomes((current) => ({ ...current, [id]: outcome }));
-      }
-    })();
+      },
+    });
     return () => {
       cancelled = true;
     };
@@ -173,10 +171,6 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   const readFailures = rows.filter((row) => row.state === "error");
   const failed = rows.filter((row) => row.state === "failed");
   const ready = rows.filter((row) => row.state === "parsed");
-  // Only genuinely unresolved attempts are persisted; a resolved outcome needs no marker.
-  useEffect(() => {
-    writePendingHandoffs(workspaceId, uncertainIds(ready.map((row) => row.id), outcomes));
-  }, [workspaceId, outcomes, ready]);
   const active = rows.filter((row) => row.state === "queued" || row.state === "extracting");
   const pending = rows.filter((row) => row.state === "loading").length;
   const focused = rows.find((row) => row.id === focusedId) || failed[0] || rows[0];
@@ -223,41 +217,26 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   const handOff = useMutation({
     mutationFn: async () => {
       const pendingIds = handoffQueue(ready.map((row) => row.id), outcomes);
-      const next: Record<string, HandoffOutcome> = { ...outcomes };
-      const needsReadback: string[] = [];
-      for (const id of pendingIds) {
-        try {
-          // A 202 is not an admission: the body says whether anything was queued.
-          const verdict = interpretPrepareResponse(await apAutomationApi.prepare(id));
-          if (verdict === "confirmed" || verdict === "queued") next[id] = verdict;
-          else {
-            // "needs_readback" (nothing queued) and "unknown" (a body we do not understand) are both
-            // settled only by the authoritative status read.
-            next[id] = "uncertain";
-            needsReadback.push(id);
-          }
-        } catch (error: unknown) {
-          const outcome = classifyHandoffError(error);
-          next[id] = outcome;
-          // A dropped answer may still have been applied: ask the server what it now holds.
-          if (outcome === "uncertain") needsReadback.push(id);
-        }
-        setOutcomes({ ...next });
-      }
-
-      // Authoritative readback before any retry. A successful read is not proof of admission: the
-      // AP fields decide, and a read that settles neither question leaves the document held.
-      for (const id of needsReadback) {
-        next[id] = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
-        setOutcomes({ ...next });
-      }
-
-      return next;
+      // One lifecycle owns the ordering (record → dispatch → settle), so the attempt exists before
+      // the request leaves the browser and a lost answer is resolved read-only.
+      if (!workspaceId) return { outcomes: {}, storageReliable: false, crossWorkspace: false };
+      const run = await runHandoff(pendingIds, {
+        workspaceId,
+        prepare: (id) => apAutomationApi.prepare(id),
+        readStatus: (id) => apApi.getStatus(id),
+        isWorkspaceCurrent: () => useAppStore.getState().activeWorkspace?.id === workspaceId,
+        onOutcome: (id, outcome) => setOutcomes((current) => ({ ...current, [id]: outcome })),
+      });
+      return run;
     },
-    onSuccess: (next) => {
-      const { success, problem } = handoffSummary(countOutcomes(ready.map((row) => row.id), next));
+    onSuccess: (run) => {
+      const { success, problem } = handoffSummary(countOutcomes(ready.map((row) => row.id), run.outcomes));
       if (success) toast.success(success);
       if (problem) toast.error(problem);
+      if (!run.storageReliable) {
+        // Honest limit: the attempt is running, but it is not on record, so a reload cannot recover it.
+        toast.error("This attempt could not be recorded in this browser. If you reload, check the document before retrying.");
+      }
       void cache.invalidateQueries({ queryKey: ["document-intelligence", workspaceId] });
       void cache.invalidateQueries({ queryKey: ["ap-status", workspaceId] });
     },

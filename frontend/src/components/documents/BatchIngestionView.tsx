@@ -21,17 +21,12 @@ import toast from "react-hot-toast";
 import { apApi, apAutomationApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import {
-  classifyHandoffError,
   countOutcomes,
   handoffQueue,
   handoffSummary,
-  interpretPrepareResponse,
-  outcomeFromAdmission,
   pendingOutcomes,
-  readPendingHandoffs,
-  reconcileApAdmission,
-  uncertainIds,
-  writePendingHandoffs,
+  reconcilePendingHandoffs,
+  runHandoff,
   type HandoffOutcome,
 } from "@/lib/batchHandoff";
 import { getErrorMessage } from "@/api/client";
@@ -440,26 +435,24 @@ function BatchDrawers(props: DrawerProps) {
   const readyRows = rows.filter((row) => row.state === "parsed");
 
   // Unresolved hand-offs keep their identity across reload/navigation (seeded in the state
-  // initialiser) and are reconciled read-only when the console opens — never by repeating prepare.
+  // initialiser) and are reconciled read-only when the console opens through the shared lifecycle —
+  // which has no prepare dependency, so opening the console can never repeat a hand-off.
   useEffect(() => {
-    const held = readPendingHandoffs(workspaceId);
-    if (held.length === 0) return;
+    if (!workspaceId) return;
     let cancelled = false;
-    void (async () => {
-      for (const id of held) {
-        const outcome = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
+    void reconcilePendingHandoffs({
+      workspaceId,
+      readStatus: (id) => apApi.getStatus(id),
+      isWorkspaceCurrent: () => useAppStore.getState().activeWorkspace?.id === workspaceId,
+      onOutcome: (id, outcome) => {
         if (cancelled) return;
         setHandoffOutcomes((current) => ({ ...current, [id]: outcome }));
-      }
-    })();
+      },
+    });
     return () => {
       cancelled = true;
     };
   }, [workspaceId]);
-
-  useEffect(() => {
-    writePendingHandoffs(workspaceId, uncertainIds(readyRows.map((row) => row.id), handoffOutcomes));
-  }, [workspaceId, handoffOutcomes, readyRows]);
   const handoffStatuses = useQueries({
     queries: readyRows.map((row) => ({
       queryKey: ["ap-status", workspaceId, row.id],
@@ -471,39 +464,27 @@ function BatchDrawers(props: DrawerProps) {
   });
 
   const handOff = async () => {
-    if (!handoffAck || handingOff) return;
+    if (!handoffAck || handingOff || !workspaceId) return;
     setHandingOff(true);
     const readyIds = readyRows.map((row) => row.id);
     const queue = handoffQueue(readyIds, handoffOutcomes);
-    const next: Record<string, HandoffOutcome> = { ...handoffOutcomes };
-    const needsReadback: string[] = [];
-    for (const id of queue) {
-      try {
-        // The prepare body states what happened; a 202 alone proves nothing was queued.
-        const verdict = interpretPrepareResponse(await apAutomationApi.prepare(id));
-        if (verdict === "confirmed" || verdict === "queued") next[id] = verdict;
-        else {
-          next[id] = "uncertain";
-          needsReadback.push(id);
-        }
-      } catch (error: unknown) {
-        const outcome = classifyHandoffError(error);
-        next[id] = outcome;
-        if (outcome === "uncertain") needsReadback.push(id);
-      }
-      setHandoffOutcomes({ ...next });
-    }
-    // Authoritative readback resolves a held attempt instead of blindly retrying it, and only a read
-    // that shows the AP workflow owns the document counts as confirmed.
-    for (const id of needsReadback) {
-      next[id] = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
-      setHandoffOutcomes({ ...next });
-    }
+    // The same lifecycle the diagnostics surface uses: record the attempt, dispatch once, settle
+    // from the answer or the authoritative read. A lost answer is never re-sent.
+    const run = await runHandoff(queue, {
+      workspaceId,
+      prepare: (id) => apAutomationApi.prepare(id),
+      readStatus: (id) => apApi.getStatus(id),
+      isWorkspaceCurrent: () => useAppStore.getState().activeWorkspace?.id === workspaceId,
+      onOutcome: (id, outcome) => setHandoffOutcomes((current) => ({ ...current, [id]: outcome })),
+    });
     setHandingOff(false);
     await cache.invalidateQueries({ queryKey: ["ap-status", workspaceId] });
-    const { success, problem } = handoffSummary(countOutcomes(readyIds, next));
+    const { success, problem } = handoffSummary(countOutcomes(readyIds, run.outcomes));
     if (success) toast.success(success);
     if (problem) toast.error(problem);
+    if (!run.storageReliable) {
+      toast.error("This attempt could not be recorded in this browser. If you reload, check the documents before retrying.");
+    }
   };
   const handoffRemaining = handoffQueue(readyRows.map((row) => row.id), handoffOutcomes).length;
 
