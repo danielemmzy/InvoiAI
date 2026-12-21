@@ -17,8 +17,8 @@ continuously, not only at the end.
 
 | | |
 |---|---|
-| Local SHA | `15098eb` (branch pushed and in sync with origin) |
-| Remote SHA | `15098eb` |
+| Local SHA | `5b582b9` (pushed, in sync with origin) |
+| Remote SHA | `5b582b9` |
 | Foundation | `95c470f` |
 | Published candidates | auth (`56c3a0a`), billing (`ddeeafa`), team+access (`0e7fac4`), workspace (`7c10549`), AP rules (`0afcd88`), settings hub (`e109e81`), chart of accounts (`5af15a2`), general settings sections (`5f64339`), Work Queue mobile frames (`15098eb`) |
 | In progress | none — every declared frame in `frontend/tests/visual/frames.mjs` now has captured evidence |
@@ -26,6 +26,9 @@ continuously, not only at the end.
 ### Gate receipts
 
 - `5f64339`: type-check 0, lint 0, test 91/91, build 0. Settings sections captured at 79.42 / 74.44 / 76.52 % identical.
+- `5b582b9`: shared rail restored to 256px + Work Queue canvas top padding; all 53 frames recaptured at this
+  source. wq desktop 83.44 / 62.68 / 71.33; billing 60.20 / 84.44 / 83.23 / 52.31 / 46.76; settings
+  75.57-79.53; team 61.90 / 49.34 / 20.71 / 36.47 (288px reference rail, see B5-SHELL-01).
 - `15098eb`: type-check 0, lint 0, test 91/91, build 0. `wq-invoices-mobile` 74.18 → 83.89 % identical
   (mean Δ 10.61 → 7.79); `wq-exceptions-mobile` 61.03; `wq-approvals-mobile` 66.10.
   Logs `/tmp/gate-*.log`; receipts `docs/product-audit/visual-evidence/batch-02/<slug>/verification.json`.
@@ -40,6 +43,9 @@ continuously, not only at the end.
   `Sample data` header pill, 4-item nav in the approvals frame. Kept the 5-item nav + 60px header.
 - B5-MOB-02 duplicate mobile generations (`ada6083d`, `373e3692`, `ffcc77e2`) — PO must name the
   canonical generation.
+- B5-SHELL-01 shared shell rail width differs per approved family (240 / 256 / 288px). Canonical set to
+  256px (19 of 37 frames). Optional next step: a per-family rail prop in `StitchShell` so the settings,
+  billing and insights frames get 240px and the team frames 288px.
 - No mobile reference exists for settings, billing, team, auth families.
 - Independent acceptance: not claimed; candidates are published for Kevin.
 
