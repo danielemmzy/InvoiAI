@@ -45,7 +45,15 @@ async function setup(
   page: Page,
   docs: Record<string, DocState>,
   calls: { retried: string[]; prepared: string[] },
-  options: { unreadable?: string[]; prepareFails?: Record<string, "refused" | "uncertain">; apStatusFails?: string[] } = {},
+  options: {
+    unreadable?: string[];
+    prepareFails?: Record<string, "refused" | "uncertain">;
+    apStatusFails?: string[];
+    /** Bodies a successful prepare answers with (`{ready, queued, mode}` in the real contract). */
+    prepareBodies?: Record<string, unknown>;
+    /** Authoritative AP status payloads; the default reports the document inside the AP workflow. */
+    apStatuses?: Record<string, unknown>;
+  } = {},
 ) {
   await page.context().addCookies([{ name: "invoiai_bff_session", value: "synthetic-not-a-session", url: "http://127.0.0.1:3100" }]);
   await page.addInitScript((ws) => {
@@ -76,7 +84,9 @@ async function setup(
         await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ detail: "No AP workflow for this document" }) });
         return;
       }
-      body = { ap_status: "matched" };
+      // A real AP status from the backend enum: `ap_status` is `InvoiceAPStatus`, not the match
+      // outcome, so `matched` would be a status this build must treat as inconclusive.
+      body = options.apStatuses?.[id] ?? { ap_enabled: true, ap_status: "received" };
     } else if (/\/documents\/[^/]+\/retry-processing$/.test(path)) {
       calls.retried.push(path.split("/documents/")[1].split("/")[0]);
       body = { ok: true };
@@ -93,7 +103,7 @@ async function setup(
         await route.abort("connectionreset");
         return;
       }
-      body = { ok: true };
+      body = options.prepareBodies?.[id] ?? { ok: true };
     }
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   });
@@ -162,7 +172,7 @@ test("hands only extracted documents to AP matching", async ({ page }) => {
   await expect(handOff).toBeEnabled();
   await handOff.click();
   await expect.poll(() => calls.prepared).toEqual(["doc-d1"]);
-  await expect(page.getByText("1 document handed to AP matching.")).toBeVisible();
+  await expect(page.getByText("1 document ready for AP matching.")).toBeVisible();
 });
 
 test("batch without an id selection explains itself instead of inventing a batch", async ({ page }) => {
@@ -221,7 +231,7 @@ test("a re-run never replays a confirmed hand-off and holds back an unconfirmed 
 
   // doc-g2 never answered: reported as unconfirmed, and it is not claimed as success.
   await expect(page.getByText(/unconfirmed — check the document before retrying/)).toBeVisible();
-  await expect(page.getByText("1 document handed to AP matching.")).toBeVisible();
+  await expect(page.getByText("1 document ready for AP matching.")).toBeVisible();
   await expect(page.getByText("1 hand-off confirmed")).toBeVisible();
   await expect(page.getByText("Unconfirmed", { exact: true })).toBeVisible();
   expect(calls.prepared).toEqual(["doc-g1", "doc-g2"]);
@@ -253,7 +263,97 @@ test("an unconfirmed hand-off is resolved by the authoritative status readback, 
 
   // The status read proves doc-i2 is already in the matching workflow, so it counts as confirmed
   // and is never sent a second time.
-  await expect(page.getByText("2 documents handed to AP matching.")).toBeVisible();
+  // Wording kept exact: `prepare` makes the fields ready for matching, it does not admit the
+  // invoice to the AP workflow, so the summary must not claim a hand-off that did not happen.
+  await expect(page.getByText("2 documents ready for AP matching.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
   expect(calls.prepared).toEqual(["doc-i1", "doc-i2"]);
+});
+
+test("a 202 that queued nothing, with a read showing no AP record, is reported as not admitted", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  await setup(page, { "doc-j1": "complete", "doc-j2": "complete" }, calls, {
+    // Documented "accepted, nothing queued" answer: the invoice is still in intelligence.
+    prepareBodies: {
+      "doc-j1": { ready: false, queued: false, mode: "intelligence_in_progress" },
+      "doc-j2": { ready: false, queued: false, mode: "intelligence_in_progress" },
+    },
+    // A successful read that reports no AP record is evidence of non-admission, not success.
+    apStatuses: {
+      "doc-j1": { ap_enabled: false, ap_status: null, processing_step: "capture_complete" },
+      "doc-j2": { ap_enabled: false, ap_status: null, processing_step: "capture_complete" },
+    },
+  });
+  await page.goto("/dashboard/upload/batch/diagnostics?ids=doc-j1,doc-j2&name=BATCH-J");
+
+  await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
+
+  // The run is reported as two documents the AP endpoint did not take, never as a hand-off.
+  await expect(page.getByText(/2 documents confirmed not in the AP workflow/).first()).toBeVisible();
+  await expect(page.getByText(/ready for AP matching/)).toHaveCount(0);
+  await expect(page.getByText("Not handed off").first()).toBeVisible();
+  expect(calls.prepared).toEqual(["doc-j1", "doc-j2"]);
+  // The one state that unlocks a retry: a second run prepares both again.
+  await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
+  await expect.poll(() => calls.prepared).toEqual(["doc-j1", "doc-j2", "doc-j1", "doc-j2"]);
+});
+
+test("a queued AP extraction is accepted, reported as queued and never replayed", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  await setup(page, { "doc-k1": "complete", "doc-k2": "complete" }, calls, {
+    prepareBodies: {
+      "doc-k1": { ready: false, queued: true, mode: "ap_extraction" },
+      "doc-k2": { ready: false, queued: true, mode: "ap_extraction" },
+    },
+  });
+  await page.goto("/dashboard/upload/batch/diagnostics?ids=doc-k1,doc-k2&name=BATCH-K");
+
+  await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
+
+  await expect(page.getByText(/2 documents queued for AP extraction/).first()).toBeVisible();
+  // Queued is accepted work, not finished work: it is never reported as ready for matching, and the
+  // console does not offer to send it again.
+  await expect(page.getByText(/ready for AP matching/)).toHaveCount(0);
+  await expect(page.getByText("Queued for AP extraction").first()).toBeVisible();
+  // Nothing is left to send: the console offers no second hand-off of queued work.
+  await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
+  expect(calls.prepared).toEqual(["doc-k1", "doc-k2"]);
+});
+
+test("a lost prepare answer is confirmed only when the read shows the AP workflow owns the document", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  await setup(page, { "doc-l1": "complete", "doc-l2": "complete" }, calls, {
+    prepareFails: { "doc-l1": "uncertain", "doc-l2": "uncertain" },
+    apStatuses: {
+      "doc-l1": { ap_enabled: true, ap_status: "received" },
+      "doc-l2": { ap_status: null },
+    },
+  });
+  await page.goto("/dashboard/upload/batch/diagnostics?ids=doc-l1,doc-l2&name=BATCH-L");
+
+  await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
+
+  // Exactly one of the two lost answers is settled by its read: the one the AP workflow owns.
+  await expect(page.getByText("1 document ready for AP matching.").first()).toBeVisible();
+  await expect(page.getByText(/1 document unconfirmed/).first()).toBeVisible();
+  expect(calls.prepared).toEqual(["doc-l1", "doc-l2"]);
+  // Nothing may be re-sent: the confirmed document is never replayed and the held one stays blocked
+  // until an authoritative read settles it.
+  await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
+});
+
+test("an unavailable readback leaves a lost hand-off held, never confirmed and never replayed", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  await setup(page, { "doc-m1": "complete", "doc-m2": "complete" }, calls, {
+    prepareFails: { "doc-m1": "uncertain", "doc-m2": "uncertain" },
+    apStatusFails: ["doc-m1", "doc-m2"],
+  });
+  await page.goto("/dashboard/upload/batch/diagnostics?ids=doc-m1,doc-m2&name=BATCH-M");
+
+  await page.getByRole("button", { name: /Send 2 ready invoices to work queue/ }).click();
+
+  await expect(page.getByText(/2 documents unconfirmed/).first()).toBeVisible();
+  await expect(page.getByText(/ready for AP matching/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
+  expect(calls.prepared).toEqual(["doc-m1", "doc-m2"]);
 });

@@ -102,6 +102,13 @@ test("a document answer without a document is reported as unreadable", async ({ 
 });
 
 test("an unexpected render error keeps the shell and offers recovery", async ({ page }) => {
+  // Every write the page attempts is recorded, so "Try again" can be proven
+  // read-only: recovery must never re-send a mutation.
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    if (!["GET", "HEAD", "OPTIONS"].includes(request.method())) writes.push(`${request.method()} ${request.url()}`);
+  });
+
   await signIn(page);
   await mockApi(page);
   // A payload the page cannot render: `validation_warnings` is not a list. The
@@ -120,8 +127,10 @@ test("an unexpected render error keeps the shell and offers recovery", async ({ 
 
   const boundary = page.getByRole("alert").filter({ hasText: "This page could not be displayed" });
   await expect(boundary).toBeVisible();
-  // Nothing is claimed about the data, and the way out is in the page.
-  await expect(boundary).toContainText("Nothing was submitted");
+  // A render failure is not evidence that nothing was submitted: the surface
+  // must never claim it, and must point the reader at the action's real status.
+  await expect(boundary).toContainText("check its current status");
+  await expect(boundary).not.toContainText("Nothing was submitted");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Back to overview" })).toBeVisible();
 
@@ -144,4 +153,7 @@ test("an unexpected render error keeps the shell and offers recovery", async ({ 
   }));
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(boundary).toHaveCount(0);
+
+  // Recovery is read-only: no mutation was re-sent by pressing Try again.
+  expect(writes).toEqual([]);
 });

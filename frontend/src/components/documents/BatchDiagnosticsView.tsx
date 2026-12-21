@@ -12,7 +12,7 @@
  * those are published, so those cells state the gap instead of inventing a
  * number. Retry, manual capture and the AP hand-off are the real mutations.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -20,10 +20,17 @@ import { apApi, apAutomationApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import {
   classifyHandoffError,
+  countOutcomes,
   handoffQueue,
   handoffSummary,
+  interpretPrepareResponse,
+  outcomeFromAdmission,
+  pendingOutcomes,
+  readPendingHandoffs,
+  reconcileApAdmission,
   retryTargetId,
   uncertainIds,
+  writePendingHandoffs,
   type HandoffOutcome,
 } from "@/lib/batchHandoff";
 import { getErrorMessage } from "@/api/client";
@@ -113,7 +120,28 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   const [handingOff, setHandingOff] = useState(false);
   // Confirmed hand-offs are recorded per document so a re-run can never replay one, and an
   // unconfirmed attempt is held back rather than repeated. See lib/batchHandoff.ts.
-  const [outcomes, setOutcomes] = useState<Record<string, HandoffOutcome>>({});
+  // Seeded from the workspace markers, so a hand-off that never got an answer keeps its identity
+  // across a reload or a navigation and its retry stays blocked.
+  const [outcomes, setOutcomes] = useState<Record<string, HandoffOutcome>>(() => pendingOutcomes(workspaceId));
+
+  // Read-only reconciliation of those held attempts: ask the authoritative status once. No prepare
+  // call is repeated, and nothing is promoted to success without the AP fields saying so.
+  useEffect(() => {
+    const held = readPendingHandoffs(workspaceId);
+    if (held.length === 0) return;
+    let cancelled = false;
+    void (async () => {
+      for (const id of held) {
+        const outcome = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
+        if (cancelled) return;
+        setOutcomes((current) => ({ ...current, [id]: outcome }));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [workspaceId]);
+
 
   const results = useQueries({
     queries: ids.map((id) => ({
@@ -145,6 +173,10 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   const readFailures = rows.filter((row) => row.state === "error");
   const failed = rows.filter((row) => row.state === "failed");
   const ready = rows.filter((row) => row.state === "parsed");
+  // Only genuinely unresolved attempts are persisted; a resolved outcome needs no marker.
+  useEffect(() => {
+    writePendingHandoffs(workspaceId, uncertainIds(ready.map((row) => row.id), outcomes));
+  }, [workspaceId, outcomes, ready]);
   const active = rows.filter((row) => row.state === "queued" || row.state === "extracting");
   const pending = rows.filter((row) => row.state === "loading").length;
   const focused = rows.find((row) => row.id === focusedId) || failed[0] || rows[0];
@@ -192,37 +224,38 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
     mutationFn: async () => {
       const pendingIds = handoffQueue(ready.map((row) => row.id), outcomes);
       const next: Record<string, HandoffOutcome> = { ...outcomes };
+      const needsReadback: string[] = [];
       for (const id of pendingIds) {
         try {
-          await apAutomationApi.prepare(id);
-          next[id] = "confirmed";
+          // A 202 is not an admission: the body says whether anything was queued.
+          const verdict = interpretPrepareResponse(await apAutomationApi.prepare(id));
+          if (verdict === "confirmed" || verdict === "queued") next[id] = verdict;
+          else {
+            // "needs_readback" (nothing queued) and "unknown" (a body we do not understand) are both
+            // settled only by the authoritative status read.
+            next[id] = "uncertain";
+            needsReadback.push(id);
+          }
         } catch (error: unknown) {
-          next[id] = classifyHandoffError(error);
+          const outcome = classifyHandoffError(error);
+          next[id] = outcome;
+          // A dropped answer may still have been applied: ask the server what it now holds.
+          if (outcome === "uncertain") needsReadback.push(id);
         }
         setOutcomes({ ...next });
       }
 
-      // Authoritative readback before any retry: an unconfirmed attempt is resolved by asking the
-      // AP status read whether the document really is in the matching workflow.
-      for (const id of uncertainIds(pendingIds, next)) {
-        try {
-          await apApi.getStatus(id);
-          next[id] = "confirmed";
-        } catch {
-          // Still no authoritative answer: leave it uncertain and never replay it automatically.
-        }
+      // Authoritative readback before any retry. A successful read is not proof of admission: the
+      // AP fields decide, and a read that settles neither question leaves the document held.
+      for (const id of needsReadback) {
+        next[id] = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
         setOutcomes({ ...next });
       }
 
       return next;
     },
     onSuccess: (next) => {
-      const counts = { confirmed: 0, refused: 0, uncertain: 0 };
-      for (const row of ready) {
-        const outcome = next[row.id];
-        if (outcome) counts[outcome] += 1;
-      }
-      const { success, problem } = handoffSummary(counts);
+      const { success, problem } = handoffSummary(countOutcomes(ready.map((row) => row.id), next));
       if (success) toast.success(success);
       if (problem) toast.error(problem);
       void cache.invalidateQueries({ queryKey: ["document-intelligence", workspaceId] });
@@ -478,7 +511,9 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
                     <Link className="ix-btn ix-btn--white" style={{ minHeight: 28, fontSize: 12 }} href={`/dashboard/upload/batch/diagnostics?ids=${ids.join(",")}${batchName ? `&name=${encodeURIComponent(batchName)}` : ""}&doc=${encodeURIComponent(row.id)}`}>Inspect</Link>
                     {row.state === "failed" && <button type="button" className="ix-btn ix-btn--primary" style={{ minHeight: 28, fontSize: 12 }} disabled={retryingId === row.id} onClick={() => retry(row.id)}><MaterialIcon name={retryingId === row.id ? "progress_activity" : "refresh"} size={14} />{retryingId === row.id ? "Retrying…" : "Retry"}</button>}
                     {row.state === "error" && <button type="button" className="ix-btn ix-btn--white" style={{ minHeight: 28, fontSize: 12 }} onClick={() => retryRead(row.id)}><MaterialIcon name="refresh" size={14} />Retry read</button>}
-                    {outcomes[row.id] === "confirmed" && <span className="ix-badge ix-badge--success">Handed off</span>}
+                    {outcomes[row.id] === "confirmed" && <span className="ix-badge ix-badge--success">Ready for AP</span>}
+                    {outcomes[row.id] === "queued" && <span className="ix-badge ix-badge--neutral">Queued for AP extraction</span>}
+                    {outcomes[row.id] === "not_admitted" && <span className="ix-badge ix-badge--warning">Not handed off</span>}
                     {outcomes[row.id] === "refused" && <span className="ix-badge ix-badge--error">Refused by AP</span>}
                     {outcomes[row.id] === "uncertain" && <span className="ix-badge ix-badge--warning">Unconfirmed</span>}
                     {row.state === "parsed" && <Link className="ix-btn ix-btn--primary" style={{ minHeight: 28, fontSize: 12 }} href={`/dashboard/document/${encodeURIComponent(row.id)}`}>Review</Link>}
@@ -497,7 +532,7 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
         <span className="bdx-dot" aria-hidden="true" />{failed.length + readFailures.length} file{failed.length + readFailures.length === 1 ? "" : "s"} {failed.length + readFailures.length === 1 ? "requires" : "require"} action
         <span className="bdx-sep">•</span>{ready.length} invoice{ready.length === 1 ? "" : "s"} validated
         {confirmedHandoffs > 0 && <><span className="bdx-sep">•</span>{confirmedHandoffs} hand-off{confirmedHandoffs === 1 ? "" : "s"} confirmed</>}
-        {unconfirmed.length > 0 && <><span className="bdx-sep">•</span>{unconfirmed.length} hand-off unconfirmed (not retried)</>}
+        {unconfirmed.length > 0 && <><span className="bdx-sep">•</span>{unconfirmed.length} hand-off unconfirmed (held, not retried)</>}
       </span>
       <div className="ix-mfoot-actions">
         <button type="button" className="ix-btn ix-btn--white" disabled={!retryTarget || Boolean(retryingId)} onClick={() => retryTarget && retry(retryTarget)}>

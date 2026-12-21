@@ -16,10 +16,15 @@ import { useEffect, type ReactNode } from "react";
  * Rules this surface keeps:
  *   - the chrome stays mounted, so the user can navigate away instead of using
  *     the browser back button;
- *   - nothing is claimed about the data: the message says the view failed to
- *     render, not that the account, invoice or payment changed;
- *   - recovery is explicit (`reset` re-renders the segment) and no mutation is
- *     retried;
+ *   - nothing is claimed about the data: a render failure is not evidence that
+ *     nothing was submitted, so the surface never says so. It states what is
+ *     true (this view could not be displayed) and tells the reader to check the
+ *     current status of any action they just took;
+ *   - recovery is explicit and read-only: the segment is reset and cached
+ *     *reads* are dropped, while the mutation cache is left intact so an
+ *     unresolved write keeps its identity for the authoritative readback;
+ *   - recovery never re-sends a write. A financial or workflow mutation is
+ *     never duplicated by pressing Try again.
  *   - the exception is logged once, with its digest, so a support report can be
  *     matched to a server trace.
  */
@@ -42,10 +47,13 @@ export function ShellErrorFallback({
 
   // `reset()` alone re-renders the segment against the same cached answer, so a
   // payload the segment cannot render would throw again on the first render.
-  // Recovery therefore drops the cached reads and lets every mounted query ask
-  // the server again; no mutation is retried and nothing is restored from cache.
+  // Recovery drops the cached *reads* only (`resetQueries`, not `clear`):
+  //   - `clear()` would also empty the mutation cache, and an in-flight or
+  //     uncertain write would then lose the identity the readback path needs;
+  //   - no request other than a read is issued here, so pressing Try again can
+  //     never re-send a payment, approval or handoff.
   const retry = () => {
-    queryClient.clear();
+    queryClient.resetQueries();
     reset();
   };
 
@@ -83,8 +91,8 @@ export function ShellErrorFallback({
           This page could not be displayed
         </h1>
         <p className="sk-body-md" style={{ margin: 0, color: "var(--sk-text-secondary)" }}>
-          Something in this view failed to render. Nothing was submitted and no financial record was changed.
-          You can go back to another page or try again.
+          If you recently submitted an action, check its current status before trying again — this view
+          cannot tell you whether that action reached the server.
         </p>
         {error.digest ? (
           <p className="sk-body-sm" style={{ margin: 0, color: "var(--sk-text-secondary)" }}>
