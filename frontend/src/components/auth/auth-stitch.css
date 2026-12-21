@@ -1,0 +1,840 @@
+/* ─────────────────────────────────────────────────────────────
+   Standalone authentication surfaces.
+
+   Geometry, spacing and colour are transcribed from the approved
+   Stitch auth frames:
+     52fe220c…  InvoiAI Standard Login (Split Brand View)
+     e48f68a0…  InvoiAI Standard Sign Up (Split Brand View)
+     5300b47d…  Password Reset — default form (compact card)
+     527742fd…  Email Verification — code entry (compact card)
+     392d127b…  Enterprise Authentication · MFA Verification
+
+   Why a stylesheet instead of utilities: the design-system reset in
+   globals.css is unlayered (`* { padding: 0 }`), so plain Tailwind
+   spacing utilities only win where the `important` utility layer is
+   loaded. These pages render outside the dashboard shell, so their
+   geometry is stated here once, in pixels, against the token layer.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── Split brand layout (login, sign up) ─────────────────────
+   Two approved variants of the same frame family:
+     data-variant="login"   52fe220c … navy panel, Instrument Serif 76px,
+                             workflow card, status pill, teal orb
+     data-variant="signup"  e48f68a0 … #0e1424 panel, Playfair 58px,
+                             capability list, process card, sage circle
+   ─────────────────────────────────────────────────────────── */
+
+.sfa-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px;
+  background: var(--auth-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sfa-split {
+  width: 100%;
+  max-width: 1720px;
+  margin: 0 auto;
+  min-height: calc(100vh - 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.sfa-brand-panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px;
+  border-radius: var(--auth-radius-panel);
+  background: #0d1326;
+  color: #ffffff;
+  box-shadow: 0 22px 48px rgba(13, 19, 38, 0.18);
+  overflow: hidden;
+}
+
+.sfa-brand-panel > * { position: relative; z-index: 2; }
+
+.sfa-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.8);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.25);
+  width: fit-content;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.sfa-brand-mark svg { width: 16px; height: 16px; flex: none; fill: var(--auth-mark); }
+.sfa-brand-ai { margin-left: 2px; font-weight: 700; color: var(--auth-mark-alt); }
+
+.sfa-brand-body { margin-top: 56px; max-width: 672px; }
+
+.sfa-headline {
+  margin: 0 0 24px;
+  font-family: "Instrument Serif", var(--font-display), Georgia, serif;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.sfa-subline { margin: 0; max-width: 576px; font-size: 18px; line-height: 1.65; color: #cbd5e1; }
+
+/* Feature list (sign-up variant) */
+.sfa-feature-list { margin: 0 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+.sfa-feature-list li { display: flex; align-items: center; gap: 14px; font-size: 16px; color: #cbd5e1; }
+.sfa-feature-list li::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  background: #d89c38;
+  color: #0e1424;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Process illustration card */
+.sfa-workflow-card {
+  margin-top: 56px;
+  width: 100%;
+  max-width: 320px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(25, 34, 55, 0.9);
+  box-shadow: 0 25px 50px rgba(2, 6, 23, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sfa-doc {
+  width: 96px;
+  height: 128px;
+  flex: none;
+  padding: 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 10px rgba(2, 6, 23, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sfa-doc i { display: block; border-radius: 2px; background: #cbd5e1; height: 6px; }
+.sfa-doc i:nth-child(1) { width: 40px; height: 8px; background: #1e293b; }
+.sfa-doc i:nth-child(2) { width: 56px; }
+.sfa-doc i:nth-child(3) { width: 48px; }
+.sfa-doc i:nth-child(4) { width: 44px; background: #e2e8f0; margin-top: 4px; }
+.sfa-doc i:nth-child(5) { width: 28px; background: #e2e8f0; }
+
+.sfa-flow-arrow { flex: none; color: #3b82f6; display: grid; place-items: center; }
+.sfa-flow-arrow svg { width: 32px; height: 32px; }
+
+.sfa-verified-badge {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #7dd3b0;
+  color: #0e1424;
+  box-shadow: 0 12px 22px rgba(4, 24, 20, 0.35);
+}
+
+.sfa-verified-badge svg { width: 32px; height: 32px; }
+
+.sfa-status { display: flex; align-items: center; gap: 12px; padding-top: 40px; }
+
+.sfa-status-avatar {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.sfa-status p { margin: 0; font-size: 13px; letter-spacing: 0.01em; color: #cbd5e1; }
+
+.sfa-orb {
+  position: absolute;
+  right: -80px;
+  bottom: -100px;
+  width: 480px;
+  height: 480px;
+  border-radius: 999px;
+  background: #558c7c;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Login variant differences */
+.sfa-page[data-variant="login"] .sfa-brand-panel { background: #0d1326; }
+.sfa-page[data-variant="login"] .sfa-orb { background: var(--auth-teal); right: -96px; bottom: -96px; }
+.sfa-page[data-variant="login"] .sfa-headline { font-size: 76px; }
+.sfa-page[data-variant="login"] .sfa-verified-badge { width: 80px; height: 80px; background: var(--auth-teal-soft); }
+.sfa-page[data-variant="login"] .sfa-verified-badge svg { width: 40px; height: 40px; }
+.sfa-page[data-variant="login"] .sfa-workflow-card { background: rgba(23, 32, 54, 0.9); max-width: 360px; padding: 24px; }
+.sfa-page[data-variant="login"] .sfa-doc { padding: 10px; }
+.sfa-page[data-variant="login"] .sfa-flow-arrow svg { width: 36px; height: 36px; }
+.sfa-page[data-variant="login"] .sfa-status { padding-top: 56px; }
+.sfa-page[data-variant="login"] .sfa-status-avatar {
+  width: 36px; height: 36px;
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+.sfa-page[data-variant="login"] .sfa-status-avatar svg { width: 16px; height: 16px; }
+.sfa-page[data-variant="login"] .sfa-status strong { display: block; font-size: 13px; font-weight: 500; color: #ffffff; }
+.sfa-page[data-variant="login"] .sfa-status span { display: block; font-size: 12px; color: #94a3b8; }
+
+/* Sign-up variant differences */
+.sfa-page[data-variant="signup"] .sfa-brand-panel { background: #0e1424; border-radius: 36px; }
+.sfa-page[data-variant="signup"] .sfa-brand-mark {
+  height: auto;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  font-size: 17px;
+  font-weight: 600;
+}
+.sfa-page[data-variant="signup"] .sfa-brand-mark svg { fill: #d89c38; }
+.sfa-page[data-variant="signup"] .sfa-brand-ai { color: #88e0b6; }
+.sfa-page[data-variant="signup"] .sfa-brand-body { margin-top: 48px; max-width: 576px; }
+.sfa-page[data-variant="signup"] .sfa-headline {
+  font-family: "Playfair Display", var(--font-display), Georgia, serif;
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 36px;
+}
+.sfa-page[data-variant="signup"] .sfa-form-card { border-radius: 36px; border-color: rgba(241, 245, 249, 0.8); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+
+/* ── Right-hand card ───────────────────────────────────────── */
+
+.sfa-form-card {
+  padding: 32px;
+  border: 1px solid #f1f5f9;
+  border-radius: var(--auth-radius-panel);
+  background: #ffffff;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sfa-form-inner { width: 100%; max-width: 448px; margin: 0 auto; }
+
+.sfa-form-header { margin-bottom: 28px; }
+
+.sfa-form-heading {
+  margin: 0 0 8px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.11;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.sfa-form-lede { margin: 0; font-size: 14px; color: #475569; }
+.sfa-form-lede a { color: var(--auth-accent); font-weight: 600; text-decoration: none; }
+.sfa-form-lede a:hover { color: var(--auth-accent-hover); }
+
+.sfa-google-wrap { position: relative; }
+.sfa-google-wrap > * { width: 100%; }
+
+.sfa-divider {
+  position: relative;
+  margin: 28px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sfa-divider::before { content: ""; position: absolute; inset-inline: 0; top: 50%; border-top: 1px solid #e2e8f0; }
+.sfa-divider span {
+  position: relative;
+  padding: 0 12px;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.auth-form { display: flex; flex-direction: column; gap: 18px; }
+.sfa-field { display: flex; flex-direction: column; gap: 6px; }
+.sfa-field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sfa-label { font-size: 12px; font-weight: 600; color: #334155; }
+.sfa-label-note { font-weight: 400; color: #94a3b8; }
+.sfa-field-head a { font-size: 12px; font-weight: 500; color: var(--auth-accent); text-decoration: none; }
+.sfa-field-head a:hover { color: var(--auth-accent-hover); }
+
+.sfa-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: border-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
+}
+
+.sfa-input::placeholder { color: #94a3b8; }
+.sfa-input:focus { outline: none; border-color: var(--auth-accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+.sfa-input[aria-invalid="true"] { border-color: var(--danger); }
+
+.sfa-password { position: relative; display: flex; align-items: center; }
+.sfa-password .sfa-input { padding-right: 46px; }
+
+.sfa-password-toggle {
+  position: absolute;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.sfa-password-toggle:hover { color: #475569; background: #f8fafc; }
+.sfa-password-toggle svg { width: 18px; height: 18px; }
+
+.sfa-error-text { margin: 0; font-size: 12px; font-weight: 500; color: var(--danger); }
+.sfa-hint { margin: 0; font-size: 11px; line-height: 1.6; color: #94a3b8; }
+
+.sfa-submit {
+  width: 100%;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #0d1326;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(13, 19, 38, 0.18);
+  transition: background-color var(--motion-base) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
+}
+
+.sfa-submit:hover:not(:disabled) { background: #151c36; }
+.sfa-submit:active:not(:disabled) { transform: scale(0.99); }
+.sfa-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.sfa-legal { margin: 24px 0 0; font-size: 11px; line-height: 1.5; text-align: center; color: #94a3b8; }
+
+/* Sign-up card density (approved registration frame) */
+.sfa-page[data-variant="signup"] .auth-form { gap: 16px; }
+.sfa-page[data-variant="signup"] .sfa-form-lede { font-size: 15px; font-weight: 500; color: #64748b; }
+.sfa-page[data-variant="signup"] .sfa-input { height: 42px; padding: 0 14px; }
+.sfa-page[data-variant="signup"] .sfa-submit { height: 48px; font-weight: 600; letter-spacing: 0.01em; background: #0e1424; }
+.sfa-page[data-variant="signup"] .sfa-submit:hover:not(:disabled) { background: #151e36; }
+.sfa-name-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+@media (min-width: 480px) { .sfa-name-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ── Compact card layout (verification, password reset) ────── */
+
+.sfa-card-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--surface-page);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sfa-card-shell { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; }
+
+.sfa-card-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+
+.sfa-card-brand-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  box-shadow: var(--elevation-1);
+}
+
+.sfa-card-brand-name { font-size: 22px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--ink-primary); }
+.sfa-card-brand-sub { margin-top: 4px; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-secondary); }
+
+.sfa-card {
+  width: 100%;
+  padding: 32px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-1);
+}
+
+.sfa-card-title { margin: 0 0 8px; font-size: 24px; font-weight: 600; line-height: 1.25; color: var(--ink-primary); }
+.sfa-card-lede { margin: 0 0 24px; font-size: 14px; line-height: 1.6; color: var(--ink-secondary); }
+.sfa-card-lede strong { color: var(--ink-primary); font-weight: 600; }
+
+.sfa-card form { display: flex; flex-direction: column; gap: 16px; }
+
+.sfa-card .sfa-label { font-size: 13px; font-weight: 500; color: var(--ink-primary); }
+.sfa-card .sfa-input,
+.sfa-card .sfa-submit,
+.sfa-card .sfa-password-toggle { height: 44px; border-radius: var(--radius-sm); }
+.sfa-card .sfa-password-toggle { width: 44px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+
+.sfa-card .sfa-submit {
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.sfa-card .sfa-submit:hover:not(:disabled) { background: var(--accent-hover); }
+
+.sfa-otp-group { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+
+.sfa-otp-input {
+  width: 100%;
+  height: 48px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
+}
+
+.sfa-otp-input:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(49, 92, 246, 0.25); }
+.sfa-otp-input[aria-invalid="true"] { border-color: var(--danger); }
+
+.sfa-otp-expiry { margin: 0; text-align: center; font-size: 13px; color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+.sfa-otp-expiry[data-expired="true"] { color: var(--danger); }
+
+.sfa-inline-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  cursor: pointer;
+}
+
+.sfa-inline-action:hover:not(:disabled) { color: var(--accent-hover); }
+.sfa-inline-action:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.sfa-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sfa-notice[data-tone="error"] { background: var(--danger-soft); color: var(--danger); }
+.sfa-notice[data-tone="success"] { background: var(--success-soft); color: var(--success); }
+.sfa-notice[data-tone="info"] { background: var(--surface-sunken); color: var(--ink-secondary); }
+
+.sfa-card-foot { margin-top: 16px; text-align: center; font-size: 13px; color: var(--ink-secondary); }
+
+.sfa-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+
+.sfa-back-link:hover { background: var(--surface-sunken); color: var(--accent-hover); }
+
+/* ── Enterprise MFA surface ────────────────────────────────── */
+
+.sfa-mfa-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--surface-page); color: var(--ink-primary); }
+
+.sfa-mfa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+}
+
+.sfa-mfa-brand { display: flex; align-items: center; gap: 12px; }
+.sfa-mfa-brand-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--accent-primary); color: var(--on-accent); }
+.sfa-mfa-brand-name { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.sfa-mfa-brand-name span { color: var(--success); }
+.sfa-mfa-kicker { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-secondary); }
+.sfa-mfa-tag { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--surface-sunken); font-size: 11px; color: var(--ink-secondary); }
+
+.sfa-mfa-main { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 24px; }
+.sfa-mfa-column { width: 100%; max-width: 520px; }
+
+.sfa-mfa-card {
+  padding: 32px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-1);
+}
+
+.sfa-mfa-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.sfa-mfa-title { margin: 0 0 6px; font-size: 24px; font-weight: 600; color: var(--ink-primary); }
+.sfa-mfa-lede { margin: 0 0 24px; font-size: 14px; line-height: 1.6; color: var(--ink-secondary); }
+
+.sfa-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border-subtle); }
+.sfa-row:first-child { border-top: 0; }
+
+.sfa-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.sfa-secondary:hover:not(:disabled) { background: var(--surface-sunken); }
+.sfa-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.sfa-mfa-foot { margin-top: 16px; text-align: center; font-size: 12px; color: var(--ink-secondary); }
+
+/* ── Responsive ────────────────────────────────────────────── */
+
+@media (min-width: 768px) {
+  .sfa-page { padding: 24px; }
+  .sfa-split { min-height: calc(100vh - 48px); gap: 24px; }
+  .sfa-brand-panel { padding: 56px; }
+  .sfa-brand-body { margin-top: 64px; }
+  .sfa-headline { font-size: 60px; }
+  .sfa-subline { font-size: 20px; }
+  .sfa-form-card { padding: 48px; }
+}
+
+@media (min-width: 1024px) {
+  .sfa-page { padding: 28px; }
+  .sfa-split { grid-template-columns: repeat(12, minmax(0, 1fr)); min-height: calc(100vh - 56px); }
+  .sfa-brand-panel { grid-column: span 8; padding: 64px; }
+  .sfa-form-card { grid-column: span 4; padding: 56px; }
+  .sfa-headline { font-size: 76px; }
+}
+
+@media (max-width: 1023px) {
+  .sfa-orb { width: 320px; height: 320px; right: -80px; bottom: -80px; }
+}
+
+@media (max-width: 640px) {
+  .sfa-headline { font-size: 40px; }
+  .sfa-workflow-card { margin-top: 32px; }
+  .sfa-status { margin-top: 32px; }
+  .sfa-card { padding: 24px; }
+}
+
+/* Two-up name fields in the sign-up card. */
+.sfa-name-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+@media (min-width: 560px) {
+  .sfa-name-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── Frame-matching corrections measured against the approved exports ── */
+
+.sfa-brand-top { display: flex; flex-direction: column; }
+
+/* The approved exports use a 32px page gutter at 1280 CSS px. */
+@media (min-width: 1024px) {
+  .sfa-page { padding: 32px; }
+  /* Height is content-driven: both panels stretch to the taller one, exactly as
+     the approved export does (no forced viewport fill). */
+  .sfa-split { min-height: calc(100vh - 104px); }
+  .sfa-page[data-variant="signup"] .sfa-form-card { padding: 48px; }
+  .sfa-page[data-variant="signup"] .sfa-google-wrap > * { height: 46px; }
+}
+
+/* One definition only: the two-up name grid inside the registration card. */
+.sfa-name-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 480px) { .sfa-name-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ── Password recovery layout (587e212b) ──────────────────────
+   Two-panel card on a light page: editorial proof panel (5 cols) and
+   the reset request form (7 cols). */
+
+.sfa-recovery-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--surface-page);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sfa-recovery-shell {
+  width: 100%;
+  max-width: 1152px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-3);
+}
+
+.sfa-recovery-brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px;
+  /* Measured from approved frame 587e212b (recovery panel): base #2a2f48, not the
+     global --surface-inverse #10152d. The recovery frame draws a lighter navy than the
+     login/sign-up split panels, so it carries its own base rather than the shared token. */
+  background: #2a2f48;
+  color: var(--ink-inverse);
+}
+
+.sfa-recovery-brand::before {
+  content: "";
+  position: absolute;
+  top: -96px;
+  left: -96px;
+  width: 320px;
+  height: 320px;
+  border-radius: 999px;
+  background: rgba(49, 92, 246, 0.2);
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.sfa-recovery-brand::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 256px;
+  height: 256px;
+  border-radius: 999px;
+  /* Reference bottom-right glow measures ~#5a657b — lavender-grey, not mint. */
+  background: rgba(200, 205, 235, 0.28);
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+.sfa-recovery-brand > * { position: relative; z-index: 1; }
+
+.sfa-recovery-id { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.sfa-recovery-monogram {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sfa-recovery-name { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink-inverse); line-height: 1.2; }
+.sfa-recovery-sub { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #b8c3ff; }
+.sfa-recovery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(221, 225, 255, 0.2);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-mint);
+}
+.sfa-recovery-pill::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--accent-mint); }
+
+.sfa-recovery-story { margin: 40px 0; }
+.sfa-recovery-kicker { margin: 0 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-mint); }
+.sfa-recovery-headline { margin: 0 0 16px; font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; color: #ffffff; }
+.sfa-recovery-lede { margin: 0 0 32px; font-size: 14px; line-height: 1.6; color: #c2c6d3; }
+
+.sfa-recovery-flow { padding: 20px; border-radius: var(--radius-md); background: rgba(221, 225, 255, 0.1); display: flex; flex-direction: column; gap: 16px; }
+.sfa-recovery-flow-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #c2c6d3; }
+.sfa-recovery-flow-head span:last-child { color: var(--accent-mint); letter-spacing: 0; text-transform: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.sfa-recovery-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.sfa-recovery-step { padding: 12px; border-radius: var(--radius-sm); background: rgba(221, 225, 255, 0.15); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sfa-recovery-step strong { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: #ffffff; }
+.sfa-recovery-step span { font-size: 11px; color: #c2c6d3; }
+.sfa-recovery-meter { height: 4px; border-radius: 999px; background: rgba(221, 225, 255, 0.2); overflow: hidden; }
+.sfa-recovery-meter i { display: block; height: 100%; width: 66%; background: var(--accent-mint); }
+
+.sfa-recovery-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 11px; font-weight: 600; color: #c2c6d3; }
+.sfa-recovery-foot strong { color: #ffffff; font-weight: 500; }
+
+.sfa-recovery-form-panel { display: flex; flex-direction: column; justify-content: space-between; padding: 32px; background: var(--surface-raised); }
+.sfa-recovery-inner { width: 100%; max-width: 448px; margin: 32px auto; }
+.sfa-recovery-title { margin: 0 0 8px; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink-primary); }
+.sfa-recovery-desc { margin: 0 0 32px; font-size: 14px; line-height: 1.6; color: var(--ink-secondary); }
+
+.sfa-recovery-form { display: flex; flex-direction: column; gap: 24px; }
+.sfa-recovery-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--ink-primary); }
+
+.sfa-recovery-field { position: relative; display: flex; align-items: center; }
+.sfa-recovery-field .material-symbols-outlined { position: absolute; left: 14px; font-size: 20px; color: var(--outline, #c4c5d8); pointer-events: none; }
+.sfa-recovery-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px 0 44px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--ink-primary);
+  box-shadow: var(--elevation-1);
+  transition: box-shadow var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
+}
+.sfa-recovery-field input::placeholder { color: var(--ink-secondary); }
+.sfa-recovery-field input:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(49, 92, 246, 0.2); }
+.sfa-recovery-hint { margin: 6px 0 0; font-size: 11px; font-weight: 600; color: var(--ink-secondary); }
+
+.sfa-recovery-submit {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--elevation-1);
+  transition: background-color var(--motion-fast) var(--motion-ease);
+}
+.sfa-recovery-submit:hover:not(:disabled) { background: var(--accent-hover); }
+.sfa-recovery-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.sfa-recovery-tip { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: var(--radius-md); background: var(--surface-sunken); }
+.sfa-recovery-tip .material-symbols-outlined { color: var(--accent-primary); font-size: 20px; }
+.sfa-recovery-tip strong { display: block; font-size: 14px; font-weight: 600; color: var(--ink-primary); }
+.sfa-recovery-tip p { margin: 4px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-secondary); }
+
+.sfa-recovery-confirm { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: var(--radius-md); background: var(--success-soft); color: var(--success); }
+.sfa-recovery-confirm strong { display: block; font-size: 14px; font-weight: 600; }
+.sfa-recovery-confirm p { margin: 2px 0 0; font-size: 12px; line-height: 1.6; }
+
+.sfa-recovery-badges { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 32px; padding-top: 24px; font-size: 11px; font-weight: 600; color: var(--ink-secondary); }
+.sfa-recovery-badges span { display: inline-flex; align-items: center; gap: 6px; }
+.sfa-recovery-badges .material-symbols-outlined { font-size: 12px; color: var(--accent-primary); }
+
+.sfa-recovery-back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--ink-secondary); text-decoration: none; }
+.sfa-recovery-back:hover { color: var(--accent-primary); }
+
+@media (min-width: 1024px) {
+  .sfa-recovery-page { padding: 40px; }
+  .sfa-recovery-shell { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .sfa-recovery-brand { grid-column: span 5; padding: 48px; }
+  .sfa-recovery-form-panel { grid-column: span 7; padding: 56px; }
+}
+
+.sfa-recovery-legal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 32px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.sfa-recovery-legal a { color: var(--accent-primary); text-decoration: none; }
+.sfa-recovery-legal a:hover { text-decoration: underline; }

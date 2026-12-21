@@ -1,0 +1,129 @@
+{
+  "slug": "reports-aging-mobile",
+  "family": "AP Reports",
+  "state": "Mobile AP aging — outstanding balance",
+  "route": "/dashboard/ap/aging",
+  "batch": "batch-03-reports",
+  "generated_at": "2026-12-21T10:48:48.797Z",
+  "reference": {
+    "screen_id": "8656b081ff15425a825bf9401fcaa4da",
+    "html": "../stitch-recovery/screens/8656b081ff15425a825bf9401fcaa4da/8656b081ff15425a825bf9401fcaa4da.html",
+    "image": "../stitch-recovery/screens/8656b081ff15425a825bf9401fcaa4da/8656b081ff15425a825bf9401fcaa4da.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3111",
+    "viewport_css": "390x1386",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 780,
+      "height": 2772
+    },
+    "application_image_dimensions": {
+      "width": 780,
+      "height": 2772
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "8656b081ff15425a825bf9401fcaa4da.png",
+      "width": 780,
+      "height": 2772
+    },
+    "html_render": {
+      "file": "8656b081ff15425a825bf9401fcaa4da.html",
+      "width": 780,
+      "height": 2772
+    },
+    "mean_absolute_channel_difference": 1.069,
+    "differ_percentage": 2.742
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 780,
+    "reference_height": 2772,
+    "application_width": 780,
+    "application_height": 2772,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 2162160,
+    "identical_pixel_count": 1355427,
+    "identical_percentage": 62.689,
+    "differing_pixel_count": 806733,
+    "differing_percentage": 37.311,
+    "mean_absolute_channel_difference": 12.713,
+    "pixels_over_threshold_8": 404844,
+    "pixels_over_threshold_16": 274060,
+    "pixels_over_threshold_32": 223588,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 462,
+        "y_to": 693,
+        "mean_max_channel_difference": 24.13
+      },
+      {
+        "y_from": 2310,
+        "y_to": 2541,
+        "mean_max_channel_difference": 20.73
+      },
+      {
+        "y_from": 1386,
+        "y_to": 1617,
+        "mean_max_channel_difference": 19.18
+      },
+      {
+        "y_from": 0,
+        "y_to": 231,
+        "mean_max_channel_difference": 19.01
+      },
+      {
+        "y_from": 231,
+        "y_to": 462,
+        "mean_max_channel_difference": 15.52
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/ap/aging",
+    "doc_width": 390,
+    "doc_height": 1946,
+    "viewport_width": 390,
+    "viewport_height": 1386,
+    "has_horizontal_overflow": false,
+    "heading": "Aging",
+    "shell_count": 1,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

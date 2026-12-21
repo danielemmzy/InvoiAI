@@ -9,9 +9,10 @@
 // about this token ever touches storage.
 // ============================================================
 import Link from "next/link";
+import "@/app/stitch-features.css";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { KeyRound, Loader2, CheckCircle2 } from "lucide-react";
 import { authApi } from "@/api/auth";
+import { AuthCardLayout, AuthNotice, AuthPasswordField, BackToSignIn } from "@/components/auth/AuthStitchLayout";
 import { getErrorMessage } from "@/api/client";
 
 let recoveryTokenSnapshot: string | null | undefined;
@@ -76,54 +77,66 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="auth-shell">
-      <div className="auth-art">
-        <div className="auth-panel-brand">Invoi<span>AI</span></div>
-        <div className="ledger">
-          <KeyRound size={21} color="#B98532" />
-          <h2 style={{ fontFamily: "var(--display)", fontSize: 30, margin: "16px 0 8px" }}>Choose a new key.</h2>
-          <p style={{ color: "#aaa", lineHeight: 1.7, fontSize: 14 }}>Use a strong password you don&apos;t reuse elsewhere.</p>
+    <AuthCardLayout
+      title={done ? "Password updated" : "Set new password"}
+      description={
+        done
+          ? "Your password has been changed. Sign in with the new password to continue."
+          : "Enter a new password for your InvoiAI account. The reset link must still be valid."
+      }
+      footer={<BackToSignIn />}
+    >
+      {done ? (
+        <div className="flex flex-col gap-space-md">
+          <AuthNotice tone="success">Your password has been changed successfully.</AuthNotice>
+          <Link
+            href="/login"
+            className="sf-focus flex h-11 min-h-[44px] w-full items-center justify-center rounded-lg bg-primary-container font-label-md text-label-md font-medium text-on-primary transition-all hover:bg-primary active:scale-[0.99]"
+          >
+            Continue to sign in
+          </Link>
         </div>
-      </div>
-      <main className="auth-form-wrap">
-        <section className="auth-form">
-          <h1 className="auth-title">{done ? "Password updated" : "Create a new password"}</h1>
-          {done ? (
-            <>
-              <div className="soft-notice">
-                <CheckCircle2 size={18} />
-                <div>Your password has been changed successfully.</div>
-              </div>
-              <Link href="/login" className="auth-submit" style={{ marginTop: 20, textDecoration: "none" }}>
-                Continue to sign in
-              </Link>
-            </>
-          ) : (
-            <>
-              <p className="auth-subtitle">Choose at least 8 characters. The reset link must still be valid.</p>
-              {tokenMissing && (
-                <div className="form-error">
-                  This link is missing its reset token. Open it directly from the email instead of a bookmark or forward.
-                </div>
-              )}
-              <form onSubmit={submit}>
-                <div className="auth-field">
-                  <label htmlFor="password">New password</label>
-                  <input id="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-                </div>
-                <div className="auth-field">
-                  <label htmlFor="confirm">Confirm password</label>
-                  <input id="confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
-                </div>
-                {error && <div className="form-error">{error}</div>}
-                <button className="auth-submit" disabled={busy}>
-                  {busy ? <><Loader2 size={16} className="animate-spin" />Updating…</> : "Update password"}
-                </button>
-              </form>
-            </>
+      ) : (
+        <form onSubmit={submit} noValidate className="space-y-space-md">
+          {tokenMissing && (
+            <AuthNotice tone="error">
+              This link is missing its reset token. Open it directly from the email instead of a bookmark or forward.
+            </AuthNotice>
           )}
-        </section>
-      </main>
-    </div>
+
+          <AuthPasswordField
+            id="new-password"
+            label="New password"
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+            placeholder="Enter new password"
+            hint="At least 8 characters."
+          />
+
+          <AuthPasswordField
+            id="confirm-password"
+            label="Confirm password"
+            value={confirm}
+            onChange={setConfirm}
+            autoComplete="new-password"
+            placeholder="Confirm new password"
+          />
+
+          {error && <AuthNotice tone="error">{error}</AuthNotice>}
+
+          <div className="pt-space-sm">
+            <button
+              type="submit"
+              disabled={busy}
+              aria-busy={busy}
+              className="sf-focus flex h-11 min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-primary-container font-label-md text-label-md font-medium text-on-primary transition-all hover:bg-primary active:scale-[0.99] disabled:opacity-60"
+            >
+              {busy ? "Updating…" : "Reset password"}
+            </button>
+          </div>
+        </form>
+      )}
+    </AuthCardLayout>
   );
 }

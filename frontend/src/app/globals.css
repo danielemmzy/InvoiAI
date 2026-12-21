@@ -1,12 +1,16 @@
-/* Web fonts (DM Sans, Playfair Display, Instrument Serif, Material Symbols) are
-   linked from app/layout.tsx: an @import here is dropped by the production CSS
-   pipeline, so every surface fell back to a generic sans-serif in builds.
-   Same fix as canonical FreePi 1 shell revision 7c105495a5d0f9416a65a476a1dfbf47824ae12b. */
+/* Web fonts (DM Sans, Playfair Display, Material Symbols) are linked from
+   app/layout.tsx: an @import here is dropped by the production CSS pipeline, so
+   every surface fell back to a generic sans-serif in builds. */
 
 @import "tailwindcss";
 
 /* Ticket 13: one semantic token layer. See src/styles/design-tokens.css. */
 @import "../styles/design-tokens.css";
+
+/* Approved standalone authentication surfaces (login, sign-up, verification,
+   password reset, MFA). Loaded here because component-level CSS imports are not
+   emitted for these routes in the production CSS pipeline. */
+@import "../components/auth/auth-stitch.css";
 
 /* ─────────────────────────────────────────────
    INVOIAI DESIGN SYSTEM
@@ -2424,6 +2428,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .ap-table-row:hover { background: var(--surface-raised); }
   .ap-table-row:active { background: var(--surface-sunken); }
 }
+
 
 /* ════════════════════════════════════════════════════════════════
    CANONICAL SHELL CONTENT BOX — Batch U

@@ -24,9 +24,7 @@ export default function RootLayout({
       <head>
         {/* Stitch design system fonts. Loaded as explicit stylesheets rather than
             CSS @imports so the production build keeps the Material Symbols
-            ligature font (without it, every shell icon renders as its text name).
-            Adopted verbatim from the canonical FreePi 1 shell revision
-            7c105495a5d0f9416a65a476a1dfbf47824ae12b. */}
+            ligature font (without it, every icon renders as its text name). */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

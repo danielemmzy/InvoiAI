@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InvoiAI — Stitch visual evidence, batch 01</title>
+<title>InvoiAI — Stitch visual evidence</title>
 <style>
  :root { --ink:#10152d; --muted:#5d6886; --line:#dce3f7; --accent:#315cf6; --bg:#f5f7ff; }
  * { box-sizing:border-box; }
  body { margin:0; padding:20px; font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif; color:var(--ink); background:var(--bg); }
- h1 { font-size:clamp(20px,4vw,28px); margin:0 0 4px; }
- .lede { color:var(--muted); font-size:13px; line-height:1.6; max-width:70ch; margin:0 0 18px; }
- .shell { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); gap:16px; }
- .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:0 8px 24px rgba(16,21,45,.06); }
- .card h2 { font-size:16px; margin:0 0 6px; }
+ h1 { font-size:clamp(20px,4vw,28px); margin:0 0 6px; }
+ h2 { font-size:clamp(16px,2.4vw,20px); margin:28px 0 10px; }
+ .lede { color:var(--muted); font-size:13px; line-height:1.65; max-width:80ch; margin:0 0 8px; }
+ .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr)); gap:16px; }
+ .frame { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; box-shadow:0 8px 24px rgba(16,21,45,.06); }
+ .frame h3 { font-size:15px; margin:0 0 4px; }
  .fam { display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px; background:#eef2ff; color:var(--accent); font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; vertical-align:2px; }
- .meta { color:var(--muted); font-size:11px; margin:0 0 12px; overflow-wrap:anywhere; }
- code { background:#f2f5ff; padding:1px 5px; border-radius:5px; font-size:11px; }
+ .meta { color:var(--muted); font-size:11px; margin:0 0 10px; overflow-wrap:anywhere; }
+ code { background:#f2f5ff; padding:1px 5px; border-radius:5px; font-size:11px; overflow-wrap:anywhere; }
  .shots { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
  figure { margin:0; }
  img { width:100%; height:auto; border:1px solid var(--line); border-radius:8px; display:block; background:#fff; }
@@ -20,122 +21,906 @@
  table.metrics { width:100%; border-collapse:collapse; margin-top:12px; font-size:11px; }
  table.metrics th, table.metrics td { border-top:1px solid var(--line); padding:5px 4px; text-align:left; vertical-align:top; }
  table.metrics th { color:var(--muted); font-weight:600; }
- .note { font-size:11px; color:var(--muted); margin:10px 0 0; }
  @media (max-width:520px) { .shots { grid-template-columns:1fr; } body { padding:12px; } }
 </style></head>
 <body>
-  <h1>InvoiAI — Stitch visual evidence, batch 01</h1>
+  <h1>InvoiAI — Stitch visual evidence</h1>
   <p class="lede">
-    Four approved Stitch screens from the families assigned to this agent (07 Password Reset, 08 Email Verification,
-    09 General Settings, 10 Billing &amp; Usage), compared against the real rendered Next.js routes. Every image is an
-    actual Playwright capture of the running application or the actual exported Stitch artifact — none is generated or
-    approximated. Captures use intercepted BFF fixtures with synthetic data, so this is fixture-backed verification,
-    not authenticated backend acceptance. Reference artifacts and per-screen checksums:
-    <a href="stitch-manifest.json">stitch-manifest.json</a>.
+    Every frame below compares an approved Stitch export with a capture of the real running application, at the
+    frame's own CSS viewport and device scale factor. Nothing is resized, stretched, masked, blurred or generated:
+    the reference column is a render of the approved export's own HTML, and the application column is a Playwright
+    screenshot of the Next.js route.
   </p>
-  <div class="shell">
-    <article class="card">
-      <header>
-        <h2>Default Landing <span class="fam">09_General_Settings</span></h2>
-        <p class="meta"><code>/dashboard/settings</code> · Stitch <code>a7cd9d04d5604e1a83dc4bd1b3d7e522</code> · 2560×2048 (captured at 1280x1024 CSS, DPR 2)</p>
-      </header>
-      <div class="shots">
-        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/01-stitch-original.png" alt="Stitch reference"><figcaption>01 · Stitch original</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/03-implemented.png" alt="Implemented screen"><figcaption>03 · Implemented</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/06-side-by-side.png" alt="Side by side"><figcaption>06 · Side by side</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/04-overlay.png" alt="Overlay"><figcaption>04 · Overlay</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/05-pixel-difference.png" alt="Pixel difference"><figcaption>05 · Pixel difference</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/09-general-settings/default-landing/02-before.png" alt="Before correction"><figcaption>02 · Before correction</figcaption></figure>
-      </div>
-      <table class="metrics">
-        <tr><th>Mean abs. channel difference</th><td>52.166</td>
-            <th>Pixels &gt; 24</th><td>24.99%</td>
-            <th>Pixels &gt; 64</th><td>22.26%</td></tr>
-        <tr><th>Reference heading</th><td colspan="2"><code>Settings</code> · 32px / 600</td>
-            <th>Implemented heading</th><td colspan="2"><code>Settings center</code> · 53.76px / 400</td></tr>
-        <tr><th>Reference sidebar</th><td colspan="5">240px · rgb(255, 255, 255)</td></tr>
-        <tr><th>Implemented sidebar</th><td colspan="5">244px · rgb(16, 21, 45)</td></tr>
-        <tr><th>Reference header height</th><td colspan="2">64px</td>
-            <th>Implemented header height</th><td colspan="2">72px</td></tr>
-      </table>
-      <p class="note">Fixture-backed capture (intercepted BFF, synthetic data) — not authenticated backend acceptance. Full numbers: <a href="batch-01/09-general-settings/default-landing/verification.json">verification.json</a>.</p>
-    </article>
-    <article class="card">
-      <header>
-        <h2>Default Form <span class="fam">07_Password_Reset</span></h2>
-        <p class="meta"><code>/reset-password?recovery_token=synthetic-recovery-token</code> · Stitch <code>5300b47d5a56409393d4aebf15ae686f</code> · 2560×2048 (captured at 1280x1024 CSS, DPR 2)</p>
-      </header>
-      <div class="shots">
-        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/01-stitch-original.png" alt="Stitch reference"><figcaption>01 · Stitch original</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/03-implemented.png" alt="Implemented screen"><figcaption>03 · Implemented</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/06-side-by-side.png" alt="Side by side"><figcaption>06 · Side by side</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/04-overlay.png" alt="Overlay"><figcaption>04 · Overlay</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/05-pixel-difference.png" alt="Pixel difference"><figcaption>05 · Pixel difference</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/07-password-reset/default-form/02-before.png" alt="Before correction"><figcaption>02 · Before correction</figcaption></figure>
-      </div>
-      <table class="metrics">
-        <tr><th>Mean abs. channel difference</th><td>99.13</td>
-            <th>Pixels &gt; 24</th><td>45.79%</td>
-            <th>Pixels &gt; 64</th><td>44.25%</td></tr>
-        <tr><th>Reference heading</th><td colspan="2"><code>Set new password</code> · 24px / 600</td>
-            <th>Implemented heading</th><td colspan="2"><code>Create a new password</code> · 36px / 700</td></tr>
-        <tr><th>Reference sidebar</th><td colspan="5">—px · —</td></tr>
-        <tr><th>Implemented sidebar</th><td colspan="5">—px · —</td></tr>
-        <tr><th>Reference header height</th><td colspan="2">60px</td>
-            <th>Implemented header height</th><td colspan="2">—</td></tr>
-      </table>
-      <p class="note">Fixture-backed capture (intercepted BFF, synthetic data) — not authenticated backend acceptance. Full numbers: <a href="batch-01/07-password-reset/default-form/verification.json">verification.json</a>.</p>
-    </article>
-    <article class="card">
-      <header>
-        <h2>Default Code Entry <span class="fam">08_Email_Verification</span></h2>
-        <p class="meta"><code>/verify-email?email=owner%40northwind.example</code> · Stitch <code>527742fd58b14afd8fe70e97e6b1538f</code> · 2560×2048 (captured at 1280x1024 CSS, DPR 2)</p>
-      </header>
-      <div class="shots">
-        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/01-stitch-original.png" alt="Stitch reference"><figcaption>01 · Stitch original</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/03-implemented.png" alt="Implemented screen"><figcaption>03 · Implemented</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/06-side-by-side.png" alt="Side by side"><figcaption>06 · Side by side</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/04-overlay.png" alt="Overlay"><figcaption>04 · Overlay</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/05-pixel-difference.png" alt="Pixel difference"><figcaption>05 · Pixel difference</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/02-before.png" alt="Before correction"><figcaption>02 · Before correction</figcaption></figure>
-      </div>
-      <table class="metrics">
-        <tr><th>Mean abs. channel difference</th><td>99.465</td>
-            <th>Pixels &gt; 24</th><td>47.07%</td>
-            <th>Pixels &gt; 64</th><td>44.03%</td></tr>
-        <tr><th>Reference heading</th><td colspan="2"><code>Verify your email</code> · 24px / 600</td>
-            <th>Implemented heading</th><td colspan="2"><code>Enter your code.</code> · 48px / 400</td></tr>
-        <tr><th>Reference sidebar</th><td colspan="5">—px · —</td></tr>
-        <tr><th>Implemented sidebar</th><td colspan="5">552px · rgb(16, 21, 45)</td></tr>
-        <tr><th>Reference header height</th><td colspan="2">—</td>
-            <th>Implemented header height</th><td colspan="2">—</td></tr>
-      </table>
-      <p class="note">Fixture-backed capture (intercepted BFF, synthetic data) — not authenticated backend acceptance. Full numbers: <a href="batch-01/08-email-verification/default-code-entry/verification.json">verification.json</a>.</p>
-    </article>
-    <article class="card">
-      <header>
-        <h2>Default Overview <span class="fam">10_Billing_and_Usage</span></h2>
-        <p class="meta"><code>/dashboard/billing</code> · Stitch <code>ab17a00ef8d1460189941d734be76861</code> · 2560×2048 (captured at 1280x1024 CSS, DPR 2)</p>
-      </header>
-      <div class="shots">
-        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/01-stitch-original.png" alt="Stitch reference"><figcaption>01 · Stitch original</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/03-implemented.png" alt="Implemented screen"><figcaption>03 · Implemented</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/06-side-by-side.png" alt="Side by side"><figcaption>06 · Side by side</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/04-overlay.png" alt="Overlay"><figcaption>04 · Overlay</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/05-pixel-difference.png" alt="Pixel difference"><figcaption>05 · Pixel difference</figcaption></figure>
-        <figure><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/02-before.png" alt="Before correction"><figcaption>02 · Before correction</figcaption></figure>
-      </div>
-      <table class="metrics">
-        <tr><th>Mean abs. channel difference</th><td>55.976</td>
-            <th>Pixels &gt; 24</th><td>48.34%</td>
-            <th>Pixels &gt; 64</th><td>21.69%</td></tr>
-        <tr><th>Reference heading</th><td colspan="2"><code>Billing &amp; Usage</code> · 24px / 600</td>
-            <th>Implemented heading</th><td colspan="2"><code>Billing &amp; Usage</code> · 38.4px / 750</td></tr>
-        <tr><th>Reference sidebar</th><td colspan="5">240px · rgb(255, 255, 255)</td></tr>
-        <tr><th>Implemented sidebar</th><td colspan="5">244px · rgb(16, 21, 45)</td></tr>
-        <tr><th>Reference header height</th><td colspan="2">64px</td>
-            <th>Implemented header height</th><td colspan="2">72px</td></tr>
-      </table>
-      <p class="note">Fixture-backed capture (intercepted BFF, synthetic data) — not authenticated backend acceptance. Full numbers: <a href="batch-01/10-billing-and-usage/default-overview/verification.json">verification.json</a>.</p>
-    </article></div>
+  <p class="lede">
+    Percentages are raw comparisons and are <strong>not</strong> acceptance. Threshold similarity (Δ&gt;8/16/32) is
+    reported separately from exact pixel identity; exact identity would require 100% identical, 0 differing and 0
+    unmatched pixels. Data comes from intercepted BFF fixtures with synthetic values, so these are fixture-backed
+    captures, not authenticated backend acceptance. Independent acceptance belongs to the reviewer.
+  </p>
+  <p class="lede">Generated 2026-12-20T14:43:22.505Z · 36 frames · reference and screenshot SHA-256 per frame.</p>
+  <h2>Batch 01 — Work Queue, auth and settings pilot <span class="fam">4 frames</span></h2>
+    <div class="grid">
+      <article class="frame">
+        <header>
+          <h3>07-password-reset/default-form <span class="fam">07_Password_Reset</span></h3>
+          <p class="meta"><code>/reset-password?recovery_token=synthetic-recovery-token</code> · Default Form · Stitch <code></code> · captured </p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-01/07-password-reset/default-form/01-stitch-original.png"><img loading="lazy" src="batch-01/07-password-reset/default-form/01-stitch-original.png" alt="Approved Stitch reference for 07-password-reset/default-form"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-01/07-password-reset/default-form/03-implemented.png"><img loading="lazy" src="batch-01/07-password-reset/default-form/03-implemented.png" alt="Application capture for 07-password-reset/default-form"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-01/07-password-reset/default-form/05-pixel-difference.png"><img loading="lazy" src="batch-01/07-password-reset/default-form/05-pixel-difference.png" alt="Native-pixel difference for 07-password-reset/default-form"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-01/07-password-reset/default-form/04-overlay.png"><img loading="lazy" src="batch-01/07-password-reset/default-form/04-overlay.png" alt="Overlay (no rescale) for 07-password-reset/default-form"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-01/07-password-reset/default-form/06-side-by-side.png"><img loading="lazy" src="batch-01/07-password-reset/default-form/06-side-by-side.png" alt="Side-by-side comparison for 07-password-reset/default-form"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>—% (— px)</td><th>Differing</th><td>—% (— px)</td></tr>
+            <tr><th>Compared pixels</th><td>—</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>99.13</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>—</td><th>Δ &gt; 16</th><td>—</td></tr>
+            <tr><th>Δ &gt; 32</th><td>—</td><th>Reference render Δ</th><td>—%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>n/a</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>2c71e3ad9ae98801aad5efde211c0595d83f8f344b44dffe85f87d03088555b7</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>08-email-verification/default-code-entry <span class="fam">08_Email_Verification</span></h3>
+          <p class="meta"><code>/verify-email?email=owner%40northwind.example</code> · Default Code Entry · Stitch <code></code> · captured </p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-01/08-email-verification/default-code-entry/01-stitch-original.png"><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/01-stitch-original.png" alt="Approved Stitch reference for 08-email-verification/default-code-entry"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-01/08-email-verification/default-code-entry/03-implemented.png"><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/03-implemented.png" alt="Application capture for 08-email-verification/default-code-entry"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-01/08-email-verification/default-code-entry/05-pixel-difference.png"><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/05-pixel-difference.png" alt="Native-pixel difference for 08-email-verification/default-code-entry"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-01/08-email-verification/default-code-entry/04-overlay.png"><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/04-overlay.png" alt="Overlay (no rescale) for 08-email-verification/default-code-entry"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-01/08-email-verification/default-code-entry/06-side-by-side.png"><img loading="lazy" src="batch-01/08-email-verification/default-code-entry/06-side-by-side.png" alt="Side-by-side comparison for 08-email-verification/default-code-entry"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>—% (— px)</td><th>Differing</th><td>—% (— px)</td></tr>
+            <tr><th>Compared pixels</th><td>—</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>99.486</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>—</td><th>Δ &gt; 16</th><td>—</td></tr>
+            <tr><th>Δ &gt; 32</th><td>—</td><th>Reference render Δ</th><td>—%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>n/a</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>e62d2f2c2265ca0e42fb0505a56de42281c3dbf7f8fbce086edd97244047e230</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>09-general-settings/default-landing <span class="fam">09_General_Settings</span></h3>
+          <p class="meta"><code>/dashboard/settings</code> · Default Landing · Stitch <code></code> · captured </p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-01/09-general-settings/default-landing/01-stitch-original.png"><img loading="lazy" src="batch-01/09-general-settings/default-landing/01-stitch-original.png" alt="Approved Stitch reference for 09-general-settings/default-landing"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-01/09-general-settings/default-landing/03-implemented.png"><img loading="lazy" src="batch-01/09-general-settings/default-landing/03-implemented.png" alt="Application capture for 09-general-settings/default-landing"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-01/09-general-settings/default-landing/05-pixel-difference.png"><img loading="lazy" src="batch-01/09-general-settings/default-landing/05-pixel-difference.png" alt="Native-pixel difference for 09-general-settings/default-landing"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-01/09-general-settings/default-landing/04-overlay.png"><img loading="lazy" src="batch-01/09-general-settings/default-landing/04-overlay.png" alt="Overlay (no rescale) for 09-general-settings/default-landing"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-01/09-general-settings/default-landing/06-side-by-side.png"><img loading="lazy" src="batch-01/09-general-settings/default-landing/06-side-by-side.png" alt="Side-by-side comparison for 09-general-settings/default-landing"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>—% (— px)</td><th>Differing</th><td>—% (— px)</td></tr>
+            <tr><th>Compared pixels</th><td>—</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>12.083</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>—</td><th>Δ &gt; 16</th><td>—</td></tr>
+            <tr><th>Δ &gt; 32</th><td>—</td><th>Reference render Δ</th><td>—%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>n/a</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>ea6e3ab36ac428e08732eabdaec3ad1a22d1f05451a1999dcdf125ecbfed80fb</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>10-billing-and-usage/default-overview <span class="fam">10_Billing_and_Usage</span></h3>
+          <p class="meta"><code>/dashboard/billing</code> · Default Overview · Stitch <code></code> · captured </p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-01/10-billing-and-usage/default-overview/01-stitch-original.png"><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/01-stitch-original.png" alt="Approved Stitch reference for 10-billing-and-usage/default-overview"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-01/10-billing-and-usage/default-overview/03-implemented.png"><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/03-implemented.png" alt="Application capture for 10-billing-and-usage/default-overview"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-01/10-billing-and-usage/default-overview/05-pixel-difference.png"><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/05-pixel-difference.png" alt="Native-pixel difference for 10-billing-and-usage/default-overview"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-01/10-billing-and-usage/default-overview/04-overlay.png"><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/04-overlay.png" alt="Overlay (no rescale) for 10-billing-and-usage/default-overview"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-01/10-billing-and-usage/default-overview/06-side-by-side.png"><img loading="lazy" src="batch-01/10-billing-and-usage/default-overview/06-side-by-side.png" alt="Side-by-side comparison for 10-billing-and-usage/default-overview"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>—% (— px)</td><th>Differing</th><td>—% (— px)</td></tr>
+            <tr><th>Compared pixels</th><td>—</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>16.039</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>—</td><th>Δ &gt; 16</th><td>—</td></tr>
+            <tr><th>Δ &gt; 32</th><td>—</td><th>Reference render Δ</th><td>—%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>n/a</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>c3b06cbbf347d673471df2c2340b67d94908f7500429a0ace07ec1c1684cf8de</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+  <h2>Batch 02 — Work Queue <span class="fam">3 frames</span></h2>
+    <div class="grid">
+      <article class="frame">
+        <header>
+          <h3>wq-approvals-desktop <span class="fam">Work Queue</span></h3>
+          <p class="meta"><code>/dashboard/work-queue?view=approvals</code> · Approvals — default · Stitch <code>2e7707f1ead54b0b979e9fe2cfbdc5d0</code> · captured 2026-12-19T19:37:27.498Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-02/wq-approvals-desktop/01-stitch-original.png"><img loading="lazy" src="batch-02/wq-approvals-desktop/01-stitch-original.png" alt="Approved Stitch reference for wq-approvals-desktop"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-02/wq-approvals-desktop/03-implemented.png"><img loading="lazy" src="batch-02/wq-approvals-desktop/03-implemented.png" alt="Application capture for wq-approvals-desktop"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-02/wq-approvals-desktop/05-pixel-difference.png"><img loading="lazy" src="batch-02/wq-approvals-desktop/05-pixel-difference.png" alt="Native-pixel difference for wq-approvals-desktop"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-02/wq-approvals-desktop/04-overlay.png"><img loading="lazy" src="batch-02/wq-approvals-desktop/04-overlay.png" alt="Overlay (no rescale) for wq-approvals-desktop"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-02/wq-approvals-desktop/06-side-by-side.png"><img loading="lazy" src="batch-02/wq-approvals-desktop/06-side-by-side.png" alt="Side-by-side comparison for wq-approvals-desktop"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>71.373% (7,384,001 px)</td><th>Differing</th><td>28.627% (2,961,599 px)</td></tr>
+            <tr><th>Compared pixels</th><td>10,345,600</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>8.859</td><th>Viewport / DPR</th><td>1280×1293 @ 2.5×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>1,515,813</td><th>Δ &gt; 16</th><td>903,214</td></tr>
+            <tr><th>Δ &gt; 32</th><td>658,190</td><th>Reference render Δ</th><td>53.356%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>6c309c84c690ba0ee0ab0f98dff500237fff464097217142b4363920bc38f44a</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>4b008c13b6d8fe7731956ca582adf00d3e9411ce665e31f0655683e44dcbb17e</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>wq-exceptions-desktop <span class="fam">Work Queue</span></h3>
+          <p class="meta"><code>/dashboard/work-queue?view=exceptions</code> · Exceptions — default · Stitch <code>f2fe2a54e916453f80744cff4235c4a0</code> · captured 2026-12-19T19:36:21.701Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-02/wq-exceptions-desktop/01-stitch-original.png"><img loading="lazy" src="batch-02/wq-exceptions-desktop/01-stitch-original.png" alt="Approved Stitch reference for wq-exceptions-desktop"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-02/wq-exceptions-desktop/03-implemented.png"><img loading="lazy" src="batch-02/wq-exceptions-desktop/03-implemented.png" alt="Application capture for wq-exceptions-desktop"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-02/wq-exceptions-desktop/05-pixel-difference.png"><img loading="lazy" src="batch-02/wq-exceptions-desktop/05-pixel-difference.png" alt="Native-pixel difference for wq-exceptions-desktop"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-02/wq-exceptions-desktop/04-overlay.png"><img loading="lazy" src="batch-02/wq-exceptions-desktop/04-overlay.png" alt="Overlay (no rescale) for wq-exceptions-desktop"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-02/wq-exceptions-desktop/06-side-by-side.png"><img loading="lazy" src="batch-02/wq-exceptions-desktop/06-side-by-side.png" alt="Side-by-side comparison for wq-exceptions-desktop"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>62.723% (6,322,481 px)</td><th>Differing</th><td>37.277% (3,757,519 px)</td></tr>
+            <tr><th>Compared pixels</th><td>10,080,000</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>8.224</td><th>Viewport / DPR</th><td>1280×1260 @ 2.5×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>1,348,179</td><th>Δ &gt; 16</th><td>884,292</td></tr>
+            <tr><th>Δ &gt; 32</th><td>550,194</td><th>Reference render Δ</th><td>44.185%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>7505395632ff34d85a8fd3369b1c62ce2a6de234c009ec8ba6140b7035a92568</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>ed8f95cf6b26feec2524f13faff24a9fb23a419738ae53972a05e0e920635719</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>wq-invoices-desktop <span class="fam">Work Queue</span></h3>
+          <p class="meta"><code>/dashboard/work-queue?view=invoices</code> · Invoices — default · Stitch <code>e3f66fbb70324045addf905e43105772</code> · captured 2026-12-19T19:35:16.200Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-02/wq-invoices-desktop/01-stitch-original.png"><img loading="lazy" src="batch-02/wq-invoices-desktop/01-stitch-original.png" alt="Approved Stitch reference for wq-invoices-desktop"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-02/wq-invoices-desktop/03-implemented.png"><img loading="lazy" src="batch-02/wq-invoices-desktop/03-implemented.png" alt="Application capture for wq-invoices-desktop"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-02/wq-invoices-desktop/05-pixel-difference.png"><img loading="lazy" src="batch-02/wq-invoices-desktop/05-pixel-difference.png" alt="Native-pixel difference for wq-invoices-desktop"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-02/wq-invoices-desktop/04-overlay.png"><img loading="lazy" src="batch-02/wq-invoices-desktop/04-overlay.png" alt="Overlay (no rescale) for wq-invoices-desktop"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-02/wq-invoices-desktop/06-side-by-side.png"><img loading="lazy" src="batch-02/wq-invoices-desktop/06-side-by-side.png" alt="Side-by-side comparison for wq-invoices-desktop"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>83.491% (7,788,047 px)</td><th>Differing</th><td>16.509% (1,539,953 px)</td></tr>
+            <tr><th>Compared pixels</th><td>9,328,000</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>8.994</td><th>Viewport / DPR</th><td>1280×1166 @ 2.5×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>1,227,698</td><th>Δ &gt; 16</th><td>840,740</td></tr>
+            <tr><th>Δ &gt; 32</th><td>633,295</td><th>Reference render Δ</th><td>83.194%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>1e65b5e9d63dc9694a258347fa617c02c0e12949188667b115d9e01aad38769d</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>150b74787215d9a50afc55743a6400ebeac9ed0d927589b8329fe300eb7e9e7e</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+  <h2>Batch 03 — ERP integrations <span class="fam">4 frames</span></h2>
+    <div class="grid">
+      <article class="frame">
+        <header>
+          <h3>erp-connect-modal <span class="fam">ERP Integrations</span></h3>
+          <p class="meta"><code>/integrations</code> · Connect provider modal · Stitch <code>7ee2ae4f0c0541d99b657b651406e698</code> · captured 2026-12-20T07:28:22.423Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-integrations/erp-connect-modal/01-stitch-original.png"><img loading="lazy" src="batch-03-integrations/erp-connect-modal/01-stitch-original.png" alt="Approved Stitch reference for erp-connect-modal"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-connect-modal/03-implemented.png"><img loading="lazy" src="batch-03-integrations/erp-connect-modal/03-implemented.png" alt="Application capture for erp-connect-modal"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-connect-modal/05-pixel-difference.png"><img loading="lazy" src="batch-03-integrations/erp-connect-modal/05-pixel-difference.png" alt="Native-pixel difference for erp-connect-modal"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-connect-modal/04-overlay.png"><img loading="lazy" src="batch-03-integrations/erp-connect-modal/04-overlay.png" alt="Overlay (no rescale) for erp-connect-modal"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-connect-modal/06-side-by-side.png"><img loading="lazy" src="batch-03-integrations/erp-connect-modal/06-side-by-side.png" alt="Side-by-side comparison for erp-connect-modal"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>57.101% (2,993,720 px)</td><th>Differing</th><td>42.899% (2,249,160 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>14.26</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>1,231,499</td><th>Δ &gt; 16</th><td>736,168</td></tr>
+            <tr><th>Δ &gt; 32</th><td>581,748</td><th>Reference render Δ</th><td>62.2%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>a2e41891c0ab461d82a7d6b22fd6868695d1662b14f8b852261c04ffa3c48f37</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>26ca23f580a725fa3be51e686ac2e3eaa0ed36eeed96235b47d8661d6e5bbe58</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>erp-integrations-hub <span class="fam">ERP Integrations</span></h3>
+          <p class="meta"><code>/integrations</code> · Accounting integrations &amp; ERP sync hub · Stitch <code>cc8883981d734063982fe84f414ac16e</code> · captured 2026-12-20T07:28:15.203Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-integrations/erp-integrations-hub/01-stitch-original.png"><img loading="lazy" src="batch-03-integrations/erp-integrations-hub/01-stitch-original.png" alt="Approved Stitch reference for erp-integrations-hub"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-integrations-hub/03-implemented.png"><img loading="lazy" src="batch-03-integrations/erp-integrations-hub/03-implemented.png" alt="Application capture for erp-integrations-hub"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-integrations-hub/05-pixel-difference.png"><img loading="lazy" src="batch-03-integrations/erp-integrations-hub/05-pixel-difference.png" alt="Native-pixel difference for erp-integrations-hub"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-integrations-hub/04-overlay.png"><img loading="lazy" src="batch-03-integrations/erp-integrations-hub/04-overlay.png" alt="Overlay (no rescale) for erp-integrations-hub"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-integrations-hub/06-side-by-side.png"><img loading="lazy" src="batch-03-integrations/erp-integrations-hub/06-side-by-side.png" alt="Side-by-side comparison for erp-integrations-hub"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>57.249% (7,638,578 px)</td><th>Differing</th><td>42.751% (5,704,142 px)</td></tr>
+            <tr><th>Compared pixels</th><td>13,342,720</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>11.783</td><th>Viewport / DPR</th><td>1280×2606 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>2,767,310</td><th>Δ &gt; 16</th><td>1,496,812</td></tr>
+            <tr><th>Δ &gt; 32</th><td>1,039,803</td><th>Reference render Δ</th><td>65.702%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>ed017ec6a2abb1fc1bee9f3379c076633c95f2ed6c252ec853e0e124ca0e3bfc</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>12200c88f4cd448ae98773db6194e30063f37d3fa69f7fb7301320dc9b0baabf</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>erp-sync-error <span class="fam">ERP Integrations</span></h3>
+          <p class="meta"><code>/integrations</code> · Sync error and bill recovery · Stitch <code>ed59b842d273440581a073f76daba3ec</code> · captured 2026-12-20T07:28:30.721Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-integrations/erp-sync-error/01-stitch-original.png"><img loading="lazy" src="batch-03-integrations/erp-sync-error/01-stitch-original.png" alt="Approved Stitch reference for erp-sync-error"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-sync-error/03-implemented.png"><img loading="lazy" src="batch-03-integrations/erp-sync-error/03-implemented.png" alt="Application capture for erp-sync-error"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-sync-error/05-pixel-difference.png"><img loading="lazy" src="batch-03-integrations/erp-sync-error/05-pixel-difference.png" alt="Native-pixel difference for erp-sync-error"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-sync-error/04-overlay.png"><img loading="lazy" src="batch-03-integrations/erp-sync-error/04-overlay.png" alt="Overlay (no rescale) for erp-sync-error"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-sync-error/06-side-by-side.png"><img loading="lazy" src="batch-03-integrations/erp-sync-error/06-side-by-side.png" alt="Side-by-side comparison for erp-sync-error"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>32.097% (3,235,776 px)</td><th>Differing</th><td>67.903% (6,845,504 px)</td></tr>
+            <tr><th>Compared pixels</th><td>10,081,280</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>51.314</td><th>Viewport / DPR</th><td>1280×1969 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>6,178,837</td><th>Δ &gt; 16</th><td>5,554,644</td></tr>
+            <tr><th>Δ &gt; 32</th><td>5,320,604</td><th>Reference render Δ</th><td>19.497%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>76586d37b0f5c0e5c0437a7d4e921d0821b8e6d592a6a0c071a7b0a86d7b175f</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>af9209d7c1ac803f54e473728a547728e6aae515a65261842f615fb20caf67a7</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>erp-sync-progress <span class="fam">ERP Integrations</span></h3>
+          <p class="meta"><code>/integrations</code> · Sync in progress and live logs · Stitch <code>f751d97c776241e2b76b916134090026</code> · captured 2026-12-20T07:28:38.102Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-integrations/erp-sync-progress/01-stitch-original.png"><img loading="lazy" src="batch-03-integrations/erp-sync-progress/01-stitch-original.png" alt="Approved Stitch reference for erp-sync-progress"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-sync-progress/03-implemented.png"><img loading="lazy" src="batch-03-integrations/erp-sync-progress/03-implemented.png" alt="Application capture for erp-sync-progress"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-sync-progress/05-pixel-difference.png"><img loading="lazy" src="batch-03-integrations/erp-sync-progress/05-pixel-difference.png" alt="Native-pixel difference for erp-sync-progress"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-sync-progress/04-overlay.png"><img loading="lazy" src="batch-03-integrations/erp-sync-progress/04-overlay.png" alt="Overlay (no rescale) for erp-sync-progress"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-integrations/erp-sync-progress/06-side-by-side.png"><img loading="lazy" src="batch-03-integrations/erp-sync-progress/06-side-by-side.png" alt="Side-by-side comparison for erp-sync-progress"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>30.6% (1,974,043 px)</td><th>Differing</th><td>69.4% (4,477,157 px)</td></tr>
+            <tr><th>Compared pixels</th><td>6,451,200</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>38.338</td><th>Viewport / DPR</th><td>1280×1260 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>3,649,207</td><th>Δ &gt; 16</th><td>2,453,809</td></tr>
+            <tr><th>Δ &gt; 32</th><td>2,372,495</td><th>Reference render Δ</th><td>31.941%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>f7987139365fd519fe0d1ec8b8bf8e75314a752e214b49c615cf81afce85ac31</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>b6ef72ebd207ae1d16cd8618369bf14d4ddca2bf1c7ac7adb72cdbcd05e019bd</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+  <h2>Batch 03 — Payments <span class="fam">8 frames</span></h2>
+    <div class="grid">
+      <article class="frame">
+        <header>
+          <h3>pay-banking-exceptions <span class="fam">Payments</span></h3>
+          <p class="meta"><code>/dashboard/ap/payments/exceptions</code> · Banking exceptions and blocked beneficiaries · Stitch <code>505a9bcda46044b4b647e570a2017d84</code> · captured 2026-12-20T08:46:03.216Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-payments/pay-banking-exceptions/01-stitch-original.png"><img loading="lazy" src="batch-03-payments/pay-banking-exceptions/01-stitch-original.png" alt="Approved Stitch reference for pay-banking-exceptions"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-banking-exceptions/03-implemented.png"><img loading="lazy" src="batch-03-payments/pay-banking-exceptions/03-implemented.png" alt="Application capture for pay-banking-exceptions"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-banking-exceptions/05-pixel-difference.png"><img loading="lazy" src="batch-03-payments/pay-banking-exceptions/05-pixel-difference.png" alt="Native-pixel difference for pay-banking-exceptions"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-banking-exceptions/04-overlay.png"><img loading="lazy" src="batch-03-payments/pay-banking-exceptions/04-overlay.png" alt="Overlay (no rescale) for pay-banking-exceptions"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-banking-exceptions/06-side-by-side.png"><img loading="lazy" src="batch-03-payments/pay-banking-exceptions/06-side-by-side.png" alt="Side-by-side comparison for pay-banking-exceptions"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>13.373% (899,690 px)</td><th>Differing</th><td>86.627% (5,827,990 px)</td></tr>
+            <tr><th>Compared pixels</th><td>6,727,680</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>47.767</td><th>Viewport / DPR</th><td>1280×1314 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>4,499,660</td><th>Δ &gt; 16</th><td>3,888,374</td></tr>
+            <tr><th>Δ &gt; 32</th><td>3,511,876</td><th>Reference render Δ</th><td>31.5%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>6df8bc3dee70e34881ebd379e5bb4e686289b003e807b6855e80e04770238764</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>066d7b44d812a270445ec7b420d91ddec2405a59bfa00ebe61f9e76a905116d9</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>pay-batches-desktop <span class="fam">Payments</span></h3>
+          <p class="meta"><code>/dashboard/ap/payments</code> · Generated payment batches · Stitch <code>cfc78f2eb18a4b758c56744496b69e7e</code> · captured 2026-12-20T06:25:41.286Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-payments/pay-batches-desktop/01-stitch-original.png"><img loading="lazy" src="batch-03-payments/pay-batches-desktop/01-stitch-original.png" alt="Approved Stitch reference for pay-batches-desktop"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-batches-desktop/03-implemented.png"><img loading="lazy" src="batch-03-payments/pay-batches-desktop/03-implemented.png" alt="Application capture for pay-batches-desktop"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-batches-desktop/05-pixel-difference.png"><img loading="lazy" src="batch-03-payments/pay-batches-desktop/05-pixel-difference.png" alt="Native-pixel difference for pay-batches-desktop"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-batches-desktop/04-overlay.png"><img loading="lazy" src="batch-03-payments/pay-batches-desktop/04-overlay.png" alt="Overlay (no rescale) for pay-batches-desktop"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-batches-desktop/06-side-by-side.png"><img loading="lazy" src="batch-03-payments/pay-batches-desktop/06-side-by-side.png" alt="Side-by-side comparison for pay-batches-desktop"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>40.79% (3,496,066 px)</td><th>Differing</th><td>59.21% (5,074,814 px)</td></tr>
+            <tr><th>Compared pixels</th><td>8,570,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>15.489</td><th>Viewport / DPR</th><td>1280×1674 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>2,174,098</td><th>Δ &gt; 16</th><td>974,937</td></tr>
+            <tr><th>Δ &gt; 32</th><td>855,135</td><th>Reference render Δ</th><td>11.838%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>55e8eeea765c63ca524c7e9957a255091ad2c9911b2576f9808f44f6b6107d54</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>d9dbea83ce811605b079f760e60f058bea526c595cb70f3510fd451a25e707e7</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>pay-instructions-desktop <span class="fam">Payments</span></h3>
+          <p class="meta"><code>/dashboard/ap/payments</code> · Approved vouchers queue — default · Stitch <code>d30f6953f6e14f9dbdc9de938edd511b</code> · captured 2026-12-20T08:45:16.952Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-payments/pay-instructions-desktop/01-stitch-original.png"><img loading="lazy" src="batch-03-payments/pay-instructions-desktop/01-stitch-original.png" alt="Approved Stitch reference for pay-instructions-desktop"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-instructions-desktop/03-implemented.png"><img loading="lazy" src="batch-03-payments/pay-instructions-desktop/03-implemented.png" alt="Application capture for pay-instructions-desktop"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-instructions-desktop/05-pixel-difference.png"><img loading="lazy" src="batch-03-payments/pay-instructions-desktop/05-pixel-difference.png" alt="Native-pixel difference for pay-instructions-desktop"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-instructions-desktop/04-overlay.png"><img loading="lazy" src="batch-03-payments/pay-instructions-desktop/04-overlay.png" alt="Overlay (no rescale) for pay-instructions-desktop"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-instructions-desktop/06-side-by-side.png"><img loading="lazy" src="batch-03-payments/pay-instructions-desktop/06-side-by-side.png" alt="Side-by-side comparison for pay-instructions-desktop"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>70.098% (6,951,902 px)</td><th>Differing</th><td>29.902% (2,965,538 px)</td></tr>
+            <tr><th>Compared pixels</th><td>9,917,440</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>13.236</td><th>Viewport / DPR</th><td>1280×1937 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>2,203,837</td><th>Δ &gt; 16</th><td>1,229,124</td></tr>
+            <tr><th>Δ &gt; 32</th><td>911,460</td><th>Reference render Δ</th><td>38.535%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>6931552ce5d9b9301d109fdebaeef8a89448e1e32647e99b417c9f922630bb96</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>d95e7a0fe98ad3e1730cc2ac8215df0dbad552422d9169711917231aa7c58386</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>pay-record-handoff <span class="fam">Payments</span></h3>
+          <p class="meta"><code>/dashboard/ap/payments</code> · Record external banking status handoff · Stitch <code>1e517e3b5690435e89d84f606d6173d2</code> · captured 2026-12-20T06:28:22.645Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-payments/pay-record-handoff/01-stitch-original.png"><img loading="lazy" src="batch-03-payments/pay-record-handoff/01-stitch-original.png" alt="Approved Stitch reference for pay-record-handoff"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-record-handoff/03-implemented.png"><img loading="lazy" src="batch-03-payments/pay-record-handoff/03-implemented.png" alt="Application capture for pay-record-handoff"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-record-handoff/05-pixel-difference.png"><img loading="lazy" src="batch-03-payments/pay-record-handoff/05-pixel-difference.png" alt="Native-pixel difference for pay-record-handoff"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-record-handoff/04-overlay.png"><img loading="lazy" src="batch-03-payments/pay-record-handoff/04-overlay.png" alt="Overlay (no rescale) for pay-record-handoff"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-record-handoff/06-side-by-side.png"><img loading="lazy" src="batch-03-payments/pay-record-handoff/06-side-by-side.png" alt="Side-by-side comparison for pay-record-handoff"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>49.52% (5,032,842 px)</td><th>Differing</th><td>50.48% (5,130,358 px)</td></tr>
+            <tr><th>Compared pixels</th><td>10,163,200</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>12.608</td><th>Viewport / DPR</th><td>1280×1985 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>2,029,325</td><th>Δ &gt; 16</th><td>928,697</td></tr>
+            <tr><th>Δ &gt; 32</th><td>782,854</td><th>Reference render Δ</th><td>14.499%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>ca9bd96b4bab4a04c4300dc8b57bbdec7496fe16542233ca67e26fa2f289ae7e</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>b80cce82c0eb18b1b2912c2e9cca3545e3d8ddc4509d2b70960704a5ba40bf11</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>pay-remittance-modal <span class="fam">Payments</span></h3>
+          <p class="meta"><code>/dashboard/ap/payments</code> · Import remittance confirmation CSV · Stitch <code>35a8df6e2f6b468bb8b01cc0f1b5e567</code> · captured 2026-12-20T06:25:29.378Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-payments/pay-remittance-modal/01-stitch-original.png"><img loading="lazy" src="batch-03-payments/pay-remittance-modal/01-stitch-original.png" alt="Approved Stitch reference for pay-remittance-modal"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-remittance-modal/03-implemented.png"><img loading="lazy" src="batch-03-payments/pay-remittance-modal/03-implemented.png" alt="Application capture for pay-remittance-modal"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-remittance-modal/05-pixel-difference.png"><img loading="lazy" src="batch-03-payments/pay-remittance-modal/05-pixel-difference.png" alt="Native-pixel difference for pay-remittance-modal"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-remittance-modal/04-overlay.png"><img loading="lazy" src="batch-03-payments/pay-remittance-modal/04-overlay.png" alt="Overlay (no rescale) for pay-remittance-modal"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-remittance-modal/06-side-by-side.png"><img loading="lazy" src="batch-03-payments/pay-remittance-modal/06-side-by-side.png" alt="Side-by-side comparison for pay-remittance-modal"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>12.87% (674,745 px)</td><th>Differing</th><td>87.13% (4,568,135 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>26.343</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>3,561,848</td><th>Δ &gt; 16</th><td>3,134,926</td></tr>
+            <tr><th>Δ &gt; 32</th><td>1,207,918</td><th>Reference render Δ</th><td>68.586%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>1c97e65d6b458efcb3c8b429cd9250dcc545d855ecd7c6dab3d052b393c84480</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>c6fb151c4ccc84c7d2c3a1c3bc0efdd5a2e92c89dfaaa650ac7d3d861bd49744</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>pay-sepa-compiling <span class="fam">Payments</span></h3>
+          <p class="meta"><code>/dashboard/ap/payments</code> · SEPA XML compiling and in-progress · Stitch <code>45b708a27b0b415baa284254a7b62e03</code> · captured 2026-12-20T06:25:06.095Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-payments/pay-sepa-compiling/01-stitch-original.png"><img loading="lazy" src="batch-03-payments/pay-sepa-compiling/01-stitch-original.png" alt="Approved Stitch reference for pay-sepa-compiling"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-compiling/03-implemented.png"><img loading="lazy" src="batch-03-payments/pay-sepa-compiling/03-implemented.png" alt="Application capture for pay-sepa-compiling"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-compiling/05-pixel-difference.png"><img loading="lazy" src="batch-03-payments/pay-sepa-compiling/05-pixel-difference.png" alt="Native-pixel difference for pay-sepa-compiling"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-compiling/04-overlay.png"><img loading="lazy" src="batch-03-payments/pay-sepa-compiling/04-overlay.png" alt="Overlay (no rescale) for pay-sepa-compiling"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-compiling/06-side-by-side.png"><img loading="lazy" src="batch-03-payments/pay-sepa-compiling/06-side-by-side.png" alt="Side-by-side comparison for pay-sepa-compiling"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>10.967% (574,966 px)</td><th>Differing</th><td>89.033% (4,667,914 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>55.054</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>4,228,029</td><th>Δ &gt; 16</th><td>4,035,978</td></tr>
+            <tr><th>Δ &gt; 32</th><td>3,248,649</td><th>Reference render Δ</th><td>88.733%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>9b008780c60dafb837b5d96099ef23046bf151bdf87778db7d667e90435a04ad</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>ef45fe2cdd5bbe5a688ec9e2a02fcb2eb99631b042f6304ef72b38122aedcbd0</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>pay-sepa-export-modal <span class="fam">Payments</span></h3>
+          <p class="meta"><code>/dashboard/ap/payments</code> · SEPA pain.001 batch export dialog · Stitch <code>52ac51b313274fa49ff1878e0a120b33</code> · captured 2026-12-20T08:47:06.906Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-payments/pay-sepa-export-modal/01-stitch-original.png"><img loading="lazy" src="batch-03-payments/pay-sepa-export-modal/01-stitch-original.png" alt="Approved Stitch reference for pay-sepa-export-modal"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-export-modal/03-implemented.png"><img loading="lazy" src="batch-03-payments/pay-sepa-export-modal/03-implemented.png" alt="Application capture for pay-sepa-export-modal"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-export-modal/05-pixel-difference.png"><img loading="lazy" src="batch-03-payments/pay-sepa-export-modal/05-pixel-difference.png" alt="Native-pixel difference for pay-sepa-export-modal"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-export-modal/04-overlay.png"><img loading="lazy" src="batch-03-payments/pay-sepa-export-modal/04-overlay.png" alt="Overlay (no rescale) for pay-sepa-export-modal"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-export-modal/06-side-by-side.png"><img loading="lazy" src="batch-03-payments/pay-sepa-export-modal/06-side-by-side.png" alt="Side-by-side comparison for pay-sepa-export-modal"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>30.691% (1,609,116 px)</td><th>Differing</th><td>69.309% (3,633,764 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>39.929</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>3,103,418</td><th>Δ &gt; 16</th><td>1,692,102</td></tr>
+            <tr><th>Δ &gt; 32</th><td>1,551,298</td><th>Reference render Δ</th><td>75.611%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>e8326c23fb98961eeb795a33c5278dbdb0c2bc4a710157b5f18ab3d134d84cab</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>d0f2d25a14f5d9a40264721d7230840beaed111fa998e4a5a99120657ff31cd5</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>pay-sepa-sanctions <span class="fam">Payments</span></h3>
+          <p class="meta"><code>/dashboard/ap/payments/exceptions</code> · SEPA batch sanctions exception · Stitch <code>163d9044617249fd8adb2565436372fb</code> · captured 2026-12-20T06:25:18.066Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-payments/pay-sepa-sanctions/01-stitch-original.png"><img loading="lazy" src="batch-03-payments/pay-sepa-sanctions/01-stitch-original.png" alt="Approved Stitch reference for pay-sepa-sanctions"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-sanctions/03-implemented.png"><img loading="lazy" src="batch-03-payments/pay-sepa-sanctions/03-implemented.png" alt="Application capture for pay-sepa-sanctions"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-sanctions/05-pixel-difference.png"><img loading="lazy" src="batch-03-payments/pay-sepa-sanctions/05-pixel-difference.png" alt="Native-pixel difference for pay-sepa-sanctions"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-sanctions/04-overlay.png"><img loading="lazy" src="batch-03-payments/pay-sepa-sanctions/04-overlay.png" alt="Overlay (no rescale) for pay-sepa-sanctions"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-payments/pay-sepa-sanctions/06-side-by-side.png"><img loading="lazy" src="batch-03-payments/pay-sepa-sanctions/06-side-by-side.png" alt="Side-by-side comparison for pay-sepa-sanctions"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>9.596% (503,116 px)</td><th>Differing</th><td>90.404% (4,739,764 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>54.433</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>4,548,325</td><th>Δ &gt; 16</th><td>3,839,699</td></tr>
+            <tr><th>Δ &gt; 32</th><td>2,426,334</td><th>Reference render Δ</th><td>82.126%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>d0803f0fe3f6082f6dba6c4a788e5fbac84b8c29756d4aa82c136f0355f9d539</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>fd708659f756888df9fb1e694d64eb07507661fbd09387991ff531bd77a1e45e</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+  <h2>Batch 03 — AP reports and insights <span class="fam">10 frames</span></h2>
+    <div class="grid">
+      <article class="frame">
+        <header>
+          <h3>reports-aging-delinquency <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/ap/aging</code> · Delinquency risk &amp; overdue stratification deep-dive · Stitch <code>c65d9856db39405da64ea04e3846ac79</code> · captured 2026-12-20T09:07:09.216Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-aging-delinquency/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-aging-delinquency/01-stitch-original.png" alt="Approved Stitch reference for reports-aging-delinquency"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-delinquency/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-aging-delinquency/03-implemented.png" alt="Application capture for reports-aging-delinquency"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-delinquency/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-aging-delinquency/05-pixel-difference.png" alt="Native-pixel difference for reports-aging-delinquency"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-delinquency/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-aging-delinquency/04-overlay.png" alt="Overlay (no rescale) for reports-aging-delinquency"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-delinquency/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-aging-delinquency/06-side-by-side.png" alt="Side-by-side comparison for reports-aging-delinquency"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>32.419% (3,465,763 px)</td><th>Differing</th><td>67.581% (7,224,797 px)</td></tr>
+            <tr><th>Compared pixels</th><td>10,690,560</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>14.379</td><th>Viewport / DPR</th><td>1280×2088 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>2,049,517</td><th>Δ &gt; 16</th><td>1,254,456</td></tr>
+            <tr><th>Δ &gt; 32</th><td>932,044</td><th>Reference render Δ</th><td>7.501%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>3b1f7e847862f8044e36060253f025b66a6a74f55183e053c9ac2adda40d9060</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>8aebeb3f93b41e54f01c8fb2dad2ae159d2e578bbb9bc5512e3e867312459c7b</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>reports-aging-export <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/ap/aging</code> · Export aging report &amp; audit snapshot dialog · Stitch <code>8e839bd93e744e3cb5eb1c87566defb9</code> · captured 2026-12-20T09:06:42.760Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-aging-export/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-aging-export/01-stitch-original.png" alt="Approved Stitch reference for reports-aging-export"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-export/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-aging-export/03-implemented.png" alt="Application capture for reports-aging-export"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-export/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-aging-export/05-pixel-difference.png" alt="Native-pixel difference for reports-aging-export"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-export/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-aging-export/04-overlay.png" alt="Overlay (no rescale) for reports-aging-export"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-export/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-aging-export/06-side-by-side.png" alt="Side-by-side comparison for reports-aging-export"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>12.703% (666,004 px)</td><th>Differing</th><td>87.297% (4,576,876 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>73.147</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>4,218,122</td><th>Δ &gt; 16</th><td>3,708,420</td></tr>
+            <tr><th>Δ &gt; 32</th><td>2,990,469</td><th>Reference render Δ</th><td>33.487%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>fc8fae38f993fff2cf53b2444ec7d392d11ba3627f489e8f5f6ecfe4133bc682</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>84fe8093e8b7b2cd86c6881bc3c0e47f7dc1c6ff0d61ad99e33cfb6680269ff1</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>reports-aging-mobile <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/ap/aging</code> · Mobile AP aging — outstanding balance · Stitch <code>8656b081ff15425a825bf9401fcaa4da</code> · captured 2026-12-20T09:08:14.380Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-aging-mobile/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-aging-mobile/01-stitch-original.png" alt="Approved Stitch reference for reports-aging-mobile"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-mobile/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-aging-mobile/03-implemented.png" alt="Application capture for reports-aging-mobile"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-mobile/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-aging-mobile/05-pixel-difference.png" alt="Native-pixel difference for reports-aging-mobile"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-mobile/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-aging-mobile/04-overlay.png" alt="Overlay (no rescale) for reports-aging-mobile"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-mobile/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-aging-mobile/06-side-by-side.png" alt="Side-by-side comparison for reports-aging-mobile"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>62.696% (1,355,590 px)</td><th>Differing</th><td>37.304% (806,570 px)</td></tr>
+            <tr><th>Compared pixels</th><td>2,162,160</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>12.711</td><th>Viewport / DPR</th><td>390×1386 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>404,707</td><th>Δ &gt; 16</th><td>273,941</td></tr>
+            <tr><th>Δ &gt; 32</th><td>223,490</td><th>Reference render Δ</th><td>2.742%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>1cb590347b629b7f38d2f8c664c3b6e74137015fdd715a816832e174f9c688e5</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>04e2a44f298e319ce32ac02953619f700cd619ba3a48921127ce653ceb7e75de</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>reports-aging-zero <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/ap/aging</code> · Empty filtered zero-state &amp; recovery · Stitch <code>9d8fee2776414a6284472a22ded99c80</code> · captured 2026-12-20T09:06:34.628Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-aging-zero/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-aging-zero/01-stitch-original.png" alt="Approved Stitch reference for reports-aging-zero"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-zero/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-aging-zero/03-implemented.png" alt="Application capture for reports-aging-zero"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-zero/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-aging-zero/05-pixel-difference.png" alt="Native-pixel difference for reports-aging-zero"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-zero/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-aging-zero/04-overlay.png" alt="Overlay (no rescale) for reports-aging-zero"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging-zero/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-aging-zero/06-side-by-side.png" alt="Side-by-side comparison for reports-aging-zero"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>42.142% (3,376,745 px)</td><th>Differing</th><td>57.858% (4,636,055 px)</td></tr>
+            <tr><th>Compared pixels</th><td>8,012,800</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>18.317</td><th>Viewport / DPR</th><td>1280×1565 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>1,382,024</td><th>Δ &gt; 16</th><td>799,947</td></tr>
+            <tr><th>Δ &gt; 32</th><td>734,350</td><th>Reference render Δ</th><td>11.178%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>c8a0bb90e4b25188c4d53adafe370add4c6e57461f5219e27ccaa9c4c0121597</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>7058860a5ba6dfea1a566833d8cfe70c1f05be2d5016d8fbf0e2a7589110207a</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>reports-aging <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/ap/aging</code> · AP reports &amp; aging insights · Stitch <code>ac91982621e9406398fd80842be7feb3</code> · captured 2026-12-20T07:34:33.827Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-aging/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-aging/01-stitch-original.png" alt="Approved Stitch reference for reports-aging"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-aging/03-implemented.png" alt="Application capture for reports-aging"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-aging/05-pixel-difference.png" alt="Native-pixel difference for reports-aging"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-aging/04-overlay.png" alt="Overlay (no rescale) for reports-aging"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-aging/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-aging/06-side-by-side.png" alt="Side-by-side comparison for reports-aging"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>53.781% (4,405,736 px)</td><th>Differing</th><td>46.219% (3,786,264 px)</td></tr>
+            <tr><th>Compared pixels</th><td>8,192,000</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>13.837</td><th>Viewport / DPR</th><td>1280×1600 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>2,579,185</td><th>Δ &gt; 16</th><td>877,628</td></tr>
+            <tr><th>Δ &gt; 32</th><td>773,720</td><th>Reference render Δ</th><td>51.317%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>54f2196a69a4eb50548bb3b6c508582c4f9757dce33f6219d5d190d7cfebad65</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>c14e0b8d6a2db231fcca4433f010a37f75d13f9ad3555c6f768f86ea1613e8d2</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>reports-insights-empty <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/insights</code> · AP insights — empty &amp; dismissed · Stitch <code>7ffb2d1ff3f243c784d40eac22f7abeb</code> · captured 2026-12-20T09:08:05.015Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-insights-empty/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-insights-empty/01-stitch-original.png" alt="Approved Stitch reference for reports-insights-empty"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-empty/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-insights-empty/03-implemented.png" alt="Application capture for reports-insights-empty"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-empty/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-insights-empty/05-pixel-difference.png" alt="Native-pixel difference for reports-insights-empty"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-empty/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-insights-empty/04-overlay.png" alt="Overlay (no rescale) for reports-insights-empty"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-empty/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-insights-empty/06-side-by-side.png" alt="Side-by-side comparison for reports-insights-empty"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>78.278% (4,104,019 px)</td><th>Differing</th><td>21.722% (1,138,861 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>7.051</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>577,314</td><th>Δ &gt; 16</th><td>348,792</td></tr>
+            <tr><th>Δ &gt; 32</th><td>279,580</td><th>Reference render Δ</th><td>1.614%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>235c0b555915473a9b347e2d5488cb67bb3921ddd898bbaaed4a2aff3be12c9c</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>dc391722972e200899d49528e1e8cd7f03621a4c9c0f89f662dba1aff1a0e597</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>reports-insights-error <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/insights</code> · AP insights — load failure &amp; retry · Stitch <code>b558f0b05c23425888fdcca279f3ede2</code> · captured 2026-12-20T09:08:09.952Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-insights-error/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-insights-error/01-stitch-original.png" alt="Approved Stitch reference for reports-insights-error"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-error/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-insights-error/03-implemented.png" alt="Application capture for reports-insights-error"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-error/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-insights-error/05-pixel-difference.png" alt="Native-pixel difference for reports-insights-error"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-error/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-insights-error/04-overlay.png" alt="Overlay (no rescale) for reports-insights-error"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-error/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-insights-error/06-side-by-side.png" alt="Side-by-side comparison for reports-insights-error"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>77.262% (4,050,747 px)</td><th>Differing</th><td>22.738% (1,192,133 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>7.971</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>810,978</td><th>Δ &gt; 16</th><td>370,707</td></tr>
+            <tr><th>Δ &gt; 32</th><td>290,114</td><th>Reference render Δ</th><td>10.963%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>c8ce57bc252de8018f9f786e50a1364b2783bfd1b758e19b90ea3af0a07b33eb</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>df0560d8c7832553863927345bd875b4ee23f09cdb539c31af7d8ec6d9fb4c63</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>reports-insights-loading <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/insights</code> · AP insights — loading &amp; generating · Stitch <code>8d1daa52c6d046a1b51e16851bbabab4</code> · captured 2026-12-20T09:07:59.170Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-insights-loading/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-insights-loading/01-stitch-original.png" alt="Approved Stitch reference for reports-insights-loading"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-loading/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-insights-loading/03-implemented.png" alt="Application capture for reports-insights-loading"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-loading/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-insights-loading/05-pixel-difference.png" alt="Native-pixel difference for reports-insights-loading"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-loading/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-insights-loading/04-overlay.png" alt="Overlay (no rescale) for reports-insights-loading"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-loading/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-insights-loading/06-side-by-side.png" alt="Side-by-side comparison for reports-insights-loading"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>54.003% (2,908,721 px)</td><th>Differing</th><td>45.997% (2,477,519 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,386,240</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>6.023</td><th>Viewport / DPR</th><td>1280×1052 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>1,162,929</td><th>Δ &gt; 16</th><td>315,382</td></tr>
+            <tr><th>Δ &gt; 32</th><td>219,101</td><th>Reference render Δ</th><td>13.496%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>fb65caa9c4f1af428d9842b9dfcd4109ae95ff16327c25ffe369e2b04ba3b7da</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>86f8ea87251854d340646f833d4c340c3e90cab17dcbbd73d1aca0daa7861deb</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>reports-insights-mobile <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/insights</code> · Mobile AP insights · Stitch <code>3c074485257340e9a7a8730ac2f9e921</code> · captured 2026-12-20T09:08:18.885Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-insights-mobile/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-insights-mobile/01-stitch-original.png" alt="Approved Stitch reference for reports-insights-mobile"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-mobile/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-insights-mobile/03-implemented.png" alt="Application capture for reports-insights-mobile"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-mobile/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-insights-mobile/05-pixel-difference.png" alt="Native-pixel difference for reports-insights-mobile"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-mobile/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-insights-mobile/04-overlay.png" alt="Overlay (no rescale) for reports-insights-mobile"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights-mobile/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-insights-mobile/06-side-by-side.png" alt="Side-by-side comparison for reports-insights-mobile"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>49.828% (1,357,207 px)</td><th>Differing</th><td>50.172% (1,366,553 px)</td></tr>
+            <tr><th>Compared pixels</th><td>2,723,760</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>13.088</td><th>Viewport / DPR</th><td>390×1746 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>624,954</td><th>Δ &gt; 16</th><td>362,137</td></tr>
+            <tr><th>Δ &gt; 32</th><td>292,585</td><th>Reference render Δ</th><td>2.907%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>7763e5bbd70b4e7e79dff3edf03a490fc001fe85023de6078e9b22c3295becfe</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>7b225ba80bb5e3ff124fa5492dcacbae8d07214582f5d6ab3ee41ec03f80391c</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>reports-insights <span class="fam">AP Reports</span></h3>
+          <p class="meta"><code>/dashboard/insights</code> · AP insights · Stitch <code>8d1daa52c6d046a1b51e16851bbabab4</code> · captured 2026-12-20T07:34:41.156Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-03-reports/reports-insights/01-stitch-original.png"><img loading="lazy" src="batch-03-reports/reports-insights/01-stitch-original.png" alt="Approved Stitch reference for reports-insights"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights/03-implemented.png"><img loading="lazy" src="batch-03-reports/reports-insights/03-implemented.png" alt="Application capture for reports-insights"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights/05-pixel-difference.png"><img loading="lazy" src="batch-03-reports/reports-insights/05-pixel-difference.png" alt="Native-pixel difference for reports-insights"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights/04-overlay.png"><img loading="lazy" src="batch-03-reports/reports-insights/04-overlay.png" alt="Overlay (no rescale) for reports-insights"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-03-reports/reports-insights/06-side-by-side.png"><img loading="lazy" src="batch-03-reports/reports-insights/06-side-by-side.png" alt="Side-by-side comparison for reports-insights"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>59.879% (3,678,983 px)</td><th>Differing</th><td>40.121% (2,465,017 px)</td></tr>
+            <tr><th>Compared pixels</th><td>6,144,000</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>8.803</td><th>Viewport / DPR</th><td>1280×1200 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>1,060,668</td><th>Δ &gt; 16</th><td>502,929</td></tr>
+            <tr><th>Δ &gt; 32</th><td>397,766</td><th>Reference render Δ</th><td>13.555%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>fb65caa9c4f1af428d9842b9dfcd4109ae95ff16327c25ffe369e2b04ba3b7da</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>70186e734a4151bf2146fa66076bebda6c2028d9a4bb2db8893a41a34a1b874f</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+  <h2>Batch 05 — Authentication <span class="fam">6 frames</span></h2>
+    <div class="grid">
+      <article class="frame">
+        <header>
+          <h3>auth-forgot-password <span class="fam">Authentication</span></h3>
+          <p class="meta"><code>/forgot-password</code> · Forgot password request · Stitch <code>587e212bcc164c46ad12e61fe2d7e924</code> · captured 2026-12-20T14:38:42.846Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-05-auth/auth-forgot-password/01-stitch-original.png"><img loading="lazy" src="batch-05-auth/auth-forgot-password/01-stitch-original.png" alt="Approved Stitch reference for auth-forgot-password"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-forgot-password/03-implemented.png"><img loading="lazy" src="batch-05-auth/auth-forgot-password/03-implemented.png" alt="Application capture for auth-forgot-password"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-forgot-password/05-pixel-difference.png"><img loading="lazy" src="batch-05-auth/auth-forgot-password/05-pixel-difference.png" alt="Native-pixel difference for auth-forgot-password"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-forgot-password/04-overlay.png"><img loading="lazy" src="batch-05-auth/auth-forgot-password/04-overlay.png" alt="Overlay (no rescale) for auth-forgot-password"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-forgot-password/06-side-by-side.png"><img loading="lazy" src="batch-05-auth/auth-forgot-password/06-side-by-side.png" alt="Side-by-side comparison for auth-forgot-password"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>40.52% (2,124,441 px)</td><th>Differing</th><td>59.48% (3,118,439 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>9.08</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>1,064,491</td><th>Δ &gt; 16</th><td>575,231</td></tr>
+            <tr><th>Δ &gt; 32</th><td>377,774</td><th>Reference render Δ</th><td>2.466%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>fe77e5151df31d4a05c680ef87467cff8cefa4dc43dd8197acdcb963a7199ab0</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>be41b225e9266104469aa40934a0e82b4de3237c9b249ae0a4d89833735a9922</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>auth-login-desktop <span class="fam">Authentication</span></h3>
+          <p class="meta"><code>/login</code> · Login — split brand view · Stitch <code>52fe220c75d343ff92c66ab19d13d952</code> · captured 2026-12-20T12:47:49.811Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-05-auth/auth-login-desktop/01-stitch-original.png"><img loading="lazy" src="batch-05-auth/auth-login-desktop/01-stitch-original.png" alt="Approved Stitch reference for auth-login-desktop"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-login-desktop/03-implemented.png"><img loading="lazy" src="batch-05-auth/auth-login-desktop/03-implemented.png" alt="Application capture for auth-login-desktop"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-login-desktop/05-pixel-difference.png"><img loading="lazy" src="batch-05-auth/auth-login-desktop/05-pixel-difference.png" alt="Native-pixel difference for auth-login-desktop"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-login-desktop/04-overlay.png"><img loading="lazy" src="batch-05-auth/auth-login-desktop/04-overlay.png" alt="Overlay (no rescale) for auth-login-desktop"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-login-desktop/06-side-by-side.png"><img loading="lazy" src="batch-05-auth/auth-login-desktop/06-side-by-side.png" alt="Side-by-side comparison for auth-login-desktop"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>60.371% (3,165,195 px)</td><th>Differing</th><td>39.629% (2,077,685 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>20.9</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>1,323,359</td><th>Δ &gt; 16</th><td>763,688</td></tr>
+            <tr><th>Δ &gt; 32</th><td>561,144</td><th>Reference render Δ</th><td>0.601%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>4faa74f175112c900300ad03ed602808619e093e2b71f237fa22ac92d1c6565a</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>10852ef6c68ddf1797b32d3ea0a248d3929d2c0c4174128ec71ece6f6f590e34</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>auth-mfa-verification <span class="fam">Authentication</span></h3>
+          <p class="meta"><code>/mfa</code> · MFA — verification · Stitch <code>392d127b5f9f43868e7e47be1eb1aaad</code> · captured 2026-12-20T12:47:44.165Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-05-auth/auth-mfa-verification/01-stitch-original.png"><img loading="lazy" src="batch-05-auth/auth-mfa-verification/01-stitch-original.png" alt="Approved Stitch reference for auth-mfa-verification"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-mfa-verification/03-implemented.png"><img loading="lazy" src="batch-05-auth/auth-mfa-verification/03-implemented.png" alt="Application capture for auth-mfa-verification"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-mfa-verification/05-pixel-difference.png"><img loading="lazy" src="batch-05-auth/auth-mfa-verification/05-pixel-difference.png" alt="Native-pixel difference for auth-mfa-verification"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-mfa-verification/04-overlay.png"><img loading="lazy" src="batch-05-auth/auth-mfa-verification/04-overlay.png" alt="Overlay (no rescale) for auth-mfa-verification"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-mfa-verification/06-side-by-side.png"><img loading="lazy" src="batch-05-auth/auth-mfa-verification/06-side-by-side.png" alt="Side-by-side comparison for auth-mfa-verification"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>66.161% (3,614,377 px)</td><th>Differing</th><td>33.839% (1,848,663 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,463,040</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>7.2</td><th>Viewport / DPR</th><td>1280×1067 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>529,778</td><th>Δ &gt; 16</th><td>340,270</td></tr>
+            <tr><th>Δ &gt; 32</th><td>288,525</td><th>Reference render Δ</th><td>2.104%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>e2510819dce70d1254f2c0e2b1d3773e24cc3ee11e96a9b81f1d2e7810ea7179</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>d10791e49f44d51107ebe0d328e76cc9def038636f0b486f8e1552fe384053c7</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>auth-reset-password <span class="fam">Authentication</span></h3>
+          <p class="meta"><code>/reset-password#access_token=visual-fixture-token</code> · Password reset — default form · Stitch <code>5300b47d5a56409393d4aebf15ae686f</code> · captured 2026-12-20T12:47:38.666Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-05-auth/auth-reset-password/01-stitch-original.png"><img loading="lazy" src="batch-05-auth/auth-reset-password/01-stitch-original.png" alt="Approved Stitch reference for auth-reset-password"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-reset-password/03-implemented.png"><img loading="lazy" src="batch-05-auth/auth-reset-password/03-implemented.png" alt="Application capture for auth-reset-password"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-reset-password/05-pixel-difference.png"><img loading="lazy" src="batch-05-auth/auth-reset-password/05-pixel-difference.png" alt="Native-pixel difference for auth-reset-password"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-reset-password/04-overlay.png"><img loading="lazy" src="batch-05-auth/auth-reset-password/04-overlay.png" alt="Overlay (no rescale) for auth-reset-password"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-reset-password/06-side-by-side.png"><img loading="lazy" src="batch-05-auth/auth-reset-password/06-side-by-side.png" alt="Side-by-side comparison for auth-reset-password"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>93.326% (4,892,987 px)</td><th>Differing</th><td>6.674% (349,893 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>4.755</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>218,014</td><th>Δ &gt; 16</th><td>212,107</td></tr>
+            <tr><th>Δ &gt; 32</th><td>199,900</td><th>Reference render Δ</th><td>0.47%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>0720471fec08dc212dc1c9d724a457a41f9641f87bcc0adb0037d1ea5956d337</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>a15d6b05dd5448718918af2f0afbc30dd83bcc739b9e1ecd8260cbaf6fa164f2</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>auth-signup-desktop <span class="fam">Authentication</span></h3>
+          <p class="meta"><code>/signup</code> · Sign up — split brand view · Stitch <code>e48f68a035c64c4e8a49b650c46efdc3</code> · captured 2026-12-20T12:47:55.239Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-05-auth/auth-signup-desktop/01-stitch-original.png"><img loading="lazy" src="batch-05-auth/auth-signup-desktop/01-stitch-original.png" alt="Approved Stitch reference for auth-signup-desktop"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-signup-desktop/03-implemented.png"><img loading="lazy" src="batch-05-auth/auth-signup-desktop/03-implemented.png" alt="Application capture for auth-signup-desktop"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-signup-desktop/05-pixel-difference.png"><img loading="lazy" src="batch-05-auth/auth-signup-desktop/05-pixel-difference.png" alt="Native-pixel difference for auth-signup-desktop"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-signup-desktop/04-overlay.png"><img loading="lazy" src="batch-05-auth/auth-signup-desktop/04-overlay.png" alt="Overlay (no rescale) for auth-signup-desktop"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-signup-desktop/06-side-by-side.png"><img loading="lazy" src="batch-05-auth/auth-signup-desktop/06-side-by-side.png" alt="Side-by-side comparison for auth-signup-desktop"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>68.963% (3,615,638 px)</td><th>Differing</th><td>31.037% (1,627,242 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>10.774</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>754,801</td><th>Δ &gt; 16</th><td>578,106</td></tr>
+            <tr><th>Δ &gt; 32</th><td>306,293</td><th>Reference render Δ</th><td>7.444%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>b7eee3f91521c27721abe2fda8aaa37862c148b26591bfc98572e898d20e14ed</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>57cc00fb47d65a2f9e2c05675d8fce81e589be43a9ca51bec1dbfce71cca4b6e</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="frame">
+        <header>
+          <h3>auth-verify-email <span class="fam">Authentication</span></h3>
+          <p class="meta"><code>/verify-email?email=elena.vance%40acmecorp.com</code> · Email verification — code entry · Stitch <code>527742fd58b14afd8fe70e97e6b1538f</code> · captured 2026-12-20T12:47:33.472Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-05-auth/auth-verify-email/01-stitch-original.png"><img loading="lazy" src="batch-05-auth/auth-verify-email/01-stitch-original.png" alt="Approved Stitch reference for auth-verify-email"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-verify-email/03-implemented.png"><img loading="lazy" src="batch-05-auth/auth-verify-email/03-implemented.png" alt="Application capture for auth-verify-email"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-verify-email/05-pixel-difference.png"><img loading="lazy" src="batch-05-auth/auth-verify-email/05-pixel-difference.png" alt="Native-pixel difference for auth-verify-email"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-verify-email/04-overlay.png"><img loading="lazy" src="batch-05-auth/auth-verify-email/04-overlay.png" alt="Overlay (no rescale) for auth-verify-email"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-05-auth/auth-verify-email/06-side-by-side.png"><img loading="lazy" src="batch-05-auth/auth-verify-email/06-side-by-side.png" alt="Side-by-side comparison for auth-verify-email"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>93.295% (4,891,371 px)</td><th>Differing</th><td>6.705% (351,509 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>3.569</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>222,553</td><th>Δ &gt; 16</th><td>197,668</td></tr>
+            <tr><th>Δ &gt; 32</th><td>184,790</td><th>Reference render Δ</th><td>0.388%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>94dd319ec8ba4aab5ad3178d07309b96184975601e67259f5df78c1f25b6c3a6</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>fbdc2f6297f55dfaf023e1c812028a628f5aeb89f08ee272c4b6cabc7ef0747c</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+  <h2>batch-05-settings <span class="fam">1 frame</span></h2>
+    <div class="grid">
+      <article class="frame">
+        <header>
+          <h3>settings-hub-desktop <span class="fam">Settings</span></h3>
+          <p class="meta"><code>/dashboard/settings</code> · Settings hub — default · Stitch <code>a7cd9d04d5604e1a83dc4bd1b3d7e522</code> · captured 2026-12-20T14:42:36.376Z</p>
+        </header>
+        <div class="shots">
+          <figure><a href="batch-05-settings/settings-hub-desktop/01-stitch-original.png"><img loading="lazy" src="batch-05-settings/settings-hub-desktop/01-stitch-original.png" alt="Approved Stitch reference for settings-hub-desktop"></a><figcaption>Approved Stitch reference</figcaption></figure>
+          <figure><a href="batch-05-settings/settings-hub-desktop/03-implemented.png"><img loading="lazy" src="batch-05-settings/settings-hub-desktop/03-implemented.png" alt="Application capture for settings-hub-desktop"></a><figcaption>Application capture</figcaption></figure>
+          <figure><a href="batch-05-settings/settings-hub-desktop/05-pixel-difference.png"><img loading="lazy" src="batch-05-settings/settings-hub-desktop/05-pixel-difference.png" alt="Native-pixel difference for settings-hub-desktop"></a><figcaption>Native-pixel difference</figcaption></figure>
+          <figure><a href="batch-05-settings/settings-hub-desktop/04-overlay.png"><img loading="lazy" src="batch-05-settings/settings-hub-desktop/04-overlay.png" alt="Overlay (no rescale) for settings-hub-desktop"></a><figcaption>Overlay (no rescale)</figcaption></figure>
+          <figure><a href="batch-05-settings/settings-hub-desktop/06-side-by-side.png"><img loading="lazy" src="batch-05-settings/settings-hub-desktop/06-side-by-side.png" alt="Side-by-side comparison for settings-hub-desktop"></a><figcaption>Side by side (reference | application)</figcaption></figure>
+        </div>
+        <table class="metrics">
+          <tbody>
+            <tr><th>Identical</th><td>83.933% (4,400,481 px)</td><th>Differing</th><td>16.067% (842,399 px)</td></tr>
+            <tr><th>Compared pixels</th><td>5,242,880</td><th>Unmatched px</th><td>0</td></tr>
+            <tr><th>Mean abs Δ (channel)</th><td>5.74</td><th>Viewport / DPR</th><td>1280×1024 @ 2×</td></tr>
+            <tr><th>Δ &gt; 8</th><td>556,610</td><th>Δ &gt; 16</th><td>354,022</td></tr>
+            <tr><th>Δ &gt; 32</th><td>248,440</td><th>Reference render Δ</th><td>2.487%</td></tr>
+            <tr><th>Reference image SHA-256</th><td colspan="3"><code>74e6be91e76a9950c2d2b9e858deb0e0ff1492d58373a951790c2040a1bf5737</code></td></tr>
+            <tr><th>Application screenshot SHA-256</th><td colspan="3"><code>2f82d76a219003ddff85406fae5a635cb48f606bf1789ada9e4b24e187409541</code></td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
 </body></html>

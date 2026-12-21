@@ -1,0 +1,129 @@
+{
+  "slug": "auth-forgot-password",
+  "family": "Authentication",
+  "state": "Forgot password request",
+  "route": "/forgot-password",
+  "batch": "batch-05-auth",
+  "generated_at": "2026-12-21T11:20:28.638Z",
+  "reference": {
+    "screen_id": "587e212bcc164c46ad12e61fe2d7e924",
+    "html": "../stitch-recovery/screens/587e212bcc164c46ad12e61fe2d7e924/587e212bcc164c46ad12e61fe2d7e924.html",
+    "image": "../stitch-recovery/screens/587e212bcc164c46ad12e61fe2d7e924/587e212bcc164c46ad12e61fe2d7e924.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3111",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "587e212bcc164c46ad12e61fe2d7e924.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "587e212bcc164c46ad12e61fe2d7e924.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 1.816,
+    "differ_percentage": 2.467
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 2124441,
+    "identical_percentage": 40.52,
+    "differing_pixel_count": 3118439,
+    "differing_percentage": 59.48,
+    "mean_absolute_channel_difference": 9.079,
+    "pixels_over_threshold_8": 1064491,
+    "pixels_over_threshold_16": 575230,
+    "pixels_over_threshold_32": 377774,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 23.93
+      },
+      {
+        "y_from": 1026,
+        "y_to": 1197,
+        "mean_max_channel_difference": 20.86
+      },
+      {
+        "y_from": 684,
+        "y_to": 855,
+        "mean_max_channel_difference": 17.81
+      },
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 12.8
+      },
+      {
+        "y_from": 1197,
+        "y_to": 1368,
+        "mean_max_channel_difference": 12.69
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/forgot-password",
+    "doc_width": 1280,
+    "doc_height": 1024,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "Every decision has a source. Every source has an owner.",
+    "shell_count": 0,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

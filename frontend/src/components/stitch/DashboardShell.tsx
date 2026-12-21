@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import StitchShell from "./StitchShell";
+import { railForPath } from "@/lib/shellRail";
 import { ShellWorkspacePicker } from "./ShellWorkspacePicker";
 import { displayEntity, displayName, displayRole } from "./shellIdentity";
 import { useAPExceptionQueue, useAPSummary, useIntegrations } from "@/hooks/useAP";
@@ -32,6 +34,7 @@ import { useAppStore } from "@/store/useAppStore";
  * AP ledger, rather than shown as zeros.
  */
 export function DashboardShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname() || "";
   const user = useAppStore((state) => state.user);
   const workspace = useAppStore((state) => state.activeWorkspace);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -57,6 +60,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   return (
     <>
       <StitchShell
+        // The approved desktop frames do not share one rail width (240/256/288);
+        // the layout supplies the width of the frame this route implements.
+        rail={railForPath(pathname)}
         counts={{
           // The rail badge marks work that needs a human: the actionable lanes,
           // exactly as Work Queue counts them.
@@ -64,7 +70,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           exceptions: exceptionTotal,
         }}
         reportingCurrency={summary.data?.currency ?? workspace?.currency}
-        erpLabel={erp ? `${erp.provider ?? "ERP"} synced` : undefined}
+        // Mobile header pill, worded exactly as the approved Work Queue frame
+        // (`b82bcae9…`). It renders only when the workspace reports an active
+        // ERP connection — the integrations contract carries `is_active` and no
+        // last-sync status, so the pill states the connection, never a
+        // completed sync result.
+        erpLabel={erp ? "ERP Synced" : undefined}
         workspace={{ name: workspace?.name ?? "Workspace", entity: displayEntity(workspace?.type) }}
         workspaceType={workspace?.type ?? null}
         onSwitchWorkspace={() => setPickerOpen(true)}

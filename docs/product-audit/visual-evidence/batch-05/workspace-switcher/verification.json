@@ -1,0 +1,129 @@
+{
+  "slug": "workspace-switcher",
+  "family": "Workspace",
+  "state": "Select corporate workspace",
+  "route": "/workspace",
+  "batch": "batch-05",
+  "generated_at": "2026-12-21T11:31:29.147Z",
+  "reference": {
+    "screen_id": "201f4dd5c387465788dcf8fca5ddacb3",
+    "html": "../stitch-recovery/screens/201f4dd5c387465788dcf8fca5ddacb3/201f4dd5c387465788dcf8fca5ddacb3.html",
+    "image": "../stitch-recovery/screens/201f4dd5c387465788dcf8fca5ddacb3/201f4dd5c387465788dcf8fca5ddacb3.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3111",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "201f4dd5c387465788dcf8fca5ddacb3.png",
+      "width": 2560,
+      "height": 2706
+    },
+    "html_render": {
+      "file": "201f4dd5c387465788dcf8fca5ddacb3.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 0.781,
+    "differ_percentage": 2.685
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 2749185,
+    "identical_percentage": 52.437,
+    "differing_pixel_count": 2493695,
+    "differing_percentage": 47.563,
+    "mean_absolute_channel_difference": 9.222,
+    "pixels_over_threshold_8": 922498,
+    "pixels_over_threshold_16": 486828,
+    "pixels_over_threshold_32": 333743,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 25.6
+      },
+      {
+        "y_from": 684,
+        "y_to": 855,
+        "mean_max_channel_difference": 20.53
+      },
+      {
+        "y_from": 1026,
+        "y_to": 1197,
+        "mean_max_channel_difference": 18.58
+      },
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 17.01
+      },
+      {
+        "y_from": 1881,
+        "y_to": 2048,
+        "mean_max_channel_difference": 14.05
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/workspace",
+    "doc_width": 1280,
+    "doc_height": 1047,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "Select corporate workspace",
+    "shell_count": 0,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

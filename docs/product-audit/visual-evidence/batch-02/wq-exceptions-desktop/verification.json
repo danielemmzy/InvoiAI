@@ -1,0 +1,325 @@
+{
+  "slug": "wq-exceptions-desktop",
+  "family": "Work Queue",
+  "state": "Exceptions — default",
+  "route": "/dashboard/work-queue?view=exceptions",
+  "batch": "batch-02",
+  "generated_at": "2026-12-21T11:35:14.274Z",
+  "reference": {
+    "screen_id": "f2fe2a54e916453f80744cff4235c4a0",
+    "html": "../stitch-recovery/screens/f2fe2a54e916453f80744cff4235c4a0/f2fe2a54e916453f80744cff4235c4a0.html",
+    "image": "../stitch-recovery/screens/f2fe2a54e916453f80744cff4235c4a0/f2fe2a54e916453f80744cff4235c4a0.jpg"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3111",
+    "viewport_css": "1280x1260",
+    "device_scale_factor": 2.5,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 3200,
+      "height": 3150
+    },
+    "application_image_dimensions": {
+      "width": 3200,
+      "height": 3150
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "f2fe2a54e916453f80744cff4235c4a0.jpg",
+      "width": 3200,
+      "height": 3150
+    },
+    "html_render": {
+      "file": "f2fe2a54e916453f80744cff4235c4a0.html",
+      "width": 3200,
+      "height": 3150
+    },
+    "mean_absolute_channel_difference": 4.626,
+    "differ_percentage": 44.185
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 3200,
+    "reference_height": 3150,
+    "application_width": 3200,
+    "application_height": 3150,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 10080000,
+    "identical_pixel_count": 6317631,
+    "identical_percentage": 62.675,
+    "differing_pixel_count": 3762369,
+    "differing_percentage": 37.325,
+    "mean_absolute_channel_difference": 8.289,
+    "pixels_over_threshold_8": 1352912,
+    "pixels_over_threshold_16": 888917,
+    "pixels_over_threshold_32": 554682,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 263,
+        "y_to": 526,
+        "mean_max_channel_difference": 19.41
+      },
+      {
+        "y_from": 1052,
+        "y_to": 1315,
+        "mean_max_channel_difference": 14.77
+      },
+      {
+        "y_from": 526,
+        "y_to": 789,
+        "mean_max_channel_difference": 11.8
+      },
+      {
+        "y_from": 2367,
+        "y_to": 2630,
+        "mean_max_channel_difference": 11.41
+      },
+      {
+        "y_from": 2630,
+        "y_to": 2893,
+        "mean_max_channel_difference": 11.13
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [
+      {
+        "name": "rail",
+        "reference_selector": "aside",
+        "application_selector": ".sk-rail"
+      },
+      {
+        "name": "topbar",
+        "reference_selector": "header",
+        "application_selector": ".sk-topbar-inner"
+      },
+      {
+        "name": "main",
+        "reference_selector": "main",
+        "application_selector": "main.sk-main"
+      },
+      {
+        "name": "page-header",
+        "reference_selector": "main > div",
+        "application_selector": ".sk-page-head"
+      }
+    ],
+    "reference": [
+      {
+        "name": "rail",
+        "found": true,
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 1260,
+        "padding": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "topbar",
+        "found": true,
+        "x": 256,
+        "y": 0,
+        "width": 1024,
+        "height": 64,
+        "padding": "0px",
+        "background": "rgba(255, 255, 255, 0.95)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "main",
+        "found": true,
+        "x": 256,
+        "y": 0,
+        "width": 1024,
+        "height": 1262,
+        "padding": "64px 0px 0px",
+        "background": "rgb(247, 249, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "page-header",
+        "found": true,
+        "x": 256,
+        "y": 64,
+        "width": 1024,
+        "height": 1198,
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      }
+    ],
+    "application": [
+      {
+        "name": "rail",
+        "found": true,
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 1260,
+        "padding": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "topbar",
+        "found": true,
+        "x": 256,
+        "y": 0,
+        "width": 1024,
+        "height": 64,
+        "padding": "0px 24px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "main",
+        "found": true,
+        "x": 256,
+        "y": 0,
+        "width": 1024,
+        "height": 1260,
+        "padding": "64px 0px 0px",
+        "background": "rgb(247, 249, 255)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      },
+      {
+        "name": "page-header",
+        "found": true,
+        "x": 280,
+        "y": 88,
+        "width": 976,
+        "height": 52,
+        "padding": "0px 0px 8px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "20px"
+      }
+    ],
+    "deltas": [
+      {
+        "name": "rail",
+        "matched": true,
+        "dx": 0,
+        "dy": 0,
+        "dwidth": 0,
+        "dheight": 0,
+        "padding": {
+          "reference": "0px",
+          "application": "0px"
+        },
+        "background": {
+          "reference": "rgb(255, 255, 255)",
+          "application": "rgb(255, 255, 255)"
+        },
+        "exact": true
+      },
+      {
+        "name": "topbar",
+        "matched": true,
+        "dx": 0,
+        "dy": 0,
+        "dwidth": 0,
+        "dheight": 0,
+        "padding": {
+          "reference": "0px",
+          "application": "0px 24px"
+        },
+        "background": {
+          "reference": "rgba(255, 255, 255, 0.95)",
+          "application": "rgba(0, 0, 0, 0)"
+        },
+        "exact": true
+      },
+      {
+        "name": "main",
+        "matched": true,
+        "dx": 0,
+        "dy": 0,
+        "dwidth": 0,
+        "dheight": -2,
+        "padding": {
+          "reference": "64px 0px 0px",
+          "application": "64px 0px 0px"
+        },
+        "background": {
+          "reference": "rgb(247, 249, 255)",
+          "application": "rgb(247, 249, 255)"
+        },
+        "exact": false
+      },
+      {
+        "name": "page-header",
+        "matched": true,
+        "dx": 24,
+        "dy": 24,
+        "dwidth": -48,
+        "dheight": -1146,
+        "padding": {
+          "reference": "0px",
+          "application": "0px 0px 8px"
+        },
+        "background": {
+          "reference": "rgba(0, 0, 0, 0)",
+          "application": "rgba(0, 0, 0, 0)"
+        },
+        "exact": false
+      }
+    ]
+  },
+  "page": {
+    "url": "/dashboard/work-queue?view=exceptions",
+    "doc_width": 1280,
+    "doc_height": 1260,
+    "viewport_width": 1280,
+    "viewport_height": 1260,
+    "has_horizontal_overflow": false,
+    "heading": "Work Queue",
+    "shell_count": 1,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

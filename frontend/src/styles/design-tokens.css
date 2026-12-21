@@ -48,6 +48,25 @@
   --on-danger: #ffffff;
   --on-success: #ffffff;
 
+  /* Auth + brand surfaces. Values transcribed from the approved Stitch auth
+     frames (`52fe220c` Standard Login, `e48f68a0` Sign Up): navy brand panel on a
+     pale page, teal accent wedge, amber mark. Used only by the standalone auth
+     and onboarding layouts, never by dashboard product surfaces. */
+  --auth-page: #edf0f7;
+  --auth-panel: #0d1326;
+  --auth-panel-raised: #172036;
+  --auth-panel-line: rgba(148, 163, 184, 0.45);
+  --auth-panel-ink: #ffffff;
+  --auth-panel-ink-muted: #cbd5e1;
+  --auth-panel-ink-soft: #94a3b8;
+  --auth-accent: #2563eb;
+  --auth-accent-hover: #1d4ed8;
+  --auth-mark: #fbbf24;
+  --auth-mark-alt: #34d399;
+  --auth-teal: #5b9685;
+  --auth-teal-soft: #82cbb2;
+  --auth-radius-panel: 32px;
+
   /* Focus */
   --focus-ring: #315cf6;
   --focus-ring-inverse: #93f3ca;

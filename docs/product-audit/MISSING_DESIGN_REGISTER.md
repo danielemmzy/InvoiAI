@@ -1,0 +1,91 @@
+# Missing design register (customer frontend)
+
+Design gaps recorded so the Product Owner can generate the right Stitch frames. Owner of this
+register: FreePi 1. Nothing in this file authorises a fabricated screen: a gap means the affected
+surface is **not** implemented against a reference until a frame is supplied.
+
+Categories follow the mandatory missing-screen protocol:
+
+- **A** approved design genuinely does not exist
+- **B** approved design exists but its export has not been located
+- **C** approved design exists, not yet implemented
+- **D** implemented, not yet captured
+- **E** implemented, not yet tested
+- **F** conflicting reference generations
+- **G** missing or unsupported backend contract
+
+## Batch 5 — no approved-frame gap remains (category C closed)
+
+Every Batch 5 frame that has an approved Stitch reference is implemented and captured. The only
+open Batch 5 item is B5-ONB-01 (category A) and the missing mobile references. B5-SET-06 is
+category B (the export could not be located).
+
+| Gap id | Area | Screen | Route | Desktop ref | Mobile ref | States required |
+|---|---|---|---|---|---|---|
+| ~~B5-SET-01~~ | Settings | General settings — default landing | `/dashboard/settings` | `a7cd9d04…`, `4b2346f1…` | — | **Implemented** (`e109e81`) — `settings-hub-desktop` |
+| ~~B5-SET-02~~ | Settings | Account section | `/dashboard/settings/organization?section=account` | `0026d494…`, `99ee6e73…` | — | **Implemented** (`5f64339`) — `settings-account-desktop` |
+| ~~B5-SET-03~~ | Settings | Organization section | `/dashboard/settings/organization?section=general` | `952487937…`, `ad5b6430…` | — | **Implemented** (`5f64339`) — `settings-organization-desktop` |
+| ~~B5-SET-04~~ | Settings | Team & access section | `/dashboard/settings/organization?section=team` | `9cf189f4…`, `a640c656…` | — | **Implemented** (`5f64339`) — `settings-team-desktop` |
+| ~~B5-SET-05~~ | Settings | Chart of accounts / AP rules sections | `/dashboard/settings/accounting`, `/dashboard/settings/ap-rules` | `291d30c7…`, `58dc1bc1…` | — | **Implemented** — `settings-accounting-desktop`, `ap-rules-governance`, `ap-rules-edit-threshold` |
+| B5-SET-06 | Settings | Chart of accounts — second generation frame | `/dashboard/settings/accounting` | `2f518a6…` (**category B — export not located**) | — | unknown; the id is recorded in the earlier register but exists neither in `/home/developer/stitch-recovery/screens/` nor in the manifest. Implementation proceeded on `291d30c7…`. |
+| ~~B5-BIL-01~~ | Billing | Default overview | `/dashboard/billing` | `3c87f02a…`, `ab17a00e…` | — | **Implemented** (`ddeeafa`) — `billing-default`, `billing-loading`, `billing-error`, `billing-limit-reached` |
+| ~~B5-BIL-02~~ | Billing | Subscription + plan details | `/dashboard/billing` | `92b4566a…`, `3476de74…` | — | **Implemented** (`ddeeafa`) — `billing-enterprise-managed`; upgrade/cancel gated on `billing:manage` |
+| ~~B5-BIL-03~~ | Billing | Usage + entitlement limits | `/dashboard/billing` | `2049def5…`, `5ad4042e…`, `3f3fc6eb…`, `f7c707df…` | — | **Implemented** (`ddeeafa`) — `billing-limit-reached`; counters read from `/billing/subscription` |
+| ~~B5-BIL-04~~ | Billing | Billing history (provisional) | `/dashboard/billing` | `0b410bbf…` | — | **Implemented** (`ddeeafa`) — no billing-history contract exists, so the cycle table states so instead of drawing past cycles (G) |
+| ~~B5-TEAM-01~~ | Membership | Team & approval groups | `/dashboard/settings/organization-access` | `3a22831e…`, `9ebbbbb5…` | — | **Implemented** (`0e7fac4`) — `team-members-rbac`, `team-approval-authority`, `team-invite-modal`, `team-delegation-drawer` |
+| ~~B5-WS-01~~ | Workspace | Workspace & subsidiary switcher | `/workspace` | `201f4dd5…` | — | **Implemented** — `workspace-switcher`, `workspace-switcher-empty`, `workspace-switcher-error` |
+| B5-ONB-01 | Onboarding | Enterprise authentication & workspace onboarding | `/onboarding` | `9e2e6a75…` | — | **Reclassified A — reference is not an onboarding design (see note)** |
+
+### B5-ONB-01 — why the reference cannot be implemented as an onboarding screen
+
+`9e2e6a75…` is watermarked **ILLUSTRATIVE PROTOTYPE** and is an *institutional access gate*: a
+corporate ID + encrypted password form, third-party SSO buttons (Okta / Azure AD SAML, Google
+Workspace OIDC), TOTP step-up, WebAuthn / FIDO2 / YubiKey enforcement, tenant access tokens
+(`ADM-9428-TX`), a manual audit stream to Datadog / Splunk, and a multi-tenant router. None of that
+is the six-step business setup our `/onboarding` wizard performs, and none of it has a customer
+contract — `backend/app` exposes no SAML, OIDC or WebAuthn endpoint, and only a static
+`sso_provider` / `sso_config` pair on the organization settings record. Sign-in and MFA are already
+delivered on the approved authentication frames (`56c3a0a`), and an approved design is locked, so
+drawing this prototype over them would fabricate capability and override accepted work.
+
+Needed from the Product Owner: a purpose-built onboarding frame per step (business identity,
+business details, workload, accounting software, invite teammates, review) plus its loading,
+validation-error, save-failure and completion states. The working six-step wizard stays on the
+pre-Stitch, token-aligned styling until that frame exists; it is functional and is not restyled
+speculatively.
+
+## Category F — conflicting reference generations
+
+| Gap id | Area | Conflict | Measured evidence | Status |
+|---|---|---|---|---|
+| B5-MOB-01 | Mobile chrome | The five approved mobile frames disagree on the shared shell: heading scale is `24/32 600` in `Mobile Work Queue — Invoices` (`b82bcae9…`) and `26/34 600` in the exceptions, approvals and both reports frames; the exceptions frame carries a `Sample data` header pill; the approvals frame draws a 4-item bottom nav (Queue · Capture · Approvals · Settings) and a 74px/58px nav height against 64px elsewhere. | `docs/product-audit/visual-evidence/batch-02/MOBILE_CHROME_ATTRIBUTION.md` | Implementation keeps the 5-destination navigation and 60px header that four of five frames share. The `Sample data` pill is not rendered because the screen shows live API data. Needs one Product Owner decision on the canonical mobile heading token and the pill. |
+| B5-MOB-02 | Mobile chrome | Duplicate approved generations exist for three mobile screens with different chrome and heights: `Mobile Work Queue — Invoices` (`b82bcae9…`, 780×2082, 5-item nav, no sample pill) vs (`ada6083d…`, 780×2062, `Sample data` pill); `Mobile Work Queue — Approvals` (`57fdf63e…`, 2316) vs (`373e3692…`, 2364, 4-item nav); `Mobile AP Aging` (`8656b081…`, 2772) vs (`ffcc77e2…`, 2550, nav shows `Reports` instead of `Invoices`). | `stitch-manifest.json` (all four are `DESIGN`) | Implementation measures against the first generation (`b82bcae9`, `57fdf63e`, `8656b081`), which matches the 5-item nav used across the app. The Product Owner needs to name the canonical generation per screen. |
+| B5-SHELL-01 | Shared shell rail | The approved desktop frames do not agree on the sidebar rail width: `w-64` = 256px in the Work Queue, Payments, ERP Integrations, AP Aging and AP Rules frames (19 of 37 desktop frames); `w-60` = 240px in the Settings, Billing and AP Insights frames (14); `w-72` = 288px in the four team frames (4). Commit `0e7fac4` moved the shared rail to 288px for the team frames, which shifted every other desktop frame 32px and invalidated their published evidence; commit `15098eb`-era captures then measured 56–60 % instead of the published 62–83 %. | Re-captured at rail 256px: Work Queue 83.44 / 62.68 / 71.33, Billing 60.20 / 84.44 / 83.23 / 52.31 / 46.76, Settings 75.57–79.53, Team 61.90 / 49.34 / 20.71 / 36.47. | **Resolved in `a668992`**: `StitchShell` takes a `rail` prop (240 / 256 / 288) and each page passes the width of the frame it implements; the Work Queue canvas keeps its 24px top padding. Re-captured: 15 desktop frames improved, 1 regressed (settings-team-desktop 79.53 -> 75.86). |
+
+## Batch 6 (category A — no approved reference exists)
+
+| Gap id | Area | Screen | Route | Desktop/mobile | States required | Backend contract | Blocker |
+|---|---|---|---|---|---|---|---|
+| B6-PUB-01 | Public marketing | Landing page | `/` | desktop + mobile | default, pricing section on page, FAQ open/closed, dark theme, mobile menu open, reduced motion | none (static content) | **No approved Stitch frame exists in the export set** (`stitch-manifest.json` contains no landing/marketing design). The current `/` is a pre-Stitch implementation and must not be restyled or redesigned speculatively. |
+| B6-PUB-02 | Public marketing | Pricing page | `/pricing` (route does not exist yet) | desktop + mobile | plan comparison, per-plan detail, annual/monthly toggle if supported, FAQ, CTA to sign-up | `GET /billing/plans` (plan catalog already exists and is used by `/dashboard/billing`) | **No approved Stitch frame exists.** Plan prices and limits must come from the live catalog, never hardcoded. |
+| B6-PUB-03 | Public marketing | Public legal/trust pages | `/docs` exists; privacy/security/terms do not | desktop + mobile | default | none | No approved design. |
+| B6-PUB-04 | Public marketing | Public shareable invoice/verification page (if product wants one) | — | desktop + mobile | default, expired link | unknown | No approved design and no stated contract. |
+
+For B6-PUB-01 and B6-PUB-02 the Product Owner needs to generate: a desktop landing frame, a mobile
+landing frame, a desktop pricing frame and a mobile pricing frame. Required content per frame:
+navigation with sign-in and primary CTA, hero, platform capability block, workflow block, pricing
+block driven by the live plan catalog (Free / Starter / Pro / Business / Enterprise with seat and
+document limits), FAQ, footer with legal links. Both frame sets must be provided before Batch 6
+implementation starts.
+
+## Admin console (separate register, not started here)
+
+Staff sign-in, staff MFA, admin home, executive overview, organizations list, organization detail,
+support cases, incidents and operational queues are separate gaps owned by the Admin Console design
+pack. They are not part of the customer frontend register above and Campaign IV is out of scope for
+this worktree.
+
+## PostHog
+
+No customer-facing PostHog dashboard is authorised, and none is designed here. A workspace privacy or
+consent panel remains **conditional** on Product Owner approval plus a supported server-side contract.

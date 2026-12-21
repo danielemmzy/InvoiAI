@@ -1,0 +1,78 @@
+/**
+ * Payment amount aggregation.
+ *
+ * The payment queue contract returns one row per approved voucher, each with its
+ * own currency. Adding those amounts together produces a meaningless number, so
+ * every total on the Payments screens is grouped by currency first. There is no
+ * conversion contract in this release, so nothing is ever converted: a mixed set
+ * is reported as one amount per currency.
+ */
+
+type AmountRow = { amount?: number | null; currency?: string | null };
+
+export type CurrencyTotal = {
+  currency: string;
+  total: number;
+  count: number;
+  /** Rows in this currency group whose amount is missing; excluded from `total`. */
+  missing: number;
+};
+
+/** Fallback used only when a row carries no currency at all. */
+export const DEFAULT_CURRENCY = "USD";
+
+/**
+ * Groups rows by currency and sums each group on its own. Order is stable by
+ * currency code so the same rows always render the same way.
+ */
+export function totalsByCurrency(rows: readonly AmountRow[], fallbackCurrency?: string | null): CurrencyTotal[] {
+  const groups = new Map<string, CurrencyTotal>();
+  for (const row of rows) {
+    const currency = (row.currency || fallbackCurrency || DEFAULT_CURRENCY).toUpperCase();
+    const group = groups.get(currency) ?? { currency, total: 0, count: 0, missing: 0 };
+    if (row.amount == null || Number.isNaN(Number(row.amount))) group.missing += 1;
+    else group.total += Number(row.amount);
+    group.count += 1;
+    groups.set(currency, group);
+  }
+  return [...groups.values()].sort((a, b) => a.currency.localeCompare(b.currency));
+}
+
+/** True when the rows carry more than one currency (or a row carries none). */
+export function isMixedCurrency(rows: readonly AmountRow[]): boolean {
+  return totalsByCurrency(rows).length > 1;
+}
+
+/** The single currency shared by every row, or `null` when the set is mixed or empty. */
+export function singleCurrency(rows: readonly AmountRow[]): string | null {
+  const totals = totalsByCurrency(rows);
+  return totals.length === 1 ? totals[0].currency : null;
+}
+
+/**
+ * Formats per-currency totals for display.
+ *
+ * One currency renders as a single amount. A mixed set renders one amount per
+ * currency joined by " + ", so no figure in the UI ever claims a cross-currency
+ * sum. Returns "—" when there is nothing to total.
+ */
+export function formatCurrencyTotals(
+  rows: readonly AmountRow[],
+  format: (value: number, currency: string) => string,
+  fallbackCurrency?: string | null,
+): string {
+  const totals = totalsByCurrency(rows, fallbackCurrency);
+  if (!totals.length) return "—";
+  return totals.map((group) => format(group.total, group.currency)).join(" + ");
+}
+
+/**
+ * Wording that states how a total is scoped, used as the footnote under a KPI.
+ * Empty for a single-currency set so the approved frame is unchanged.
+ */
+export function currencyScopeNote(rows: readonly AmountRow[]): string {
+  const totals = totalsByCurrency(rows);
+  if (totals.length <= 1) return "";
+  const codes = totals.map((group) => group.currency).join(", ");
+  return ` · ${totals.length} currencies (${codes}) totalled separately, never combined`;
+}

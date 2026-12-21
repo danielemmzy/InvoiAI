@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import "@/app/stitch.css";
 import Sidebar from "./Sidebar";
@@ -29,6 +29,7 @@ export function StitchShell({
   erpLabel,
   workspaceType,
   onSwitchWorkspace,
+  rail = 256,
 }: {
   children: ReactNode;
   counts?: { invoices?: number; exceptions?: number; approvals?: number };
@@ -40,6 +41,14 @@ export function StitchShell({
   workspaceType?: string | null;
   /** Supplied by the host so workspace switching is real, never decorative. */
   onSwitchWorkspace?: () => void;
+  /**
+   * Sidebar rail width in px. The approved desktop frames use three widths —
+   * 256px in the Work Queue, Payments, Integrations, AP Aging and AP Rules
+   * frames, 240px in Settings, Billing and AP Insights, 288px in the Team
+   * frames — so the shell reads the width from the frame the page implements
+   * rather than forcing one value on every family (B5-SHELL-01).
+   */
+  rail?: 240 | 256 | 288;
 }) {
   const pathname = usePathname() || "";
   const [profileOpen, setProfileOpen] = useState(false);
@@ -51,7 +60,7 @@ export function StitchShell({
   const userRole = user?.role ?? "AP Specialist";
 
   return (
-    <div className="sk-app">
+    <div className="sk-app" style={{ "--sk-rail-w": `${rail}px` } as CSSProperties}>
       <Sidebar
         pathname={pathname}
         workspaceName={wsName}

@@ -1,0 +1,129 @@
+{
+  "slug": "team-invite-modal",
+  "family": "Team",
+  "state": "Invite workspace member",
+  "route": "/dashboard/settings/organization-access",
+  "batch": "batch-05",
+  "generated_at": "2026-12-21T11:30:58.911Z",
+  "reference": {
+    "screen_id": "80ded284c47e4079ac119f2845349eb1",
+    "html": "../stitch-recovery/screens/80ded284c47e4079ac119f2845349eb1/80ded284c47e4079ac119f2845349eb1.html",
+    "image": "../stitch-recovery/screens/80ded284c47e4079ac119f2845349eb1/80ded284c47e4079ac119f2845349eb1.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3111",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "80ded284c47e4079ac119f2845349eb1.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "80ded284c47e4079ac119f2845349eb1.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 51.84,
+    "differ_percentage": 83.438
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 1085904,
+    "identical_percentage": 20.712,
+    "differing_pixel_count": 4156976,
+    "differing_percentage": 79.288,
+    "mean_absolute_channel_difference": 48.644,
+    "pixels_over_threshold_8": 4078436,
+    "pixels_over_threshold_16": 3176078,
+    "pixels_over_threshold_32": 2929596,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 1881,
+        "y_to": 2048,
+        "mean_max_channel_difference": 74.75
+      },
+      {
+        "y_from": 0,
+        "y_to": 171,
+        "mean_max_channel_difference": 67.59
+      },
+      {
+        "y_from": 1710,
+        "y_to": 1881,
+        "mean_max_channel_difference": 62.36
+      },
+      {
+        "y_from": 1539,
+        "y_to": 1710,
+        "mean_max_channel_difference": 54.39
+      },
+      {
+        "y_from": 171,
+        "y_to": 342,
+        "mean_max_channel_difference": 51.25
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/settings/organization-access",
+    "doc_width": 1280,
+    "doc_height": 1332,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "Team, Access & Approval Groups",
+    "shell_count": 2,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

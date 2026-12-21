@@ -1,0 +1,129 @@
+{
+  "slug": "settings-team-desktop",
+  "family": "Settings",
+  "state": "General settings — team & access summary",
+  "route": "/dashboard/settings/organization?section=team",
+  "batch": "batch-05-settings",
+  "generated_at": "2026-12-21T11:35:41.711Z",
+  "reference": {
+    "screen_id": "9cf189f4c0ab41b39d08da1cfaa32fec",
+    "html": "../stitch-recovery/screens/9cf189f4c0ab41b39d08da1cfaa32fec/9cf189f4c0ab41b39d08da1cfaa32fec.html",
+    "image": "../stitch-recovery/screens/9cf189f4c0ab41b39d08da1cfaa32fec/9cf189f4c0ab41b39d08da1cfaa32fec.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3111",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "9cf189f4c0ab41b39d08da1cfaa32fec.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "9cf189f4c0ab41b39d08da1cfaa32fec.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 0.447,
+    "differ_percentage": 2.668
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 3976994,
+    "identical_percentage": 75.855,
+    "differing_pixel_count": 1265886,
+    "differing_percentage": 24.145,
+    "mean_absolute_channel_difference": 9.055,
+    "pixels_over_threshold_8": 792141,
+    "pixels_over_threshold_16": 443772,
+    "pixels_over_threshold_32": 391259,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 25.42
+      },
+      {
+        "y_from": 684,
+        "y_to": 855,
+        "mean_max_channel_difference": 19.13
+      },
+      {
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 16.62
+      },
+      {
+        "y_from": 1026,
+        "y_to": 1197,
+        "mean_max_channel_difference": 15.77
+      },
+      {
+        "y_from": 0,
+        "y_to": 171,
+        "mean_max_channel_difference": 15.27
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/settings/organization?section=team",
+    "doc_width": 1280,
+    "doc_height": 1088,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "General Settings",
+    "shell_count": 2,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

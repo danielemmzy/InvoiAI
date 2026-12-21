@@ -1,0 +1,129 @@
+{
+  "slug": "reports-insights-empty",
+  "family": "AP Reports",
+  "state": "AP insights — empty & dismissed",
+  "route": "/dashboard/insights",
+  "batch": "batch-03-reports",
+  "generated_at": "2026-12-21T11:27:47.227Z",
+  "reference": {
+    "screen_id": "7ffb2d1ff3f243c784d40eac22f7abeb",
+    "html": "../stitch-recovery/screens/7ffb2d1ff3f243c784d40eac22f7abeb/7ffb2d1ff3f243c784d40eac22f7abeb.html",
+    "image": "../stitch-recovery/screens/7ffb2d1ff3f243c784d40eac22f7abeb/7ffb2d1ff3f243c784d40eac22f7abeb.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3111",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "7ffb2d1ff3f243c784d40eac22f7abeb.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "7ffb2d1ff3f243c784d40eac22f7abeb.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 0.721,
+    "differ_percentage": 1.614
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 4199069,
+    "identical_percentage": 80.091,
+    "differing_pixel_count": 1043811,
+    "differing_percentage": 19.909,
+    "mean_absolute_channel_difference": 6.839,
+    "pixels_over_threshold_8": 565968,
+    "pixels_over_threshold_16": 342135,
+    "pixels_over_threshold_32": 274417,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 171,
+        "y_to": 342,
+        "mean_max_channel_difference": 18.65
+      },
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 16.78
+      },
+      {
+        "y_from": 1197,
+        "y_to": 1368,
+        "mean_max_channel_difference": 16.58
+      },
+      {
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 13.67
+      },
+      {
+        "y_from": 0,
+        "y_to": 171,
+        "mean_max_channel_difference": 13.41
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/insights",
+    "doc_width": 1280,
+    "doc_height": 1088,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "AP Insights",
+    "shell_count": 1,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}
