@@ -2,15 +2,15 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update at the end of every batch and before any long-running job.
 
-**Last updated:** Batch U (one canonical application shell + in-shell failure recovery) complete, verified and pushed. Candidate `fdb5940`; local == origin.
+**Last updated:** Batch U (one canonical application shell + in-shell failure recovery) complete, verified and pushed. Candidate `2311ab8`; local == origin.
 
 ## Current state
 
 - Identity: **FreePi 2** — worktree `/tmp/freepi2`, branch `feat/stitch-supplier-procurement-freepi2`, origin `https://github.com/danielemmzy/InvoiAI.git`.
-- Candidate commits: `fc4df1b` (shell migration) → `ae4bd8e` (shell evidence) → `7189d33` (in-shell failure recovery) → `fdb5940` (evidence at the candidate). Batch T parent `6a98332`.
-- Gates at `fdb5940`: `tsc` 0, `lint` 0 errors / 43 warnings, `node --test` **90/90**, `rm -rf .next && npm run build` exit 0 (44 routes).
-- Browser lanes at `fdb5940`: main Playwright **83/83** and Hermes lane **32/32**, both on the production build (`PW_WEBSERVER="npx next start -H 127.0.0.1 -p 3100"`). Includes 19 `shell-consistency.spec.ts` and 3 `shell-resilience.spec.ts` checks.
-- Fixture functional harness **14/14**; 39 Stitch frames + the 41-route gallery (`batch-u/after-full/`, `canonical_shell=true` everywhere) at `fdb5940` with `dirty=false`.
+- Candidate commits: `fc4df1b` (shell migration) → `ae4bd8e` (shell evidence) → `7189d33` (in-shell failure recovery) → `b90b838` (36-route mobile lane + 78-capture gallery) → `2311ab8` (lane determinism; evidence at the candidate). Batch T parent `6a98332`.
+- Gates at `2311ab8`: `tsc` 0, `lint` 0 errors / 43 warnings, `node --test` **90/90**, `rm -rf .next && npm run build` exit 0 (44 routes).
+- Browser lanes at `2311ab8`: main Playwright **119/119** and Hermes lane **32/32**, both on the production build (`PW_WEBSERVER="npx next start -H 127.0.0.1 -p 3100"`). Includes 19 `shell-consistency`, 3 `shell-resilience` and 36 `mobile-shell` checks.
+- Fixture functional harness **14/14**; 39 Stitch frames + the 78-capture gallery (`batch-u/after-full/`: 41 desktop + 36 mobile + the reference mobile pair, `canonical_shell=true` and `legacy_shell=false` everywhere) at `2311ab8` with `dirty=false`.
 - Every allocated Stitch object in the FreePi 2 scope is implemented and measured at one provenance per family.
 
 ## Batch U — one canonical application shell
@@ -21,12 +21,12 @@
 | Fix | `app/dashboard/layout.tsx` + `app/integrations/layout.tsx` mount `components/stitch/DashboardShell` once; no page imports a shell. |
 | New files | `components/stitch/DashboardShell.tsx`, `components/stitch/ShellWorkspacePicker.tsx`, `app/dashboard/layout.tsx`, `app/integrations/layout.tsx`, `app/stitch.css`, `tests/e2e/shell-consistency.spec.ts` |
 | Register | `docs/engineering/BATCH_U_SHELL_MIGRATION_REGISTER.md` (canonical source pinned `7c10549`, additive extensions listed for FreePi 1) |
-| Evidence | `visual-evidence/freepi2/batch-u/{before,after}/{desktop,mobile,routes}` (19-screen comparison) and `batch-u/after-full/` (all 41 route/viewport captures) + `batch-u/capture-routes.mjs` |
+| Evidence | `visual-evidence/freepi2/batch-u/{before,after}/{desktop,mobile,routes}` (19-screen comparison) and `batch-u/after-full/` (78 captures: 41 desktop + 36 mobile + reference pair) + `batch-u/capture-routes.mjs` |
 
 Batch U resilience (after the shell move): a page error no longer needs to lose the chrome.
 
 - `app/dashboard/error.tsx` + `app/integrations/error.tsx` = boundary at the segment that owns the shell; `components/stitch/ShellErrorFallback.tsx` = the surface. Its Try again must `queryClient.clear()` before `reset()`, otherwise the segment re-renders the same cached bad answer and throws again.
-- Guild rule kept: an unexpected payload shape is reported as unreadable, never as an empty/successful financial state (reconciliation lanes, document workbench).
+- Rule kept: an unexpected payload shape is reported as unreadable, never as an empty/successful financial state (reconciliation lanes, document workbench).
 
 Traps paid for:
 
