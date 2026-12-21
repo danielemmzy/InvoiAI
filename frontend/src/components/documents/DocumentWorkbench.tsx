@@ -119,6 +119,12 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   };
 
   if (query.isPending) return <><div className="hc-workbench hc-loading" role="status"><Loader2 className="hc-spin" size={28}/><h1>Loading document</h1><p>Retrieving the document and its extraction results…</p></div></>;
+  if (!query.isError && data && !data.document) {
+    // A 200 answer that carries no document is not a document. Report the read
+    // as unreadable instead of dereferencing a shape the contract does not
+    // allow (that dereference used to take the whole page down).
+    return <><div className="hc-workbench hc-error-page" role="alert"><FileSearch size={40}/><h1>Document answer could not be read</h1><p>The server answered, but the response did not contain the document this page needs. Nothing was changed.</p><div className="hc-actions"><Link className="hc-button" href="/dashboard/history">Back to invoices</Link><button className="hc-button hc-primary" onClick={() => void query.refetch()}><RefreshCw size={16}/>Try again</button></div></div></>;
+  }
   if (query.isError || !data) {
     const status = httpStatus(query.error);
     if (status === 404) return <><main className="hc-workbench hc-notfound-shell"><div className="hc-notfound-content"><section className="hc-notfound-card" role="alert"><div className="hc-notfound-icon"><FileText size={32}/></div><div className="hc-notfound-pill"><AlertTriangle size={12}/><span>ERROR 404 • {documentId.toUpperCase()}</span></div><h1>Document not found</h1><p>This invoice may have been removed or you may not have access to it.</p><Link className="hc-button hc-primary" href="/dashboard/history"><ArrowLeft size={16}/>Return to Invoices</Link></section><footer><strong>InvoiAI</strong><span>•</span><span>Document Intelligence Workbench</span></footer></div></main></>;

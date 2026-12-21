@@ -193,7 +193,20 @@ export default function ReconciliationInboxPage() {
           </div>
         ) : null}
 
-        {data ? (
+        {data && !Array.isArray(data.lanes) ? (
+          // A 200 answer without a lanes array is not an empty inbox and not a
+          // reconciled inbox: the shape the contract defines is missing, so the
+          // read is reported as unreadable rather than mapped over.
+          <div className={styles.error} role="alert">
+            <p>
+              <strong>The inbox answer could not be read.</strong> The response did not contain the lane
+              evidence this page requires. No evidence was observed, and nothing here says anything reconciles.
+            </p>
+            <button type="button" onClick={() => void refetch()}>Try again</button>
+          </div>
+        ) : null}
+
+        {data && Array.isArray(data.lanes) ? (
           <>
             {data.status !== "ok" ? (
               <div className={styles.notice} role="status">
