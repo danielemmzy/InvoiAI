@@ -112,7 +112,10 @@ async function openVendorDetail(page: import("@playwright/test").Page, options: 
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   });
 
-  await page.goto(`/dashboard/vendors/${vendorId}`, { waitUntil: "domcontentloaded" });
+  // `networkidle`, not `domcontentloaded`: the vendor profile is client-rendered
+  // after its queries resolve, and under a full-suite run the earlier event
+  // fires before hydration — the heading then never appears inside the timeout.
+  await page.goto(`/dashboard/vendors/${vendorId}`, { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { name: "Synthetic Supplier Ltd" })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("CN-204")).toBeVisible();
 }
