@@ -4,14 +4,14 @@
   "state": "Import remittance confirmation CSV",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-20T06:25:29.378Z",
+  "generated_at": "2026-12-21T10:47:20.025Z",
   "reference": {
     "screen_id": "35a8df6e2f6b468bb8b01cc0f1b5e567",
     "html": "../stitch-recovery/screens/35a8df6e2f6b468bb8b01cc0f1b5e567/35a8df6e2f6b468bb8b01cc0f1b5e567.html",
     "image": "../stitch-recovery/screens/35a8df6e2f6b468bb8b01cc0f1b5e567/35a8df6e2f6b468bb8b01cc0f1b5e567.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3146",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -40,7 +40,7 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 21.132,
+    "mean_absolute_channel_difference": 21.133,
     "differ_percentage": 68.586
   },
   "metrics": {
@@ -54,41 +54,41 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 674745,
+    "identical_pixel_count": 674750,
     "identical_percentage": 12.87,
-    "differing_pixel_count": 4568135,
+    "differing_pixel_count": 4568130,
     "differing_percentage": 87.13,
-    "mean_absolute_channel_difference": 26.343,
-    "pixels_over_threshold_8": 3561848,
-    "pixels_over_threshold_16": 3134926,
-    "pixels_over_threshold_32": 1207918,
+    "mean_absolute_channel_difference": 26.297,
+    "pixels_over_threshold_8": 3567605,
+    "pixels_over_threshold_16": 3153886,
+    "pixels_over_threshold_32": 1212764,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 1881,
         "y_to": 2048,
-        "mean_max_channel_difference": 55.64
-      },
-      {
-        "y_from": 1539,
-        "y_to": 1710,
-        "mean_max_channel_difference": 35.4
-      },
-      {
-        "y_from": 1710,
-        "y_to": 1881,
-        "mean_max_channel_difference": 33.32
+        "mean_max_channel_difference": 55.45
       },
       {
         "y_from": 855,
         "y_to": 1026,
-        "mean_max_channel_difference": 33.27
+        "mean_max_channel_difference": 35.36
       },
       {
-        "y_from": 1368,
-        "y_to": 1539,
-        "mean_max_channel_difference": 32.77
+        "y_from": 1710,
+        "y_to": 1881,
+        "mean_max_channel_difference": 34.41
+      },
+      {
+        "y_from": 0,
+        "y_to": 171,
+        "mean_max_channel_difference": 32.53
+      },
+      {
+        "y_from": 1539,
+        "y_to": 1710,
+        "mean_max_channel_difference": 32.45
       }
     ],
     "metric_definitions": {
@@ -107,7 +107,7 @@
   "page": {
     "url": "/dashboard/ap/payments",
     "doc_width": 1280,
-    "doc_height": 1791,
+    "doc_height": 1855,
     "viewport_width": 1280,
     "viewport_height": 1024,
     "has_horizontal_overflow": false,

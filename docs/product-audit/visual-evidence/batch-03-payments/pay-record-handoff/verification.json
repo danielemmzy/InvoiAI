@@ -4,14 +4,14 @@
   "state": "Record external banking status handoff",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-20T06:28:22.645Z",
+  "generated_at": "2026-12-21T10:47:04.239Z",
   "reference": {
     "screen_id": "1e517e3b5690435e89d84f606d6173d2",
     "html": "../stitch-recovery/screens/1e517e3b5690435e89d84f606d6173d2/1e517e3b5690435e89d84f606d6173d2.html",
     "image": "../stitch-recovery/screens/1e517e3b5690435e89d84f606d6173d2/1e517e3b5690435e89d84f606d6173d2.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3146",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1985",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -54,14 +54,14 @@
       "height": false
     },
     "compared_pixel_count": 10163200,
-    "identical_pixel_count": 5032842,
-    "identical_percentage": 49.52,
-    "differing_pixel_count": 5130358,
-    "differing_percentage": 50.48,
-    "mean_absolute_channel_difference": 12.608,
-    "pixels_over_threshold_8": 2029325,
-    "pixels_over_threshold_16": 928697,
-    "pixels_over_threshold_32": 782854,
+    "identical_pixel_count": 5030026,
+    "identical_percentage": 49.493,
+    "differing_pixel_count": 5133174,
+    "differing_percentage": 50.507,
+    "mean_absolute_channel_difference": 12.642,
+    "pixels_over_threshold_8": 2031948,
+    "pixels_over_threshold_16": 931170,
+    "pixels_over_threshold_32": 785201,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -88,7 +88,7 @@
       {
         "y_from": 993,
         "y_to": 1324,
-        "mean_max_channel_difference": 20.52
+        "mean_max_channel_difference": 20.95
       }
     ],
     "metric_definitions": {

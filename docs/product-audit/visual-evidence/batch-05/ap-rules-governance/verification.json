@@ -4,14 +4,14 @@
   "state": "AP rules, approval limits & governance",
   "route": "/dashboard/settings/ap-rules",
   "batch": "batch-05",
-  "generated_at": "2026-12-21T06:52:53.074Z",
+  "generated_at": "2026-12-21T10:42:40.869Z",
   "reference": {
     "screen_id": "58dc1bc158f8454c991e0c8b65f30099",
     "html": "../stitch-recovery/screens/58dc1bc158f8454c991e0c8b65f30099/58dc1bc158f8454c991e0c8b65f30099.html",
     "image": "../stitch-recovery/screens/58dc1bc158f8454c991e0c8b65f30099/58dc1bc158f8454c991e0c8b65f30099.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3167",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -54,41 +54,41 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 2324805,
-    "identical_percentage": 44.342,
-    "differing_pixel_count": 2918075,
-    "differing_percentage": 55.658,
-    "mean_absolute_channel_difference": 15.189,
-    "pixels_over_threshold_8": 1987307,
-    "pixels_over_threshold_16": 746094,
-    "pixels_over_threshold_32": 519564,
+    "identical_pixel_count": 2447072,
+    "identical_percentage": 46.674,
+    "differing_pixel_count": 2795808,
+    "differing_percentage": 53.326,
+    "mean_absolute_channel_difference": 15.008,
+    "pixels_over_threshold_8": 1941685,
+    "pixels_over_threshold_16": 738378,
+    "pixels_over_threshold_32": 518048,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 171,
         "y_to": 342,
-        "mean_max_channel_difference": 36.57
+        "mean_max_channel_difference": 36.3
       },
       {
         "y_from": 513,
         "y_to": 684,
-        "mean_max_channel_difference": 27.62
+        "mean_max_channel_difference": 27.14
       },
       {
         "y_from": 684,
         "y_to": 855,
-        "mean_max_channel_difference": 26.25
+        "mean_max_channel_difference": 25.87
       },
       {
         "y_from": 1539,
         "y_to": 1710,
-        "mean_max_channel_difference": 23.45
+        "mean_max_channel_difference": 23.48
       },
       {
         "y_from": 1710,
         "y_to": 1881,
-        "mean_max_channel_difference": 21.1
+        "mean_max_channel_difference": 20.73
       }
     ],
     "metric_definitions": {
@@ -107,7 +107,7 @@
   "page": {
     "url": "/dashboard/settings/ap-rules",
     "doc_width": 1280,
-    "doc_height": 2541,
+    "doc_height": 2525,
     "viewport_width": 1280,
     "viewport_height": 1024,
     "has_horizontal_overflow": false,

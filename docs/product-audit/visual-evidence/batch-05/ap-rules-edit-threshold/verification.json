@@ -4,14 +4,14 @@
   "state": "AP rules — edit signing authority",
   "route": "/dashboard/settings/ap-rules",
   "batch": "batch-05",
-  "generated_at": "2026-12-21T06:52:28.069Z",
+  "generated_at": "2026-12-21T10:42:28.915Z",
   "reference": {
     "screen_id": "b663a1fd54244628b9325261786973bb",
     "html": "../stitch-recovery/screens/b663a1fd54244628b9325261786973bb/b663a1fd54244628b9325261786973bb.html",
     "image": "../stitch-recovery/screens/b663a1fd54244628b9325261786973bb/b663a1fd54244628b9325261786973bb.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3167",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -58,37 +58,37 @@
     "identical_percentage": 30.249,
     "differing_pixel_count": 3656943,
     "differing_percentage": 69.751,
-    "mean_absolute_channel_difference": 51.305,
-    "pixels_over_threshold_8": 3640314,
-    "pixels_over_threshold_16": 3176023,
-    "pixels_over_threshold_32": 3111734,
+    "mean_absolute_channel_difference": 51.135,
+    "pixels_over_threshold_8": 3640201,
+    "pixels_over_threshold_16": 3175524,
+    "pixels_over_threshold_32": 3110462,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 1881,
         "y_to": 2048,
-        "mean_max_channel_difference": 92.01
+        "mean_max_channel_difference": 91.97
       },
       {
         "y_from": 0,
         "y_to": 171,
-        "mean_max_channel_difference": 66.97
+        "mean_max_channel_difference": 66.87
       },
       {
         "y_from": 1710,
         "y_to": 1881,
-        "mean_max_channel_difference": 61.98
+        "mean_max_channel_difference": 61.94
       },
       {
         "y_from": 855,
         "y_to": 1026,
-        "mean_max_channel_difference": 51.1
+        "mean_max_channel_difference": 51.03
       },
       {
         "y_from": 1197,
         "y_to": 1368,
-        "mean_max_channel_difference": 50.63
+        "mean_max_channel_difference": 50.57
       }
     ],
     "metric_definitions": {
@@ -107,7 +107,7 @@
   "page": {
     "url": "/dashboard/settings/ap-rules",
     "doc_width": 1280,
-    "doc_height": 2541,
+    "doc_height": 2525,
     "viewport_width": 1280,
     "viewport_height": 1024,
     "has_horizontal_overflow": false,

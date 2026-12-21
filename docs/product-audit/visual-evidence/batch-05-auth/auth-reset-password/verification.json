@@ -4,14 +4,14 @@
   "state": "Password reset — default form",
   "route": "/reset-password#access_token=visual-fixture-token",
   "batch": "batch-05-auth",
-  "generated_at": "2026-12-20T12:47:38.666Z",
+  "generated_at": "2026-12-21T10:43:20.335Z",
   "reference": {
     "screen_id": "5300b47d5a56409393d4aebf15ae686f",
     "html": "../stitch-recovery/screens/5300b47d5a56409393d4aebf15ae686f/5300b47d5a56409393d4aebf15ae686f.html",
     "image": "../stitch-recovery/screens/5300b47d5a56409393d4aebf15ae686f/5300b47d5a56409393d4aebf15ae686f.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3167",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",

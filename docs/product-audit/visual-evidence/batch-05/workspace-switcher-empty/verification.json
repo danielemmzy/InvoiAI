@@ -4,14 +4,14 @@
   "state": "Select corporate workspace — no workspace reported",
   "route": "/workspace",
   "batch": "batch-05",
-  "generated_at": "2026-12-20T21:33:56.495Z",
+  "generated_at": "2026-12-21T10:52:49.183Z",
   "reference": {
     "screen_id": "201f4dd5c387465788dcf8fca5ddacb3",
     "html": "../stitch-recovery/screens/201f4dd5c387465788dcf8fca5ddacb3/201f4dd5c387465788dcf8fca5ddacb3.html",
     "image": "../stitch-recovery/screens/201f4dd5c387465788dcf8fca5ddacb3/201f4dd5c387465788dcf8fca5ddacb3.png"
   },
   "capture": {
-    "base": "http://localhost:3131",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -54,14 +54,14 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 2303466,
-    "identical_percentage": 43.935,
-    "differing_pixel_count": 2939414,
-    "differing_percentage": 56.065,
-    "mean_absolute_channel_difference": 8.586,
-    "pixels_over_threshold_8": 758331,
-    "pixels_over_threshold_16": 430669,
-    "pixels_over_threshold_32": 298559,
+    "identical_pixel_count": 2304926,
+    "identical_percentage": 43.963,
+    "differing_pixel_count": 2937954,
+    "differing_percentage": 56.037,
+    "mean_absolute_channel_difference": 8.431,
+    "pixels_over_threshold_8": 753417,
+    "pixels_over_threshold_16": 426493,
+    "pixels_over_threshold_32": 294266,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -83,7 +83,7 @@
       {
         "y_from": 1881,
         "y_to": 2048,
-        "mean_max_channel_difference": 14.87
+        "mean_max_channel_difference": 12.98
       },
       {
         "y_from": 1368,

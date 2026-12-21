@@ -125,7 +125,7 @@
   left: 0;
   top: 0;
   height: 100vh;
-  width: 288px;
+  width: 256px;
   background: var(--sk-surface-white);
   box-shadow: var(--sk-shadow-rail);
   z-index: 50;
@@ -238,11 +238,11 @@
 .sk-user-role { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── shell: top bar ────────────────────────────────────────── */
-.sk-shell { padding-left: 288px; }
+.sk-shell { padding-left: 256px; }
 .sk-topbar {
   position: fixed;
   top: 0;
-  left: 288px;
+  left: 256px;
   right: 0;
   z-index: 40;
   background: rgba(255, 255, 255, 0.95);
@@ -359,6 +359,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--sk-md);
+}
+
+/* Work Queue desktop frames draw `<main class="pt-16">` with 24px of page top
+   padding under the fixed top bar; the shared canvas has no top padding so the
+   settings and billing frames can supply their own 32px. */
+@media (min-width: 1024px) {
+  .sk-canvas--wq { padding-top: 24px; }
 }
 
 /* page head */
@@ -1415,25 +1422,37 @@
 .sk-nav-drawer { width: 300px; max-width: 86vw; height: 100vh; top: 0; bottom: auto; border-radius: 0; }
 .sk-nav-drawer .sk-drawer-body { gap: 8px; }
 
-/* Mobile Exceptions + Approvals cards — composition measured from the frames:
-   108px exception card (badge/code, title, invoice · vendor) and 188px
-   approval card (who/amount, step/due, status/claim). */
+/* Exceptions + Approvals cards. The desktop frames and the mobile frames draw
+   these cards differently, so the shared rules below keep the desktop values
+   and the mobile overrides are scoped under `.sk-mobile-only`. */
 .sk-exc-card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.sk-exc-code { font-size: 13px; line-height: 16px; font-weight: 500; color: var(--sk-text-secondary); }
+.sk-exc-code { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; font-weight: 600; color: var(--sk-text-secondary); }
 .sk-exc-card-top .sk-i-chev { margin-left: auto; color: var(--sk-text-secondary); }
 .sk-exc-title { font-size: 14px; line-height: 20px; font-weight: 600; }
-.sk-exc-meta { margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
+.sk-exc-meta { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
 
 .sk-appr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .sk-appr-who { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .sk-appr-sub { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
-.sk-appr-step { margin-top: 12px; display: flex; flex-direction: column; gap: 2px; }
-.sk-appr-step-name { font-size: 14px; line-height: 20px; font-weight: 400; }
+.sk-appr-step { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+.sk-appr-step-name { font-size: 14px; line-height: 20px; font-weight: 600; }
 .sk-appr-step-meta { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
-.sk-appr-foot { margin-top: 12px; padding-top: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sk-appr-actions { display: flex; align-items: center; gap: 4px; }
-.sk-appr-foot .sk-action-link { height: 44px; padding: 0 12px; font-size: 13px; border-radius: var(--sk-r-lg); display: inline-flex; align-items: center; }
-.sk-appr-foot .sk-i-chev { color: var(--sk-text-secondary); }
+.sk-appr-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--sk-border-subtle); display: flex; align-items: center; gap: 8px; }
+.sk-appr-foot .sk-action-link { height: 32px; padding: 0 10px; font-size: 13px; }
+.sk-appr-foot .sk-i-chev { margin-left: auto; color: var(--sk-text-secondary); }
+.sk-appr-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+
+/* Mobile card composition measured from `Mobile Work Queue — Exceptions`
+   (`93300ed6…`) and `Mobile Work Queue — Approvals` (`57fdf63e…`): 13/16 500
+   exception code, 6px title offset, 12px step block, footer with a 4px top
+   offset and no rule, 44px claim control beside the chevron. */
+.sk-mobile-only .sk-exc-code { font-size: 13px; line-height: 16px; letter-spacing: 0; font-weight: 500; }
+.sk-mobile-only .sk-exc-meta { margin-top: 6px; }
+.sk-mobile-only .sk-appr-step { margin-top: 12px; }
+.sk-mobile-only .sk-appr-step-name { font-weight: 400; }
+.sk-mobile-only .sk-appr-foot { margin-top: 12px; padding-top: 4px; border-top: 0; justify-content: space-between; }
+.sk-mobile-only .sk-appr-foot .sk-action-link { height: 44px; padding: 0 12px; border-radius: var(--sk-r-lg); display: inline-flex; align-items: center; }
+.sk-mobile-only .sk-appr-foot .sk-i-chev { margin-left: 0; }
 
 /* Approval card variant: the approvals frame draws a 16px radius card
    (rounded-2xl) while the invoice and exception cards use 12px. */

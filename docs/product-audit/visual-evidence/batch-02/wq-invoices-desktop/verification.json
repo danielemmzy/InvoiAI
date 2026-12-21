@@ -4,14 +4,14 @@
   "state": "Invoices — default",
   "route": "/dashboard/work-queue?view=invoices",
   "batch": "batch-02",
-  "generated_at": "2026-12-19T19:35:16.200Z",
+  "generated_at": "2026-12-21T11:08:31.911Z",
   "reference": {
     "screen_id": "e3f66fbb70324045addf905e43105772",
     "html": "../stitch-recovery/screens/e3f66fbb70324045addf905e43105772/e3f66fbb70324045addf905e43105772.html",
     "image": "../stitch-recovery/screens/e3f66fbb70324045addf905e43105772/e3f66fbb70324045addf905e43105772.jpg"
   },
   "capture": {
-    "base": "http://127.0.0.1:3134",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1166",
     "device_scale_factor": 2.5,
     "locale": "en-GB",
@@ -54,26 +54,26 @@
       "height": false
     },
     "compared_pixel_count": 9328000,
-    "identical_pixel_count": 7788047,
-    "identical_percentage": 83.491,
-    "differing_pixel_count": 1539953,
-    "differing_percentage": 16.509,
-    "mean_absolute_channel_difference": 8.994,
-    "pixels_over_threshold_8": 1227698,
-    "pixels_over_threshold_16": 840740,
-    "pixels_over_threshold_32": 633295,
+    "identical_pixel_count": 7783197,
+    "identical_percentage": 83.439,
+    "differing_pixel_count": 1544803,
+    "differing_percentage": 16.561,
+    "mean_absolute_channel_difference": 9.065,
+    "pixels_over_threshold_8": 1232431,
+    "pixels_over_threshold_16": 845365,
+    "pixels_over_threshold_32": 637784,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
+        "y_from": 1458,
+        "y_to": 1701,
+        "mean_max_channel_difference": 15.25
+      },
+      {
         "y_from": 2673,
         "y_to": 2915,
         "mean_max_channel_difference": 15.09
-      },
-      {
-        "y_from": 1458,
-        "y_to": 1701,
-        "mean_max_channel_difference": 14.65
       },
       {
         "y_from": 2430,

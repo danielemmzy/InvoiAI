@@ -4,14 +4,14 @@
   "state": "Generated payment batches",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-20T06:25:41.286Z",
+  "generated_at": "2026-12-21T10:46:38.933Z",
   "reference": {
     "screen_id": "cfc78f2eb18a4b758c56744496b69e7e",
     "html": "../stitch-recovery/screens/cfc78f2eb18a4b758c56744496b69e7e/cfc78f2eb18a4b758c56744496b69e7e.html",
     "image": "../stitch-recovery/screens/cfc78f2eb18a4b758c56744496b69e7e/cfc78f2eb18a4b758c56744496b69e7e.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3146",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1674",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -54,31 +54,26 @@
       "height": false
     },
     "compared_pixel_count": 8570880,
-    "identical_pixel_count": 3496066,
-    "identical_percentage": 40.79,
-    "differing_pixel_count": 5074814,
-    "differing_percentage": 59.21,
-    "mean_absolute_channel_difference": 15.489,
-    "pixels_over_threshold_8": 2174098,
-    "pixels_over_threshold_16": 974937,
-    "pixels_over_threshold_32": 855135,
+    "identical_pixel_count": 3478702,
+    "identical_percentage": 40.587,
+    "differing_pixel_count": 5092178,
+    "differing_percentage": 59.413,
+    "mean_absolute_channel_difference": 15.66,
+    "pixels_over_threshold_8": 2283412,
+    "pixels_over_threshold_16": 976213,
+    "pixels_over_threshold_32": 861559,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 558,
         "y_to": 837,
-        "mean_max_channel_difference": 49.61
+        "mean_max_channel_difference": 49.15
       },
       {
         "y_from": 2511,
         "y_to": 2790,
-        "mean_max_channel_difference": 25.85
-      },
-      {
-        "y_from": 1395,
-        "y_to": 1674,
-        "mean_max_channel_difference": 25.67
+        "mean_max_channel_difference": 26.38
       },
       {
         "y_from": 279,
@@ -86,9 +81,14 @@
         "mean_max_channel_difference": 23.66
       },
       {
+        "y_from": 1395,
+        "y_to": 1674,
+        "mean_max_channel_difference": 21.39
+      },
+      {
         "y_from": 837,
         "y_to": 1116,
-        "mean_max_channel_difference": 20.56
+        "mean_max_channel_difference": 21.29
       }
     ],
     "metric_definitions": {
@@ -107,7 +107,7 @@
   "page": {
     "url": "/dashboard/ap/payments",
     "doc_width": 1280,
-    "doc_height": 2121,
+    "doc_height": 2185,
     "viewport_width": 1280,
     "viewport_height": 1674,
     "has_horizontal_overflow": false,

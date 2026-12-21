@@ -4,14 +4,14 @@
   "state": "Export aging report & audit snapshot dialog",
   "route": "/dashboard/ap/aging",
   "batch": "batch-03-reports",
-  "generated_at": "2026-12-20T09:06:42.760Z",
+  "generated_at": "2026-12-21T10:48:40.512Z",
   "reference": {
     "screen_id": "8e839bd93e744e3cb5eb1c87566defb9",
     "html": "../stitch-recovery/screens/8e839bd93e744e3cb5eb1c87566defb9/8e839bd93e744e3cb5eb1c87566defb9.html",
     "image": "../stitch-recovery/screens/8e839bd93e744e3cb5eb1c87566defb9/8e839bd93e744e3cb5eb1c87566defb9.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3156",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -58,10 +58,10 @@
     "identical_percentage": 12.703,
     "differing_pixel_count": 4576876,
     "differing_percentage": 87.297,
-    "mean_absolute_channel_difference": 73.147,
+    "mean_absolute_channel_difference": 73.094,
     "pixels_over_threshold_8": 4218122,
-    "pixels_over_threshold_16": 3708420,
-    "pixels_over_threshold_32": 2990469,
+    "pixels_over_threshold_16": 3708336,
+    "pixels_over_threshold_32": 2990390,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -83,7 +83,7 @@
       {
         "y_from": 1197,
         "y_to": 1368,
-        "mean_max_channel_difference": 75.68
+        "mean_max_channel_difference": 75.3
       },
       {
         "y_from": 171,

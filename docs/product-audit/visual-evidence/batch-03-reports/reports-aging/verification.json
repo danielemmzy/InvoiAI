@@ -4,14 +4,14 @@
   "state": "AP reports & aging insights",
   "route": "/dashboard/ap/aging",
   "batch": "batch-03-reports",
-  "generated_at": "2026-12-20T07:34:33.827Z",
+  "generated_at": "2026-12-21T10:48:13.886Z",
   "reference": {
     "screen_id": "ac91982621e9406398fd80842be7feb3",
     "html": "../stitch-recovery/screens/ac91982621e9406398fd80842be7feb3/ac91982621e9406398fd80842be7feb3.html",
     "image": "../stitch-recovery/screens/ac91982621e9406398fd80842be7feb3/ac91982621e9406398fd80842be7feb3.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3146",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1600",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -54,14 +54,14 @@
       "height": false
     },
     "compared_pixel_count": 8192000,
-    "identical_pixel_count": 4405736,
-    "identical_percentage": 53.781,
-    "differing_pixel_count": 3786264,
-    "differing_percentage": 46.219,
-    "mean_absolute_channel_difference": 13.837,
-    "pixels_over_threshold_8": 2579185,
-    "pixels_over_threshold_16": 877628,
-    "pixels_over_threshold_32": 773720,
+    "identical_pixel_count": 4403514,
+    "identical_percentage": 53.754,
+    "differing_pixel_count": 3788486,
+    "differing_percentage": 46.246,
+    "mean_absolute_channel_difference": 13.874,
+    "pixels_over_threshold_8": 2581581,
+    "pixels_over_threshold_16": 879778,
+    "pixels_over_threshold_32": 775776,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -76,14 +76,14 @@
         "mean_max_channel_difference": 27.2
       },
       {
+        "y_from": 1068,
+        "y_to": 1335,
+        "mean_max_channel_difference": 23.31
+      },
+      {
         "y_from": 534,
         "y_to": 801,
         "mean_max_channel_difference": 23.12
-      },
-      {
-        "y_from": 1068,
-        "y_to": 1335,
-        "mean_max_channel_difference": 22.67
       },
       {
         "y_from": 2937,

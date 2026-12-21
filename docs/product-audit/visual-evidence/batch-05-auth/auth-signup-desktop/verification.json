@@ -4,14 +4,14 @@
   "state": "Sign up — split brand view",
   "route": "/signup",
   "batch": "batch-05-auth",
-  "generated_at": "2026-12-20T12:47:55.239Z",
+  "generated_at": "2026-12-21T10:43:28.971Z",
   "reference": {
     "screen_id": "e48f68a035c64c4e8a49b650c46efdc3",
     "html": "../stitch-recovery/screens/e48f68a035c64c4e8a49b650c46efdc3/e48f68a035c64c4e8a49b650c46efdc3.html",
     "image": "../stitch-recovery/screens/e48f68a035c64c4e8a49b650c46efdc3/e48f68a035c64c4e8a49b650c46efdc3.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3167",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",

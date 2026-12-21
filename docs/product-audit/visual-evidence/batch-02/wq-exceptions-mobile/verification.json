@@ -4,7 +4,7 @@
   "state": "Exceptions — mobile",
   "route": "/dashboard/work-queue?view=exceptions",
   "batch": "batch-02",
-  "generated_at": "2026-12-21T10:20:25.623Z",
+  "generated_at": "2026-12-21T10:59:39.582Z",
   "reference": {
     "screen_id": "93300ed6faea440c8a13e3ca15b12d3b",
     "html": "../stitch-recovery/screens/93300ed6faea440c8a13e3ca15b12d3b/93300ed6faea440c8a13e3ca15b12d3b.html",
@@ -54,21 +54,21 @@
       "height": false
     },
     "compared_pixel_count": 1460160,
-    "identical_pixel_count": 891146,
-    "identical_percentage": 61.031,
-    "differing_pixel_count": 569014,
-    "differing_percentage": 38.969,
-    "mean_absolute_channel_difference": 16.252,
-    "pixels_over_threshold_8": 345859,
-    "pixels_over_threshold_16": 263119,
-    "pixels_over_threshold_32": 216787,
+    "identical_pixel_count": 891047,
+    "identical_percentage": 61.024,
+    "differing_pixel_count": 569113,
+    "differing_percentage": 38.976,
+    "mean_absolute_channel_difference": 16.261,
+    "pixels_over_threshold_8": 345875,
+    "pixels_over_threshold_16": 263081,
+    "pixels_over_threshold_32": 216828,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 156,
         "y_to": 312,
-        "mean_max_channel_difference": 47.04
+        "mean_max_channel_difference": 47.15
       },
       {
         "y_from": 312,

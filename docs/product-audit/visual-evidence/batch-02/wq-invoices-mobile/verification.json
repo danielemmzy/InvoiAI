@@ -4,7 +4,7 @@
   "state": "Invoices — mobile",
   "route": "/dashboard/work-queue?view=invoices",
   "batch": "batch-02",
-  "generated_at": "2026-12-21T10:12:59.397Z",
+  "generated_at": "2026-12-21T11:02:58.489Z",
   "reference": {
     "screen_id": "b82bcae928a84c7e95db4df053abbcce",
     "html": "../stitch-recovery/screens/b82bcae928a84c7e95db4df053abbcce/b82bcae928a84c7e95db4df053abbcce.html",

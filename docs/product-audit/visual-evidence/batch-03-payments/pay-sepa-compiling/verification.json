@@ -4,14 +4,14 @@
   "state": "SEPA XML compiling and in-progress",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-20T06:25:06.095Z",
+  "generated_at": "2026-12-21T10:47:33.199Z",
   "reference": {
     "screen_id": "45b708a27b0b415baa284254a7b62e03",
     "html": "../stitch-recovery/screens/45b708a27b0b415baa284254a7b62e03/45b708a27b0b415baa284254a7b62e03.html",
     "image": "../stitch-recovery/screens/45b708a27b0b415baa284254a7b62e03/45b708a27b0b415baa284254a7b62e03.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3146",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -40,7 +40,7 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 68.467,
+    "mean_absolute_channel_difference": 68.468,
     "differ_percentage": 88.733
   },
   "metrics": {
@@ -54,26 +54,26 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 574966,
+    "identical_pixel_count": 574967,
     "identical_percentage": 10.967,
-    "differing_pixel_count": 4667914,
+    "differing_pixel_count": 4667913,
     "differing_percentage": 89.033,
-    "mean_absolute_channel_difference": 55.054,
-    "pixels_over_threshold_8": 4228029,
-    "pixels_over_threshold_16": 4035978,
-    "pixels_over_threshold_32": 3248649,
+    "mean_absolute_channel_difference": 55.484,
+    "pixels_over_threshold_8": 4233613,
+    "pixels_over_threshold_16": 4072978,
+    "pixels_over_threshold_32": 3300890,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 1539,
         "y_to": 1710,
-        "mean_max_channel_difference": 112.11
+        "mean_max_channel_difference": 115.08
       },
       {
         "y_from": 1368,
         "y_to": 1539,
-        "mean_max_channel_difference": 90.75
+        "mean_max_channel_difference": 92.89
       },
       {
         "y_from": 0,
@@ -83,7 +83,7 @@
       {
         "y_from": 1881,
         "y_to": 2048,
-        "mean_max_channel_difference": 73.19
+        "mean_max_channel_difference": 73.49
       },
       {
         "y_from": 513,
@@ -107,7 +107,7 @@
   "page": {
     "url": "/dashboard/ap/payments",
     "doc_width": 1280,
-    "doc_height": 1791,
+    "doc_height": 1855,
     "viewport_width": 1280,
     "viewport_height": 1024,
     "has_horizontal_overflow": false,

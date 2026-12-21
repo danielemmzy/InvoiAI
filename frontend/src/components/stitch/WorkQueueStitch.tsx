@@ -323,7 +323,7 @@ export default function WorkQueueStitch({
   const restricted = !permissionsKnown || !accessQuery.canApprove;
 
   return (
-    <div className="sk-canvas">
+    <div className="sk-canvas sk-canvas--wq">
       <div className="sk-desktop-only" >
       <div className={`sk-page-head${tab === "invoices" ? "" : " sk-page-head--compact"}`}>
         <div className="sk-page-title">

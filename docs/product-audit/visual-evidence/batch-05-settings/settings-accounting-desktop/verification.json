@@ -4,14 +4,14 @@
   "state": "General settings — chart of accounts",
   "route": "/dashboard/settings/accounting",
   "batch": "batch-05-settings",
-  "generated_at": "2026-12-21T07:09:47.791Z",
+  "generated_at": "2026-12-21T10:51:06.936Z",
   "reference": {
     "screen_id": "291d30c7ec0d40c1b99ea7fa32ef895a",
     "html": "../stitch-recovery/screens/291d30c7ec0d40c1b99ea7fa32ef895a/291d30c7ec0d40c1b99ea7fa32ef895a.html",
     "image": "../stitch-recovery/screens/291d30c7ec0d40c1b99ea7fa32ef895a/291d30c7ec0d40c1b99ea7fa32ef895a.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3167",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -54,41 +54,41 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 3575093,
-    "identical_percentage": 68.189,
-    "differing_pixel_count": 1667787,
-    "differing_percentage": 31.811,
-    "mean_absolute_channel_difference": 8.104,
-    "pixels_over_threshold_8": 664998,
-    "pixels_over_threshold_16": 386236,
-    "pixels_over_threshold_32": 326358,
+    "identical_pixel_count": 3961862,
+    "identical_percentage": 75.567,
+    "differing_pixel_count": 1281018,
+    "differing_percentage": 24.433,
+    "mean_absolute_channel_difference": 7.443,
+    "pixels_over_threshold_8": 633114,
+    "pixels_over_threshold_16": 370643,
+    "pixels_over_threshold_32": 314125,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
-        "y_from": 1368,
-        "y_to": 1539,
-        "mean_max_channel_difference": 16.52
+        "y_from": 1197,
+        "y_to": 1368,
+        "mean_max_channel_difference": 18.72
       },
       {
         "y_from": 0,
         "y_to": 171,
-        "mean_max_channel_difference": 14.54
-      },
-      {
-        "y_from": 513,
-        "y_to": 684,
-        "mean_max_channel_difference": 14.09
-      },
-      {
-        "y_from": 342,
-        "y_to": 513,
-        "mean_max_channel_difference": 13.57
+        "mean_max_channel_difference": 14.59
       },
       {
         "y_from": 684,
         "y_to": 855,
-        "mean_max_channel_difference": 13.14
+        "mean_max_channel_difference": 12.49
+      },
+      {
+        "y_from": 1368,
+        "y_to": 1539,
+        "mean_max_channel_difference": 12.49
+      },
+      {
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 12.21
       }
     ],
     "metric_definitions": {

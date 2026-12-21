@@ -4,14 +4,14 @@
   "state": "SEPA batch sanctions exception",
   "route": "/dashboard/ap/payments/exceptions",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-20T06:25:18.066Z",
+  "generated_at": "2026-12-21T10:48:01.609Z",
   "reference": {
     "screen_id": "163d9044617249fd8adb2565436372fb",
     "html": "../stitch-recovery/screens/163d9044617249fd8adb2565436372fb/163d9044617249fd8adb2565436372fb.html",
     "image": "../stitch-recovery/screens/163d9044617249fd8adb2565436372fb/163d9044617249fd8adb2565436372fb.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3146",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -58,17 +58,17 @@
     "identical_percentage": 9.596,
     "differing_pixel_count": 4739764,
     "differing_percentage": 90.404,
-    "mean_absolute_channel_difference": 54.433,
-    "pixels_over_threshold_8": 4548325,
-    "pixels_over_threshold_16": 3839699,
-    "pixels_over_threshold_32": 2426334,
+    "mean_absolute_channel_difference": 54.592,
+    "pixels_over_threshold_8": 4485962,
+    "pixels_over_threshold_16": 3863333,
+    "pixels_over_threshold_32": 2441879,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 1881,
         "y_to": 2048,
-        "mean_max_channel_difference": 92.28
+        "mean_max_channel_difference": 93.08
       },
       {
         "y_from": 0,
@@ -78,7 +78,7 @@
       {
         "y_from": 1710,
         "y_to": 1881,
-        "mean_max_channel_difference": 63.79
+        "mean_max_channel_difference": 65.65
       },
       {
         "y_from": 171,
@@ -107,7 +107,7 @@
   "page": {
     "url": "/dashboard/ap/payments/exceptions",
     "doc_width": 1280,
-    "doc_height": 1024,
+    "doc_height": 1045,
     "viewport_width": 1280,
     "viewport_height": 1024,
     "has_horizontal_overflow": false,

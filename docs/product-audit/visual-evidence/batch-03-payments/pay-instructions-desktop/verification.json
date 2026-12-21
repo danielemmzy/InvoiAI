@@ -4,14 +4,14 @@
   "state": "Approved vouchers queue — default",
   "route": "/dashboard/ap/payments",
   "batch": "batch-03-payments",
-  "generated_at": "2026-12-20T08:45:16.952Z",
+  "generated_at": "2026-12-21T10:46:50.643Z",
   "reference": {
     "screen_id": "d30f6953f6e14f9dbdc9de938edd511b",
     "html": "../stitch-recovery/screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.html",
     "image": "../stitch-recovery/screens/d30f6953f6e14f9dbdc9de938edd511b/d30f6953f6e14f9dbdc9de938edd511b.png"
   },
   "capture": {
-    "base": "http://127.0.0.1:3155",
+    "base": "http://127.0.0.1:3111",
     "viewport_css": "1280x1937",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -54,21 +54,21 @@
       "height": false
     },
     "compared_pixel_count": 9917440,
-    "identical_pixel_count": 6951902,
-    "identical_percentage": 70.098,
-    "differing_pixel_count": 2965538,
-    "differing_percentage": 29.902,
-    "mean_absolute_channel_difference": 13.236,
-    "pixels_over_threshold_8": 2203837,
-    "pixels_over_threshold_16": 1229124,
-    "pixels_over_threshold_32": 911460,
+    "identical_pixel_count": 6948717,
+    "identical_percentage": 70.066,
+    "differing_pixel_count": 2968723,
+    "differing_percentage": 29.934,
+    "mean_absolute_channel_difference": 13.276,
+    "pixels_over_threshold_8": 2206930,
+    "pixels_over_threshold_16": 1231964,
+    "pixels_over_threshold_32": 914197,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 2907,
         "y_to": 3230,
-        "mean_max_channel_difference": 28.06
+        "mean_max_channel_difference": 28.03
       },
       {
         "y_from": 2261,
@@ -88,7 +88,7 @@
       {
         "y_from": 969,
         "y_to": 1292,
-        "mean_max_channel_difference": 18.61
+        "mean_max_channel_difference": 19.14
       }
     ],
     "metric_definitions": {
