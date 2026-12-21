@@ -4,7 +4,6 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { ShieldAlert, UserPlus, UsersRound } from "lucide-react";
 import { getErrorMessage } from "@/api/client";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { EmptyState, PageError } from "@/components/ui/PageState";
 import { membersApi, OrgMember, SeatSummary } from "@/api/members";
 import { organizationAccessApi, ApprovalAuthority, ApprovalDelegation, OrganizationRoleProfile } from "@/api/organizationAccess";
@@ -183,7 +182,7 @@ export default function OrganizationAccessPage() {
   // `available` is nullable on the contract: an unknown seat count must never block an invite.
   const seatLimitReached = Boolean(seats && !seats.unlimited && seats.available !== null && seats.available <= 0);
 
-  return <DashboardLayout>
+  return <>
     <div className="dash-page-header">
       <div className="section-label">Organization</div>
       <div className="dash-title serif">People & approval authority</div>
@@ -258,5 +257,5 @@ export default function OrganizationAccessPage() {
         </div>;
       })}
     </div>
-  </DashboardLayout>;
+  </>;
 }

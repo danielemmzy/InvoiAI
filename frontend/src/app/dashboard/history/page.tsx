@@ -5,7 +5,6 @@ import { FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Activity, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Filter, Loader2, Search, Upload, X } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import DocumentHistoryRow from "@/components/documents/DocumentHistoryRow";
 import { useDocuments, useDocumentSummary, useIndustries } from "@/hooks/useDocuments";
 import InvoiceHistory from "@/components/documents/InvoiceHistory";
@@ -36,7 +35,7 @@ function HistoryContent() {
   };
 
   return (
-    <DashboardLayout>
+    <>
       {/* Header */}
       <div className="dash-page-header">
         <div className="section-label">§01 Monitor / Documents</div>
@@ -142,7 +141,7 @@ function HistoryContent() {
           </div>
         </div>
       )}
-    </DashboardLayout>
+    </>
   );
 }
 
@@ -152,7 +151,7 @@ function HistoryRouter() {
   // ?view=documents (and the legacy industry/query filters) keeps the full
   // document register reachable; the default surface is AP invoice history.
   if (search.get("view") === "documents" || search.has("industry") || search.has("query")) return <HistoryContent />;
-  return <DashboardLayout><InvoiceHistory key={`${workspaceId}:${search.toString()}`} /></DashboardLayout>;
+  return <><InvoiceHistory key={`${workspaceId}:${search.toString()}`} /></>;
 }
 
 export default function HistoryPage() {

@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useIntegrations, useSyncChartOfAccounts, useSyncSuppliers } from "@/hooks/useAP";
 import { accountingTaxMappingsApi, integrationsApi, type AccountingTaxMapping, type IntegrationProvider } from "@/api/ap";
 import { ArrowRight, CheckCircle2, PlugZap, RefreshCw, Trash2, UsersRound } from "lucide-react";
@@ -74,7 +73,7 @@ export default function IntegrationsPage() {
     setBusy(true); try { await accountingTaxMappingsApi.save({ provider, source_tax_rate: parsed, source_tax_code: sourceCode.trim() || null, external_tax_code_id: externalId.trim(), external_tax_code_name: externalName.trim() || null }); toast.success("Tax mapping saved."); setExternalId(""); setExternalName(""); await reloadMappings(); } catch (err: unknown) { toast.error(getErrorMessage(err, "Could not save tax mapping. Check that the tax-mapping migration is applied.")); } finally { setBusy(false); }
   }
   async function deactivate(id: string) { try { await accountingTaxMappingsApi.deactivate(id); toast.success("Mapping deactivated."); await reloadMappings(); } catch (err: unknown) { toast.error(getErrorMessage(err, "Could not deactivate mapping.")); } }
-  return <DashboardLayout><div className="page-head"><div><div className="eyebrow">Connections</div><h1 className="page-title">Integrations</h1><p className="page-subtitle">Connect accounting systems and configure provider-specific tax mappings. Credentials remain on the backend.</p></div></div>
+  return <><div className="page-head"><div><div className="eyebrow">Connections</div><h1 className="page-title">Integrations</h1><p className="page-subtitle">Connect accounting systems and configure provider-specific tax mappings. Credentials remain on the backend.</p></div></div>
     <div className="integration-grid"><div className="panel integration-card"><div className="integration-icon"><PlugZap/></div><div><div className="eyebrow">Accounting</div><h2>QuickBooks</h2><p>{qb ? "Connected and available for sync." : "Connect QuickBooks to import your Chart of Accounts and send approved bills."}</p></div><div className="integration-actions">{qb ? <><span className="connected"><CheckCircle2 size={15}/> Connected</span><button className="btn-secondary" onClick={() => sync.mutate()} disabled={sync.isPending}>{sync.isPending ? <RefreshCw className="spin" size={15}/> : <RefreshCw size={15}/>} Sync accounts</button><Link href="/dashboard/ap" className="text-link">Open AP <ArrowRight size={14}/></Link></> : <a className="btn-primary" href={integrationsApi.connectQuickBooks()}>Connect QuickBooks <ArrowRight size={15}/></a>}</div></div></div>
     <section className="panel" style={{ marginTop: 24, padding: 24 }} aria-labelledby="supplier-import-title">
       <div className="eyebrow">Accounts payable</div><h2 id="supplier-import-title">Supplier import</h2>
@@ -141,5 +140,5 @@ export default function IntegrationsPage() {
       </form>
       <div style={{ overflowX:"auto", marginTop:20 }}><table style={{ width:"100%", borderCollapse:"collapse" }}><thead><tr><th align="left">Provider</th><th align="left">Source rate</th><th align="left">Source code</th><th align="left">External tax code</th><th align="left">Status</th><th></th></tr></thead><tbody>{mappings.map(m=><tr key={m.id}><td>{m.provider}</td><td>{m.source_tax_rate}%</td><td>{m.source_tax_code || "—"}</td><td>{m.external_tax_code_name || m.external_tax_code_id}</td><td>{m.is_active ? "Active" : "Inactive"}</td><td>{m.is_active && <button className="btn-secondary" onClick={()=>void deactivate(m.id)} aria-label="Deactivate mapping"><Trash2 size={14}/></button>}</td></tr>)}{!mappings.length && <tr><td colSpan={6} style={{ padding:16, opacity:.7 }}>No tax mappings loaded yet. If you have existing mappings, check that the migration is applied and reload.</td></tr>}</tbody></table></div>
       <p style={{ marginTop:16, fontSize:13, opacity:.8 }}>Safety note: this configuration screen does not itself prove that a provider will accept a tax code or calculate the expected total. Verify both providers in their sandbox before using taxable bills in production.</p>
-    </section></DashboardLayout>;
+    </section></>;
 }

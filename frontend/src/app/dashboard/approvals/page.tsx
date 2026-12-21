@@ -5,7 +5,6 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Clock3, ShieldAlert, ExternalLink, Loader2 } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
 import { useOverdueApprovals, usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
 import { useClaimApprovalStep } from "@/hooks/useAP";
@@ -27,7 +26,7 @@ function fmtDate(d: string | null) {
 }
 
 export default function ApprovalsPage() {
-  return <Suspense fallback={<DashboardLayout><PageLoading variant="table" rows={6} /></DashboardLayout>}><ApprovalsContent /></Suspense>;
+  return <Suspense fallback={<><PageLoading variant="table" rows={6} /></>}><ApprovalsContent /></Suspense>;
 }
 
 function ApprovalsContent() {
@@ -40,7 +39,7 @@ function ApprovalsContent() {
   const items = query.data ?? [];
 
   return (
-    <DashboardLayout>
+    <>
       <div className="page-head">
         <div>
           <div className="eyebrow">Accounts payable</div>
@@ -75,7 +74,7 @@ function ApprovalsContent() {
           ))}
         </div>
       )}
-    </DashboardLayout>
+    </>
   );
 }
 

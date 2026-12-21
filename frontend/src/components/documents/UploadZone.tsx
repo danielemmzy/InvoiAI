@@ -27,7 +27,6 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import DashboardLayout from "@/components/layout/DashboardLayout";
 
 import {
   useUpload,
@@ -264,7 +263,7 @@ export default function UploadPage() {
       : 0;
 
   return (
-    <DashboardLayout>
+    <>
       <div
         style={{
           maxWidth: 760,
@@ -988,6 +987,6 @@ export default function UploadPage() {
           </div>
         </div>
       </div>
-    </DashboardLayout>
+    </>
   );
 }

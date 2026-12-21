@@ -1,6 +1,7 @@
-/* Google Fonts MUST be first — before any other imports */
-/* Google Fonts — MUST be first */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap');
+/* Web fonts (DM Sans, Playfair Display, Instrument Serif, Material Symbols) are
+   linked from app/layout.tsx: an @import here is dropped by the production CSS
+   pipeline, so every surface fell back to a generic sans-serif in builds.
+   Same fix as canonical FreePi 1 shell revision 7c105495a5d0f9416a65a476a1dfbf47824ae12b. */
 
 @import "tailwindcss";
 
@@ -2422,4 +2423,48 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 @media (hover: none), (pointer: coarse) {
   .ap-table-row:hover { background: var(--surface-raised); }
   .ap-table-row:active { background: var(--surface-sunken); }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CANONICAL SHELL CONTENT BOX — Batch U
+   The shared customer shell (components/stitch/StitchShell, mounted once by
+   app/dashboard/layout.tsx and app/integrations/layout.tsx) owns the
+   application chrome. This is the one content inset every dashboard route
+   inherits, so no page needs its own outer padding and no page grows a second
+   application frame.
+
+   `.dash-body` is kept on the same element on purpose: it is the scope for the
+   existing control, table and focus styling below (form min-heights, focus
+   rings, table headers) that the page content is written against. Only its box
+   properties are overridden here, by specificity, so the two never fight.
+   ════════════════════════════════════════════════════════════════ */
+.sk-content.dash-body {
+  width: 100%;
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 24px;
+  /* Block, not flex: page content keeps the width behaviour the routes were
+     laid out against. A column flex container gives every child `min-width:
+     auto`, so wide page content (the document register's filter grid) grew to
+     its min-content width instead of the available width and pushed a
+     horizontal scrollbar onto the document. */
+  display: block;
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  /* The mobile bottom navigation is fixed and 64px tall; the content box keeps
+     the last row clear of it, including the safe-area inset on notched phones. */
+  .sk-content.dash-body {
+    padding: 16px;
+    padding-bottom: calc(64px + 16px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Approved page-owned content boxes keep their own approved inset once. */
+body:has(.sp-root) .sk-content.dash-body {
+  max-width: none;
+  padding: 0;
+  gap: 0;
+  display: block;
 }

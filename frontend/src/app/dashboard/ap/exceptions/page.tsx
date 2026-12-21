@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useAPActionAccess, useAPExceptions, useAPWorkflowAction } from "@/hooks/useAP";
 import { AlertTriangle, ArrowRight, Check, CheckCircle2, ChevronDown, FileText, Loader2, ShieldCheck } from "lucide-react";
 import type { APException } from "@/api/ap";
@@ -66,7 +65,7 @@ export default function ExceptionsPage() {
   }
 
   return (
-    <DashboardLayout>
+    <>
       <main className={styles.page}>
       <div className={styles.header}>
         <div><div className={styles.eyebrow}>Accounts payable</div><h1>Exceptions</h1><p>Resolve corrected issues or waive with a reason.</p></div>
@@ -119,6 +118,6 @@ export default function ExceptionsPage() {
         </div>
       )}
       </main>
-    </DashboardLayout>
+    </>
   );
 }

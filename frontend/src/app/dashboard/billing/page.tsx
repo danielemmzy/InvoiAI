@@ -9,7 +9,6 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2, Check, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading, PageError } from "@/components/ui/PageState";
 import { useBilling, usePlanCatalog } from "@/hooks/useBilling";
 import { useAppStore } from "@/store/useAppStore";
@@ -101,7 +100,7 @@ function BillingContent() {
   }, [searchParams, queryClient]);
 
   return (
-    <DashboardLayout>
+    <>
       <div className="dash-page-header">
         <div className="section-label">§03 Account / Billing</div>
         <h1 className="dash-title serif">Billing &amp; Usage</h1>
@@ -189,7 +188,7 @@ function BillingContent() {
           ))}
         </div>
       )}
-    </DashboardLayout>
+    </>
   );
 }
 
@@ -266,9 +265,9 @@ export default function BillingPage() {
   return (
     <Suspense
       fallback={
-        <DashboardLayout>
+        <>
           <PageLoading />
-        </DashboardLayout>
+        </>
       }
     >
       <BillingContent />

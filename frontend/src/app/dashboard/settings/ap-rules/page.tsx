@@ -8,7 +8,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2, Loader2 } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { getErrorMessage } from "@/api/client";
 import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
 import {
@@ -355,7 +354,7 @@ export default function ApRulesSettingsPage() {
   const [scope, setScope] = useState<ApprovalRuleScope>("bill");
 
   return (
-    <DashboardLayout>
+    <>
       <div className="dash-page-header">
         <div className="section-label">§04 Account / Settings</div>
         <div className="dash-title serif">AP automation</div>
@@ -383,7 +382,7 @@ export default function ApRulesSettingsPage() {
       <div style={{ marginTop: 24 }}>
         <MemberLimitsPanel />
       </div>
-    </DashboardLayout>
+    </>
   );
 }
 

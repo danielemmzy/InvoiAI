@@ -129,7 +129,10 @@ for (const [status, title] of [[404, "Document not found"], [503, "Document retr
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Edit / Correct fields" })).toHaveCount(0);
     if (status === 404) {
-      await expect(page.locator(".sidebar")).toBeVisible();
+      // Batch U: the application chrome is the canonical shared shell. The check
+      // still means "the not-found state renders inside the application, not as
+      // a bare error page".
+      await expect(page.locator('aside[aria-label="Primary navigation"]')).toBeVisible();
       await expect(page.getByRole("link", { name: "Return to Invoices", exact: true })).toHaveAttribute("href", "/dashboard/history");
     }
   });

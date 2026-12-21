@@ -3,7 +3,6 @@
 import { type FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, FileText, ListTodo, Plus, Search, ShieldAlert, SlidersHorizontal } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { EmptyState, PageError, PageLoading } from "@/components/ui/PageState";
 import { useAPExceptionQueue, useAPInvoices, useAPSummary, useVendorsList } from "@/hooks/useAP";
 import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
@@ -194,7 +193,7 @@ export default function WorkQueueScreen({ initialView = "invoices" }: { initialV
   }
 
   return (
-    <DashboardLayout>
+    <>
       <div className={styles.page}>
         <header className={styles.header}>
           <div className={styles.titleBlock}>
@@ -357,7 +356,7 @@ export default function WorkQueueScreen({ initialView = "invoices" }: { initialV
           )}
         </section>
       </div>
-    </DashboardLayout>
+    </>
   );
 }
 

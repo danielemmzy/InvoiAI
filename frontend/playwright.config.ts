@@ -18,7 +18,11 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
   },
   webServer: {
-    command: "npm run dev -- --hostname 127.0.0.1 --port 3100",
+    // Default is the dev server. `PW_WEBSERVER="npx next start -H 127.0.0.1 -p 3100"`
+    // points the same lanes at a production build, which is what the release
+    // gate and the visual-evidence harness run against (the dev compiler runs
+    // out of memory when one worker compiles all 36 authenticated routes).
+    command: process.env.PW_WEBSERVER ?? "npm run dev -- --hostname 127.0.0.1 --port 3100",
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120_000,

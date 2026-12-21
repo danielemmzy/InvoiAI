@@ -27,15 +27,17 @@
   src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
 }
 
-/* Route-scoped integration with the shared shell. The 05/06 detail references
-   and legacy directory references own their page padding; the shared dashboard
-   body padding and contextual back pill are not part of either reference. */
-body:has(.sp-root) .dash-body {
-  max-width: none !important;
-  padding: 0 !important;
-}
-body:has(.sp-root) .dash-body > div:has(> .contextual-back-button) {
-  display: none !important;
+/* Route-scoped integration with the canonical shared shell (Batch U).
+   The supplier/procurement screens are transcribed from the 05/06 Stitch
+   references, which own their 24px inset and 1720px canvas. The shared shell
+   therefore contributes chrome only for these routes: its content box is reset
+   here so the page box is applied once, never twice. This is the single
+   integration rule — no page re-implements shell markup. */
+body:has(.sp-root) .sk-content.dash-body {
+  max-width: none;
+  padding: 0;
+  gap: 0;
+  display: block;
 }
 
 .sp-root {

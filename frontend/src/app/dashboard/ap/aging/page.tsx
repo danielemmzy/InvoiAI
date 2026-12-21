@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarRange, FileStack, Wallet } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageError, PageLoading, EmptyState } from "@/components/ui/PageState";
 import { APReportFilters } from "@/components/ap/APReportFilters";
 import { useAPSummary, useAPAging } from "@/hooks/useAP";
@@ -48,7 +47,7 @@ export default function AgingAnalysisPage() {
   const amountByBucket = new Map(buckets.map((bucket) => [bucket.bucket, bucket.amount]));
   const currency = aging.data?.currency || requestFilters.reporting_currency || defaultCurrency || "USD";
 
-  return <DashboardLayout>
+  return <>
     <main className={styles.page}>
       <header className="page-head">
         <div><div className="eyebrow">Accounts payable</div><h1 className="page-title">Aging analysis</h1><p className="page-subtitle">Open invoice balances grouped by days past due.</p></div>
@@ -105,5 +104,5 @@ export default function AgingAnalysisPage() {
         </>}
       </> : null}
     </main>
-  </DashboardLayout>;
+  </>;
 }

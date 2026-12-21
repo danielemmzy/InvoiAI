@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ShieldCheck, ShieldX, Clock3, ArrowUpRight } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageError, PageLoading, EmptyState } from "@/components/ui/PageState";
 import { usePaymentQueue } from "@/hooks/useAP";
 import type { PaymentAuthorizationStatus } from "@/api/ap";
@@ -38,7 +37,7 @@ export default function PaymentQueuePage() {
   const summary = useMemo(() => summarizePaymentQueue(rows), [rows]);
   const filteredRows = useMemo(() => filterPaymentQueueRows(rows, search, status), [rows, search, status]);
 
-  return <DashboardLayout>
+  return <>
     <main className={styles.page}>
       <header className="page-head">
         <div><div className="eyebrow">Accounts payable</div><h1 className="page-title">Payment visibility</h1><p className="page-subtitle">Review payment authorization checks for approved bills.</p></div>
@@ -91,5 +90,5 @@ export default function PaymentQueuePage() {
         </section>
       </>}
     </main>
-  </DashboardLayout>;
+  </>;
 }

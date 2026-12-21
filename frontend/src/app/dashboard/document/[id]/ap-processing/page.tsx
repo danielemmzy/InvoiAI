@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText, Loader2, Send, XCircle } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { APException, APStatus, MatchingReceipt, apApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import { purchaseOrdersApi, type PurchaseOrderDetail } from "@/api/purchase-orders";
@@ -229,7 +228,7 @@ export default function APProcessingPage() {
   const returnTarget = safeReturn?.startsWith("/dashboard/") ? safeReturn : "/dashboard/work-queue";
 
   return (
-    <DashboardLayout>
+    <>
       <main className={styles.page}>
         <header className={styles.header}>
           <Link className={styles.backLink} href={returnTarget}><ArrowRight size={15} aria-hidden="true" />Back to queue</Link>
@@ -313,7 +312,7 @@ export default function APProcessingPage() {
           </section>
         </div>
       </main>
-    </DashboardLayout>
+    </>
   );
 }
 

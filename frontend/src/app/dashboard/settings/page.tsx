@@ -7,7 +7,6 @@ import {
   Loader2, LockKeyhole, Palette, ReceiptText, Save, Settings2, ShieldCheck,
   Users, WalletCards, Webhook, X,
 } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageError } from "@/components/ui/PageState";
 import { useAuth } from "@/hooks/useAuth";
 import { useAppStore } from "@/store/useAppStore";
@@ -247,15 +246,15 @@ export default function SettingsPage() {
     finally { setSaving(false); }
   };
 
-  if (loading) return <DashboardLayout><div className="dash-page-header"><div className="section-label">§04 Account / Settings</div><div className="dash-title serif">Settings</div></div><div className="card" style={{ padding: 24 }}>Loading organization settings...</div></DashboardLayout>;
-  if (!draft) return <DashboardLayout>
+  if (loading) return <><div className="dash-page-header"><div className="section-label">§04 Account / Settings</div><div className="dash-title serif">Settings</div></div><div className="card" style={{ padding: 24 }}>Loading organization settings...</div></>;
+  if (!draft) return <>
     <div className="dash-page-header"><div className="dash-title serif">Settings</div></div>
     <PageError
       title={denied ? "You don’t have permission to view organization settings" : "Settings could not be loaded"}
       message={denied ? "Ask a workspace admin for access, or switch to a workspace where you are an admin." : error || "Settings are unavailable."}
       onRetry={() => void load()}
     />
-  </DashboardLayout>;
+  </>;
 
   const p = (path: string, fallback: unknown = "") => policy(path, fallback);
   const setP = updatePolicy;
@@ -283,7 +282,7 @@ export default function SettingsPage() {
 
   const goTo = (id: string) => { setActiveSection(id); setMobileNavOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
-  return <DashboardLayout>
+  return <>
     <div className="settings-shell">
       <div className="settings-hero">
         <div>
@@ -599,5 +598,5 @@ export default function SettingsPage() {
 </div>
 
 
-</DashboardLayout>;
+</>;
 }

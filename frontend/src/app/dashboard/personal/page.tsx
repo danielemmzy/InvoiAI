@@ -11,7 +11,6 @@ import {
   Landmark,
   AlertTriangle,
 } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useFinance } from "@/hooks/useFinance";
 import type { FinanceAccount, FinanceGoal } from "@/api/finance";
 
@@ -42,7 +41,7 @@ export default function Page() {
 
   if (summary.isLoading) {
     return (
-      <DashboardLayout>
+      <>
         <div className="dash-page-header">
           <div className="section-label">Personal / Overview</div>
           <div className="dash-title serif">
@@ -53,13 +52,13 @@ export default function Page() {
         <div className="card" style={{ padding: 32 }}>
           Loading your financial picture…
         </div>
-      </DashboardLayout>
+      </>
     );
   }
 
   if (summary.isError) {
     return (
-      <DashboardLayout>
+      <>
         <div className="card" style={{ padding: 32 }}>
           <b>We couldn&apos;t load your finances.</b>
 
@@ -74,12 +73,12 @@ export default function Page() {
             Retry
           </button>
         </div>
-      </DashboardLayout>
+      </>
     );
   }
 
   return (
-    <DashboardLayout>
+    <>
       <div className="dash-page-header">
         <div className="section-label">Personal / Overview</div>
 
@@ -340,7 +339,7 @@ export default function Page() {
           </div>
         </div>
       ) : null}
-    </DashboardLayout>
+    </>
   );
 }
 

@@ -32,7 +32,6 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import DashboardLayout from "@/components/layout/DashboardLayout";
 
 import {
   useUpload,
@@ -49,7 +48,7 @@ import { apApi } from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
 
 export default function UploadPage() {
-  return <Suspense fallback={<DashboardLayout><p role="status">Loading invoice intake…</p></DashboardLayout>}><UploadSurface /></Suspense>;
+  return <Suspense fallback={<><p role="status">Loading invoice intake…</p></>}><UploadSurface /></Suspense>;
 }
 
 function UploadSurface() {
@@ -58,7 +57,7 @@ function UploadSurface() {
   // `?view=legacy` keeps the previous intake surface reachable for support and
   // regression comparison; the approved intake hub is the default journey.
   if (search.get("view") === "legacy") return <LegacyUploadPage key={workspaceId} />;
-  return <DashboardLayout><InvoiceIntakeHub key={workspaceId} /></DashboardLayout>;
+  return <><InvoiceIntakeHub key={workspaceId} /></>;
 }
 
 function LegacyUploadPage() {
@@ -300,7 +299,7 @@ function LegacyUploadPage() {
         [];
 
   return (
-    <DashboardLayout>
+    <>
       <div
         style={{
           maxWidth: 760,
@@ -1046,6 +1045,6 @@ function LegacyUploadPage() {
           isUploading
         }
       />
-    </DashboardLayout>
+    </>
   );
 }

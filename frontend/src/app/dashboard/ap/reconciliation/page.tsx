@@ -20,7 +20,6 @@ import {
   RefreshCw,
   ShieldAlert,
 } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useReconciliationInbox } from "@/hooks/useAP";
 import type {
   DiscrepancyKind,
@@ -145,7 +144,7 @@ export default function ReconciliationInboxPage() {
   );
 
   return (
-    <DashboardLayout>
+    <>
       <main className={styles.page}>
         <div className={styles.header}>
           <div>
@@ -275,6 +274,6 @@ export default function ReconciliationInboxPage() {
           </>
         ) : null}
       </main>
-    </DashboardLayout>
+    </>
   );
 }

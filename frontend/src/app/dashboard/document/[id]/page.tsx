@@ -13,7 +13,6 @@ import {
   Play,
   ShieldAlert,
 } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import DocumentProcessingTimeline from "@/components/documents/DocumentProcessingTimeline";
 import { useDocument, useDocumentIntelligence } from "@/hooks/useDocuments";
 import { useExport } from "@/hooks/useExport";
@@ -358,10 +357,10 @@ function LegacyDocumentPage() {
   }, [id, apStarted]);
 
   if (isLoading) {
-    return <DashboardLayout><div className="spinner-page" style={{ minHeight: "60vh" }}><Loader2 size={28} color="#C8922A" className="animate-spin"/><span className="spinner-label">Loading document...</span></div></DashboardLayout>;
+    return <><div className="spinner-page" style={{ minHeight: "60vh" }}><Loader2 size={28} color="#C8922A" className="animate-spin"/><span className="spinner-label">Loading document...</span></div></>;
   }
   if (isError || !data) {
-    return <DashboardLayout><div className="empty-state"><div className="empty-icon">📭</div><div className="empty-title serif">Document not found</div><Link href="/dashboard/history" className="btn-primary">← Back to history</Link></div></DashboardLayout>;
+    return <><div className="empty-state"><div className="empty-icon">📭</div><div className="empty-title serif">Document not found</div><Link href="/dashboard/history" className="btn-primary">← Back to history</Link></div></>;
   }
 
   // Normalize the API union once. UploadResponse intentionally contains only
@@ -470,7 +469,7 @@ function LegacyDocumentPage() {
   const financialDifference = subtotal != null && lineItems.length > 0 ? Math.abs(Number(subtotal) - lineItemSum) : null;
 
   return (
-    <DashboardLayout>
+    <>
       <div className="doc-review-shell">
       <div className="doc-result-header doc-review-header">
         <div>
@@ -748,6 +747,6 @@ function LegacyDocumentPage() {
         <div className="card" style={{ marginBottom: 16, padding: 20 }}><div className="export-panel"><div className="export-panel-label">Document overview</div><div className="export-buttons"><span className="badge">{workflow?.ocr?.page_count ?? "—"} pages</span><span className="badge">OCR {workflow?.ocr?.confidence_score != null ? `${Math.round(Number(workflow.ocr.confidence_score) * 100)}%` : "complete"}</span><span className="badge">{workflow?.ocr?.engine || "AI OCR"}</span><span className="badge">{text(processing?.file_name || documentRecord.file_name)}</span></div></div></div>
       </div>
       </div>
-    </DashboardLayout>
+    </>
   );
 }

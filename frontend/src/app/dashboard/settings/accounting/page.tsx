@@ -8,7 +8,6 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookOpen, Loader2, Pencil, Plus, Power, Search, Sparkles, X } from "lucide-react";
 import toast from "react-hot-toast";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { EmptyState, PageError, PageLoading } from "@/components/ui/PageState";
 import { apApi, ChartOfAccount } from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
@@ -132,7 +131,7 @@ export default function ChartOfAccountsPage() {
   }
 
   return (
-    <DashboardLayout>
+    <>
       <div className="page-head">
         <div>
           <div className="eyebrow">Settings · Accounting</div>
@@ -329,6 +328,6 @@ export default function ChartOfAccountsPage() {
           )}
         </section>
       )}
-    </DashboardLayout>
+    </>
   );
 }

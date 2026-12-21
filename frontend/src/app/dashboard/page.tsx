@@ -12,7 +12,6 @@ import {
   Building2, FileStack, Wallet, ShieldCheck, CheckCircle2,
   ArrowRight, Upload, ArrowUpRight,
 } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading, PageError } from "@/components/ui/PageState";
 import { useAppStore } from "@/store/useAppStore";
 import PersonalDashboardPage from "./personal/page";
@@ -47,7 +46,7 @@ function BusinessDashboardPage() {
   const reviewCount = summary.data?.needs_attention ?? 0;
 
   return (
-    <DashboardLayout>
+    <>
       {/* Header */}
       <div className="dash-page-header">
         <div className="section-label">Overview</div>
@@ -166,7 +165,7 @@ function BusinessDashboardPage() {
           </Link>
         </div>
       </div>
-    </DashboardLayout>
+    </>
   );
 }
 

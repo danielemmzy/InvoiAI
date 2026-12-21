@@ -6,7 +6,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading } from "@/components/ui/PageState";
 import BatchDiagnosticsView from "@/components/documents/BatchDiagnosticsView";
 
@@ -33,10 +32,10 @@ function DiagnosticsSurface() {
 
 export default function BatchDiagnosticsPage() {
   return (
-    <DashboardLayout>
+    <>
       <Suspense fallback={<PageLoading />}>
         <DiagnosticsSurface />
       </Suspense>
-    </DashboardLayout>
+    </>
   );
 }

@@ -14,7 +14,6 @@ import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   PieChart, Pie, Cell, LineChart,
 } from "recharts";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
 import { useAPSummary, useAPInvoices, useTopVendors } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
@@ -100,7 +99,7 @@ export default function APDashboardPage() {
   );
 
   return (
-    <DashboardLayout>
+    <>
       {/* Header */}
       <div className="page-head">
         <div>
@@ -359,7 +358,7 @@ export default function APDashboardPage() {
       </section>
 
       {previewInvoice && <InvoicePreviewDrawer invoice={previewInvoice} onClose={() => setPreviewId(null)} />}
-    </DashboardLayout>
+    </>
   );
 }
 

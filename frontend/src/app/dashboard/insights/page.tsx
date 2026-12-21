@@ -4,7 +4,6 @@ import { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, ChartColumn, Clock3, Wallet } from "lucide-react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
 import { PageError, PageLoading, EmptyState } from "@/components/ui/PageState";
 import { APReportFilters } from "@/components/ap/APReportFilters";
 import { useAPAging, useAPSummary, useTopVendors } from "@/hooks/useAP";
@@ -44,7 +43,7 @@ export default function InsightsPage() {
   const currency = summary.data?.currency || requestFilters.reporting_currency || defaultCurrency || "USD";
   const activePeriods = summary.data?.payables_by_month.filter((month) => month.billed !== 0 || month.paid !== 0) ?? [];
 
-  return <DashboardLayout>
+  return <>
     <main className={styles.page}>
       <header className="page-head">
         <div><div className="eyebrow">Accounts payable</div><h1 className="page-title">AP insights</h1><p className="page-subtitle">Portfolio trends and exposure from invoice and aging records.</p></div>
@@ -112,5 +111,5 @@ export default function InsightsPage() {
         </div>
       </> : null}
     </main>
-  </DashboardLayout>;
+  </>;
 }
