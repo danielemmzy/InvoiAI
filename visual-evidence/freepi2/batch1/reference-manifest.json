@@ -1,0 +1,172 @@
+{
+  "candidate": "a4b1520",
+  "candidate_full": "a4b152001f1686a339055f86a1cc2e381e95b595",
+  "branch": "feat/po-detail-receipt-evidence-batch1",
+  "parent": "6289f96",
+  "combined_integration_candidate": "d1d9b45",
+  "shared_shell_dependency": {
+    "sha": "7c10549",
+    "as_delivered_in": "6289f96",
+    "changed_by_this_batch": false
+  },
+  "design_authority": {
+    "brief_source": "https://chatgpt.com/space/page_bfb80c7fdac88191ab981664bd50a830",
+    "retrievable": false,
+    "reason": "ChatGPT space page answers 200 with an unauthenticated client shell; no session, file listing or download. No PDF or owner-approved native PNG exists on this machine.",
+    "superseded_reference_family": "visual-evidence/freepi2/stitch-references/desktop/s06-*.png, po-receipts-evidence*.png, record-grn-modal.png",
+    "superseded_frames_used_as_pixel_target": false
+  },
+  "capture_config": {
+    "browser": "chromium 159.0.8154.6",
+    "locale": "en-US",
+    "timezone": "UTC",
+    "devicePixelRatio": 1,
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    },
+    "fixture": "visual-evidence/freepi2/batch1/capture-states.mjs"
+  },
+  "frames": [
+    {
+      "screen": "desktop-po-detail-populated",
+      "route": "/dashboard/purchase-orders/[id]",
+      "state": "populated, partial receipt",
+      "viewport": "desktop",
+      "approved_reference": null,
+      "pixel_status": "BLOCKED \u2014 PIXEL REFERENCE AUTHORITY",
+      "required_input": "owner-approved native PNG at its native dimensions and DPR",
+      "actual_capture": "visual-evidence/freepi2/batch1/captures/desktop-po-detail-populated.png",
+      "actual_sha256": "1b92e8cd7d564b81293ed19ae504715cf805aca6e037dbf97840006a8b99b5e2",
+      "actual_dimensions": [
+        1440,
+        900
+      ],
+      "comparison_performed": false,
+      "comparison_reason": "no approved native frame supplied; comparing against a superseded Stitch frame is prohibited"
+    },
+    {
+      "screen": "desktop-receipt-evidence-confirmed",
+      "route": "/dashboard/purchase-orders/[id]?state=evidence",
+      "state": "receipt evidence, confirmed",
+      "viewport": "desktop",
+      "approved_reference": null,
+      "pixel_status": "BLOCKED \u2014 PIXEL REFERENCE AUTHORITY",
+      "required_input": "owner-approved native PNG at its native dimensions and DPR",
+      "actual_capture": "visual-evidence/freepi2/batch1/captures/desktop-receipt-evidence-confirmed.png",
+      "actual_sha256": "bcc3f08deaff2a8a16cf99ddccd33b2a396237ffbc56db9ad498583d69077ac7",
+      "actual_dimensions": [
+        1440,
+        900
+      ],
+      "comparison_performed": false,
+      "comparison_reason": "no approved native frame supplied; comparing against a superseded Stitch frame is prohibited"
+    },
+    {
+      "screen": "desktop-receipt-evidence-voided",
+      "route": "/dashboard/purchase-orders/[id]?evidence=grn-4382",
+      "state": "receipt evidence, voided",
+      "viewport": "desktop",
+      "approved_reference": null,
+      "pixel_status": "BLOCKED \u2014 PIXEL REFERENCE AUTHORITY",
+      "required_input": "owner-approved native PNG at its native dimensions and DPR",
+      "actual_capture": "visual-evidence/freepi2/batch1/captures/desktop-receipt-evidence-voided.png",
+      "actual_sha256": "5510bf768c18fd77b4bf2f8159dc97156614e0ea1bb334a249347e1424136125",
+      "actual_dimensions": [
+        1440,
+        900
+      ],
+      "comparison_performed": false,
+      "comparison_reason": "no approved native frame supplied; comparing against a superseded Stitch frame is prohibited"
+    },
+    {
+      "screen": "desktop-no-receipts-recorded",
+      "route": "/dashboard/purchase-orders/[id]",
+      "state": "no receipts recorded",
+      "viewport": "desktop",
+      "approved_reference": null,
+      "pixel_status": "BLOCKED \u2014 PIXEL REFERENCE AUTHORITY",
+      "required_input": "owner-approved native PNG at its native dimensions and DPR",
+      "actual_capture": "visual-evidence/freepi2/batch1/captures/desktop-no-receipts-recorded.png",
+      "actual_sha256": "ed53bd431d0f83696ad5045e2b8678b83f0222ba8139c2549a1ed52e26296186",
+      "actual_dimensions": [
+        1440,
+        900
+      ],
+      "comparison_performed": false,
+      "comparison_reason": "no approved native frame supplied; comparing against a superseded Stitch frame is prohibited"
+    },
+    {
+      "screen": "desktop-record-goods-receipt",
+      "route": "/dashboard/purchase-orders/[id]?state=form",
+      "state": "record goods receipt, form",
+      "viewport": "desktop",
+      "approved_reference": null,
+      "pixel_status": "BLOCKED \u2014 PIXEL REFERENCE AUTHORITY",
+      "required_input": "owner-approved native PNG at its native dimensions and DPR",
+      "actual_capture": "visual-evidence/freepi2/batch1/captures/desktop-record-goods-receipt.png",
+      "actual_sha256": "afc5687de323d5ba3d2e0060f6fba65d3e8d99db8c593e6fffb91d39085ac0b4",
+      "actual_dimensions": [
+        1440,
+        900
+      ],
+      "comparison_performed": false,
+      "comparison_reason": "no approved native frame supplied; comparing against a superseded Stitch frame is prohibited"
+    },
+    {
+      "screen": "desktop-record-goods-receipt-unconfirmed",
+      "route": "/dashboard/purchase-orders/[id]?state=form",
+      "state": "record goods receipt, uncertain outcome",
+      "viewport": "desktop",
+      "approved_reference": null,
+      "pixel_status": "BLOCKED \u2014 PIXEL REFERENCE AUTHORITY",
+      "required_input": "owner-approved native PNG at its native dimensions and DPR",
+      "actual_capture": "visual-evidence/freepi2/batch1/captures/desktop-record-goods-receipt-unconfirmed.png",
+      "actual_sha256": "2e351fa19fa656bc00689e7fc682b5a3ce64810c42ab1ed954dcfd6a0271bae9",
+      "actual_dimensions": [
+        1440,
+        900
+      ],
+      "comparison_performed": false,
+      "comparison_reason": "no approved native frame supplied; comparing against a superseded Stitch frame is prohibited"
+    },
+    {
+      "screen": "desktop-permission-denied-record-action",
+      "route": "/dashboard/purchase-orders/[id]",
+      "state": "record action denied",
+      "viewport": "desktop",
+      "approved_reference": null,
+      "pixel_status": "BLOCKED \u2014 PIXEL REFERENCE AUTHORITY",
+      "required_input": "owner-approved native PNG at its native dimensions and DPR",
+      "actual_capture": "visual-evidence/freepi2/batch1/captures/desktop-permission-denied-record-action.png",
+      "actual_sha256": "69bf8764275423e1bcf0661a0d903ec4ce508e19bea8462888fcdb1b683a56d2",
+      "actual_dimensions": [
+        1440,
+        900
+      ],
+      "comparison_performed": false,
+      "comparison_reason": "no approved native frame supplied; comparing against a superseded Stitch frame is prohibited"
+    },
+    {
+      "screen": "mobile-po-detail-receipt-evidence",
+      "route": "/dashboard/purchase-orders/[id]",
+      "state": "receipt evidence incl. voided",
+      "viewport": "mobile",
+      "approved_reference": null,
+      "pixel_status": "BLOCKED \u2014 PIXEL REFERENCE AUTHORITY",
+      "required_input": "owner-approved native PNG at its native dimensions and DPR",
+      "actual_capture": "visual-evidence/freepi2/batch1/captures/mobile-po-detail-receipt-evidence.png",
+      "actual_sha256": "e35a0b1e6164b3cbc831d05154f90a829bc739cb4efcae4cf78d1cf7d716918f",
+      "actual_dimensions": [
+        390,
+        844
+      ],
+      "comparison_performed": false,
+      "comparison_reason": "no approved native frame supplied; comparing against a superseded Stitch frame is prohibited"
+    }
+  ]
+}

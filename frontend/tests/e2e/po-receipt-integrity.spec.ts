@@ -272,3 +272,50 @@ test("a failed receipt read is an error, never an empty receipt register", async
   await expect(page.getByText(/No goods receipts recorded/i)).toBeHidden();
   await expect(page.getByText(/No receipts recorded/i)).toBeHidden();
 });
+
+test("the no-receipts layout advertises no controls it does not implement", async ({ page }) => {
+  await signIn(page);
+  await mockPurchaseOrder(page, { kind: "stored", receipts: [] }, { first: "accept", readbackAfterLoss: "nothing" });
+
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("heading", { level: 1, name: "PO-INTEGRITY-1", exact: true })).toBeVisible({ timeout: 20_000 });
+
+  // Section labels are static text: no tab roles and no focusable dead buttons.
+  await expect(page.getByRole("tab")).toHaveCount(0);
+  await expect(page.getByRole("tablist")).toHaveCount(0);
+
+  // The only interactive controls are the ones that do something.
+  const deadButtons = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("main button, [class*=sp-root] button"))
+      .filter((el) => !el.hasAttribute("disabled") && el.textContent?.trim().match(/^(Activity & Audit Log|Matched Invoices \(0\)|Goods Receipts 0?)$/i))
+      .length,
+  );
+  expect(deadButtons).toBe(0);
+});
+
+test("a role without receipt permission is told why the action is unavailable", async ({ page }) => {
+  await signIn(page);
+  const state = await mockPurchaseOrder(page, { kind: "stored", receipts: [confirmedReceipt] }, { first: "accept", readbackAfterLoss: "nothing" });
+  await page.unroute("**/api/bff/**");
+  await page.route("**/api/bff/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const json = (status: number, body: unknown) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (path.endsWith("/workspaces")) return json(200, [{ id: workspace, name: "Receipt integrity workspace", type: "business", role: "viewer" }]);
+    if (path.endsWith("/ap/action-access")) return json(200, { permissions: ["vendors:view", "finance:view"] });
+    if (/\/vendors\/[^/]+$/.test(path)) return json(200, { id: "v-1", name: "Apex Industrial Supply" });
+    if (path.includes("/ap/matching/receipts/")) return json(200, [confirmedReceipt]);
+    if (/\/purchase-orders\/[^/]+$/.test(path)) return json(200, purchaseOrder);
+    return json(200, []);
+  });
+
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("heading", { level: 1, name: "PO-INTEGRITY-1", exact: true })).toBeVisible({ timeout: 20_000 });
+
+  const record = page.getByRole("button", { name: /Record Goods Receipt/i }).first();
+  await expect(record).toBeDisabled();
+  await expect(record).toHaveAttribute("aria-describedby", "record-receipt-denied-reason");
+  await expect(page.getByText(/needs the finance-manage permission in this workspace/i)).toBeVisible();
+  expect(state.posts).toHaveLength(0);
+});

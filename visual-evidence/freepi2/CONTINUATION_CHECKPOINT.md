@@ -2,7 +2,7 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update at the end of every batch and before any long-running job.
 
-**Last updated:** Batch U (one canonical application shell + in-shell failure recovery) complete, verified and pushed. Candidate `2311ab8`; local == origin.
+**Last updated:** Batch 1 (purchase order detail + receipt evidence) implemented, verified and published at `a4b1520` on `feat/po-detail-receipt-evidence-batch1`. Previous checkpoint: Batch U at `2311ab8`.
 
 ## Current state
 
@@ -12,6 +12,52 @@
 - Browser lanes at `2311ab8`: main Playwright **119/119** and Hermes lane **32/32**, both on the production build (`PW_WEBSERVER="npx next start -H 127.0.0.1 -p 3100"`). Includes 19 `shell-consistency`, 3 `shell-resilience` and 36 `mobile-shell` checks.
 - Fixture functional harness **14/14**; 39 Stitch frames + the 78-capture gallery (`batch-u/after-full/`: 41 desktop + 36 mobile + the reference mobile pair, `canonical_shell=true` and `legacy_shell=false` everywhere) at `2311ab8` with `dirty=false`.
 - Every allocated Stitch object in the FreePi 2 scope is implemented and measured at one provenance per family.
+
+## Batch 1 — purchase order detail + receipt evidence (`a4b1520`)
+
+Assignment: Kevin's Batch 1 redesign of Purchase Order Detail, receipt evidence and the
+directly associated receipt interactions. Branch
+`feat/po-detail-receipt-evidence-batch1` off the ownership tip `6289f96`; the shell comes from
+`6289f96` (pinned `7c10549`) and **this batch edits no shell, layout, token, provider, API-client
+or permission file**.
+
+Design authority is **BLOCKED — PIXEL REFERENCE AUTHORITY**: the ChatGPT space page is
+unauthenticated from here (200 + empty client shell), no PDF or owner-approved native PNG exists on
+this machine, and the brief forbids the superseded `s06-*` Stitch frames as a pixel target. The
+eight exact unblocking inputs are listed in `batch1/REFERENCE_MANIFEST.md` §1. Dependency-ready
+work continued instead of inventing a layout.
+
+| Item | Value |
+| --- | --- |
+| Candidate | `a4b1520` (parent `6289f96`) |
+| Gates | tsc 0 · lint 0 errors/43 warnings · `node --test` **99/99** (+9) · `next build` 0 (44 routes) · main Playwright **123/123** (+6, +2 later added = 123 total run) · Hermes 29/32 with 3 failures reproduced at `6289f96` |
+| New unit module | `frontend/src/lib/goodsReceipts.ts` — voided-status filtering, per-line received totals, per-receipt value, collision-free attempt references, outcome classification, reference readback |
+| New lane | `frontend/tests/e2e/po-receipt-integrity.spec.ts` — 6 cases |
+| Evidence | `batch1/BATCH1_EVIDENCE.md`, `batch1/REFERENCE_MANIFEST.md`, `batch1/reference-manifest.json`, `batch1/captures/` (8 PNGs + `capture-receipt.json`), `batch1/capture-states.mjs` |
+
+Defects fixed (all in owned scope): voided receipts counted as received quantity; hardcoded
+`Verified` badge on every receipt row; duplicate order header (two render branches); success banner
+missing in the zero-receipts layout; receipt reference colliding every 10 s
+(`GRN-<year>-<last 4 of clock>`); closed-order receipt row showing the whole order's received
+value; a raw `TypeError` escaping into the receipt-evidence card from an unexpected
+`/documents/history` payload; a decorative ARIA tablist with three focusable dead buttons; an
+unreachable audit dialog on closed orders; an unexplained disabled Record action.
+
+Submission outcomes are now tri-state: an answer with a client-side refusal is a failure; no answer
+(offline, timeout, or a 5xx that can follow a committed write) is **unresolved**, is never re-sent
+automatically, and is reconciled through the existing receipts read before a retry is offered. The
+retry reuses one reference and one `external_id`, which the workspace's
+`(org_id, external_id)` uniqueness makes replay-safe.
+
+Open, tracked in `MISSING_DESIGN_REGISTER.md`: DEP-08 (`POST /goods-receipts` bypasses
+`record_goods_receipt`), DEP-09 (no per-attempt receipt status read), MD-05 (pixel authority),
+MD-06 (`expiry_date` shown as expected delivery), MV-03 (pixel comparison).
+
+Worktree trap paid for again: Turbopack cannot resolve a symlinked `frontend/node_modules` in a
+second worktree (`Could not find the Next.js package`). Commit first, then run the gates in the
+worktree that owns a real install at the candidate SHA.
+
+---
 
 ## Batch U — one canonical application shell
 
@@ -59,10 +105,13 @@ competing combined candidate.
 
 ## Remaining ordered work
 
-1. Await external inputs only — nothing in owned scope is dependency-ready:
+1. Batch 1 is published and awaits FreePi 1 integration + Kevin's independent review.
+2. Still awaiting external inputs:
+   - MD-05: the Batch 1 reference inputs (PDF revision + owner-approved native PNGs) before any
+     exact pixel comparison; MD-06 expected-delivery contract decision.
    - MD-01 mobile 03 reference, MD-02/MD-03 alternate generations + PO hub structure (product decision).
-   - DEP-01 organisation-wide GRN listing (backend contract gap, already disclosed in UI).
-   - MV-01/MV-02 authorized staging E2E (no nonproduction credentials in this session).
+   - DEP-01 organisation-wide GRN listing, DEP-08 receipt write path, DEP-09 per-attempt receipt read.
+   - MV-01/MV-03 authorized staging E2E (no nonproduction credentials in this session).
 2. When any of those land: `ONLY=<slug,...> node visual-evidence/freepi2/harness/run.mjs`, then publish as below.
 3. Kevin / Lead Architect feedback: apply to `COMPLETION_REGISTER.md` §Batch U (or the relevant batch), fix genuine defects, cite the lane that proves it. Never reopen a closed finding without regression evidence.
 
