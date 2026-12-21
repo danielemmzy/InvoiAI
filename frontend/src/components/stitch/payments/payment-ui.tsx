@@ -14,7 +14,12 @@ export const Icon = ({ name, className = "text-[18px]" }: { name: string; classN
 
 export function money(value: number | null | undefined, currency?: string | null) {
   if (value == null || Number.isNaN(Number(value))) return "—";
-  const code = currency || "USD";
+  // An unreported currency is never guessed: the authoritative number is shown
+  // and labelled as having no reported currency, instead of being stamped USD.
+  const code = (currency ?? "").trim();
+  if (!code) {
+    return `${Number(value).toLocaleString("en-GB", { maximumFractionDigits: 2 })} (currency not reported)`;
+  }
   try {
     return new Intl.NumberFormat("en-GB", { style: "currency", currency: code, maximumFractionDigits: 2 }).format(Number(value));
   } catch {

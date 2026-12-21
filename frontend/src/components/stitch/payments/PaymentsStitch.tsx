@@ -147,7 +147,8 @@ export default function PaymentsStitch() {
   const batchRows = checkedRows.length ? checkedRows : rows.filter((r) => r.authorization_status === "authorized").slice(0, 4);
   /** Single currency of the batch composition, or null when the selection is mixed. */
   const batchCurrency = singleCurrency(batchRows);
-  const queueCurrency = batchCurrency ?? currencies[0] ?? ws?.currency ?? "USD";
+  // No guessed currency: an unreported currency renders as "currency not reported".
+  const queueCurrency = batchCurrency ?? currencies[0] ?? ws?.currency ?? null;
 
   async function submitManualStatus() {
     if (!selected || !canAuthorize || schedule.isPending) return;

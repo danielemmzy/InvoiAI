@@ -79,9 +79,18 @@ export default function SettingsOrgStitch() {
     retry: false,
   });
 
-  /* Unsaved field edits, layered over the last server read. Keeping edits as an
-     overlay means the form never needs an effect to copy server state. */
-  const [edits, setEdits] = useState<Partial<Draft>>({});
+  /* Unsaved field edits, layered over the last server read and keyed by
+     workspace: an edit typed in one workspace is never offered to another.
+     Keeping edits as an overlay means the form never needs an effect to copy
+     server state. */
+  const editsKey = workspaceId ?? "none";
+  const [editsByWorkspace, setEditsByWorkspace] = useState<Record<string, Partial<Draft>>>({});
+  const edits = editsByWorkspace[editsKey] ?? {};
+  const setEdits = (next: Partial<Draft> | ((current: Partial<Draft>) => Partial<Draft>)) =>
+    setEditsByWorkspace((all) => ({
+      ...all,
+      [editsKey]: typeof next === "function" ? next(all[editsKey] ?? {}) : next,
+    }));
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -102,6 +111,13 @@ export default function SettingsOrgStitch() {
   useEffect(() => () => {
     if (copyTimer.current) window.clearTimeout(copyTimer.current);
   }, []);
+
+  /* The workspace a save belongs to is captured when it starts; a response
+     that returns after the workspace changed is dropped. */
+  const workspaceRef = useRef<string | undefined>(workspaceId);
+  useEffect(() => {
+    workspaceRef.current = workspaceId;
+  }, [workspaceId]);
 
   const canUpdate = useMemo(
     () => Boolean(query.data?.permissions.includes("settings:update")),
@@ -136,20 +152,27 @@ export default function SettingsOrgStitch() {
     setNameError(null);
     setSaving(true);
     setSaveError(null);
+    const forWorkspace = workspaceRef.current;
     try {
       await settingsApi.update({
         organization: { name: draft.name.trim(), country: draft.country },
         settings: { default_currency: draft.currency, fiscal_year_start_month: draft.fiscalMonth },
       });
+      // A response that lands after the workspace changed is not this
+      // workspace's answer: drop it instead of clearing or announcing the
+      // new workspace's draft.
+      if (workspaceRef.current !== forWorkspace) return;
       setEdits({});
       await queryClient.invalidateQueries({ queryKey: ["organization-settings"] });
       await queryClient.invalidateQueries({ queryKey: ["ap-summary"] });
       setSavedAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
       toast.success("Organization settings saved.");
     } catch (error) {
-      setSaveError(getErrorMessage(error, "Could not save organization settings."));
+      if (workspaceRef.current === forWorkspace) {
+        setSaveError(getErrorMessage(error, "Could not save organization settings."));
+      }
     } finally {
-      setSaving(false);
+      if (workspaceRef.current === forWorkspace) setSaving(false);
     }
   };
 

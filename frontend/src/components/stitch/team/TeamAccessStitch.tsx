@@ -20,8 +20,10 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import { useQuery } from "@tanstack/react-query";
 import { getErrorMessage } from "@/api/client";
 import { membersApi, type OrgMember, type SeatSummary } from "@/api/members";
+import { settingsApi } from "@/api/settings";
 import {
   organizationAccessApi,
   type ApprovalAuthority,
@@ -184,6 +186,45 @@ export default function TeamAccessStitch() {
   });
   const [delegationError, setDelegationError] = useState<string | null>(null);
 
+  const activeWorkspaceId = useAppStore((state) => state.activeWorkspace?.id ?? null);
+  const workspaceRef = useRef<string | null>(activeWorkspaceId);
+  useEffect(() => {
+    workspaceRef.current = activeWorkspaceId;
+  }, [activeWorkspaceId]);
+
+  /**
+   * Write authority comes from the organization permission list, never from the
+   * membership read: a successful list of members proves `members:view` only.
+   * While that list is loading, failed or denied, every write control stays
+   * disabled (fail closed) so an unknown permission can never be read as a
+   * granted one. The backend still authorises every mutation.
+   */
+  const permissionsQuery = useQuery({
+    queryKey: ["organization-settings", activeWorkspaceId],
+    queryFn: settingsApi.get,
+    enabled: Boolean(activeWorkspaceId),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const permissions = useMemo<string[] | null>(
+    () => (Array.isArray(permissionsQuery.data?.permissions) ? permissionsQuery.data.permissions : null),
+    [permissionsQuery.data],
+  );
+  const can = useMemo(
+    () => ({
+      known: permissions !== null,
+      invite: Boolean(permissions?.some((p) => p === "members:invite" || p === "*")),
+      remove: Boolean(permissions?.some((p) => p === "members:remove" || p === "*")),
+      roles: Boolean(permissions?.some((p) => p === "roles:manage" || p === "*")),
+      authority: Boolean(
+        permissions?.some((p) => p === "approval_authority:manage" || p === "ap_rules:manage" || p === "*"),
+      ),
+      delegations: Boolean(permissions?.some((p) => p === "approval_delegations:manage" || p === "*")),
+      sod: Boolean(permissions?.some((p) => p === "sod:manage" || p === "*")),
+    }),
+    [permissions],
+  );
+
   const seed = useRef({ limits: false, selected: false });
   const roleSelectRef = useRef<HTMLSelectElement | null>(null);
   // "Now" is captured when the reads resolve, never during render (the render
@@ -191,7 +232,26 @@ export default function TeamAccessStitch() {
   const [nowTs, setNowTs] = useState(0);
 
   /** Reads are independent: one denied or failing section must not blank the page. */
-  const load = async () => {
+  const load = async (forWorkspace: string | null = workspaceRef.current) => {
+    // A read or a reload starts from a clean slate: rows, seeded drafts and any
+    // open dialog from a previous workspace are dropped before this workspace's
+    // answer can be shown.
+    seed.current = { limits: false, selected: false };
+    setMembers([]);
+    setSeats(null);
+    setProfiles([]);
+    setAuthorities([]);
+    setDelegations([]);
+    setSodRules([]);
+    setLimits({});
+    setSelectedId(null);
+    setErrors({});
+    setInviteOpen(false);
+    setDelegationOpen(false);
+    setInvite({ email: "", role: "ap_member", department: "" });
+    setInviteError(null);
+    setDelegationError(null);
+    setSavingMarker(null);
     setStatus({ members: "loading", seats: "loading", profiles: "loading", authorities: "loading", delegations: "loading", sod: "loading" });
     const results = await Promise.allSettled([
       membersApi.list(),
@@ -201,6 +261,10 @@ export default function TeamAccessStitch() {
       organizationAccessApi.delegations(),
       organizationAccessApi.sodRules(),
     ] as const);
+
+    // A read that returns after the workspace changed is dropped: it belongs
+    // to the workspace that asked for it.
+    if (workspaceRef.current !== forWorkspace) return;
 
     const keys = ["members", "seats", "profiles", "authorities", "delegations", "sod"] as const;
     const nextStatus = { ...status };
@@ -229,11 +293,14 @@ export default function TeamAccessStitch() {
     setErrors(nextErrors);
   };
 
+  // Every read, draft and mutation belongs to the active workspace. Switching
+  // workspace re-reads from the cleared slate inside `load`, so nothing typed in
+  // A can be saved into B and a late answer for A is dropped by the fence there.
   useEffect(() => {
-    const timer = window.setTimeout(() => { void load(); }, 0);
+    const timer = window.setTimeout(() => { void load(activeWorkspaceId); }, 0);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [activeWorkspaceId]);
 
   // Seed derived drafts once the first successful reads land.
   useEffect(() => {
@@ -487,7 +554,9 @@ export default function TeamAccessStitch() {
     }
   };
 
-  const readOnly = accessDenied;
+  // Fail closed: writes stay disabled until the permission list is known, and
+  // a denied members read is a permission state on top of that.
+  const readOnly = accessDenied || !can.known;
 
   return (
     <div className="sf-frame">
@@ -530,7 +599,7 @@ export default function TeamAccessStitch() {
               <button
                 type="button"
                 onClick={() => setInviteOpen(true)}
-                disabled={readOnly || seatBlocked}
+                disabled={readOnly || seatBlocked || !can.invite}
                 className="inline-flex items-center justify-center gap-2 h-11 px-3.5 rounded-lg bg-surface-white text-on-surface text-[13px] font-semibold whitespace-nowrap shadow-sm hover:bg-surface-container-low transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2"
               >
                 <Icon name="person_add" className="text-[20px] text-secondary" /> Invite Workspace Member
@@ -806,7 +875,7 @@ export default function TeamAccessStitch() {
                                           type="button"
                                           role="menuitem"
                                           onClick={() => { setMenuFor(null); void removeMember(member); }}
-                                          disabled={readOnly || savingMarker === `${member.id}:remove`}
+                                          disabled={readOnly || !can.remove || savingMarker === `${member.id}:remove`}
                                           className="w-full px-3 py-2 text-left text-body-sm text-on-surface hover:bg-surface-container-low disabled:opacity-50 focus:outline-none focus:bg-surface-container-low"
                                         >
                                           {savingMarker === `${member.id}:remove` ? "Removing…" : "Remove access"}
@@ -817,7 +886,7 @@ export default function TeamAccessStitch() {
                                             type="button"
                                             role="menuitem"
                                             onClick={() => { setMenuFor(null); void invitationAction(member, "resend"); }}
-                                            disabled={readOnly || savingMarker === `${member.id}:resend`}
+                                            disabled={readOnly || !can.invite || savingMarker === `${member.id}:resend`}
                                             className="w-full px-3 py-2 text-left text-body-sm text-on-surface hover:bg-surface-container-low disabled:opacity-50 focus:outline-none focus:bg-surface-container-low"
                                           >
                                             {savingMarker === `${member.id}:resend` ? "Sending…" : "Resend invitation"}
@@ -827,7 +896,7 @@ export default function TeamAccessStitch() {
                                               type="button"
                                               role="menuitem"
                                               onClick={() => { setMenuFor(null); void invitationAction(member, "cancel"); }}
-                                              disabled={readOnly || savingMarker === `${member.id}:cancel`}
+                                              disabled={readOnly || !can.invite || savingMarker === `${member.id}:cancel`}
                                               className="w-full px-3 py-2 text-left text-body-sm text-error-text hover:bg-error-bg disabled:opacity-50 focus:outline-none focus:bg-error-bg"
                                             >
                                               {savingMarker === `${member.id}:cancel` ? "Cancelling…" : "Cancel invitation"}
@@ -901,7 +970,7 @@ export default function TeamAccessStitch() {
                           ref={roleSelectRef}
                           aria-label={`Access role for ${personLabel(selected)}`}
                           value={selected.access_role_id ?? ""}
-                          disabled={readOnly || savingMarker === `${selected.id}:role`}
+                          disabled={readOnly || !can.roles || savingMarker === `${selected.id}:role`}
                           onChange={(event) => void changeRole(selected, event.target.value)}
                           className={INPUT}
                         >
@@ -915,7 +984,7 @@ export default function TeamAccessStitch() {
                           ref={roleSelectRef}
                           aria-label={`Access role for ${personLabel(selected)}`}
                           value={selected.role}
-                          disabled={readOnly || savingMarker === `${selected.id}:role` || selected.role === "owner"}
+                          disabled={readOnly || !can.roles || savingMarker === `${selected.id}:role` || selected.role === "owner"}
                           onChange={(event) => void changeLegacyRole(selected, event.target.value)}
                           className={INPUT}
                         >
@@ -992,7 +1061,7 @@ export default function TeamAccessStitch() {
                       <button
                         type="button"
                         onClick={() => void saveLimits(selected)}
-                        disabled={readOnly || savingMarker === `${selected.id}:limits`}
+                        disabled={readOnly || !can.authority || savingMarker === `${selected.id}:limits`}
                         className="h-10 rounded-lg bg-primary-container text-on-primary text-label-md font-label-md hover:brightness-110 transition-all disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2"
                       >
                         {savingMarker === `${selected.id}:limits` ? "Saving…" : "Save authority"}
@@ -1074,7 +1143,7 @@ export default function TeamAccessStitch() {
                 <button
                   type="button"
                   onClick={() => setDelegationOpen(true)}
-                  disabled={readOnly}
+                  disabled={readOnly || !can.sod}
                   className="h-10 px-4 rounded-lg border border-border-strong text-on-surface text-label-md font-label-md hover:bg-surface-container-low disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-container"
                 >
                   Record delegation
@@ -1106,7 +1175,7 @@ export default function TeamAccessStitch() {
                           <button
                             type="button"
                             onClick={() => void revokeDelegation(delegation.id)}
-                            disabled={readOnly || expired || savingMarker === `delegation:${delegation.id}`}
+                            disabled={readOnly || !can.delegations || expired || savingMarker === `delegation:${delegation.id}`}
                             className="h-8 px-2.5 rounded-lg border border-border-subtle text-label-md font-label-md text-on-surface hover:bg-surface-container-low disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-container"
                           >
                             {savingMarker === `delegation:${delegation.id}` ? "Revoking…" : "Revoke"}
@@ -1583,7 +1652,7 @@ export default function TeamAccessStitch() {
             <button
               type="button"
               onClick={() => { void revokeGrantorDelegation(); }}
-              disabled={readOnly || !grantorDelegation || savingMarker === `delegation:${grantorDelegation?.id}`}
+              disabled={readOnly || !can.delegations || !grantorDelegation || savingMarker === `delegation:${grantorDelegation?.id}`}
               className="min-h-[44px] px-4 rounded-lg bg-error-bg text-error-text text-title-sm font-title-sm hover:bg-error-text hover:text-surface-white transition-colors inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-error-bg disabled:hover:text-error-text focus:outline-none focus:ring-2 focus:ring-error-text"
             >
               <Icon name="cancel_schedule_send" className="text-[18px]" />

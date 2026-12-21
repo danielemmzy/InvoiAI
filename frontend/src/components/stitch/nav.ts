@@ -88,7 +88,7 @@ export const PERSONAL_NAV_GROUPS: NavGroup[] = [
 
 /** Mobile uses the same destinations with shorter labels. */
 export const MOBILE_NAV: NavItem[] = [
-  { label: "Work Queue", href: "/dashboard/work-queue", icon: "inbox" },
+  { label: "Queue", href: "/dashboard/work-queue", icon: "inbox" },
   { label: "Invoices", href: "/dashboard/ap", icon: "receipt_long" },
   { label: "Exceptions", href: "/dashboard/ap/exceptions", icon: "warning" },
   { label: "Approvals", href: "/dashboard/approvals", icon: "check_circle" },

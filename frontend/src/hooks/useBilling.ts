@@ -19,7 +19,7 @@ export function useBilling() {
   const ws = useAppStore((s) => s.activeWorkspace?.id);
 
   // Fetch current plan + usage + subscription details
-  const { data: billing, isLoading, isError, refetch } = useQuery({
+  const { data: billing, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["billing", ws],
     queryFn: billingApi.getSubscription,
     enabled: !!ws,
@@ -60,6 +60,7 @@ export function useBilling() {
     billing,
     isLoading,
     isError,
+    error,
     refetch,
 
     startCheckout: (plan: "starter" | "pro" | "business", annual = false) =>

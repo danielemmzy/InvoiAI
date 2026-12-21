@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity, Bell, Bot, Building2, Check, ChevronDown, ChevronRight, CircleUserRound,
   CreditCard, Database, ExternalLink, FileInput, GitCompareArrows, KeyRound,
@@ -142,6 +142,7 @@ function LinkCard({ title, description, href }: { title: string; description: st
 
 export default function SettingsPage() {
   const { user } = useAppStore();
+  const activeWorkspaceId = useAppStore((state) => state.activeWorkspace?.id ?? null);
   const { logout } = useAuth();
   const [data, setData] = useState<OrganizationSettingsResponse | null>(null);
   const [draft, setDraft] = useState<OrganizationSettingsResponse | null>(null);
@@ -152,6 +153,16 @@ export default function SettingsPage() {
   const [denied, setDenied] = useState(false);
   const [activeSection, setActiveSection] = useState("ap");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Every read and write belongs to the workspace that is active when it
+  // starts. `workspaceRef` is the fence: a response that arrives after the
+  // workspace changed is dropped instead of overwriting the new workspace's
+  // form, and the draft is rebuilt when the workspace changes so an unsaved
+  // edit can never be saved into a different workspace.
+  const workspaceRef = useRef<string | null>(activeWorkspaceId);
+  useEffect(() => {
+    workspaceRef.current = activeWorkspaceId;
+  }, [activeWorkspaceId]);
 
   // The Settings hub links here with `?section=<id>` so a tile opens the
   // matching panel. Read it on mount; unknown ids fall back to the default.
@@ -165,28 +176,41 @@ export default function SettingsPage() {
 
   const canUpdate = useMemo(() => Boolean(data?.permissions.includes("settings:update")), [data]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const workspaceId = activeWorkspaceId;
+
+  const load = useCallback(async (forWorkspace: string | null = workspaceRef.current) => {
+    // A read or a reload starts from a clean slate: the previous workspace's
+    // draft, saved marker and error are dropped before the new answer lands.
+    setData(null);
+    setDraft(null);
+    setSaved(false);
+    setSaving(false);
     setError(null);
+    setLoading(true);
     try {
       const result = await settingsApi.get();
+      if (workspaceRef.current !== forWorkspace) return;
       setData(result);
       setDraft(clone(result));
       setDenied(false);
     } catch (e) {
+      if (workspaceRef.current !== forWorkspace) return;
       // A denied read is a permission state, not a retryable fault.
       setDenied((e as { response?: { status?: number } })?.response?.status === 403);
       setError(getErrorMessage(e, "Unable to load organization settings."));
       setDraft(null);
     } finally {
-      setLoading(false);
+      if (workspaceRef.current === forWorkspace) setLoading(false);
     }
   }, []);
 
+  // Switching workspace re-reads from the cleared slate inside `load`: the
+  // previous workspace's unsaved edits and any late response for them are
+  // discarded, never carried across or replayed.
   useEffect(() => {
-    const timer = window.setTimeout(() => { void load(); }, 0);
+    const timer = window.setTimeout(() => { void load(workspaceId); }, 0);
     return () => window.clearTimeout(timer);
-  }, [load]);
+  }, [load, workspaceId]);
 
   const updateOrg = (key: string, value: unknown) => setDraft((current) => current ? ({ ...current, organization: { ...current.organization, [key]: value } }) : current);
   const updateSetting = (key: string, value: unknown) => setDraft((current) => current ? ({ ...current, settings: { ...current.settings, [key]: value } }) : current);
@@ -200,6 +224,7 @@ export default function SettingsPage() {
 
   const save = async () => {
     if (!draft || !canUpdate) return;
+    const forWorkspace = workspaceRef.current;
     setSaving(true); setSaved(false); setError(null);
     try {
       const result = await settingsApi.update({
@@ -254,9 +279,14 @@ export default function SettingsPage() {
         },
         policy_settings: draft.settings.policy_settings,
       });
+      // A save that returns after the workspace changed is not this
+      // workspace's answer: drop it instead of overwriting the new draft.
+      if (workspaceRef.current !== forWorkspace) return;
       setData(result); setDraft(clone(result)); setSaved(true);
-    } catch (e) { setError(getErrorMessage(e, "Unable to save settings.")); }
-    finally { setSaving(false); }
+    } catch (e) {
+      if (workspaceRef.current === forWorkspace) setError(getErrorMessage(e, "Unable to save settings."));
+    }
+    finally { if (workspaceRef.current === forWorkspace) setSaving(false); }
   };
 
   if (loading) return <><div className="dash-page-header"><div className="section-label">§04 Account / Settings</div><div className="dash-title serif">Settings</div></div><div className="card" style={{ padding: 24 }}>Loading organization settings...</div></>;

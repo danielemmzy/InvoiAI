@@ -43,7 +43,9 @@ export default function PaymentExceptionsStitch() {
 
   const rows = useMemo(() => queue.data ?? [], [queue.data]);
   /** Reporting currency of the returned set; null when the rows span currencies. */
-  const currency = singleCurrency(rows) ?? ws?.currency ?? "USD";
+  // No guessed currency: when neither the rows nor the workspace report one,
+  // the figures render as "currency not reported".
+  const currency = singleCurrency(rows) ?? ws?.currency ?? null;
 
   const blocked = useMemo(
     () => rows.filter((row) => row.authorization_status === "blocked" || row.authorization_status === "override_required"),
@@ -125,7 +127,7 @@ export default function PaymentExceptionsStitch() {
             <TriageCard tone="error" label="Blocked / Exceptions" icon="error_outline" value={total(blocked)} pill={`${blocked.length} Vouchers`} foot="Requires manual AP compliance sign-off" />
             <TriageCard tone="success" label="Ready for Batch" icon="check_circle" value={total(ready)} pill={`${ready.length} Vouchers`} foot="Cleared payment authorization checks" />
             <TriageCard tone="muted" label="Needs Review" icon="lock_clock" value={`${review.length} Vouchers`} pill={total(review)} foot="Awaiting a manual review decision" />
-            <TriageCard tone="muted" label="Queue Returned" icon="account_balance" value={`${rows.length} Records`} pill={currencyIsMixed ? `${currencyCodes.length} currencies` : currency} foot={currencyIsMixed ? "Rows span more than one currency; no combined total is shown" : "Single reporting currency returned"} />
+            <TriageCard tone="muted" label="Queue Returned" icon="account_balance" value={`${rows.length} Records`} pill={currencyIsMixed ? `${currencyCodes.length} currencies` : currency ?? "Currency not reported"} foot={currencyIsMixed ? "Rows span more than one currency; no combined total is shown" : "Single reporting currency returned"} />
           </div>
 
           <div data-anchor="exceptions-lanes" className="mt-space-md flex flex-wrap items-center justify-between gap-space-sm">

@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import StitchShell from "./StitchShell";
-import { railForPath } from "@/lib/shellRail";
 import { ShellWorkspacePicker } from "./ShellWorkspacePicker";
 import { displayEntity, displayName, displayRole } from "./shellIdentity";
 import { useAPExceptionQueue, useAPSummary, useIntegrations } from "@/hooks/useAP";
@@ -60,9 +59,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   return (
     <>
       <StitchShell
-        // The approved desktop frames do not share one rail width (240/256/288);
-        // the layout supplies the width of the frame this route implements.
-        rail={railForPath(pathname)}
         counts={{
           // The rail badge marks work that needs a human: the actionable lanes,
           // exactly as Work Queue counts them.

@@ -51,6 +51,8 @@ export interface BillingStitchProps {
   onAnnualChange: (annual: boolean) => void;
   /** Mirrors the backend `billing:manage` grant (owner only) — gates checkout and cancel. */
   canManageBilling: boolean;
+  /** A denied read is a permission state, not a retryable failure. */
+  isDenied?: boolean;
 }
 
 function pct(usage: UsageSummary | null | undefined) {
@@ -71,12 +73,6 @@ function docsLabel(limit: PlanCatalogEntry["monthly_documents"] | null | undefin
   if (limit == null) return NOT_REPORTED;
   if (limit === "Unlimited") return "Unlimited documents / month";
   return `${limit.toLocaleString("en-GB")} documents / month`;
-}
-
-// Fallback used only when the plan catalog has not loaded, so the screen can still
-// recognise an enterprise agreement from the subscription payload alone.
-function isEnterprisePlanId(id: string) {
-  return id.toLowerCase() === "enterprise";
 }
 
 function periodEndLabel(iso: string | null | undefined) {
@@ -159,6 +155,21 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
       <a href="mailto:support@invoiai.com?subject=Billing%20service%20unreachable" className="inline-flex items-center gap-1.5 text-body-sm font-body-sm text-text-secondary underline underline-offset-2">
         <Icon name="support_agent" className="text-[16px]" /> Contact Support
       </a>
+    </section>
+  );
+}
+
+function DeniedState() {
+  return (
+    <section className="bg-surface-white rounded-xl border border-border-subtle shadow-[0_1px_2px_rgba(16,21,45,0.06)] p-8 flex flex-col items-center text-center gap-4" role="status">
+      <div className="w-12 h-12 rounded-full bg-surface-container-low text-primary-container flex items-center justify-center">
+        <Icon name="lock" className="text-[24px]" />
+      </div>
+      <h2 className="text-headline-sm font-headline-sm text-on-surface">You do not have access to billing</h2>
+      <p className="text-body-md font-body-md text-text-secondary max-w-md">
+        Your role in this workspace does not include the billing permission. Nothing was changed and no charge was
+        attempted. Ask a workspace owner if you need access.
+      </p>
     </section>
   );
 }
@@ -279,6 +290,7 @@ export default function BillingStitch({
   billing, plans, workspaceId, isLoading, isError, onRetry,
   onUpgrade, isCheckingOut, onCancel, isCancelling, annual, onAnnualChange,
   canManageBilling,
+  isDenied = false,
 }: BillingStitchProps) {
   const usage = billing?.usage ?? null;
   const subscription = billing?.subscription;
@@ -311,16 +323,11 @@ export default function BillingStitch({
     !usage,
   ].some(Boolean);
 
-  // Enterprise-managed = an enterprise agreement with no self-serve Stripe subscription
-  // row. That row is the only billing record this contract reports, so its absence on
-  // an enterprise plan is the signal. The usage counters are per-workspace allowance
-  // figures populated for every plan (enterprise included) and prove nothing about a
-  // billing record, so they are not used here.
-  const enterprisePlan = currentPlan ? currentPlan.contact_sales : isEnterprisePlanId(currentPlanId);
-  const enterpriseManaged = Boolean(billing) && !hasSubscription && enterprisePlan;
-  // A plan without a Stripe row that is not an enterprise agreement (e.g. free) still
-  // has self-serve billing, so it keeps the full screen.
-  const hasRecord = Boolean(billing) && !enterpriseManaged;
+  // Enterprise-managed is never inferred: this contract reports a subscription row
+  // or nothing, and a missing row is not evidence of an enterprise agreement. The
+  // absence of a subscription renders as "No active subscription" with the plan the
+  // service reports; the catalogue's `contact_sales` stays a pricing attribute.
+  const hasRecord = Boolean(billing);
 
   return (
     <div className="sf-frame">
@@ -334,11 +341,6 @@ export default function BillingStitch({
                 View your workspace subscription status, usage metrics, and billing details.
               </p>
             </div>
-            {!isLoading && !isError && enterpriseManaged && (
-              <Pill tone="neutral">
-                <Icon name="verified_user" className="text-[14px]" /> Enterprise Managed
-              </Pill>
-            )}
           </div>
 
           {/* Notice banner — the approved frame opens with one. Its tone follows the data:
@@ -374,6 +376,8 @@ export default function BillingStitch({
 
           {isLoading ? (
             <LoadingState />
+          ) : isDenied ? (
+            <DeniedState />
           ) : isError ? (
             <ErrorState onRetry={onRetry} />
           ) : !hasRecord ? (

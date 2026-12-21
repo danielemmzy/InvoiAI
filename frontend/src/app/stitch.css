@@ -57,6 +57,10 @@
   --sk-r-xl: 12px;
   --sk-r-full: 9999px;
 
+  /* canonical sidebar rail — one responsive shell width for the whole
+     application (Work Queue design system). */
+  --sk-rail-w: 256px;
+
   /* spacing */
   --sk-xs: 4px;
   --sk-sm: 8px;
@@ -125,7 +129,7 @@
   left: 0;
   top: 0;
   height: 100vh;
-  width: var(--sk-rail-w, 256px);
+  width: var(--sk-rail-w);
   background: var(--sk-surface-white);
   box-shadow: var(--sk-shadow-rail);
   z-index: 50;
@@ -238,11 +242,11 @@
 .sk-user-role { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── shell: top bar ────────────────────────────────────────── */
-.sk-shell { padding-left: var(--sk-rail-w, 256px); }
+.sk-shell { padding-left: var(--sk-rail-w); }
 .sk-topbar {
   position: fixed;
   top: 0;
-  left: var(--sk-rail-w, 256px);
+  left: var(--sk-rail-w);
   right: 0;
   z-index: 40;
   background: rgba(255, 255, 255, 0.95);

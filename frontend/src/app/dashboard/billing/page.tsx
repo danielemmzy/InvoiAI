@@ -8,10 +8,11 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import BillingStitch from "@/components/stitch/billing/BillingStitch";
 import { useBilling, usePlanCatalog } from "@/hooks/useBilling";
+import { settingsApi } from "@/api/settings";
 import { useAppStore } from "@/store/useAppStore";
 import { PageLoading } from "@/components/ui/PageState";
 
@@ -24,10 +25,35 @@ function BillingContent() {
   const workspace = useAppStore((s) => s.activeWorkspace);
 
   const {
-    billing, isLoading: billingLoading, isError: billingError, refetch: refetchBilling,
-    startCheckout, isCheckingOut, cancelSubscription, isCancelling,
+    billing, isLoading: billingLoading, isError: billingError, error: billingErrorObject,
+    refetch: refetchBilling, startCheckout, isCheckingOut, cancelSubscription, isCancelling,
   } = useBilling();
   const { data: plans, isLoading: plansLoading, refetch: refetchPlans } = usePlanCatalog();
+
+  // Checkout is gated on the authoritative permission list, not on a local role
+  // guess: until `billing:manage` is confirmed the upgrade control is refused and
+  // the handler below refuses again before any request reaches the provider.
+  const permissionsQuery = useQuery({
+    queryKey: ["organization-settings", workspace?.id],
+    queryFn: settingsApi.get,
+    enabled: Boolean(workspace?.id),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const permissions = Array.isArray(permissionsQuery.data?.permissions)
+    ? permissionsQuery.data.permissions
+    : null;
+  const canManageBilling = Boolean(permissions?.some((p) => p === "billing:manage" || p === "*"));
+
+  const denied = (billingErrorObject as { response?: { status?: number } } | null)?.response?.status === 403;
+
+  const attemptCheckout: typeof startCheckout = (plan, annual) => {
+    if (!canManageBilling) {
+      toast.error("Your role cannot change the subscription plan.");
+      return;
+    }
+    startCheckout(plan, annual);
+  };
 
   // Stripe returns here after a hosted checkout. The redirect is the only
   // signal we get: invalidate the authoritative reads instead of assuming the
@@ -53,20 +79,20 @@ function BillingContent() {
     workspaceId={workspace?.id}
     isLoading={billingLoading || plansLoading}
     isError={Boolean(billingError)}
+    isDenied={denied}
     onRetry={() => {
       void refetchBilling();
       void refetchPlans();
     }}
-    onUpgrade={startCheckout}
+    onUpgrade={attemptCheckout}
     isCheckingOut={isCheckingOut}
     onCancel={cancelSubscription}
     isCancelling={isCancelling}
     annual={annual}
     onAnnualChange={setAnnual}
-    // The signed-in role comes from the workspace membership summary; the
-    // backend's `billing:manage` grant is owned by "owner" only, so any
-    // other role gets the read-only plan view (server still authoritative).
-    canManageBilling={workspace?.role === "owner"}
+    // Authority comes from the organization permission list (`billing:manage`),
+    // never from a local role guess; the server still authorises every mutation.
+    canManageBilling={canManageBilling}
   />
   );
 }
