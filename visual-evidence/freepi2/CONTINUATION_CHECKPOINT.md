@@ -34,6 +34,29 @@ Traps paid for:
 - One dev worker compiling 36 authenticated routes exhausts memory and surfaces as `ERR_EMPTY_RESPONSE` / `ERR_CONNECTION_REFUSED`; run lanes against `next start` via `PW_WEBSERVER`.
 - `next start` cannot serve a stale `.next`; kill the LISTENING pid on 3100 (`ss -lptn 'sport = :3100'`), never `pkill -f "next start"`.
 
+## Batch V — AP hand-off persistence correction (handed to FreePi 1)
+
+Reported defect: both batch surfaces dispatched `POST /ap/documents/{id}/prepare` **before** recording
+the attempt, so a reload, navigation or workspace switch while the request was in flight lost the
+identity of an operation that may already have reached the server.
+
+| Item | Value |
+| --- | --- |
+| Correction branch | `fix/freepi2-handoff-persistence-work` (base: combined candidate `1550371`) |
+| Commits | `4b23df5` (shared lifecycle in `src/lib/batchHandoff.ts`) then `e26aa22` (both surfaces wired + tests) |
+| Hand-off package | handoff repo `freepi2-review/handoff-persistence-batch-v/` at commit `7e59bbb` |
+| Gates at `e26aa22` | tsc 0 · lint 0 errors/43 warnings · `node --test` 127/127 · `next build` 0 · Playwright main lane **144/144** · Hermes lane **36/36** |
+| Red evidence | `tests/e2e/handoff-persistence.spec.ts` A on the pre-fix code: `Received: []` — no pending record existed while the request was in flight |
+| Green evidence | same spec 7/7 (both surfaces, reload, lost answer, unavailable read, workspace switch + late response + switch-back, partial success, no duplicate submission) |
+
+Rules the lifecycle now enforces: record before dispatch; clear only on an authoritative answer;
+non-admission inside the 30s settle window is inconclusive (the request may still commit); a lost answer
+is never re-sent (reconciliation has no `prepare` dependency); the workspace id is captured once and
+late results are dropped; storage refusal is reported as "not recorded", never as guaranteed recovery.
+
+FreePi 1 owns the combined branch and cherry-picks the two commits; FreePi 2 does not maintain a
+competing combined candidate.
+
 ## Remaining ordered work
 
 1. Await external inputs only — nothing in owned scope is dependency-ready:
