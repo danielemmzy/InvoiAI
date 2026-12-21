@@ -48,7 +48,11 @@ export default function WorkQueuePage() {
         exceptions: exceptions.data?.page.total,
       }}
       reportingCurrency={summary.data?.currency ?? workspace?.currency}
-      erpLabel={erp ? `${erp.provider ?? "ERP"} synced` : undefined}
+      // Mobile header pill, worded exactly as the approved frame (`b82bcae9…`).
+      // It renders only when the workspace reports an active ERP connection —
+      // the integrations contract carries `is_active` and no last-sync status,
+      // so the pill states the connection, never a completed sync result.
+      erpLabel={erp ? "ERP Synced" : undefined}
       workspace={{ name: workspaceLabel, entity: workspace?.type === "personal" ? "Personal workspace" : "AP entity" }}
       user={{
         name: user?.email ? user.email.split("@")[0].replace(/[._-]+/g, " ") : "AP Specialist",

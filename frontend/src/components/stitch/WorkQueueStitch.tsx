@@ -1523,7 +1523,7 @@ export default function WorkQueueStitch({
                 </div>
               ) : null}
               {exceptionRows.map((exc) => (
-                <Link key={exc.id} href={`/dashboard/document/${exc.document_id}/ap-processing`} className="sk-mobile-card sk-mobile-card--exception">
+                <Link key={exc.id} href={`/dashboard/document/${exc.document_id}/ap-processing`} className="sk-mobile-card sk-mcard--exc">
                   <div className="sk-exc-card-top">
                     <span className={`sk-mobile-badge sk-mobile-badge--${exc.severity === "critical" ? "error" : exc.severity === "high" ? "warn" : "neutral"}`}>
                       <span className="sk-i sk-i-14">warning</span>
@@ -1566,7 +1566,7 @@ export default function WorkQueueStitch({
                 </div>
               ) : null}
               {shownApprovals.map((ap) => (
-                <Link key={`${ap.workflow_id}-${ap.step_id}`} href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-mobile-card sk-mobile-card--approval">
+                <Link key={`${ap.workflow_id}-${ap.step_id}`} href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-mobile-card sk-mcard--appr">
                   <div className="sk-appr-head">
                     <div className="sk-appr-who">
                       <span className="sk-mobile-vendor">{ap.vendor_name ?? "Unknown vendor"}</span>
@@ -1586,8 +1586,10 @@ export default function WorkQueueStitch({
                     <span className={`sk-mobile-badge sk-mobile-badge--${ap.is_urgent ? "error" : "warn"}`}>
                       {ap.is_urgent ? "OVERDUE" : "PENDING"}
                     </span>
-                    <span className="sk-action-link sk-action-link--quiet">Claim approval</span>
-                    <span className="sk-i sk-i-chev">chevron_right</span>
+                    <span className="sk-appr-actions">
+                      <span className="sk-action-link sk-action-link--quiet">Claim approval</span>
+                      <span className="sk-i sk-i-chev">chevron_right</span>
+                    </span>
                   </div>
                 </Link>
               ))}

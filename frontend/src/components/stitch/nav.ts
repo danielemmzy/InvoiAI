@@ -36,7 +36,7 @@ export const NAV_GROUPS: { heading: string; items: NavItem[] }[] = [
 
 /** Mobile uses the same destinations with shorter labels. */
 export const MOBILE_NAV: NavItem[] = [
-  { label: "Queue", href: "/dashboard/work-queue", icon: "inbox" },
+  { label: "Work Queue", href: "/dashboard/work-queue", icon: "inbox" },
   { label: "Invoices", href: "/dashboard/ap", icon: "receipt_long" },
   { label: "Exceptions", href: "/dashboard/ap/exceptions", icon: "warning" },
   { label: "Approvals", href: "/dashboard/approvals", icon: "check_circle" },

@@ -1,0 +1,129 @@
+{
+  "slug": "wq-approvals-mobile",
+  "family": "Work Queue",
+  "state": "Approvals — mobile",
+  "route": "/dashboard/work-queue?view=approvals",
+  "batch": "batch-02",
+  "generated_at": "2026-12-21T10:22:04.048Z",
+  "reference": {
+    "screen_id": "57fdf63ed09f48478aa477a3abce2519",
+    "html": "../stitch-recovery/screens/57fdf63ed09f48478aa477a3abce2519/57fdf63ed09f48478aa477a3abce2519.html",
+    "image": "../stitch-recovery/screens/57fdf63ed09f48478aa477a3abce2519/57fdf63ed09f48478aa477a3abce2519.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3111",
+    "viewport_css": "390x1158",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 780,
+      "height": 2316
+    },
+    "application_image_dimensions": {
+      "width": 780,
+      "height": 2316
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "57fdf63ed09f48478aa477a3abce2519.png",
+      "width": 780,
+      "height": 2316
+    },
+    "html_render": {
+      "file": "57fdf63ed09f48478aa477a3abce2519.html",
+      "width": 780,
+      "height": 2316
+    },
+    "mean_absolute_channel_difference": 1.259,
+    "differ_percentage": 4.325
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 780,
+    "reference_height": 2316,
+    "application_width": 780,
+    "application_height": 2316,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 1806480,
+    "identical_pixel_count": 1194110,
+    "identical_percentage": 66.101,
+    "differing_pixel_count": 612370,
+    "differing_percentage": 33.899,
+    "mean_absolute_channel_difference": 14.916,
+    "pixels_over_threshold_8": 370538,
+    "pixels_over_threshold_16": 270336,
+    "pixels_over_threshold_32": 219593,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 386,
+        "y_to": 579,
+        "mean_max_channel_difference": 50.21
+      },
+      {
+        "y_from": 193,
+        "y_to": 386,
+        "mean_max_channel_difference": 42.02
+      },
+      {
+        "y_from": 0,
+        "y_to": 193,
+        "mean_max_channel_difference": 23.31
+      },
+      {
+        "y_from": 965,
+        "y_to": 1158,
+        "mean_max_channel_difference": 19.74
+      },
+      {
+        "y_from": 1351,
+        "y_to": 1544,
+        "mean_max_channel_difference": 19.26
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/work-queue?view=approvals",
+    "doc_width": 390,
+    "doc_height": 1270,
+    "viewport_width": 390,
+    "viewport_height": 1158,
+    "has_horizontal_overflow": false,
+    "heading": "Work Queue",
+    "shell_count": 2,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

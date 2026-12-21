@@ -54,6 +54,12 @@ validation-error, save-failure and completion states. The working six-step wizar
 pre-Stitch, token-aligned styling until that frame exists; it is functional and is not restyled
 speculatively.
 
+## Category F — conflicting reference generations
+
+| Gap id | Area | Conflict | Measured evidence | Status |
+|---|---|---|---|---|
+| B5-MOB-01 | Mobile chrome | The five approved mobile frames disagree on the shared shell: heading scale is `24/32 600` in `Mobile Work Queue — Invoices` (`b82bcae9…`) and `26/34 600` in the exceptions, approvals and both reports frames; the exceptions frame carries a `Sample data` header pill; the approvals frame draws a 4-item bottom nav (Queue · Capture · Approvals · Settings) and a 74px/58px nav height against 64px elsewhere. | `docs/product-audit/visual-evidence/batch-02/MOBILE_CHROME_ATTRIBUTION.md` | Implementation keeps the 5-destination navigation and 60px header that four of five frames share. The `Sample data` pill is not rendered because the screen shows live API data. Needs one Product Owner decision on the canonical mobile heading token and the pill. |
+
 ## Batch 6 (category A — no approved reference exists)
 
 | Gap id | Area | Screen | Route | Desktop/mobile | States required | Backend contract | Blocker |

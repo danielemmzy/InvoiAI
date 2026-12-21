@@ -1,0 +1,129 @@
+{
+  "slug": "wq-invoices-mobile",
+  "family": "Work Queue",
+  "state": "Invoices — mobile",
+  "route": "/dashboard/work-queue?view=invoices",
+  "batch": "batch-02",
+  "generated_at": "2026-12-21T10:12:59.397Z",
+  "reference": {
+    "screen_id": "b82bcae928a84c7e95db4df053abbcce",
+    "html": "../stitch-recovery/screens/b82bcae928a84c7e95db4df053abbcce/b82bcae928a84c7e95db4df053abbcce.html",
+    "image": "../stitch-recovery/screens/b82bcae928a84c7e95db4df053abbcce/b82bcae928a84c7e95db4df053abbcce.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3111",
+    "viewport_css": "390x1041",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 780,
+      "height": 2082
+    },
+    "application_image_dimensions": {
+      "width": 780,
+      "height": 2082
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "b82bcae928a84c7e95db4df053abbcce.png",
+      "width": 780,
+      "height": 2082
+    },
+    "html_render": {
+      "file": "b82bcae928a84c7e95db4df053abbcce.html",
+      "width": 780,
+      "height": 2082
+    },
+    "mean_absolute_channel_difference": 1.738,
+    "differ_percentage": 4.528
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 780,
+    "reference_height": 2082,
+    "application_width": 780,
+    "application_height": 2082,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 1623960,
+    "identical_pixel_count": 1362328,
+    "identical_percentage": 83.889,
+    "differing_pixel_count": 261632,
+    "differing_percentage": 16.111,
+    "mean_absolute_channel_difference": 7.791,
+    "pixels_over_threshold_8": 161603,
+    "pixels_over_threshold_16": 141138,
+    "pixels_over_threshold_32": 110952,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 1914,
+        "y_to": 2082,
+        "mean_max_channel_difference": 18.66
+      },
+      {
+        "y_from": 1392,
+        "y_to": 1566,
+        "mean_max_channel_difference": 17.01
+      },
+      {
+        "y_from": 696,
+        "y_to": 870,
+        "mean_max_channel_difference": 12.37
+      },
+      {
+        "y_from": 522,
+        "y_to": 696,
+        "mean_max_channel_difference": 11.4
+      },
+      {
+        "y_from": 1566,
+        "y_to": 1740,
+        "mean_max_channel_difference": 11.06
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/work-queue?view=invoices",
+    "doc_width": 390,
+    "doc_height": 1350,
+    "viewport_width": 390,
+    "viewport_height": 1041,
+    "has_horizontal_overflow": false,
+    "heading": "Work Queue",
+    "shell_count": 1,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}
