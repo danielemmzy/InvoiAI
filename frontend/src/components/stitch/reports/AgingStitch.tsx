@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAPAging, useAPInvoices, useAPSummary } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
 import type { AgingBucket, APDashboardFilters } from "@/api/ap";
+import { dayLabel, money as formatMoney } from "@/lib/money";
 // The payments family already ships the verified dialog surface (focus trap,
 // Escape, focus restore, scroll lock). Reused here rather than reimplemented.
 // shortcut: it still lives under `components/stitch/payments`; extract to
@@ -40,19 +41,10 @@ const BUCKET_CARD_LABEL: Record<AgingBucket["bucket"], string> = {
 };
 const OVERDUE: Set<AgingBucket["bucket"]> = new Set(["1_30", "31_60", "61_90", "90_plus"]);
 
-function money(value: number | null | undefined, currency: string) {
-  if (value == null || Number.isNaN(Number(value))) return "—";
-  try {
-    return new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(value));
-  } catch {
-    return `${currency} ${Number(value).toLocaleString("en-GB", { maximumFractionDigits: 2 })}`;
-  }
-}
-function dateLabel(value: string | null | undefined) {
-  if (!value) return "—";
-  const d = new Date(`${value.slice(0, 10)}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-}
+// Shared formatter (`src/lib/money.ts`): an unreported currency is labelled,
+// never guessed, and dayLabel keeps plain dates on local midnight.
+const money = (value: number | null | undefined, currency?: string | null) => formatMoney(value, currency);
+const dateLabel = dayLabel;
 function validRange(f: APDashboardFilters) {
   return !f.date_from || !f.date_to || f.date_from <= f.date_to;
 }
@@ -86,7 +78,9 @@ export default function AgingStitch() {
   const overdueCount = buckets.reduce((t, b) => t + (OVERDUE.has(b.bucket) ? b.invoice_count : 0), 0);
   const current = bucketMap.get("current");
   const invoiceCount = buckets.reduce((t, b) => t + b.invoice_count, 0);
-  const currency = requestFilters.reporting_currency || currencyOptions.data?.currency || "USD";
+  // No guessed currency: when neither the request nor the service reports one,
+  // the figures render as "currency not reported".
+  const currency = requestFilters.reporting_currency || currencyOptions.data?.currency || null;
   const pct = (amount: number) => (totalOutstanding > 0 ? ((amount / totalOutstanding) * 100).toFixed(1) : "0.0");
   const activeConstraints: { label: string; value: string; clear: () => void }[] = [];
   if (filters.search) activeConstraints.push({ label: "Keyword", value: `"${filters.search}"`, clear: () => setFilters((f) => ({ ...f, search: undefined })) });

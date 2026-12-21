@@ -12,20 +12,12 @@ export const Icon = ({ name, className = "text-[18px]" }: { name: string; classN
   <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>
 );
 
-export function money(value: number | null | undefined, currency?: string | null) {
-  if (value == null || Number.isNaN(Number(value))) return "—";
-  // An unreported currency is never guessed: the authoritative number is shown
-  // and labelled as having no reported currency, instead of being stamped USD.
-  const code = (currency ?? "").trim();
-  if (!code) {
-    return `${Number(value).toLocaleString("en-GB", { maximumFractionDigits: 2 })} (currency not reported)`;
-  }
-  try {
-    return new Intl.NumberFormat("en-GB", { style: "currency", currency: code, maximumFractionDigits: 2 }).format(Number(value));
-  } catch {
-    return `${code} ${Number(value).toLocaleString("en-GB", { maximumFractionDigits: 2 })}`;
-  }
-}
+// Financial formatting has one source of truth: `src/lib/money.ts`. Payments
+// screens keep importing `money` from here so no call site changes, while the
+// AP Overview, Aging and Exceptions surfaces read the same function.
+export { money } from "@/lib/money";
+import { money as formatMoney } from "@/lib/money";
+const money = formatMoney;
 
 export function dateLabel(value: string | null | undefined) {
   if (!value) return "Not set";

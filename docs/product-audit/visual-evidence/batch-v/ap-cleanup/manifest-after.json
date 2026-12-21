@@ -1,0 +1,111 @@
+{
+  "candidate": null,
+  "source": "after capture",
+  "base": "http://127.0.0.1:3111",
+  "viewports": [
+    {
+      "key": "desktop",
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    {
+      "key": "mobile",
+      "width": 390,
+      "height": 844,
+      "dpr": 2
+    }
+  ],
+  "captured_at": "2026-12-21T15:11:47.227Z",
+  "captured_from": "production build (next start) with deterministic /api/bff/** fixtures",
+  "captures": [
+    {
+      "label": "after",
+      "tab": "ap-overview",
+      "viewport": "desktop",
+      "url": "/dashboard/ap",
+      "file": "docs/product-audit/visual-evidence/batch-v/ap-cleanup/after-ap-overview-desktop.png",
+      "docWidth": 1440,
+      "hasHorizontalOverflow": false,
+      "heading": "AP control center",
+      "errors": []
+    },
+    {
+      "label": "after",
+      "tab": "ap-aging",
+      "viewport": "desktop",
+      "url": "/dashboard/ap/aging",
+      "file": "docs/product-audit/visual-evidence/batch-v/ap-cleanup/after-ap-aging-desktop.png",
+      "docWidth": 1440,
+      "hasHorizontalOverflow": false,
+      "heading": "Aging",
+      "errors": []
+    },
+    {
+      "label": "after",
+      "tab": "ap-exceptions",
+      "viewport": "desktop",
+      "url": "/dashboard/ap/exceptions",
+      "file": "docs/product-audit/visual-evidence/batch-v/ap-cleanup/after-ap-exceptions-desktop.png",
+      "docWidth": 1440,
+      "hasHorizontalOverflow": false,
+      "heading": "Exceptions",
+      "errors": []
+    },
+    {
+      "label": "after",
+      "tab": "ap-payments",
+      "viewport": "desktop",
+      "url": "/dashboard/ap/payments",
+      "file": "docs/product-audit/visual-evidence/batch-v/ap-cleanup/after-ap-payments-desktop.png",
+      "docWidth": 1440,
+      "hasHorizontalOverflow": false,
+      "heading": "Payment Instructions & Manual Status Handoff",
+      "errors": []
+    },
+    {
+      "label": "after",
+      "tab": "ap-overview",
+      "viewport": "mobile",
+      "url": "/dashboard/ap",
+      "file": "docs/product-audit/visual-evidence/batch-v/ap-cleanup/after-ap-overview-mobile.png",
+      "docWidth": 390,
+      "hasHorizontalOverflow": false,
+      "heading": "AP control center",
+      "errors": []
+    },
+    {
+      "label": "after",
+      "tab": "ap-aging",
+      "viewport": "mobile",
+      "url": "/dashboard/ap/aging",
+      "file": "docs/product-audit/visual-evidence/batch-v/ap-cleanup/after-ap-aging-mobile.png",
+      "docWidth": 390,
+      "hasHorizontalOverflow": false,
+      "heading": "Aging",
+      "errors": []
+    },
+    {
+      "label": "after",
+      "tab": "ap-exceptions",
+      "viewport": "mobile",
+      "url": "/dashboard/ap/exceptions",
+      "file": "docs/product-audit/visual-evidence/batch-v/ap-cleanup/after-ap-exceptions-mobile.png",
+      "docWidth": 390,
+      "hasHorizontalOverflow": false,
+      "heading": "Exceptions",
+      "errors": []
+    },
+    {
+      "label": "after",
+      "tab": "ap-payments",
+      "viewport": "mobile",
+      "url": "/dashboard/ap/payments",
+      "file": "docs/product-audit/visual-evidence/batch-v/ap-cleanup/after-ap-payments-mobile.png",
+      "docWidth": 390,
+      "hasHorizontalOverflow": false,
+      "heading": "Payment Instructions & Manual Status Handoff",
+      "errors": []
+    }
+  ]
+}

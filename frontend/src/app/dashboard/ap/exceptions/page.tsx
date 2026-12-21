@@ -10,19 +10,16 @@ import { apActionMessage, canWaiveException, createAPActionGate } from "@/lib/ap
 import { buildExceptionProcessingHref } from "@/lib/apExceptionNavigation";
 import styles from "./ExceptionsPage.module.css";
 
-function money(value?: number | string | null, currency?: string | null) {
-  if (value == null || value === "") return "—";
-  const n = Number(value);
-  if (!Number.isFinite(n)) return String(value);
-  if (!currency) return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  try { return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(n); }
-  catch { return `${currency} ${n.toLocaleString()}`; }
-}
+// One shared formatter for money and dates across the AP surfaces
+// (`src/lib/money.ts`); an unreported currency is labelled, never guessed.
+import { money as formatMoney } from "@/lib/money";
+
+const money = (value?: number | string | null, currency?: string | null) => formatMoney(value, currency);
 
 function dateTime(value?: string | null) {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
 
 export default function ExceptionsPage() {

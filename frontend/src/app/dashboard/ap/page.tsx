@@ -18,12 +18,25 @@ import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
 import { useAPSummary, useAPInvoices, useTopVendors } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
 import type { APDashboardFilters, APInvoiceRow, InvoiceStatusFilter } from "@/api/ap";
+import { compactMoney, money, shortDate } from "@/lib/money";
 
-const CHART_TEAL = "#1E7E4B";
-const CHART_GOLD = "#C8922A";
-const CHART_INK = "#1A1916";
-const CHART_MUTED = "#AAA8A0";
-const PIE_COLORS = ["#1A1916", "#C8922A", "#8B6420", "#D8CFBB", "#6B6860"];
+/**
+ * Chart colours are semantic tokens, never literals: the theme layer
+ * (`src/styles/design-tokens.css`) owns every colour this screen draws, so the
+ * charts follow the same blue-and-white system as the rest of the product.
+ */
+const CHART_ACCENT = "var(--accent-primary)";
+const CHART_SECONDARY = "var(--ink-secondary)";
+const CHART_GRID = "var(--border-subtle)";
+const CHART_BAR = "var(--surface-sunken)";
+const CHART_TOOLTIP = "var(--surface-raised)";
+const CHART_SERIES = [
+  "var(--accent-primary)",
+  "var(--ink-secondary)",
+  "var(--accent-hover)",
+  "var(--border-strong)",
+  "var(--ink-primary)",
+];
 
 const STATUS_OPTIONS: { value: InvoiceStatusFilter | ""; label: string }[] = [
   { value: "", label: "All statuses" },
@@ -44,21 +57,13 @@ const PRIORITY_OPTIONS = [
   { value: "low", label: "Low" },
 ];
 
-function money(n: number | null | undefined, currency = "USD") {
-  if (n === null || n === undefined) return "—";
-  try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
-  } catch {
-    return `$${Math.round(n).toLocaleString()}`;
-  }
+/** Amounts render through the shared formatter; an unreported currency is
+ *  labelled, never guessed as USD (see `src/lib/money.ts`). */
+function amount(n: number | null | undefined, currency?: string | null) {
+  return money(n, currency, { maximumFractionDigits: 0 });
 }
 
-function fmtDate(d: string | null | undefined) {
-  if (!d) return "—";
-  const date = new Date(d);
-  if (Number.isNaN(date.getTime())) return d;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
+const fmtDate = shortDate;
 
 const emptyFilters: APDashboardFilters = {};
 
@@ -145,9 +150,9 @@ export default function APDashboardPage() {
         <select className="ap-filter-select" value={filters.priority ?? ""} onChange={(e) => updateFilter("priority", e.target.value as APDashboardFilters["priority"])}>
           {PRIORITY_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <select className="ap-filter-select ap-currency-select" value={filters.reporting_currency ?? activeWorkspace?.currency?.toUpperCase() ?? "USD"} onChange={(e) => updateFilter("reporting_currency", e.target.value)} aria-label="Reporting currency">
+        <select className="ap-filter-select ap-currency-select" value={filters.reporting_currency ?? activeWorkspace?.currency?.toUpperCase() ?? ""} onChange={(e) => updateFilter("reporting_currency", e.target.value)} aria-label="Reporting currency">
           <option value="">Workspace currency</option>
-          {Array.from(new Set([activeWorkspace?.currency?.toUpperCase(), "USD", "EUR", "GBP", "NGN", ...(summary.data?.by_currency?.map((x) => x.currency) ?? [])].filter(Boolean) as string[])).map((currency) => (
+          {Array.from(new Set([activeWorkspace?.currency?.toUpperCase(), ...(summary.data?.by_currency?.map((x) => x.currency) ?? [])].filter(Boolean) as string[])).map((currency) => (
             <option key={currency} value={currency}>{currency} · Reporting</option>
           ))}
         </select>
@@ -170,12 +175,12 @@ export default function APDashboardPage() {
         <PageError title="Couldn't load AP totals" onRetry={summary.refetch} />
       ) : (
         <div className="ap-metric-grid">
-          <ApMetric icon={<Building2 />} label="Total vendors" value={summary.data?.total_vendors ?? 0} />
-          <ApMetric icon={<Building2 />} label="Open vendors" value={summary.data?.open_vendors ?? 0} tone="warn" />
-          <ApMetric icon={<FileStack />} label="Total invoices" value={summary.data?.total_invoices ?? 0} />
-          <ApMetric icon={<FileStack />} label="Open invoices" value={summary.data?.open_invoices ?? 0} tone="warn" />
-          <ApMetric icon={<Wallet />} label="Total billed / paid" value={money(summary.data?.total_amount, summary.data?.currency)} sub={`${money(summary.data?.total_paid, summary.data?.currency)} paid`} />
-          <ApMetric icon={<Clock3 />} label="Open amount" value={money(summary.data?.open_amount, summary.data?.currency)} sub={summary.data?.overdue_amount ? `${money(summary.data.overdue_amount, summary.data.currency)} overdue` : undefined} tone={summary.data?.overdue_amount ? "danger" : undefined} />
+          <ApMetric icon={<Building2 />} label="Total vendors" value={summary.data?.total_vendors ?? "—"} />
+          <ApMetric icon={<Building2 />} label="Open vendors" value={summary.data?.open_vendors ?? "—"} tone="warn" />
+          <ApMetric icon={<FileStack />} label="Total invoices" value={summary.data?.total_invoices ?? "—"} />
+          <ApMetric icon={<FileStack />} label="Open invoices" value={summary.data?.open_invoices ?? "—"} tone="warn" />
+          <ApMetric icon={<Wallet />} label="Total billed / paid" value={amount(summary.data?.total_amount, summary.data?.currency)} sub={`${amount(summary.data?.total_paid, summary.data?.currency)} paid`} />
+          <ApMetric icon={<Clock3 />} label="Open amount" value={amount(summary.data?.open_amount, summary.data?.currency)} sub={summary.data?.overdue_amount ? `${amount(summary.data.overdue_amount, summary.data.currency)} overdue` : undefined} tone={summary.data?.overdue_amount ? "danger" : undefined} />
         </div>
       )}
 
@@ -197,12 +202,12 @@ export default function APDashboardPage() {
           ) : (
             <ResponsiveContainer width="100%" height={240}>
               <ComposedChart data={summary.data.payables_by_month} margin={{ left: -12, right: 8, top: 8 }}>
-                <CartesianGrid stroke="#E2DDD4" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: CHART_MUTED }} axisLine={{ stroke: "#E2DDD4" }} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: CHART_MUTED }} axisLine={false} tickLine={false} width={54} tickFormatter={(v) => `$${Math.round(v / 1000)}k`} />
-                <Tooltip contentStyle={{ borderRadius: 10, border: "0.5px solid #E2DDD4", fontSize: 12 }} formatter={(v: number) => money(v)} />
-                <Bar dataKey="billed" name="Billed" fill="#EFE4CC" radius={[4, 4, 0, 0]} barSize={18} />
-                <Line type="monotone" dataKey="paid" name="Paid" stroke={CHART_TEAL} strokeWidth={2} dot={{ r: 3, fill: CHART_TEAL }} />
+                <CartesianGrid stroke={CHART_GRID} vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: CHART_SECONDARY }} axisLine={{ stroke: CHART_GRID }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: CHART_SECONDARY }} axisLine={false} tickLine={false} width={54} tickFormatter={(v) => compactMoney(v, summary.data?.currency)} />
+                <Tooltip contentStyle={{ borderRadius: 10, border: `0.5px solid ${CHART_GRID}`, background: CHART_TOOLTIP, fontSize: 12 }} formatter={(v: number) => amount(v, summary.data?.currency)} />
+                <Bar dataKey="billed" name="Billed" fill={CHART_BAR} radius={[4, 4, 0, 0]} barSize={18} />
+                <Line type="monotone" dataKey="paid" name="Paid" stroke={CHART_ACCENT} strokeWidth={2} dot={{ r: 3, fill: CHART_ACCENT }} />
               </ComposedChart>
             </ResponsiveContainer>
           )}
@@ -221,11 +226,11 @@ export default function APDashboardPage() {
           ) : (
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={summary.data?.payable_turnover_trend ?? []} margin={{ left: -20, right: 8, top: 8 }}>
-                <CartesianGrid stroke="#E2DDD4" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 10, fill: CHART_MUTED }} axisLine={{ stroke: "#E2DDD4" }} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: CHART_MUTED }} axisLine={false} tickLine={false} width={30} />
-                <Tooltip contentStyle={{ borderRadius: 10, border: "0.5px solid #E2DDD4", fontSize: 12 }} />
-                <Line type="monotone" dataKey="days" stroke={CHART_GOLD} strokeWidth={2} dot={{ r: 3, fill: CHART_GOLD }} />
+                <CartesianGrid stroke={CHART_GRID} vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 10, fill: CHART_SECONDARY }} axisLine={{ stroke: CHART_GRID }} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: CHART_SECONDARY }} axisLine={false} tickLine={false} width={30} />
+                <Tooltip contentStyle={{ borderRadius: 10, border: `0.5px solid ${CHART_GRID}`, background: CHART_TOOLTIP, fontSize: 12 }} />
+                <Line type="monotone" dataKey="days" stroke={CHART_ACCENT} strokeWidth={2} dot={{ r: 3, fill: CHART_ACCENT }} />
               </LineChart>
             </ResponsiveContainer>
           )}
@@ -247,10 +252,10 @@ export default function APDashboardPage() {
               <PieChart>
                 <Pie data={summary.data.by_currency} dataKey="amount" nameKey="currency" innerRadius={52} outerRadius={78} paddingAngle={2}>
                   {summary.data.by_currency.map((entry, i) => (
-                    <Cell key={entry.currency} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                    <Cell key={entry.currency} fill={CHART_SERIES[i % CHART_SERIES.length]} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ borderRadius: 10, border: "0.5px solid #E2DDD4", fontSize: 12 }} formatter={(v: number, n) => [money(v), n]} />
+                <Tooltip contentStyle={{ borderRadius: 10, border: `0.5px solid ${CHART_GRID}`, background: CHART_TOOLTIP, fontSize: 12 }} formatter={(v: number, n) => [amount(v, String(n)), String(n)]} />
               </PieChart>
             </ResponsiveContainer>
           )}
@@ -298,7 +303,7 @@ export default function APDashboardPage() {
             <h2>Open invoices</h2>
             <p>Click any row for a quick preview before you approve it.</p>
           </div>
-          <div className="muted">{invoices.data?.total ?? 0} matching</div>
+          <div className="muted">{invoices.data?.total ?? "—"} matching</div>
         </div>
 
         {invoices.isLoading ? (
