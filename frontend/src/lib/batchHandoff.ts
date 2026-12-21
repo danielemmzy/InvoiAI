@@ -297,3 +297,265 @@ export function writePendingHandoffs(
     // Storage is continuity only; the status readback stays authoritative without it.
   }
 }
+
+// ════════════════════════════════════════════════════════════════
+// The one hand-off lifecycle
+//
+// Both batch surfaces (diagnostics and the batch console) drive the AP hand-off
+// through `runHandoff` below. The rules it enforces, in order:
+//
+//   1. the attempt is *recorded before it is dispatched*, so a reload, navigation
+//      or workspace switch while the request is in flight cannot lose the fact
+//      that an operation may have reached the server;
+//   2. the record is only cleared by an authoritative answer — a confirmed or
+//      queued hand-off, a documented refusal, or a status read that proves
+//      non-admission *after* the request could still have been committing;
+//   3. a lost answer is never re-sent: the readback decides what the server holds;
+//   4. a late response for workspace A never touches workspace B's state.
+//
+// The record is continuity, not a financial record: it says "an attempt exists",
+// never what the server did with it.
+// ════════════════════════════════════════════════════════════════
+
+/** One recorded, unresolved attempt. `startedAt` is when the request was dispatched. */
+export interface PendingRecord {
+  documentId: string;
+  startedAt: number;
+}
+
+/**
+ * Storage port for pending attempts. `write` returns `false` when the browser refuses storage
+ * (private mode, quota, blocked cookies), so callers can say "this attempt is not recorded"
+ * instead of promising recovery they cannot give.
+ */
+export interface HandoffStore {
+  read(workspaceId: string): PendingRecord[];
+  write(workspaceId: string, records: readonly PendingRecord[]): boolean;
+}
+
+const PENDING_KEY_PREFIX = "invoiai.handoff.pending:";
+
+function storage(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Normalises a stored payload. The current format is `[{documentId, startedAt}]`; a legacy array
+ * of ids is still understood, so an upgrade never silently drops an unresolved attempt.
+ */
+function parseRecords(raw: string | null): PendingRecord[] {
+  if (!raw) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const records: PendingRecord[] = [];
+  for (const entry of parsed) {
+    if (typeof entry === "string") records.push({ documentId: entry, startedAt: 0 });
+    else if (entry && typeof entry === "object") {
+      const record = entry as Partial<PendingRecord>;
+      if (typeof record.documentId === "string" && record.documentId) {
+        records.push({
+          documentId: record.documentId,
+          startedAt: typeof record.startedAt === "number" ? record.startedAt : 0,
+        });
+      }
+    }
+  }
+  return records;
+}
+
+/** Session-backed store, workspace scoped so a marker cannot cross tenants. */
+export const sessionHandoffStore: HandoffStore = {
+  read(workspaceId) {
+    if (!workspaceId) return [];
+    const box = storage();
+    if (!box) return [];
+    try {
+      return parseRecords(box.getItem(PENDING_KEY_PREFIX + workspaceId));
+    } catch {
+      return [];
+    }
+  },
+  write(workspaceId, records) {
+    if (!workspaceId) return false;
+    const box = storage();
+    if (!box) return false;
+    try {
+      const key = PENDING_KEY_PREFIX + workspaceId;
+      const unique = new Map<string, PendingRecord>();
+      for (const record of records) {
+        const previous = unique.get(record.documentId);
+        // Keep the earliest dispatch time: the settle window is about the original request.
+        unique.set(
+          record.documentId,
+          previous && previous.startedAt <= record.startedAt ? previous : record,
+        );
+      }
+      if (unique.size === 0) box.removeItem(key);
+      else box.setItem(key, JSON.stringify([...unique.values()]));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+};
+
+export interface HandoffRunDeps {
+  /** Workspace the attempts belong to. Captured once; never re-read mid-run. */
+  workspaceId: string;
+  prepare: (documentId: string) => Promise<unknown>;
+  readStatus: (documentId: string) => Promise<unknown>;
+  store?: HandoffStore;
+  /** Clock, injectable so the settle window is testable. */
+  now?: () => number;
+  /**
+   * How long after dispatch a "not admitted" read stays inconclusive. A request that may still be
+   * committing must not be called safe to replay.
+   */
+  settleWindowMs?: number;
+  /** False once the user switched workspace: late results must not reach the new workspace. */
+  isWorkspaceCurrent?: () => boolean;
+  /** Progressive reporting for the surface that started the run. */
+  onOutcome?: (documentId: string, outcome: HandoffOutcome) => void;
+}
+
+export interface HandoffRunResult {
+  outcomes: Record<string, HandoffOutcome>;
+  /** False when an attempt could not be recorded: recovery after a reload is not guaranteed. */
+  storageReliable: boolean;
+  /** True when the workspace changed mid-run and late results were not applied to the surface. */
+  crossWorkspace: boolean;
+}
+
+const DEFAULT_SETTLE_WINDOW_MS = 30_000;
+
+/**
+ * Resolves one dispatched attempt.
+ *
+ * `prepare` already answered (or threw): either that answer settles the document, or the
+ * authoritative read does. A `not_admitted` read only counts once the settle window has passed,
+ * because a request dispatched moments ago may still be applying.
+ */
+async function settleAttempt(
+  outcome: HandoffOutcome,
+  record: PendingRecord,
+  deps: { readStatus: (documentId: string) => Promise<unknown>; now: () => number; settleWindowMs: number },
+): Promise<HandoffOutcome> {
+  if (outcome === "confirmed" || outcome === "queued" || outcome === "refused") return outcome;
+  const check = await reconcileApAdmission(() => deps.readStatus(record.documentId));
+  const resolved = outcomeFromAdmission(check);
+  if (resolved !== "not_admitted") return resolved;
+  // Non-admission is only safe to act on once the original request can no longer commit.
+  const settled = deps.now() - (record.startedAt || 0) >= deps.settleWindowMs;
+  return settled ? "not_admitted" : "uncertain";
+}
+
+function uniqueIds(ids: readonly string[]): string[] {
+  return [...new Set(ids.filter((id): id is string => typeof id === "string" && id.length > 0))];
+}
+
+/**
+ * Runs one hand-off attempt for every id, in order, recording each attempt before dispatching it.
+ * An id is dispatched at most once per run, so a run can never duplicate a hand-off.
+ */
+export async function runHandoff(
+  documentIds: readonly string[],
+  deps: HandoffRunDeps,
+): Promise<HandoffRunResult> {
+  const store = deps.store ?? sessionHandoffStore;
+  const now = deps.now ?? (() => Date.now());
+  const settleWindowMs = deps.settleWindowMs ?? DEFAULT_SETTLE_WINDOW_MS;
+  const workspaceId = deps.workspaceId;
+  const outcomes: Record<string, HandoffOutcome> = {};
+  let storageReliable = true;
+  let crossWorkspace = false;
+
+  const current = () => (deps.isWorkspaceCurrent ? deps.isWorkspaceCurrent() : true);
+  const report = (documentId: string, outcome: HandoffOutcome) => {
+    outcomes[documentId] = outcome;
+    if (current()) deps.onOutcome?.(documentId, outcome);
+    else crossWorkspace = true;
+  };
+
+  const pending = new Map<string, PendingRecord>(
+    store.read(workspaceId).map((record) => [record.documentId, record] as const),
+  );
+  const flushPending = () => {
+    if (!store.write(workspaceId, [...pending.values()])) storageReliable = false;
+  };
+  const resolve = (documentId: string) => {
+    if (!pending.delete(documentId)) return;
+    flushPending();
+  };
+
+  for (const documentId of uniqueIds(documentIds)) {
+    // 1. Record before dispatch. If storage refuses, the attempt still runs — the surface is told
+    //    that recovery after a reload is not guaranteed, and nothing claims otherwise.
+    const record: PendingRecord = { documentId, startedAt: now() };
+    pending.set(documentId, record);
+    flushPending();
+
+    let outcome: HandoffOutcome;
+    try {
+      const verdict = interpretPrepareResponse(await deps.prepare(documentId));
+      // `needs_readback` (nothing queued) and `unknown` (a body this build cannot read) are both
+      // unsettled: the authoritative read decides, and neither is ever treated as success.
+      outcome =
+        verdict === "confirmed" || verdict === "queued"
+          ? verdict
+          : verdict === "needs_readback"
+            ? "uncertain"
+            : "uncertain";
+    } catch (error: unknown) {
+      outcome = classifyHandoffError(error);
+    }
+
+    const settled = await settleAttempt(outcome, record, { readStatus: deps.readStatus, now, settleWindowMs });
+    report(documentId, settled);
+    if (settled !== "uncertain") resolve(documentId);
+  }
+
+  return { outcomes, storageReliable, crossWorkspace };
+}
+
+/**
+ * Read-only reconciliation of attempts left unresolved by an earlier run (reload, navigation,
+ * workspace switch, crash). It never dispatches a request, so it cannot duplicate a hand-off.
+ */
+export async function reconcilePendingHandoffs(
+  deps: Omit<HandoffRunDeps, "prepare"> & { documentIds?: readonly string[] },
+): Promise<HandoffRunResult> {
+  const store = deps.store ?? sessionHandoffStore;
+  const now = deps.now ?? (() => Date.now());
+  const settleWindowMs = deps.settleWindowMs ?? DEFAULT_SETTLE_WINDOW_MS;
+  const workspaceId = deps.workspaceId;
+  const outcomes: Record<string, HandoffOutcome> = {};
+  let storageReliable = true;
+  let crossWorkspace = false;
+
+  const current = () => (deps.isWorkspaceCurrent ? deps.isWorkspaceCurrent() : true);
+  const records = store.read(workspaceId);
+  const filter = deps.documentIds ? new Set(uniqueIds(deps.documentIds)) : null;
+  const remaining = new Map(records.map((record) => [record.documentId, record] as const));
+
+  for (const record of records) {
+    if (filter && !filter.has(record.documentId)) continue;
+    const settled = await settleAttempt("uncertain", record, { readStatus: deps.readStatus, now, settleWindowMs });
+    outcomes[record.documentId] = settled;
+    if (settled !== "uncertain") remaining.delete(record.documentId);
+    if (current()) deps.onOutcome?.(record.documentId, settled);
+    else crossWorkspace = true;
+  }
+
+  if (!store.write(workspaceId, [...remaining.values()])) storageReliable = false;
+  return { outcomes, storageReliable, crossWorkspace };
+}
