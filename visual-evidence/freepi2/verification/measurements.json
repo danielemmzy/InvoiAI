@@ -136,8 +136,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -292,8 +292,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -450,8 +450,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -606,8 +606,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -762,8 +762,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -918,8 +918,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1074,8 +1074,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1234,8 +1234,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1390,8 +1390,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1546,8 +1546,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1702,8 +1702,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -1858,8 +1858,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2014,8 +2014,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2170,8 +2170,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2327,8 +2327,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2483,8 +2483,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2639,8 +2639,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2796,8 +2796,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -2953,8 +2953,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3113,8 +3113,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3272,8 +3272,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3431,8 +3431,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3587,8 +3587,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3743,8 +3743,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -3899,8 +3899,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4056,8 +4056,8 @@
       "reference_black_padding_percent": 0.01
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4212,8 +4212,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4369,8 +4369,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4525,8 +4525,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4682,8 +4682,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4839,8 +4839,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -4995,8 +4995,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5200,8 +5200,8 @@
       "reference_black_padding_percent": 14.84
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5358,8 +5358,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5564,8 +5564,8 @@
       "reference_black_padding_percent": 17.88
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5722,8 +5722,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -5878,8 +5878,8 @@
       "reference_black_padding_percent": 0.01
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -6034,8 +6034,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -6190,8 +6190,8 @@
       "reference_black_padding_percent": 0
     },
     "provenance": {
-      "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-      "candidate_worktree_dirty_at_capture": false,
+      "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+      "candidate_worktree_dirty_at_capture": true,
       "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
       "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
       "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",

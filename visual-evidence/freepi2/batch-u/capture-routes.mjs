@@ -48,6 +48,32 @@ const ROUTES = [
   { slug: "team", route: "/dashboard/settings/organization-access" },
   { slug: "billing", route: "/dashboard/billing" },
   { slug: "integrations", route: "/integrations" },
+
+  // The remaining authenticated routes. They have no Stitch frame of their own
+  // (AP sub-pages, settings sub-pages, personal finance, batch intake, document
+  // workbench), so their evidence question is different: does the page still
+  // render correctly inside the one shell, with no double padding, no second
+  // chrome and no overflow? Captured so the Product Owner can see them.
+  { slug: "ap-aging", route: "/dashboard/ap/aging" },
+  { slug: "ap-payments", route: "/dashboard/ap/payments" },
+  { slug: "ap-reconciliation", route: "/dashboard/ap/reconciliation" },
+  { slug: "batch-upload", route: "/dashboard/upload/batch" },
+  { slug: "batch-diagnostics", route: "/dashboard/upload/batch/diagnostics" },
+  { slug: "intake-exceptions", route: "/dashboard/upload/exceptions" },
+  { slug: "document-workbench", route: "/dashboard/document/doc-1" },
+  { slug: "document-manual-keying", route: "/dashboard/document/doc-1/manual" },
+  { slug: "document-ap-processing", route: "/dashboard/document/doc-1/ap-processing" },
+  { slug: "settings-accounting", route: "/dashboard/settings/accounting" },
+  { slug: "settings-ap-rules", route: "/dashboard/settings/ap-rules" },
+  { slug: "settings-intake", route: "/dashboard/settings/intake" },
+  { slug: "personal-overview", route: "/dashboard/personal" },
+  { slug: "personal-income", route: "/dashboard/personal/income" },
+  { slug: "personal-expenses", route: "/dashboard/personal/expenses" },
+  { slug: "personal-budget", route: "/dashboard/personal/budget" },
+  { slug: "personal-bills", route: "/dashboard/personal/bills" },
+  { slug: "personal-goals", route: "/dashboard/personal/goals" },
+  { slug: "personal-accounts", route: "/dashboard/personal/accounts" },
+  { slug: "personal-import", route: "/dashboard/personal/import" },
 ];
 
 const MOBILE_ROUTES = [

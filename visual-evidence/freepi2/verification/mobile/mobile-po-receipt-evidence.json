@@ -6,8 +6,8 @@
   "stitch_screen_id": "6395ac6ea46842d4b89c6a6934fe545d",
   "stitch_title": "Mobile Purchase Order — Receipt Evidence",
   "provenance": {
-    "candidate_source_commit": "fc4df1bab29fcbd1c1a96f2480b8889e8b711936",
-    "candidate_worktree_dirty_at_capture": false,
+    "candidate_source_commit": "3dee68bd15bc57003e939750f3633aa47224fce9",
+    "candidate_worktree_dirty_at_capture": true,
     "reference_base_commit": "3ee14366a4905aaffa0634b9532ea26c59951dbd",
     "reference_manifest_path": "docs/product-audit/visual-evidence/stitch-manifest.json",
     "recovered_manifest_path": "/home/developer/stitch-recovery/manifest.json",
@@ -37,7 +37,7 @@
     "first_heading": "Purchase Order",
     "chromium_version": "159.0.8154.6",
     "playwright_version": "1.65.2",
-    "captured_at_utc": "2026-12-21T09:31:12.943Z"
+    "captured_at_utc": "2026-12-21T10:02:09.911Z"
   },
   "console_errors": [],
   "discrepancies": [

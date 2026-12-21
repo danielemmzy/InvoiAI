@@ -1,0 +1,625 @@
+{
+  "label": "after-full",
+  "base": "http://127.0.0.1:3100",
+  "viewport": {
+    "desktop": "1440x900@2",
+    "mobile": "390x844@2"
+  },
+  "rows": [
+    {
+      "slug": "work-queue",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/work-queue.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Work Queue"
+    },
+    {
+      "slug": "overview",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/overview.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "invoices",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/invoices.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "AP control center"
+    },
+    {
+      "slug": "exceptions",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/exceptions.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Exceptions"
+    },
+    {
+      "slug": "approvals",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/approvals.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Approvals"
+    },
+    {
+      "slug": "suppliers-directory",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/suppliers-directory.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "supplier-profile",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/supplier-profile.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Apex Industrial Supply Co."
+    },
+    {
+      "slug": "supplier-statement-reconciliation",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/supplier-statement-reconciliation.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "add-supplier-modal",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/add-supplier-modal.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "po-hub",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/po-hub.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Purchase Orders & Receipts Evidence"
+    },
+    {
+      "slug": "po-detail",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/po-detail.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Purchase Order"
+    },
+    {
+      "slug": "goods-receipt-register",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/goods-receipt-register.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Goods Receipts Register (GRNs)"
+    },
+    {
+      "slug": "document-intake",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/document-intake.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Invoice Intake Hub"
+    },
+    {
+      "slug": "documents-history",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/documents-history.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Invoice History"
+    },
+    {
+      "slug": "reports-insights",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/reports-insights.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "AP insights"
+    },
+    {
+      "slug": "settings",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/settings.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Settings center"
+    },
+    {
+      "slug": "team",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/team.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "billing",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/billing.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Billing & Usage"
+    },
+    {
+      "slug": "integrations",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/integrations.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Integrations"
+    },
+    {
+      "slug": "ap-aging",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/ap-aging.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Aging analysis"
+    },
+    {
+      "slug": "ap-payments",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/ap-payments.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Payment visibility"
+    },
+    {
+      "slug": "ap-reconciliation",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/ap-reconciliation.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Reconciliation inbox"
+    },
+    {
+      "slug": "batch-upload",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/batch-upload.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "batch-diagnostics",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/batch-diagnostics.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "intake-exceptions",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/intake-exceptions.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Invoice Intake — Ingestion Quarantine & Dead-Letter Queue"
+    },
+    {
+      "slug": "document-workbench",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/document-workbench.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Document answer could not be read"
+    },
+    {
+      "slug": "document-manual-keying",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/document-manual-keying.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Manual Key-From-Image Extraction Workbench"
+    },
+    {
+      "slug": "document-ap-processing",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/document-ap-processing.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "This page could not be displayed"
+    },
+    {
+      "slug": "settings-accounting",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/settings-accounting.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Chart of accounts"
+    },
+    {
+      "slug": "settings-ap-rules",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/settings-ap-rules.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "settings-intake",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/settings-intake.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": "Invoice Intake & Email Forwarding Settings"
+    },
+    {
+      "slug": "personal-overview",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/personal-overview.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "personal-income",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/personal-income.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "personal-expenses",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/personal-expenses.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "personal-budget",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/personal-budget.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "personal-bills",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/personal-bills.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "personal-goals",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/personal-goals.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "personal-accounts",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/personal-accounts.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "personal-import",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch-u/after-full/desktop/personal-import.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 288,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "mobile-suppliers-directory",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch-u/after-full/mobile/mobile-suppliers-directory.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "mobile-po-detail",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch-u/after-full/mobile/mobile-po-detail.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Purchase Order"
+    }
+  ]
+}
