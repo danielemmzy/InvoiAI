@@ -2,7 +2,7 @@
 
 **Owner:** FreePi 2 (supplier management, purchase orders, goods receipts, matching surfaces)  
 **Branch:** `feat/stitch-supplier-procurement-freepi2`  
-**Implemented source commit:** `299a83e0d736ee88bd76dace2803e3545aa066e4` (clean at capture; `candidate_worktree_dirty_at_capture=false`)  
+**Implemented source commit:** `ae4bd8e704a2c56388213ba544812761671f5606` (Batch U — single canonical application shell; clean at capture, `candidate_worktree_dirty_at_capture=false`). Earlier candidate `299a83e0…` (Batch T structural correctness) and `fc4df1b` (shell migration) are historical credit, not superseded claims.  
 **Base / reference manifest commit:** `3ee14366a4905aaffa0634b9532ea26c59951dbd`  
 **Stitch project:** `2880789520122948086`; recovered package `/home/developer/stitch-recovery`; manifest `docs/product-audit/visual-evidence/stitch-manifest.json`  
 **Allocated design objects:** 73 across 38 canonical titles (05 Supplier Profile: 30 objects / 10 titles × 3 generations; 06 Purchase Order Detail: 28 objects / 14 titles × 2 generations; legacy directory/modals/mobile: 15 objects / 14 titles, including 2 alternate PO-evidence generations). Enumerated directly from the recovered manifest, not assumed from the historical 82-screen inventory.
@@ -188,6 +188,36 @@ Candidate under review: the Batch T commit on `feat/stitch-supplier-procurement-
 - GRN register: match status is not returned by `GET /ap/matching/receipts/{po}`, so confirmed receipts are labelled **Verified** rather than the reference's Matched/Partial/Discrepancy; the scope chip and footnote state the 10-recent-PO boundary.
 - PO hub: `250d52fd` (3-card KPI strip + table/inspector) is implemented; the alternate `94ceef3a` structure (4 KPI cards + tab bar) remains MD-03, a product decision.
 - Reference-only affordances with no approved endpoint (bulk-select column, packing-slip attachments, field-level confidence, worker telemetry) stay labelled unavailable rather than simulated.
+
+## Batch U — one canonical application shell (disposition)
+
+Candidate under review: `fc4df1b` (implementation) with evidence re-measured at `ae4bd8e`. The change is structural: it removes a second application shell from the rendering path and mounts FreePi 1's approved `StitchShell` once per layout. Page content, data hooks, permissions, financial rules and workflow states are unchanged.
+
+| Finding | Class | Disposition | Verification |
+| --- | --- | --- | --- |
+| Two application shells in one customer frontend | **Product defect (fixed)** | Every ordinary authenticated route wrapped its content in the legacy `components/layout/DashboardLayout` (220/240px collapsible rail, its own topbar, its own workspace dropdown, its own mobile drawer and bottom nav); `document/[id]` nested it twice, and Work Queue alone rendered the approved canonical shell. All 36 owned authenticated routes now render inside one `StitchShell` mounted by `app/dashboard/layout.tsx` / `app/integrations/layout.tsx`, and no page imports a shell. | `tests/e2e/shell-consistency.spec.ts` 19/19 on the production build: every route has exactly one `aside[aria-label="Primary navigation"]`, one `header.sk-topbar`, one mobile nav and one `.sk-content.dash-body`, zero legacy `.dash-layout`/`.sidebar`/`.dash-topbar`/`.dash-main` nodes, and exactly one current destination with the token-backed active class; the rail DOM node survives a five-hop cross-module journey (the shell never remounts, so page state is not destroyed by navigation). |
+| Workspace switcher was decorative in the canonical shell | **Product defect (fixed)** | The adopted `Sidebar` declared `onSwitchWorkspace` but nothing forwarded it, so the workspace block could not switch workspace. `ShellWorkspacePicker` binds the canonical workspace block and the mobile drawer to the real `useSwitchWorkspace` (cancels in-flight queries, clears the cache, hard-navigates to `/dashboard`), and restores focus to the control that opened it. | `shell-consistency.spec.ts` "workspace switching is a real, isolated action inside the shell": the dialog lists both workspaces, Escape closes it and returns focus to the trigger, and choosing another workspace persists `shell-ws-2` as the active workspace. |
+| Mobile navigation drawer was a `role="dialog"` with no Escape, focus or scroll handling | **Product defect (fixed)** | The canonical `MobileNavDrawer` now dismisses on Escape, moves focus in on open, restores focus to the opener, locks body scroll and exposes `aria-modal`. | `shell-consistency.spec.ts` mobile test: five bottom-nav destinations, no sixth invented for a route outside that set, the drawer marks `aria-current` on the current destination, Escape/close dismisses it, and there is no horizontal overflow at 390px. |
+| Personal workspaces had no shell destinations | **Product defect (fixed)** | A personal workspace would render the AP navigation, whose every destination is a 403 for it. Additive `PERSONAL_NAV_GROUPS`/`PERSONAL_MOBILE_NAV` and `navGroupsFor()` give the same shell its personal destinations (Income, Expenses, Budget, Bills, Goals, Accounts, Import) and drop the AP workflow groups. | `shell-consistency.spec.ts` personal test: Income is present, Work Queue is absent, and Overview is the single current destination. |
+| Rail counters and the ERP pill assumed API envelope shapes | **Product defect (fixed)** | The shell renders on every route, so a page-specific payload shape must not be able to crash the chrome (`exceptions.data?.page.total` threw when `data` existed without `page`). Reads are now defensive, personal workspaces hide AP counters rather than showing fabricated zeros, and the ERP pill shows only an active integration. | `tsc` 0 + all 80 Playwright tests render the shell across the route set without a chrome error. |
+| Lanes could not run reliably against a compiled build | **Verification defect (fixed)** | One dev-server worker compiling all 36 authenticated routes runs out of memory mid-run, which surfaced as `ERR_EMPTY_RESPONSE`/`ERR_CONNECTION_REFUSED` and looked like test failures. `playwright.config.ts` now accepts `PW_WEBSERVER`, so the same lanes run against `next start` on the production build. | Full lane re-run green on the production build (80/80) and on the Hermes lane (32/32). |
+
+### Batch U verification at `ae4bd8e`
+
+- `npx tsc --noEmit` exit 0; `npm run lint` exit 0 (0 errors, 43 warnings); `node --test` **90/90**; `rm -rf .next && npm run build` exit 0 (44 routes).
+- Playwright main lane **80/80** and Hermes lane **32/32** on the production build (`PW_WEBSERVER="npx next start -H 127.0.0.1 -p 3100"`).
+- Fixture functional harness **14/14**; all 39 Stitch frames re-measured at the candidate with `dirty=false`.
+- Console errors are absent except the deliberate 403/404/500 fixtures in the denied / not-found / failure states.
+
+### Measured effect of adopting the canonical shell
+
+Owned page content is unchanged or slightly better (match≤32: supplier/procurement and Hermes frames +0.00…+0.50, e.g. `suppliers-directory` 93.25 → 93.75, `grns-register` 75.72 → 75.83, `mobile-supplier-overview` exact 78.89 → 86.53). The s05/s06 supplier-profile and goods-receipt frames lose 0.0–1.7 points of frame similarity (match≤32 94.8…98.8) and more exact-pixel identity because the canonical rail carries the four FreePi 2-owned destinations the reference frame does not draw (Document Intake, Documents, Integrations, Billing & Usage) and the workspace identity differs. That is a shell-region delta owned by FreePi 1's canonical design, not a page-content regression; the page-content metrics that measure this agent's ownership are unchanged.
+
+### Batch U dependencies and boundaries
+
+- The adopted shell files (`StitchShell`, `Sidebar`, `TopBar`, `MobileChrome`, `nav`, `shellIdentity`, `app/stitch.css`) are FreePi 1's, taken verbatim from `7c10549`; every FreePi 2 extension is additive and recorded in `docs/engineering/BATCH_U_SHELL_MIGRATION_REGISTER.md` for FreePi 1's review.
+- `components/layout/DashboardLayout.tsx`, `ContextualBackButton.tsx` and `layout/WorkspaceSwitcher.tsx` are no longer rendered; they are kept in the tree for one batch so FreePi 1 can confirm no shared route depends on them, then deleted in the shared-foundation cleanup.
+- Design authority is unchanged: MD-01 (mobile 03 reference), MD-02/MD-03 (alternate generations, PO hub structure), DEP-01 (organisation-wide GRN listing) and MV-01/MV-02 (authorized staging E2E) remain external blockers.
 
 ## Published evidence & reproduction
 
