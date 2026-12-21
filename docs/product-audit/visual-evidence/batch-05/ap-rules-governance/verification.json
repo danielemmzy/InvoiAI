@@ -1,0 +1,129 @@
+{
+  "slug": "ap-rules-governance",
+  "family": "Settings",
+  "state": "AP rules, approval limits & governance",
+  "route": "/dashboard/settings/ap-rules",
+  "batch": "batch-05",
+  "generated_at": "2026-12-21T06:52:53.074Z",
+  "reference": {
+    "screen_id": "58dc1bc158f8454c991e0c8b65f30099",
+    "html": "../stitch-recovery/screens/58dc1bc158f8454c991e0c8b65f30099/58dc1bc158f8454c991e0c8b65f30099.html",
+    "image": "../stitch-recovery/screens/58dc1bc158f8454c991e0c8b65f30099/58dc1bc158f8454c991e0c8b65f30099.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3167",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "58dc1bc158f8454c991e0c8b65f30099.png",
+      "width": 2560,
+      "height": 5678
+    },
+    "html_render": {
+      "file": "58dc1bc158f8454c991e0c8b65f30099.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 10.128,
+    "differ_percentage": 32.315
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 2324805,
+    "identical_percentage": 44.342,
+    "differing_pixel_count": 2918075,
+    "differing_percentage": 55.658,
+    "mean_absolute_channel_difference": 15.189,
+    "pixels_over_threshold_8": 1987307,
+    "pixels_over_threshold_16": 746094,
+    "pixels_over_threshold_32": 519564,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 171,
+        "y_to": 342,
+        "mean_max_channel_difference": 36.57
+      },
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 27.62
+      },
+      {
+        "y_from": 684,
+        "y_to": 855,
+        "mean_max_channel_difference": 26.25
+      },
+      {
+        "y_from": 1539,
+        "y_to": 1710,
+        "mean_max_channel_difference": 23.45
+      },
+      {
+        "y_from": 1710,
+        "y_to": 1881,
+        "mean_max_channel_difference": 21.1
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/settings/ap-rules",
+    "doc_width": 1280,
+    "doc_height": 2541,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "AP Rules, Approval Limits & Governance",
+    "shell_count": 2,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

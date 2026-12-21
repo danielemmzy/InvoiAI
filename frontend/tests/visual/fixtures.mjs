@@ -162,7 +162,12 @@ export function bffRoutes(options = {}) {
       }
       return send([{ id: workspaceId, name: "Northwind Trading Ltd", type: "business" }]);
     }
-    if (path.endsWith("/ap/dashboard/summary")) return send(summary);
+    if (path.endsWith("/ap/dashboard/summary"))
+      return send(
+        options.apRules
+          ? { ...summary, currency: "EUR", by_currency: [{ currency: "EUR", amount: summary.open_amount }] }
+          : summary,
+      );
     if (path.endsWith("/ap/dashboard/invoices")) {
       const limit = Number(url.searchParams.get("limit") ?? 50);
       const offset = Number(url.searchParams.get("offset") ?? 0);
@@ -256,6 +261,31 @@ export function bffRoutes(options = {}) {
       if (instructionEvents) return send(payments.paymentInstructionEvents());
       const instructions = path.match(/\/ap\/payments\/([^/]+)\/instructions$/);
       if (instructions) return send(payments.paymentInstructions());
+    }
+    if (options.apRules) {
+      // AP rules / governance frame reads routing rules per scope, pooled
+      // approval groups and the member list (authority tiers are derived from
+      // the members' reported limits).
+      if (path.endsWith("/ap/rules")) {
+        const scope = url.searchParams.get("scope") ?? "bill";
+        return send(
+          scope === "payment"
+            ? [{ id: "rule-pay-1", name: "Payment release over threshold", description: null, is_active: true, priority: 10, scope: "payment", min_amount: 25000, max_amount: null, vendor_id: null, department: null, cost_center: null, location: null, document_type: null, risk_level: null, requires_po: null, step_number: 1, step_name: "Payment release", execution_mode: "sequential", approver_type: "role", approver_id: null, approver_role: "owner", approver_group_id: null, conditions: null, actions: null }]
+            : [
+                { id: "rule-bill-1", name: "High-value IT purchases", description: null, is_active: true, priority: 10, scope: "bill", min_amount: 10000, max_amount: null, vendor_id: null, department: "IT", cost_center: null, location: null, document_type: null, risk_level: null, requires_po: null, step_number: 1, step_name: "Finance review", execution_mode: "sequential", approver_type: "role", approver_id: null, approver_role: "approver", approver_group_id: null, conditions: null, actions: null },
+                { id: "rule-bill-2", name: "Pooled AP processing", description: null, is_active: true, priority: 50, scope: "bill", min_amount: null, max_amount: 10000, vendor_id: null, department: null, cost_center: null, location: null, document_type: null, risk_level: null, requires_po: null, step_number: 1, step_name: "AP pool", execution_mode: "group", approver_type: "group", approver_id: null, approver_role: null, approver_group_id: "grp-1", conditions: null, actions: null },
+              ],
+        );
+      }
+      // The governed workspace runs in EUR on every approved frame of this batch, so the
+      // summary answered for these frames carries the same totals in the workspace currency
+      // (see the /ap/dashboard/summary handler above).
+      // Authority tiers are derived from the member limits, so these frames use
+      // the same member set as the Team frames.
+      if (path.endsWith("/members")) return send(team.members);
+      if (path.endsWith("/ap/groups")) return send([{ id: "grp-1", name: "AP Processing Team", description: "First eligible member claims the task" }]);
+      const groupMembers = path.match(/\/ap\/groups\/([^/]+)\/members$/);
+      if (groupMembers) return send([{ id: "gm-1", group_id: groupMembers[1], user_id: "user-3", created_at: "2026-02-02T09:00:00Z" }]);
     }
     if (path.endsWith("/auth/mfa/factors")) return send({ factors: [], aal: "aal2", step_up_fresh: true });
     if (options.team) {
