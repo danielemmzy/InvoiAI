@@ -33,6 +33,9 @@ measured state instead of re-auditing. Keep it short; the registers remain the l
 | Billing & Usage | `/dashboard/billing` | 5 | data-honesty rules below; attribution in `visual-evidence/batch-05/BILLING_ATTRIBUTION.md` |
 | Team, access & approval groups | `/dashboard/settings/organization-access` | 4 | members/RBAC, approval authority, invite modal, delegation drawer |
 | Workspace switching | `/workspace` | 3 | default, no-workspace, read-failed (`workspace-switcher*`) |
+| AP rules & governance | `/dashboard/settings/ap-rules` | 4 | `0afcd88`; approval tiers, limits, governance |
+| Chart of accounts | `/dashboard/settings/accounting` | 1 | `5af15a2`; GL codes + ERP sync |
+| General settings sections | `/dashboard/settings/organization?section=account\|general\|team` | 3 | `5f64339`; account overview, organization profile, team & access summary |
 
 ### Team family — measured mean absolute channel difference (2560×2048)
 
@@ -101,19 +104,30 @@ Deviation from the frame: the reference card carries a jurisdiction, VAT number,
 per-workspace invoice counts. The workspace contract has none of them, so the card shows name, kind,
 workspace id, slug, currency, role, plan and join date and invents nothing.
 
+### General settings sections (`5f64339`) — measured mean absolute channel difference (2560×2048)
+
+| Frame | identical % | mean_abs |
+| --- | --- | --- |
+| `settings-account-desktop` | 79.42 | 6.17 |
+| `settings-organization-desktop` | 74.44 | 8.19 |
+| `settings-team-desktop` | 76.52 | 7.88 |
+
+Route behaviour: `/dashboard/settings/organization` serves the three frame-backed sections through
+`resolveSettingsSection` (tested in `src/lib/settingsSections.test.ts`); the comprehensive editor
+moved unchanged to `/dashboard/settings/organization/advanced` and stays the destination for every
+section without an approved frame.
+
 ## Remaining ordered tasks
 
-1. Settings sub-sections B5-SET-02/03/04/05 — `/dashboard/settings/organization?section=…`
-   (legacy comprehensive form, needs the approved frame), `/settings/accounting`,
-   `/settings/ap-rules`.
-2. Onboarding — **blocked**, see `MISSING_DESIGN_REGISTER.md` note on B5-ONB-01: `9e2e6a75` is an
-   illustrative enterprise SSO authentication prototype with no customer contract, not an
-   onboarding design. Needs purpose-built per-step frames from the Product Owner.
+1. Settings family is complete for every frame that exists. Onboarding — **blocked** on design
+   (B5-ONB-01 / B6-PUB-01/02, `MISSING_DESIGN_REGISTER.md`).
+2. Public landing and pricing — **blocked**, needs approved frames.
 3. Mobile frames for the Batch 5 families (no mobile reference exported yet — missing-design
    register).
+4. Hand the published candidates to Kevin for independent acceptance.
 
 ## Next executable action
 
-Take B5-SET-05: `/dashboard/settings/accounting` (chart of accounts, ref `291d30c7…`) and
-`/dashboard/settings/ap-rules` (ref `58dc1bc1…`, edit-tier modal `b663a1fd…`) — both pages already
-work on the legacy layout and need the approved frame. Capture at `localhost:3131`, batch-05.
+Review `MISSING_DESIGN_REGISTER.md` for any remaining unblocked customer frame; otherwise the
+assigned scope is dependency-blocked and the settings family candidate `5f64339` is ready for
+Kevin's independent review.

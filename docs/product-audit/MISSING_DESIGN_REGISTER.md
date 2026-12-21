@@ -14,24 +14,25 @@ Categories follow the mandatory missing-screen protocol:
 - **F** conflicting reference generations
 - **G** missing or unsupported backend contract
 
-## Batch 5 remainder (category C — approved references exist, not yet migrated)
+## Batch 5 — no approved-frame gap remains (category C closed)
 
-These are **not** missing designs. Each approved frame id is known and implementation is the next
-dependency-ready work.
+Every Batch 5 frame that has an approved Stitch reference is implemented and captured. The only
+open Batch 5 item is B5-ONB-01 (category A) and the missing mobile references. B5-SET-06 is
+category B (the export could not be located).
 
 | Gap id | Area | Screen | Route | Desktop ref | Mobile ref | States required |
 |---|---|---|---|---|---|---|
-| B5-SET-01 | Settings | General settings — default landing | `/dashboard/settings` | `a7cd9d04…`, `4b2346f1…` | — | default, loading (`367c5317…`), unavailable (`42de9381…`), restricted (`880952b2…`), navigation to existing pages (`05212041…`) |
-| B5-SET-02 | Settings | Account section | `/dashboard/settings` (Account tab) | `0026d494…`, `99ee6e73…` | — | profile edit, password change, validation errors |
-| B5-SET-03 | Settings | Organization section | `/dashboard/settings` (Organization tab) | `952487937…`, `ad5b6430…` | — | business identity, entity preferences, read-only for restricted roles |
-| B5-SET-04 | Settings | Team & access section | `/dashboard/settings` (Team tab) | `9cf189f4…`, `a640c656…` | — | members list, role change, removal confirm |
+| ~~B5-SET-01~~ | Settings | General settings — default landing | `/dashboard/settings` | `a7cd9d04…`, `4b2346f1…` | — | **Implemented** (`e109e81`) — `settings-hub-desktop` |
+| ~~B5-SET-02~~ | Settings | Account section | `/dashboard/settings/organization?section=account` | `0026d494…`, `99ee6e73…` | — | **Implemented** (`5f64339`) — `settings-account-desktop` |
+| ~~B5-SET-03~~ | Settings | Organization section | `/dashboard/settings/organization?section=general` | `952487937…`, `ad5b6430…` | — | **Implemented** (`5f64339`) — `settings-organization-desktop` |
+| ~~B5-SET-04~~ | Settings | Team & access section | `/dashboard/settings/organization?section=team` | `9cf189f4…`, `a640c656…` | — | **Implemented** (`5f64339`) — `settings-team-desktop` |
 | ~~B5-SET-05~~ | Settings | Chart of accounts / AP rules sections | `/dashboard/settings/accounting`, `/dashboard/settings/ap-rules` | `291d30c7…`, `58dc1bc1…` | — | **Implemented** — `settings-accounting-desktop`, `ap-rules-governance`, `ap-rules-edit-threshold` |
 | B5-SET-06 | Settings | Chart of accounts — second generation frame | `/dashboard/settings/accounting` | `2f518a6…` (**category B — export not located**) | — | unknown; the id is recorded in the earlier register but exists neither in `/home/developer/stitch-recovery/screens/` nor in the manifest. Implementation proceeded on `291d30c7…`. |
-| B5-BIL-01 | Billing | Default overview | `/dashboard/billing` | `3c87f02a…`, `ab17a00e…` | — | default, loading (`01b2cf65…`), failure (`0c88a168…`), no info (`2fd5a951…`) |
-| B5-BIL-02 | Billing | Subscription + plan details | `/dashboard/billing` | `92b4566a…`, `3476de74…` | — | current plan, plan comparison, upgrade/downgrade confirm |
-| B5-BIL-03 | Billing | Usage + entitlement limits | `/dashboard/billing` | `2049def5…`, `5ad4042e…`, `3f3fc6eb…`, `f7c707df…` | — | approaching limit, limit reached, usage detail |
-| B5-BIL-04 | Billing | Billing history (provisional) | `/dashboard/billing` | `0b410bbf…` | — | empty history, provisional wording |
-| B5-TEAM-01 | Membership | Team & approval groups | `/dashboard/settings/organization-access` | `3a22831e…`, `9ebbbbb5…` | — | invite modal (`80ded284…`), pending invites, revoke, permission denied, delegation drawer (`f5eb939c…`) |
+| ~~B5-BIL-01~~ | Billing | Default overview | `/dashboard/billing` | `3c87f02a…`, `ab17a00e…` | — | **Implemented** (`ddeeafa`) — `billing-default`, `billing-loading`, `billing-error`, `billing-limit-reached` |
+| ~~B5-BIL-02~~ | Billing | Subscription + plan details | `/dashboard/billing` | `92b4566a…`, `3476de74…` | — | **Implemented** (`ddeeafa`) — `billing-enterprise-managed`; upgrade/cancel gated on `billing:manage` |
+| ~~B5-BIL-03~~ | Billing | Usage + entitlement limits | `/dashboard/billing` | `2049def5…`, `5ad4042e…`, `3f3fc6eb…`, `f7c707df…` | — | **Implemented** (`ddeeafa`) — `billing-limit-reached`; counters read from `/billing/subscription` |
+| ~~B5-BIL-04~~ | Billing | Billing history (provisional) | `/dashboard/billing` | `0b410bbf…` | — | **Implemented** (`ddeeafa`) — no billing-history contract exists, so the cycle table states so instead of drawing past cycles (G) |
+| ~~B5-TEAM-01~~ | Membership | Team & approval groups | `/dashboard/settings/organization-access` | `3a22831e…`, `9ebbbbb5…` | — | **Implemented** (`0e7fac4`) — `team-members-rbac`, `team-approval-authority`, `team-invite-modal`, `team-delegation-drawer` |
 | ~~B5-WS-01~~ | Workspace | Workspace & subsidiary switcher | `/workspace` | `201f4dd5…` | — | **Implemented** — `workspace-switcher`, `workspace-switcher-empty`, `workspace-switcher-error` |
 | B5-ONB-01 | Onboarding | Enterprise authentication & workspace onboarding | `/onboarding` | `9e2e6a75…` | — | **Reclassified A — reference is not an onboarding design (see note)** |
 
