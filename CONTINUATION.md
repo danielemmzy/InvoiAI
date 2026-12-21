@@ -17,28 +17,39 @@ continuously, not only at the end.
 
 | | |
 |---|---|
-| Local SHA | `5af15a2` (settings sections work uncommitted in tree — gate green, see below) |
-| Remote SHA | same as local after each push (branch is in sync) |
+| Local SHA | `15098eb` (branch pushed and in sync with origin) |
+| Remote SHA | `15098eb` |
 | Foundation | `95c470f` |
-| Accepted/candidate families | auth (`56c3a0a`), billing (`ddeeafa`), team+access (`0e7fac4`), workspace (`7c10549`), AP rules (`0afcd88`), settings hub (`e109e81`), chart of accounts (`5af15a2`) |
-| In progress | Settings Account / Organization / Team sections — implemented + captured, gate green, awaiting commit |
+| Published candidates | auth (`56c3a0a`), billing (`ddeeafa`), team+access (`0e7fac4`), workspace (`7c10549`), AP rules (`0afcd88`), settings hub (`e109e81`), chart of accounts (`5af15a2`), general settings sections (`5f64339`), Work Queue mobile frames (`15098eb`) |
+| In progress | none — every declared frame in `frontend/tests/visual/frames.mjs` now has captured evidence |
 
-### Gate receipt (uncommitted settings-sections work, base `5af15a2`)
+### Gate receipts
 
-- `npm run type-check` → 0, `npm run lint` → 0, `npm test` → 91/91 pass, logs `/tmp/gate-*.log`.
-- Visual evidence: `docs/product-audit/visual-evidence/batch-05-settings/settings-{account,organization,team}-desktop/`
-  (identical% 79.423 / 74.444 / 76.517; mean Δ 6.17 / 8.19 / 7.88; no dimension mismatch).
-- New unit test `src/lib/settingsSections.test.ts` covers `?section=` → frame resolution and
-  the `/organization/advanced` fallback for frame-less sections.
+- `5f64339`: type-check 0, lint 0, test 91/91, build 0. Settings sections captured at 79.42 / 74.44 / 76.52 % identical.
+- `15098eb`: type-check 0, lint 0, test 91/91, build 0. `wq-invoices-mobile` 74.18 → 83.89 % identical
+  (mean Δ 10.61 → 7.79); `wq-exceptions-mobile` 61.03; `wq-approvals-mobile` 66.10.
+  Logs `/tmp/gate-*.log`; receipts `docs/product-audit/visual-evidence/batch-02/<slug>/verification.json`.
+- Capture server for this worktree: `next start -p 3111` (rebuild `.next` first, then restart, or the
+  client chunks go stale). `127.0.0.1:3100` is FreePi 2's worktree — never capture against it.
+
+### Open items (all blocked, none unblocked)
+
+- B5-ONB-01 onboarding — needs per-step frames (category A).
+- B6-PUB-01/02 landing + pricing — needs frames (category A).
+- B5-MOB-01 mobile chrome conflicts: heading 24px (invoices frame) vs 26px (four other frames), the
+  `Sample data` header pill, 4-item nav in the approvals frame. Kept the 5-item nav + 60px header.
+- B5-MOB-02 duplicate mobile generations (`ada6083d`, `373e3692`, `ffcc77e2`) — PO must name the
+  canonical generation.
+- No mobile reference exists for settings, billing, team, auth families.
+- Independent acceptance: not claimed; candidates are published for Kevin.
 
 ## Remaining ordered tasks
 
-1. Settings sections on `/dashboard/settings/organization` (`?section=account|general|team`)
-   against the approved frames — this is the current task.
-2. Batch 6 (public landing/pricing) — blocked, category A, needs Product Owner frames
-   (B6-PUB-01/02 in `docs/product-audit/MISSING_DESIGN_REGISTER.md`).
-3. Onboarding `/onboarding` — blocked, reference is not an onboarding design (B5-ONB-01).
-4. Hand candidates to Kevin for independent acceptance. Publication is not acceptance.
+1. Every dependency-ready customer frame in the ownership register is implemented and captured.
+2. Blocked on the Product Owner: B5-ONB-01 onboarding frames, B6-PUB-01/02 landing + pricing
+   frames, B5-MOB-01 mobile chrome decision, B5-MOB-02 duplicate-generation choice, mobile
+   references for the settings / billing / team / auth families.
+3. Hand the published candidates (`5f64339`, `15098eb`) to Kevin for independent acceptance.
 
 ## Known traps
 
