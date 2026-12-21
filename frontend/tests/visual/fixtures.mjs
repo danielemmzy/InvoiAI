@@ -13,6 +13,7 @@ import * as reports from "./reports-fixtures.mjs";
 import * as billing from "./billing-fixtures.mjs";
 import * as team from "./team-fixtures.mjs";
 import * as workspaceFixtures from "./workspace-fixtures.mjs";
+import * as settingsFixtures from "./settings-fixtures.mjs";
 
 export const workspaceId = "local-workspace-visual";
 
@@ -308,6 +309,32 @@ export function bffRoutes(options = {}) {
       if (path.endsWith("/ap/chart-of-accounts/seed")) return send({ created: 0, skipped: 6 });
       if (path.endsWith("/ap/chart-of-accounts/sync")) return send({ synced: 6, provider: "quickbooks" });
       if (path.endsWith("/ap/chart-of-accounts")) return send(chartOfAccounts());
+    }
+    if (options.settings) {
+      // General Settings frames. `settingsState: "denied"` answers 403 on the
+      // organization record so the permission state is captured honestly.
+      if (path.endsWith("/organization-settings")) {
+        if (options.settingsState === "denied") {
+          return route.fulfill({
+            status: 403,
+            contentType: "application/json",
+            body: JSON.stringify({ detail: "Missing permission." }),
+          });
+        }
+        if (options.settingsState === "error") {
+          return route.fulfill({
+            status: 503,
+            contentType: "application/json",
+            body: JSON.stringify({ detail: "Settings service is temporarily unavailable." }),
+          });
+        }
+        return send(settingsFixtures.organizationSettings);
+      }
+      const settingsGroupMembers = path.match(/\/ap\/groups\/([^/]+)\/members$/);
+      if (settingsGroupMembers) return send(settingsFixtures.groupMembers(settingsGroupMembers[1]));
+      if (path.endsWith("/ap/groups")) return send(settingsFixtures.approvalGroups());
+      if (path.endsWith("/ap/rules")) return send(settingsFixtures.approvalRules(url.searchParams.get("scope") ?? "bill"));
+      if (path.endsWith("/members")) return send(settingsFixtures.teamMembers());
     }
     if (path.endsWith("/auth/mfa/factors")) return send({ factors: [], aal: "aal2", step_up_fresh: true });
     if (options.team) {

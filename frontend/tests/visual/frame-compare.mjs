@@ -225,12 +225,13 @@ async function main() {
   const isWorkspace = frame.fixtures === "workspace";
   const isApRules = frame.fixtures === "ap-rules";
   const isAccounts = frame.fixtures === "accounts";
+  const isSettings = frame.fixtures === "settings";
   if (frame.authed) {
     await appContext.addCookies([{ name: "invoiai_bff_session", value: "local-only", url: base }]);
     await appContext.addInitScript(sessionScript(), {
       workspace: workspaceId,
       path: frame.route,
-      ...(isPayments || isIntegrations || isReports || isTeam || isWorkspace || isApRules || isAccounts
+      ...(isPayments || isIntegrations || isReports || isTeam || isWorkspace || isApRules || isAccounts || isSettings
         ? { workspaceName: "Acme Global Ops", entity: "Entity #1042", currency: "EUR", email: "sarah.jenkins@acmeglobal.example", role: "ap_specialist" }
         : {}),
     });
@@ -252,6 +253,8 @@ async function main() {
       workspacesState: frame.workspacesState,
       apRules: isApRules,
       accounts: isAccounts,
+      settings: isSettings,
+      settingsState: frame.settingsState,
       paymentsCurrency: frame.paymentsCurrency,
     }),
   );
