@@ -145,6 +145,26 @@ test.describe("Work Queue reference screen", () => {
     await expect(page.locator(".sk-table tbody tr")).toHaveCount(1);
   });
 
+  test("the active tab and search stay in the URL across a refresh", async ({ page }) => {
+    await seed(page);
+    await page.goto("/dashboard/work-queue");
+    await expect(page.locator(".sk-tab--active")).toContainText("Invoices");
+
+    await page.locator(".sk-tab", { hasText: "Exceptions" }).click();
+    await expect(page).toHaveURL(/view=exceptions/);
+
+    await page.locator(".sk-tab", { hasText: "Approvals" }).click();
+    await expect(page).toHaveURL(/view=approvals/);
+
+    await page.reload();
+    await expect(page.locator(".sk-tab--active")).toContainText("Approvals");
+
+    await page.locator(".sk-tab", { hasText: "Invoices" }).click();
+    await page.locator(".sk-field--search input").fill("meridian");
+    await expect(page).toHaveURL(/q=meridian/);
+    await expect(page.locator(".sk-table tbody tr")).toHaveCount(1);
+  });
+
   test("export downloads the rows currently in view", async ({ page }) => {
     await seed(page);
     await page.goto("/dashboard/work-queue");

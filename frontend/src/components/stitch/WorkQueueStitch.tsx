@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import {
   useAPInvoices,
   useAPSummary,
@@ -197,13 +198,40 @@ export default function WorkQueueStitch({
 
   const storeUser = useAppStore((st) => st.user);
   const userName = storeUser?.email ? storeUser.email.split("@")[0].replace(/[._-]+/g, " ") : "AP Specialist";
+
+  const router = useRouter();
+  const pathname = usePathname() || "/dashboard/work-queue";
+  const searchParams = useSearchParams();
+
+  // `?view=` and `?q=` are the queue's documented link contract. Writing them
+  // back keeps the lane and the search text on refresh, on back-navigation from
+  // a record and in a shared link, instead of resetting the queue to Invoices.
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams.toString());
+    next.set("view", tab);
+    const q = search.trim();
+    if (q) next.set("q", q);
+    else next.delete("q");
+    const qs = next.toString();
+    if (qs === searchParams.toString()) return;
+    router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
+  }, [tab, search, pathname, router, searchParams]);
+
+  // One request per pause, not per keystroke, over the same 250ms the other
+  // search screens use.
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch ?? "");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   const summaryQuery = useAPSummary();
   const invoiceQuery = useAPInvoices({
     limit,
     offset: page * limit,
     sort_by: sortBy,
     sort_order: sortOrder,
-    ...(search.trim() ? { search: search.trim() } : {}),
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
     ...(status ? { status } : {}),
     ...(apStage ? { ap_status: apStage } : {}),
     ...(priority ? { priority } : {}),

@@ -1,3 +1,29 @@
+# CONTINUATION — FreePi 1 Batch 1 (canonical shell + Work Queue redesign)
+
+> **Batch 1 branch.** `feat/design-batch-1-canonical-shell`, worktree
+> `/home/developer/invoiai-design-batch1`, based on combined candidate `d1d9b45`.
+> Read `docs/product-audit/BATCH_1_DESIGN_AUTHORITY_REGISTER.md` and
+> `docs/product-audit/BATCH_1_EVIDENCE.md` before touching anything here.
+>
+> State: **design authority BLOCKED** — Kevin's three redesign PDFs
+> (`InvoiAI - Consistent Customer Desktop.pdf`, `InvoiAI - Desktop Navigation Side by
+> Side.pdf`, `InvoiAI - Missing Screen Coverage.pdf`) live in a ChatGPT space that
+> requires a session this environment does not have, and there is no owner-approved
+> native PNG for the three desktop Work Queue frames. Inventing a replacement design is
+> forbidden, so the shell and the Work Queue were **not** restyled.
+>
+> Delivered: baseline recovered (no descendants of `d1d9b45`), canonical shell/nav/token
+> single-source-of-truth verified, Work Queue `?view=` / `?q=` written back to the URL,
+> invoice search debounced 250 ms, full regression evidence (type-check 0, lint 0 errors,
+> unit 124/124, `next build` 0, Playwright 138/138), measured LCP/CLS with two diagnosed
+> CLS contributors.
+>
+> Next action when the authority arrives: build the reference manifest (route, state,
+> viewport, DPR, PNG SHA-256, PDF revision and page) and run the exact frame-to-frame/
+> pixel-to-pixel gate in §15.
+
+---
+
 # CONTINUATION — combined customer frontend (Batch V integration)
 
 Permanent checkpoint for the combined candidate. Read this first, then continue. Keep it under ~150
