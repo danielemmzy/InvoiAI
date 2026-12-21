@@ -6,6 +6,25 @@ import type { PurchaseOrderDetail } from "@/api/purchase-orders";
 import type { ReceiptLineDraft } from "./GoodsReceiptForm";
 import { Icon, fmtDate, fmtDateTime, money, titleCase } from "./ui";
 import { LinkedInvoicesCard } from "./LinkedInvoicesCard";
+import { isReceiptVoided, receiptStatusMeta, receiptUnits, receiptValue, type ReceiptStatusMeta } from "@/lib/goodsReceipts";
+
+const RECEIPT_STATUS_STYLE: Record<ReceiptStatusMeta["tone"], { cls: string; icon: string }> = {
+  success: { cls: "bg-[#EFFAF4] text-[#0F6B4A]", icon: "verified" },
+  warning: { cls: "bg-[#FFF6E0] text-[#8A5A00]", icon: "schedule" },
+  danger: { cls: "bg-[#FDF1F2] text-[#B4232F]", icon: "block" },
+  neutral: { cls: "bg-[#ECEEF4] text-[#3E4863]", icon: "schedule" },
+};
+
+/** Authoritative receipt status. Never a hardcoded "Verified". */
+export function ReceiptStatusBadge({ status, icon: iconOverride }: { status: string | null | undefined; icon?: string }) {
+  const meta = receiptStatusMeta(status);
+  const style = RECEIPT_STATUS_STYLE[meta.tone];
+  return (
+    <span className={`inline-flex items-center gap-1 h-6 px-2.5 rounded-full sp-label-sm uppercase ${style.cls}`}>
+      <Icon name={iconOverride ?? style.icon} size={14} />{meta.label}
+    </span>
+  );
+}
 
 export interface PoMetrics {
   amount: number;
@@ -29,7 +48,9 @@ export function computePoMetrics(order: PurchaseOrderDetail, lines: ReceiptLineD
     receivedValue += r * Number(l.unitPrice || 0);
   });
   if (receivedValue === 0 && receipts.length) {
-    const receiptQty = receipts.reduce((sum, r) => sum + (r.lines || []).reduce((s, l) => s + Number(l.quantity_received || 0), 0), 0);
+    // `receiptUnits` returns zero for a voided receipt: retired evidence never
+    // moves a received-value figure.
+    const receiptQty = receipts.reduce((sum, r) => sum + receiptUnits(r), 0);
     const linePrice = lines.find((l) => l.unitPrice > 0)?.unitPrice ?? 0;
     receivedValue = receiptQty * linePrice;
   }
@@ -106,9 +127,19 @@ export function PoHeader({
           )}
           <button type="button" onClick={onExport} className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md hover:bg-[#F3F2FF]"><Icon name="download" size={18} />Export PDF</button>
           {!closed && (
-            <button type="button" onClick={onRecord} disabled={!canRecord} className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-[#315CF6] hover:bg-[#0040DB] text-white sp-label-md disabled:opacity-60">
+            <button
+              type="button"
+              onClick={onRecord}
+              disabled={!canRecord}
+              title={canRecord ? undefined : "Your role can view this purchase order but cannot record goods receipts in this workspace."}
+              aria-describedby={canRecord ? undefined : "record-receipt-denied-reason"}
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-[#315CF6] hover:bg-[#0040DB] text-white sp-label-md disabled:opacity-60"
+            >
               <Icon name={hasReceipts ? "add" : "add_box"} size={18} />Record Goods Receipt
             </button>
+          )}
+          {!closed && !canRecord && (
+            <span id="record-receipt-denied-reason" className="sp-body-sm text-[#5D6886]">Record Goods Receipt needs the finance-manage permission in this workspace.</span>
           )}
         </div>
       </div>
@@ -205,7 +236,7 @@ export function PoLinkedReceiptsCard({
               <Icon name="inventory_2" size={20} className="text-[#315CF6]" />
               <span className="sp-title-md text-[#151A32]">{latest.receipt_number || `GRN-${latest.id.slice(0, 4)}`}</span>
             </div>
-            <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#EFFAF4] text-[#0F6B4A] sp-label-sm uppercase"><Icon name="check_circle" size={14} />Verified</span>
+            <ReceiptStatusBadge status={latest.status} icon="check_circle" />
           </div>
           <div className="space-y-2 pt-1 sp-body-md">
             <div className="flex items-center justify-between"><span className="text-[#5D6886]">Receipt Date</span><span className="text-[#151A32] font-medium">{fmtDate(latest.received_at || null)}</span></div>
@@ -257,13 +288,13 @@ export function PoReceiptsTable({ receipts, onInspect }: { receipts: MatchingRec
           <tbody className="divide-y divide-[#DCE3F7] sp-body-md">
             {!receipts.length && <tr><td colSpan={5} className="px-5 py-8 text-center sp-body-sm text-[#5D6886]">No goods receipts recorded for this purchase order.</td></tr>}
             {receipts.map((receipt) => {
-              const units = (receipt.lines || []).reduce((s, l) => s + Number(l.quantity_received || 0), 0);
+              const units = receiptUnits(receipt);
               return (
-                <tr key={receipt.id} className="h-12 hover:bg-[#F7F9FF]">
-                  <td className="px-5 font-semibold text-[#0040DB]">{receipt.receipt_number || `GRN-${receipt.id.slice(0, 4)}`}</td>
+                <tr key={receipt.id} className={`h-12 hover:bg-[#F7F9FF]${isReceiptVoided(receipt.status) ? " text-[#5D6886]" : ""}`}>
+                  <td className={`px-5 font-semibold ${isReceiptVoided(receipt.status) ? "text-[#5D6886] line-through" : "text-[#0040DB]"}`}>{receipt.receipt_number || `GRN-${receipt.id.slice(0, 4)}`}</td>
                   <td className="px-4 text-[#5D6886]">{fmtDateTime(receipt.received_at || null)}</td>
-                  <td className="px-4 text-right sp-financial-md tabular-nums">{units}</td>
-                  <td className="px-4"><span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#EFFAF4] text-[#0F6B4A] sp-label-sm uppercase"><Icon name="verified" size={14} />Verified</span></td>
+                  <td className="px-4 text-right sp-financial-md tabular-nums">{isReceiptVoided(receipt.status) ? "—" : units}</td>
+                  <td className="px-4"><ReceiptStatusBadge status={receipt.status} /></td>
                   <td className="px-4 text-right"><button type="button" onClick={() => onInspect(receipt)} className="px-2.5 py-1 rounded-lg text-[#0040DB] hover:bg-[#F3F2FF] sp-title-sm">Inspect GRN</button></td>
                 </tr>
               );
@@ -443,6 +474,18 @@ export function PoEvidencePanel({
   vendorRisk?: { score?: number | null; level?: string | null; fraudFlags?: number | null; anomalyCount?: number | null };
 }) {
   const receiptLines = receipt.lines || [];
+  // Accepted quantity is only ever shown when the workspace actually returned it.
+  const acceptedValues = receiptLines
+    .map((l) => l.quantity_accepted)
+    .filter((v): v is number | string => v !== null && v !== undefined && Number.isFinite(Number(v)))
+    .map((v) => Number(v));
+  const acceptedTotal = acceptedValues.reduce((sum, v) => sum + v, 0);
+  const receivedTotal = receiptLines.reduce((sum, l) => sum + Number(l.quantity_received || 0), 0);
+  const acceptedSummary = acceptedValues.length === 0
+    ? null
+    : acceptedTotal === receivedTotal
+      ? `Accepted quantity: ${acceptedTotal} of ${receivedTotal} received units accepted by the workspace.`
+      : `Accepted quantity: ${acceptedTotal} of ${receivedTotal} received units. The difference is not accepted and remains outstanding.`;
   return (
     <aside className="w-full xl:w-[560px] shrink-0 bg-white border-l border-[#DCE3F7] shadow-[0_10px_26px_rgba(16,21,45,0.07)] flex flex-col overflow-hidden">
       <div className="px-6 py-4 border-b border-[#DCE3F7] flex items-center justify-between gap-3 bg-white shrink-0">
@@ -451,7 +494,7 @@ export function PoEvidencePanel({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="sp-title-md text-[#151A32] truncate">Receipt Evidence: {receipt.receipt_number || `GRN-${receipt.id.slice(0, 4)}`}</h2>
-              <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#EFFAF4] text-[#0F6B4A] sp-label-sm uppercase"><Icon name="verified" size={14} />Verified</span>
+              <ReceiptStatusBadge status={receipt.status} />
             </div>
             <p className="sp-body-sm text-[#5D6886]">Against Purchase Order <span className="text-[#151A32] font-medium">{order.po_number}</span></p>
           </div>
@@ -459,12 +502,21 @@ export function PoEvidencePanel({
         <button type="button" aria-label="Close panel" onClick={onClose} className="w-11 h-11 rounded-lg text-[#5D6886] hover:bg-[#F3F2FF] hover:text-[#151A32] flex items-center justify-center shrink-0"><Icon name="close" size={20} /></button>
       </div>
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {isReceiptVoided(receipt.status) && (
+          <div role="status" className="flex items-start gap-2 p-3 rounded-lg bg-[#FDF1F2] border border-[#B4232F]/25 sp-body-sm text-[#B4232F]">
+            <Icon name="block" size={18} className="shrink-0 mt-0.5" />
+            <span>This receipt has been voided by the workspace. Its lines are shown for audit only and are excluded from received, remaining and fulfilment figures.</span>
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-[#F7F9FF] border border-[#DCE3F7]">
           <Meta label="Receipt Reference" value={receipt.receipt_number || receipt.id.slice(0, 8)} />
           <Meta label="Received Date" value={fmtDateTime(receipt.received_at || null)} />
-          <Meta label="Status" value={titleCase(String(receipt.status || "confirmed"))} />
+          <Meta label="Status" value={receiptStatusMeta(receipt.status).label} />
           <Meta label="Source" value={titleCase(String((receipt as { source?: string }).source || "manual"))} />
         </div>
+        {acceptedSummary && (
+          <p className="sp-body-sm text-[#5D6886]" data-testid="receipt-accepted-summary">{acceptedSummary}</p>
+        )}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="sp-title-sm text-[#151A32]">Line-by-Line Quantities Received</h3>
@@ -533,6 +585,7 @@ export function PoClosedLayout({
   metrics,
   vendorName,
   onExport,
+  onAudit,
 }: {
   order: PurchaseOrderDetail;
   lines: ReceiptLineDraft[];
@@ -540,6 +593,7 @@ export function PoClosedLayout({
   metrics: PoMetrics;
   vendorName: string;
   onExport: () => void;
+  onAudit?: () => void;
 }) {
   return (
     <div className="space-y-6">
@@ -553,6 +607,9 @@ export function PoClosedLayout({
           <p className="sp-body-md text-[#5D6886]">{vendorName} • Issued {fmtDate(order.issued_date)}{order.expiry_date ? ` • Closed ${fmtDate(order.expiry_date)}` : ""}</p>
         </div>
         <div className="flex items-center gap-2">
+          {onAudit && (
+            <button type="button" onClick={onAudit} className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md hover:bg-[#F3F2FF]"><Icon name="history" size={18} />Audit Log</button>
+          )}
           <button type="button" onClick={onExport} className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md hover:bg-[#F3F2FF]"><Icon name="download" size={18} />Export PDF</button>
         </div>
       </div>
@@ -575,7 +632,18 @@ export function PoClosedLayout({
               <table className="w-full text-left border-collapse">
                 <thead><tr className="h-10 bg-[#F7F9FF] border-b border-[#DCE3F7] sp-label-sm text-[#5D6886] uppercase"><th className="px-6 font-semibold">Document ID</th><th className="px-4 font-semibold">Type</th><th className="px-4 font-semibold">Date</th><th className="px-4 font-semibold">Status</th><th className="px-6 text-right font-semibold">Amount</th></tr></thead>
                 <tbody className="divide-y divide-[#DCE3F7] sp-body-md">
-                  {receipts.map((r) => <tr key={r.id} className="h-12"><td className="px-6 font-medium text-[#0040DB]">{r.receipt_number || `GRN-${r.id.slice(0, 4)}`}</td><td className="px-4 text-[#5D6886]">Goods Receipt</td><td className="px-4 text-[#5D6886]">{fmtDate(r.received_at || null)}</td><td className="px-4"><span className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-[#EFFAF4] text-[#0F6B4A] sp-label-sm uppercase"><Icon name="check_circle" size={13} />Posted</span></td><td className="px-6 text-right sp-financial-md">{money(metrics.receivedValue, order.currency)}</td></tr>)}
+                  {receipts.map((r) => {
+                    const value = receiptValue(r);
+                    return (
+                      <tr key={r.id} className="h-12">
+                        <td className={`px-6 font-medium ${isReceiptVoided(r.status) ? "text-[#5D6886] line-through" : "text-[#0040DB]"}`}>{r.receipt_number || `GRN-${r.id.slice(0, 4)}`}</td>
+                        <td className="px-4 text-[#5D6886]">Goods Receipt</td>
+                        <td className="px-4 text-[#5D6886]">{fmtDate(r.received_at || null)}</td>
+                        <td className="px-4"><ReceiptStatusBadge status={r.status} icon="check_circle" /></td>
+                        <td className="px-6 text-right sp-financial-md">{value === null ? "—" : money(value, order.currency)}</td>
+                      </tr>
+                    );
+                  })}
                   {!receipts.length && <tr><td colSpan={5} className="px-6 py-6 text-center sp-body-sm text-[#5D6886]">No recorded goods receipts returned for this order.</td></tr>}
                 </tbody>
               </table>
