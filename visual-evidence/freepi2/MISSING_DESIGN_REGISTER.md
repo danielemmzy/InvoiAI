@@ -31,13 +31,12 @@ and an unimplemented design is never invented. Owner: FreePi 2.
 
 ## 4. Implementation defects (tracked separately)
 
-Tracked in `COMPLETION_REGISTER.md` §"Correction round outcomes" and §"Batch S — outstanding
-independent-review findings". No open implementation defect remains in FreePi 2 owned scope as of
-`e4488f5`.
+Tracked in `COMPLETION_REGISTER.md` §"Correction round outcomes", §"Batch S", §"Batch T" and
+§"Batch U". No open implementation defect remains in FreePi 2 owned scope as of `2311ab8`.
 
 ## 5. Missing mandatory verification
 
 | # | Verification | Why missing | Compensating evidence |
 | --- | --- | --- | --- |
 | MV-01 | Authenticated staging E2E against live Campaign III APIs | Staging dependency; no authorized live run this session | Fixture-backed visual + functional + Playwright lanes (labelled fixture-backed everywhere) |
-| MV-02 | Stitch diff for mobile correction states | No approved reference (MD-01) | Playwright 390px usability lane |
+| MV-02 | Stitch diff for mobile correction states | No approved reference (MD-01) | `tests/e2e/mobile-shell.spec.ts` renders all 36 owned routes at 390×844 (canonical mobile chrome, no horizontal overflow, scroll reachable, drawer `aria-modal`/Escape) and the route gallery holds the mobile render of every route under `batch-u/after-full/mobile/`. Layout is verified functionally and visually, not against an approved 390px reference. |
