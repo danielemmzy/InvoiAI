@@ -73,6 +73,7 @@ and the shell-consistency lane asserts zero legacy chrome nodes (`.dash-layout`,
 | A successful AP status read was treated as admission | **Financial correctness defect (Kevin)** | `lib/batchHandoff.ts` interprets the read from the AP fields (`ap_enabled`, `ap_status` from `InvoiceAPStatus`, AP processing step). Unknown verdicts stay held. Only confirmed non-admission (or a documented 4xx refusal) unlocks a retry. | 12 unit tests + 4 new browser scenarios (not-admitted, queued, read-confirmed, readback-unavailable) |
 | A 202 `prepare` was treated as admission | **Financial correctness defect** | The response body decides: `ready` → confirmed (ready for matching), `queued` → accepted extraction in progress, `intelligence_in_progress` → readback, anything else → unknown. | same lanes; the summary says "ready for AP matching", never "handed to AP matching" |
 | A held hand-off lost its identity on reload | **Recovery defect** | Workspace-scoped session markers hold the document ids of unresolved attempts; on mount the surfaces reconcile them read-only and never re-prepare. | `pendingOutcomes`/`readPendingHandoffs`/`writePendingHandoffs` unit tests + the held-state browser scenarios |
+| An unreadable workspace answer crashed the shell or read as "no workspaces" | **Resilience defect** | The workspace list is validated at each consumer: the picker reports an unreadable answer with a retry, the dashboard and workspace switcher treat a non-array as no list instead of throwing. | `tsc`/build/gates + the shell lanes; the picker's error path is exercised by the shell-consistency switch test |
 | Delayed-pagination isolation test used too few rows to paginate | **Missing verification (Kevin)** | New case: 250 POs in A (two pages), A's second page held open, switch to B, release, assert B's records/total/permission state only, then switch back. Workspace identity is proven per request via `X-Org-Id`. | `po-hub-freshness.spec.ts` 5/5 |
 
 ## 6. Verification receipts (combined candidate)
@@ -91,18 +92,18 @@ and the shell-consistency lane asserts zero legacy chrome nodes (`.dash-layout`,
 
 | Lane | Result |
 | --- | --- |
-| Playwright main lane, all specs (`--trace=off`, single clean run) | **134/134 passed** (5.8 min) |
+| Playwright main lane, all specs (`--trace=off`, single clean run at the candidate) | **137/137 passed** (9.1 min) |
 | Included: `shell-consistency` | 19/19 — every owned route has exactly one rail, one topbar, one mobile nav, zero legacy chrome nodes |
 | Included: `mobile-shell` | 36/36 — canonical mobile chrome, hidden rail, no horizontal overflow, scroll reachable, drawer `aria-modal` + Escape |
 | Included: `shell-resilience` | 3/3 — unreadable inbox, answerless document, in-shell recovery with no write on retry |
 | Included: `hermes-batch-diagnostics` | 16/16 — including the four new authoritative-state cases |
 | Included: FreePi 2 procurement/recovery lanes (`po-hub-freshness`, `po-hub-totals`, `vendor-credits`, `supplier-modal-focus`, `reconciliation-inbox`, `settings-states`, `ap-action-permissions`, `intake-review`, `local-safety`) | all green |
 | Included: FreePi 1 lanes (`work-queue-stitch`, `workspace-isolation`) | green — `workspace-isolation` "a held second A page never crosses a workspace switch" passes against the combined shell |
-| Hermes lane (`playwright.hermes.config.ts`, own dev server on 3234) | **36/36 passed** |
+| Hermes lane (`playwright.hermes.config.ts`, own dev server on 3234, at the candidate) | **36/36 passed** |
 
 Note on determinism: an earlier full run reported six failures whose only error was
 `browserContext.close: ENOENT ... /test-results/.playwright-artifacts-*/traces/...` — two Playwright
-runs were writing the same artifacts directory at once. Re-run alone with `--trace=off`: **134/134**.
+runs were writing the same artifacts directory at once. Re-run alone with `--trace=off`: **137/137**.
 The six affected specs were also re-run on their own first (42/42) to confirm they were not
 assertion failures. One real test incompatibility was found and fixed in that pass: the auth family's
 new password-visibility toggle is labelled "Show password", so `getByLabel("Password")` matched two

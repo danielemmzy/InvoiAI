@@ -24,8 +24,8 @@ lines and update it continuously, not only at the end.
 | Combined candidate | this branch tip (see `git log -1`); merge `9eecd61` |
 | Typecheck / lint / unit | `tsc` 0 · lint 0 errors / 43 warnings · `node --test` **121/121** |
 | Production build | `next build` exit 0, 44 routes |
-| Playwright main lane (prod build, `--trace=off`, single run) | **134/134** |
-| Hermes lane (`playwright.hermes.config.ts`) | **36/36** |
+| Playwright main lane (prod build, `--trace=off`, single clean run at the candidate) | **137/137** |
+| Hermes lane (`playwright.hermes.config.ts`, at the candidate) | **36/36** |
 | Combined route gallery | `visual-evidence/freepi2/batch-v/` — 78 captures, `canonical_shell=true` and `legacy_shell=false` on all |
 | FreePi 1 frame receipts | `docs/product-audit/visual-evidence/batch-v/{team-members-rbac,settings-account-desktop}` |
 
