@@ -1902,7 +1902,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 .billing-used-label { font-size: 12px; color: #6B6860; margin-top: 2px; }
 .usage-bar-wrap { height: 6px; background: #F0EDE6; border-radius: 3px; overflow: hidden; }
 .usage-bar { height: 100%; background: #1E7E4B; border-radius: 3px; transition: width 0.5s var(--ease-out); }
-.usage-bar.danger { background: #C0392B; }
+.usage-bar.danger { background: var(--danger); }
 
 /* ════════════════════════════════════════════
    AP DASHBOARD — premium reporting / FX controls
@@ -1910,35 +1910,35 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
    ════════════════════════════════════════════ */
 .ap-filters {
   position: relative;
-  background: linear-gradient(135deg, rgba(255,255,255,.98), rgba(249,246,239,.98));
-  border-color: #DCD4C7;
-  box-shadow: 0 10px 28px rgba(26,25,22,.045), inset 0 1px 0 rgba(255,255,255,.9);
+  background: linear-gradient(135deg, var(--surface-raised), var(--surface-sunken));
+  border-color: var(--border-subtle);
+  box-shadow: 0 10px 28px var(--elevation-1), inset 0 1px 0 var(--surface-raised);
 }
 .ap-filter-search:focus-within,
 .ap-filter-field:focus-within,
 .ap-filter-select:focus {
-  border-color: #C8922A;
-  box-shadow: 0 0 0 3px rgba(200,146,42,.10);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 12%, transparent);
 }
 .ap-filter-select {
   min-height: 34px;
   padding-right: 28px;
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
-.ap-filter-select:hover { border-color: #C8922A; background: #FFFDF9; }
+.ap-filter-select:hover { border-color: var(--accent-primary); background: var(--surface-raised); }
 .ap-currency-select {
-  border-color: #C8922A;
-  background: #FFF9EF;
+  border-color: var(--accent-primary);
+  background: var(--surface-sunken);
   font-weight: 600;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+  box-shadow: inset 0 1px 0 var(--surface-raised);
 }
 .ap-currency-note {
   display: inline-flex;
   align-items: center;
   min-height: 34px;
   padding: 0 10px;
-  border-left: 1px solid #E2DDD4;
-  color: #8B6420;
+  border-left: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
   font-size: 10.5px;
   white-space: nowrap;
 }
@@ -1950,7 +1950,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 .ap-table-amount strong { font-variant-numeric: tabular-nums; }
 .ap-table-amount small {
-  color: #AAA8A0;
+  color: var(--ink-secondary);
   font-size: 9.5px;
   font-weight: 400;
   white-space: nowrap;
@@ -1961,8 +1961,8 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   gap: 5px;
 }
 .drawer-amount-note {
-  font-family: 'DM Sans', sans-serif;
-  color: #8B6420;
+  font-family: var(--font-ui);
+  color: var(--ink-secondary);
   font-size: 10.5px;
   font-weight: 400;
   letter-spacing: 0;

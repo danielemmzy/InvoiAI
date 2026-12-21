@@ -176,9 +176,9 @@ export default function APDashboardPage() {
       ) : (
         <div className="ap-metric-grid">
           <ApMetric icon={<Building2 />} label="Total vendors" value={summary.data?.total_vendors ?? "—"} />
-          <ApMetric icon={<Building2 />} label="Open vendors" value={summary.data?.open_vendors ?? "—"} tone="warn" />
+          <ApMetric icon={<Building2 />} label="Open vendors" value={summary.data?.open_vendors ?? "—"} />
           <ApMetric icon={<FileStack />} label="Total invoices" value={summary.data?.total_invoices ?? "—"} />
-          <ApMetric icon={<FileStack />} label="Open invoices" value={summary.data?.open_invoices ?? "—"} tone="warn" />
+          <ApMetric icon={<FileStack />} label="Open invoices" value={summary.data?.open_invoices ?? "—"} />
           <ApMetric icon={<Wallet />} label="Total billed / paid" value={amount(summary.data?.total_amount, summary.data?.currency)} sub={`${amount(summary.data?.total_paid, summary.data?.currency)} paid`} />
           <ApMetric icon={<Clock3 />} label="Open amount" value={amount(summary.data?.open_amount, summary.data?.currency)} sub={summary.data?.overdue_amount ? `${amount(summary.data.overdue_amount, summary.data.currency)} overdue` : undefined} tone={summary.data?.overdue_amount ? "danger" : undefined} />
         </div>
@@ -223,9 +223,13 @@ export default function APDashboardPage() {
           </div>
           {summary.isLoading ? (
             <PageLoading variant="chart" />
+          ) : summary.isError ? (
+            <PageError compact onRetry={summary.refetch} />
+          ) : !summary.data?.payable_turnover_trend?.length ? (
+            <EmptyState title="No turnover history yet" message="Payable turnover will chart here once there is a closed cycle to measure." />
           ) : (
             <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={summary.data?.payable_turnover_trend ?? []} margin={{ left: -20, right: 8, top: 8 }}>
+              <LineChart data={summary.data.payable_turnover_trend} margin={{ left: -20, right: 8, top: 8 }}>
                 <CartesianGrid stroke={CHART_GRID} vertical={false} />
                 <XAxis dataKey="month" tick={{ fontSize: 10, fill: CHART_SECONDARY }} axisLine={{ stroke: CHART_GRID }} tickLine={false} />
                 <YAxis tick={{ fontSize: 10, fill: CHART_SECONDARY }} axisLine={false} tickLine={false} width={30} />

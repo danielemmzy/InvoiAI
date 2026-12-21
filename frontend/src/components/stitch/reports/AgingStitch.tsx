@@ -124,7 +124,7 @@ export default function AgingStitch() {
                 <label className="block font-label-sm text-label-sm text-text-secondary mb-1" htmlFor="m-aging-currency">Currency</label>
                 <div className="relative">
                   <select id="m-aging-currency" value={filters.reporting_currency ?? ""} onChange={(e) => setFilters((f) => ({ ...f, reporting_currency: e.target.value || undefined }))} className="w-full min-h-[44px] bg-surface-white border border-border-strong rounded-lg px-3 pr-8 font-body-md text-body-md text-on-surface appearance-none">
-                    <option value="">Reporting currency</option>
+                    <option value="">Reporting</option>
                     {currencies.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <Icon name="expand_more" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary text-[20px]" />

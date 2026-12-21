@@ -16,7 +16,7 @@
       "dpr": 2
     }
   ],
-  "captured_at": "2026-12-21T15:11:47.227Z",
+  "captured_at": "2026-12-21T15:25:05.216Z",
   "captured_from": "production build (next start) with deterministic /api/bff/** fixtures",
   "captures": [
     {
