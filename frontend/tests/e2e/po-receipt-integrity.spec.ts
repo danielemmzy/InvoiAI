@@ -198,7 +198,7 @@ test("a voided receipt stays visible but never counts as received quantity", asy
   await page.waitForLoadState("networkidle");
 
   // Received quantity is the live receipt only: 4, not 10.
-  await expect(page.getByText("PO-INTEGRITY-1").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "PO-INTEGRITY-1", exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("row", { name: /GRN-2026-LIVE0001/ })).toContainText("Verified");
 
   const voidedRow = page.getByRole("row", { name: /GRN-2026-VOID0001/ });
@@ -216,7 +216,7 @@ test("a lost answer is unresolved, not failed, and is never re-sent blindly", as
 
   await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { name: "PO-INTEGRITY-1" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "PO-INTEGRITY-1", exact: true })).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole("button", { name: /Record Goods Receipt/i }).first().click();
   const dialog = page.getByRole("dialog", { name: /Record Goods Receipt/i });
@@ -242,7 +242,7 @@ test("a retry after an unreceipted attempt reuses the same attempt reference", a
 
   await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { name: "PO-INTEGRITY-1" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "PO-INTEGRITY-1", exact: true })).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole("button", { name: /Record Goods Receipt/i }).first().click();
   const dialog = page.getByRole("dialog", { name: /Record Goods Receipt/i });

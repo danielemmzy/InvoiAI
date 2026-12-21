@@ -6,7 +6,7 @@ import type { PurchaseOrderDetail } from "@/api/purchase-orders";
 import type { ReceiptLineDraft } from "./GoodsReceiptForm";
 import { Icon, fmtDate, fmtDateTime, money, titleCase } from "./ui";
 import { LinkedInvoicesCard } from "./LinkedInvoicesCard";
-import { isReceiptVoided, receiptStatusMeta, receiptUnits, receiptValue, type ReceiptStatusMeta } from "@/lib/goodsReceipts";
+import { activeReceipts, isReceiptVoided, receiptStatusMeta, receiptUnits, receiptValue, type ReceiptStatusMeta } from "@/lib/goodsReceipts";
 
 const RECEIPT_STATUS_STYLE: Record<ReceiptStatusMeta["tone"], { cls: string; icon: string }> = {
   success: { cls: "bg-[#EFFAF4] text-[#0F6B4A]", icon: "verified" },
@@ -222,12 +222,13 @@ export function PoLinkedReceiptsCard({
   onInspect: (receipt: MatchingReceipt) => void;
   onViewAll: () => void;
 }) {
-  const latest = receipts[0];
+  const active = activeReceipts(receipts);
+  const latest = active[0];
   return (
     <aside className="xl:col-span-4 bg-white border border-[#DCE3F7] rounded-xl p-6 shadow-sm space-y-5">
       <div className="flex items-center justify-between border-b border-[#DCE3F7] pb-4">
         <h2 className="sp-title-md text-[#151A32]">Linked Goods Receipts</h2>
-        <span className="inline-flex items-center justify-center px-2.5 h-6 rounded-full bg-[#ECECFF] text-[#0040DB] sp-label-sm">{receipts.length} Receipt{receipts.length === 1 ? "" : "s"}</span>
+        <span className="inline-flex items-center justify-center px-2.5 h-6 rounded-full bg-[#ECECFF] text-[#0040DB] sp-label-sm">{active.length} Receipt{active.length === 1 ? "" : "s"}</span>
       </div>
       {latest ? (
         <div className="p-4 rounded-xl border border-[#DCE3F7] bg-[#F7F9FF] space-y-3">
@@ -256,12 +257,12 @@ export function PoLinkedReceiptsCard({
           <p className="sp-body-sm text-[#5D6886]">Record a goods receipt to provide matching evidence for incoming supplier invoices.</p>
         </div>
       )}
-      {receipts.length > 1 && (
-        <button type="button" onClick={onViewAll} className="w-full min-h-[40px] rounded-lg border border-[#DCE3F7] bg-white sp-title-sm text-[#151A32] hover:bg-[#F3F2FF]">View all {receipts.length} linked receipts</button>
+      {active.length > 1 && (
+        <button type="button" onClick={onViewAll} className="w-full min-h-[40px] rounded-lg border border-[#DCE3F7] bg-white sp-title-sm text-[#151A32] hover:bg-[#F3F2FF]">View all {active.length} linked receipts</button>
       )}
       <div className="pt-1 flex items-center gap-2 text-[#5D6886] sp-body-sm">
         <Icon name="verified_user" size={16} />
-        <span>{receipts.length ? "Receipt evidence available for matching." : "Awaiting first receipt."}</span>
+        <span>{active.length ? "Receipt evidence available for matching." : "Awaiting first receipt."}</span>
       </div>
     </aside>
   );
@@ -433,7 +434,7 @@ export function PoLinkedLayout({
         <StatCard label="Total PO Value" value={money(metrics.amount, order.currency)} sub={`${lines.length} line items`} />
         <StatCard label="Received to Date" value={money(metrics.receivedValue, order.currency)} sub={`${metrics.receivedPct.toFixed(1)}% of total order`} tone="good" />
         <StatCard label="Remaining Open" value={money(metrics.remaining, order.currency)} sub={`${Math.max(0, metrics.unitsOrdered - metrics.unitsReceived)} units pending delivery`} />
-        <StatCard label="Linked Receipts" value={`${receipts.length} Verified`} sub={receipts[0]?.received_at ? `Last received ${fmtDate(receipts[0].received_at)}` : "No receipts"} />
+        <StatCard label="Linked Receipts" value={`${activeReceipts(receipts).length} Verified`} sub={receipts[0]?.received_at ? `Last received ${fmtDate(receipts[0].received_at)}` : "No receipts"} />
       </section>
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 space-y-6">

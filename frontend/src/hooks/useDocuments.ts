@@ -133,7 +133,12 @@ export function useLinkedDocuments(purchaseOrderId: string | null) {
     queryKey: ["documents", "linked-po", ws, purchaseOrderId],
     queryFn: async () => {
       const result = await documentsApi.getHistory(0, 100);
-      return result.documents.filter((doc) => String(doc.purchase_order_id || "") === String(purchaseOrderId));
+      // An unreadable payload is reported as unreadable. Reading `.filter` off an
+      // unexpected shape used to throw a raw TypeError into the receipt-evidence
+      // card, which then showed a JavaScript message to the user.
+      const documents = Array.isArray(result?.documents) ? result.documents : null;
+      if (!documents) throw new Error("The linked document list could not be read for this purchase order.");
+      return documents.filter((doc) => String(doc.purchase_order_id || "") === String(purchaseOrderId));
     },
     enabled: !!ws && !!purchaseOrderId,
     staleTime: 30_000,
