@@ -16,7 +16,7 @@ test("B02: invalid login input is rejected before an API request", async ({ page
 
   await page.goto("/login", { waitUntil: "domcontentloaded" });
   await page.getByRole("textbox", { name: "Email address" }).fill("not-an-email");
-  await page.getByLabel("Password").fill("test-password");
+  await page.getByLabel("Password", { exact: true }).fill("test-password");
   await page.getByRole("button", { name: /sign in/i }).click();
 
   const emailIsInvalid = await page.locator("#login-email").evaluate((input) => (input as HTMLInputElement).validity.typeMismatch);
@@ -30,5 +30,5 @@ test("B20: login controls are reachable by keyboard", async ({ page }) => {
 
   await expect(page.locator(":focus")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Email address" })).toBeAttached();
-  await expect(page.getByLabel("Password")).toBeAttached();
+  await expect(page.getByLabel("Password", { exact: true })).toBeAttached();
 });

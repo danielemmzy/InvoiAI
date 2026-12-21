@@ -40,16 +40,16 @@ export function useWorkspaces() {
    * Restore the previously selected workspace.
    */
   useEffect(() => {
-    if (
-      !query.data ||
-      query.data.length === 0
-    ) {
+    // The shell never assumes a payload shape: an answer that is not a list is
+    // treated as "no list to restore from" instead of crashing every route.
+    const workspaces = Array.isArray(query.data) ? query.data : [];
+    if (workspaces.length === 0) {
       return;
     }
 
     const activeStillExists =
       activeWorkspace &&
-      query.data.some(
+      workspaces.some(
         (workspace) =>
           workspace.id === activeWorkspace.id
       );
@@ -67,12 +67,12 @@ export function useWorkspaces() {
 
     const nextWorkspace =
       (storedId
-        ? query.data.find(
+        ? workspaces.find(
             (workspace) =>
               workspace.id === storedId
           )
         : null) ||
-      query.data[0];
+      workspaces[0];
 
     if (
       nextWorkspace &&

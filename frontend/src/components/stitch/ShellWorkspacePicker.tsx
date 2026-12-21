@@ -31,7 +31,11 @@ export function ShellWorkspacePicker({
   const { data, isLoading, isError, refetch } = useWorkspaces();
   const switchWorkspace = useSwitchWorkspace();
   const active = useAppStore((state) => state.activeWorkspace);
-  const workspaces = data ?? [];
+  // A payload that is not a list is an unreadable answer, never "no workspaces":
+  // the control reports it as a failure and offers a retry instead of crashing
+  // the route that hosts the shell.
+  const unreadable = isError || (data !== undefined && !Array.isArray(data));
+  const workspaces = Array.isArray(data) ? data : [];
 
   // The control is opened by the shell's workspace block and by the mobile
   // drawer, neither of which is a Radix trigger, so Radix cannot restore focus
@@ -76,7 +80,7 @@ export function ShellWorkspacePicker({
             <p className="sk-body-sm" style={{ padding: "8px", color: "var(--sk-text-secondary)" }} role="status">
               Loading workspaces…
             </p>
-          ) : isError ? (
+          ) : unreadable ? (
             <div style={{ padding: 8, display: "grid", gap: 8 }}>
               <p className="sk-body-sm" role="alert" style={{ color: "var(--sk-error-text)" }}>
                 Your workspaces could not be loaded.

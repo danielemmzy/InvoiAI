@@ -41,7 +41,7 @@ function BusinessDashboardPage() {
   const workspaces = useWorkspaces();
   const recentDocs = documents.slice(0, 5);
   const usedPct = user?.usage ? Math.min((user.usage.used / user.usage.limit) * 100, 100) : 0;
-  const businessWorkspaceCount = (workspaces.data ?? []).filter((w) => w.type === "business").length;
+  const businessWorkspaceCount = (Array.isArray(workspaces.data) ? workspaces.data : []).filter((w) => w.type === "business").length;
   const processingCount = summary.data?.processing ?? 0;
   const reviewCount = summary.data?.needs_attention ?? 0;
 

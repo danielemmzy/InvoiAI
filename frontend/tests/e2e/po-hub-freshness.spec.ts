@@ -376,8 +376,9 @@ test("a delayed second page of workspace A can never land in workspace B", async
   await expect(page.getByText("£2,500.00")).toHaveCount(0);
   await expect(page.getByText("PO-A-000", { exact: true })).toHaveCount(0);
 
-  // 8. No A permission state carries into B: the manage controls are fail-closed for B.
-  await expect(page.getByRole("link", { name: /Record Goods Receipt/i })).toHaveCount(0);
+  // 8. No A permission state carries into B: A's `finance:manage` grant did not come across, so
+  // B's record-receipt control stays disabled (it is always rendered, and fail-closed).
+  await expect(page.getByRole("button", { name: /Record Goods Receipt \(GRN\)/ })).toBeDisabled();
 
   // 10. Switch back safely: A's own records return, and B's do not.
   await page.getByRole("button", { name: /Workspace B|Workspace A|Local test workspace/ }).first().click();

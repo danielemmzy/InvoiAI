@@ -125,9 +125,10 @@ test.describe("organization access states", () => {
 
     await page.goto("/dashboard/settings/organization-access");
 
-    await expect(page.getByText("You don’t have permission to view organization settings")).toBeVisible();
-    await expect(page.getByText(/Access, approval limits and delegations are read-only for your role/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Invite" })).toBeDisabled();
+    // Canonical Team, Access & Approval Groups screen (FreePi 1, approved frames
+    // `3a22831e…` / `9ebbbbb5…`): a denied members read is a permission state, not a failure.
+    await expect(page.getByText(/You don.t have permission to view this workspace.s team/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Invite Workspace Member" })).toBeDisabled();
   });
 
   test("a failed read offers a retry that recovers", async ({ page }) => {
@@ -146,9 +147,10 @@ test.describe("organization access states", () => {
 
     await page.goto("/dashboard/settings/organization-access");
 
-    await expect(page.getByText("Organization settings could not be loaded")).toBeVisible();
+    await expect(page.getByText(/The team could not be loaded/)).toBeVisible();
     await page.getByRole("button", { name: "Retry" }).click();
-    await expect(page.getByText("reviewer@example.test")).toBeVisible();
+    // The recovered read shows the member in the team table (the profile column repeats it).
+    await expect(page.getByRole("table").getByText("reviewer@example.test")).toBeVisible();
   });
 
   test("an empty team renders its own empty state", async ({ page }) => {
@@ -177,11 +179,10 @@ test.describe("organization access states", () => {
 
     await page.goto("/dashboard/settings/organization-access");
 
-    await expect(page.getByText("Every seat is in use. Remove access or add seats before inviting someone.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Invite" })).toBeDisabled();
-
-    const orgPage = page;
-    await expect(orgPage.getByRole("button", { name: "Invite" })).toBeDisabled();
+    // The canonical screen states the seat position in its seat KPI ("0 Available") and
+    // keeps the invite control disabled while the allocation is full.
+    await expect(page.getByText(/0 Available/).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Invite Workspace Member" })).toBeDisabled();
   });
 });
 
@@ -195,7 +196,9 @@ test.describe("organization settings states", () => {
       return json(route, []);
     });
 
-    await page.goto("/dashboard/settings");
+    // `/dashboard/settings` is the approved hub; the comprehensive settings editor (no approved
+    // frame) lives at `/dashboard/settings/organization/advanced`.
+    await page.goto("/dashboard/settings/organization/advanced");
 
     await expect(page.getByText("You don’t have permission to view organization settings")).toBeVisible();
     await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
@@ -217,9 +220,9 @@ test.describe("organization settings states", () => {
       return json(route, []);
     });
 
-    await page.goto("/dashboard/settings");
+    await page.goto("/dashboard/settings/organization/advanced");
 
-    // SSO configuration lives in the enterprise section of the settings screen.
+    // SSO configuration lives in the enterprise section of the settings editor.
     await page.locator(".settings-tabs").getByRole("button", { name: "SSO" }).click();
     const sso = page.getByLabel("SSO configuration");
     await expect(sso).toHaveValue(/local-entity/);

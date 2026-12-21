@@ -66,7 +66,8 @@ export function WorkspaceSwitcherStitch({
   const [filter, setFilter] = useState<Filter>("all");
   const [pendingId, setPendingId] = useState<string | null>(null);
 
-  const workspaces = useMemo(() => data ?? [], [data]);
+  // A payload that is not a list is unreadable, never an empty workspace list.
+  const workspaces = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
   const counts = useMemo(
     () => ({

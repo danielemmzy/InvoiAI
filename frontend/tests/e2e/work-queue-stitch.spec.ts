@@ -111,9 +111,13 @@ test.describe("Work Queue reference screen", () => {
     await page.goto("/dashboard/work-queue");
     await expect(page.locator(".sk-table tbody tr")).toHaveCount(3);
     await expect(page.locator(".sk-headline-lg")).toHaveText("Work Queue");
-    // Overdue KPI must show the filtered count (12), not the dataset total (1,248)
+    // The canonical Work Queue KPI strip (FreePi 1, transcribed from the approved
+    // frame) reads the workspace summary, so the overdue card states the overdue
+    // balance the summary reports — $94,320.00 from `overdue_amount` — and never a
+    // count derived from whichever rows happen to be loaded.
     const overdueCard = page.locator(".sk-kpis > .sk-card").nth(2);
-    await expect(overdueCard).toContainText("12 invoices");
+    await expect(overdueCard).toContainText("Overdue");
+    await expect(overdueCard).toContainText("$94,320.00");
   });
 
   test("financial status mapping keeps paid separate from ready-for-payment", async ({ page }) => {
