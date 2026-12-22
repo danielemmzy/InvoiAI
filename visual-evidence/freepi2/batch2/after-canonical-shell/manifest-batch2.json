@@ -1,5 +1,7 @@
 {
   "label": "batch2",
+  "implementation": "7fdcfcf1987fe2fc0f844aab2aa365d1587c407d",
+  "worktree_dirty": true,
   "base": "http://127.0.0.1:3100",
   "viewport": {
     "desktop": "1440x900@2",
@@ -19,9 +21,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Suppliers Directory",
-      "sha256": "12ca10782e80b9c41451298ac0f715eddf7ce41c9ce040ce150ebaee55a98cb8",
-      "bytes": 437774
+      "h1": "Suppliers Directory"
     },
     {
       "slug": "supplier-profile",
@@ -36,9 +36,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Apex Industrial Supply Co.",
-      "sha256": "41edcac3dada3fcd03294ebfdf98c842e28e335ce95ce27bfd59823c14d41a99",
-      "bytes": 256553
+      "h1": "Apex Industrial Supply Co."
     },
     {
       "slug": "supplier-statement-reconciliation",
@@ -53,9 +51,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Suppliers Directory",
-      "sha256": "450b9632bda6f42daa7e58990e1721d700295c226807856cf4596b1c5b60d50f",
-      "bytes": 558452
+      "h1": "Suppliers Directory"
     },
     {
       "slug": "add-supplier-modal",
@@ -70,9 +66,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Suppliers Directory",
-      "sha256": "432ad8d338b73484b6eee91f5bf81143a5a5e0e1db24629b179c35791cda00cd",
-      "bytes": 487150
+      "h1": "Suppliers Directory"
     },
     {
       "slug": "po-hub",
@@ -87,9 +81,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Purchase Orders & Receipts Evidence",
-      "sha256": "6d12dc5c18e038be03f20fe253d7001cca998254c7bdee99f96320226a891448",
-      "bytes": 508467
+      "h1": "Purchase Orders & Receipts Evidence"
     },
     {
       "slug": "po-detail",
@@ -104,9 +96,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Purchase order detail",
-      "sha256": "8ee1a2440dbcc876e705847d875eb3ee852a0f9f07fb547ad9b86d80280acd10",
-      "bytes": 195269
+      "h1": "Purchase order detail"
     },
     {
       "slug": "goods-receipt-register",
@@ -121,9 +111,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Goods Receipts Register (GRNs)",
-      "sha256": "2a4ea625b60dcfe89990c482ba4248024feaf23432699c9003a86eed582027e1",
-      "bytes": 397498
+      "h1": "Goods Receipts Register (GRNs)"
     },
     {
       "slug": "document-intake",
@@ -138,9 +126,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Invoice Intake Hub",
-      "sha256": "9068763affc78906be58de0c3fa26f10d0c1c26cd970979b9d8999f36a09a5b6",
-      "bytes": 402148
+      "h1": "Invoice Intake Hub"
     },
     {
       "slug": "documents-history",
@@ -155,9 +141,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Invoice History",
-      "sha256": "9f8a8905892cc1c13d36fa03374e32d8107efe3eca7502dd394fdbb94a72c025",
-      "bytes": 305242
+      "h1": "Invoice History"
     },
     {
       "slug": "batch-upload",
@@ -172,9 +156,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Active Batch Upload & OCR Ingestion",
-      "sha256": "bb674ad97c518cf8dc3920c62ade57dade7d2e3cf163965fa883c6e09a31563b",
-      "bytes": 296420
+      "h1": "Active Batch Upload & OCR Ingestion"
     },
     {
       "slug": "batch-diagnostics",
@@ -189,9 +171,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Batch Intake Telemetry & Parser Diagnostics",
-      "sha256": "344afa43710b586977bdd7bf6ab5cbb11496a8fbd730039daf758a0c8560edb8",
-      "bytes": 340771
+      "h1": "Batch Intake Telemetry & Parser Diagnostics"
     },
     {
       "slug": "intake-exceptions",
@@ -206,9 +186,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Invoice Intake \u2014 Ingestion Quarantine & Dead-Letter Queue",
-      "sha256": "7a88bdc58d979caddc64b5de01b70ae7cb0190df0d0c4f5e0f7dcd0a8e181328",
-      "bytes": 198402
+      "h1": "Invoice Intake — Ingestion Quarantine & Dead-Letter Queue"
     },
     {
       "slug": "document-workbench",
@@ -223,9 +201,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Document Intelligence Workbench",
-      "sha256": "bf4b6abdb45679fa866c23344e105ec34224acf4963c8987daa544f5a1e9198f",
-      "bytes": 229807
+      "h1": "Document Intelligence Workbench"
     },
     {
       "slug": "document-manual-keying",
@@ -240,9 +216,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Manual Key-From-Image Extraction Workbench",
-      "sha256": "ae428ab9773e2001e5d0a17738d7fc8ab39f6f1a3f8239032d9f8ad64927c2d1",
-      "bytes": 259357
+      "h1": "Manual Key-From-Image Extraction Workbench"
     },
     {
       "slug": "document-ap-processing",
@@ -257,9 +231,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Apex Industrial Supply Co.",
-      "sha256": "18709e57c8ad5a6e06df8012242582c7fbcc9e00a00dfa49ae91ab1d34e94e53",
-      "bytes": 220643
+      "h1": "Apex Industrial Supply Co."
     },
     {
       "slug": "mobile-suppliers-directory",
@@ -274,9 +246,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Suppliers Directory",
-      "sha256": "8bed80e1ea2c1d085d1942dc0d4bf8fea5cf190179144d219c20b2d07061fcb1",
-      "bytes": 130505
+      "h1": "Suppliers Directory"
     },
     {
       "slug": "mobile-supplier-profile",
@@ -291,9 +261,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Apex Industrial Supply Co.",
-      "sha256": "c982ef141852ddfe3943d1af5029061c497b74108ba2725143b98c159cd8db47",
-      "bytes": 133872
+      "h1": "Apex Industrial Supply Co."
     },
     {
       "slug": "mobile-supplier-statement-reconciliation",
@@ -308,9 +276,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Suppliers Directory",
-      "sha256": "cab0092e1a106eb91f508b6999bb616492c8ab7631277ed12385ff15d4d0ac7d",
-      "bytes": 138812
+      "h1": "Suppliers Directory"
     },
     {
       "slug": "mobile-add-supplier-modal",
@@ -325,9 +291,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Suppliers Directory",
-      "sha256": "38a850dcc43c2b1638e2770cc7f2dfce90cdb8d120647814dfe2bc980ca6f651",
-      "bytes": 140948
+      "h1": "Suppliers Directory"
     },
     {
       "slug": "mobile-po-hub",
@@ -342,9 +306,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Purchase Orders & Receipts Evidence",
-      "sha256": "ea31a3fb254c099915f8c5c1d0695fb40fd948bc56a59cecab7a393cfc074f41",
-      "bytes": 150577
+      "h1": "Purchase Orders & Receipts Evidence"
     },
     {
       "slug": "mobile-po-detail",
@@ -359,9 +321,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Purchase order detail",
-      "sha256": "8ed787c28ffdecdea9c0c5804f1f0e48d14c3fa6cfff0b5d8697936ddfa13dc8",
-      "bytes": 120030
+      "h1": "Purchase order detail"
     },
     {
       "slug": "mobile-goods-receipt-register",
@@ -376,9 +336,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Goods Receipts Register (GRNs)",
-      "sha256": "ce39dbc390d50971af3de469c17322dcb59fdbacbf9c8c112799f9ce6c92c6ea",
-      "bytes": 135765
+      "h1": "Goods Receipts Register (GRNs)"
     },
     {
       "slug": "mobile-document-intake",
@@ -393,9 +351,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Invoice Upload & Intake",
-      "sha256": "505a86a00b6ad6fedf797d7a3ec60a147c5bf0b0ce9ab7e016fc660994db7c30",
-      "bytes": 85041
+      "h1": "Invoice Upload & Intake"
     },
     {
       "slug": "mobile-documents-history",
@@ -410,9 +366,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Invoice History",
-      "sha256": "236f5e486402ea0109074606f00d271e32babfeff8df28d01dd52912132bb23a",
-      "bytes": 133354
+      "h1": "Invoice History"
     },
     {
       "slug": "mobile-batch-upload",
@@ -427,9 +381,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Active Batch Upload & OCR Ingestion",
-      "sha256": "caffe0d9cd2b1ed76a240049fb9b6fc165c60f396aed74e270863b2832eaf81e",
-      "bytes": 140278
+      "h1": "Active Batch Upload & OCR Ingestion"
     },
     {
       "slug": "mobile-batch-diagnostics",
@@ -444,9 +396,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Batch Intake Telemetry & Parser Diagnostics",
-      "sha256": "56e2bf8cfd8bdd0c7f087c43abe1b32f1155772aebc73f1d45e7305e4490e841",
-      "bytes": 125982
+      "h1": "Batch Intake Telemetry & Parser Diagnostics"
     },
     {
       "slug": "mobile-intake-exceptions",
@@ -461,9 +411,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Invoice Intake \u2014 Ingestion Quarantine & Dead-Letter Queue",
-      "sha256": "e5c60c7df23a68e44b531d22f5e8f054ad1e53afd9471076fe45964ee908c126",
-      "bytes": 126573
+      "h1": "Invoice Intake — Ingestion Quarantine & Dead-Letter Queue"
     },
     {
       "slug": "mobile-document-workbench",
@@ -478,9 +426,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "doc-1 capture review",
-      "sha256": "a8ddca4d96cdf0a4da949ea07ce7f90aa6376046e9809e366bcc4da9a829f04a",
-      "bytes": 86152
+      "h1": "doc-1 capture review"
     },
     {
       "slug": "mobile-document-manual-keying",
@@ -495,9 +441,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Manual Key-From-Image Extraction Workbench",
-      "sha256": "99cc5f86d35d44a9d2816a5d2a9268385ccd45d24a4227108c9e1bf906f5331d",
-      "bytes": 109390
+      "h1": "Manual Key-From-Image Extraction Workbench"
     },
     {
       "slug": "mobile-document-ap-processing",
@@ -512,18 +456,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Apex Industrial Supply Co.",
-      "sha256": "8e99bf1b0fc12538e0b794682291590554b139b07dc99b76b6e242cfbc3009d0",
-      "bytes": 77958
+      "h1": "Apex Industrial Supply Co."
     }
-  ],
-  "implementation_sha": "4854a96",
-  "build": "next build (production), started with next start on 127.0.0.1:3100",
-  "frames": 30,
-  "desktop_frames": 15,
-  "mobile_frames": 15,
-  "canonical_shell_all": true,
-  "legacy_shell_any": false,
-  "normal_state_all": true,
-  "note": "Every frame is the populated normal state of an owned route; no error, empty or loading frame is included."
+  ]
 }

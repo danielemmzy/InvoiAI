@@ -7,6 +7,7 @@
  *
  * Usage: node batch-u/capture-routes.mjs <port> <outputDir> <label>
  */
+import { execSync } from "node:child_process";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -19,6 +20,10 @@ const port = process.argv[2] || "3100";
 const outDir = process.argv[3];
 const label = process.argv[4] || "capture";
 const BASE = `http://127.0.0.1:${port}`;
+
+// Evidence is only worth publishing if it names the tree it was captured from.
+const IMPL_SHA = execSync("git rev-parse HEAD", { cwd: "/tmp/freepi2" }).toString().trim();
+const IMPL_DIRTY = execSync("git status --porcelain", { cwd: "/tmp/freepi2" }).toString().trim().length > 0;
 
 if (!outDir) {
   console.error("usage: node capture-routes.mjs <port> <outputDir> <label>");
@@ -101,6 +106,6 @@ for (const job of MOBILE_ROUTES) rows.push(await capture(browser, job, "mobile",
 await browser.close();
 
 const manifestFile = path.join(outDir, `manifest-${label}.json`);
-fs.writeFileSync(manifestFile, JSON.stringify({ label, base: BASE, viewport: { desktop: "1440x900@2", mobile: "390x844@2" }, rows }, null, 2));
+fs.writeFileSync(manifestFile, JSON.stringify({ label, implementation: IMPL_SHA, worktree_dirty: IMPL_DIRTY, base: BASE, viewport: { desktop: "1440x900@2", mobile: "390x844@2" }, rows }, null, 2));
 console.log(`${label}: ${rows.length} captures -> ${outDir}`);
 for (const row of rows) console.log(`${row.group}/${row.slug} canonical_shell=${row.canonical_shell} legacy_shell=${row.legacy_shell} h1="${row.h1}"`);

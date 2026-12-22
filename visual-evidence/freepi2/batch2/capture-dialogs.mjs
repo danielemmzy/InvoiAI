@@ -8,6 +8,7 @@
  *
  * Usage: node batch2/capture-dialogs.mjs <port> <outputDir>
  */
+import { execSync } from "node:child_process";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -19,6 +20,8 @@ const { chromium } = require("@playwright/test");
 const port = process.argv[2] || "3100";
 const outDir = process.argv[3] || "visual-evidence/freepi2/batch2/after-canonical-shell/dialogs";
 const BASE = `http://127.0.0.1:${port}`;
+const IMPL_SHA = execSync("git rev-parse HEAD", { cwd: "/tmp/freepi2" }).toString().trim();
+const IMPL_DIRTY = execSync("git status --porcelain", { cwd: "/tmp/freepi2" }).toString().trim().length > 0;
 
 fs.mkdirSync(path.join(outDir, "desktop"), { recursive: true });
 fs.mkdirSync(path.join(outDir, "mobile"), { recursive: true });
@@ -222,7 +225,8 @@ for (const job of JOBS) {
 fs.writeFileSync(path.join(outDir, "manifest-dialogs.json"), JSON.stringify({
   captured_at: new Date().toISOString(),
   base: BASE,
-  implementation: process.env.IMPL_SHA || null,
+  implementation: IMPL_SHA,
+  worktree_dirty: IMPL_DIRTY,
   frames: manifest,
   not_in_composition: NOT_IN_COMPOSITION,
 }, null, 2));
