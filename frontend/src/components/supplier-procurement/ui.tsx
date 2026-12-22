@@ -21,6 +21,20 @@ export function Icon({ name, size = 20, className = "", style, fill }: {
   );
 }
 
+/**
+ * A figure whose source could not be read.
+ *
+ * A register that failed to load is not a register with zero rows, and an
+ * unreadable ledger is not a $0.00 balance. Screens pass `readable` and render
+ * the unknown marker instead of a number they do not have.
+ */
+export const UNKNOWN_FIGURE = "—";
+
+export function figure(value: number | string | null | undefined, readable = true): string {
+  if (!readable || value === null || value === undefined) return UNKNOWN_FIGURE;
+  return String(value);
+}
+
 export function money(value: number | string | null | undefined, currency = "USD", fallback = "—") {
   if (value === null || value === undefined || value === "") return fallback;
   const n = Number(value);

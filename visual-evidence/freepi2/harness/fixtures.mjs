@@ -374,6 +374,64 @@ const linkedDocuments = [
   },
 ];
 
+
+// One fully extracted document, so the workbench, manual keying and the
+// upload-to-approval workflow can be captured in their populated normal state.
+// Synthetic and deterministic: nothing here is production data.
+const intelligenceDoc1 = {
+  document: {
+    id: "doc-1", document_type: "invoice", file_name: "INV-2025-8841.pdf",
+    status: "processed", pipeline_stage: "completed", workflow_route: "accounts_payable",
+    processing_step: "ap_ready", processing_message: "Ready for AP matching", processing_progress: 100,
+    error_message: null, validation_warnings: [],
+    vendor_id: "v-apex", vendor_name: "Apex Industrial Supply Co.",
+    total_amount: 18450, currency: "USD", ap_enabled: true,
+    human_review_status: "accepted", intelligence_status: "complete",
+    capture_status: "complete", capture_progress: 100, capture_error: null, capture_overrides: {},
+    purchase_order_id: "po-99412", gl_account_id: "gl-6200", gl_account_code: "6200", gl_account_name: "Maintenance & Repairs",
+  },
+  ocr: {
+    confidence: 0.97,
+    text: "APEX INDUSTRIAL SUPPLY CO.\nINV-2025-8841  Issued 2026-10-12  Due 2026-11-11\nNet 30",
+    raw_text: "APEX INDUSTRIAL SUPPLY CO.\nINV-2025-8841  Issued 2026-10-12  Due 2026-11-11\nNet 30",
+    pages: [{ page_number: 1, text: "APEX INDUSTRIAL SUPPLY CO.\nINV-2025-8841", confidence: 0.97 }],
+    key_value_pairs: { invoice_number: "INV-2025-8841", invoice_date: "2026-10-12", due_date: "2026-11-11", total: "18450.00" },
+  },
+  analysis: {
+    summary: "Invoice from Apex Industrial Supply Co. for maintenance parts against PO-99412.",
+    document_type: "invoice", confidence: 0.96,
+    fields: { invoice_number: "INV-2025-8841", total: "18450.00", currency: "USD" },
+  },
+  embedding: { model_used: "text-embedding-3-small", created_at: "2026-10-14T09:00:00Z" },
+  vendor: {
+    name: "Apex Industrial Supply Co.", risk_score: 18, risk_level: "low", is_verified: true, is_blocked: false,
+    total_spend: 482910.5, average_spend: 10060.6, invoice_count: 48, fraud_flags: 0, anomaly_count: 0,
+    ai_summary: "Long-standing supplier, no open disputes.", ai_risk_explanation: "Consistent delivery and pricing history.",
+  },
+  vendor_embedding_ready: true,
+  source_document: { url: "/api/bff/documents/doc-1/file", file_name: "INV-2025-8841.pdf", file_type: "pdf", mime_type: "application/pdf", expires_in: 900 },
+  ready: true,
+  line_items: [
+    { line_number: 1, description: "Hydraulic hose assembly 3/4in", sku: "HH-3Q-4410", quantity: 12, unit_price: 420, line_total: 5040 },
+    { line_number: 2, description: "Bearing kit, sealed", sku: "BK-2210", quantity: 8, unit_price: 615, line_total: 4920 },
+    { line_number: 3, description: "Maintenance labour (hours)", sku: null, quantity: 45, unit_price: 188.667, line_total: 8490 },
+  ],
+  structured_data: {
+    industry: "general", document_type: "invoice", extraction_confidence: "high",
+    sections: {
+      document: { invoice_number: "INV-2025-8841", invoice_date: "2026-10-12", due_date: "2026-11-11" },
+      vendor: { name: "Apex Industrial Supply Co.", tax_id: "36-4829104" },
+      line_items: [
+        { description: "Hydraulic hose assembly 3/4in", quantity: 12, unit_price: 420, line_total: 5040 },
+        { description: "Bearing kit, sealed", quantity: 8, unit_price: 615, line_total: 4920 },
+        { description: "Maintenance labour (hours)", quantity: 45, unit_price: 188.667, line_total: 8490 },
+      ],
+    },
+    raw_totals: { subtotal: 17850, tax: 600, total: 18450 },
+  },
+  actions: ["review", "ap_handoff"],
+};
+
 const apStatusByDocument = {
   "d-linked-1": {
     id: "d-linked-1", ap_enabled: true, ap_status: "exception", ap_match_mode: "three_way",
@@ -543,6 +601,16 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [], go
     }
 
     // AP documents, AP status, exceptions
+    m = p.match(/^\/documents\/([^/]+)$/);
+    if (m && method === "GET") {
+      const did = decodeURIComponent(m[1]);
+      const { document: doc } = intelligenceDoc1;
+      return send({ ...doc, id: did });
+    }
+    if (/\/documents\/[^/]+\/intelligence$/.test(p)) {
+      const did = decodeURIComponent(p.split("/")[2]);
+      return send({ ...intelligenceDoc1, document: { ...intelligenceDoc1.document, id: did } });
+    }
     if (p === "/documents" && method === "GET") return send(linkedDocuments);
     if (p.match(/^\/ap\/documents\/[^/]+\/status$/)) {
       const did = decodeURIComponent(p.split("/")[3]);

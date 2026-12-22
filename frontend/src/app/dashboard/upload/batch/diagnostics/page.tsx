@@ -18,7 +18,7 @@ function DiagnosticsSurface() {
   if (ids.length === 0) {
     return <div className="ix" style={{ padding: 24 }}>
       <div className="ix-section">
-        <h2>No batch selected</h2>
+        <h1>No batch selected</h1>
         <p className="ix-panel-sub">Open the diagnostics from a batch console. The surface only describes documents this workspace actually submitted.</p>
         <div className="ix-mfoot-actions">
           <Link href="/dashboard/upload" className="ix-btn ix-btn--primary">Go to Invoice Intake Hub</Link>
