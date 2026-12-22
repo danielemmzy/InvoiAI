@@ -4,13 +4,13 @@
   "state": "Email verification — expired code",
   "route": "/verify-email?email=elena.vance%40acmecorp.com",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-22T20:22:17.074Z",
+  "generated_at": "2026-12-22T21:16:09.031Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
     "dirty": false,
-    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "07dc82ce1ba84e219d69add1e5d4058e",
@@ -52,8 +52,8 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 0.365,
-    "differ_percentage": 0.708
+    "mean_absolute_channel_difference": 0.358,
+    "differ_percentage": 0.704
   },
   "metrics": {
     "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",

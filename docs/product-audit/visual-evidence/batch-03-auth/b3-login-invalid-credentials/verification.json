@@ -3,21 +3,21 @@
   "family": "Authentication (Batch 3)",
   "state": "Sign in — invalid credentials",
   "route": "/login",
-  "batch": "batch-03",
-  "generated_at": "2026-12-22T21:12:09.132Z",
+  "batch": "batch-03-auth",
+  "generated_at": "2026-12-22T21:17:56.927Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "c7090ac3f582b0416dd2e382905ff7dd7f5a85c0",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
-    "dirty": true,
-    "build_id": "CmPCk6tjk2MioJHSxwM6I"
+    "dirty": false,
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "7772ce78680b47d7b5a340861eae2e91",
     "html": "../stitch-recovery/screens/7772ce78680b47d7b5a340861eae2e91/7772ce78680b47d7b5a340861eae2e91.html",
     "image": "../stitch-recovery/screens/7772ce78680b47d7b5a340861eae2e91/7772ce78680b47d7b5a340861eae2e91.png",
     "image_sha256": "78aafd3c41598e126e69cfbc8319771f58aa0eed0fa79090553c05eaec78c13b",
-    "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/b3-login-invalid-credentials/01-native-reference.png",
+    "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-login-invalid-credentials/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
   "application_capture_sha256": "38b5a93b1c5e499c98acb208a52f87e997bad11a2cf9364e966cb96568d5efe5",

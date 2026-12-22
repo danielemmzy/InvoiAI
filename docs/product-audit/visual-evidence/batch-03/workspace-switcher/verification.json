@@ -4,13 +4,13 @@
   "state": "Select corporate workspace",
   "route": "/workspace",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T20:26:12.016Z",
+  "generated_at": "2026-12-22T21:22:32.103Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
     "dirty": false,
-    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "201f4dd5c387465788dcf8fca5ddacb3",
@@ -52,7 +52,7 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 0.782,
+    "mean_absolute_channel_difference": 0.781,
     "differ_percentage": 2.685
   },
   "metrics": {

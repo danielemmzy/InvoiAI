@@ -4,13 +4,13 @@
   "state": "Email verification — resend in progress",
   "route": "/verify-email?email=a.vance%40meridian-corp.com",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-22T20:22:26.354Z",
+  "generated_at": "2026-12-22T21:16:19.310Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
     "dirty": false,
-    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "2b135151897d4006a2b4992caf0e2ebc",
@@ -20,7 +20,7 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-verify-resend-progress/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "762f6186f56e136b011dfc8aba87bcc61d51df9cb742060f5e3425a2be60aea7",
+  "application_capture_sha256": "461770c600de18d6406231af8966441d58122b78bca4b4ac1cfaadcffd03dd58",
   "capture": {
     "base": "http://127.0.0.1:3172",
     "viewport_css": "1280x1024",
@@ -69,14 +69,14 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 5007345,
-    "identical_percentage": 95.508,
-    "differing_pixel_count": 235535,
-    "differing_percentage": 4.492,
-    "mean_absolute_channel_difference": 2.97,
-    "pixels_over_threshold_8": 185429,
-    "pixels_over_threshold_16": 175980,
-    "pixels_over_threshold_32": 134099,
+    "identical_pixel_count": 5007194,
+    "identical_percentage": 95.505,
+    "differing_pixel_count": 235686,
+    "differing_percentage": 4.495,
+    "mean_absolute_channel_difference": 2.983,
+    "pixels_over_threshold_8": 185613,
+    "pixels_over_threshold_16": 176187,
+    "pixels_over_threshold_32": 134357,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -93,7 +93,7 @@
       {
         "y_from": 684,
         "y_to": 855,
-        "mean_max_channel_difference": 4.64
+        "mean_max_channel_difference": 4.8
       },
       {
         "y_from": 342,
@@ -171,9 +171,9 @@
       {
         "name": "title",
         "found": true,
-        "x": 544.03,
+        "x": 544.53,
         "y": 364,
-        "width": 191.92,
+        "width": 190.92,
         "height": 32,
         "padding": "0px",
         "background": "rgba(0, 0, 0, 0)",
@@ -203,9 +203,9 @@
       {
         "name": "title",
         "matched": true,
-        "dx": -1.5,
+        "dx": -1,
         "dy": -1.5,
-        "dwidth": 3,
+        "dwidth": 2,
         "dheight": 0,
         "padding": {
           "reference": "0px",

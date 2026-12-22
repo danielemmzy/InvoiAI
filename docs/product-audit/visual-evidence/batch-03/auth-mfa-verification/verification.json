@@ -4,13 +4,13 @@
   "state": "MFA — verification",
   "route": "/mfa",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:01:53.394Z",
+  "generated_at": "2026-12-22T21:18:58.140Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "c7090ac3f582b0416dd2e382905ff7dd7f5a85c0",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
-    "dirty": true,
-    "build_id": "1YMIDeH7sZn433GyK4LR0"
+    "dirty": false,
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "392d127b5f9f43868e7e47be1eb1aaad",
@@ -53,7 +53,7 @@
       "height": 2134
     },
     "mean_absolute_channel_difference": 0.931,
-    "differ_percentage": 2.109
+    "differ_percentage": 2.11
   },
   "metrics": {
     "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",

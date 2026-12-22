@@ -4,13 +4,13 @@
   "state": "Email verification — default code entry",
   "route": "/verify-email?email=elena.vance%40acmecorp.com",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-22T20:21:50.469Z",
+  "generated_at": "2026-12-22T21:15:42.962Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
     "dirty": false,
-    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "527742fd58b14afd8fe70e97e6b1538f",

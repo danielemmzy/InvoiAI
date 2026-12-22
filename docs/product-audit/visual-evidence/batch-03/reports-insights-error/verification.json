@@ -4,13 +4,13 @@
   "state": "AP insights — load failure & retry",
   "route": "/dashboard/insights",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:04:00.079Z",
+  "generated_at": "2026-12-22T21:26:32.236Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "c7090ac3f582b0416dd2e382905ff7dd7f5a85c0",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
-    "dirty": true,
-    "build_id": "1YMIDeH7sZn433GyK4LR0"
+    "dirty": false,
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "b558f0b05c23425888fdcca279f3ede2",

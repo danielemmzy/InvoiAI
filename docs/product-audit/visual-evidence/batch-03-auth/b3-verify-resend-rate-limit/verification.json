@@ -4,13 +4,13 @@
   "state": "Email verification — resend rate limit",
   "route": "/verify-email?email=controller%40acme-corp.com",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-22T20:22:43.146Z",
+  "generated_at": "2026-12-22T21:16:34.483Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
     "dirty": false,
-    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "294fbf8f58f14062bff22ce175fdaf15",
@@ -20,7 +20,7 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-verify-resend-rate-limit/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "67b9cf4e6d4938fb7871a51f3ca11c0e940fa5912ef404a64da252f3c6ac1985",
+  "application_capture_sha256": "a2b11241b67f86055064061f8f5a5ad9ad8c4bef9f95fd3ed1e39d2f286e8c46",
   "capture": {
     "base": "http://127.0.0.1:3172",
     "viewport_css": "1280x1024",
@@ -52,7 +52,7 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 0.427,
+    "mean_absolute_channel_difference": 0.426,
     "differ_percentage": 0.817
   },
   "metrics": {
@@ -69,14 +69,14 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 4604886,
-    "identical_percentage": 87.831,
-    "differing_pixel_count": 637994,
-    "differing_percentage": 12.169,
-    "mean_absolute_channel_difference": 4.572,
-    "pixels_over_threshold_8": 441256,
-    "pixels_over_threshold_16": 368959,
-    "pixels_over_threshold_32": 178830,
+    "identical_pixel_count": 4604929,
+    "identical_percentage": 87.832,
+    "differing_pixel_count": 637951,
+    "differing_percentage": 12.168,
+    "mean_absolute_channel_difference": 4.571,
+    "pixels_over_threshold_8": 441235,
+    "pixels_over_threshold_16": 368915,
+    "pixels_over_threshold_32": 178799,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -93,7 +93,7 @@
       {
         "y_from": 684,
         "y_to": 855,
-        "mean_max_channel_difference": 8.93
+        "mean_max_channel_difference": 8.91
       },
       {
         "y_from": 342,
@@ -171,9 +171,9 @@
       {
         "name": "title",
         "found": true,
-        "x": 544.53,
+        "x": 544.03,
         "y": 355,
-        "width": 190.92,
+        "width": 191.92,
         "height": 32,
         "padding": "0px",
         "background": "rgba(0, 0, 0, 0)",
@@ -203,9 +203,9 @@
       {
         "name": "title",
         "matched": true,
-        "dx": -1,
+        "dx": -1.5,
         "dy": 56.5,
-        "dwidth": 2,
+        "dwidth": 3,
         "dheight": 0,
         "padding": {
           "reference": "0px",

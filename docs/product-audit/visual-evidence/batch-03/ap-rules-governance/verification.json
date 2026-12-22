@@ -4,13 +4,13 @@
   "state": "AP rules, approval limits & governance",
   "route": "/dashboard/settings/ap-rules",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T20:26:41.172Z",
+  "generated_at": "2026-12-22T21:19:58.527Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
     "dirty": false,
-    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "58dc1bc158f8454c991e0c8b65f30099",
@@ -20,7 +20,7 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/ap-rules-governance/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "27e84c20c6fd0b7ac7206ace7af35f9e515f2f64551a6caa86092ac7eaff2559",
+  "application_capture_sha256": "e1c29ca76d55d176c0ddea2531a3750a6983efd73d9db880f17f7e012ae50ea5",
   "capture": {
     "base": "http://127.0.0.1:3172",
     "viewport_css": "1280x2839",
@@ -69,14 +69,14 @@
       "height": false
     },
     "compared_pixel_count": 14535680,
-    "identical_pixel_count": 5816815,
+    "identical_pixel_count": 5816737,
     "identical_percentage": 40.017,
-    "differing_pixel_count": 8718865,
+    "differing_pixel_count": 8718943,
     "differing_percentage": 59.983,
     "mean_absolute_channel_difference": 49.472,
-    "pixels_over_threshold_8": 6003284,
-    "pixels_over_threshold_16": 3881819,
-    "pixels_over_threshold_32": 3615027,
+    "pixels_over_threshold_8": 6003235,
+    "pixels_over_threshold_16": 3881800,
+    "pixels_over_threshold_32": 3615015,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [

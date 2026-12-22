@@ -4,13 +4,13 @@
   "state": "Sign up — split brand view",
   "route": "/signup",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:01:21.519Z",
+  "generated_at": "2026-12-22T21:18:22.768Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "c7090ac3f582b0416dd2e382905ff7dd7f5a85c0",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
     "dirty": false,
-    "build_id": "1YMIDeH7sZn433GyK4LR0"
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "e48f68a035c64c4e8a49b650c46efdc3",

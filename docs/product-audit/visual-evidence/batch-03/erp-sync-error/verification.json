@@ -4,13 +4,13 @@
   "state": "Sync error and bill recovery",
   "route": "/integrations",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T20:27:24.164Z",
+  "generated_at": "2026-12-22T21:23:45.728Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
     "branch": "feat/batch3-freepi1-auth-account",
     "dirty": false,
-    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
   },
   "reference": {
     "screen_id": "ed59b842d273440581a073f76daba3ec",
