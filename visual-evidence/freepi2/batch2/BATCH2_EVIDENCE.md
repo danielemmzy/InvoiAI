@@ -168,6 +168,50 @@ tests in `frontend/src/lib/apiShape.test.ts`.
 
 ---
 
+### 2.4 Pass 3 — the Upload-to-Approval journey, and one more crash behind it
+
+Pass 2 closed the payload shapes but never walked the workflow. This pass adds the lane that
+proves the screens are a *sequence*: upload → intake review → correction → matching → GL coding →
+submission → approval queue, plus the refusals in between.
+
+| Item | Value |
+| --- | --- |
+| New lane | `frontend/tests/e2e/upload-to-approval.spec.ts` — 6 checks |
+| New fixture | `harness/fixtures.mjs` gained `variant: "journey"` — the only **stateful** script in the set |
+| Defect found by it | `ApprovalHistoryPanel` read `timeline.workflow.workflow_type` off each entry, so one approval-history row without its `workflow` block threw the whole AP-processing route into the error boundary (`TypeError: Cannot read properties of undefined (reading 'workflow_type')`). Fixed: entries are validated one by one, valid ones render, unreadable ones are reported. |
+
+The fixture had to become stateful for a reason worth writing down: every other fixture answers the
+same thing forever, which can photograph a screen and cannot prove a workflow. The journey mock
+moves the document (review → `matching`, run → `coding`, coding approved → submittable, submit →
+`awaiting_approval`) and **refuses** what the product refuses — `submit-for-approval` before coding
+is complete answers `409`, and the lane asserts the screen reports it as unconfirmed and stays on
+the page.
+
+Six checks:
+
+1. the full walk (upload → accept → corrected vendor survives read-back → 3-way match → three GL
+   lines → coding approval → submit → the corrected supplier appears in the approval queue);
+2. submission is unreachable until matching *and* coding are finished (structural: no button);
+3. a refused submission (`409`) is reported, never shown as success, and never redirects;
+4. a `500` on the status read is not turned into a submittable invoice;
+5. a sparse approval-history row is reported instead of crashing the route (regression pin);
+6. the same journey at 390×844 with the mobile chrome and 0 px overflow.
+
+### 2.5 Interaction frames that had never been photographed
+
+The ten dialogs/drawers were implemented in pass 1 and reviewed, but the gallery held only routes,
+so the decided surfaces had no evidence at all. `batch2/capture-dialogs.mjs` now reaches each one
+the way a user does, **proves it is open** (an explicit probe per job — presence of a hidden node
+is not an open dialog, a mistake this pass made and then fixed), and captures both compositions.
+
+| Result | Count |
+| --- | --- |
+| Interaction frames verified open | **17** (9 desktop + 8 mobile) |
+| Composition that does not own the action | 1 — `mobile-credit-create-dialog`, recorded as `not_in_composition` (MD-07) |
+
+Manifest: `batch2/after-canonical-shell/dialogs/manifest-dialogs.json` (per frame: route, viewport,
+`open`, `marker`, canonical-shell flag, `h1`, overflow).
+
 ## 4. Design authority and pixel status
 
 Structure authority for pages 036 / 038 / 039 / 042 is recovered and committed
@@ -246,6 +290,9 @@ cd /tmp/freepi2 && node visual-evidence/freepi2/batch2/robustness.mjs
 | `node visual-evidence/freepi2/batch2/mobile-overflow.mjs` | 15 / 15 mobile routes, **0 px** page overflow |
 | `node visual-evidence/freepi2/batch2/robustness.mjs` | **55 / 55, 0 crashes, 0 error boundaries** |
 | `node visual-evidence/freepi2/batch2/capture-owned.mjs 3100 …` | **30 frames**, `canonical_shell=true` / `legacy_shell=false` on all, an `h1` on every frame |
+| `npx playwright test tests/e2e/upload-to-approval.spec.ts` (production build) | **6 / 6** (pass 3) |
+| Full main lane after pass 3 | **162 / 162** in one clean run |
+| `node visual-evidence/freepi2/batch2/capture-dialogs.mjs 3100 …` | **17 / 17 interaction frames verified open**, 1 recorded as not in the mobile composition (MD-07) |
 
 ### The one red Hermes test, classified
 

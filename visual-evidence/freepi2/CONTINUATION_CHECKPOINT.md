@@ -2,7 +2,7 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update at the end of every batch and before any long-running job.
 
-**Last updated:** Batch 2 pass 2 — both remaining payload-shape crashes closed (robustness 55/55 clean), semantics proven by a new lane. Batch 1 second pass (`ef77f5d`) is preserved and sits on FreePi 1's canonical shell.
+**Last updated:** Batch 2 pass 3 — the Upload-to-Approval journey is now proven end to end (6 checks), the interaction surfaces are photographed (17 frames), and one more sparse-payload crash (approval history) is closed.
 
 ## Batch 2 — current work
 
@@ -10,38 +10,39 @@
 | --- | --- |
 | Worktree | `/tmp/freepi2` |
 | Branch | `feat/batch2-supplier-procurement-docs` (base **`8a01b14`**, FreePi 1's latest `feat/design-batch-1-canonical-shell`) |
-| Implementation SHA | **`4854a96`** (pass 2). Previous: `7b9f49a` shape fix, `76067b5` implementation, `fb65171` evidence |
-| Canonical shell | rail **230px**, header **65px**, `#0e1c36` rail — measured on all 15 desktop frames; legacy shell present on **0** |
-| Owned scope | 17 screens, 10 dialogs/drawers, **30 captured frames** (15 desktop 1440×900@2 + 15 mobile 390×844@2), an `h1` on every frame |
-| Evidence | `batch2/BATCH2_EVIDENCE.md`, `batch2/after-canonical-shell/manifest-batch2.json`, `batch2/robustness-receipt.json`, `batch2/mobile-overflow-receipt.json`, `batch2/capture-owned.mjs`, `batch2/robustness.mjs`, `batch2/mobile-overflow.mjs` |
-| Gates at 4854a96 | tsc 0 · lint 0 errors/41 warnings · `node --test` **123/123** · `next build` 0 · main Playwright **156/156** · robustness **55/55, 0 crashes** · mobile overflow **0px / 15 routes** · Hermes dev lane **35/36** (dev-compile stall, passes 5.5s on the prod build) |
+| Implementation SHA | pass 3 (this commit). Previously `4854a96` (pass 2), `76067b5` (pass 1), `fb65171` (evidence), `7ef29b0` (sweep re-run) |
+| Canonical shell | rail **230px**, header **65px**, `#0c1c36`-family rail — measured on all 15 desktop route frames and all 9 desktop interaction frames; legacy shell on **0** |
+| Owned scope | 17 screens (15 distinct routes), **30 route frames** + **17 interaction frames**, 1 recorded composition gap (MD-07) |
+| Evidence | `batch2/BATCH2_EVIDENCE.md`, `batch2/after-canonical-shell/manifest-batch2.json`, `batch2/after-canonical-shell/dialogs/manifest-dialogs.json`, `batch2/robustness-receipt.json`, `batch2/mobile-overflow-receipt.json`, `batch2/capture-owned.mjs`, `batch2/capture-dialogs.mjs`, `batch2/robustness.mjs`, `batch2/mobile-overflow.mjs` |
+| Gates at pass 3 | tsc 0 · lint 0 errors/41 warnings · `node --test` **123/123** · `next build` 0 · main Playwright **162/162** (one clean run) · robustness **55/55, 0 crashes** · mobile overflow **0px / 15 routes** · journey lane **6/6** · interaction frames **17/17** |
 
-**Pass 2 (7b9f49a → 4854a96).** The two payload-shape crashes are closed and the sweep now
-classifies each of the 55 combinations instead of only counting exceptions: `asPagedList`
-validates a paged register (`ap.listInvoices`), `asList` guards the plan catalog, and the
-screen-level consequence was fixed too — Suppliers Directory, the PO hub and the Goods
-Receipts Register had been turning an unreadable answer into "0 suppliers / $0.00 / 0 GRNs".
-Those figures are now `—` with explicit "counts unavailable" copy, the supplier statement
-requires its supplier identity, the document workbench stops polling an unreadable document,
-and the two batch consoles got the page `h1` they were missing.
-
-**Evidence integrity fixed in the same pass:** five gallery frames were not the implemented
-screens (batch consoles with no batch id; workbench / manual keying / AP-processing with no
-fixture) and a zeroed summary override photographed a funded workspace as empty. Harness
-fixtures added, batch ids passed, override removed, all 30 frames re-captured and inspected.
+**Pass 3 (this commit).**
+- New lane `frontend/tests/e2e/upload-to-approval.spec.ts` (6 checks) and a new **stateful** fixture
+  `variant: "journey"` in `harness/fixtures.mjs`: the server moves the document and refuses a
+  submission before coding (409). Previously every fixture was stateless, so no lane could prove a
+  transition.
+- Defect fixed: `ApprovalHistoryPanel` crashed the whole AP-processing route on an approval-history
+  row without its `workflow` block. Entries are now validated individually and reported.
+- `batch2/capture-dialogs.mjs`: 9 dialogs/drawers reached through the UI, **verified open by an
+  explicit probe** (a hidden node is not an open dialog — this pass made that mistake and then
+  fixed it), captured at 1440×900@2 and 390×844@2.
+- Test-harness correction: the Work Queue `?q=` debounce assertion now allows 15 s (it lost once
+  inside the 162-test single-worker run and passes 3/3 alone). Same assertion, realistic window.
+- New register entry **MD-07**: the narrow supplier profile has no credit-creation action.
 
 **Still open / next (ordered):**
-1. Independent review by Kevin / the Lead Architect at `4854a96`.
-2. Batch 2 structural references (B2-DESIGN-02/03) — the only thing blocking a design
-   conformance claim; nothing else in this scope is waiting on it.
-3. Receipt financial HOLD unchanged: `backend/app/routers/goods_receipts.py:33-56` still
-   writes header and lines outside `record_goods_receipt`.
-4. MV-01: no authenticated staging, so every check above stays fixture-backed.
+1. Independent review by Kevin / the Lead Architect at this candidate.
+2. Batch 2 structural references (B2-DESIGN-02/03) — still the only thing blocking a design
+   conformance claim.
+3. MD-07: an approved narrow composition for supplier credit creation (or a scope decision).
+4. Receipt financial HOLD unchanged: `backend/app/routers/goods_receipts.py:33-56` still writes
+   header and lines outside `record_goods_receipt`.
+5. MV-01: no authenticated staging, so every check above stays fixture-backed.
 
-**For FreePi 1 (shared boundaries this branch now reads through):** `apiShape.asPagedList`,
-the `ap.listInvoices` guard, the `billing.normalizePlanCatalog` guard, and pass 1's
-`integrationsApi.list` / `workspacesApi.list` guards. All additive; none restyles the shell.
-Their `InsightsStitch.tsx:439` sparse-summary crash is still theirs and still open.
+**For FreePi 1 (shared boundaries this branch now reads through):** `apiShape.asPagedList`, the
+`ap.listInvoices` guard, the `billing.normalizePlanCatalog` guard, pass 1's `integrationsApi.list` /
+`workspacesApi.list` guards. All additive; none restyles the shell. Their `InsightsStitch.tsx:439`
+sparse-summary crash is still theirs and still open.
 
 ### Exact next executable action
 
