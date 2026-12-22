@@ -1,184 +1,207 @@
 "use client";
-// Dashboard Overview — /dashboard
-//
-// This used to be four generic document-count metrics and nothing else —
-// no vendors, no invoices, no approvals, no insights, no purchase orders,
-// no sense of how many workspaces this account runs. Every one of those
-// already has a working hook elsewhere in the app; this page just needed
-// to actually pull from them.
 
 import Link from "next/link";
-import {
-  Building2, FileStack, Wallet, ShieldCheck, CheckCircle2,
-  ArrowRight, Upload, ArrowUpRight,
-} from "lucide-react";
-import { PageLoading, PageError } from "@/components/ui/PageState";
+import PageHeading from "@/components/stitch/PageHeading";
 import { useAppStore } from "@/store/useAppStore";
 import PersonalDashboardPage from "./personal/page";
 import { useDocuments, useDocumentSummary } from "@/hooks/useDocuments";
-import { useWorkspaces } from "@/hooks/useWorkspaces";
-import DocumentRow from "@/components/documents/DocumentRow";
+import { useAPAging, useAPExceptionQueue, useAPSummary } from "@/hooks/useAP";
+import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
 
-function money(n: number | undefined, currency = "USD") {
-  if (n === undefined || n === null) return "—";
+/**
+ * Workspace overview — Kevin's Consistent Customer Desktop p17.
+ *
+ * The business workspace landing page. It reports only authoritative counts:
+ * documents needing review, open exceptions, open invoices and pending
+ * approvals, plus the aging snapshot. The design's monthly "invoice intake"
+ * chart has no contract behind it (the document summary is a point-in-time
+ * count, not a monthly series), so that card renders the canonical
+ * unavailable state instead of a fabricated trend.
+ */
+const compact = (value: number) =>
+  Number.isFinite(value) ? new Intl.NumberFormat("en-GB").format(value) : "—";
+
+const money = (value: number, currency: string) => {
+  if (!Number.isFinite(value)) return "—";
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: 2,
+    }).format(value);
   } catch {
-    return `$${Math.round(n).toLocaleString()}`;
+    return `${currency} ${value.toFixed(2)}`;
   }
-}
+};
 
 export default function DashboardPage() {
   const { activeWorkspace } = useAppStore();
   if (activeWorkspace?.type === "personal") return <PersonalDashboardPage />;
-  return <BusinessDashboardPage />;
+  return <WorkspaceOverview />;
 }
 
-function BusinessDashboardPage() {
-  const { user } = useAppStore();
-  const { documents, isLoading: docsLoading } = useDocuments();
-  const summary = useDocumentSummary();
-  const workspaces = useWorkspaces();
-  const recentDocs = documents.slice(0, 5);
-  const usedPct = user?.usage ? Math.min((user.usage.used / user.usage.limit) * 100, 100) : 0;
-  const businessWorkspaceCount = (Array.isArray(workspaces.data) ? workspaces.data : []).filter((w) => w.type === "business").length;
-  const processingCount = summary.data?.processing ?? 0;
-  const reviewCount = summary.data?.needs_attention ?? 0;
+function WorkspaceOverview() {
+  const summaryQuery = useAPSummary();
+  const exceptionsQuery = useAPExceptionQueue({ limit: 1 });
+  const approvalsQuery = usePendingApprovals();
+  const agingQuery = useAPAging();
+  const documentSummary = useDocumentSummary();
+  const { documents } = useDocuments();
+
+  const summary = summaryQuery.data;
+  const currency = summary?.currency ?? agingQuery.data?.currency ?? "";
+  const openExceptions = exceptionsQuery.data?.page?.total;
+  const pendingApprovals = Array.isArray(approvalsQuery.data) ? approvalsQuery.data.length : undefined;
+  const needsReview = documentSummary.data?.needs_attention;
+
+  const bucketOf = (names: string[]) =>
+    (agingQuery.data?.buckets ?? [])
+      .filter((b) => names.includes(b.bucket))
+      .reduce((sum, b) => sum + (b.amount ?? 0), 0);
+  const snapshot = [
+    { label: "Current", amount: bucketOf(["current"]) },
+    { label: "1–30 days", amount: bucketOf(["1_30"]) },
+    { label: "31–60 days", amount: bucketOf(["31_60"]) },
+    { label: "61+ days", amount: bucketOf(["61_90", "90_plus"]) },
+  ];
 
   return (
     <>
-      {/* Header */}
-      <div className="dash-page-header">
-        <div className="section-label">Overview</div>
-        <div className="dash-title serif">
-          Good morning, {user?.email?.split("@")[0] || "there"}.
+      <div className="sk-canvas sk-canvas--wq sk-desktop-only-block">
+        <div className="sk-desktop-only">
+          <PageHeading eyebrow="WORKSPACE" title="Workspace overview" />
         </div>
-        <div className="dash-subtitle">Your finance workspace.</div>
-      </div>
 
-      {/* Fast first paint: dashboard loads documents/workspaces only. Heavy AP/insight/approval screens are opened on demand. */}
-      {docsLoading || summary.isLoading || workspaces.isLoading ? (
-        <PageLoading variant="cards" cards={4} />
-      ) : (
-        <div className="ap-metric-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
-          <OverviewMetric icon={<FileStack />} label="Documents" value={summary.data?.total ?? 0} hint="All uploaded documents in this workspace." />
-          <OverviewMetric icon={<Building2 />} label="Workspaces" value={businessWorkspaceCount} hint="Business workspaces you can access." />
-          <OverviewMetric icon={<CheckCircle2 />} label="Processing" value={processingCount} hint="Documents still being read or checked." />
-          <OverviewMetric icon={<ShieldCheck />} label="Attention" value={reviewCount} hint="Documents that need a decision." tone={reviewCount ? "warn" : undefined} />
-        </div>
-      )}
-
-      {/* Navigation cards are intentionally lightweight; each module fetches its own data when opened. */}
-      <div className="overview-module-row">
-        <Link href="/dashboard/approvals" className="overview-module-card ds-gloss" data-tooltip="Review and decide on routed invoices."><div className="overview-module-icon warn"><ShieldCheck size={16} /></div><div className="overview-module-label">Approvals</div><ArrowRight size={14} className="overview-module-arrow" /></Link>
-        <Link href="/dashboard/insights" className="overview-module-card ds-gloss" data-tooltip="See exceptions and trends worth acting on."><div className="overview-module-icon"><CheckCircle2 size={16} /></div><div className="overview-module-label">Insights</div><ArrowRight size={14} className="overview-module-arrow" /></Link>
-        <Link href="/dashboard/purchase-orders" className="overview-module-card ds-gloss" data-tooltip="Review purchase orders and matching evidence."><div className="overview-module-icon"><FileStack size={16} /></div><div className="overview-module-label">Purchase orders</div><ArrowRight size={14} className="overview-module-arrow" /></Link>
-        <Link href="/dashboard/ap" className="overview-module-card ds-gloss" data-tooltip="Open the payable queue, balances, and exceptions."><div className="overview-module-icon danger"><ArrowUpRight size={16} /></div><div className="overview-module-label">Payables</div><ArrowRight size={14} className="overview-module-arrow" /></Link>
-      </div>
-
-      {/* Usage bar */}
-      {/* /auth/me can return usage: {} — a real but empty object, which
-          is truthy in JS. Checking a real field inside it instead of the
-          object's own existence avoids rendering "undefined/undefined
-          documents" when there's genuinely no usage data yet. */}
-      {user?.usage?.limit != null && (
-        <div className="card ds-data-surface" style={{ marginBottom: 24 }}>
-          <div className="card-header">
-            <span className="card-title">Monthly usage</span>
-            <span style={{ fontSize: 12, color: "#6B6860" }}>
-              {user.usage.used} / {user.usage.limit} documents
-            </span>
-          </div>
-          <div className="usage-card">
-            <div className="usage-bar-wrap">
-              <div
-                className={`usage-bar${user.usage.limit_reached ? " danger" : ""}`}
-                style={{ width: `${usedPct}%` }}
-              />
-            </div>
-            <div className="usage-counts">
-              <span>{user.usage.used} used</span>
-              <span>{user.usage.limit} limit</span>
-            </div>
-            {user.usage.limit_reached && (
-              <div style={{ marginTop: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: 12, color: "#E57373" }}>Monthly limit reached</span>
-                <Link href="/dashboard/billing" className="btn-amber" style={{ padding: "6px 14px", fontSize: 12 }}>
-                  Upgrade plan →
-                </Link>
-              </div>
-            )}
-            {!user.usage.limit_reached && user.plan === "free" && (
-              <Link href="/dashboard/billing" className="upgrade-pill" data-tooltip="See plan limits and upgrade options." style={{ textDecoration: "none" }}>
+        <div className="sk-desktop-only">
+          <div className="sk-kpis">
+            <div className="sk-card">
+              <div className="sk-kpi-top">
                 <div>
-                  <div className="upgrade-label">Need more documents?</div>
+                  <span className="sk-kpi-label">Needs review</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{needsReview === undefined ? "—" : compact(needsReview)}</span>
+                  </div>
                 </div>
-                <span className="upgrade-arrow">→</span>
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Main grid */}
-      <div className="dash-grid">
-        {/* Recent documents */}
-        <div className="card ds-data-surface">
-          <div className="card-header">
-            <span className="card-title">Recent documents</span>
-            <Link href="/dashboard/history" className="card-action">View all →</Link>
-          </div>
-          {docsLoading ? (
-            <PageLoading variant="table" rows={4} />
-          ) : recentDocs.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-title serif">No documents yet</div>
-              <Link href="/dashboard/upload" className="btn-primary">Upload document</Link>
+                <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
+                  <span className="sk-i">rule</span>
+                </div>
+              </div>
+              <div className="sk-kpi-foot"><span>Current workspace</span></div>
             </div>
-          ) : (
-            recentDocs.map((doc) => <DocumentRow key={doc.id} doc={doc} />)
-          )}
-        </div>
 
-        {/* Right column */}
-        <div>
-          {/* Keep the first paint lightweight. Vendor/AP analytics are loaded inside their own modules. */}
-          <div className="card ds-data-surface" style={{ marginBottom: 20 }}>
-            <div className="card-header">
-              <span className="card-title">Document activity</span>
-              <Link href="/dashboard/history" className="card-action">Open history →</Link>
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Open exceptions</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{openExceptions === undefined ? "—" : compact(openExceptions)}</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
+                  <span className="sk-i">priority_high</span>
+                </div>
+              </div>
+              <div className="sk-kpi-foot"><span>Requires triage</span></div>
             </div>
-            <div style={{ padding: "8px 20px 18px" }}>
-              <div className="kv-row"><span className="kv-key">Completed</span><span className="kv-val">{summary.data?.completed ?? 0}</span></div>
-              <div className="kv-row"><span className="kv-key">Processing</span><span className="kv-val">{processingCount}</span></div>
-              <div className="kv-row"><span className="kv-key">Needs attention</span><span className="kv-val">{reviewCount}</span></div>
+
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Open invoices</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{summary ? compact(summary.open_invoices) : "—"}</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon"><span className="sk-i">receipt_long</span></div>
+              </div>
+              <div className="sk-kpi-foot"><span>Awaiting payment</span></div>
+            </div>
+
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Pending approvals</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{pendingApprovals === undefined ? "—" : compact(pendingApprovals)}</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon"><span className="sk-i">verified</span></div>
+              </div>
+              <div className="sk-kpi-foot"><span>In review</span></div>
             </div>
           </div>
 
-          {/* Upload CTA */}
-          <Link href="/dashboard/upload" style={{ textDecoration: "none", display: "block" }}>
-            <button className="upload-card">
-              <div className="upload-card-icon"><Upload size={18} /></div>
-              <div className="upload-card-title serif">Upload a document</div>
-              <div className="upload-card-btn">Choose file <ArrowRight size={14} /></div>
-            </button>
-          </Link>
+          <div className="sk-wq-row">
+            <section className="sk-card sk-chart-card" aria-label="Invoice intake">
+              <div className="sk-chart-head">
+                <div>
+                  <div className="sk-chart-title">Invoice intake</div>
+                  <div className="sk-chart-legend">Files accepted · Monthly</div>
+                </div>
+              </div>
+              <div className="sk-chart-body">
+                <div className="sk-chart-empty">
+                  Monthly intake history is not in the document contract: the summary reports point-in-time counts
+                  ({documentSummary.data ? `${compact(documentSummary.data.total)} documents in total` : "counts unavailable"}),
+                  not a monthly series.
+                </div>
+              </div>
+            </section>
+
+            <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot${currency ? `, ${currency}` : ""}`}>
+              <div className="sk-chart-title">Aging snapshot{currency ? ` · ${currency}` : ""}</div>
+              {agingQuery.isLoading ? (
+                <div className="sk-skeleton" style={{ height: 96 }} />
+              ) : agingQuery.isError ? (
+                <div className="sk-chart-empty">Aging could not be loaded.</div>
+              ) : (
+                <dl className="sk-snapshot-grid">
+                  {snapshot.map((b) => (
+                    <div key={b.label}>
+                      <dt>{b.label}</dt>
+                      <dd>{currency ? money(b.amount, currency) : "—"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </section>
+          </div>
+
+          <section className="sk-card sk-attention-card" aria-label="Needs attention">
+            <div className="sk-chart-title">Needs attention</div>
+            <div className="sk-attention-row">
+              <div>
+                <div className="sk-attention-title">Work Queue</div>
+                <div className="sk-attention-sub">Review incoming documents</div>
+              </div>
+              <Link href="/dashboard/work-queue" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+            <div className="sk-attention-row">
+              <div>
+                <div className="sk-attention-title">AP Overview</div>
+                <div className="sk-attention-sub">Track bills and due amounts</div>
+              </div>
+              <Link href="/dashboard/ap?view=overview" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+          </section>
+
+          {documents.length > 0 ? (
+            <section className="sk-card sk-attention-card" aria-label="Recent documents">
+              <div className="sk-chart-title">Recent documents</div>
+              {documents.slice(0, 5).map((doc) => (
+                <div className="sk-attention-row" key={doc.id}>
+                  <div>
+                    <div className="sk-attention-title">{doc.vendor_name ?? doc.document_number ?? doc.id}</div>
+                    <div className="sk-attention-sub">{doc.document_number ?? doc.status}</div>
+                  </div>
+                  <Link href={`/dashboard/document/${doc.id}`} className="sk-btn sk-btn--secondary">Open</Link>
+                </div>
+              ))}
+            </section>
+          ) : null}
         </div>
       </div>
     </>
-  );
-}
-
-function OverviewMetric({
-  icon, label, value, hint, tone,
-}: { icon: React.ReactNode; label: string; value: React.ReactNode; hint: string; tone?: "warn" | "danger" }) {
-  return (
-    <div className={`ap-metric-card${tone ? ` ${tone}` : ""}`} data-tooltip={hint}>
-      <div className="ap-metric-icon">{icon}</div>
-      <div>
-        <div className="ap-metric-label">{label}</div>
-        <div className="ap-metric-value">{value}</div>
-      </div>
-    </div>
   );
 }

@@ -1867,3 +1867,16 @@
    layout shift. */
 .sk-wq-row { min-height: 196px; }
 .sk-next-card { min-height: 196px; }
+
+/* AP Overview (Consistent Customer Desktop p5) and the four-tab AP strip. */
+.sk-tab-group--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sk-tab-group--4 .sk-tab { justify-content: flex-start; text-decoration: none; }
+.sk-snapshot-card { border-radius: var(--sk-r-lg); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.sk-snapshot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin: 0; }
+.sk-snapshot-grid dt { font-size: 10px; line-height: 12px; font-weight: 700; color: var(--sk-muted); }
+.sk-snapshot-grid dd { margin: 2px 0 0; font-family: var(--sk-font-display); font-size: 15px; line-height: 20px; font-weight: 700; color: var(--sk-ink-value); }
+.sk-attention-card { border-radius: var(--sk-r-lg); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.sk-attention-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--sk-header-border); }
+.sk-attention-row:first-of-type { border-top: 0; padding-top: 0; }
+.sk-attention-title { font-size: 12px; line-height: 16px; font-weight: 700; color: var(--sk-ink-strong); }
+.sk-attention-sub { font-size: 10px; line-height: 14px; color: var(--sk-muted); }

@@ -1,0 +1,124 @@
+{
+  "generatedAt": "2026-12-22T08:07:44.371Z",
+  "candidateSha": "58cc17fd296064a04ee0d17572c7e2d11958f12e",
+  "browser": "Chromium 159.0.8154.6",
+  "frames": [
+    {
+      "slug": "ap-overview-desktop",
+      "file": "ap-overview-desktop.png",
+      "sha256": "a7fe167115b273913ca721039603a606f9b791690ae65ff38b8c9d938533f228",
+      "route": "/dashboard/ap?view=overview",
+      "viewport": "1140x720",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "ap-invoices-desktop",
+      "file": "ap-invoices-desktop.png",
+      "sha256": "f8d79fb40fc42b748c60bbacf48ddbe96d1ce1d1788ef5232c0c2097732e45a5",
+      "route": "/dashboard/ap?view=invoices",
+      "viewport": "1140x720",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "ap-aging-desktop",
+      "file": "ap-aging-desktop.png",
+      "sha256": "63cf273b5dc83819860fb50f61b8c403a48f5dc7b8145d60a9a4cdf67c679447",
+      "route": "/dashboard/ap/aging",
+      "viewport": "1140x720",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "ap-exceptions-desktop",
+      "file": "ap-exceptions-desktop.png",
+      "sha256": "014a06be3da800d5784cf6368f490f0348ededceae284423a33023da2a35162f",
+      "route": "/dashboard/ap/exceptions",
+      "viewport": "1140x720",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "ap-payments-desktop",
+      "file": "ap-payments-desktop.png",
+      "sha256": "ff2500c553a520bc5281788bba70ad38500bb646889f8d62ea4667264ee30782",
+      "route": "/dashboard/ap/payments",
+      "viewport": "1140x720",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "ap-insights-desktop",
+      "file": "ap-insights-desktop.png",
+      "sha256": "0d2827df2036edc157dd79760405ea1223623e44b8128ca97cb4119d5b4b5dc8",
+      "route": "/dashboard/insights",
+      "viewport": "1140x720",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "workspace-overview-desktop",
+      "file": "workspace-overview-desktop.png",
+      "sha256": "9a279916b1fb156cb44de80df99186662eed54c7202cca690d299f201e067a36",
+      "route": "/dashboard",
+      "viewport": "1140x720",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "invoice-history-desktop",
+      "file": "invoice-history-desktop.png",
+      "sha256": "ecdeee9ed681b3c99812473a8b4fe595d99e363d1f34ce0e24ee25f217410449",
+      "route": "/dashboard/history",
+      "viewport": "1140x720",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "approvals-desktop",
+      "file": "approvals-desktop.png",
+      "sha256": "009ddde2055b2a3ea7802cbc49250c7e8d9fe1e743a2681baca4e16ce0ef8dec",
+      "route": "/dashboard/approvals",
+      "viewport": "1140x720",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "ap-overview-mobile",
+      "file": "ap-overview-mobile.png",
+      "sha256": "96b7a462a2619a2541d391871ebe9402d6ff0d7264c2c2e6b420fbd74209e4fe",
+      "route": "/dashboard/ap?view=overview",
+      "viewport": "390x844",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "ap-aging-mobile",
+      "file": "ap-aging-mobile.png",
+      "sha256": "9c92096628245ea8b58e5608ae0cacb0d41fbda7a5b0dc6076b18a928d6e0e5c",
+      "route": "/dashboard/ap/aging",
+      "viewport": "390x844",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "ap-payments-mobile",
+      "file": "ap-payments-mobile.png",
+      "sha256": "4cc647b1ad0cd1c61e464ab1848fc3c3b00770fe85ed1309b5828ccdd2b6449f",
+      "route": "/dashboard/ap/payments",
+      "viewport": "390x844",
+      "dpr": 2,
+      "overflowPx": 0
+    },
+    {
+      "slug": "workspace-overview-mobile",
+      "file": "workspace-overview-mobile.png",
+      "sha256": "187478504599211bf8acf7928e759489130879b79d2b0f324469998459002975",
+      "route": "/dashboard",
+      "viewport": "390x844",
+      "dpr": 2,
+      "overflowPx": 0
+    }
+  ]
+}
