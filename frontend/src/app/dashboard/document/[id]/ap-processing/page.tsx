@@ -80,6 +80,33 @@ function dateTime(value?: string | null) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
+function normalizeIdentity(value: unknown): string {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+/** A conflicting or foreign approval step is never actionable for this invoice. */
+function approvalIdentityConflict(
+  item: ApprovalQueueItem,
+  identity: { invoiceId: string; vendorName?: string | null; invoiceNumber?: string | null; totalAmount?: number | string | null; currency?: string | null },
+): string | null {
+  if (item.document_id !== identity.invoiceId) return "This approval step belongs to a different document.";
+  const vendor = normalizeIdentity(item.vendor_name);
+  const expectedVendor = normalizeIdentity(identity.vendorName);
+  if (vendor && expectedVendor && vendor !== expectedVendor) return "The approval supplier does not match this invoice.";
+  const number = normalizeIdentity(item.document_number);
+  const expectedNumber = normalizeIdentity(identity.invoiceNumber);
+  if (number && expectedNumber && number !== expectedNumber) return "The approval invoice number does not match this document.";
+  const amount = Number(item.total_amount);
+  const expectedAmount = identity.totalAmount == null || identity.totalAmount === "" ? null : Number(identity.totalAmount);
+  if (Number.isFinite(amount) && expectedAmount != null && Number.isFinite(expectedAmount) && Math.abs(amount - expectedAmount) > 0.005) {
+    return "The approval amount does not match this invoice.";
+  }
+  const currency = normalizeIdentity(item.currency);
+  const expectedCurrency = normalizeIdentity(identity.currency);
+  if (currency && expectedCurrency && currency !== expectedCurrency) return "The approval currency does not match this invoice.";
+  return null;
+}
+
 export default function APProcessingPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -207,9 +234,23 @@ export default function APProcessingPage() {
   const receipts = activeReceiptResult?.value ?? [];
   const receiptError = Boolean(activeReceiptResult?.error);
   const selectedReceipt = receipts.find((item) => item.id === status?.goods_receipt_id);
-  const approvalItems = [...(pendingApprovals.data ?? []), ...(overdueApprovals.data ?? [])]
+  const rawApprovalItems = [...(pendingApprovals.data ?? []), ...(overdueApprovals.data ?? [])]
     .filter((item, index, all) => item.document_id === invoiceId && all.findIndex((candidate) => candidate.step_id === item.step_id) === index)
     .filter((item) => !selectedApprovalStep || item.step_id === selectedApprovalStep);
+  const invoiceIdentityNumber = typeof (invoiceDoc as { invoice_number?: unknown } | null)?.invoice_number === "string"
+    ? (invoiceDoc as unknown as { invoice_number: string }).invoice_number
+    : null;
+  const approvalConflicts = rawApprovalItems.flatMap((item) => {
+    const conflict = approvalIdentityConflict(item, {
+      invoiceId,
+      vendorName: invoiceDoc?.vendor_name ?? invoice?.vendor?.name ?? null,
+      invoiceNumber: invoiceIdentityNumber,
+      totalAmount: invoiceDoc?.total_amount ?? null,
+      currency: invoiceDoc?.currency ?? null,
+    });
+    return conflict ? [{ item, conflict }] : [];
+  });
+  const approvalItems = rawApprovalItems.filter((item) => !approvalConflicts.some((conflict) => conflict.item.step_id === item.step_id));
   const source = invoice?.source_document;
   const sourceType = `${source?.mime_type || source?.file_type || ""} ${source?.file_name || ""}`.toLowerCase();
   const isPdf = sourceType.includes("pdf");
@@ -298,6 +339,7 @@ export default function APProcessingPage() {
             {readyToSubmit && !access.isLoading && !access.canManage && <p className={styles.inlineNotice} role="status">Finance management permission is required to submit this invoice.</p>}
             {submission.isSuccess && <p className={styles.inlineNotice} role="status">Submission recorded. The invoice status above confirms its approval workflow; payment remains a separate step.</p>}
             {submission.isError && <p className={styles.inlineNotice} role="alert">Submission was not confirmed. Check the invoice status before retrying.</p>}
+            {apState === "awaiting_approval" && approvalConflicts.length > 0 && <article className={styles.panel} role="alert"><div className={styles.panelHeader}><h2>Approval identity mismatch</h2><span>{approvalConflicts.length}</span></div>{approvalConflicts.map(({ item, conflict }) => <p key={item.step_id} className={styles.empty}>{item.step_name || "Approval step"}: {conflict} It is not actionable here.</p>)}<Link className={styles.textLink} href={`/dashboard/approvals?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`}>Open approvals <ArrowRight size={15} aria-hidden="true" /></Link></article>}
             {apState === "awaiting_approval" && <ApprovalDecisionPanel
               items={approvalItems}
               selectedStep={selectedApprovalStep}
@@ -310,6 +352,7 @@ export default function APProcessingPage() {
               claimingStep={claimApproval.variables}
               onClaim={(stepId) => claimApproval.mutate(stepId)}
               onDecide={async (item, decision, comment) => {
+                if (approvalIdentityConflict(item, { invoiceId, vendorName: invoiceDoc?.vendor_name ?? invoice?.vendor?.name ?? null, invoiceNumber: invoiceIdentityNumber, totalAmount: invoiceDoc?.total_amount ?? null, currency: invoiceDoc?.currency ?? null })) return;
                 await decideApproval.mutateAsync({ stepId: item.step_id, documentId: invoiceId, decision, comment });
                 await refresh();
               }}

@@ -108,7 +108,7 @@
 
 /* ── typography scale ──────────────────────────────────────── */
 .sk-headline-lg { font-size: 32px; line-height: 40px; letter-spacing: -0.025em; font-weight: 600; }
-.sk-headline-md { font-size: 24px; line-height: 32px; letter-spacing: -0.01em; font-weight: 600; }
+.sk-headline-md { font-family: var(--sk-font-display); font-size: 24px; line-height: 32px; letter-spacing: -0.01em; font-weight: 600; }
 .sk-headline-sm { font-size: 20px; line-height: 28px; font-weight: 600; }
 .sk-title-md { font-size: 16px; line-height: 24px; font-weight: 600; }
 .sk-title-sm { font-size: 14px; line-height: 20px; font-weight: 600; }
@@ -1908,3 +1908,25 @@
 .sk-attention-row:first-of-type { border-top: 0; padding-top: 0; }
 .sk-attention-title { font-size: 12px; line-height: 16px; font-weight: 700; color: var(--sk-ink-strong); }
 .sk-attention-sub { font-size: 10px; line-height: 14px; color: var(--sk-muted); }
+
+/* Approvals list (Consistent Customer Desktop p8) */
+.sk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 2px 8px;
+  border-radius: var(--sk-r-full);
+  border: 1px solid var(--sk-header-border);
+  background: var(--sk-surface-white);
+  color: var(--sk-text-secondary);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+}
+.sk-pill--danger { background: var(--sk-warning-bg); color: var(--sk-warning-text); border-color: transparent; }
+@media (max-width: 1023px) {
+  .sk-approval-row { flex-direction: column; align-items: stretch; }
+  .sk-approval-row > div:last-child { align-items: flex-start !important; }
+  .sk-approval-row > div:last-child > div { justify-content: flex-start !important; }
+}

@@ -21,6 +21,8 @@ import { execSync } from "node:child_process";
 import path from "node:path";
 import { APPROVALS, EXCEPTIONS, INVOICES, SUMMARY, WORKSPACE, seedBatch1 } from "./batch1-fixtures.mjs";
 import { PAYMENT_PERMISSIONS, paymentInstructionEvents, paymentInstructions, paymentQueueRows } from "./payments-fixtures.mjs";
+import { evaluateFrame } from "./capture-guards.mjs";
+import { readFileSync } from "node:fs";
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:3167";
 const OUT = path.resolve(process.cwd(), "..", "docs/product-audit/visual-evidence/batch-2/captures");
@@ -171,25 +173,25 @@ const AP_STATUS_APPROVAL = {
 // supported interaction (no fabricated state). `scenario` selects the fixture
 // variant the screen actually supports.
 const FRAMES = [
-  { slug: "ap-overview", route: "/dashboard/ap?view=overview", heading: "AP Overview", ref: "Consistent Customer Desktop p5" },
-  { slug: "ap-invoices", route: "/dashboard/ap?view=invoices", heading: "AP control center", ref: "Consistent Customer Desktop p7" },
-  { slug: "ap-invoices-overdue", route: "/dashboard/ap?view=invoices&status=overdue", heading: "AP control center", ref: "Consistent Customer Desktop p7 (overdue deep link)" },
-  { slug: "approvals", route: "/dashboard/approvals", heading: "Approvals", ref: "Consistent Customer Desktop p8" },
-  { slug: "ap-exceptions", route: "/dashboard/ap/exceptions", heading: "Exceptions", ref: "Consistent Customer Desktop p9" },
-  { slug: "ap-exceptions-waiver", route: "/dashboard/ap/exceptions", heading: "Exceptions", action: "open-waiver", ref: "Consistent Customer Desktop p11 / p23" },
-  { slug: "ap-aging", route: "/dashboard/ap/aging", heading: "Aging", ref: "Consistent Customer Desktop p10" },
-  { slug: "ap-payments", route: "/dashboard/ap/payments", heading: "Payment Instructions", ref: "Consistent Customer Desktop p12" },
-  { slug: "ap-payment-exceptions", route: "/dashboard/ap/payments/exceptions", heading: "Payment exceptions", ref: "Consistent Customer Desktop p13" },
-  { slug: "ap-payments-confirm", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-payment-confirm", ref: "Consistent Customer Desktop p14 (confirmation)" },
-  { slug: "ap-payments-handoff", route: "/dashboard/ap/payments", heading: "INV-EU-9481", action: "submit-payment-status", ref: "Consistent Customer Desktop p14" },
-  { slug: "ap-payments-batches", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-batches", ref: "Consistent Customer Desktop p20" },
-  { slug: "ap-payments-history", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-history", ref: "Consistent Customer Desktop p21" },
-  { slug: "ap-reconciliation", route: "/dashboard/ap/reconciliation", heading: "Reconciliation inbox", ref: "Consistent Customer Desktop p15" },
-  { slug: "ap-insights", route: "/dashboard/insights", heading: "AP Insights", ref: "Consistent Customer Desktop p16" },
-  { slug: "workspace-overview", route: "/dashboard", heading: "Workspace overview", ref: "Consistent Customer Desktop p17" },
-  { slug: "invoice-history", route: "/dashboard/history", heading: "Invoice History", ref: "Consistent Customer Desktop p18" },
-  { slug: "ap-processing", route: "/dashboard/document/doc-1/ap-processing", heading: "Apex Logistics", scenario: "exception", ref: "Consistent Customer Desktop p22" },
-  { slug: "ap-processing-approval", route: "/dashboard/document/doc-1/ap-processing?approvalStep=step-1", heading: "Apex Logistics", scenario: "approval", action: "open-approval-confirm", ref: "Consistent Customer Desktop p19" },
+  { slug: "ap-overview", route: "/dashboard/ap?view=overview", heading: "AP Overview", expect: ["AP Overview", "US$842,610.45", "USD"], ref: "Consistent Customer Desktop p5" },
+  { slug: "ap-invoices", route: "/dashboard/ap?view=invoices", heading: "AP control center", expect: ["AP control center", "Apex Logistics"], ref: "Consistent Customer Desktop p7" },
+  { slug: "ap-invoices-overdue", route: "/dashboard/ap?view=invoices&status=overdue", heading: "AP control center", expect: ["AP control center", "Apex Logistics"], ref: "Consistent Customer Desktop p7 (overdue deep link)" },
+  { slug: "approvals", route: "/dashboard/approvals", heading: "Approvals", expect: ["Approvals", "West Coast Freight", "US$6,120.00"], ref: "Consistent Customer Desktop p8" },
+  { slug: "ap-exceptions", route: "/dashboard/ap/exceptions", heading: "Exceptions", expect: ["Exceptions", "PO total does not match the invoice"], ref: "Consistent Customer Desktop p9" },
+  { slug: "ap-exceptions-waiver", route: "/dashboard/ap/exceptions", heading: "Exceptions", action: "open-waiver", expect: ["Exceptions", "Resolve / waive", "Reason or resolution note", "Waive with reason"], ref: "Consistent Customer Desktop p11 / p23" },
+  { slug: "ap-aging", route: "/dashboard/ap/aging", heading: "Aging", expect: ["US$842,600.00", "USD"], ref: "Consistent Customer Desktop p10" },
+  { slug: "ap-payments", route: "/dashboard/ap/payments", heading: "Payment Instructions", expect: ["Payment Instructions", "INV-EU-9481", "EUR"], ref: "Consistent Customer Desktop p12" },
+  { slug: "ap-payment-exceptions", route: "/dashboard/ap/payments/exceptions", heading: "Payment exceptions", expect: ["Payment exceptions", "Zenith Watchlist Holdings"], ref: "Consistent Customer Desktop p13" },
+  { slug: "ap-payments-confirm", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-payment-confirm", expect: ["Record this customer-reported payment status?", "INV-EU-9481"], ref: "Consistent Customer Desktop p14 (confirmation)" },
+  { slug: "ap-payments-handoff", route: "/dashboard/ap/payments", heading: "INV-EU-9481", action: "submit-payment-status", expect: ["Record External Banking Status Handoff", "INV-EU-9481"], ref: "Consistent Customer Desktop p14" },
+  { slug: "ap-payments-batches", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-batches", expect: ["Generated Payment Batches"], ref: "Consistent Customer Desktop p20" },
+  { slug: "ap-payments-history", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-history", expect: ["Remittance History & Audit", "Customer reported upload to bank"], ref: "Consistent Customer Desktop p21" },
+  { slug: "ap-reconciliation", route: "/dashboard/ap/reconciliation", heading: "Reconciliation inbox", expect: ["Reconciliation inbox", "Coverage is incomplete.", "Missing evidence"], ref: "Consistent Customer Desktop p15" },
+  { slug: "ap-insights", route: "/dashboard/insights", heading: "AP Insights", expect: ["AP Insights", "US$842,610.45"], ref: "Consistent Customer Desktop p16" },
+  { slug: "workspace-overview", route: "/dashboard", heading: "Workspace overview", expect: ["Workspace overview", "186", "Monthly usage", "Document activity"], ref: "Consistent Customer Desktop p17" },
+  { slug: "invoice-history", route: "/dashboard/history", heading: "Invoice History", expect: ["Invoice History", "Apex Logistics"], ref: "Consistent Customer Desktop p18" },
+  { slug: "ap-processing", route: "/dashboard/document/doc-1/ap-processing", heading: "Apex Logistics", scenario: "exception", expect: ["Apex Logistics", "INV-1041", "US$2,460.00"], ref: "Consistent Customer Desktop p22" },
+  { slug: "ap-processing-approval", route: "/dashboard/document/doc-1/ap-processing?approvalStep=step-1", heading: "Apex Logistics", scenario: "approval", action: "open-approval-confirm", expect: ["Apex Logistics", "INV-1041", "US$2,460.00", "Confirm approval for this invoice?"], ref: "Consistent Customer Desktop p19" },
 ];
 
 function sha256(buffer) {
@@ -252,6 +254,9 @@ async function performAction(page, action) {
     const summary = page.locator("details summary").first();
     await summary.scrollIntoViewIfNeeded();
     await summary.click();
+    const field = page.locator("details textarea").first();
+    await field.waitFor({ state: "visible", timeout: 10_000 });
+    await field.scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
   }
   if (action === "open-payment-confirm") {
@@ -321,10 +326,6 @@ for (const viewportName of ["desktop", "mobile"]) {
     }
 
     // ── preconditions ──────────────────────────────────────────────────────
-    // A capture is only a normal-state capture when the expected heading is on
-    // screen, the page is not the route error boundary, no access-denied state
-    // is shown and it is not still loading. Anything else fails the run instead
-    // of publishing a blank, error or wrong frame as the screen.
     try {
       await page.waitForFunction(
         (heading) => {
@@ -346,32 +347,17 @@ for (const viewportName of ["desktop", "mobile"]) {
       await context.close();
       throw new Error(`${slug} heading "${frame.heading}" not found; visible h1: ${JSON.stringify(visible)}; pageErrors: ${JSON.stringify(pageErrors)}`);
     }
-    const defects = await page.evaluate(() => {
-      const text = document.body.innerText || "";
-      const problems = [];
-      for (const phrase of [
-        "This page could not be displayed",
-        "Application error",
-        "Access denied",
-        "You don't have access",
-        "Something went wrong",
-      ]) {
-        if (text.includes(phrase)) problems.push(`unexpected state: ${phrase}`);
-      }
-      const region = document.querySelector(".sk-canvas, .sf-frame, main");
-      if (!region || (region.textContent || "").trim().length < 200) problems.push("blank page content");
-      return problems;
-    });
-    if (defects.length || pageErrors.length) {
-      await context.close();
-      throw new Error(`${slug} failed its capture preconditions: ${[...defects, ...pageErrors].join("; ")}`);
+    if (frame.action === "open-waiver") {
+      await page.locator("details textarea").first().waitFor({ state: "visible", timeout: 5_000 });
     }
     await page.waitForTimeout(400);
 
-    const buffer = await page.screenshot({ path: path.join(OUT, `${slug}.png`), fullPage: false });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    const overflowNodes = await page.evaluate(() => {
+    const diagnostics = await page.evaluate(() => {
       const limit = document.documentElement.clientWidth;
+      const visibleRect = (el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
       const contained = (el) => {
         for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
           const ox = getComputedStyle(p).overflowX;
@@ -379,20 +365,128 @@ for (const viewportName of ["desktop", "mobile"]) {
         }
         return false;
       };
-      return Array.from(document.querySelectorAll("body *"))
+      const overflowingNodes = Array.from(document.querySelectorAll("body *"))
         .filter((el) => {
+          if (!visibleRect(el) || contained(el)) return false;
           const r = el.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && r.right > limit + 1 && !contained(el);
+          return r.right > limit + 1 || r.left < -1;
         })
         .slice(0, 8)
         .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)}`);
+
+      const clippedNodes = [];
+      for (const el of Array.from(document.querySelectorAll("h1,h2,h3,p,span,dd,dt,button,a,strong,th,td,label"))) {
+        if (!visibleRect(el) || el.closest(".sr-only")) continue;
+        const text = (el.textContent || "").trim();
+        if (!text) continue;
+        if (el.classList.contains("truncate") || el.classList.contains("hh-sr-only")) continue;
+        const cs = getComputedStyle(el);
+        if ((cs.overflowX === "hidden" || cs.overflowX === "clip") && el.scrollWidth > el.clientWidth + 1) {
+          clippedNodes.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 50)} (x)`);
+        } else if ((cs.overflowY === "hidden" || cs.overflowY === "clip") && el.scrollHeight > el.clientHeight + 1) {
+          clippedNodes.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 50)} (y)`);
+        } else {
+          const r = el.getBoundingClientRect();
+          for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+            const ps = getComputedStyle(p);
+            if (ps.overflowX === "hidden" || ps.overflowX === "clip") {
+              const pr = p.getBoundingClientRect();
+              if (r.right > pr.right + 1 || r.left < pr.left - 1) {
+                clippedNodes.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)} inside ${p.tagName.toLowerCase()}.${String(p.className).slice(0, 40)}`);
+                break;
+              }
+            }
+          }
+        }
+        if (clippedNodes.length >= 8) break;
+      }
+
+      const skeletonVisible = Array.from(document.querySelectorAll(".sk-skeleton")).some(visibleRect);
+      const loadingStatus = Array.from(document.querySelectorAll('[role="status"],[aria-busy="true"]')).some(
+        (el) => visibleRect(el) && /loading/i.test(el.textContent || ""),
+      );
+
+      // Actual rendered typography: every visible family used by a key text
+      // element must be available in document.fonts at that weight/size.
+      const used = new Map();
+      const missing = new Set();
+      const selectors = "h1,h2,h3,p,span,dd,dt,button,a,strong,th,td,label";
+      let inspected = 0;
+      for (const el of Array.from(document.querySelectorAll(selectors))) {
+        if (!visibleRect(el) || inspected > 160) continue;
+        const text = (el.textContent || "").trim();
+        if (!text) continue;
+        inspected += 1;
+        const cs = getComputedStyle(el);
+        const firstFamily = cs.fontFamily.split(",")[0].replace(/["']/g, "").trim();
+        if (!firstFamily || /^(inherit|initial|unset)$/i.test(firstFamily)) continue;
+        const key = `${firstFamily}|${cs.fontWeight}|${cs.fontSize}`;
+        used.set(key, { family: firstFamily, weight: cs.fontWeight, size: cs.fontSize });
+      }
+      for (const item of used.values()) {
+        let ok = false;
+        try {
+          ok = document.fonts.check(`${item.weight} ${item.size} "${item.family}"`);
+        } catch {
+          ok = false;
+        }
+        if (!ok) missing.add(item.family);
+      }
+      const loadedFaces = Array.from(document.fonts)
+        .filter((face) => face.status === "loaded")
+        .map((face) => `${face.family} ${face.weight}`);
+      const families = new Set([...used.values()].map((item) => item.family));
+      const fonts = {
+        usedFamilies: [...families],
+        loadedFaces,
+        missingFonts: [...missing],
+        manropeUsed: families.has("Manrope"),
+        manropeLoaded: loadedFaces.some((face) => face.startsWith("Manrope ")),
+        dmSansUsed: families.has("DM Sans"),
+        dmSansLoaded: loadedFaces.some((face) => face.startsWith("DM Sans ")),
+        ibmPlexUsed: families.has("IBM Plex Sans"),
+        ibmPlexLoaded: loadedFaces.some((face) => face.startsWith("IBM Plex Sans ")),
+        materialUsed: families.has("Material Symbols Outlined"),
+        materialLoaded: loadedFaces.some((face) => face.startsWith("Material Symbols Outlined ")),
+      };
+
+      return {
+        headings: Array.from(document.querySelectorAll("h1"))
+          .filter(visibleRect)
+          .map((h) => h.textContent?.trim() ?? ""),
+        bodyText: document.body.innerText || "",
+        regionText: document.querySelector(".sk-canvas, .sf-frame, main")?.textContent ?? "",
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        overflowingNodes,
+        clippedNodes,
+        settled: !skeletonVisible && !loadingStatus,
+        fonts,
+      };
     });
-    const fontsLoaded = await page.evaluate(() => ({
-      dm: document.fonts.check('12px "DM Sans"'),
-      manrope: document.fonts.check("12px Manrope"),
-      ibmPlex: document.fonts.check('12px "IBM Plex Sans"'),
-      material: document.fonts.check('20px "Material Symbols Outlined"'),
-    }));
+
+    const defects = evaluateFrame({
+      expectedHeading: frame.heading,
+      visibleHeadings: diagnostics.headings,
+      bodyText: diagnostics.bodyText,
+      regionText: diagnostics.regionText,
+      pageErrors,
+      settled: diagnostics.settled,
+      overflow: diagnostics.overflow,
+      overflowingNodes: diagnostics.overflowingNodes,
+      clippedNodes: diagnostics.clippedNodes,
+      missingFonts: diagnostics.fonts.missingFonts,
+      expectedTexts: frame.expect ?? [],
+      forbiddenTexts: frame.forbid ?? [],
+    });
+    if (defects.length) {
+      await context.close();
+      throw new Error(`${slug} failed its capture preconditions: ${defects.join("; ")}`);
+    }
+
+    const buffer = await page.screenshot({ path: path.join(OUT, `${slug}.png`), fullPage: false });
+    const overflow = diagnostics.overflow;
+    const overflowNodes = diagnostics.overflowingNodes;
+    const fontsLoaded = diagnostics.fonts;
     const imagePixels = `${viewport.width * scale}x${viewport.height * scale}`;
     out.push({
       slug,
@@ -402,6 +496,12 @@ for (const viewportName of ["desktop", "mobile"]) {
       heading: frame.heading,
       uiState: frame.action ?? "default",
       designReference: frame.ref,
+      expectedFixtureTexts: frame.expect ?? [],
+      forbiddenFixtureTexts: frame.forbid ?? [],
+      workspace: { id: WORKSPACE.id, name: WORKSPACE.name, role: WORKSPACE.role },
+      fixtureClock: "browser clock (not pinned for Batch 2)",
+      clippedNodes: diagnostics.clippedNodes,
+      settled: diagnostics.settled,
       viewport: `${viewport.width}x${viewport.height}`,
       dpr: scale,
       imagePixels,
@@ -423,15 +523,27 @@ for (const viewportName of ["desktop", "mobile"]) {
   }
 }
 
+const candidateSha = execSync("git rev-parse HEAD", { cwd: process.cwd() }).toString().trim();
+const implementationTreeDirty = execSync("git status --porcelain -- src package.json tests", { cwd: process.cwd() }).toString().trim().length > 0;
+if (implementationTreeDirty) {
+  await browser.close();
+  throw new Error("Refusing to publish captures: the implementation tree has uncommitted changes.");
+}
+if (out.length !== 38) {
+  await browser.close();
+  throw new Error(`Expected 38 frames, captured ${out.length}`);
+}
 await writeFile(
   path.join(OUT, "capture-manifest.json"),
   JSON.stringify({
     generatedAt: new Date().toISOString(),
-    candidateSha: execSync("git rev-parse HEAD", { cwd: process.cwd() }).toString().trim(),
-    // Evidence files written by this harness are committed separately, so the
-    // dirty check covers the implementation paths only.
-    implementationTreeDirty: execSync("git status --porcelain -- src package.json tests", { cwd: process.cwd() }).toString().trim().length > 0,
+    candidateSha,
+    implementationTreeDirty,
+    servedBuildId: readFileSync(path.join(process.cwd(), ".next", "BUILD_ID"), "utf8").trim(),
+    base: BASE,
     fixture: "tests/visual/batch1-fixtures.mjs + payments-fixtures.mjs + inline Batch 2 fixtures in capture-batch2.mjs",
+    guard: "tests/visual/capture-guards.mjs + negative controls tests/visual/capture-guards.test.mjs",
+    nativePixelReference: "BLOCKED — no owner-approved native PNG (B1-NATIVE-01); structural conformance only",
     frames: out,
   }, null, 2),
 );

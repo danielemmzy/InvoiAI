@@ -15,7 +15,6 @@ import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   PieChart, Pie, Cell, LineChart,
 } from "recharts";
-import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
 import { useAPSummary, useAPInvoices, useTopVendors } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
 import type { APDashboardFilters, APInvoiceRow, InvoiceStatusFilter } from "@/api/ap";
@@ -138,25 +137,27 @@ export default function APDashboardPage() {
   );
 
   return (
-    <>
+    <div className="sk-canvas sk-canvas--wq">
       {/* Header */}
-      <div className="page-head">
+      <div className="sk-page-head-block">
         <PageHeading
           eyebrow="FINANCE WORKSPACE"
           title="AP control center"
           note="Every vendor balance, every open invoice, and what needs a decision today, all in one place."
         />
-        <div className="ap-subnav">
-          <Link href="/dashboard/ap" className="ap-subnav-item active">Overview</Link>
-          <Link href="/dashboard/ap/aging" className="ap-subnav-item">Aging analysis</Link>
-          <Link href="/dashboard/ap/exceptions" className="ap-subnav-item">Exceptions</Link>
-          <Link href="/dashboard/ap/payments" className="ap-subnav-item">Payments</Link>
-          <Link href="/dashboard/settings/ap-rules" className="ap-subnav-item">AP settings</Link>
+        <div className="sk-tabs" role="tablist" aria-label="Accounts payable">
+          <div className="sk-tab-group" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
+            <Link href="/dashboard/ap" className="sk-tab sk-tab--active" role="tab" aria-selected="true">Overview</Link>
+            <Link href="/dashboard/ap/aging" className="sk-tab" role="tab" aria-selected="false">Aging</Link>
+            <Link href="/dashboard/ap/exceptions" className="sk-tab" role="tab" aria-selected="false">Exceptions</Link>
+            <Link href="/dashboard/ap/payments" className="sk-tab" role="tab" aria-selected="false">Payments</Link>
+            <Link href="/dashboard/settings/ap-rules" className="sk-tab" role="tab" aria-selected="false">AP settings</Link>
+          </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="ap-filters">
+      <div className="ap-filters sk-card">
         <form className="ap-filter-search" onSubmit={submitSearch}>
           <Search size={14} />
           <input
@@ -201,11 +202,11 @@ export default function APDashboardPage() {
 
       {/* Totals */}
       {summary.isLoading ? (
-        <PageLoading variant="cards" cards={6} />
+        <ApLoading label="Loading AP totals…" />
       ) : summary.isError ? (
-        <PageError title="Couldn't load AP totals" onRetry={summary.refetch} />
+        <ApError title="Couldn't load AP totals" onRetry={summary.refetch} />
       ) : (
-        <div className="ap-metric-grid">
+        <div className="sk-kpis">
           <ApMetric icon={<Building2 />} label="Total vendors" value={summary.data?.total_vendors ?? "—"} />
           <ApMetric icon={<Building2 />} label="Open vendors" value={summary.data?.open_vendors ?? "—"} />
           <ApMetric icon={<FileStack />} label="Total invoices" value={summary.data?.total_invoices ?? "—"} />
@@ -217,7 +218,7 @@ export default function APDashboardPage() {
 
       {/* Charts */}
       <div className="ap-chart-grid">
-        <div className="ap-chart-panel wide">
+        <div className="sk-card ap-chart-panel wide">
           <div className="ap-chart-head">
             <div>
               <div className="panel-kicker">Trend</div>
@@ -225,11 +226,11 @@ export default function APDashboardPage() {
             </div>
           </div>
           {summary.isLoading ? (
-            <PageLoading variant="chart" />
+            <ApLoading label="Loading chart…" />
           ) : summary.isError ? (
-            <PageError compact onRetry={summary.refetch} />
+            <ApError title="Couldn't load chart data" onRetry={summary.refetch} />
           ) : !summary.data?.payables_by_month?.length ? (
-            <EmptyState title="No billing history yet" message="Payables by month will chart itself in as invoices come through." />
+            <ApEmpty title="No billing history yet" message="Payables by month will chart itself in as invoices come through." />
           ) : (
             <ResponsiveContainer width="100%" height={240}>
               <ComposedChart data={summary.data.payables_by_month} margin={{ left: -12, right: 8, top: 8 }}>
@@ -244,7 +245,7 @@ export default function APDashboardPage() {
           )}
         </div>
 
-        <div className="ap-chart-panel">
+        <div className="sk-card ap-chart-panel">
           <div className="ap-chart-head">
             <div>
               <div className="panel-kicker">Efficiency</div>
@@ -253,11 +254,11 @@ export default function APDashboardPage() {
             <div className="ap-turnover-value serif">{summary.data?.payable_turnover_days ?? "—"}<span> days</span></div>
           </div>
           {summary.isLoading ? (
-            <PageLoading variant="chart" />
+            <ApLoading label="Loading chart…" />
           ) : summary.isError ? (
-            <PageError compact onRetry={summary.refetch} />
+            <ApError title="Couldn't load chart data" onRetry={summary.refetch} />
           ) : !summary.data?.payable_turnover_trend?.length ? (
-            <EmptyState title="No turnover history yet" message="Payable turnover will chart here once there is a closed cycle to measure." />
+            <ApEmpty title="No turnover history yet" message="Payable turnover will chart here once there is a closed cycle to measure." />
           ) : (
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={summary.data.payable_turnover_trend} margin={{ left: -20, right: 8, top: 8 }}>
@@ -271,7 +272,7 @@ export default function APDashboardPage() {
           )}
         </div>
 
-        <div className="ap-chart-panel">
+        <div className="sk-card ap-chart-panel">
           <div className="ap-chart-head">
             <div>
               <div className="panel-kicker">Exposure</div>
@@ -279,9 +280,9 @@ export default function APDashboardPage() {
             </div>
           </div>
           {summary.isLoading ? (
-            <PageLoading variant="chart" />
+            <ApLoading label="Loading chart…" />
           ) : !summary.data?.by_currency?.length ? (
-            <EmptyState title="Single currency" message="Everything so far is in one currency." />
+            <ApEmpty title="Single currency" message="Everything so far is in one currency." />
           ) : (
             <ResponsiveContainer width="100%" height={200}>
               <PieChart>
@@ -298,7 +299,7 @@ export default function APDashboardPage() {
       </div>
 
       {/* Top vendors */}
-      <section className="panel ap-vendor-panel">
+      <section className="sk-card panel ap-vendor-panel">
         <div className="panel-head">
           <div>
             <div className="panel-kicker">Concentration</div>
@@ -308,11 +309,11 @@ export default function APDashboardPage() {
           <Link href="/dashboard/vendors" className="text-link">All vendors <ArrowRight size={14} /></Link>
         </div>
         {topVendors.isLoading ? (
-          <PageLoading variant="table" rows={5} />
+          <ApLoading label="Loading vendor balances…" />
         ) : topVendors.isError ? (
-          <PageError compact onRetry={topVendors.refetch} />
+          <ApError title="Couldn't load vendor balances" onRetry={topVendors.refetch} />
         ) : !topVendors.data?.length ? (
-          <EmptyState title="No vendor balances yet" message="Top vendors will rank themselves here as invoices come in." />
+          <ApEmpty title="No vendor balances yet" message="Top vendors will rank themselves here as invoices come in." />
         ) : (
           <div className="top-vendor-list">
             {topVendors.data.map((v) => (
@@ -331,7 +332,7 @@ export default function APDashboardPage() {
       </section>
 
       {/* Unpaid invoices table */}
-      <section className="panel">
+      <section className="sk-card panel">
         <div className="panel-head">
           <div>
             <div className="panel-kicker">Queue</div>
@@ -342,15 +343,14 @@ export default function APDashboardPage() {
         </div>
 
         {invoices.isLoading ? (
-          <PageLoading variant="table" rows={8} />
+          <ApLoading label="Loading invoices…" />
         ) : invoices.isError ? (
-          <PageError onRetry={invoices.refetch} />
+          <ApError title="Couldn't load invoices" onRetry={invoices.refetch} />
         ) : !invoices.data?.items.length ? (
-          <EmptyState
-            icon={CheckCircle2}
+          <ApEmpty
             title={hasFilters ? "No invoices match these filters" : "Nothing open right now"}
             message={hasFilters ? "Try widening the date range or clearing a filter." : "Every invoice is settled. New ones will land here as they come in."}
-            action={hasFilters ? <button className="btn-secondary" onClick={resetFilters}><RotateCcw size={13} /> Reset filters</button> : undefined}
+            action={hasFilters ? <button className="sk-btn sk-btn--secondary" onClick={resetFilters}><RotateCcw size={13} /> Reset filters</button> : undefined}
           />
         ) : (
           <div className="ap-table">
@@ -398,8 +398,19 @@ export default function APDashboardPage() {
       </section>
 
       {previewInvoice && <InvoicePreviewDrawer invoice={previewInvoice} onClose={() => setPreviewId(null)} />}
-    </>
+    </div>
   );
+}
+
+
+function ApLoading({ label }: { label: string }) {
+  return <div className="sk-card sk-chart-empty" role="status">{label}<div className="sk-skeleton" style={{ height: 24, width: "60%" }} /></div>;
+}
+function ApError({ title, onRetry }: { title: string; onRetry: () => void }) {
+  return <div className="sk-card sk-chart-empty" role="alert">{title}<button type="button" className="sk-btn sk-btn--secondary" onClick={onRetry}>Retry</button></div>;
+}
+function ApEmpty({ title, message, action }: { title: string; message: string; action?: React.ReactNode }) {
+  return <div className="sk-card sk-attention-card"><div className="sk-attention-title">{title}</div><div className="sk-attention-sub">{message}</div>{action}</div>;
 }
 
 /* ── Building blocks ────────────────────────────────────────── */
@@ -408,7 +419,7 @@ function ApMetric({
   icon, label, value, sub, tone,
 }: { icon: React.ReactNode; label: string; value: React.ReactNode; sub?: string; tone?: "warn" | "danger" }) {
   return (
-    <div className={`ap-metric-card${tone ? ` ${tone}` : ""}`}>
+    <div className={`sk-card ap-metric-card${tone ? ` ${tone}` : ""}`}>
       <div className="ap-metric-icon">{icon}</div>
       <div>
         <div className="ap-metric-label">{label}</div>
