@@ -1,5 +1,5 @@
 {
-  "candidate": "ac6f462",
+  "candidate": "unknown",
   "base_url": "http://127.0.0.1:3100",
   "viewports": {
     "desktop": {
@@ -22,7 +22,7 @@
       "sha256": "a256bfa96f4b83cf85d9db499f1874063fd8e2cd7b6612d50fd0b22ecd7943a3",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T04:34:16.529Z"
+      "captured_at": "2026-12-22T06:03:51.853Z"
     },
     {
       "name": "desktop-receipt-evidence-confirmed",
@@ -30,7 +30,7 @@
       "sha256": "8a9994496b0cd046b2e165f1577ef4848da7e4e3fb668e41f8bc6e60423df40c",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T04:34:19.085Z"
+      "captured_at": "2026-12-22T06:03:54.488Z"
     },
     {
       "name": "desktop-receipt-evidence-voided",
@@ -38,7 +38,7 @@
       "sha256": "305d257aa44ffc83c601f21363e9169b81ed6af251457b9afc3b0931ab21a95f",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T04:34:21.501Z"
+      "captured_at": "2026-12-22T06:03:57.845Z"
     },
     {
       "name": "desktop-no-receipts-recorded",
@@ -46,23 +46,23 @@
       "sha256": "2560617f4381243fe9994ad1592cf72b7847d8d64ebf3355ae4565a745066442",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T04:34:23.649Z"
+      "captured_at": "2026-12-22T06:04:02.221Z"
     },
     {
       "name": "desktop-record-goods-receipt",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-record-goods-receipt.png",
-      "sha256": "3ff7b1c307398e5bebebc636c7aaa96fd8a7d9fc738e16dda013b770071369c6",
+      "sha256": "8c04cf7be9e523fd67083230a8dc2f3af51f2ecefa334b8da6575dce720193bd",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T04:34:26.155Z"
+      "captured_at": "2026-12-22T06:04:05.818Z"
     },
     {
       "name": "desktop-record-goods-receipt-unconfirmed",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-record-goods-receipt-unconfirmed.png",
-      "sha256": "9f15d489bf3bf308d9c2b2887ee87914ed0b1d050307a5c43006d29917b6c222",
+      "sha256": "f2b7605fc4d275ed4cfd271a493db0ef786f77689479352bc45b8e6708c468f9",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T04:34:28.393Z"
+      "captured_at": "2026-12-22T06:04:09.242Z"
     },
     {
       "name": "desktop-permission-denied-record-action",
@@ -70,7 +70,7 @@
       "sha256": "b9ba3ebb94d39aaadb8343105bd3907ba391abeecbe6173e506867af2175a95c",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T04:34:30.768Z"
+      "captured_at": "2026-12-22T06:04:12.581Z"
     },
     {
       "name": "mobile-po-detail-receipt-evidence",
@@ -78,7 +78,7 @@
       "sha256": "2629dba31e87988996724f136e77f4e52bdacdf6136abbdb36874e121dea6b83",
       "width": 390,
       "height": 844,
-      "captured_at": "2026-12-22T04:34:32.937Z"
+      "captured_at": "2026-12-22T06:04:16.611Z"
     }
   ]
 }

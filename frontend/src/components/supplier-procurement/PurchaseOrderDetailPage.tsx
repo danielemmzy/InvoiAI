@@ -230,11 +230,18 @@ function PurchaseOrderDetailInner() {
     </section>
   ) : null;
 
+  function requestRecord() {
+    // An attempt whose outcome is unknown holds the action: the next step is a
+    // readback, never a second receipt form.
+    if (attempt && attemptCheck !== "absent") { void reconcileAttempt(); return; }
+    setFormOpen(true);
+  }
+
   const recordAction = !isClosed ? (
     <>
       <PoSecondaryButton onClick={handleExport}>Export PDF</PoSecondaryButton>
       <PoPrimaryButton
-        onClick={() => { if (attempt && attemptCheck !== "absent") { void reconcileAttempt(); return; } setFormOpen(true); }}
+        onClick={requestRecord}
         disabled={!canRecord || (Boolean(attempt) && attemptCheck !== "absent")}
         title={canRecord ? undefined : "Recording a goods receipt needs the finance-manage permission in this workspace."}
         describedBy={canRecord ? undefined : "record-receipt-denied-reason"}
@@ -283,6 +290,7 @@ function PurchaseOrderDetailInner() {
           </div>
         </div>
         <div className="md:hidden">
+          <div className="px-4 pt-4 space-y-3 empty:hidden">{unresolvedBanner}{successBanner}</div>
           <PurchaseOrderMobile
             order={orderData}
             vendorName={vendorName}
@@ -290,7 +298,9 @@ function PurchaseOrderDetailInner() {
             lines={lines}
             canRecord={canRecord}
             status={status.label}
-            onRecord={() => setFormOpen(true)}
+            onRecord={requestRecord}
+            onEvidence={(id) => go(`?evidence=${encodeURIComponent(id ?? "")}`)}
+            onAudit={() => setShowAudit(true)}
             evidenceId={selectedReceipt?.id}
             onBack={() => go("")}
           />
@@ -355,6 +365,7 @@ function PurchaseOrderDetailInner() {
       </div>
 
       <div className="md:hidden">
+        <div className="px-4 pt-4 space-y-3 empty:hidden">{unresolvedBanner}{successBanner}</div>
         <PurchaseOrderMobile
           order={orderData}
           vendorName={vendorName}
@@ -362,8 +373,9 @@ function PurchaseOrderDetailInner() {
           lines={lines}
           canRecord={canRecord && !isClosed}
           status={status.label}
-          onRecord={() => setFormOpen(true)}
+          onRecord={requestRecord}
           onEvidence={(id) => openEvidence(id)}
+          onAudit={() => setShowAudit(true)}
         />
       </div>
 
