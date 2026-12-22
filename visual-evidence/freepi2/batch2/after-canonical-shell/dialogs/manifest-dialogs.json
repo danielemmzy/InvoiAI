@@ -1,7 +1,8 @@
 {
-  "captured_at": "2026-12-22T12:36:15.449Z",
+  "captured_at": "2026-12-22T12:44:47.904Z",
   "base": "http://127.0.0.1:3100",
-  "implementation": null,
+  "implementation": "b6070cfc021771bab391221d67dc8287ffbfb8e0",
+  "worktree_dirty": true,
   "frames": [
     {
       "slug": "desktop-supplier-inspection-panel",
@@ -148,14 +149,12 @@
       "route": "/dashboard/vendors/v-apex?state=cancel-credit",
       "viewport": "390x844@2x",
       "file": "mobile/credit-cancel-dialog.png",
-      "open": true,
-      "marker": true,
-      "canonical_shell": true,
-      "h1": "Apex Industrial Supply Co.",
-      "overflow_px": 0,
-      "legacy_shell": false,
-      "rail_px": 0,
-      "header_px": 0
+      "open": false,
+      "marker": false,
+      "canonical_shell": false,
+      "h1": null,
+      "overflow_px": null,
+      "error": "page.goto: Timeout 45000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:3100/dashboard/vendors/v-apex?state=cancel-credit\", waiting until \"networkidle\"\u001b[22m\n"
     },
     {
       "slug": "desktop-credit-events-drawer",
