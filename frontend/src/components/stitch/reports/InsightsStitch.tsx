@@ -165,7 +165,7 @@ export default function InsightsStitch() {
                 <div className="relative">
                   <label className="sr-only" htmlFor="mobile-ins-currency">Reporting currency</label>
                   <select id="mobile-ins-currency" value={mobileFilters.reporting_currency ?? ""} onChange={(e) => setMobileFilters((f) => ({ ...f, reporting_currency: e.target.value || undefined }))} className="w-full h-11 pl-3 pr-8 bg-surface-white border border-border-strong rounded-lg font-body-md text-body-md text-on-surface appearance-none">
-                    <option value="">Reporting currency</option>
+                    <option value="">Currency</option>
                     {Array.from(new Set(["USD", "EUR", "GBP", ...((byCurrencyRows ?? []).map((c) => c.currency).filter((c): c is string => !!c))])).map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <Icon name="expand_more" className="text-[18px] text-text-secondary pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
@@ -181,18 +181,18 @@ export default function InsightsStitch() {
             {!mobileRangeOk && <div role="alert" className="bg-error-bg text-error-text rounded-xl p-3.5 font-body-sm text-body-sm">Date start must be on or before the end date.</div>}
 
             {/* Compact AP Summary */}
-            <section aria-label="AP Summary" className="grid grid-cols-1 gap-2.5">
-              <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
+            <section aria-label="AP Summary" className="grid grid-cols-2 gap-2.5">
+              <div className="bg-surface-white border border-border-subtle rounded-xl p-3 shadow-sm min-w-0">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Open amount</p>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1 break-words min-w-0">{mobileSummaryValue ? money(mobileSummaryValue.open_amount, mobileCurrency) : "—"}</p>
+                <p className="font-financial-amount-lg text-[20px] text-on-surface tabular-nums mt-1 break-words min-w-0 leading-[28px]">{mobileSummaryValue ? money(mobileSummaryValue.open_amount, mobileCurrency) : "—"}</p>
                 <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Reporting currency {mobileCurrency ?? "not reported"}</p>
               </div>
-              <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
+              <div className="bg-surface-white border border-border-subtle rounded-xl p-3 shadow-sm min-w-0">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Overdue amount</p>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1 break-words min-w-0">{mobileSummaryValue ? money(mobileSummaryValue.overdue_amount, mobileCurrency) : "—"}</p>
+                <p className="font-financial-amount-lg text-[20px] text-on-surface tabular-nums mt-1 break-words min-w-0 leading-[28px]">{mobileSummaryValue ? money(mobileSummaryValue.overdue_amount, mobileCurrency) : "—"}</p>
                 <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Computed from invoice due dates</p>
               </div>
-              <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm flex items-center justify-between gap-3">
+              <div className="col-span-2 bg-surface-white border border-border-subtle rounded-xl p-3 shadow-sm flex items-center justify-between gap-3 min-w-0">
                 <div>
                   <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Open invoices</p>
                   <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Active AP portfolio</p>
@@ -277,7 +277,7 @@ export default function InsightsStitch() {
                 <p className="font-body-sm text-body-sm text-text-secondary">Top vendors by balance</p>
               </div>
               {mobileVendors.isLoading ? (
-                <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm"><div className="h-3.5 w-2/3 bg-surface-container-low rounded sf-pulse mb-2" /><div className="h-3.5 w-full bg-surface-container-low rounded sf-pulse" /></div>
+                <div className="bg-surface-white border border-border-subtle rounded-xl p-3 shadow-sm min-w-0"><div className="h-3.5 w-2/3 bg-surface-container-low rounded sf-pulse mb-2" /><div className="h-3.5 w-full bg-surface-container-low rounded sf-pulse" /></div>
               ) : mobileVendors.isError || mobileVendorsMalformed ? (
                 <div role="alert" className="bg-error-bg border border-error-bg rounded-xl p-3.5">
                   <p className="font-label-sm text-label-sm text-error-text uppercase tracking-wider">Error state</p>

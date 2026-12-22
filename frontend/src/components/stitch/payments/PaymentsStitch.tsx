@@ -616,7 +616,7 @@ export default function PaymentsStitch() {
                                 )}
                                 <label className="flex flex-col gap-1">
                                   <span className="font-title-sm text-title-sm text-on-surface">External Bank Reference / Trace ID</span>
-                                  <input type="text" value={bankRef} onChange={(e) => setBankRef(e.target.value)} placeholder="e.g. customer bank trace reference" className="w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-white" />
+                                  <input type="text" value={bankRef} onChange={(e) => setBankRef(e.target.value)} placeholder="Customer bank trace / ticket" className="w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-white" />
                                 </label>
                                 <div className="grid grid-cols-2 gap-space-sm">
                                   <label className="flex flex-col gap-1">
@@ -1190,7 +1190,7 @@ function HandoffView(props: {
           </fieldset>
           <label className="flex flex-col gap-1">
             <span className="font-title-sm text-title-sm text-on-surface">Bank Reference / Batch ID</span>
-            <input value={props.bankRef} onChange={(e) => props.setBankRef(e.target.value)} placeholder="Customer bank transmission ticket or trace" className="h-11 px-3 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface" />
+            <input value={props.bankRef} onChange={(e) => props.setBankRef(e.target.value)} placeholder="Customer bank trace / ticket" className="h-11 px-3 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface" />
           </label>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-space-sm">
             <label className="flex flex-col gap-1">

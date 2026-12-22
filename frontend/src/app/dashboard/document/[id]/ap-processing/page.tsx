@@ -310,7 +310,7 @@ export default function APProcessingPage() {
             </article>
 
             <article className={styles.panel}>
-              <div className={styles.panelHeader}><h2>Invoice line items</h2><span>{lineItems.length} saved lines</span></div>
+              <div className={styles.panelHeader}><h2>Invoice line items</h2><span>{lineItems.length} saved line{lineItems.length === 1 ? "" : "s"}</span></div>
               {invoiceError ? <p className={styles.empty} role="status">Invoice data could not be loaded.</p> : !lineItems.length ? <p className={styles.empty}>No saved line items are available for this invoice.</p> : <div className={styles.tableScroll}><table className={styles.dataTable}><thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead><tbody>{lineItems.map((line) => <tr key={line.id}><td>{line.description || "—"}</td><td>{line.quantity ?? "—"}</td><td>{money(line.unit_price, invoiceDoc?.currency)}</td><td>{money(line.amount, invoiceDoc?.currency)}</td></tr>)}</tbody></table></div>}
             </article>
           </section>

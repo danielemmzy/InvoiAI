@@ -273,6 +273,10 @@ async function performAction(page, action) {
     await page.getByRole("dialog").waitFor({ timeout: 10_000 });
     await page.locator('[data-anchor="confirm-status"]').click();
     await page.waitForFunction(() => document.body.innerText.includes("Record External Banking Status Handoff"), undefined, { timeout: 10_000 });
+    // Let the mutation toast clear before the frame is taken, and show the
+    // handoff screen from its own heading rather than the previous scroll offset.
+    await page.waitForFunction(() => !document.body.innerText.includes("Payment approval workflow started."), undefined, { timeout: 8_000 }).catch(() => undefined);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(400);
   }
   if (action === "open-batches") {
