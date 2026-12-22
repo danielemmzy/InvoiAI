@@ -45,6 +45,15 @@ function ApprovalsContent() {
   const authority = pendingApprovalSummary(items);
   const pendingSteps = items.length;
   const uniqueInvoices = authority.available ? authority.uniqueInvoices : null;
+  /**
+   * A failed or malformed queue read is not an empty queue.
+   *
+   * `items` falls back to `[]` so nothing renders, but a count derived from that
+   * fallback would state "0 urgent" and "0 high risk" as confirmed facts about
+   * the workspace. Urgency and risk counts are therefore shown only when the
+   * read succeeded and its payload was a list — otherwise "—".
+   */
+  const countsReadable = !query.isLoading && !query.isError && !malformed && parsedItems !== null;
   const urgentCount = items.filter((item) => item.is_urgent).length;
   const highRisk = items.filter((item) => item.risk_level === "high").length;
 
@@ -65,7 +74,7 @@ function ApprovalsContent() {
             className={`sk-tab${tab === "pending" ? " sk-tab--active" : ""}`}
             onClick={() => setTab("pending")}
           >
-            Pending <span className="sk-tab-count">{tab === "pending" && authority.available ? pendingSteps : "—"}</span>
+            Pending <span className="sk-tab-count">{tab === "pending" && authority.available && countsReadable ? pendingSteps : "—"}</span>
           </button>
           <button
             type="button"
@@ -74,7 +83,7 @@ function ApprovalsContent() {
             className={`sk-tab${tab === "overdue" ? " sk-tab--active" : ""}`}
             onClick={() => setTab("overdue")}
           >
-            Overdue <span className="sk-tab-count">{tab === "overdue" && authority.available ? pendingSteps : "—"}</span>
+            Overdue <span className="sk-tab-count">{tab === "overdue" && authority.available && countsReadable ? pendingSteps : "—"}</span>
           </button>
         </div>
       </div>
@@ -82,23 +91,23 @@ function ApprovalsContent() {
       <div className="sk-kpis">
         <div className="sk-card">
           <span className="sk-kpi-label">Approval steps in this view</span>
-          <div className="sk-kpi-value"><span className="sk-amount-lg">{query.isLoading ? "—" : authority.available ? pendingSteps : "—"}</span></div>
+          <div className="sk-kpi-value"><span className="sk-amount-lg">{authority.available && countsReadable ? pendingSteps : "—"}</span></div>
           <div className="sk-kpi-foot"><span>{tab === "overdue" ? "Overdue steps routed to you" : "Pending steps routed to you"}</span></div>
         </div>
         <div className="sk-card">
           <span className="sk-kpi-label">Unique invoices</span>
-          <div className="sk-kpi-value"><span className="sk-amount-lg">{query.isLoading ? "—" : uniqueInvoices ?? "—"}</span></div>
+          <div className="sk-kpi-value"><span className="sk-amount-lg">{countsReadable ? uniqueInvoices ?? "—" : "—"}</span></div>
           <div className="sk-kpi-foot"><span>{authority.available ? (authority.duplicateSteps ? "Duplicate steps collapsed" : "Distinct document identities") : "Approval authority unavailable"}</span></div>
         </div>
         <div className="sk-card">
           <span className="sk-kpi-label">Urgent</span>
-          <div className="sk-kpi-value"><span className="sk-amount-lg">{query.isLoading ? "—" : urgentCount}</span></div>
-          <div className="sk-kpi-foot"><span>Flagged urgent by the server</span></div>
+          <div className="sk-kpi-value"><span className="sk-amount-lg">{countsReadable ? urgentCount : "—"}</span></div>
+          <div className="sk-kpi-foot"><span>{countsReadable ? "Flagged urgent by the server" : "Queue unreadable"}</span></div>
         </div>
         <div className="sk-card">
           <span className="sk-kpi-label">High risk</span>
-          <div className="sk-kpi-value"><span className="sk-amount-lg">{query.isLoading ? "—" : highRisk}</span></div>
-          <div className="sk-kpi-foot"><span>Analysis risk level high</span></div>
+          <div className="sk-kpi-value"><span className="sk-amount-lg">{countsReadable ? highRisk : "—"}</span></div>
+          <div className="sk-kpi-foot"><span>{countsReadable ? "Analysis risk level high" : "Queue unreadable"}</span></div>
         </div>
       </div>
 

@@ -46,22 +46,33 @@ export const SUMMARY = {
 };
 
 export const INVOICES = [
-  { id: "inv-1", vendor_id: "v-1", vendor_name: "Apex Logistics", invoice_number: "INV-1028", amount: 3840, currency: "USD", status: "overdue", ap_status: "awaiting_approval", priority: "urgent", tags: ["Freight"], issue_date: "2026-10-13T00:00:00Z", due_date: "2026-11-12T00:00:00Z", document_id: "doc-1", reporting_amount: 3840, reporting_currency: "USD" },
+  { id: "inv-1", vendor_id: "v-1", vendor_name: "Apex Logistics", invoice_number: "INV-1041", amount: 2460, currency: "USD", status: "overdue", ap_status: "awaiting_approval", priority: "urgent", tags: ["Freight"], issue_date: "2026-10-13T00:00:00Z", due_date: "2026-11-12T00:00:00Z", document_id: "doc-1", reporting_amount: 2460, reporting_currency: "USD" },
   { id: "inv-2", vendor_id: "v-2", vendor_name: "Northfield Studio", invoice_number: "INV-1032", amount: 620, currency: "USD", status: "open", ap_status: "matching", priority: "medium", tags: ["Services"], issue_date: "2026-11-15T00:00:00Z", due_date: "2026-12-15T00:00:00Z", document_id: "doc-2", reporting_amount: 620, reporting_currency: "USD" },
   { id: "inv-3", vendor_id: "v-3", vendor_name: "West Coast Freight", invoice_number: "INV-1035", amount: 1260, currency: "USD", status: "awaiting_approval", ap_status: "awaiting_approval", priority: "high", tags: ["Freight"], issue_date: "2026-11-18T00:00:00Z", due_date: "2026-12-18T00:00:00Z", document_id: "doc-3", reporting_amount: 1260, reporting_currency: "USD" },
 ];
 
 export const EXCEPTIONS = [
-  { id: "exc-1", document_id: "doc-1", exception_type: "po_mismatch", severity: "high", status: "open", message: "PO total does not match the invoice", created_at: "2026-11-04T00:00:00Z", document: { id: "doc-1", document_number: "INV-1041", vendor_name: "Cedar & Co.", total_amount: 2460, currency: "USD" } },
-  { id: "exc-2", document_id: "doc-2", exception_type: "missing_gl_code", severity: "medium", status: "open", message: "GL code missing on the coding line", created_at: "2026-11-05T00:00:00Z", document: { id: "doc-2", document_number: "INV-1036", vendor_name: "Northfield Studio", total_amount: 860, currency: "USD" } },
-  { id: "exc-3", document_id: "doc-3", exception_type: "possible_duplicate", severity: "high", status: "open", message: "Possible duplicate of an earlier invoice", created_at: "2026-11-06T00:00:00Z", document: { id: "doc-3", document_number: "INV-1055", vendor_name: "Apex Logistics", total_amount: 2070, currency: "USD" } },
+  { id: "exc-1", document_id: "doc-1", exception_type: "po_mismatch", severity: "high", status: "open", message: "PO total does not match the invoice", created_at: "2026-11-04T00:00:00Z", document: { id: "doc-1", document_number: "INV-1041", vendor_name: "Apex Logistics", total_amount: 2460, currency: "USD" } },
+  { id: "exc-2", document_id: "doc-2", exception_type: "missing_gl_code", severity: "medium", status: "open", message: "GL code missing on the coding line", created_at: "2026-11-05T00:00:00Z", document: { id: "doc-2", document_number: "INV-1032", vendor_name: "Northfield Studio", total_amount: 620, currency: "USD" } },
+  { id: "exc-3", document_id: "doc-3", exception_type: "possible_duplicate", severity: "high", status: "open", message: "Possible duplicate of an earlier invoice", created_at: "2026-11-06T00:00:00Z", document: { id: "doc-3", document_number: "INV-1035", vendor_name: "West Coast Freight", total_amount: 1260, currency: "USD" } },
 ];
 
+/**
+ * Approval queue fixture — D6: ONE identity per invoice.
+ *
+ * Every step states the same document identity the rest of the combined harness
+ * states for that document (document id + invoice number + supplier + amount +
+ * currency). A step never introduces a second, competing identity for a
+ * document that another surface draws differently: doc-1 is Apex Logistics /
+ * INV-1041 / USD 2,460.00 everywhere (documents, exceptions, AP processing,
+ * approvals). Urgency (`is_urgent`) and analysis risk are varied so the
+ * Approvals KPIs are exercised by real data, not by invented figures.
+ */
 export const APPROVALS = [
-  { org_id: "org-1", workflow_id: "wf-1", step_id: "step-1", step_name: "AP approval", step_number: 1, due_date: "2026-12-20T00:00:00Z", document_id: "doc-1", document_number: "INV-1072", vendor_name: "West Coast Freight", total_amount: 6120, currency: "USD", document_type: "invoice", health_score: 88, risk_level: "low", recommendation: "approve", is_urgent: true, initiated_at: "2026-12-01T09:00:00Z" },
-  { org_id: "org-1", workflow_id: "wf-2", step_id: "step-2", step_name: "AP approval", step_number: 1, due_date: "2026-12-20T00:00:00Z", document_id: "doc-2", document_number: "INV-1074", vendor_name: "Apex Logistics", total_amount: 1780, currency: "USD", document_type: "invoice", health_score: 82, risk_level: "low", recommendation: "approve", is_urgent: true, initiated_at: "2026-12-02T09:00:00Z" },
-  { org_id: "org-1", workflow_id: "wf-3", step_id: "step-3", step_name: "AP approval", step_number: 1, due_date: "2026-12-22T09:00:00Z", document_id: "doc-3", document_number: "INV-1078", vendor_name: "Cedar & Co.", total_amount: 430, currency: "USD", document_type: "invoice", health_score: 90, risk_level: "low", recommendation: "approve", is_urgent: false, initiated_at: "2026-12-03T09:00:00Z" },
-  { org_id: "org-1", workflow_id: "wf-4", step_id: "step-4", step_name: "AP approval", step_number: 1, due_date: "2026-12-31T09:00:00Z", document_id: "doc-4", document_number: "INV-1080", vendor_name: "Northfield Studio", total_amount: 910, currency: "USD", document_type: "invoice", health_score: 85, risk_level: "low", recommendation: "approve", is_urgent: false, initiated_at: "2026-12-04T09:00:00Z" },
+  { org_id: "org-1", workflow_id: "wf-1", step_id: "step-1", step_name: "AP approval", step_number: 1, due_date: "2026-12-20T00:00:00Z", document_id: "doc-1", document_number: "INV-1041", vendor_name: "Apex Logistics", total_amount: 2460, currency: "USD", document_type: "invoice", health_score: 88, risk_level: "low", recommendation: "approve", is_urgent: true, initiated_at: "2026-12-01T09:00:00Z" },
+  { org_id: "org-1", workflow_id: "wf-2", step_id: "step-2", step_name: "AP approval", step_number: 1, due_date: "2026-12-20T00:00:00Z", document_id: "doc-2", document_number: "INV-1032", vendor_name: "Northfield Studio", total_amount: 620, currency: "USD", document_type: "invoice", health_score: 82, risk_level: "high", recommendation: "review", is_urgent: false, initiated_at: "2026-12-02T09:00:00Z" },
+  { org_id: "org-1", workflow_id: "wf-3", step_id: "step-3", step_name: "AP approval", step_number: 1, due_date: "2026-12-22T09:00:00Z", document_id: "doc-3", document_number: "INV-1035", vendor_name: "West Coast Freight", total_amount: 1260, currency: "USD", document_type: "invoice", health_score: 90, risk_level: "low", recommendation: "approve", is_urgent: false, initiated_at: "2026-12-03T09:00:00Z" },
+  { org_id: "org-1", workflow_id: "wf-4", step_id: "step-4", step_name: "AP approval", step_number: 1, due_date: "2026-12-31T09:00:00Z", document_id: "doc-4", document_number: "INV-1080", vendor_name: "Cedar & Co.", total_amount: 910, currency: "USD", document_type: "invoice", health_score: 85, risk_level: "low", recommendation: "approve", is_urgent: false, initiated_at: "2026-12-04T09:00:00Z" },
 ];
 
 /**

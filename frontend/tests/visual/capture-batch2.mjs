@@ -176,7 +176,7 @@ const FRAMES = [
   { slug: "ap-overview", route: "/dashboard/ap?view=overview", heading: "AP Overview", expect: ["AP Overview", "US$842,610.45", "USD"], ref: "Consistent Customer Desktop p5" },
   { slug: "ap-invoices", route: "/dashboard/ap?view=invoices", heading: "Invoices", expect: ["Invoices", "Work list", "Apex Logistics", "US$842,610"], ref: "Consistent Customer Desktop p7" },
   { slug: "ap-invoices-overdue", route: "/dashboard/ap?view=invoices&status=overdue", heading: "Invoices", expect: ["Invoices", "Work list", "Apex Logistics"], ref: "Consistent Customer Desktop p7 (overdue deep link)" },
-  { slug: "approvals", route: "/dashboard/approvals", heading: "Approvals", expect: ["Approvals", "West Coast Freight", "US$6,120.00"], ref: "Consistent Customer Desktop p8" },
+  { slug: "approvals", route: "/dashboard/approvals", heading: "Approvals", expect: ["Approvals", "Apex Logistics", "INV-1041", "US$2,460.00"], ref: "Consistent Customer Desktop p8" },
   { slug: "ap-exceptions", route: "/dashboard/ap/exceptions", heading: "AP Exceptions", expect: ["AP Exceptions", "Needs attention", "PO total does not match the invoice"], ref: "Consistent Customer Desktop p11 (AP exceptions composition; p9 is the Work Queue lane)" },
   { slug: "ap-exceptions-waiver", route: "/dashboard/ap/exceptions", heading: "AP Exceptions", action: "open-waiver", expect: ["AP Exceptions", "Resolve / waive", "Reason or resolution note", "Waive with reason"], ref: "Consistent Customer Desktop p23 (inline waiver disclosure)" },
   { slug: "ap-aging", route: "/dashboard/ap/aging", heading: "Aging", expect: ["US$842,600.00", "USD"], ref: "Consistent Customer Desktop p10" },
