@@ -128,6 +128,28 @@ export default function ReconciliationInboxPage() {
 
   return (
     <div className="sk-canvas sk-canvas--wq">
+      {/* One shared alert for an answer that is a 200 but not the contract: it is
+          neither an empty inbox nor a reconciled one. Rendered once so the alert
+          role is not duplicated across the desktop and phone compositions. */}
+      {data !== undefined && !Array.isArray(data?.lanes) ? (
+        <div className="sk-card" role="alert">
+          <div className="sk-state">
+            <div className="sk-state-icon sk-state-icon--error">
+              <CircleSlash size={20} aria-hidden="true" />
+            </div>
+            <div className="sk-state-title">The inbox answer could not be read.</div>
+            <div className="sk-state-body">
+              The response did not contain the lane evidence this page requires. No evidence was observed,
+              and nothing here says anything reconciles.
+            </div>
+            <button type="button" className="sk-btn sk-btn--primary" onClick={() => void refetch()}>
+              <span className="sk-i sk-i-16">refresh</span>
+              Try again
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {/* ── Desktop composition ─────────────────────────────── */}
       <div className="sk-desktop-only">
         <PageHeading
