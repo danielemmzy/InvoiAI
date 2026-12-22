@@ -969,6 +969,9 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [], go
       try { body = JSON.parse(req.postData() || "{}"); } catch { body = {}; }
       if (goodsReceiptDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, goodsReceiptDelayMs));
       if (variant === "receipt-fail") return send({ detail: "Receipt storage temporarily unavailable" }, 500);
+      // A lost answer: the write may or may not have been admitted, so the surface must
+      // hold the attempt and offer a read rather than another submission.
+      if (variant === "receipt-uncertain") return send({ detail: "Gateway timeout" }, 504);
       const { lines = [], ...header } = body;
       const created = {
         id: "grn-created", ...header,

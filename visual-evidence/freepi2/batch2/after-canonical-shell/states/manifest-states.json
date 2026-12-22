@@ -1,6 +1,6 @@
 {
-  "captured_at": "2026-12-22T14:45:03.652Z",
-  "implementation": "5ecebcbc018f53fe08d0364c9ef66b93cdb4a9c9",
+  "captured_at": "2026-12-22T16:51:25.158Z",
+  "implementation": "36454ef9df2f5d0e88bbdb66a16782b352569558",
   "worktree_dirty": true,
   "base": "http://127.0.0.1:3100",
   "frames": [
@@ -167,6 +167,72 @@
       "normal_state_leaked": false,
       "canonical_shell": true,
       "h1": "Purchase order detail",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-goods-receipt-unresolved-held",
+      "route": "/dashboard/purchase-orders/po-99412?state=populated",
+      "viewport": "1440x900@2x",
+      "file": "desktop/goods-receipt-unresolved-held.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Purchase order detail",
+      "overflow_px": 0
+    },
+    {
+      "slug": "mobile-goods-receipt-unresolved-held",
+      "route": "/dashboard/purchase-orders/po-99412?state=populated",
+      "viewport": "390x844@2x",
+      "file": "mobile/goods-receipt-unresolved-held.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Purchase order detail",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-document-review-source-preview",
+      "route": "/dashboard/document/doc-1",
+      "viewport": "1440x900@2x",
+      "file": "desktop/document-review-source-preview.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Document Intelligence Workbench",
+      "overflow_px": 0
+    },
+    {
+      "slug": "mobile-document-review-source-preview",
+      "route": "/dashboard/document/doc-1",
+      "viewport": "390x844@2x",
+      "file": "mobile/document-review-source-preview.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "doc-1 capture review",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-document-manual-keying-preview",
+      "route": "/dashboard/document/doc-1/manual",
+      "viewport": "1440x900@2x",
+      "file": "desktop/document-manual-keying-preview.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Manual Key-From-Image Extraction Workbench",
+      "overflow_px": 0
+    },
+    {
+      "slug": "mobile-document-manual-keying-preview",
+      "route": "/dashboard/document/doc-1/manual",
+      "viewport": "390x844@2x",
+      "file": "mobile/document-manual-keying-preview.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Manual Key-From-Image Extraction Workbench",
       "overflow_px": 0
     }
   ]

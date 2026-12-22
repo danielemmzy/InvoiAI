@@ -202,7 +202,9 @@ export default function ManualKeyingWorkbench({ documentId }: { documentId: stri
                 <MaterialIcon name="open_in_new" size={40} />
                 <strong>Open the invoice document</strong>
                 <p>This browser cannot display PDFs inline. The authorized source has been read and is ready to open while you key the fields.</p>
-                <a className="ix-btn ix-btn--secondary" href={preview.state.url} target="_blank" rel="noopener noreferrer">Open invoice PDF</a>
+                {/* The scan viewport is a dark surface, so the action carries its own
+                    on-surface colours instead of the light-page secondary button. */}
+                <a className="ix-btn" href={preview.state.url} target="_blank" rel="noopener noreferrer" style={{ background: "#ffffff", color: "#151A32", fontWeight: 600 }}>Open invoice PDF</a>
               </div>
               : preview.state.status === "ready"
               ? (preview.state.kind === "pdf"
