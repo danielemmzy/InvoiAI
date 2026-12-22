@@ -178,14 +178,14 @@ const FRAMES = [
   { slug: "ap-invoices-overdue", route: "/dashboard/ap?view=invoices&status=overdue", heading: "AP control center", expect: ["AP control center", "Apex Logistics"], ref: "Consistent Customer Desktop p7 (overdue deep link)" },
   { slug: "approvals", route: "/dashboard/approvals", heading: "Approvals", expect: ["Approvals", "West Coast Freight", "US$6,120.00"], ref: "Consistent Customer Desktop p8" },
   { slug: "ap-exceptions", route: "/dashboard/ap/exceptions", heading: "Exceptions", expect: ["Exceptions", "PO total does not match the invoice"], ref: "Consistent Customer Desktop p9" },
-  { slug: "ap-exceptions-waiver", route: "/dashboard/ap/exceptions", heading: "Exceptions", action: "open-waiver", expect: ["Exceptions", "Resolve / waive", "Reason or resolution note", "Waive with reason"], ref: "Consistent Customer Desktop p11 / p23" },
+  { slug: "ap-exceptions-waiver", route: "/dashboard/ap/exceptions", heading: "Exceptions", action: "open-waiver", expect: ["Exceptions", "Resolve / waive", "Reason or resolution note", "Waive with reason"], ref: "Consistent Customer Desktop p23 (inline waiver disclosure)" },
   { slug: "ap-aging", route: "/dashboard/ap/aging", heading: "Aging", expect: ["US$842,600.00", "USD"], ref: "Consistent Customer Desktop p10" },
   { slug: "ap-payments", route: "/dashboard/ap/payments", heading: "Payment Instructions", expect: ["Payment Instructions", "INV-EU-9481", "EUR"], ref: "Consistent Customer Desktop p12" },
   { slug: "ap-payment-exceptions", route: "/dashboard/ap/payments/exceptions", heading: "Payment exceptions", expect: ["Payment exceptions", "Zenith Watchlist Holdings"], ref: "Consistent Customer Desktop p13" },
   { slug: "ap-payments-confirm", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-payment-confirm", expect: ["Record this customer-reported payment status?", "INV-EU-9481"], ref: "Consistent Customer Desktop p14 (confirmation)" },
   { slug: "ap-payments-handoff", route: "/dashboard/ap/payments", heading: "INV-EU-9481", action: "submit-payment-status", expect: ["Record External Banking Status Handoff", "INV-EU-9481"], ref: "Consistent Customer Desktop p14" },
-  { slug: "ap-payments-batches", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-batches", expect: ["Generated Payment Batches"], ref: "Consistent Customer Desktop p20" },
-  { slug: "ap-payments-history", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-history", expect: ["Remittance History & Audit", "Customer reported upload to bank"], ref: "Consistent Customer Desktop p21" },
+  { slug: "ap-payments-batches", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-batches", expect: ["Generated Payment Batches"], ref: "Payments Generated Payment Batches tab (supported view; p20 instruction list not established by contract)" },
+  { slug: "ap-payments-history", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-history", expect: ["Remittance History & Audit", "Customer reported upload to bank"], ref: "Payments Remittance History & Audit tab (supported view; p21 instruction detail not established by contract)" },
   { slug: "ap-reconciliation", route: "/dashboard/ap/reconciliation", heading: "Reconciliation inbox", expect: ["Reconciliation inbox", "Coverage is incomplete.", "Missing evidence"], ref: "Consistent Customer Desktop p15" },
   { slug: "ap-insights", route: "/dashboard/insights", heading: "AP Insights", expect: ["AP Insights", "Apex Logistics"], ref: "Consistent Customer Desktop p16" },
   { slug: "workspace-overview", route: "/dashboard", heading: "Workspace overview", expect: ["Workspace overview", "186", "Monthly usage", "Document activity"], ref: "Consistent Customer Desktop p17" },
@@ -469,6 +469,21 @@ for (const viewportName of ["desktop", "mobile"]) {
       };
     });
 
+    const workspaceMismatch = await page.evaluate(({ id, name, role }) => {
+      try {
+        const stored = JSON.parse(localStorage.getItem("invoiai-store") || "{}");
+        const ws = stored?.state?.activeWorkspace;
+        if (!ws || ws.id !== id || ws.name !== name || ws.role !== role) return JSON.stringify(ws ?? null);
+        return null;
+      } catch (error) {
+        return String(error);
+      }
+    }, { id: WORKSPACE.id, name: WORKSPACE.name, role: WORKSPACE.role });
+    if (workspaceMismatch) {
+      await context.close();
+      throw new Error(`${slug} rendered under the wrong workspace: ${workspaceMismatch}`);
+    }
+
     const defects = evaluateFrame({
       expectedHeading: frame.heading,
       visibleHeadings: diagnostics.headings,
@@ -504,6 +519,7 @@ for (const viewportName of ["desktop", "mobile"]) {
       expectedFixtureTexts: frame.expect ?? [],
       forbiddenFixtureTexts: frame.forbid ?? [],
       workspace: { id: WORKSPACE.id, name: WORKSPACE.name, role: WORKSPACE.role },
+      workspaceAsserted: true,
       fixtureClock: "browser clock (not pinned for Batch 2)",
       clippedNodes: diagnostics.clippedNodes,
       settled: diagnostics.settled,
