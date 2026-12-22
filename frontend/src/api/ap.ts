@@ -1,4 +1,4 @@
-import { asList, asRecord } from "@/lib/apiShape";
+import { asList, asPagedList, asRecord } from "@/lib/apiShape";
 import client from "./client";
 import { createAPActions } from "./apActions";
 import type { APRunRequest } from "./apActions";
@@ -569,8 +569,12 @@ export const apDashboardApi = {
   getSummary: async (filters?: APDashboardFilters) =>
     (await client.get<APSummary>(`/ap/dashboard/summary${toQuery(filters)}`)).data,
 
+  // A register read must be a paged record of invoice rows. `null`, a bare
+  // string or `{ items: "nope" }` is an unreadable answer, not an empty
+  // workspace: the screens render their unreadable state instead of claiming
+  // "no invoices" or throwing into the error boundary.
   listInvoices: async (filters?: APDashboardInvoiceFilters) =>
-    (await client.get<APInvoiceList>(`/ap/dashboard/invoices${toQuery(filters)}`)).data,
+    asPagedList<APInvoiceRow>((await client.get(`/ap/dashboard/invoices${toQuery(filters)}`)).data) as APInvoiceList,
 
   getTopVendors: async (filters?: APDashboardFilters) =>
     (await client.get<TopVendor[]>(`/ap/dashboard/top-vendors${toQuery(filters)}`)).data,
