@@ -16,6 +16,7 @@ import PageHeading from "@/components/stitch/PageHeading";
 import { compactMoney, countLabel, money, shortDate } from "@/lib/money";
 import { formatCurrencyTotals } from "@/lib/paymentCurrency";
 import { finiteNumber, isRecord, recordArray } from "@/lib/response-validation";
+import { pendingApprovalSummary } from "@/lib/apDashboardData";
 
 const Icon = ({ name, className = "text-[18px]" }: { name: string; className?: string }) => (
   <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>
@@ -92,7 +93,7 @@ export default function InsightsStitch() {
   const mobileVendorRows = recordArray<TopVendor>(mobileVendors.data);
   const mobileBucketRows = recordArray<AgingBucket>(mobileAging.data?.buckets);
   const mobileMonthRows = recordArray<{ month?: string; billed?: number; paid?: number }>(mobileSummaryValue?.payables_by_month);
-  const pendingRows = recordArray<{ total_amount?: number; currency?: string }>(approvals.data);
+  const pendingRows = recordArray<{ document_id?: string; total_amount?: number; currency?: string }>(approvals.data);
   const byCurrencyRows = recordArray<{ currency?: string }>(currencyOptionsValue?.by_currency);
   const summaryMalformed = !summary.isLoading && !summary.isError && summary.data !== undefined && !isRecord(summary.data);
   const mobileSummaryMalformed = !mobileSummary.isLoading && !mobileSummary.isError && mobileSummary.data !== undefined && !isRecord(mobileSummary.data);
@@ -113,10 +114,17 @@ export default function InsightsStitch() {
         : "All time";
   const mobileCurrency = mobileSummaryValue?.currency || mobileRequest.reporting_currency || wsCurrency || null;
   const mobileMonths = (mobileMonthRows ?? []).filter((m) => m.billed !== 0 || m.paid !== 0);
-  const pendingCount = pendingRows ? pendingRows.length : null;
-  const pendingValueLabel = pendingRows && pendingRows.length
+  const approvalAuthority = approvals.data === undefined
+    ? { available: false as const, reason: "loading" }
+    : pendingApprovalSummary(approvals.data);
+  const pendingCount = approvalAuthority.available ? approvalAuthority.uniqueInvoices : null;
+  const uniquePendingRows = (pendingRows ?? []).filter((row, index, all) => {
+    const id = typeof row.document_id === "string" ? row.document_id : "";
+    return Boolean(id) && all.findIndex((candidate) => candidate.document_id === id) === index;
+  });
+  const pendingValueLabel = approvalAuthority.available && uniquePendingRows.length
     ? formatCurrencyTotals(
-        pendingRows.map((row) => ({ amount: finiteNumber(row.total_amount), currency: typeof row.currency === "string" ? row.currency : null })),
+        uniquePendingRows.map((row) => ({ amount: finiteNumber(row.total_amount), currency: typeof row.currency === "string" ? row.currency : null })),
         money,
       )
     : "—";
@@ -173,23 +181,23 @@ export default function InsightsStitch() {
             {!mobileRangeOk && <div role="alert" className="bg-error-bg text-error-text rounded-xl p-3.5 font-body-sm text-body-sm">Date start must be on or before the end date.</div>}
 
             {/* Compact AP Summary */}
-            <section aria-label="AP Summary" className="grid grid-cols-2 gap-2.5">
+            <section aria-label="AP Summary" className="grid grid-cols-1 gap-2.5">
               <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Open amount</p>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">{mobileSummaryValue ? money(mobileSummaryValue.open_amount, mobileCurrency) : "—"}</p>
+                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1 break-words min-w-0">{mobileSummaryValue ? money(mobileSummaryValue.open_amount, mobileCurrency) : "—"}</p>
                 <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Reporting currency {mobileCurrency ?? "not reported"}</p>
               </div>
               <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Overdue amount</p>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">{mobileSummaryValue ? money(mobileSummaryValue.overdue_amount, mobileCurrency) : "—"}</p>
+                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1 break-words min-w-0">{mobileSummaryValue ? money(mobileSummaryValue.overdue_amount, mobileCurrency) : "—"}</p>
                 <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Computed from invoice due dates</p>
               </div>
-              <div className="col-span-2 bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm flex items-center justify-between">
+              <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm flex items-center justify-between gap-3">
                 <div>
                   <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Open invoices</p>
                   <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Active AP portfolio</p>
                 </div>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{mobileSummaryValue ? countLabel(mobileSummaryValue.open_invoices) : "—"}</p>
+                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums shrink-0">{mobileSummaryValue ? countLabel(mobileSummaryValue.open_invoices) : "—"}</p>
               </div>
             </section>
 
@@ -210,10 +218,10 @@ export default function InsightsStitch() {
                   ) : mobileMonths.length >= 2 ? (
                     <div className="h-32" aria-label="Billed and paid by month">
                       <ResponsiveContainer width="100%" height="100%">
-                        <ComposedChart data={mobileMonths} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+                        <ComposedChart data={mobileMonths} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                           <CartesianGrid stroke="var(--sk-border, #dce3f7)" vertical={false} />
-                          <XAxis dataKey="month" tick={{ fontSize: 10 }} tickFormatter={(v: string) => v.slice(2)} axisLine={false} tickLine={false} />
-                          <YAxis width={52} tick={{ fontSize: 10 }} tickFormatter={(v: number) => compactMoney(v, mobileCurrency)} axisLine={false} tickLine={false} />
+                          <XAxis dataKey="month" tick={{ fontSize: 10 }} tickFormatter={(v: string) => v} axisLine={false} tickLine={false} interval={0} />
+                          <YAxis width={72} tick={{ fontSize: 10 }} tickFormatter={(v: number) => compactMoney(v, mobileCurrency)} axisLine={false} tickLine={false} />
                           <Tooltip formatter={(value: number, name: string) => [money(value, mobileCurrency), name === "billed" ? "Billed" : "Paid"]} />
                           <Bar dataKey="billed" name="Billed" fill="#315CF6" radius={[4, 4, 0, 0]} maxBarSize={20} />
                           <Line dataKey="paid" name="Paid" stroke="#0F6B4A" strokeWidth={2} dot={{ r: 2 }} />
@@ -252,7 +260,7 @@ export default function InsightsStitch() {
                     <div key={b.bucket} className="py-2.5 flex items-center justify-between">
                       <span className="font-body-md text-body-md text-on-surface">{b.label}</span>
                       <div className="text-right tabular-nums">
-                        <p className="font-financial-amount-md text-financial-amount-md text-on-surface">{money(b.amount, mobileAging.data?.currency || mobileCurrency)}</p>
+                        <p className="font-financial-amount-md text-financial-amount-md text-on-surface break-words">{money(b.amount, mobileAging.data?.currency || mobileCurrency)}</p>
                         <p className="font-body-sm text-body-sm text-text-secondary">{b.invoice_count} invoice{b.invoice_count === 1 ? "" : "s"}</p>
                       </div>
                     </div>
@@ -287,16 +295,16 @@ export default function InsightsStitch() {
                           <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Vendor name</p>
                           <p className="font-title-sm text-title-sm text-on-surface mt-0.5">{v.vendor_name}</p>
                         </div>
-                        <span className="font-body-sm text-body-sm text-text-secondary tabular-nums">Risk: {v.risk_level}</span>
+                        <span className="font-body-sm text-body-sm text-text-secondary tabular-nums shrink-0">Risk: {v.risk_level}</span>
                       </div>
-                      <div className="grid grid-cols-2 gap-3 pt-2.5">
+                      <div className="grid grid-cols-1 gap-3 pt-2.5 sm:grid-cols-2">
                         <div>
                           <p className="font-body-sm text-body-sm text-text-secondary">Current balance</p>
-                          <p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5">{money(v.current_balance, v.currency)} <span className="font-body-sm text-body-sm text-text-secondary">{v.currency}</span></p>
+                          <p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5 break-words">{money(v.current_balance, v.currency)}</p>
                         </div>
                         <div>
                           <p className="font-body-sm text-body-sm text-text-secondary">Overdue balance</p>
-                          <p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5">{money(v.overdue_balance, v.currency)} <span className="font-body-sm text-body-sm text-text-secondary">{v.currency}</span></p>
+                          <p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5 break-words">{money(v.overdue_balance, v.currency)}</p>
                         </div>
                       </div>
                     </Link>
@@ -396,7 +404,7 @@ export default function InsightsStitch() {
                             <span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{approvals.isLoading ? "—" : countLabel(pendingCount)}</span>
                             {(pendingCount ?? 0) > 0 && <span className="inline-flex items-center gap-1 px-2 h-6 rounded-full bg-warning-bg text-warning-text font-label-sm text-label-sm"><Icon name="schedule" className="text-[14px]" /> awaiting</span>}
                           </div>
-                          <span className="font-body-sm text-body-sm text-text-secondary">{pendingRows?.length ? `Valued at ${pendingValueLabel}` : "Awaiting decision queue"}</span>
+                          <span className="font-body-sm text-body-sm text-text-secondary">{approvalAuthority.available && (pendingCount ?? 0) > 0 ? `Valued at ${pendingValueLabel}` : approvalAuthority.available ? "Awaiting decision queue" : "Approval count unavailable"}</span>
                         </div>
                         <div className="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-2">
                           <span className="font-label-sm text-label-sm text-text-secondary uppercase">Overdue payables</span>

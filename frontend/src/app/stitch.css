@@ -1297,6 +1297,10 @@
      mobile composition; the approved mobile titles are 24–26px, not 35px. */
   .sk-page-head .sk-wq-title { font-size: 24px; line-height: 32px; }
   .sk-page-head .sk-page-sub { max-width: 60ch; }
+}
+@media (max-width: 1279px) {
+  .payments-page-head .sk-page-head { flex-direction: column; align-items: flex-start; }
+  .payments-page-head .sk-page-actions { flex-wrap: wrap; }
   .sk-tabs { flex-direction: column; align-items: stretch; }
   .sk-table-foot { flex-direction: column; align-items: flex-start; }
   .sk-result-count { margin-left: 0; }

@@ -135,6 +135,27 @@ const AP_STATUS_EXCEPTION = {
   processing_progress: 60,
   updated_at: "2026-12-20T09:00:00Z",
 };
+const AP_APPROVAL_IDENTITY = [
+  {
+    org_id: "org-1",
+    workflow_id: "wf-doc-1",
+    step_id: "step-1",
+    step_name: "AP approval",
+    step_number: 1,
+    due_date: "2026-12-20T00:00:00Z",
+    document_id: "doc-1",
+    document_number: "INV-1041",
+    vendor_name: "Apex Logistics",
+    total_amount: 2460,
+    currency: "USD",
+    document_type: "invoice",
+    health_score: 88,
+    risk_level: "low",
+    recommendation: "approve",
+    is_urgent: false,
+    initiated_at: "2026-12-01T09:00:00Z",
+  },
+];
 const AP_STATUS_APPROVAL = {
   ...AP_STATUS_EXCEPTION,
   ap_status: "awaiting_approval",
@@ -209,7 +230,7 @@ async function installFixtures(page, scenario) {
       return send(route, { permissions: ["finance:view", "approvals:approve", ...PAYMENT_PERMISSIONS] });
     }
     if (p.endsWith("/approvals/overdue")) return send(route, []);
-    if (p.endsWith("/approvals")) return send(route, APPROVALS);
+    if (p.endsWith("/approvals")) return send(route, scenario === "approval" ? AP_APPROVAL_IDENTITY : APPROVALS);
     if (p.endsWith("/approvals/document/doc-1/history")) return send(route, []);
     if (p.endsWith("/documents/doc-1/intelligence")) return send(route, INTELLIGENCE);
     if (p.endsWith("/ap/documents/doc-1/status")) {

@@ -275,7 +275,7 @@ export default function PaymentsStitch() {
                   </span>
                 </div>
               </div>
-              <div className="mt-space-md min-w-0">
+              <div className="mt-space-md min-w-0 payments-page-head">
                 <PageHeading
                   eyebrow="FINANCE WORKSPACE"
                   title="Payment Instructions & Manual Status Handoff"
@@ -1160,7 +1160,7 @@ function HandoffView(props: {
         </div>
         <div className="flex flex-col gap-1">
           <span className="font-label-sm text-label-sm uppercase tracking-wider text-text-secondary">Payment instruction handoff</span>
-          <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">{row.document_number || row.document_id.slice(0, 8)}</h1>
+          <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight break-words">{row.document_number || row.document_id.slice(0, 8)}</h1>
           <p className="font-body-md text-body-md text-text-secondary">{row.vendor_name || "Unknown supplier"} · {money(row.amount, row.currency)} · Due {dateLabel(row.due_date)}</p>
         </div>
         <div className="bg-surface-white rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
@@ -1219,11 +1219,11 @@ function HandoffView(props: {
                 disabled={!props.canReconcile || props.reconcilePending}
                 title={props.canReconcile ? "Ask the provider rail to confirm the final status" : "Provider reconciliation needs a submitted instruction with a provider payment reference."}
                 onClick={() => void props.onReconcile()}
-                className="h-11 px-4 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm disabled:text-text-secondary disabled:opacity-60 disabled:cursor-not-allowed"
+                className="min-h-[44px] h-auto px-4 py-2.5 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm leading-5 whitespace-normal text-center disabled:text-text-secondary disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {props.reconcilePending ? "Checking provider…" : "Reconcile with provider"}
               </button>
-              <button type="button" disabled={!props.canAuthorize || props.pending || props.executionState === "paid"} onClick={props.onSubmit} className="sf-focus h-11 px-5 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name={props.pending ? "progress_activity" : "verified"} className="text-[18px]" /> {props.pending ? "Recording…" : "Record Banking Status"}</button>
+              <button type="button" disabled={!props.canAuthorize || props.pending || props.executionState === "paid"} onClick={props.onSubmit} className="sf-focus min-h-[44px] h-auto px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm leading-5 whitespace-normal text-center flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name={props.pending ? "progress_activity" : "verified"} className="text-[18px]" /> {props.pending ? "Recording…" : "Record Banking Status"}</button>
             </div>
           </div>
         </div>

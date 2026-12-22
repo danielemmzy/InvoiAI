@@ -10,8 +10,8 @@ import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
 // One financial formatter for every AP surface (`src/lib/money.ts`); an
 // unreported currency is labelled, never guessed as USD.
 import { CURRENCY_NOT_REPORTED, money } from "@/lib/money";
-import { finiteNumber, isRecord, recordArray } from "@/lib/response-validation";
-import type { AgingBucket } from "@/api/ap";
+import { finiteNumber, isRecord } from "@/lib/response-validation";
+import { pendingApprovalSummary, reportedCurrency, sumAging, validateAgingPayload } from "@/lib/apDashboardData";
 
 /**
  * Workspace overview — Kevin's Consistent Customer Desktop p17.
@@ -34,6 +34,7 @@ export default function DashboardPage() {
 }
 
 function WorkspaceOverview() {
+  const { user } = useAppStore();
   const summaryQuery = useAPSummary();
   const exceptionsQuery = useAPExceptionQueue({ limit: 1 });
   const approvalsQuery = usePendingApprovals();
@@ -42,34 +43,30 @@ function WorkspaceOverview() {
   const { documents } = useDocuments();
 
   const summary = isRecord(summaryQuery.data) ? summaryQuery.data : null;
-  const agingValue = isRecord(agingQuery.data) ? agingQuery.data : null;
-  const currency = (typeof summary?.currency === "string" ? summary.currency : null)
-    ?? (typeof agingValue?.currency === "string" ? agingValue.currency : null)
-    ?? null;
-  const openExceptions = finiteNumber((isRecord(exceptionsQuery.data) ? exceptionsQuery.data.page : undefined) && isRecord((exceptionsQuery.data as { page?: unknown }).page) ? (exceptionsQuery.data as { page?: { total?: unknown } }).page?.total : undefined);
-  const pendingApprovals = Array.isArray(approvalsQuery.data) ? approvalsQuery.data.length : undefined;
+  const agingValidation = agingQuery.data === undefined ? null : validateAgingPayload(agingQuery.data);
+  const agingOk = agingValidation?.ok ? agingValidation : null;
+  const agingCurrency = agingValidation?.currency ?? null;
+  const agingMalformed = !agingQuery.isLoading && !agingQuery.isError && agingQuery.data !== undefined && !(agingValidation?.ok);
+  const openExceptions = finiteNumber(isRecord(exceptionsQuery.data) ? (isRecord(exceptionsQuery.data.page) ? exceptionsQuery.data.page.total : undefined) : undefined);
+  const approvalSummary = approvalsQuery.data === undefined ? { available: false as const, reason: "loading" } : pendingApprovalSummary(approvalsQuery.data);
+  const pendingApprovals = approvalSummary.available ? approvalSummary.uniqueInvoices : undefined;
+  const approvalAuthorityNote = !approvalSummary.available
+    ? approvalsQuery.isLoading ? "Loading approval queue" : "Approval count unavailable"
+    : approvalSummary.duplicateSteps ? "Unique invoices (duplicate steps collapsed)" : "Unique invoices awaiting approval";
   const needsReview = finiteNumber(isRecord(documentSummary.data) ? documentSummary.data.needs_attention : undefined) ?? undefined;
-  const bucketRows = recordArray<AgingBucket>(agingValue?.buckets);
-  const agingMalformed = !agingQuery.isLoading && !agingQuery.isError && agingQuery.data !== undefined && (agingValue === null || bucketRows === null);
-  const bucketOf = (names: string[]) => {
-    let total = 0;
-    for (const name of names) {
-      const matches = (bucketRows ?? []).filter((b) => b.bucket === name);
-      if (!matches.length) return null;
-      for (const b of matches) {
-        const amount = finiteNumber(b.amount);
-        if (amount === null) return null;
-        total += amount;
-      }
-    }
-    return total;
-  };
+  const completedDocs = finiteNumber(isRecord(documentSummary.data) ? documentSummary.data.completed : undefined) ?? undefined;
+  const processingDocs = finiteNumber(isRecord(documentSummary.data) ? documentSummary.data.processing : undefined) ?? undefined;
   const snapshot = [
-    { label: "Current", amount: bucketOf(["current"]) },
-    { label: "1–30 days", amount: bucketOf(["1_30"]) },
-    { label: "31–60 days", amount: bucketOf(["31_60"]) },
-    { label: "61+ days", amount: bucketOf(["61_90", "90_plus"]) },
+    { label: "Current", amount: sumAging(agingOk?.map ?? null, ["current"]) },
+    { label: "1–30 days", amount: sumAging(agingOk?.map ?? null, ["1_30"]) },
+    { label: "31–60 days", amount: sumAging(agingOk?.map ?? null, ["31_60"]) },
+    { label: "61+ days", amount: sumAging(agingOk?.map ?? null, ["61_90", "90_plus"]) },
   ];
+  const usage = user?.usage;
+  const usageLimit = finiteNumber(usage?.limit);
+  const usageUsed = finiteNumber(usage?.used);
+  const usagePct = usageLimit && usageLimit > 0 && usageUsed !== null ? Math.min(100, Math.max(0, (usageUsed / usageLimit) * 100)) : null;
+  const limitReached = Boolean(usage?.limit_reached);
 
   return (
     <>
@@ -133,7 +130,7 @@ function WorkspaceOverview() {
                 </div>
                 <div className="sk-kpi-icon"><span className="sk-i">verified</span></div>
               </div>
-              <div className="sk-kpi-foot"><span>In review</span></div>
+              <div className="sk-kpi-foot"><span>{approvalAuthorityNote}</span></div>
             </div>
           </div>
 
@@ -154,8 +151,8 @@ function WorkspaceOverview() {
               </div>
             </section>
 
-            <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot, ${currency ?? CURRENCY_NOT_REPORTED}`}>
-              <div className="sk-chart-title">Aging snapshot · {currency ?? CURRENCY_NOT_REPORTED}</div>
+            <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot, ${agingCurrency ?? CURRENCY_NOT_REPORTED}`}>
+              <div className="sk-chart-title">Aging snapshot · {agingCurrency ?? CURRENCY_NOT_REPORTED}</div>
               {agingQuery.isLoading ? (
                 <div className="sk-skeleton" style={{ height: 96 }} />
               ) : agingQuery.isError || agingMalformed ? (
@@ -165,7 +162,7 @@ function WorkspaceOverview() {
                   {snapshot.map((b) => (
                     <div key={b.label}>
                       <dt>{b.label}</dt>
-                      <dd>{money(b.amount, currency)}</dd>
+                      <dd>{money(b.amount, agingCurrency)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -188,6 +185,61 @@ function WorkspaceOverview() {
                 <div className="sk-attention-sub">Track bills and due amounts</div>
               </div>
               <Link href="/dashboard/ap?view=overview" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+            <div className="sk-attention-row">
+              <div>
+                <div className="sk-attention-title">Approvals</div>
+                <div className="sk-attention-sub">Decide routed invoices</div>
+              </div>
+              <Link href="/dashboard/approvals" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+            <div className="sk-attention-row">
+              <div>
+                <div className="sk-attention-title">Insights</div>
+                <div className="sk-attention-sub">Review AP findings</div>
+              </div>
+              <Link href="/dashboard/insights" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+          </section>
+
+          <section className="sk-card sk-attention-card" aria-label="Plan usage">
+            <div className="sk-chart-title">Monthly usage</div>
+            {usageLimit !== null && usageUsed !== null ? (
+              <>
+                <div className="sk-attention-sub">{compact(usageUsed)} / {compact(usageLimit)} documents · Plan {user?.plan ?? "—"}</div>
+                <div aria-hidden="true" style={{ height: 6, borderRadius: 999, background: "var(--sk-border-subtle)", overflow: "hidden" }}>
+                  <div style={{ width: `${usagePct ?? 0}%`, height: "100%", borderRadius: 999, background: limitReached ? "var(--sk-error-text, #B4232F)" : "var(--sk-accent)" }} />
+                </div>
+                <div className="sk-attention-row">
+                  <div>
+                    <div className="sk-attention-title">{limitReached ? "Monthly limit reached" : "Plan limits"}</div>
+                    <div className="sk-attention-sub">{limitReached ? "New AI processing is paused until the plan changes." : "View entitlement limits and plan options."}</div>
+                  </div>
+                  <Link href="/dashboard/billing" className="sk-btn sk-btn--secondary">{limitReached ? "Upgrade plan" : "View plan"}</Link>
+                </div>
+              </>
+            ) : (
+              <div className="sk-attention-sub">Usage is not reported for this workspace.</div>
+            )}
+          </section>
+
+          <section className="sk-card sk-attention-card" aria-label="Document activity">
+            <div className="sk-chart-title">Document activity</div>
+            <div className="sk-attention-row">
+              <div><div className="sk-attention-title">Completed</div><div className="sk-attention-sub">Processed documents</div></div>
+              <strong className="sk-attention-title">{completedDocs === undefined ? "—" : compact(completedDocs)}</strong>
+            </div>
+            <div className="sk-attention-row">
+              <div><div className="sk-attention-title">Processing</div><div className="sk-attention-sub">Active pipeline</div></div>
+              <strong className="sk-attention-title">{processingDocs === undefined ? "—" : compact(processingDocs)}</strong>
+            </div>
+            <div className="sk-attention-row">
+              <div><div className="sk-attention-title">Needs attention</div><div className="sk-attention-sub">Review / rejected / failed</div></div>
+              <strong className="sk-attention-title">{needsReview === undefined ? "—" : compact(needsReview)}</strong>
+            </div>
+            <div className="sk-attention-row">
+              <div><div className="sk-attention-title">History</div><div className="sk-attention-sub">Open the full document register</div></div>
+              <Link href="/dashboard/history" className="sk-btn sk-btn--secondary">Open history</Link>
             </div>
           </section>
 
@@ -245,7 +297,7 @@ function WorkspaceOverview() {
               <div className="sk-kpi-value">
                 <span className="sk-amount-lg">{pendingApprovals === undefined ? "—" : compact(pendingApprovals)}</span>
               </div>
-              <div className="sk-kpi-foot"><span>In review</span></div>
+              <div className="sk-kpi-foot"><span>{approvalAuthorityNote}</span></div>
             </section>
           </div>
 
@@ -265,8 +317,8 @@ function WorkspaceOverview() {
             </div>
           </section>
 
-          <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot, ${currency ?? CURRENCY_NOT_REPORTED}`}>
-            <div className="sk-chart-title">Aging snapshot · {currency ?? CURRENCY_NOT_REPORTED}</div>
+          <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot, ${agingCurrency ?? CURRENCY_NOT_REPORTED}`}>
+            <div className="sk-chart-title">Aging snapshot · {agingCurrency ?? CURRENCY_NOT_REPORTED}</div>
             {agingQuery.isLoading ? (
               <div className="sk-skeleton" style={{ height: 96 }} />
             ) : agingQuery.isError || agingMalformed ? (
@@ -276,7 +328,7 @@ function WorkspaceOverview() {
                 {snapshot.map((b) => (
                   <div key={b.label}>
                     <dt>{b.label}</dt>
-                    <dd>{money(b.amount, currency)}</dd>
+                    <dd>{money(b.amount, agingCurrency)}</dd>
                   </div>
                 ))}
               </dl>
@@ -298,6 +350,61 @@ function WorkspaceOverview() {
                 <div className="sk-attention-sub">Track bills and due amounts</div>
               </div>
               <Link href="/dashboard/ap?view=overview" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+            <div className="sk-attention-row">
+              <div>
+                <div className="sk-attention-title">Approvals</div>
+                <div className="sk-attention-sub">Decide routed invoices</div>
+              </div>
+              <Link href="/dashboard/approvals" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+            <div className="sk-attention-row">
+              <div>
+                <div className="sk-attention-title">Insights</div>
+                <div className="sk-attention-sub">Review AP findings</div>
+              </div>
+              <Link href="/dashboard/insights" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+          </section>
+
+          <section className="sk-card sk-attention-card" aria-label="Plan usage">
+            <div className="sk-chart-title">Monthly usage</div>
+            {usageLimit !== null && usageUsed !== null ? (
+              <>
+                <div className="sk-attention-sub">{compact(usageUsed)} / {compact(usageLimit)} documents · Plan {user?.plan ?? "—"}</div>
+                <div aria-hidden="true" style={{ height: 6, borderRadius: 999, background: "var(--sk-border-subtle)", overflow: "hidden" }}>
+                  <div style={{ width: `${usagePct ?? 0}%`, height: "100%", borderRadius: 999, background: limitReached ? "var(--sk-error-text, #B4232F)" : "var(--sk-accent)" }} />
+                </div>
+                <div className="sk-attention-row">
+                  <div>
+                    <div className="sk-attention-title">{limitReached ? "Monthly limit reached" : "Plan limits"}</div>
+                    <div className="sk-attention-sub">{limitReached ? "New AI processing is paused until the plan changes." : "View entitlement limits and plan options."}</div>
+                  </div>
+                  <Link href="/dashboard/billing" className="sk-btn sk-btn--secondary">{limitReached ? "Upgrade plan" : "View plan"}</Link>
+                </div>
+              </>
+            ) : (
+              <div className="sk-attention-sub">Usage is not reported for this workspace.</div>
+            )}
+          </section>
+
+          <section className="sk-card sk-attention-card" aria-label="Document activity">
+            <div className="sk-chart-title">Document activity</div>
+            <div className="sk-attention-row">
+              <div><div className="sk-attention-title">Completed</div><div className="sk-attention-sub">Processed documents</div></div>
+              <strong className="sk-attention-title">{completedDocs === undefined ? "—" : compact(completedDocs)}</strong>
+            </div>
+            <div className="sk-attention-row">
+              <div><div className="sk-attention-title">Processing</div><div className="sk-attention-sub">Active pipeline</div></div>
+              <strong className="sk-attention-title">{processingDocs === undefined ? "—" : compact(processingDocs)}</strong>
+            </div>
+            <div className="sk-attention-row">
+              <div><div className="sk-attention-title">Needs attention</div><div className="sk-attention-sub">Review / rejected / failed</div></div>
+              <strong className="sk-attention-title">{needsReview === undefined ? "—" : compact(needsReview)}</strong>
+            </div>
+            <div className="sk-attention-row">
+              <div><div className="sk-attention-title">History</div><div className="sk-attention-sub">Open the full document register</div></div>
+              <Link href="/dashboard/history" className="sk-btn sk-btn--secondary">Open history</Link>
             </div>
           </section>
 

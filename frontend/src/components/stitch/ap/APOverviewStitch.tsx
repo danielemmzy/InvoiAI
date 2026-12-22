@@ -8,7 +8,8 @@ import { useAPAging, useAPSummary } from "@/hooks/useAP";
 // unreported currency is labelled, never guessed as USD.
 import type { AgingBucket } from "@/api/ap";
 import { compactMoney, CURRENCY_NOT_REPORTED, money } from "@/lib/money";
-import { finiteNumber, isRecord, recordArray } from "@/lib/response-validation";
+import { isRecord } from "@/lib/response-validation";
+import { payablesSeries, reportedCurrency, sumAging, validateAgingPayload } from "@/lib/apDashboardData";
 
 /**
  * AP Overview — Kevin's Consistent Customer Desktop p5.
@@ -36,45 +37,30 @@ export default function APOverviewStitch() {
   const agingQuery = useAPAging();
   const summaryValue = isRecord(summaryQuery.data) ? summaryQuery.data : null;
   const agingValue = isRecord(agingQuery.data) ? agingQuery.data : null;
-  const currency = (typeof summaryValue?.currency === "string" ? summaryValue.currency : null)
-    ?? (typeof agingValue?.currency === "string" ? agingValue.currency : null)
-    ?? null;
+  // Summary and aging are independent responses: each figure keeps its own
+  // authoritative currency. Neither endpoint's currency labels the other.
+  const summaryCurrency = reportedCurrency(summaryValue?.currency);
+  const summaryMalformed =
+    !summaryQuery.isLoading && !summaryQuery.isError && summaryQuery.data !== undefined && summaryValue === null;
+  const agingValidation = agingQuery.data === undefined ? null : validateAgingPayload(agingQuery.data);
+  const agingOk = agingValidation?.ok ? agingValidation : null;
+  const agingCurrency = agingValidation?.currency ?? null;
+  const agingMalformed =
+    !agingQuery.isLoading && !agingQuery.isError && agingQuery.data !== undefined && !(agingValidation?.ok);
 
   // `payables_by_month` is the monthly billed and paid movement of invoices
   // dated in that month (APDashboardService), not a historical balance. A
   // malformed or partial point is a read failure, never a zero bar.
-  const monthRows = recordArray<{ month?: string; billed?: number; paid?: number }>(summaryValue?.payables_by_month);
+  const seriesResult = payablesSeries(summaryValue?.payables_by_month);
   const monthsMalformed =
     !summaryQuery.isLoading && !summaryQuery.isError && summaryQuery.data !== undefined &&
-    (summaryValue === null || (summaryValue.payables_by_month !== undefined && monthRows === null));
-  const series = (monthRows ?? []).flatMap((m) => {
-    const billed = finiteNumber(m.billed);
-    const paid = finiteNumber(m.paid);
-    if (typeof m.month !== "string" || billed === null || paid === null) return [];
-    return [{ month: m.month, billed, paid }];
-  });
-  const bucketRows = recordArray<AgingBucket>(agingValue?.buckets);
-  const agingMalformed =
-    !agingQuery.isLoading && !agingQuery.isError && agingQuery.data !== undefined &&
-    (agingValue === null || bucketRows === null);
-  const bucketSum = (names: AgingBucket["bucket"][]) => {
-    let total = 0;
-    for (const name of names) {
-      const matches = (bucketRows ?? []).filter((b) => b.bucket === name);
-      if (!matches.length) return null;
-      for (const b of matches) {
-        const amount = finiteNumber(b.amount);
-        if (amount === null) return null;
-        total += amount;
-      }
-    }
-    return total;
-  };
+    (summaryValue === null || !seriesResult.ok);
+  const series = seriesResult.ok ? seriesResult.points : [];
   const snapshot = [
-    { label: "Current", amount: bucketSum(["current"]) },
-    { label: "1–30 days", amount: bucketSum(["1_30"]) },
-    { label: "31–60 days", amount: bucketSum(["31_60"]) },
-    { label: "61+ days", amount: bucketSum(["61_90", "90_plus"]) },
+    { label: "Current", amount: sumAging(agingOk?.map ?? null, ["current"]) },
+    { label: "1–30 days", amount: sumAging(agingOk?.map ?? null, ["1_30"]) },
+    { label: "31–60 days", amount: sumAging(agingOk?.map ?? null, ["31_60"]) },
+    { label: "61+ days", amount: sumAging(agingOk?.map ?? null, ["61_90", "90_plus"]) },
   ];
 
   return (
@@ -106,12 +92,12 @@ export default function APOverviewStitch() {
               <div>
                 <span className="sk-kpi-label">Open payables</span>
                 <div className="sk-kpi-value">
-                  <span className="sk-amount-lg">{summaryValue ? money(summaryValue.open_amount, currency) : "—"}</span>
+                  <span className="sk-amount-lg">{summaryValue ? money(summaryValue.open_amount, summaryCurrency) : "—"}</span>
                 </div>
               </div>
               <div className="sk-kpi-icon"><span className="sk-i">account_balance_wallet</span></div>
             </div>
-            <div className="sk-kpi-foot"><span>{`${currency ?? CURRENCY_NOT_REPORTED} · reporting currency`}</span></div>
+            <div className="sk-kpi-foot"><span>{`${summaryCurrency ?? CURRENCY_NOT_REPORTED} · reporting currency`}</span></div>
           </div>
 
           <div className="sk-card">
@@ -119,14 +105,14 @@ export default function APOverviewStitch() {
               <div>
                 <span className="sk-kpi-label">Overdue balance</span>
                 <div className="sk-kpi-value">
-                  <span className="sk-amount-lg">{summaryValue ? money(summaryValue.overdue_amount, currency) : "—"}</span>
+                  <span className="sk-amount-lg">{summaryValue ? money(summaryValue.overdue_amount, summaryCurrency) : "—"}</span>
                 </div>
               </div>
               <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
                 <span className="sk-i">timeline</span>
               </div>
             </div>
-            <div className="sk-kpi-foot"><span>{`${currency ?? CURRENCY_NOT_REPORTED} · reporting currency`}</span></div>
+            <div className="sk-kpi-foot"><span>{`${summaryCurrency ?? CURRENCY_NOT_REPORTED} · reporting currency`}</span></div>
           </div>
 
           <div className="sk-card">
@@ -157,7 +143,7 @@ export default function APOverviewStitch() {
         </div>
 
         <div className="sk-wq-row">
-          <section className="sk-card sk-chart-card" aria-label={`Payables by month — billed and paid${currency ? `, ${currency}` : ""}`}>
+          <section className="sk-card sk-chart-card" aria-label={`Payables by month — billed and paid${summaryCurrency ? `, ${summaryCurrency}` : ""}`}>
             <div className="sk-chart-head">
               <div>
                 <div className="sk-chart-title">Payables by month</div>
@@ -165,7 +151,7 @@ export default function APOverviewStitch() {
                   <span className="sk-chart-dot sk-chart-dot--billed" aria-hidden="true" />
                   Billed
                   <span className="sk-chart-dot sk-chart-dot--paid" aria-hidden="true" />
-                  Paid{currency ? ` · ${currency}` : ""}
+                  Paid{summaryCurrency ? ` · ${summaryCurrency}` : ""}
                 </div>
               </div>
               <span className="sk-chart-period">Monthly</span>
@@ -173,7 +159,7 @@ export default function APOverviewStitch() {
             <div className="sk-chart-body">
               {summaryQuery.isLoading ? (
                 <div className="sk-skeleton" style={{ height: "100%" }} />
-              ) : summaryQuery.isError || monthsMalformed ? (
+              ) : summaryQuery.isError || monthsMalformed || summaryMalformed ? (
                 <div className="sk-chart-empty">Payables history could not be loaded.</div>
               ) : series.length === 0 ? (
                 <div className="sk-chart-empty">
@@ -181,15 +167,15 @@ export default function APOverviewStitch() {
                 </div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={series} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+                  <AreaChart data={series} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke="#e6ecf7" />
-                    <XAxis dataKey="month" tick={{ fontSize: 8, fill: "#546484" }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 9, fill: "#546484" }} axisLine={false} tickLine={false} />
                     <YAxis
-                      tick={{ fontSize: 8, fill: "#546484" }}
+                      tick={{ fontSize: 9, fill: "#546484" }}
                       axisLine={false}
                       tickLine={false}
-                      width={52}
-                      tickFormatter={(v: number) => compactMoney(v, currency)}
+                      width={78}
+                      tickFormatter={(v: number) => compactMoney(v, summaryCurrency)}
                     />
                     <Area type="monotone" dataKey="billed" name="Billed" stroke="var(--sk-accent)" strokeWidth={2} fill="none" dot={{ r: 2.5, fill: "var(--sk-accent)" }} />
                     <Area type="monotone" dataKey="paid" name="Paid" stroke="var(--sk-success-text)" strokeWidth={2} fill="none" dot={{ r: 2.5, fill: "var(--sk-success-text)" }} />
@@ -199,8 +185,8 @@ export default function APOverviewStitch() {
             </div>
           </section>
 
-          <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot${currency ? `, ${currency}` : ""}`}>
-            <div className="sk-chart-title">Aging snapshot{currency ? ` · ${currency}` : ""}</div>
+          <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot${agingCurrency ? `, ${agingCurrency}` : ""}`}>
+            <div className="sk-chart-title">Aging snapshot{agingCurrency ? ` · ${agingCurrency}` : ""}</div>
             {agingQuery.isLoading ? (
               <div className="sk-skeleton" style={{ height: 96 }} />
             ) : agingQuery.isError || agingMalformed ? (
@@ -210,7 +196,7 @@ export default function APOverviewStitch() {
                 {snapshot.map((b) => (
                   <div key={b.label}>
                     <dt>{b.label}</dt>
-                    <dd>{money(b.amount, currency)}</dd>
+                    <dd>{money(b.amount, agingCurrency)}</dd>
                   </div>
                 ))}
               </dl>
@@ -268,17 +254,17 @@ export default function APOverviewStitch() {
         <section aria-label="Open payables" className="sk-card sk-mobile-kpi">
           <span className="sk-kpi-label">Open payables</span>
           <div className="sk-kpi-value">
-            <span className="sk-amount-lg">{summaryValue ? money(summaryValue.open_amount, currency) : "—"}</span>
+            <span className="sk-amount-lg">{summaryValue ? money(summaryValue.open_amount, summaryCurrency) : "—"}</span>
           </div>
-          <div className="sk-kpi-foot"><span>{`${currency ?? CURRENCY_NOT_REPORTED} · reporting currency`}</span></div>
+          <div className="sk-kpi-foot"><span>{`${summaryCurrency ?? CURRENCY_NOT_REPORTED} · reporting currency`}</span></div>
         </section>
 
         <section aria-label="Overdue balance" className="sk-card sk-mobile-kpi">
           <span className="sk-kpi-label">Overdue balance</span>
           <div className="sk-kpi-value">
-            <span className="sk-amount-lg">{summaryValue ? money(summaryValue.overdue_amount, currency) : "—"}</span>
+            <span className="sk-amount-lg">{summaryValue ? money(summaryValue.overdue_amount, summaryCurrency) : "—"}</span>
           </div>
-          <div className="sk-kpi-foot"><span>{`${currency ?? CURRENCY_NOT_REPORTED} · reporting currency`}</span></div>
+          <div className="sk-kpi-foot"><span>{`${summaryCurrency ?? CURRENCY_NOT_REPORTED} · reporting currency`}</span></div>
         </section>
 
         <div className="sk-mobile-kpi-pair">
@@ -299,7 +285,7 @@ export default function APOverviewStitch() {
           </section>
         </div>
 
-        <section className="sk-card sk-chart-card" aria-label={`Payables by month — billed and paid${currency ? `, ${currency}` : ""}`}>
+        <section className="sk-card sk-chart-card" aria-label={`Payables by month — billed and paid${summaryCurrency ? `, ${summaryCurrency}` : ""}`}>
           <div className="sk-chart-head">
             <div>
               <div className="sk-chart-title">Payables by month</div>
@@ -307,7 +293,7 @@ export default function APOverviewStitch() {
                 <span className="sk-chart-dot sk-chart-dot--billed" aria-hidden="true" />
                 Billed
                 <span className="sk-chart-dot sk-chart-dot--paid" aria-hidden="true" />
-                Paid{currency ? ` · ${currency}` : ""}
+                Paid{summaryCurrency ? ` · ${summaryCurrency}` : ""}
               </div>
             </div>
             <span className="sk-chart-period">Monthly</span>
@@ -315,7 +301,7 @@ export default function APOverviewStitch() {
           <div className="sk-chart-body">
             {summaryQuery.isLoading ? (
               <div className="sk-skeleton" style={{ height: "100%" }} />
-            ) : summaryQuery.isError || monthsMalformed ? (
+            ) : summaryQuery.isError || monthsMalformed || summaryMalformed ? (
               <div className="sk-chart-empty">Payables history could not be loaded.</div>
             ) : series.length === 0 ? (
               <div className="sk-chart-empty">
@@ -323,15 +309,15 @@ export default function APOverviewStitch() {
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={series} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+                <AreaChart data={series} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="#e6ecf7" />
-                  <XAxis dataKey="month" tick={{ fontSize: 8, fill: "#546484" }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 9, fill: "#546484" }} axisLine={false} tickLine={false} />
                   <YAxis
-                    tick={{ fontSize: 8, fill: "#546484" }}
+                    tick={{ fontSize: 9, fill: "#546484" }}
                     axisLine={false}
                     tickLine={false}
-                    width={52}
-                    tickFormatter={(v: number) => compactMoney(v, currency)}
+                    width={78}
+                    tickFormatter={(v: number) => compactMoney(v, summaryCurrency)}
                   />
                   <Area type="monotone" dataKey="billed" name="Billed" stroke="var(--sk-accent)" strokeWidth={2} fill="none" dot={{ r: 2.5, fill: "var(--sk-accent)" }} />
                   <Area type="monotone" dataKey="paid" name="Paid" stroke="var(--sk-success-text)" strokeWidth={2} fill="none" dot={{ r: 2.5, fill: "var(--sk-success-text)" }} />
@@ -341,8 +327,8 @@ export default function APOverviewStitch() {
           </div>
         </section>
 
-        <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot${currency ? `, ${currency}` : ""}`}>
-          <div className="sk-chart-title">Aging snapshot{currency ? ` · ${currency}` : ""}</div>
+        <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot${agingCurrency ? `, ${agingCurrency}` : ""}`}>
+          <div className="sk-chart-title">Aging snapshot{agingCurrency ? ` · ${agingCurrency}` : ""}</div>
           {agingQuery.isLoading ? (
             <div className="sk-skeleton" style={{ height: 96 }} />
           ) : agingQuery.isError || agingMalformed ? (
@@ -352,7 +338,7 @@ export default function APOverviewStitch() {
               {snapshot.map((b) => (
                 <div key={b.label}>
                   <dt>{b.label}</dt>
-                  <dd>{money(b.amount, currency)}</dd>
+                  <dd>{money(b.amount, agingCurrency)}</dd>
                 </div>
               ))}
             </dl>
