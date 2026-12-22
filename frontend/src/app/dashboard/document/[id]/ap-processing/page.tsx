@@ -1,5 +1,6 @@
 "use client";
 
+import { safeList } from "@/lib/apiShape";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -161,7 +162,7 @@ export default function APProcessingPage() {
 
   useEffect(() => {
     let disposed = false;
-    void apApi.getExceptions(invoiceId).then((items) => { if (!disposed) { setExceptions(items); setExceptionsLoadFailed(false); } }).catch(() => { if (!disposed) { setExceptions([]); setExceptionsLoadFailed(true); } });
+    void apApi.getExceptions(invoiceId).then((items) => { if (!disposed) { setExceptions(safeList<APException>(items)); setExceptionsLoadFailed(false); } }).catch(() => { if (!disposed) { setExceptions([]); setExceptionsLoadFailed(true); } });
     return () => { disposed = true; };
   }, [invoiceId, status?.updated_at, status?.ap_status, status?.match_status]);
 
@@ -396,12 +397,15 @@ function ApprovalDecisionCard({ item, currentUserId, deciding, savingDecision, c
 }
 
 function ApprovalHistoryPanel({ history, loading, failed, processingPath }: { history?: DocumentApprovalTimeline[]; loading: boolean; failed: boolean; processingPath: string }) {
+  // A payload that is not a list of workflows is unreadable, not "0 workflows".
+  const unreadable = !loading && !failed && history !== undefined && !Array.isArray(history);
+  const workflows = safeList<DocumentApprovalTimeline>(history);
   return <article className={styles.panel}>
-    <div className={styles.panelHeader}><h2>Approval history</h2><span>{loading ? "Loading" : `${history?.length ?? 0} workflow${history?.length === 1 ? "" : "s"}`}</span></div>
-    {failed ? <p className={styles.empty} role="status">Approval history is unavailable for this user.</p> : history?.length ? <div className={styles.timeline}>{history.map((timeline) => <section key={timeline.workflow.id}>
+    <div className={styles.panelHeader}><h2>Approval history</h2><span>{loading ? "Loading" : unreadable ? "Unavailable" : `${workflows.length} workflow${workflows.length === 1 ? "" : "s"}`}</span></div>
+    {failed || unreadable ? <p className={styles.empty} role="status">Approval history is unavailable for this user.</p> : workflows.length ? <div className={styles.timeline}>{workflows.map((timeline) => <section key={timeline.workflow.id}>
       <div className={styles.timelineHeading}><strong>{timeline.workflow.workflow_type.replaceAll("_", " ")}</strong><span>{timeline.workflow.status.replaceAll("_", " ")}</span></div>
-      <ol>{timeline.steps.map((step) => <li key={step.id}><strong>{step.step_name}</strong><span>{step.approver_role}{step.approver_group_id ? " · group assigned" : step.approver_id ? ` · approver ${step.approver_id.slice(0, 8)}` : " · unassigned"}</span><span>{step.decision ? `${step.decision.replaceAll("_", " ")} · ${dateTime(step.decided_at)}` : step.claimed_by ? "Claimed" : "Pending"}</span>{step.comment && <p>{step.comment}</p>}</li>)}</ol>
-      {timeline.history.length > 0 && <div className={styles.auditEvents}><h3>Recorded decision events</h3>{timeline.history.map((event) => <div key={event.id}><span>{event.action.replaceAll("_", " ")} · {event.old_status} → {event.new_status}</span><time>{dateTime(event.created_at)}</time>{event.comment && <p>{event.comment}</p>}</div>)}</div>}
+      <ol>{safeList<DocumentApprovalTimeline["steps"][number]>(timeline.steps).map((step) => <li key={step.id}><strong>{step.step_name}</strong><span>{step.approver_role}{step.approver_group_id ? " · group assigned" : step.approver_id ? ` · approver ${step.approver_id.slice(0, 8)}` : " · unassigned"}</span><span>{step.decision ? `${step.decision.replaceAll("_", " ")} · ${dateTime(step.decided_at)}` : step.claimed_by ? "Claimed" : "Pending"}</span>{step.comment && <p>{step.comment}</p>}</li>)}</ol>
+      {safeList<DocumentApprovalTimeline["history"][number]>(timeline.history).length > 0 && <div className={styles.auditEvents}><h3>Recorded decision events</h3>{safeList<DocumentApprovalTimeline["history"][number]>(timeline.history).map((event) => <div key={event.id}><span>{event.action.replaceAll("_", " ")} · {event.old_status} → {event.new_status}</span><time>{dateTime(event.created_at)}</time>{event.comment && <p>{event.comment}</p>}</div>)}</div>}
     </section>)}</div> : <p className={styles.empty}>No approval history is available. This endpoint exposes approval events; general audit-log history is not available through the current frontend API.</p>}
     <Link className={styles.textLink} href={`/dashboard/approvals?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`}>Open approvals <ArrowRight size={15} aria-hidden="true" /></Link>
   </article>;

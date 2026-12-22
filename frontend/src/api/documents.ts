@@ -1,3 +1,4 @@
+import { asList, asRecord } from "@/lib/apiShape";
 import client from "./client";
 
 import {
@@ -296,10 +297,12 @@ export const documentsApi = {
   getIntelligence: async (
     documentId: string,
   ): Promise<DocumentIntelligence> => {
-    const { data } = await client.get<DocumentIntelligence>(
+    const { data } = await client.get(
       `/documents/${documentId}/intelligence`,
     );
-    return data;
+    // The invoice envelope is not trusted to be complete: a partial answer must
+    // surface as an unreadable document, not a TypeError in the workflow.
+    return asRecord<DocumentIntelligence>(data);
   },
 
   updateCapture: async (documentId: string, payload: Record<string, unknown>) => {
@@ -417,21 +420,23 @@ export const documentsApi = {
       data,
       headers,
     } =
-      await client.get<DocumentHistoryPayload[]>(
+      await client.get(
         "/documents",
         {
           params,
         },
       );
 
+    // A register answer of the wrong shape is unreadable, not an empty history.
+    const rows = asList<DocumentHistoryPayload>(data);
     const filtered =
       industry
-        ? data.filter(
+        ? rows.filter(
             (item) =>
               item.industry ===
               industry,
           )
-        : data;
+        : rows;
 
     return {
       documents:

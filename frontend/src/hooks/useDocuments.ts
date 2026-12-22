@@ -19,13 +19,14 @@ export function useDocuments(industryFilter?: string, query?: string) {
     enabled: !!ws,
     staleTime: 0,
     refetchInterval: (query) => {
-      const docs = query.state.data?.documents ?? [];
-      return docs.some((doc) => ["pending", "processing"].includes(String(doc.capture_status))) ? 1500 : false;
+      const docs = query.state.data?.documents;
+      if (!Array.isArray(docs)) return false; // an unreadable answer has nothing to poll
+      return docs.some((doc) => ["pending", "processing"].includes(String(doc?.capture_status))) ? 1500 : false;
     },
   });
 
   return {
-    documents: data?.documents ?? [],
+    documents: Array.isArray(data?.documents) ? data.documents : [],
     total: data?.count ?? 0,
     isLoading,
     isError,
