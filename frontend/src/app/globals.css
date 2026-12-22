@@ -12,6 +12,11 @@
    emitted for these routes in the production CSS pipeline. */
 @import "../components/auth/auth-stitch.css";
 
+/* Compact auth card family (password reset, email verification), transcribed from
+   the approved frames `5300b47d` and `527742fd`. Imported after auth-stitch.css
+   so the compact card geometry wins over the split-layout defaults. */
+@import "../components/auth/auth-card.css";
+
 /* ─────────────────────────────────────────────
    INVOIAI DESIGN SYSTEM
    All styles extracted from the approved JSX design.

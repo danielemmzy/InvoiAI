@@ -1,0 +1,229 @@
+{
+  "slug": "b3-verify-invalid-code",
+  "family": "Authentication (Batch 3)",
+  "state": "Email verification — invalid code",
+  "route": "/verify-email?email=elena.vance%40acmecorp.com",
+  "batch": "batch-03-auth",
+  "generated_at": "2026-12-22T19:06:57.451Z",
+  "reference": {
+    "screen_id": "2ce1ebd9d34640a2a474f25620def020",
+    "html": "../stitch-recovery/screens/2ce1ebd9d34640a2a474f25620def020/2ce1ebd9d34640a2a474f25620def020.html",
+    "image": "../stitch-recovery/screens/2ce1ebd9d34640a2a474f25620def020/2ce1ebd9d34640a2a474f25620def020.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3171",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "2ce1ebd9d34640a2a474f25620def020.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "2ce1ebd9d34640a2a474f25620def020.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 0.379,
+    "differ_percentage": 0.745
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 4768914,
+    "identical_percentage": 90.96,
+    "differing_pixel_count": 473966,
+    "differing_percentage": 9.04,
+    "mean_absolute_channel_difference": 5.938,
+    "pixels_over_threshold_8": 330491,
+    "pixels_over_threshold_16": 256870,
+    "pixels_over_threshold_32": 238374,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 1197,
+        "y_to": 1368,
+        "mean_max_channel_difference": 49.85
+      },
+      {
+        "y_from": 1026,
+        "y_to": 1197,
+        "mean_max_channel_difference": 20.13
+      },
+      {
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 10.08
+      },
+      {
+        "y_from": 684,
+        "y_to": 855,
+        "mean_max_channel_difference": 7.94
+      },
+      {
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 5.38
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [
+      {
+        "name": "card",
+        "reference_selector": "main > section",
+        "application_selector": "main > section.sfa-card"
+      },
+      {
+        "name": "title",
+        "reference_selector": "h1",
+        "application_selector": "h1"
+      }
+    ],
+    "reference": [
+      {
+        "name": "card",
+        "found": true,
+        "x": 420,
+        "y": 214.5,
+        "width": 440,
+        "height": 537,
+        "padding": "32px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "title",
+        "found": true,
+        "x": 542.91,
+        "y": 311.5,
+        "width": 194.17,
+        "height": 32,
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "24px",
+        "fontWeight": "600",
+        "lineHeight": "32px"
+      }
+    ],
+    "application": [
+      {
+        "name": "card",
+        "found": true,
+        "x": 416,
+        "y": 250,
+        "width": 448,
+        "height": 516,
+        "padding": "32px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "title",
+        "found": true,
+        "x": 544.03,
+        "y": 355,
+        "width": 191.92,
+        "height": 32,
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "24px",
+        "fontWeight": "600",
+        "lineHeight": "32px"
+      }
+    ],
+    "deltas": [
+      {
+        "name": "card",
+        "matched": true,
+        "dx": -4,
+        "dy": 35.5,
+        "dwidth": 8,
+        "dheight": -21,
+        "padding": {
+          "reference": "32px",
+          "application": "32px"
+        },
+        "background": {
+          "reference": "rgb(255, 255, 255)",
+          "application": "rgb(255, 255, 255)"
+        },
+        "exact": false
+      },
+      {
+        "name": "title",
+        "matched": true,
+        "dx": 1.12,
+        "dy": 43.5,
+        "dwidth": -2.25,
+        "dheight": 0,
+        "padding": {
+          "reference": "0px",
+          "application": "0px"
+        },
+        "background": {
+          "reference": "rgba(0, 0, 0, 0)",
+          "application": "rgba(0, 0, 0, 0)"
+        },
+        "exact": false
+      }
+    ]
+  },
+  "page": {
+    "url": "/verify-email?email=elena.vance%40acmecorp.com",
+    "doc_width": 1280,
+    "doc_height": 1024,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "Verify your email",
+    "shell_count": 0,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

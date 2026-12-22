@@ -1,0 +1,229 @@
+{
+  "slug": "b3-reset-invalid-token",
+  "family": "Authentication (Batch 3)",
+  "state": "Password reset — invalid token",
+  "route": "/reset-password",
+  "batch": "batch-03-auth",
+  "generated_at": "2026-12-22T19:06:39.498Z",
+  "reference": {
+    "screen_id": "a68834fda35c4ba588255e7e4db42cf7",
+    "html": "../stitch-recovery/screens/a68834fda35c4ba588255e7e4db42cf7/a68834fda35c4ba588255e7e4db42cf7.html",
+    "image": "../stitch-recovery/screens/a68834fda35c4ba588255e7e4db42cf7/a68834fda35c4ba588255e7e4db42cf7.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3171",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "a68834fda35c4ba588255e7e4db42cf7.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "a68834fda35c4ba588255e7e4db42cf7.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 0.222,
+    "differ_percentage": 0.437
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 5155234,
+    "identical_percentage": 98.328,
+    "differing_pixel_count": 87646,
+    "differing_percentage": 1.672,
+    "mean_absolute_channel_difference": 1.111,
+    "pixels_over_threshold_8": 66383,
+    "pixels_over_threshold_16": 57421,
+    "pixels_over_threshold_32": 50358,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 1026,
+        "y_to": 1197,
+        "mean_max_channel_difference": 5.85
+      },
+      {
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 4.75
+      },
+      {
+        "y_from": 1197,
+        "y_to": 1368,
+        "mean_max_channel_difference": 4.4
+      },
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 2.35
+      },
+      {
+        "y_from": 684,
+        "y_to": 855,
+        "mean_max_channel_difference": 1.43
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [
+      {
+        "name": "card",
+        "reference_selector": "main > section",
+        "application_selector": "main > section.sfa-card"
+      },
+      {
+        "name": "title",
+        "reference_selector": "h1",
+        "application_selector": "h1"
+      }
+    ],
+    "reference": [
+      {
+        "name": "card",
+        "found": true,
+        "x": 416,
+        "y": 347,
+        "width": 448,
+        "height": 358,
+        "padding": "32px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "title",
+        "found": true,
+        "x": 550.16,
+        "y": 460,
+        "width": 179.69,
+        "height": 32,
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "24px",
+        "fontWeight": "600",
+        "lineHeight": "32px"
+      }
+    ],
+    "application": [
+      {
+        "name": "card",
+        "found": true,
+        "x": 420,
+        "y": 351,
+        "width": 440,
+        "height": 354,
+        "padding": "32px",
+        "background": "rgb(255, 255, 255)",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px"
+      },
+      {
+        "name": "title",
+        "found": true,
+        "x": 548.16,
+        "y": 464,
+        "width": 183.69,
+        "height": 32,
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "fontSize": "24px",
+        "fontWeight": "600",
+        "lineHeight": "32px"
+      }
+    ],
+    "deltas": [
+      {
+        "name": "card",
+        "matched": true,
+        "dx": 4,
+        "dy": 4,
+        "dwidth": -8,
+        "dheight": -4,
+        "padding": {
+          "reference": "32px",
+          "application": "32px"
+        },
+        "background": {
+          "reference": "rgb(255, 255, 255)",
+          "application": "rgb(255, 255, 255)"
+        },
+        "exact": false
+      },
+      {
+        "name": "title",
+        "matched": true,
+        "dx": -2,
+        "dy": 4,
+        "dwidth": 4,
+        "dheight": 0,
+        "padding": {
+          "reference": "0px",
+          "application": "0px"
+        },
+        "background": {
+          "reference": "rgba(0, 0, 0, 0)",
+          "application": "rgba(0, 0, 0, 0)"
+        },
+        "exact": false
+      }
+    ]
+  },
+  "page": {
+    "url": "/reset-password",
+    "doc_width": 1280,
+    "doc_height": 1024,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "Invalid reset link",
+    "shell_count": 0,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

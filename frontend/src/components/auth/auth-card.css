@@ -1,0 +1,453 @@
+/* ── Compact auth card (password reset, email verification) ───
+   Box, type and control geometry transcribed from the approved frames
+   `5300b47d…` (07_Password_Reset — Default Form) and `527742fd…`
+   (08_Email_Verification — Default Code Entry). Every state rule below
+   follows the approved frame that draws that state; the frame id is named
+   beside it. Colours come from the token layer only.
+   ─────────────────────────────────────────────────────────── */
+
+.sfa-card-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--surface-page);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sfa-card-shell { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; }
+.sfa-card-shell[data-width="md"] { max-width: 448px; }
+
+.sfa-card-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+
+/* `527742fd` pairs a 36px mark with the wordmark and a 24px gap below. */
+.sfa-card-shell[data-brand="compact"] .sfa-card-brand { margin-bottom: 24px; }
+.sfa-card-shell[data-brand="compact"] .sfa-card-brand-icon { width: 36px; height: 36px; }
+
+.sfa-card-brand-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  box-shadow: var(--elevation-1);
+}
+
+.sfa-card-brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.sfa-card-brand-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.sfa-card {
+  width: 100%;
+  overflow: hidden;
+  padding: 32px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-1);
+}
+
+.sfa-card-title {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+.sfa-card-lede { margin: 0 0 24px; font-size: 14px; line-height: 20px; color: var(--ink-secondary); }
+.sfa-card-lede strong { color: var(--ink-primary); font-weight: 600; }
+
+.sfa-card form { display: flex; flex-direction: column; gap: 16px; }
+
+/* Field geometry — label 14/20 600, 4px gap, 44px control */
+.sfa-card .sfa-field { display: flex; flex-direction: column; gap: 0; }
+.sfa-card .sfa-field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sfa-card .sfa-label { margin-bottom: 4px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--ink-primary); }
+
+.sfa-card .sfa-input,
+.sfa-card .sfa-submit,
+.sfa-card .sfa-password-toggle { height: 44px; border-radius: var(--radius-sm); }
+
+.sfa-card .sfa-input {
+  padding: 0 48px 0 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+}
+
+.sfa-card .sfa-input::placeholder { color: var(--ink-secondary); }
+.sfa-card .sfa-input:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 2px rgba(49, 92, 246, 0.3); }
+/* a8760b11 … Validation Errors */
+.sfa-card .sfa-input[aria-invalid="true"] { border-color: var(--danger); box-shadow: none; }
+.sfa-card .sfa-input[aria-invalid="true"]:focus { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(180, 35, 47, 0.2); }
+
+.sfa-card .sfa-password { position: relative; display: flex; align-items: center; }
+.sfa-card .sfa-password .sfa-input { padding-right: 44px; }
+.sfa-card .sfa-password-toggle { position: absolute; right: 0; top: 0; width: 44px; display: grid; place-items: center; }
+
+/* fa28375d … Submitting — the fields lock while the request is in flight */
+.sfa-card .sfa-input:disabled {
+  color: var(--ink-secondary);
+  background: var(--surface-page);
+  border-color: var(--border-subtle);
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.sfa-card .sfa-submit {
+  width: 100%;
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  box-shadow: none;
+}
+
+.sfa-card .sfa-submit:hover:not(:disabled) { background: var(--accent-hover); }
+.sfa-card .sfa-submit:disabled { cursor: not-allowed; opacity: 0.9; }
+
+/* Inline field error — a8760b11 … Validation Errors, 51997d90 … Mismatch */
+.sfa-card .sfa-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--danger);
+}
+
+.sfa-card .sfa-field-error .material-symbols-outlined { font-size: 16px; flex: none; margin-top: 2px; }
+.sfa-card .sfa-field-hint { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 12px; line-height: 16px; color: var(--success); }
+.sfa-card .sfa-field-hint .material-symbols-outlined { font-size: 15px; flex: none; }
+
+/* 9e7c9318 … Password Requirements Visible */
+.sfa-requirements { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.sfa-requirements li { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--ink-secondary); }
+.sfa-requirements li .material-symbols-outlined { font-size: 18px; flex: none; }
+.sfa-requirements li[data-met="true"] { color: var(--success); }
+.sfa-requirements .material-symbols-outlined[data-met="true"] { font-variation-settings: "FILL" 1; }
+
+/* Form-level banner — 6aebdefe … Request Failed, 37d274a4, 294fbf8f */
+.sfa-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.sfa-banner .material-symbols-outlined { flex: none; font-size: 20px; margin-top: 2px; }
+.sfa-banner[data-tone="error"] { background: var(--danger-soft); border-color: var(--danger-soft); color: var(--danger); }
+.sfa-banner[data-tone="warning"] { background: var(--warning-soft); border-color: rgba(138, 90, 0, 0.2); color: var(--warning); }
+.sfa-banner[data-tone="success"] { background: var(--success-soft); border-color: rgba(15, 107, 74, 0.15); color: var(--success); }
+.sfa-banner[data-tone="info"] { background: var(--surface-sunken); border-color: var(--border-subtle); color: var(--ink-secondary); }
+
+/* `6aebdefe` spans the failure banner across the top of the card. */
+.sfa-card .sfa-banner[data-span="full"] {
+  margin: -32px -32px 16px;
+  padding: 14px 24px;
+  border: 0;
+  border-bottom: 1px solid var(--danger-soft);
+  border-radius: 0;
+}
+.sfa-banner[data-tone="success"] .material-symbols-outlined,
+.sfa-banner[data-tone="warning"] .material-symbols-outlined { font-variation-settings: "FILL" 1; }
+
+/* Card head for the verification family — 527742fd draws a centred badge */
+.sfa-card-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+.sfa-card-badge {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--accent-primary);
+}
+
+.sfa-card-badge .material-symbols-outlined { font-size: 24px; }
+.sfa-card-head .sfa-card-title { margin-bottom: 8px; }
+.sfa-card-head .sfa-card-lede { margin-bottom: 32px; }
+
+/* Terminal result cards — b7beefd5, a68834fd, 9f8d1491, 083a96a1, 37d274a4 */
+.sfa-state-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+.sfa-state-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 24px;
+  border-radius: var(--radius-pill);
+}
+
+.sfa-state-icon .material-symbols-outlined { font-size: 32px; font-variation-settings: "FILL" 1; }
+.sfa-state-icon[data-tone="success"] { background: var(--success-soft); color: var(--success); }
+.sfa-state-icon[data-tone="error"] { background: var(--danger-soft); color: var(--danger); }
+.sfa-state-icon[data-tone="warning"] { background: var(--warning-soft); color: var(--warning); }
+
+.sfa-state-chip { margin-bottom: 8px; }
+.sfa-state-card .sfa-card-title { margin-bottom: 8px; }
+.sfa-state-actions .sfa-banner { width: 100%; margin-bottom: 8px; text-align: left; }
+
+/* Email verification form spacing — 527742fd uses a 24px rhythm. */
+.sfa-card .sfa-verify-form { display: flex; flex-direction: column; gap: 24px; }
+.sfa-card .sfa-verify-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.sfa-state-card .sfa-card-lede { max-width: 340px; margin-bottom: 32px; }
+
+.sfa-state-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+/* Buttons used by the terminal cards — approved 44px controls */
+.sfa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+
+.sfa-btn .material-symbols-outlined { font-size: 18px; }
+.sfa-btn[data-variant="primary"] { background: var(--accent-primary); color: var(--on-accent); }
+.sfa-btn[data-variant="primary"]:hover:not(:disabled) { background: var(--accent-hover); }
+.sfa-btn[data-variant="secondary"] { background: var(--surface-raised); color: var(--ink-primary); border-color: var(--border-subtle); }
+.sfa-btn[data-variant="secondary"]:hover:not(:disabled) { background: var(--surface-sunken); border-color: var(--border-strong); }
+.sfa-btn[data-variant="quiet"] { background: transparent; color: var(--accent-primary); }
+.sfa-btn[data-variant="quiet"]:hover:not(:disabled) { background: var(--surface-sunken); }
+.sfa-btn:disabled { cursor: not-allowed; opacity: 0.9; }
+
+.sfa-spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: sfa-spin 0.8s linear infinite;
+}
+
+@keyframes sfa-spin { to { transform: rotate(360deg); } }
+
+/* Status chip — 51997d90 … Valid, 07dc82ce … Expired, a28548d3 … Checking code */
+.sfa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sfa-chip .material-symbols-outlined { font-size: 14px; }
+.sfa-chip[data-tone="success"] { background: var(--success-soft); color: var(--success); }
+.sfa-chip[data-tone="warning"] { background: var(--warning-soft); color: var(--warning); }
+.sfa-chip[data-tone="info"] { background: var(--surface-sunken); color: var(--accent-primary); }
+
+/* Verification code entry — 527742fd */
+.sfa-otp-group { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+
+.sfa-otp-input {
+  width: 100%;
+  height: 48px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
+}
+
+.sfa-otp-input:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(49, 92, 246, 0.25); }
+/* 2ce1ebd9 … Invalid Verification Code */
+.sfa-otp-input[aria-invalid="true"] { border: 2px solid var(--danger); background: var(--danger-soft); }
+/* a28548d3 … Verification in Progress, 07dc82ce … Expired */
+.sfa-otp-input:disabled { color: var(--ink-secondary); background: var(--surface-sunken); border-color: var(--border-subtle); cursor: not-allowed; }
+
+.sfa-otp-expiry { margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+.sfa-otp-expiry[data-expired="true"] { color: var(--danger); }
+
+/* Resend row — 527742fd footer of the card, 7 primary/quiet pair */
+.sfa-resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-secondary);
+}
+
+.sfa-resend-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  cursor: pointer;
+}
+
+.sfa-resend-button:hover:not(:disabled) { color: var(--accent-hover); }
+.sfa-resend-button:disabled { color: var(--ink-secondary); cursor: not-allowed; opacity: 0.6; }
+
+.sfa-resend-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--accent-primary);
+}
+
+.sfa-inline-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  cursor: pointer;
+}
+
+.sfa-inline-action:hover:not(:disabled) { color: var(--accent-hover); }
+.sfa-inline-action:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.sfa-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sfa-notice[data-tone="error"] { background: var(--danger-soft); color: var(--danger); }
+.sfa-notice[data-tone="success"] { background: var(--success-soft); color: var(--success); }
+.sfa-notice[data-tone="info"] { background: var(--surface-sunken); color: var(--ink-secondary); }
+
+.sfa-card-foot { margin-top: 24px; max-width: 440px; text-align: center; font-size: 12px; line-height: 16px; color: var(--ink-secondary); }
+.sfa-card-foot a { color: var(--accent-primary); font-weight: 500; }
+.sfa-card-foot a:hover { color: var(--accent-hover); }
+
+/* Actions inside the card: label-md by default (`527742fd`) and title-sm where
+   the approved frame labels the submit with title-sm (`5300b47d`). */
+.sfa-card .sfa-btn { height: 44px; font-size: 13px; font-weight: 500; line-height: 16px; }
+.sfa-card .sfa-btn[data-emphasis="title"] { font-size: 14px; font-weight: 600; line-height: 20px; }
+
+.sfa-card-legal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-secondary);
+}
+
+.sfa-card-legal .material-symbols-outlined { font-size: 16px; }
+.sfa-card-legal a { color: var(--accent-primary); font-weight: 500; }
+
+.sfa-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+
+.sfa-back-link .material-symbols-outlined { font-size: 18px; }
+.sfa-back-link:hover { background: var(--surface-sunken); color: var(--accent-hover); }
+
+.sfa-back-link[data-tone="muted"] { color: var(--ink-secondary); }
+.sfa-back-link[data-tone="muted"]:hover { color: var(--ink-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sfa-spinner { animation: none; border-top-color: currentColor; opacity: 0.6; }
+}

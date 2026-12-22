@@ -1,25 +1,35 @@
 "use client";
 
+// Approved frames this page implements (docs/product-audit/BATCH_3_INVENTORY.md):
+//   527742fd 08_Email_Verification — Default Code Entry        (canonical card)
+//   2ce1ebd9 Invalid Verification Code                          (error code state)
+//   2b135151 Resend Code in Progress                            (sending pill)
+//   6b30629e Resend Code Successful                             (success banner)
+//   294fbf8f Resend Rate Limit Reached                          (warning + countdown)
+//   a28548d3 Verification in Progress                           (locked fields)
+//   37d274a4 Verification Failed                                (terminal card)
+//   083a96a1 Verification Successful                            (terminal card)
+//   7605978e Continue After Successful Verification             (terminal card)
+//   07dc82ce Expired Verification Code                          (disabled fields + resend)
+
 import "@/app/stitch-features.css";
-import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import type {
-  ChangeEvent,
-  ClipboardEvent,
-  FormEvent,
-  KeyboardEvent,
-} from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import type { ChangeEvent, ClipboardEvent, FormEvent, KeyboardEvent } from "react";
 import { Loader2 } from "lucide-react";
-import toast from "react-hot-toast";
 
 import { authApi } from "@/api/auth";
 import { getErrorMessage } from "@/api/client";
-import { AuthCardLayout, AuthNotice, BackToSignIn } from "@/components/auth/AuthStitchLayout";
+import {
+  AuthBanner,
+  AuthButton,
+  AuthCardLayout,
+  AuthChip,
+  AuthLinkButton,
+  AuthSpinner,
+  AuthStateCard,
+  BackToSignIn,
+} from "@/components/auth/AuthStitchLayout";
 import {
   OTP_LENGTH,
   distributeOtpDigits,
@@ -31,25 +41,20 @@ import {
 } from "@/lib/otp";
 
 const OTP_TTL_SECONDS = 10 * 60;
-const RESEND_COOLDOWN_SECONDS = 60;
+/* The approved frames draw "Resend code" enabled; the server owns the rate
+   limit and returns retry_after_seconds, which drives the countdown below. */
+const RESEND_COOLDOWN_FALLBACK_SECONDS = 60;
 
-const EMPTY_DIGITS = Array.from(
-  { length: OTP_LENGTH },
-  () => "",
-);
+const EMPTY_DIGITS = Array.from({ length: OTP_LENGTH }, () => "");
 
-/**
- * Clock read kept outside the component so the React Compiler purity
- * rule does not mistake event-handler timing for render work.
- */
+/** Clock read kept outside the component so the React Compiler purity rule does not mistake event-handler timing for render work. */
 function currentTimeMs(): number {
   return Date.now();
 }
 
-type NoticeTone = "info" | "error" | "success";
+type Notice = { tone: "error" | "warning" | "success" | "info"; text: string; icon?: string };
 
 function VerifyEmailContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const emailFromSignup = searchParams.get("email") || "";
@@ -59,11 +64,13 @@ function VerifyEmailContent() {
   const [busy, setBusy] = useState(false);
   const [resendBusy, setResendBusy] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(OTP_TTL_SECONDS);
-  const [cooldownLeft, setCooldownLeft] = useState(
-    RESEND_COOLDOWN_SECONDS,
-  );
-  const [message, setMessage] = useState("");
-  const [tone, setTone] = useState<NoticeTone>("info");
+  const [cooldownLeft, setCooldownLeft] = useState(0);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  /** 37d274a4: a transport or server failure owns the whole card. */
+  const [failed, setFailed] = useState(false);
+  /** 083a96a1 → 7605978e: success card, then the continue hand-off. */
+  const [verified, setVerified] = useState(false);
+  const [continued, setContinued] = useState(false);
 
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const expiresAtRef = useRef(0);
@@ -72,118 +79,69 @@ function VerifyEmailContent() {
   const code = digits.join("");
   const complete = isCompleteOtp(code);
   const expired = secondsLeft <= 0;
+  const invalidCode = notice?.tone === "error" && notice.icon === "error";
 
-  /*
-   * `emailFromSignup` seeds the address and the field only appears when
-   * the query is absent, so no synchronisation effect is needed.
-   */
+  /* `emailFromSignup` seeds the address and the field only appears when the query is absent, so no synchronisation effect is needed. */
 
-  /*
-   * One timer drives both the code expiry and the resend cooldown.
-   * Timestamps live in refs so a resend can restart either window
-   * without restarting the interval.
-   */
+  /* One timer drives both the code expiry and the resend cooldown. Timestamps live in refs so a resend can restart either window without restarting the interval. */
   useEffect(() => {
-    expiresAtRef.current =
-      Date.now() + OTP_TTL_SECONDS * 1000;
-    cooldownUntilRef.current =
-      Date.now() + RESEND_COOLDOWN_SECONDS * 1000;
+    expiresAtRef.current = Date.now() + OTP_TTL_SECONDS * 1000;
 
     const tick = window.setInterval(() => {
       const now = currentTimeMs();
 
-      setSecondsLeft(
-        otpSecondsRemaining(expiresAtRef.current, now),
-      );
-      setCooldownLeft(
-        Math.max(
-          0,
-          Math.ceil((cooldownUntilRef.current - now) / 1000),
-        ),
-      );
+      setSecondsLeft(otpSecondsRemaining(expiresAtRef.current, now));
+      setCooldownLeft(Math.max(0, Math.ceil((cooldownUntilRef.current - now) / 1000)));
     }, 1000);
 
     return () => window.clearInterval(tick);
   }, []);
 
   function focusBox(index: number): void {
-    const clamped = Math.min(
-      Math.max(index, 0),
-      OTP_LENGTH - 1,
-    );
+    const clamped = Math.min(Math.max(index, 0), OTP_LENGTH - 1);
     inputRefs.current[clamped]?.focus();
   }
 
   function restartCodeWindow(now: number): void {
-    expiresAtRef.current =
-      now + OTP_TTL_SECONDS * 1000;
+    expiresAtRef.current = now + OTP_TTL_SECONDS * 1000;
     setSecondsLeft(OTP_TTL_SECONDS);
   }
 
-  function startCooldown(
-    now: number,
-    seconds: number,
-  ): void {
-    cooldownUntilRef.current =
-      now + Math.max(0, seconds) * 1000;
+  function startCooldown(now: number, seconds: number): void {
+    cooldownUntilRef.current = now + Math.max(0, seconds) * 1000;
     setCooldownLeft(Math.max(0, seconds));
   }
 
-  function handleChange(
-    index: number,
-    event: ChangeEvent<HTMLInputElement>,
-  ): void {
+  function handleChange(index: number, event: ChangeEvent<HTMLInputElement>): void {
     const typed = normalizeOtpDigits(event.target.value);
 
     if (!typed) {
-      setDigits((current) =>
-        current.map((digit, position) =>
-          position === index ? "" : digit,
-        ),
-      );
+      setDigits((current) => current.map((digit, position) => (position === index ? "" : digit)));
       return;
     }
 
     const next = [...digits];
 
-    /*
-     * Autofill and IME input can deliver more than one digit to a
-     * single box. Fill from the current box onward.
-     */
-    for (
-      let offset = 0;
-      offset < typed.length && index + offset < OTP_LENGTH;
-      offset += 1
-    ) {
+    /* Autofill and IME input can deliver more than one digit to a single box. Fill from the current box onward. */
+    for (let offset = 0; offset < typed.length && index + offset < OTP_LENGTH; offset += 1) {
       next[index + offset] = typed[offset];
     }
 
     setDigits(next);
+    setNotice(null);
 
-    const lastWritten = Math.min(
-      index + typed.length,
-      OTP_LENGTH - 1,
-    );
+    const lastWritten = Math.min(index + typed.length, OTP_LENGTH - 1);
     focusBox(lastWritten);
   }
 
-  function handleKeyDown(
-    index: number,
-    event: KeyboardEvent<HTMLInputElement>,
-  ): void {
+  function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key === "Backspace") {
-      if (digits[index]) {
-        return;
-      }
+      if (digits[index]) return;
 
       event.preventDefault();
 
       if (index > 0) {
-        setDigits((current) =>
-          current.map((digit, position) =>
-            position === index - 1 ? "" : digit,
-          ),
-        );
+        setDigits((current) => current.map((digit, position) => (position === index - 1 ? "" : digit)));
         focusBox(index - 1);
       }
 
@@ -195,53 +153,35 @@ function VerifyEmailContent() {
       focusBox(index - 1);
     }
 
-    if (
-      event.key === "ArrowRight" &&
-      index < OTP_LENGTH - 1
-    ) {
+    if (event.key === "ArrowRight" && index < OTP_LENGTH - 1) {
       event.preventDefault();
       focusBox(index + 1);
     }
   }
 
-  function handlePaste(
-    event: ClipboardEvent<HTMLInputElement>,
-  ): void {
+  function handlePaste(event: ClipboardEvent<HTMLInputElement>): void {
     event.preventDefault();
 
-    const pasted = distributeOtpDigits(
-      event.clipboardData.getData("text"),
-    );
-
+    const pasted = distributeOtpDigits(event.clipboardData.getData("text"));
     setDigits(pasted);
 
     const filled = pasted.filter(Boolean).length;
-    focusBox(
-      filled >= OTP_LENGTH ? OTP_LENGTH - 1 : filled,
-    );
+    focusBox(filled >= OTP_LENGTH ? OTP_LENGTH - 1 : filled);
   }
 
   async function handleResendCode(): Promise<void> {
     const normalizedEmail = email.trim().toLowerCase();
 
     if (!normalizedEmail) {
-      setTone("error");
-      setMessage(
-        "Enter the email address you used to sign up.",
-      );
+      setNotice({ tone: "error", text: "Enter the email address you used to sign up." });
       return;
     }
 
     setResendBusy(true);
 
     try {
-      const response =
-        await authApi.resendOtp(normalizedEmail);
-
-      const retryAfter =
-        response.retry_after_seconds ??
-        RESEND_COOLDOWN_SECONDS;
-
+      const response = await authApi.resendOtp(normalizedEmail);
+      const retryAfter = response.retry_after_seconds ?? RESEND_COOLDOWN_FALLBACK_SECONDS;
       const now = currentTimeMs();
 
       startCooldown(now, retryAfter);
@@ -249,132 +189,192 @@ function VerifyEmailContent() {
       if (response.code_sent) {
         restartCodeWindow(now);
         setDigits(EMPTY_DIGITS);
-        setTone("info");
-        setMessage(
-          "A new six-digit code is on its way. Older codes no longer work.",
-        );
+        setNotice({
+          tone: "success",
+          text: `A new verification code has been sent to ${normalizedEmail}.`,
+        });
         focusBox(0);
       } else if (retryAfter > 0) {
-        setTone("info");
-        setMessage(
-          `Please wait ${formatOtpCountdown(retryAfter)} before requesting another code.`,
-        );
+        setNotice({
+          tone: "warning",
+          icon: "schedule",
+          text: `Too many resend requests. Please wait ${formatOtpCountdown(retryAfter)} before requesting another code.`,
+        });
       } else {
-        setTone("info");
-        setMessage(response.message);
+        setNotice({ tone: "info", text: response.message });
       }
     } catch (error) {
-      setTone("error");
-      setMessage(
-        getErrorMessage(
-          error,
-          "We couldn't send a new code. Please try again.",
-        ),
-      );
+      setNotice({
+        tone: "error",
+        text: getErrorMessage(error, "We couldn't send a new code. Please try again."),
+      });
     } finally {
       setResendBusy(false);
     }
   }
 
-  async function handleVerifyCode(
-    event: FormEvent<HTMLFormElement>,
-  ): Promise<void> {
+  async function handleVerifyCode(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
 
     const normalizedEmail = email.trim().toLowerCase();
 
     if (!normalizedEmail) {
-      setTone("error");
-      setMessage(
-        "Enter the email address you used to sign up.",
-      );
+      setNotice({ tone: "error", text: "Enter the email address you used to sign up." });
       return;
     }
 
     if (!complete) {
-      setTone("error");
-      setMessage("Enter all six digits from the email.");
+      setNotice({ tone: "error", text: "Enter all six digits from the email." });
       focusBox(digits.findIndex((digit) => !digit));
       return;
     }
 
     setBusy(true);
-    setMessage("");
+    setNotice(null);
+    setFailed(false);
 
     try {
-      const response = await authApi.verifyOtp(
-        normalizedEmail,
-        code,
-      );
-
-      setTone("success");
-      setMessage(
-        response.message ||
-          "Your email is verified. Taking you to sign in.",
-      );
-      toast.success("Email verified. Sign in to continue.");
-
-      /*
-       * Verification does not issue a session on purpose: the user
-       * signs in with their password next.
-       */
-      router.replace("/login");
+      await authApi.verifyOtp(normalizedEmail, code);
+      /* Verification does not issue a session on purpose: the success card hands off to workspace setup and the user signs in with their password. */
+      setVerified(true);
     } catch (error) {
       const errorCode = otpErrorCode(error);
-      const text = getErrorMessage(
-        error,
-        "We couldn't verify that code. Please try again.",
-      );
+      const text = getErrorMessage(error, "We couldn't verify that code. Please try again.");
 
-      setTone("error");
-      setMessage(text);
-
-      if (
-        errorCode === "OTP_ALREADY_VERIFIED"
-      ) {
-        toast.success("Email already verified. Sign in to continue.");
-        router.replace("/login");
+      if (errorCode === "OTP_ALREADY_VERIFIED") {
+        setVerified(true);
         return;
       }
 
-      if (
-        errorCode === "OTP_INVALID" ||
-        errorCode === "OTP_EXPIRED" ||
-        errorCode === "OTP_LOCKED"
-      ) {
-        setDigits(EMPTY_DIGITS);
-        focusBox(0);
+      if (errorCode === "OTP_DELIVERY_FAILED") {
+        setFailed(true);
+        return;
       }
 
-      /*
-       * OTP_DELIVERY_FAILED keeps the same code usable, so leave the
-       * boxes filled and let the user retry.
-       */
+      if (errorCode === "OTP_INVALID") {
+        // 2ce1ebd9 keeps the entered digits and marks them invalid so a typo can be corrected.
+        setNotice({ tone: "error", icon: "error", text: "Invalid verification code. Please check the code and try again." });
+        focusBox(0);
+        return;
+      }
+
+      if (errorCode === "OTP_EXPIRED") {
+        setNotice({ tone: "warning", icon: "warning", text: "This verification code has expired. Request a new code to continue." });
+        return;
+      }
+
+      if (errorCode === "OTP_LOCKED") {
+        setNotice({ tone: "warning", icon: "lock", text });
+        setDigits(EMPTY_DIGITS);
+        return;
+      }
+
+      /* OTP_DELIVERY_FAILED keeps the same code usable, so leave the boxes filled and let the user retry. */
+      setNotice({ tone: "error", icon: "error", text });
     } finally {
       setBusy(false);
     }
   }
 
+  // ── 083a96a1 … Verification Successful ──────────────────────────────────
+  if (verified && !continued) {
+    return (
+      <AuthStateCard
+        tone="success"
+        icon="check_circle"
+        title="Email verified"
+        description="Your email address has been verified successfully."
+        footer={
+          <p>
+            <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 16, verticalAlign: "-3px", marginRight: 4 }}>
+              lock
+            </span>
+            Protected by InvoiAI Enterprise Security
+          </p>
+        }
+      >
+        <AuthButton variant="primary" icon="arrow_forward" onClick={() => setContinued(true)}>
+          Continue
+        </AuthButton>
+      </AuthStateCard>
+    );
+  }
+
+  // ── 7605978e … Continue After Successful Verification ───────────────────
+  if (verified && continued) {
+    return (
+      <AuthStateCard
+        tone="success"
+        icon="check_circle"
+        chip={<AuthChip tone="success" icon="verified">Email Verified</AuthChip>}
+        title="You&rsquo;re all set"
+        description={
+          <>
+            Your email <strong>{email || "address"}</strong> is verified. Proceed to set up your InvoiAI AP workspace.
+          </>
+        }
+        footer={
+          <p>
+            SOC 2 Type II Secured · <a href="/support">Need help?</a>
+          </p>
+        }
+      >
+        <AuthLinkButton href="/onboarding" variant="primary">
+          Continue to workspace setup
+        </AuthLinkButton>
+      </AuthStateCard>
+    );
+  }
+
+  // ── 37d274a4 … Verification Failed ──────────────────────────────────────
+  if (failed) {
+    return (
+      <AuthStateCard
+        tone="error"
+        icon="mark_email_unread"
+        title="Email verification failed"
+        description="We couldn't complete the verification for your enterprise account."
+        footer={
+          <p>
+            Still having trouble? <a href="/support">Contact AP Support</a>
+          </p>
+        }
+      >
+        <AuthBanner tone="error">
+          Verification failed due to a network or server error. Please try again.
+        </AuthBanner>
+        <AuthButton variant="primary" icon="refresh" onClick={() => setFailed(false)}>
+          Retry verification
+        </AuthButton>
+        <AuthLinkButton href="/login" variant="secondary" icon="arrow_back">
+          Back to Sign In
+        </AuthLinkButton>
+      </AuthStateCard>
+    );
+  }
+
+  const locked = expired;
+
   return (
     <AuthCardLayout
+      icon="mail"
+      brand="compact"
+      width="md"
       title="Verify your email"
       description={
         <>
           We sent a 6-digit verification code to{" "}
-          <span className="font-title-sm text-title-sm text-on-surface">{email || "your email address"}</span>. Enter it below to continue.
+          <strong>{email || "your email address"}</strong>. Enter it below to continue.
         </>
       }
-      footer={<BackToSignIn />}
+      footer={<BackToSignIn tone="muted" />}
     >
-      <div className="flex flex-col items-center text-center">
-        <div className="mb-space-lg flex h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-surface-container-low">
-          <span aria-hidden="true" className="material-symbols-outlined text-primary-container">mail</span>
-        </div>
-      </div>
+      {/* 2ce1ebd9 / 294fbf8f / 07dc82ce / 6b30629e: one banner slot, tone per state */}
+      {notice && <AuthBanner tone={notice.tone} icon={notice.icon}>{notice.text}</AuthBanner>}
 
       {!email && (
-        <div className="mb-space-md">
-          <label className="mb-1 block font-title-sm text-title-sm text-on-surface" htmlFor="verify-email">
+        <div className="sfa-field" style={{ marginBottom: 16 }}>
+          <label className="sfa-label" htmlFor="verify-email">
             Email address
           </label>
           <input
@@ -384,14 +384,15 @@ function VerifyEmailContent() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@company.com"
-            className="h-11 w-full rounded-lg border border-border-strong bg-surface-white pl-3.5 pr-3 text-body-md font-body-md text-on-surface placeholder:text-text-secondary focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/30"
+            className="sfa-input"
+            style={{ paddingRight: 14 }}
           />
         </div>
       )}
 
-      <form onSubmit={handleVerifyCode} noValidate className="flex flex-col gap-space-lg">
+      <form onSubmit={handleVerifyCode} noValidate className="sfa-verify-form">
         <div>
-          <div role="group" aria-label="6-digit verification code" aria-describedby="otp-expiry" className="grid grid-cols-6 gap-space-sm">
+          <div role="group" aria-label="6-digit verification code" aria-describedby="otp-expiry" className="sfa-otp-group">
             {digits.map((digit, index) => (
               <input
                 key={index}
@@ -408,57 +409,66 @@ function VerifyEmailContent() {
                 maxLength={1}
                 autoComplete={index === 0 ? "one-time-code" : "off"}
                 aria-label={`Digit ${index + 1} of 6`}
-                aria-invalid={tone === "error" ? true : undefined}
-                className={`tnum h-12 w-full rounded-lg border bg-surface-white text-center font-headline-sm text-headline-sm text-on-surface transition-all focus:border-primary-container focus:outline-none focus:ring-[3px] focus:ring-primary-container/25 ${
-                  tone === "error" ? "border-[color:var(--danger)]" : "border-border-strong"
-                }`}
-                autoFocus={index === 0}
+                aria-invalid={invalidCode ? true : undefined}
+                disabled={busy || locked}
+                className="sfa-otp-input"
               />
             ))}
           </div>
+
+          <p id="otp-expiry" aria-live="polite" className="sfa-otp-expiry" data-expired={expired}>
+            {expired ? "This code has expired. Request a new one." : <>Code expires in {formatOtpCountdown(secondsLeft)}</>}
+          </p>
         </div>
 
-        <p id="otp-expiry" aria-live="polite" className={`text-center font-body-sm text-body-sm ${expired ? "text-[color:var(--danger)]" : "text-text-secondary"}`}>
-          {expired ? "This code has expired. Request a new one." : `Code expires in ${formatOtpCountdown(secondsLeft)}`}
-        </p>
-
-        {message && (
-          <AuthNotice tone={tone}>
-            <span className="flex items-start gap-2">
-              <span aria-hidden="true" className="material-symbols-outlined text-[16px]">{tone === "error" ? "error" : "check_circle"}</span>
-              <span>{message}</span>
-            </span>
-          </AuthNotice>
-        )}
-
-        <button
-          type="submit"
-          disabled={busy || !complete || !email.trim()}
-          aria-busy={busy}
-          className="sf-focus flex h-11 min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-primary-container font-label-md text-label-md font-medium text-on-primary transition-all hover:bg-primary active:scale-[0.99] disabled:opacity-60"
-        >
-          {busy ? "Verifying…" : "Verify email"}
-        </button>
-      </form>
-
-      <div className="mt-space-md flex items-center justify-center">
-        <p className="font-body-md text-body-md text-text-secondary">
-          Didn&apos;t receive the code?{" "}
-          <button
-            type="button"
-            onClick={handleResendCode}
-            disabled={resendBusy || !email.trim() || cooldownLeft > 0}
+        {/* a28548d3 … Verification in Progress */}
+        {busy ? (
+          <AuthButton type="submit" variant="primary" disabled aria-busy={busy}>
+            <AuthSpinner />
+            <span>Verifying…</span>
+          </AuthButton>
+        ) : locked ? (
+          /* 07dc82ce … Expired Verification Code */
+          <AuthButton
+            variant="primary"
+            icon="refresh"
+            onClick={() => void handleResendCode()}
+            disabled={resendBusy || cooldownLeft > 0}
             aria-busy={resendBusy}
-            className="sf-focus inline-flex min-h-[44px] items-center rounded px-1.5 font-label-md text-label-md font-semibold text-primary-container transition-colors hover:text-primary disabled:opacity-60"
           >
             {resendBusy ? "Sending…" : cooldownLeft > 0 ? `Resend in ${formatOtpCountdown(cooldownLeft)}` : "Resend code"}
-          </button>
-        </p>
-      </div>
+          </AuthButton>
+        ) : (
+          <AuthButton type="submit" variant="primary" disabled={!complete || !email.trim()} aria-busy={busy}>
+            Verify email
+          </AuthButton>
+        )}
+      </form>
 
-      <p className="mt-space-sm text-center font-body-sm text-body-sm text-text-secondary">
-        Verification must be completed before you can access your finance workspace.
-      </p>
+      <div className="sfa-verify-foot">
+        {/* 2b135151 … Resend Code in Progress */}
+        {resendBusy ? (
+          <>
+            <span className="sfa-resend-status" role="status">
+              <AuthSpinner />
+              <span>Sending new code…</span>
+            </span>
+            <p className="sfa-otp-expiry">Please wait while we dispatch a fresh verification code to your inbox.</p>
+          </>
+        ) : (
+          <div className="sfa-resend-row">
+            <span>Didn&apos;t receive the code?</span>
+            <button
+              type="button"
+              onClick={() => void handleResendCode()}
+              disabled={!email.trim() || cooldownLeft > 0 || busy}
+              className="sfa-resend-button"
+            >
+              {cooldownLeft > 0 && !busy ? `Resend in ${formatOtpCountdown(cooldownLeft)}` : "Resend code"}
+            </button>
+          </div>
+        )}
+      </div>
     </AuthCardLayout>
   );
 }

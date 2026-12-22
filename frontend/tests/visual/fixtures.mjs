@@ -163,6 +163,66 @@ export function bffRoutes(options = {}) {
     const path = url.pathname;
     const send = (body, status = 200) =>
       route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    // A pending state answers nothing, so the approved in-flight frame
+    // (`fa28375d`, `a28548d3`, `2b135151`) is captured while the request is open.
+    const pending = () => new Promise(() => {});
+
+    // ── Authentication family (Batch 3) ─────────────────────────────────
+    if (path.endsWith("/auth/reset-password")) {
+      const state = options.auth?.reset ?? "ok";
+      if (state === "pending") return pending();
+      if (state === "expired") {
+        return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ detail: "This reset link has expired." }) });
+      }
+      if (state === "invalid") {
+        return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ detail: "This reset link is invalid or has already been used." }) });
+      }
+      if (state === "error") {
+        return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Password reset is temporarily unavailable." }) });
+      }
+      return send({ message: "Password updated successfully." });
+    }
+    if (path.endsWith("/auth/verify-otp")) {
+      const state = options.auth?.verify ?? "ok";
+      if (state === "pending") return pending();
+      if (state === "invalid") {
+        return route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: { code: "OTP_INVALID", message: "That code is not correct." } }),
+        });
+      }
+      if (state === "expired") {
+        return route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: { code: "OTP_EXPIRED", message: "That code has expired." } }),
+        });
+      }
+      if (state === "locked") {
+        return route.fulfill({
+          status: 423,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: { code: "OTP_LOCKED", message: "Too many attempts. Request a new code." } }),
+        });
+      }
+      if (state === "delivery-failed") {
+        return route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: { code: "OTP_DELIVERY_FAILED", message: "We could not reach the mail service." } }),
+        });
+      }
+      return send({ verified: true, message: "Email verified." });
+    }
+    if (path.endsWith("/auth/resend-otp")) {
+      const state = options.auth?.resend ?? "ok";
+      if (state === "pending") return pending();
+      if (state === "rate-limited") {
+        return send({ code_sent: false, retry_after_seconds: 45, message: "Too many requests." });
+      }
+      return send({ code_sent: true, retry_after_seconds: 60, message: "A new code is on its way." });
+    }
 
     if (path.endsWith("/workspaces")) {
       // The switcher frame reads the multi-workspace state; other frames keep the

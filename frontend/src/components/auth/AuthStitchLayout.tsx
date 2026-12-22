@@ -138,7 +138,89 @@ export function AuthSplitLayout({
   );
 }
 
-export function AuthCardLayout({ title, description, children, footer }: { title: string; description: ReactNode; children: ReactNode; footer?: ReactNode }) {
+export function AuthCardLayout({
+  title,
+  description,
+  icon,
+  brand = "full",
+  width = "sm",
+  children,
+  footer,
+  legal,
+}: {
+  title: string;
+  description: ReactNode;
+  /** `527742fd` draws the title block centred under a badge; `5300b47d` does not. */
+  icon?: string;
+  /** `5300b47d` pairs the wordmark with "Enterprise AP"; `527742fd` does not. */
+  brand?: "full" | "compact";
+  /** `527742fd` uses a 448px column; `5300b47d` a 440px one. */
+  width?: "sm" | "md";
+  children: ReactNode;
+  footer?: ReactNode;
+  legal?: ReactNode;
+}) {
+  return (
+    <div className="sfa-card-page">
+      <main className="sfa-card-shell" data-width={width} data-brand={brand}>
+        <div className="sfa-card-brand">
+          <div className="sfa-card-brand-icon">
+            <Icon name="receipt_long" size={22} />
+          </div>
+          <div>
+            <div className="sfa-card-brand-name">InvoiAI</div>
+            {brand === "full" ? <div className="sfa-card-brand-sub">Enterprise AP</div> : null}
+          </div>
+        </div>
+
+        <section className="sfa-card">
+          {icon ? (
+            <div className="sfa-card-head">
+              <div className="sfa-card-badge">
+                <Icon name={icon} size={24} />
+              </div>
+              <h1 className="sfa-card-title">{title}</h1>
+              <p className="sfa-card-lede">{description}</p>
+            </div>
+          ) : (
+            <>
+              <h1 className="sfa-card-title">{title}</h1>
+              <p className="sfa-card-lede">{description}</p>
+            </>
+          )}
+          {children}
+        </section>
+
+        {footer && <footer className="sfa-card-foot">{footer}</footer>}
+        {legal && <div className="sfa-card-legal">{legal}</div>}
+      </main>
+    </div>
+  );
+}
+
+/**
+ * Terminal result card used by the approved outcome frames
+ * (`b7beefd5` password updated, `a68834fd` invalid link, `9f8d1491` expired
+ * link, `083a96a1` email verified, `37d274a4` verification failed).
+ */
+export function AuthStateCard({
+  tone,
+  icon,
+  title,
+  description,
+  chip,
+  children,
+  footer,
+}: {
+  tone: "success" | "error" | "warning";
+  icon: string;
+  title: string;
+  description: ReactNode;
+  /** `7605978e` draws an "Email Verified" chip between the badge and the title. */
+  chip?: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
+}) {
   return (
     <div className="sfa-card-page">
       <main className="sfa-card-shell">
@@ -153,9 +235,15 @@ export function AuthCardLayout({ title, description, children, footer }: { title
         </div>
 
         <section className="sfa-card">
-          <h1 className="sfa-card-title">{title}</h1>
-          <p className="sfa-card-lede">{description}</p>
-          {children}
+          <div className="sfa-state-card">
+            <div className="sfa-state-icon" data-tone={tone}>
+              <Icon name={icon} size={32} />
+            </div>
+            {chip ? <div className="sfa-state-chip">{chip}</div> : null}
+            <h1 className="sfa-card-title">{title}</h1>
+            <p className="sfa-card-lede">{description}</p>
+            {children && <div className="sfa-state-actions">{children}</div>}
+          </div>
         </section>
 
         {footer && <footer className="sfa-card-foot">{footer}</footer>}
@@ -164,10 +252,111 @@ export function AuthCardLayout({ title, description, children, footer }: { title
   );
 }
 
-/** Back-to-sign-in link that ends every compact auth card. */
-export function BackToSignIn() {
+/** Form-level message banner (`6aebdefe`, `37d274a4`, `294fbf8f`, `6b30629e`). */
+export function AuthBanner({
+  tone,
+  icon,
+  span = false,
+  children,
+}: {
+  tone: "error" | "warning" | "success" | "info";
+  icon?: string;
+  /** `6aebdefe` draws the failure banner across the full card width. */
+  span?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <Link href="/login" className="sfa-back-link">
+    <div
+      className="sfa-banner"
+      data-tone={tone}
+      data-span={span ? "full" : undefined}
+      role={tone === "error" || tone === "warning" ? "alert" : "status"}
+    >
+      <Icon name={icon ?? (tone === "error" ? "error" : tone === "warning" ? "warning" : tone === "success" ? "check_circle" : "info")} size={20} />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+/** Inline field error, tied to the field through `aria-describedby`. */
+export function AuthFieldError({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p className="sfa-field-error" id={id}>
+      <Icon name="error" size={16} />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/** Small status chip (`51997d90` Valid, `07dc82ce` Expired, `a28548d3` Checking). */
+export function AuthChip({
+  tone,
+  icon,
+  children,
+}: {
+  tone: "success" | "warning" | "info";
+  icon?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span className="sfa-chip" data-tone={tone}>
+      {icon ? <Icon name={icon} size={14} /> : null}
+      <span>{children}</span>
+    </span>
+  );
+}
+
+/** Spinner shown inside a pending control (`fa28375d`, `a28548d3`). */
+export function AuthSpinner() {
+  return <span aria-hidden="true" className="sfa-spinner" />;
+}
+
+/** Primary / secondary / quiet action button in the approved card geometry. */
+export function AuthButton({
+  variant = "primary",
+  emphasis = "label",
+  icon,
+  children,
+  ...rest
+}: {
+  variant?: "primary" | "secondary" | "quiet";
+  /** `5300b47d` labels the submit with title-sm; `527742fd` uses label-md. */
+  emphasis?: "label" | "title";
+  icon?: string;
+  children: ReactNode;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button className="sfa-btn" data-variant={variant} data-emphasis={emphasis} {...rest}>
+      {icon ? <Icon name={icon} size={18} /> : null}
+      {children}
+    </button>
+  );
+}
+
+/** Link styled as an approved card action. */
+export function AuthLinkButton({
+  variant = "secondary",
+  icon,
+  href,
+  children,
+}: {
+  variant?: "primary" | "secondary" | "quiet";
+  icon?: string;
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link href={href} className="sfa-btn" data-variant={variant}>
+      {icon ? <Icon name={icon} size={18} /> : null}
+      <span>{children}</span>
+    </Link>
+  );
+}
+
+/** Back-to-sign-in link that ends every compact auth card. */
+export function BackToSignIn({ tone = "accent" }: { tone?: "accent" | "muted" }) {
+  return (
+    <Link href="/login" className="sfa-back-link" data-tone={tone === "muted" ? "muted" : undefined}>
       <Icon name="arrow_back" size={18} />
       <span>Back to sign in</span>
     </Link>
@@ -189,6 +378,8 @@ export function AuthPasswordField({
   error,
   hint,
   labelAction,
+  disabled,
+  onFocus,
 }: {
   id: string;
   label: string;
@@ -199,6 +390,8 @@ export function AuthPasswordField({
   error?: string;
   hint?: ReactNode;
   labelAction?: ReactNode;
+  disabled?: boolean;
+  onFocus?: () => void;
 }) {
   const [visible, setVisible] = useState(false);
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
@@ -216,8 +409,10 @@ export function AuthPasswordField({
           type={visible ? "text" : "password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          onFocus={onFocus}
           autoComplete={autoComplete}
           placeholder={placeholder}
+          disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className="sfa-input"
@@ -227,17 +422,16 @@ export function AuthPasswordField({
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
           aria-pressed={visible}
           onClick={() => setVisible((current) => !current)}
+          disabled={disabled}
           className="sfa-password-toggle"
         >
           <Icon name={visible ? "visibility_off" : "visibility"} size={20} />
         </button>
       </div>
       {error ? (
-        <p id={`${id}-error`} role="alert" className="sfa-error-text">
-          {error}
-        </p>
+        <AuthFieldError id={`${id}-error`}>{error}</AuthFieldError>
       ) : hint ? (
-        <p id={`${id}-hint`} className="sfa-hint">
+        <p id={`${id}-hint`} className="sfa-field-hint">
           {hint}
         </p>
       ) : null}

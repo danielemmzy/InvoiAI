@@ -255,6 +255,7 @@ async function main() {
       accounts: isAccounts,
       settings: isSettings,
       settingsState: frame.settingsState,
+      auth: frame.auth,
       paymentsCurrency: frame.paymentsCurrency,
     }),
   );

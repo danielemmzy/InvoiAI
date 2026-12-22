@@ -1,0 +1,129 @@
+{
+  "slug": "billing-default",
+  "family": "Billing",
+  "state": "Default overview",
+  "route": "/dashboard/billing",
+  "batch": "batch-03",
+  "generated_at": "2026-12-22T19:11:26.143Z",
+  "reference": {
+    "screen_id": "3c87f02a4f764030b2e6d68233ac2148",
+    "html": "../stitch-recovery/screens/3c87f02a4f764030b2e6d68233ac2148/3c87f02a4f764030b2e6d68233ac2148.html",
+    "image": "../stitch-recovery/screens/3c87f02a4f764030b2e6d68233ac2148/3c87f02a4f764030b2e6d68233ac2148.png"
+  },
+  "capture": {
+    "base": "http://127.0.0.1:3171",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_validation": {
+    "shipped_image": {
+      "file": "3c87f02a4f764030b2e6d68233ac2148.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "3c87f02a4f764030b2e6d68233ac2148.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 1.819,
+    "differ_percentage": 2.98
+  },
+  "metrics": {
+    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 2080314,
+    "identical_percentage": 39.679,
+    "differing_pixel_count": 3162566,
+    "differing_percentage": 60.321,
+    "mean_absolute_channel_difference": 47.452,
+    "pixels_over_threshold_8": 1811972,
+    "pixels_over_threshold_16": 1606222,
+    "pixels_over_threshold_32": 1271353,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 63.54
+      },
+      {
+        "y_from": 1368,
+        "y_to": 1539,
+        "mean_max_channel_difference": 58.14
+      },
+      {
+        "y_from": 684,
+        "y_to": 855,
+        "mean_max_channel_difference": 57.7
+      },
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 57.14
+      },
+      {
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 56.87
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/billing",
+    "doc_width": 1280,
+    "doc_height": 1398,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "Billing and Usage",
+    "shell_count": 1,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-stitch-original.png",
+    "01-stitch-original.fullpage.png",
+    "02-before.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}
