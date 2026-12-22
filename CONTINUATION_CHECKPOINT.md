@@ -2,7 +2,7 @@
 
 **Purpose:** recover exact implementation state after a context interruption. Update before every expensive command and at the end of every pass.
 
-**Last updated:** Batch 2 pass 4 — Kevin's three financial-safety findings closed, all galleries recaptured at `1483fa7`.
+**Last updated:** Batch 2 pass 4 — Kevin's three financial-safety findings closed, a11y receipt added, all galleries rebound to `5ecebcb`, handoff published.
 
 ## Batch 2 — current work
 
@@ -10,10 +10,10 @@
 | --- | --- |
 | Worktree | `/tmp/freepi2` |
 | Branch | `feat/batch2-supplier-procurement-docs` (base `8a01b14`) |
-| Implementation SHA | **`1483fa7`** (pass 4 source; pass-3 tip `0cec511` / source `b6070cf`) |
+| Implementation SHA | **`5ecebcb`** (pass 4 source; evidence `674258e`; handoff repo `7a51939`) |
 | Canonical shell | rail 230 px, header 65 px, canonical 30/30 route frames, legacy 0 |
 | Owned scope | 17 screens / 15 routes · 30 route frames · 17 interaction frames · 15 state frames · 1 composition gap (MD-07) |
-| Gates at `1483fa7` | tsc 0 · lint 0 errors/41 warnings · `node --test` 132/132 · build 0 · Playwright **176/176** · robustness 55/55 (0 crashes) · mobile overflow 0px/15 |
+| Gates at `5ecebcb` | tsc 0 · lint 0 errors/41 warnings · `node --test` 132/132 · build 0 · Playwright **176/176** · robustness 55/55 (0 crashes) · mobile overflow 0px/15 |
 
 **Pass 4 closed (all P0s in my scope):**
 1. **Unsafe receipt replay** — `evaluateReceiptReplay` is the one gate both layouts use: settle
@@ -32,10 +32,14 @@
    figures + Retry), partial reads are labelled partial. This closed the last two unconfirmed state
    frames (15/15 confirmed).
 
+**Pass 4 also closed:** register false zero; two unnamed file inputs (a11y 30/30 clean);
+62 frames rebound to `5ecebcb`; `BATCH2_PASS4_HANDOFF.md` published (disposition register,
+inventory, regression receipts, 12 evidence categories, verdicts, FreePi 1 instructions, D1–D6).
+
 **Still open / next (ordered):**
-1. Publish: commit evidence + push branch; hand the candidate to FreePi 1 for combined integration.
-2. Kevin / Lead Architect independent review at `1483fa7`.
-3. FreePi 1 coordination: approval **fixture** identity (their combined capture harness produced the
+1. Kevin / Lead Architect independent review at `5ecebcb`.
+2. FreePi 1 combined integration (instructions in `BATCH2_PASS4_HANDOFF.md` §9).
+3. FreePi 1 coordination (D6): approval **fixture** identity (their combined capture harness produced the
    INV-1072 confirmation), shared font/capture harness, source-stable shell revision.
 4. Genuine blockers unchanged: goods-receipt financial HOLD (backend atomic contract), MD-07 narrow
    credit creation, no approved native PNG (exact pixel acceptance BLOCKED), no authenticated
