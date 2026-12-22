@@ -224,9 +224,6 @@ function MfaPageContent() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="hidden rounded-full bg-surface-container-low px-2.5 py-1 font-label-sm text-label-sm text-text-secondary md:inline-flex">
-            EU-1 · SOC 2 Type II
-          </span>
           <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 font-label-md text-label-md text-text-secondary">
             <span aria-hidden="true" className="material-symbols-outlined text-[18px]">help</span>
             <span className="hidden sm:inline">Help &amp; Support</span>

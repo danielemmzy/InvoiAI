@@ -60,6 +60,8 @@ function VerifyEmailContent() {
   const emailFromSignup = searchParams.get("email") || "";
 
   const [email, setEmail] = useState(emailFromSignup);
+  /** The address arrived from the sign-up hand-off, so it is shown as fact, not asked for again. */
+  const emailSeeded = Boolean(emailFromSignup);
   const [digits, setDigits] = useState<string[]>(EMPTY_DIGITS);
   const [busy, setBusy] = useState(false);
   const [resendBusy, setResendBusy] = useState(false);
@@ -68,6 +70,8 @@ function VerifyEmailContent() {
   const [notice, setNotice] = useState<Notice | null>(null);
   /** 37d274a4: a transport or server failure owns the whole card. */
   const [failed, setFailed] = useState(false);
+  /** OTP_LOCKED: the server refuses further attempts until a new code is issued. */
+  const [lockedOut, setLockedOut] = useState(false);
   /** 083a96a1 → 7605978e: success card, then the continue hand-off. */
   const [verified, setVerified] = useState(false);
   const [continued, setContinued] = useState(false);
@@ -186,19 +190,24 @@ function VerifyEmailContent() {
 
       startCooldown(now, retryAfter);
 
+      /*
+       * The backend answers every resend with the same generic message whether
+       * or not an account is waiting (anti-enumeration contract:
+       * verification_service.GENERIC_RESEND_MESSAGE). The UI must never claim a
+       * delivery to a specific address, so the server's own message is shown.
+       */
+      const retryCountdown = Math.max(cooldownLeft, retryAfter);
+
       if (response.code_sent) {
         restartCodeWindow(now);
         setDigits(EMPTY_DIGITS);
-        setNotice({
-          tone: "success",
-          text: `A new verification code has been sent to ${normalizedEmail}.`,
-        });
+        setNotice({ tone: "success", text: response.message });
         focusBox(0);
-      } else if (retryAfter > 0) {
+      } else if (retryCountdown > 0) {
         setNotice({
           tone: "warning",
           icon: "schedule",
-          text: `Too many resend requests. Please wait ${formatOtpCountdown(retryAfter)} before requesting another code.`,
+          text: `${response.message} You can request another code in ${formatOtpCountdown(retryCountdown)}.`,
         });
       } else {
         setNotice({ tone: "info", text: response.message });
@@ -234,8 +243,23 @@ function VerifyEmailContent() {
     setFailed(false);
 
     try {
-      await authApi.verifyOtp(normalizedEmail, code);
-      /* Verification does not issue a session on purpose: the success card hands off to workspace setup and the user signs in with their password. */
+      const response = await authApi.verifyOtp(normalizedEmail, code);
+
+      /*
+       * Only an explicit `verified: true` from the backend counts. Anything
+       * else is an unconfirmed outcome and must not be presented as success.
+       */
+      if (response?.verified !== true) {
+        setNotice({
+          tone: "error",
+          icon: "error",
+          text: "We couldn't confirm that verification. Please try again.",
+        });
+        return;
+      }
+
+      /* Verification does not issue a session: the success card hands off to
+         real sign-in, and workspace setup is reached after signing in. */
       setVerified(true);
     } catch (error) {
       const errorCode = otpErrorCode(error);
@@ -251,21 +275,27 @@ function VerifyEmailContent() {
         return;
       }
 
+      /*
+       * The server message is the contract: it carries the remaining-attempt
+       * count on OTP_INVALID and is the only authority on expiry.
+       * 2ce1ebd9 keeps the entered digits and marks them invalid so a typo can
+       * be corrected.
+       */
       if (errorCode === "OTP_INVALID") {
-        // 2ce1ebd9 keeps the entered digits and marks them invalid so a typo can be corrected.
-        setNotice({ tone: "error", icon: "error", text: "Invalid verification code. Please check the code and try again." });
+        setNotice({ tone: "error", icon: "error", text });
         focusBox(0);
         return;
       }
 
       if (errorCode === "OTP_EXPIRED") {
-        setNotice({ tone: "warning", icon: "warning", text: "This verification code has expired. Request a new code to continue." });
+        setNotice({ tone: "warning", icon: "warning", text });
         return;
       }
 
       if (errorCode === "OTP_LOCKED") {
         setNotice({ tone: "warning", icon: "lock", text });
         setDigits(EMPTY_DIGITS);
+        setLockedOut(true);
         return;
       }
 
@@ -284,14 +314,7 @@ function VerifyEmailContent() {
         icon="check_circle"
         title="Email verified"
         description="Your email address has been verified successfully."
-        footer={
-          <p>
-            <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 16, verticalAlign: "-3px", marginRight: 4 }}>
-              lock
-            </span>
-            Protected by InvoiAI Enterprise Security
-          </p>
-        }
+        footer={<p>You will sign in with your new account to continue.</p>}
       >
         <AuthButton variant="primary" icon="arrow_forward" onClick={() => setContinued(true)}>
           Continue
@@ -310,17 +333,19 @@ function VerifyEmailContent() {
         title="You&rsquo;re all set"
         description={
           <>
-            Your email <strong>{email || "address"}</strong> is verified. Proceed to set up your InvoiAI AP workspace.
+            Your email <strong>{email || "address"}</strong> is verified. Sign in to continue and set up your InvoiAI AP
+            workspace.
           </>
         }
         footer={
           <p>
-            SOC 2 Type II Secured · <a href="/support">Need help?</a>
+            Need help? <a href="/support">Contact Support</a>
           </p>
         }
       >
-        <AuthLinkButton href="/onboarding" variant="primary">
-          Continue to workspace setup
+        {/* Workspace setup is a protected route: sign-in must happen first. */}
+        <AuthLinkButton href="/login" variant="primary">
+          Sign in to continue
         </AuthLinkButton>
       </AuthStateCard>
     );
@@ -353,7 +378,7 @@ function VerifyEmailContent() {
     );
   }
 
-  const locked = expired;
+  const locked = expired || lockedOut;
 
   return (
     <AuthCardLayout
@@ -363,8 +388,13 @@ function VerifyEmailContent() {
       title="Verify your email"
       description={
         <>
-          We sent a 6-digit verification code to{" "}
-          <strong>{email || "your email address"}</strong>. Enter it below to continue.
+          {email ? (
+            <>
+              We sent a 6-digit verification code to <strong>{email}</strong>. Enter it below to continue.
+            </>
+          ) : (
+            <>Enter your account email and the 6-digit code from your verification email.</>
+          )}
         </>
       }
       footer={<BackToSignIn tone="muted" />}
@@ -372,25 +402,32 @@ function VerifyEmailContent() {
       {/* 2ce1ebd9 / 294fbf8f / 07dc82ce / 6b30629e: one banner slot, tone per state */}
       {notice && <AuthBanner tone={notice.tone} icon={notice.icon}>{notice.text}</AuthBanner>}
 
-      {!email && (
-        <div className="sfa-field" style={{ marginBottom: 16 }}>
-          <label className="sfa-label" htmlFor="verify-email">
-            Email address
-          </label>
-          <input
-            id="verify-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@company.com"
-            className="sfa-input"
-            style={{ paddingRight: 14 }}
-          />
-        </div>
-      )}
-
       <form onSubmit={handleVerifyCode} noValidate className="sfa-verify-form">
+        {/* Direct open (no `?email=`): the address must be entered in the same
+            form so Enter submits and the field is announced with the code. */}
+        {!emailSeeded && (
+          <div className="sfa-field">
+            <label className="sfa-label" htmlFor="verify-email">
+              Email address
+            </label>
+            <input
+              id="verify-email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@company.com"
+              aria-describedby="verify-email-hint"
+              className="sfa-input"
+              style={{ paddingRight: 14 }}
+            />
+            <p id="verify-email-hint" className="sfa-field-hint" style={{ color: "var(--ink-secondary)" }}>
+              Use the address you signed up with.
+            </p>
+          </div>
+        )}
+
         <div>
           <div role="group" aria-label="6-digit verification code" aria-describedby="otp-expiry" className="sfa-otp-group">
             {digits.map((digit, index) => (

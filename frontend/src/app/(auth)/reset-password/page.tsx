@@ -60,19 +60,32 @@ export default function ResetPasswordPage() {
   const recoveryToken = useSyncExternalStore(subscribeRecoveryToken, readRecoveryToken, () => null);
   const tokenMissing = recoveryToken === null;
 
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [failure, setFailure] = useState<"retry" | "expired" | "invalid" | "revocation" | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<PasswordFieldErrors>({});
+  const [showRules, setShowRules] = useState(false);
+
   useEffect(() => {
     if (recoveryToken) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
   }, [recoveryToken]);
 
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [failure, setFailure] = useState<"retry" | "expired" | "invalid" | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<PasswordFieldErrors>({});
-  const [showRules, setShowRules] = useState(false);
+  /* The recovery token is a one-shot credential: drop it from memory as soon as
+     the flow reaches a terminal outcome or the user leaves the screen. */
+  useEffect(() => {
+    const terminal = done || failure === "invalid" || failure === "expired" || failure === "revocation";
+    if (terminal) {
+      recoveryTokenSnapshot = null;
+    }
+    return () => {
+      recoveryTokenSnapshot = null;
+    };
+  }, [done, failure]);
+
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -102,7 +115,7 @@ export default function ResetPasswordPage() {
       const state = resetFailureState(status, message);
       if (state === "password") {
         setFieldErrors({ password: message });
-      } else if (state === "expired" || state === "invalid") {
+      } else if (state === "expired" || state === "invalid" || state === "revocation") {
         setFailure(state);
       } else {
         setFailure("retry");
@@ -155,6 +168,32 @@ export default function ResetPasswordPage() {
         </AuthLinkButton>
         <AuthLinkButton href="/login" variant="quiet" icon="arrow_back">
           Back to sign in
+        </AuthLinkButton>
+      </AuthStateCard>
+    );
+  }
+
+  // ── password changed, existing sessions not revoked ─────────
+  // The reset itself completed, so no retry is offered: the one-shot token is
+  // spent and a second reset would be a blind mutation.
+  if (failure === "revocation") {
+    return (
+      <AuthStateCard
+        tone="warning"
+        icon="manage_accounts"
+        title="Password changed — sessions still active"
+        description="Your new password is saved, but we could not end your other signed-in sessions. Contact support so they can close them for you."
+        footer={
+          <p>
+            Contact <a href="/support">Enterprise Support</a> and quote this step.
+          </p>
+        }
+      >
+        <AuthLinkButton href="/login" variant="primary">
+          Sign in with the new password
+        </AuthLinkButton>
+        <AuthLinkButton href="/support" variant="secondary" icon="support_agent">
+          Contact support
         </AuthLinkButton>
       </AuthStateCard>
     );
@@ -232,7 +271,10 @@ export default function ResetPasswordPage() {
                 >
                   {rule.met ? "check_circle" : "radio_button_unchecked"}
                 </span>
-                <span>{rule.label}</span>
+                <span>
+                  {rule.label}
+                  {rule.enforced ? null : <span className="sfa-requirements-advice"> (recommended)</span>}
+                </span>
               </li>
             ))}
           </ul>
@@ -247,7 +289,7 @@ export default function ResetPasswordPage() {
             setFieldErrors((current) => ({ ...current, confirm: undefined }));
           }}
           autoComplete="new-password"
-          placeholder="Re-enter new password"
+          placeholder="Confirm new password"
           disabled={busy}
           error={fieldErrors.confirm}
         />

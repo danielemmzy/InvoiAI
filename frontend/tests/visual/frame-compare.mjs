@@ -1,16 +1,22 @@
 /**
- * Frame-to-frame visual comparison.
+ * Frame-to-frame visual comparison against the approved native export.
  *
- * Pipeline (per frame):
- *   1. render the approved reference HTML itself at the frame's CSS viewport and
- *      device scale factor — this is the reference's own implementation, so both
- *      sides land on the same native pixel grid;
- *   2. prove that render reproduces the shipped reference image (guards against a
- *      broken CDN/font/scale setup silently invalidating the comparison);
- *   3. capture the running application with deterministic fixture data;
- *   4. compare at native dimensions — nothing is resized, stretched, cropped or
- *      interpolated. Height differences are reported as unmatched pixel counts;
- *   5. probe named geometry anchors on both sides.
+ * The measured comparison is application pixels against the **immutable exported
+ * reference PNG** — the artefact itself, never a re-render of it:
+ *   1. capture the running application at the frame's CSS viewport and device
+ *      scale factor, with deterministic fixture data;
+ *   2. capture the approved reference HTML at the same viewport/scale as a
+ *      *diagnostic only* — it never contributes to the measured result, it only
+ *      shows how much of a difference is the reference's own rendering noise;
+ *   3. compare decoded pixels one-to-one against the exported PNG. Nothing is
+ *      resized, stretched, cropped, masked, blurred or interpolated; a size
+ *      difference is reported as a dimension mismatch and the frame is marked
+ *      not comparable instead of being forced to fit;
+ *   4. hash both images and bind the receipt to the source tree SHA and the built
+ *      artefact id, so a receipt cannot outlive the code it describes.
+ *
+ * Exact identity means every compared pixel is identical: no tolerance, no
+ * perceptual metric is ever mapped onto the identity result.
  *
  * Usage: node tests/visual/frame-compare.mjs <frame-slug> [--base=http://127.0.0.1:3111]
  * Output: docs/product-audit/visual-evidence/<batch>/<slug>/
@@ -18,6 +24,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { execSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { frameBySlug, REFERENCE_ROOT, REFERENCE_SCALE } from "./frames.mjs";
@@ -42,6 +50,21 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const referenceHtml = path.join(REFERENCE_ROOT, frame.reference, `${frame.reference}.html`);
 const referenceImage = path.join(REFERENCE_ROOT, frame.reference, frame.referenceImage);
+
+/** Bind every receipt to the code and artefact it describes. */
+function sourceIdentity() {
+  const run = (args) => execSync(args, { cwd: frontendRoot }).toString().trim();
+  const sha = run("git rev-parse HEAD");
+  const branch = run("git rev-parse --abbrev-ref HEAD");
+  const dirty = run("git status --porcelain -- src package.json tests").length > 0;
+  let buildId = null;
+  try {
+    buildId = fs.readFileSync(path.join(frontendRoot, ".next", "BUILD_ID"), "utf8").trim();
+  } catch {
+    buildId = null;
+  }
+  return { sha, branch, dirty, build_id: buildId };
+}
 
 /** Raw RGB pixels plus per-pixel statistics. */
 async function readPixels(file) {
@@ -185,27 +208,29 @@ async function main() {
     colorScheme: "light",
   });
 
-  // ---- reference -----------------------------------------------------------------
+  // ---- reference (diagnostic render only; never the measured target) -------------
   const refPage = await context.newPage();
   await refPage.goto(`file://${referenceHtml}`, { waitUntil: "networkidle" });
   await settle(refPage);
-  // The approved frames are viewport captures, so the comparison uses the
-  // viewport. A full-page copy is stored for review but never measured.
-  const refShot = path.join(outDir, "01-stitch-original.png");
-  await refPage.screenshot({ path: refShot });
-  await refPage.screenshot({ path: path.join(outDir, "01-stitch-original.fullpage.png"), fullPage: true });
+  const diagnosticShot = path.join(outDir, "07-diagnostic-html-render.png");
+  await refPage.screenshot({ path: diagnosticShot });
   const refGeometry = frame.geometry.length ? await probeGeometry(refPage, frame.geometry.map(([name, refSelector]) => [name, refSelector])) : [];
   await refPage.close();
 
-  // ---- reference render validation ----------------------------------------------
+  // The exported reference PNG is copied in unchanged so the receipt carries the
+  // exact artefact that was measured (no re-encode, no rescale).
+  const refCopy = path.join(outDir, `01-native-reference${path.extname(referenceImage)}`);
+  fs.copyFileSync(referenceImage, refCopy);
+
   const shipped = await readPixels(referenceImage);
-  const rendered = await readPixels(refShot);
-  const validation = comparePixels(shipped, rendered);
+  const rendered = await readPixels(diagnosticShot);
+  const diagnostic = comparePixels(shipped, rendered);
   const referenceRender = {
-    shipped_image: { file: path.basename(referenceImage), width: shipped.width, height: shipped.height },
+    role: "diagnostic only — the HTML render never contributes to the measured identity result",
+    exported_png: { file: path.basename(referenceImage), width: shipped.width, height: shipped.height },
     html_render: { file: path.basename(referenceHtml), width: rendered.width, height: rendered.height },
-    mean_absolute_channel_difference: validation.metrics.mean_absolute_channel_difference,
-    differ_percentage: validation.metrics.differing_percentage,
+    mean_absolute_channel_difference: diagnostic.metrics.mean_absolute_channel_difference,
+    differ_percentage: diagnostic.metrics.differing_percentage,
   };
 
   // ---- application ---------------------------------------------------------------
@@ -295,14 +320,19 @@ async function main() {
   }));
   await appContext.close();
 
-  // ---- comparison ----------------------------------------------------------------
-  const refPixels = await readPixels(refShot);
+  // ---- comparison: application pixels vs the exported native PNG -----------------
+  const refPixels = await readPixels(referenceImage);
   const appPixels = await readPixels(appShot);
   const { diff, metrics } = comparePixels(refPixels, appPixels);
 
   const mismatch = refPixels.width !== appPixels.width || refPixels.height !== appPixels.height;
   const unmatchedReferencePixels = mismatch ? refPixels.width * refPixels.height - metrics.compared_pixel_count : 0;
   const unmatchedApplicationPixels = mismatch ? appPixels.width * appPixels.height - metrics.compared_pixel_count : 0;
+  const exactIdentityMet =
+    !mismatch && metrics.differing_pixel_count === 0 && unmatchedReferencePixels === 0 && unmatchedApplicationPixels === 0;
+
+  const sha256File = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+  const identity = sourceIdentity();
 
   await sharp(diff.data, { raw: { width: diff.width, height: diff.height, channels: 3 } })
     .png()
@@ -313,17 +343,18 @@ async function main() {
   const overlayHeight = Math.max(refPixels.height, appPixels.height);
   await sharp({ create: { width: overlayWidth, height: overlayHeight, channels: 3, background: "#101010" } })
     .composite([
-      { input: refShot, left: 0, top: 0 },
+      { input: refCopy, left: 0, top: 0 },
       { input: await sharp(appShot).ensureAlpha(0.5).png().toBuffer(), left: 0, top: 0 },
     ])
     .png()
     .toFile(path.join(outDir, "04-overlay.png"));
 
+  // Review copies are scaled for reading only and are never measured.
   const halfWidth = Math.round(Math.min(refPixels.width, appPixels.width) / 2);
   const maxHeight = Math.max(refPixels.height, appPixels.height);
   await sharp({ create: { width: halfWidth * 2 + 40, height: maxHeight, channels: 3, background: "#101010" } })
     .composite([
-      { input: await sharp(refShot).resize(halfWidth).png().toBuffer(), left: 0, top: 0 },
+      { input: await sharp(refCopy).resize(halfWidth).png().toBuffer(), left: 0, top: 0 },
       { input: await sharp(appShot).resize(halfWidth).png().toBuffer(), left: halfWidth + 40, top: 0 },
     ])
     .png()
@@ -336,11 +367,16 @@ async function main() {
     route: frame.route,
     batch,
     generated_at: new Date().toISOString(),
+    source_identity: identity,
     reference: {
       screen_id: frame.reference,
       html: path.relative(repoRoot, referenceHtml),
       image: path.relative(repoRoot, referenceImage),
+      image_sha256: sha256File(referenceImage),
+      image_copied_unchanged_to: path.relative(repoRoot, refCopy),
+      measured_against: "the exported native PNG, decoded and compared one-to-one",
     },
+    application_capture_sha256: sha256File(appShot),
     capture: {
       base,
       viewport_css: `${frame.viewport.width}x${frame.viewport.height}`,
@@ -354,9 +390,12 @@ async function main() {
       reference_image_dimensions: { width: refPixels.width, height: refPixels.height },
       application_image_dimensions: { width: appPixels.width, height: appPixels.height },
     },
-    reference_render_validation: referenceRender,
+    reference_render_diagnostic: referenceRender,
     metrics: {
-      scope: "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+      scope: "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
+      identity_requirement: "100% identical decoded pixels, zero differing pixels, zero unmatched pixels",
+      exact_identity_met: exactIdentityMet,
+      comparable: !mismatch,
       reference_width: refPixels.width,
       reference_height: refPixels.height,
       application_width: appPixels.width,
@@ -389,9 +428,9 @@ async function main() {
     },
     page: pageMetrics,
     artifacts: [
-      "01-stitch-original.png",
-      "01-stitch-original.fullpage.png",
+      `01-native-reference${path.extname(referenceImage)}`,
       "02-before.png",
+      "07-diagnostic-html-render.png",
       "03-implemented.png",
       "03-implemented.fullpage.png",
       "04-overlay.png",
@@ -415,7 +454,11 @@ async function main() {
         over_8: metrics.pixels_over_threshold_8,
         over_16: metrics.pixels_over_threshold_16,
         over_32: metrics.pixels_over_threshold_32,
-        ref_render_parity: referenceRender.mean_absolute_channel_difference,
+        exact_identity_met: exactIdentityMet,
+        source_sha: identity.sha,
+        build_id: identity.build_id,
+        tree_dirty: identity.dirty,
+        diagnostic_render_parity: referenceRender.mean_absolute_channel_difference,
         dims: `${refPixels.width}x${refPixels.height} vs ${appPixels.width}x${appPixels.height}`,
         page: pageMetrics,
       },

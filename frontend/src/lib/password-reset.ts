@@ -38,7 +38,7 @@ export interface PasswordFieldErrors {
 export function passwordFieldErrors(password: string, confirm: string): PasswordFieldErrors {
   const errors: PasswordFieldErrors = {};
   if (password.length < 8) {
-    errors.password = "Password must be at least 8 characters and include a number.";
+    errors.password = "Password must be at least 8 characters.";
   }
   if (!confirm) {
     errors.confirm = "Please confirm your new password.";
@@ -53,8 +53,13 @@ export function passwordFieldErrors(password: string, confirm: string): Password
  * The backend has no structured error code here, so the status and message are
  * the only authority; anything unrecognised stays a retryable request failure.
  */
-export function resetFailureState(status: number | undefined, message: string): "expired" | "invalid" | "password" | "retry" {
+export type ResetFailureState = "expired" | "invalid" | "password" | "revocation" | "retry";
+
+export function resetFailureState(status: number | undefined, message: string): ResetFailureState {
   const text = message.toLowerCase();
+  // 503 after a completed change: the password IS updated and the reset token is
+  // spent. Retrying would be a blind second reset, so it is its own terminal state.
+  if (status === 503 && /could not revoke|revoke existing sessions/.test(text)) return "revocation";
   if (status === 401 || status === 403) {
     return /expir/.test(text) ? "expired" : "invalid";
   }

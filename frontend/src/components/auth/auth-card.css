@@ -3,7 +3,9 @@
    `5300b47d…` (07_Password_Reset — Default Form) and `527742fd…`
    (08_Email_Verification — Default Code Entry). Every state rule below
    follows the approved frame that draws that state; the frame id is named
-   beside it. Colours come from the token layer only.
+   beside it. Colours come from the token layer only: the body ink is the Stitch
+   `--color-on-surface` the frames draw, falling back to the canonical
+   `--ink-primary` where that layer is not loaded.
    ─────────────────────────────────────────────────────────── */
 
 .sfa-card-page {
@@ -14,7 +16,7 @@
   justify-content: center;
   padding: 24px;
   background: var(--surface-page);
-  color: var(--ink-primary);
+  color: var(--color-on-surface, var(--ink-primary));
   -webkit-font-smoothing: antialiased;
 }
 
@@ -42,8 +44,8 @@
   font-size: 20px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--ink-primary);
+  letter-spacing: -0.025em;
+  color: var(--color-on-surface, var(--ink-primary));
 }
 
 .sfa-card-brand-sub {
@@ -72,18 +74,18 @@
   font-weight: 600;
   line-height: 32px;
   letter-spacing: -0.01em;
-  color: var(--ink-primary);
+  color: var(--color-on-surface, var(--ink-primary));
 }
 
 .sfa-card-lede { margin: 0 0 24px; font-size: 14px; line-height: 20px; color: var(--ink-secondary); }
-.sfa-card-lede strong { color: var(--ink-primary); font-weight: 600; }
+.sfa-card-lede strong { color: var(--color-on-surface, var(--ink-primary)); font-weight: 600; }
 
 .sfa-card form { display: flex; flex-direction: column; gap: 16px; }
 
 /* Field geometry — label 14/20 600, 4px gap, 44px control */
 .sfa-card .sfa-field { display: flex; flex-direction: column; gap: 0; }
 .sfa-card .sfa-field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sfa-card .sfa-label { margin-bottom: 4px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--ink-primary); }
+.sfa-card .sfa-label { margin-bottom: 4px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--color-on-surface, var(--ink-primary)); }
 
 .sfa-card .sfa-input,
 .sfa-card .sfa-submit,
@@ -93,7 +95,7 @@
   padding: 0 48px 0 14px;
   font-size: 14px;
   line-height: 20px;
-  color: var(--ink-primary);
+  color: var(--color-on-surface, var(--ink-primary));
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
 }
@@ -150,6 +152,8 @@
 .sfa-requirements li { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--ink-secondary); }
 .sfa-requirements li .material-symbols-outlined { font-size: 18px; flex: none; }
 .sfa-requirements li[data-met="true"] { color: var(--success); }
+/* Advisory strength rules must read as advice, never as a requirement. */
+.sfa-requirements-advice { color: var(--ink-secondary); font-style: normal; }
 .sfa-requirements .material-symbols-outlined[data-met="true"] { font-variation-settings: "FILL" 1; }
 
 /* Form-level banner — 6aebdefe … Request Failed, 37d274a4, 294fbf8f */
@@ -259,7 +263,7 @@
 .sfa-btn .material-symbols-outlined { font-size: 18px; }
 .sfa-btn[data-variant="primary"] { background: var(--accent-primary); color: var(--on-accent); }
 .sfa-btn[data-variant="primary"]:hover:not(:disabled) { background: var(--accent-hover); }
-.sfa-btn[data-variant="secondary"] { background: var(--surface-raised); color: var(--ink-primary); border-color: var(--border-subtle); }
+.sfa-btn[data-variant="secondary"] { background: var(--surface-raised); color: var(--color-on-surface, var(--ink-primary)); border-color: var(--border-subtle); }
 .sfa-btn[data-variant="secondary"]:hover:not(:disabled) { background: var(--surface-sunken); border-color: var(--border-strong); }
 .sfa-btn[data-variant="quiet"] { background: transparent; color: var(--accent-primary); }
 .sfa-btn[data-variant="quiet"]:hover:not(:disabled) { background: var(--surface-sunken); }
@@ -309,7 +313,7 @@
   font-weight: 600;
   line-height: 28px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-primary);
+  color: var(--color-on-surface, var(--ink-primary));
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -446,7 +450,7 @@
 .sfa-back-link:hover { background: var(--surface-sunken); color: var(--accent-hover); }
 
 .sfa-back-link[data-tone="muted"] { color: var(--ink-secondary); }
-.sfa-back-link[data-tone="muted"]:hover { color: var(--ink-primary); }
+.sfa-back-link[data-tone="muted"]:hover { color: var(--color-on-surface, var(--ink-primary)); }
 
 @media (prefers-reduced-motion: reduce) {
   .sfa-spinner { animation: none; border-top-color: currentColor; opacity: 0.6; }

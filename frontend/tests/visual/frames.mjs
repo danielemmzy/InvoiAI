@@ -1016,6 +1016,37 @@ export const frames = [
     ],
   },
 
+  // ── Batch 3 · Settings state frames ───────────────────────────────────────
+  {
+    slug: "b3-settings-access-restricted",
+    family: "Authentication (Batch 3)",
+    state: "Settings — permission / access restricted",
+    reference: "880952b285394d83aa3feb8a5c5434c3",
+    referenceImage: "880952b285394d83aa3feb8a5c5434c3.png",
+    route: "/dashboard/settings/organization?section=general",
+    authed: true,
+    scale: 2,
+    viewport: { width: 1280, height: 1024 },
+    permissions: ["ap:approve"],
+    fixtures: "settings",
+    settingsState: "denied",
+    geometry: [],
+  },
+  {
+    slug: "b3-settings-section-unavailable",
+    family: "Authentication (Batch 3)",
+    state: "Settings — section unavailable",
+    reference: "a113ef42faf946169349489b5295def5",
+    referenceImage: "a113ef42faf946169349489b5295def5.png",
+    route: "/dashboard/settings/organization?section=general",
+    authed: true,
+    scale: 2,
+    viewport: { width: 1280, height: 1024 },
+    fixtures: "settings",
+    settingsState: "error",
+    geometry: [],
+  },
+
   // ── Batch 3 · Email verification family ───────────────────────────────────
   {
     slug: "b3-verify-default",

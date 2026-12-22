@@ -33,6 +33,7 @@ import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { Icon } from "@/components/stitch/payments/payment-ui";
 import { SectionNotice } from "@/components/stitch/settings/APRulesPanels";
+import SettingsAccessGate from "@/components/stitch/settings/SettingsAccessGate";
 import SettingsSubNav, { SettingsPageHeader } from "@/components/stitch/settings/SettingsSubNav";
 import "@/app/stitch-features.css";
 
@@ -215,10 +216,8 @@ export default function SettingsOrgStitch() {
                   <span className="sr-only" role="status">Loading organization settings…</span>
                 </div>
               ) : denied ? (
-                <SectionNotice tone="denied">
-                  You don’t have permission to view organization settings. Ask a workspace admin for
-                  access, or switch to a workspace where you are an admin.
-                </SectionNotice>
+                /* Approved frame `880952b2…`: the restricted state owns the canvas. */
+                <SettingsAccessGate permission="settings:update" scope="organization settings" />
               ) : query.isError || !draft ? (
                 <>
                   <SectionNotice tone="error">

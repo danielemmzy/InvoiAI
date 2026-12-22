@@ -49,7 +49,6 @@ export default function ForgotPasswordPage() {
                 <div className="sfa-recovery-sub">Enterprise AP Ledger</div>
               </div>
             </div>
-            <span className="sfa-recovery-pill">SOC2 Type II</span>
           </div>
 
           <div className="sfa-recovery-story">

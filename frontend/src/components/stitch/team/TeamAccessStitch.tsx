@@ -595,7 +595,7 @@ export default function TeamAccessStitch() {
                 pools, financial signing authority limits, and out-of-office delegation.
               </p>
             </div>
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setInviteOpen(true)}
