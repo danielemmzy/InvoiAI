@@ -111,13 +111,21 @@ test.describe("Work Queue reference screen", () => {
     await page.goto("/dashboard/work-queue");
     await expect(page.locator(".sk-table tbody tr")).toHaveCount(3);
     await expect(page.locator(".sk-headline-lg")).toHaveText("Work Queue");
-    // The canonical Work Queue KPI strip (FreePi 1, transcribed from the approved
-    // frame) reads the workspace summary, so the overdue card states the overdue
-    // balance the summary reports — $94,320.00 from `overdue_amount` — and never a
-    // count derived from whichever rows happen to be loaded.
-    const overdueCard = page.locator(".sk-kpis > .sk-card").nth(2);
-    await expect(overdueCard).toContainText("Overdue");
-    await expect(overdueCard).toContainText("$94,320.00");
+    // The Work Queue KPI strip (Kevin's Consistent Customer Desktop p2) reads the
+    // workspace summary: open invoices, the overdue-filtered queue total, open
+    // payables and the overdue balance. The overdue balance card states
+    // $94,320.00 from `overdue_amount`; the overdue count is the queue total, not
+    // a count of whichever rows happen to be loaded.
+    const cards = page.locator(".sk-kpis > .sk-card");
+    await expect(cards).toHaveCount(4);
+    await expect(cards.nth(0)).toContainText("Open invoices");
+    await expect(cards.nth(0)).toContainText("186");
+    await expect(cards.nth(1)).toContainText("Overdue");
+    await expect(cards.nth(1)).toContainText("12");
+    await expect(cards.nth(2)).toContainText("Open payables");
+    await expect(cards.nth(2)).toContainText("$842,610.45");
+    await expect(cards.nth(3)).toContainText("Overdue balance");
+    await expect(cards.nth(3)).toContainText("$94,320.00");
   });
 
   test("financial status mapping keeps paid separate from ready-for-payment", async ({ page }) => {

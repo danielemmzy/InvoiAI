@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
-import { navGroupsFor, activeHref, initialsOf, type NavItem } from "./nav";
+import { navGroupsFor, activeHref, initialsOf } from "./nav";
 
 /**
- * Desktop sidebar (256px rail): InvoiAI branding, the active business and
- * workspace, one navigation hierarchy, and the profile card. Every dashboard
- * page mounts this same component — no page family owns a variant.
+ * Desktop sidebar (230px rail): InvoiAI branding, the active workspace, one
+ * WORKSPACE navigation group and the workspace profile row.
+ *
+ * Geometry is Kevin's Desktop Navigation Side by Side revision (Consistent
+ * Customer Desktop p2–4, 1140×720 artboard): 230px navy rail `#0e1c36`,
+ * 32px rows on a 35px pitch, active row `#28467c` with a 3px `#a8c1ff` edge.
+ * Every dashboard page mounts this same component — no page family owns a
+ * variant, and only the active highlight changes between routes.
  */
 export function Sidebar({
   pathname,
   workspaceName,
   workspaceEntity,
   userName,
-  userRole,
-  counts,
   onProfileClick,
   onSwitchWorkspace,
   workspaceType,
@@ -24,8 +27,6 @@ export function Sidebar({
   workspaceName: string;
   workspaceEntity?: string;
   userName: string;
-  userRole: string;
-  counts?: { invoices?: number; exceptions?: number; approvals?: number };
   onProfileClick: () => void;
   onSwitchWorkspace?: () => void;
   /** "personal" renders the personal destination set; anything else is AP. */
@@ -33,24 +34,15 @@ export function Sidebar({
 }) {
   const groups = navGroupsFor(workspaceType);
   const current = activeHref(groups, pathname);
-  const countFor = (item: NavItem) => {
-    if (item.label === "Exceptions") return counts?.exceptions;
-    if (item.label === "Approvals") return counts?.approvals;
-    if (item.label === "Work Queue") return counts?.invoices;
-    return undefined;
-  };
 
   return (
     <aside className="sk-rail" aria-label="Primary navigation">
       <div className="sk-rail-head">
         <div className="sk-brand">
           <div className="sk-brand-mark">
-            <span aria-hidden="true" className="sk-i">account_balance</span>
+            <span aria-hidden="true" className="sk-i sk-i-18">account_balance</span>
           </div>
-          <div className="sk-brand-text">
-            <span className="sk-brand-name">InvoiAI</span>
-            <span className="sk-brand-sub">AP workspace</span>
-          </div>
+          <span className="sk-brand-name">InvoiAI</span>
         </div>
         <WorkspaceSwitcher name={workspaceName} entity={workspaceEntity} onSwitch={onSwitchWorkspace} />
       </div>
@@ -59,13 +51,10 @@ export function Sidebar({
         {groups.map((group) => (
           <nav className="sk-nav-group" key={group.heading} aria-label={group.heading}>
             <div className="sk-nav-label">
-              <span className="sk-label-sm" style={{ color: "var(--sk-text-secondary)", textTransform: "uppercase" }}>
-                {group.heading}
-              </span>
+              <span className="sk-label-sm">{group.heading}</span>
             </div>
             {group.items.map((item) => {
               const active = current === item.href;
-              const count = countFor(item);
               return (
                 <Link
                   key={item.href}
@@ -77,11 +66,6 @@ export function Sidebar({
                     <span aria-hidden="true" className="sk-i sk-i-18">{item.icon}</span>
                     <span>{item.label}</span>
                   </span>
-                  {typeof count === "number" && count > 0 ? (
-                    <span className={`sk-count${item.label === "Exceptions" ? " sk-count--warning" : item.label === "Work Queue" ? " sk-count--error" : ""}`}>
-                      {count.toLocaleString()}
-                    </span>
-                  ) : null}
                 </Link>
               );
             })}
@@ -90,13 +74,11 @@ export function Sidebar({
       </div>
 
       <div className="sk-rail-user">
-        <button type="button" className="sk-user-card" onClick={onProfileClick} aria-label="Account menu">
-          <span className="sk-avatar">{initialsOf(userName) || "AP"}</span>
+        <button type="button" className="sk-user-card" onClick={onProfileClick} aria-label="Workspace profile">
+          <span className="sk-avatar">{initialsOf(workspaceName || userName) || "AP"}</span>
           <span className="sk-user-text">
-            <span className="sk-user-name" style={{ textTransform: "capitalize" }}>{userName}</span>
-            <span className="sk-user-role" style={{ textTransform: "capitalize" }}>{userRole}</span>
+            <span className="sk-user-name">Workspace profile</span>
           </span>
-          <span aria-hidden="true" className="sk-i sk-i-18" style={{ color: "var(--sk-text-secondary)" }}>expand_more</span>
         </button>
       </div>
     </aside>

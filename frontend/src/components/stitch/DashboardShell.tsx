@@ -1,12 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
 import StitchShell from "./StitchShell";
 import { ShellWorkspacePicker } from "./ShellWorkspacePicker";
 import { displayEntity, displayName, displayRole } from "./shellIdentity";
-import { useAPExceptionQueue, useAPSummary, useIntegrations } from "@/hooks/useAP";
-import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
+import { useIntegrations } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
 
 /**
@@ -27,13 +25,12 @@ import { useAppStore } from "@/store/useAppStore";
  * revision 7c105495a5d0f9416a65a476a1dfbf47824ae12b. This file only wires live
  * application state into them; it adds no shell markup of its own.
  *
- * Data honesty: the rail counters and the ERP pill are the same hooks and the
- * same values Work Queue publishes (actionable exceptions + pending approvals,
- * active integration). They are disabled for personal workspaces, which have no
- * AP ledger, rather than shown as zeros.
+ * Data honesty: the rail carries no counters in Kevin's navigation revision —
+ * the queue counts live on the Work Queue tabs that already own that data — so
+ * the shell makes one request (the active integration for the mobile status
+ * pill) instead of polling three AP endpoints on every route.
  */
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname() || "";
   const user = useAppStore((state) => state.user);
   const workspace = useAppStore((state) => state.activeWorkspace);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -41,31 +38,15 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const isPersonal = workspace?.type === "personal";
   const apEnabled = Boolean(workspace?.id) && !isPersonal;
 
-  const summary = useAPSummary(undefined, apEnabled);
-  const exceptions = useAPExceptionQueue({ limit: 1 }, apEnabled);
-  const approvals = usePendingApprovals(apEnabled);
   const integrations = useIntegrations();
 
   const erp = apEnabled && Array.isArray(integrations.data)
     ? integrations.data.find((entry) => entry.is_active)
     : undefined;
 
-  // The exception queue answers with a paged envelope in the current contract,
-  // but the shell is mounted on every route and must never assume a shape: a
-  // missing envelope means "no count to show", not a rendering failure.
-  const exceptionTotal = exceptions.data?.page?.total;
-  const approvalTotal = Array.isArray(approvals.data) ? approvals.data.length : undefined;
-
   return (
     <>
       <StitchShell
-        counts={{
-          // The rail badge marks work that needs a human: the actionable lanes,
-          // exactly as Work Queue counts them.
-          invoices: (exceptionTotal ?? 0) + (approvalTotal ?? 0) || undefined,
-          exceptions: exceptionTotal,
-        }}
-        reportingCurrency={summary.data?.currency ?? workspace?.currency}
         // Mobile header pill, worded exactly as the approved Work Queue frame
         // (`b82bcae9…`). It renders only when the workspace reports an active
         // ERP connection — the integrations contract carries `is_active` and no

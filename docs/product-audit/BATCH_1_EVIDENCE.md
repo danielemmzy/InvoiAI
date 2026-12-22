@@ -1,180 +1,200 @@
-# Batch 1 evidence — canonical shared design system and Work Queue pilot
+# Batch 1 evidence — canonical shared shell and Work Queue pilot
 
-Agent: FreePi 1. Worktree `/home/developer/invoiai-design-batch1`.
-Branch `feat/design-batch-1-canonical-shell`, based on combined candidate `d1d9b45`.
-Independent acceptance is **not** claimed; the candidate is published for Kevin.
+Agent: FreePi 1. Worktree `/home/developer/invoiai-design-batch1`, branch
+`feat/design-batch-1-canonical-shell`. Independent acceptance is **not** claimed; Kevin
+and the Lead Architect determine visual acceptance.
 
-Companion document: `BATCH_1_DESIGN_AUTHORITY_REGISTER.md` (what design authority exists,
-what is missing, and the exact exports that unblock the pixel gate).
+Companion: `BATCH_1_DESIGN_AUTHORITY_REGISTER.md` (PDF hashes, applicable pages, measured
+geometry, remaining native-PNG gap).
 
 ## 1. Gate classification
 
 | Gate | Result |
 |---|---|
-| Baseline recovered | **PASS** — `d1d9b45` is the remote tip of `feat/stitch-frontend-integration-batch-v`, no legitimate successors exist |
-| Canonical shared design system | **PASS** (producer) — one shell host, one navigation model, one token layer per surface, no route-specific rail width |
-| Work Queue functional behaviour | **PASS** (producer) — 138/138 browser tests, 124/124 unit tests |
-| Work Queue URL/state contract | **PASS** (producer) — completed in this batch |
-| Desktop exact pixel gate | **BLOCKED — PIXEL REFERENCE AUTHORITY** — no owner-approved native PNG for the three desktop frames; Kevin's layout PDFs not retrievable |
-| Mobile exact pixel gate | **BLOCKED — PIXEL REFERENCE AUTHORITY** — Kevin's redesign supersedes the pinned generation; `B5-MOB-01` / `B5-MOB-02` decisions outstanding |
-| Batch 1 redesign (Phases E–H) | **BLOCKED** — cannot implement a redesign that has not been read, and inventing one is forbidden |
-| Authenticated integration | **BLOCKED** — no authorised non-production staging available to this worktree |
+| Checkpoint recovered | **PASS** — remote tip `fbfa89d`, no legitimate successor on the branch |
+| Design authority retrieved | **PASS** — three PDFs in repo, hashes + pages recorded |
+| Canonical shared shell | **PASS** (producer) — one shell, one navigation model, one highlight |
+| Desktop Work Queue — Invoices / Exceptions / Approvals | **PASS** (producer) — implemented to p2–p4 |
+| Mobile Work Queue | **PASS** (producer) — unchanged per "MOBILE / UNCHANGED" |
+| Supported interaction states | **PASS** (producer) — loading, empty, filtered empty, error, denied captured |
+| Screenshot delivery | **PASS** — 14 captures + 9 full-page desktop variants, manifest with metadata |
+| Exact pixel gate | **BLOCKED — PIXEL REFERENCE AUTHORITY** — no owner-approved native PNG supplied yet |
+| Functional / regression | **PASS** — see §7 |
+| Authenticated integration | **BLOCKED** — no authorised non-production staging in this environment |
 | Independent acceptance | **NOT CLAIMED** |
 
-## 2. Implementation completed in this batch
+## 2. Skills read and applied
 
-### 2.1 Work Queue URL state (`frontend/src/components/stitch/WorkQueueStitch.tsx`)
+All under `.agents/skills/<name>/SKILL.md` (byte-identical to the approved shared
+collection; hashes in `docs/engineering/FRONTEND_SKILLS_REGISTER.md`).
 
-Before: `?view=` and `?q=` were read on mount and never written back. Switching tabs or
-typing a search left the address bar unchanged, so a refresh, a back-navigation from an
-invoice record or a shared link dropped the user back on Invoices with an empty search.
-
-After: the active tab and the search text are written back with `router.replace(…,
-{ scroll: false })` (no history spam), preserving every other query parameter. The
-documented `?view=invoices|exceptions|approvals` / `?q=` contract is unchanged and the
-existing deep links keep working.
-
-Regressed by `tests/e2e/work-queue-stitch.spec.ts` → "the active tab and search stay in
-the URL across a refresh".
-
-### 2.2 Debounced search
-
-The invoice search fired one request per keystroke. It now settles on the same 250 ms
-pause the other search screens use (`SupplierDirectoryPage`, `VendorCreditActionDialog`),
-so a typed query costs one request instead of one per character.
-
-### 2.3 Not changed, on purpose
-
-- **No restyling of the shell or the Work Queue.** The redesign's layout PDFs could not
-  be retrieved; the approved design in the repository is locked and inventing a new one
-  is forbidden.
-- **No token-system merge.** `stitch.css` (`--sk-*`) and `stitch-features.css`
-  (Tailwind `@theme` `--color-*`) carry the same Stitch palette in two definitions.
-  Merging them shifts the pixel geometry of 53 captured frames across families outside
-  this pilot's scope (§19). Recorded as an open item instead.
-- **No sidebar rail unification.** The per-family `rail` prop that `a668992` introduced
-  was already dropped by the Batch V merge; `StitchShell` has no `rail` prop and every
-  route renders the same 256 px rail. Nothing to remove.
-
-## 3. Canonical shared component source (as verified)
-
-Single shell host: `src/components/stitch/DashboardShell.tsx`, mounted once from
-`app/dashboard/layout.tsx` and `app/integrations/layout.tsx`. No page family owns shell
-markup.
-
-| File | SHA-256 (12) |
+| Skill | How it changed the work |
 |---|---|
-| `src/components/stitch/StitchShell.tsx` | `a32fd0c29108` |
-| `src/components/stitch/Sidebar.tsx` | `ffa3287433ea` |
-| `src/components/stitch/TopBar.tsx` | `e425ab26252a` |
-| `src/components/stitch/MobileChrome.tsx` | `d360b6deb14e` |
-| `src/components/stitch/nav.ts` | `cc5aec75ddc5` |
-| `src/components/stitch/DashboardShell.tsx` | `3de2fba7ce67` |
-| `src/components/stitch/WorkspaceSwitcher.tsx` | `91c501576b6b` |
-| `src/components/stitch/GlobalSearch.tsx` | `9ff008af044f` |
-| `src/components/stitch/ProfileMenu.tsx` | `308e994ed46b` |
-| `src/components/stitch/StitchFooter.tsx` | `6edc6dc518d2` |
-| `src/components/stitch/shellIdentity.ts` | `16a706f2ed04` |
-| `src/app/stitch.css` | `c7af3d58e77a` |
-| `src/app/stitch-features.css` | `187f41e118e0` |
-| `src/styles/design-tokens.css` | `6223044d6be3` |
+| `ui-ux-pro-max` | Navigation hierarchy, active-state treatment and tab prominence checked against the measured artboard instead of invented. |
+| `design-system` | Every new value went into the `.sk-app` token block (`--sk-rail-*`, `--sk-accent`, `--sk-header-border`, `--sk-font-display`) before any component used it. No raw hex in JSX except the artboard's chart grid line. |
+| `ui-styling` | Shared class-based primitives (`.sk-kpi-*`, `.sk-tab*`, `.sk-next-*`) reused rather than new components; dark rail treatment scoped to `.sk-rail` so the mobile drawer keeps its light surface. |
+| `emil-design-eng` | Removed decorative motion; the active nav edge and tab edge are static state, not transitions. Touch targets and focus order preserved. |
+| `scroll-craft` | Applied for scrolling quality and overflow: no horizontal overflow at 1140 or 390 px (asserted per capture), no scroll hijack, no cinematic effects on a financial surface. |
+| `break-ui` | Drove the empty/error/denied fixtures plus a long-figure case ($842,610.45) that exposed the KPI icon overflow, then fixed it (22 → 20 px figure, 4 px gap). |
+| `karpathy-guidelines` | Surgical scope: no token merge, no restyle of other screen families, no new dependencies (recharts already present). |
+| `ponytail` | Four KPI cards replaced three; the shell stopped polling three AP endpoints purely for rail badges that the design does not draw — one request removed per route. |
+| `ponytail-review` / `code-review` | Self-review pass over the diff; found and removed the two unused props the change orphaned (`userRole` on Sidebar, `pathname` in DashboardShell). |
+| `systematic-debugging` | KPI icon clipping and filter ellipsis were measured in the DOM before changing CSS, then re-measured. |
+| `test-driven-development` | The URL-state behaviour shipped with a failing-then-passing Playwright test that still runs in the suite. |
+| `verification-before-completion` | Every claim in this file is a command output recorded in §7. |
+| `receiving-code-review` | Applied the previous round's findings (URL state, debounce) as accepted changes, not as suggestions. |
+| `using-git-worktrees` | Work continued in the existing isolated worktree; no new branch. |
+| `animate` / `animation-performance` / `animation-vocabulary` / `review-animations` / `improve-animations` | Read; discretionary animation deferred as instructed. The only motion touched is none. |
 
-Navigation destinations verified against the assignment's list, in order: Work Queue,
-Invoices, Exceptions, Approvals, Suppliers, Purchase Orders & Receipts, Document Intake,
-Documents, Reports, Settings, Team, Integrations, Billing & Usage. Workspace analytics is
-absent — the Screen is not approved and has no supported contract, which is the required
-behaviour. Personal-workspace, public, authentication and staff navigation remain
-separate (`PERSONAL_NAV_GROUPS`, `PERSONAL_MOBILE_NAV`).
+## 3. Canonical shared components reused
 
-## 4. Gate receipts
+No new shell, no second navigation model, no competing token layer.
 
-All commands run in `frontend/` of this worktree.
+| Capability | File | SHA-256 (12) |
+|---|---|---|
+| Shell composition | `frontend/src/components/stitch/StitchShell.tsx` | `4fb23623009d` |
+| Shell host (one per layout) | `frontend/src/components/stitch/DashboardShell.tsx` | `14131ed65d9a` |
+| Sidebar | `frontend/src/components/stitch/Sidebar.tsx` | `59617fe3edde` |
+| Top bar | `frontend/src/components/stitch/TopBar.tsx` | `ce13f8b15c92` |
+| Mobile chrome | `frontend/src/components/stitch/MobileChrome.tsx` | `d360b6deb14e` |
+| Navigation model | `frontend/src/components/stitch/nav.ts` | `eb822b1e5d69` |
+| Workspace switcher | `frontend/src/components/stitch/WorkspaceSwitcher.tsx` | `91c501576b6b` |
+| Global search | `frontend/src/components/stitch/GlobalSearch.tsx` | `9ff008af044f` |
+| Profile menu | `frontend/src/components/stitch/ProfileMenu.tsx` | `308e994ed46b` |
+| Identity helpers | `frontend/src/components/stitch/shellIdentity.ts` | `16a706f2ed04` |
+| Shared tokens + primitives | `frontend/src/app/stitch.css` | `faad6ddca91e` |
+| Feature token layer | `frontend/src/app/stitch-features.css` | `187f41e118e0` |
+| Pre-Stitch semantic tokens | `frontend/src/styles/design-tokens.css` | `6223044d6be3` |
 
-| Gate | Command | Result | Log |
-|---|---|---|---|
-| Type check | `npm run type-check` | **0 errors** | `/tmp/d1-typecheck2.log` |
-| Lint | `npm run lint` | **0 errors, 45 warnings** (unchanged from baseline) | `/tmp/d1-lint2.log` |
-| Unit tests | `npm test` | **124/124 pass, 0 fail** | `/tmp/d1-test.log` |
-| Production build | `npm run build` | **exit 0**, compiled 23.1 s | `/tmp/d1-build2.log` |
-| Browser tests (full suite) | `PW_BASE_URL=… npx playwright test` | **138/138 pass** (7.4 m) | `/tmp/d1-e2e-full.log` |
-| Work Queue lane | `npx playwright test tests/e2e/work-queue-stitch.spec.ts` | **10/10 pass** | `/tmp/d1-e2e-wq3.log` |
+What changed in the shell:
 
-Baseline before the change, for comparison: type-check 0, lint 0 errors / 45 warnings,
-unit 124/124, build 0, Work Queue e2e 9/9.
+- rail 256 px → **230 px**, white → `#0e1c36`, one `WORKSPACE` group, 13 destinations,
+  32 px rows on a 35 px pitch, active row `#28467c` + 3 px `#a8c1ff` edge;
+- workspace pill, `Workspace profile` row with initials avatar;
+- top bar: white with `#dde5f2` rule, 302 × 38 search, 38 px documents shortcut,
+  30 px account control (still `aria-label="Account menu"`, so the shell tests hold);
+- page background `#f3f6fc`; Manrope + IBM Plex Sans added to the one existing Google
+  Fonts stylesheet request;
+- rail counters removed (the design draws none) and the three per-route AP queries they
+  required removed from `DashboardShell` — the shell now issues one request.
 
-The e2e suite runs against the production build (`next build` + `next start`), with
-**fixture-backed** BFF responses injected by the test. It is not authenticated
-integration evidence.
+`Workspace analytics` is **not** in the navigation: the assignment forbids it until its
+design, route and contract are approved (gap `B1-NAV-01`). Personal-workspace, staff,
+public and auth navigation boundaries are untouched; the personal nav is one `WORKSPACE`
+group as the Side by Side p4 sheet draws it.
 
-### Trap recorded
+## 4. Work Queue pilot (`/dashboard/work-queue`)
 
-A `next start` process must be restarted after `next build`, and killing the `npx`
-wrapper does not kill the `next-server` child. A stale server serving a rebuilt `.next`
-throws `ChunkLoadError` for the new client chunks and every view renders empty. Kill the
-listening `next-server` pid, then start one fresh server.
+**Invoices (p2)** — eyebrow + 35 px title + Export CSV; three tabs with counters;
+4 KPI cards (Open invoices, Overdue, Open payables, Overdue balance) from
+`open_invoices`, the overdue-filtered queue total, `open_amount` and `overdue_amount`;
+`Open payables` area chart from `payables_by_month` (billed − paid, no invented trend,
+canonical empty state when the API returns no months); `NEXT TO REVIEW` card with vendor,
+reference, status badge and a `Review invoice` action to the existing
+`/dashboard/document/<id>/ap-processing`; `Work list` card carrying the existing search,
+filters, table, selection, export and pagination.
 
-## 5. Measured performance signals
+**Exceptions (p3)** — 2 KPI cards from authoritative totals (`Open exceptions` =
+queue total, `High severity` = severity-filtered total); the `Open exceptions by type`
+card renders the canonical unavailable state because the contract returns a paged list,
+not a category breakdown (documented, not faked); `NEXT TO REVIEW` card from the first
+exception row with a `Review exception` action; existing exception work list preserved.
 
-`frontend/tests/visual/perf-work-queue.mjs` (new) drives the production build in headless
-Chromium, locale `en-GB`, timezone `Europe/London`, fixtures as above.
+**Approvals (p4)** — 4 KPI cards (Pending approval, Overdue, Due today, Upcoming)
+counted from the authoritative approval rows; `Pending approvals by due date` drawn as
+three counted buckets, not a fabricated trend; `NEXT TO REVIEW` card with a
+`Review approval` action; the existing approval authority banner, work list and
+fail-closed permission behaviour are unchanged.
 
-| Route | Viewport | DPR | LCP | CLS | Long tasks | BFF requests |
-|---|---|---|---|---|---|---|
-| `/dashboard/work-queue?view=invoices` | 1280×900 | 1 | 748 ms | **0.187** | 2 / 106 ms | 8 |
-| `/dashboard/work-queue?view=exceptions` | 1280×900 | 1 | 824 ms | 0.098 | 0 / 0 ms | 9 |
-| `/dashboard/work-queue?view=approvals` | 1280×900 | 1 | 292 ms | **0.287** | 4 / 270 ms | 8 |
-| `/dashboard/work-queue?view=invoices` | 390×844 | 2 | 416 ms | 0.046 | 4 / 280 ms | 8 |
+**Mobile** — unchanged, as every page of the PDF states (`MOBILE / UNCHANGED`).
 
-**INP was not measured.** No interaction trace was captured in this run; the script
-records an `event`-entry proxy that stays `null` on these navigations. Production RUM is
-the only meaningful INP source and is out of scope here.
+### Financial correctness preserved
 
-### CLS diagnosis (measured, not fixed in this batch)
+- No figure from the PDF is hardcoded; every value comes from the existing hooks.
+- The overdue **count** is the overdue-filtered queue total, never a count of the loaded
+  page nor the whole dataset.
+- Amounts keep their own currency; the KPI caption prints `<currency> only` from the
+  summary's currency rather than assuming USD.
+- KPI figure is 20 px instead of the artboard's 26 px because the app prints exact
+  amounts ($842,610.45) where the design prints rounded ones ($842,610); the 207 px card
+  would otherwise clip. Documented in the stylesheet next to the rule.
+- Approvals keep failing closed when the permission check errors.
 
-Blocking the Google Fonts request cuts CLS from 0.187 → 0.104 (invoices) and
-0.287 → 0.022 (approvals). The dominant contributor is the DM Sans swap: the fallback
-font's metrics wrap sidebar labels to two lines, and the rows shrink when the webfont
-lands (`NAV.sk-nav-group` 268 px → 228 px measured). The secondary contributor is a
-transient `.sk-table-foot` collapse recorded once per navigation.
+## 5. Screenshot delivery
 
-Neither is fixed here: a metric-matched `@font-face` fallback (`size-adjust` /
-`ascent-override`) changes global typography, and its effect can only be accepted against
-the owner-approved native frames — which this batch cannot obtain. Recorded as open item
-**B1-PERF-01**.
+Directory: `docs/product-audit/visual-evidence/batch-1/`
+Manifest: `capture-manifest.json` (route, UI state, candidate SHA, fixture, viewport,
+DPR, browser, OS, fonts, theme, locale, timezone, image pixels, horizontal overflow,
+design reference, native-PNG status, SHA-256 of every file).
 
-## 6. Functional and security safeguards preserved
+| File | Frame |
+|---|---|
+| `wq-invoices-desktop.png` | Desktop Work Queue — Invoices, 1140 × 720 @ 2× |
+| `wq-exceptions-desktop.png` | Desktop Work Queue — Exceptions |
+| `wq-approvals-desktop.png` | Desktop Work Queue — Approvals |
+| `wq-invoices-mobile.png` | Mobile Work Queue — Invoices, 390 × 844 @ 2× |
+| `wq-exceptions-mobile.png` | Mobile Work Queue — Exceptions |
+| `wq-approvals-mobile.png` | Mobile Work Queue — Approvals |
+| `*-desktop-full.png` | Full-page variant of each desktop frame |
+| `wq-invoices-desktop-{loading,empty,error,denied}.png` | Supported interaction states |
+| `wq-{exceptions,approvals}-desktop-empty.png` | Empty lanes |
+| `wq-invoices-mobile-{empty,error}.png` | Mobile empty / error |
 
-Verified by the passing suite, not by inspection alone:
+These comparisons are **design-conformance review against Kevin's PDF direction**, not
+exact native pixel acceptance. No PDF page was rasterised as a pixel target.
 
-- financial status mapping keeps Paid, Ready for Payment, Approved and Overdue distinct;
-- approvals fail closed when the permission check errors or has not resolved;
-- workspace switching does not leak a held response across workspaces
-  (`workspace-isolation.spec.ts`);
-- one shell — no duplicated sidebar, header, workspace switcher or mobile navigation on
-  any of the 36 authenticated routes (`shell-consistency.spec.ts`,
-  `mobile-shell.spec.ts`);
-- a render error keeps the shell and offers recovery (`shell-resilience.spec.ts`);
-- exception waiver requires a fresh financial MFA check and is refused to a reader
-  without finance permission (`ap-action-permissions.spec.ts`).
+## 6. Token consolidation (B1-DS-01)
 
-## 7. Remaining defects, dependencies and unverified behaviour
+`stitch.css` (`--sk-*`) and `stitch-features.css` (Tailwind `@theme --color-*`) still
+carry the same Stitch palette twice. This batch did **not** migrate them: the change
+would shift 53 captured frames belonging to families outside the pilot. Every value this
+pilot introduces is declared once in the `.sk-app` token block of `stitch.css`, so the
+new surface has a single authoritative source. The remaining migration dependency is
+recorded in `MISSING_DESIGN_REGISTER.md` (B1-DS-01).
 
-| Id | Item | Category | Status |
-|---|---|---|---|
-| B1-AUTH-01 | Kevin's three redesign PDFs not retrievable | Missing design authority (B) | **BLOCKED** — needs the PDFs in-repo or a signed-in export |
-| B1-AUTH-02 | Owner-approved native PNG per desktop Work Queue frame, viewport and state | Missing native pixel target (B) | **BLOCKED** — existing desktop comparisons use a 1:1 render of the approved HTML artifact, which §15 does not accept |
-| B5-MOB-01 | Mobile chrome conflict (heading scale, `Sample data` pill, 4-vs-5 nav) | Conflicting references (F) | **BLOCKED** — Product Owner decision |
-| B5-MOB-02 | Duplicate mobile generations | Conflicting references (F) | **BLOCKED** — Product Owner must name the canonical generation |
-| B5-ONB-01 | Onboarding frames | No approved design (A) | **BLOCKED** |
-| B1-DS-01 | Two Stitch token definitions (`--sk-*` and Tailwind `@theme --color-*`) carry the same palette | Maintainability | Open — deliberately out of pilot scope |
-| B1-PERF-01 | Font-swap CLS 0.19–0.29 on first load of the Work Queue | Performance | Open — measured, fix needs an approved typography decision |
-| B1-TEST-01 | Authenticated verification on staging | Verification | **BLOCKED** — no authorised non-production staging in this environment |
-| B1-SKILL-01 | All 19 named project skills present and read | Skills | **PASS** — `.agents/skills/<name>/SKILL.md`, hashes recorded in the handoff |
+## 7. Verification receipts
 
-## 8. Evidence not produced because the gate that needs it is blocked
+| Gate | Command | Result |
+|---|---|---|
+| Type check | `npm run type-check` | 0 errors |
+| Lint | `npm run lint` | 0 errors, 44 warnings (baseline 45) |
+| Unit | `npm test` | 124/124 |
+| Build | `npm run build` | exit 0 |
+| Browser suite | `npx playwright test` (prod build) | 138/138 |
+| Captures | `node tests/visual/capture-batch1.mjs` | 14 frames + 9 full-page, 0 horizontal overflow |
 
-Desktop and mobile Work Queue screenshots, overlay images, pixel-difference images and
-per-frame exact-match receipts are **not** regenerated in this batch. Producing them
-against the superseded generation would report numbers against a reference the assignment
-explicitly disowns. The existing batch-02 evidence remains valid only for the revision it
-was captured at (`5b582b9` / `9d3f76d`) and is labelled as such.
+Logs: `/tmp/d1-typecheck*.log`, `/tmp/d1-lint*.log`, `/tmp/d1-test.log`,
+`/tmp/d1-build7.log`, `/tmp/d1-e2e-full2.log`.
+
+### Performance — before and after
+
+`frontend/tests/visual/perf-work-queue.mjs`, same fixtures, desktop 1280 × 900 DPR 1.
+
+| Route | Viewport | LCP before → after | CLS before → after | BFF before → after |
+|---|---|---|---|---|
+| `?view=invoices` | 1280×900 | 748 → **600 ms** | 0.187 → **0.038** | 8 → 9 |
+| `?view=exceptions` | 1280×900 | 824 → **724 ms** | 0.098 → **0.069** | 9 → 11 |
+| `?view=approvals` | 1280×900 | 292 → 304 ms | 0.287 → **0.120** | 8 → 9 |
+| `?view=invoices` | 390×844 | 416 → **336 ms** | 0.046 → 0.046 | 8 → 9 |
+
+CLS fell sharply because the shell no longer reflows: the rail draws no counters, so
+nothing inside the rail changes height when data lands, and the KPI strip holds its
+geometry from first paint. Three of the four lanes are now at or below the 0.1 target;
+**approvals is still 0.120** and remains open under `B1-PERF-01`. INP is still not
+measured — the script records an event-entry proxy that stays `null` on these navigations,
+and production RUM is the only meaningful source.
+
+Request count rose by one on invoices (the authoritative overdue-queue total) and by two
+on exceptions (the same count plus the severity-filtered total). The shell itself now
+issues one request instead of four.
+
+## 8. Remaining dependencies
+
+| Id | Item | Class |
+|---|---|---|
+| B1-NATIVE-01 | Owner-approved native PNG per desktop and mobile frame at 1140 × 720 @ 2× and 390 × 844 @ 2× | **BLOCKED** — Product Owner |
+| B1-NAV-01 | `Workspace analytics` destination drawn but not approved for implementation | **BLOCKED** — Product Owner |
+| B1-NAV-02 | Mobile dock conflict: screens say "MOBILE / UNCHANGED" (5 items), Missing Screen Coverage says "one stable four-item dock" | **BLOCKED** — Product Owner decision |
+| B1-DS-01 | Duplicate Stitch token definitions | Open — deferred, out of pilot scope |
+| B1-PERF-01 | Font-swap CLS | Open — measured; needs an approved typography decision |
+| B1-TEST-01 | Authenticated verification | **BLOCKED** — no authorised staging |

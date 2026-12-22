@@ -20,38 +20,26 @@
 export type NavItem = { label: string; href: string; icon: string; count?: number; tone?: "error" | "warning" };
 export type NavGroup = { heading: string; items: NavItem[] };
 
+/**
+ * Kevin's Desktop Navigation Side by Side revision: one WORKSPACE group, one
+ * order, one label per destination. `Workspace analytics` is drawn in the
+ * design but is deliberately absent here: the assignment forbids introducing
+ * the destination until its design, route and contract are approved.
+ */
 export const NAV_GROUPS: NavGroup[] = [
   {
-    heading: "AP workflow",
+    heading: "Workspace",
     items: [
       { label: "Work Queue", href: "/dashboard/work-queue", icon: "assignment_late" },
       { label: "Invoices", href: "/dashboard/ap", icon: "receipt_long" },
       { label: "Exceptions", href: "/dashboard/ap/exceptions", icon: "rule" },
       { label: "Approvals", href: "/dashboard/approvals", icon: "verified" },
-    ],
-  },
-  {
-    heading: "Operations",
-    items: [
       { label: "Suppliers", href: "/dashboard/vendors", icon: "domain" },
       { label: "Purchase Orders & Receipts", href: "/dashboard/purchase-orders", icon: "shopping_bag" },
-      // FreePi 2 owns the intake and document-processing surfaces. They are
-      // listed here so the shared shell keeps every reachable route reachable:
-      // dropping a destination in the name of consistency would be a
-      // discoverability regression, not a visual one. Reported as a deviation
-      // from the Work Queue frame in
-      // docs/engineering/BATCH_U_SHELL_MIGRATION_REGISTER.md.
       { label: "Document Intake", href: "/dashboard/upload", icon: "upload_file" },
       { label: "Documents", href: "/dashboard/history", icon: "folder_open" },
       { label: "Reports", href: "/dashboard/insights", icon: "bar_chart" },
-    ],
-  },
-  {
-    heading: "Administration",
-    items: [
       { label: "Settings", href: "/dashboard/settings", icon: "settings" },
-      // Every approved Administration sidebar in the Team frames (`3a22831e…`,
-      // `9ebbbbb5…`, `80ded284…`, `f5eb939c…`) lists Team beside Settings.
       { label: "Team", href: "/dashboard/settings/organization-access", icon: "group" },
       { label: "Integrations", href: "/integrations", icon: "sync_alt" },
       { label: "Billing & Usage", href: "/dashboard/billing", icon: "credit_card" },
@@ -66,7 +54,7 @@ export const NAV_GROUPS: NavGroup[] = [
  */
 export const PERSONAL_NAV_GROUPS: NavGroup[] = [
   {
-    heading: "Personal",
+    heading: "Workspace",
     items: [
       { label: "Overview", href: "/dashboard/personal", icon: "dashboard" },
       { label: "Income", href: "/dashboard/personal/income", icon: "south_west" },
@@ -75,11 +63,6 @@ export const PERSONAL_NAV_GROUPS: NavGroup[] = [
       { label: "Bills", href: "/dashboard/personal/bills", icon: "calendar_month" },
       { label: "Goals", href: "/dashboard/personal/goals", icon: "flag" },
       { label: "Accounts", href: "/dashboard/personal/accounts", icon: "account_balance_wallet" },
-    ],
-  },
-  {
-    heading: "Administration",
-    items: [
       { label: "Settings", href: "/dashboard/settings", icon: "settings" },
       { label: "Billing & Usage", href: "/dashboard/billing", icon: "credit_card" },
     ],

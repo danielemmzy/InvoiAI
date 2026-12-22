@@ -5,22 +5,26 @@
 > Read `docs/product-audit/BATCH_1_DESIGN_AUTHORITY_REGISTER.md` and
 > `docs/product-audit/BATCH_1_EVIDENCE.md` before touching anything here.
 >
-> State: **design authority BLOCKED** — Kevin's three redesign PDFs
-> (`InvoiAI - Consistent Customer Desktop.pdf`, `InvoiAI - Desktop Navigation Side by
-> Side.pdf`, `InvoiAI - Missing Screen Coverage.pdf`) live in a ChatGPT space that
-> requires a session this environment does not have, and there is no owner-approved
-> native PNG for the three desktop Work Queue frames. Inventing a replacement design is
-> forbidden, so the shell and the Work Queue were **not** restyled.
+> State: **design authority recovered.** Kevin's three PDFs are in
+> `docs/product-audit/design-authority/batch-1/` with SHA-256 hashes and applicable pages
+> recorded in `BATCH_1_DESIGN_AUTHORITY_REGISTER.md`. Desktop shell and the Work Queue
+> pilot are implemented to Consistent Customer Desktop p2–p4 and Desktop Navigation
+> Side by Side p1.
 >
-> Delivered: baseline recovered (no descendants of `d1d9b45`), canonical shell/nav/token
-> single-source-of-truth verified, Work Queue `?view=` / `?q=` written back to the URL,
-> invoice search debounced 250 ms, full regression evidence (type-check 0, lint 0 errors,
-> unit 124/124, `next build` 0, Playwright 138/138), measured LCP/CLS with two diagnosed
-> CLS contributors.
+> Delivered: 230px navy rail, one WORKSPACE navigation group (13 approved destinations),
+> 64px top bar, Workspace profile row, Work Queue Invoices/Exceptions/Approvals with
+> eyebrow + 35px title, counter tabs, 4-up KPI strip, Open payables chart, NEXT TO REVIEW
+> card and preserved work list; Work Queue URL state and 250ms search debounce from
+> `fbfa89d` retained. 14 captures + 9 full-page variants in
+> `docs/product-audit/visual-evidence/batch-1/` with `capture-manifest.json`.
 >
-> Next action when the authority arrives: build the reference manifest (route, state,
-> viewport, DPR, PNG SHA-256, PDF revision and page) and run the exact frame-to-frame/
-> pixel-to-pixel gate in §15.
+> Still BLOCKED: B1-NATIVE-01 (no owner-approved native PNG for exact pixel acceptance),
+> B1-NAV-01 (Workspace analytics destination not approved for implementation), B1-NAV-02
+> (mobile dock 4 vs 5 — Product Owner decision), B1-TEST-01 (no authorised staging).
+>
+> Next action: when the Product Owner supplies native PNGs at 1140×720 @2× and
+> 390×844 @2×, run the §15 exact comparison against the already-captured application
+> frames; otherwise hand this candidate to Kevin for design-conformance review.
 
 ---
 

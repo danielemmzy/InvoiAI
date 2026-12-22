@@ -14,7 +14,7 @@
 .sk-app {
   /* surfaces */
   --sk-surface-white: #ffffff;
-  --sk-page-bg: #f7f9ff;
+  --sk-page-bg: #f3f6fc;
   --sk-surface-container-low: #f3f2ff;
   --sk-surface-container: #ececff;
   --sk-surface-container-high: #e5e6ff;
@@ -57,9 +57,29 @@
   --sk-r-xl: 12px;
   --sk-r-full: 9999px;
 
-  /* canonical sidebar rail — one responsive shell width for the whole
-     application (Work Queue design system). */
-  --sk-rail-w: 256px;
+  /* desktop navigation revision — Kevin's Consistent Customer Desktop p2–4
+     and Desktop Navigation Side by Side, measured on the 1140×720 artboard.
+     One rail width, one header height, one highlight for the whole app. */
+  --sk-rail-w: 230px;
+  --sk-rail-bg: #0e1c36;
+  --sk-rail-ink: #dce6f8;
+  --sk-rail-label: #b7c6e3;
+  --sk-rail-active: #28467c;
+  --sk-rail-active-edge: #a8c1ff;
+  --sk-rail-pill: #1a3159;
+  --sk-rail-avatar: #395589;
+  --sk-ink-strong: #142643;
+  --sk-ink-value: #101a36;
+  --sk-muted: #546484;
+  --sk-muted-2: #506481;
+  --sk-accent: #234edc;
+  --sk-header-border: #dde5f2;
+  --sk-field-bg: #f4f6fb;
+  --sk-field-border: #dee6f3;
+  /* screen-reading font: Manrope sets headings and figures, DM Sans the UI,
+     IBM Plex Sans the tab and metric counters. */
+  --sk-font-display: "Manrope", "DM Sans", sans-serif;
+  --sk-font-mono-num: "IBM Plex Sans", "DM Sans", sans-serif;
 
   /* spacing */
   --sk-xs: 4px;
@@ -130,28 +150,35 @@
   top: 0;
   height: 100vh;
   width: var(--sk-rail-w);
-  background: var(--sk-surface-white);
-  box-shadow: var(--sk-shadow-rail);
+  background: var(--sk-rail-bg);
   z-index: 50;
   display: flex;
   flex-direction: column;
 }
-.sk-rail-head { padding: var(--sk-md) var(--sk-md) var(--sk-sm); }
-.sk-brand { display: flex; align-items: center; gap: var(--sk-sm); height: 36px; }
+.sk-rail-head { padding: 18px 12px 0; }
+.sk-brand { display: flex; align-items: center; gap: 10px; height: 31px; padding-left: 8px; }
 .sk-brand-mark {
-  width: 36px;
-  height: 36px;
+  width: 31px;
+  height: 31px;
   border-radius: var(--sk-r-lg);
-  background: var(--sk-primary-container);
+  background: var(--sk-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--sk-on-primary);
 }
-.sk-brand-text { display: flex; flex-direction: column; }
-.sk-brand-name { font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
-.sk-brand-sub { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; font-weight: 600; color: var(--sk-text-secondary); text-transform: uppercase; }
+.sk-brand-mark .sk-i { font-size: 17px; }
+.sk-brand-name {
+  font-family: var(--sk-font-display);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
 
+/* The workspace control is a dark pill in the rail and a light card in the
+   mobile drawer, so the dark treatment is scoped to the rail. */
 .sk-workspace {
   margin-top: var(--sk-md);
   padding: var(--sk-sm);
@@ -165,8 +192,38 @@
 .sk-workspace-text { display: flex; flex-direction: column; min-width: 0; }
 .sk-workspace-name { font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sk-workspace-entity { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); }
+.sk-rail .sk-workspace {
+  margin-top: 19px;
+  height: 43px;
+  padding: 0 12px;
+  border-radius: var(--sk-r-xl);
+  background: var(--sk-rail-pill);
+  border: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.sk-rail .sk-workspace::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--sk-r-full);
+  background: var(--sk-accent);
+  flex-shrink: 0;
+}
+.sk-rail .sk-workspace-text { flex: 1; flex-direction: row; align-items: center; }
+.sk-rail .sk-workspace-name {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.sk-rail .sk-workspace-entity { display: none; }
+.sk-rail .sk-workspace .sk-i { color: #a9c2ff; font-size: 18px; }
 
 .sk-rail-nav { flex: 1; overflow-y: auto; padding: var(--sk-xs) var(--sk-sm); display: flex; flex-direction: column; }
+.sk-rail .sk-rail-nav { padding: 0 10px 12px; }
 .sk-nav-group { display: flex; flex-direction: column; gap: var(--sk-xs); }
 .sk-nav-group + .sk-nav-group { margin-top: var(--sk-xs); }
 .sk-nav-label { padding: var(--sk-xs) var(--sk-sm) 4px; display: block; }
@@ -191,6 +248,52 @@
 }
 .sk-nav-item--active:hover { background: var(--sk-surface-container); }
 
+/* Rail navigation rows: 32px tall on a 35px pitch, 11px label, a 3px active
+   edge — the one highlight that changes between routes. */
+.sk-rail .sk-nav-group { gap: 3px; }
+.sk-rail .sk-nav-label { padding: 20px 9px 5px; }
+.sk-rail .sk-nav-label .sk-label-sm {
+  font-family: var(--sk-font-display);
+  font-size: 10px;
+  line-height: 12px;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+  color: var(--sk-rail-label);
+  text-transform: uppercase;
+}
+.sk-rail .sk-nav-item {
+  position: relative;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: var(--sk-r);
+  color: var(--sk-rail-ink);
+  font-family: var(--sk-font-display);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.sk-rail .sk-nav-item:hover { background: rgba(255, 255, 255, 0.06); }
+.sk-rail .sk-nav-item-inner { gap: 8px; min-width: 0; }
+.sk-rail .sk-nav-item-inner > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-rail .sk-nav-item .sk-i { font-size: 17px; color: #9fb3d6; }
+.sk-rail .sk-nav-item--active {
+  background: var(--sk-rail-active);
+  color: #ffffff;
+  font-weight: 700;
+}
+.sk-rail .sk-nav-item--active:hover { background: var(--sk-rail-active); }
+.sk-rail .sk-nav-item--active .sk-i { color: #ffffff; }
+.sk-rail .sk-nav-item--active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 3px;
+  height: 20px;
+  border-radius: 0 2px 2px 0;
+  background: var(--sk-rail-active-edge);
+}
+
 .sk-count {
   border-radius: var(--sk-r-full);
   padding: 2px 8px;
@@ -207,6 +310,31 @@
 .sk-rail-user {
   padding: var(--sk-md);
   background: var(--sk-surface-white);
+}
+.sk-rail .sk-rail-user {
+  background: transparent;
+  padding: 0 10px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 14px;
+}
+.sk-rail .sk-user-card { padding: 0 0 0 8px; gap: 6px; }
+.sk-rail .sk-user-card:hover { background: transparent; }
+.sk-rail .sk-avatar {
+  width: 28px;
+  height: 28px;
+  background: var(--sk-rail-avatar);
+  color: #ffffff;
+  font-family: var(--sk-font-display);
+  font-size: 9px;
+  line-height: 12px;
+  font-weight: 700;
+}
+.sk-rail .sk-user-name {
+  font-family: var(--sk-font-display);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  color: #d6e2f6;
 }
 .sk-user-card {
   display: flex;
@@ -249,42 +377,71 @@
   left: var(--sk-rail-w);
   right: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
-  box-shadow: var(--sk-shadow-head);
-  border-bottom: 1px solid var(--sk-border-subtle);
+  background: var(--sk-surface-white);
+  border-bottom: 1px solid var(--sk-header-border);
 }
 .sk-topbar-inner {
   height: 64px;
   width: 100%;
-  padding: 0 var(--sk-lg);
+  padding: 0 20px 0 23px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sk-md);
 }
-.sk-search { flex: 1; max-width: 576px; position: relative; display: flex; align-items: center; }
+.sk-topbar-action {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--sk-r-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sk-field-bg);
+  border: 1px solid var(--sk-field-border);
+  color: var(--sk-accent);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.sk-topbar-action:hover { background: #eaf0ff; }
+.sk-topbar-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--sk-r-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e7eeff;
+  color: var(--sk-accent);
+  border: 0;
+  cursor: pointer;
+  font-family: var(--sk-font-display);
+  font-size: 9px;
+  line-height: 12px;
+  font-weight: 700;
+}
+.sk-search { flex: 1; max-width: 302px; position: relative; display: flex; align-items: center; }
 .sk-search .sk-i {
   position: absolute;
-  left: 12px;
-  color: var(--sk-text-secondary);
+  left: 15px;
+  color: var(--sk-muted-2);
+  font-size: 17px;
   pointer-events: none;
 }
 .sk-search input {
   width: 100%;
-  height: 40px;
-  padding: 0 40px 0 40px;
-  background: var(--sk-surface-container-low);
-  color: var(--sk-on-surface);
+  height: 38px;
+  padding: 0 14px 0 38px;
+  background: var(--sk-field-bg);
+  color: var(--sk-ink-strong);
   font-family: inherit;
-  font-size: 14px;
-  line-height: 20px;
-  border: 1px solid transparent;
+  font-size: 12px;
+  line-height: 16px;
+  border: 1px solid var(--sk-field-border);
   border-radius: var(--sk-r-lg);
   outline: none;
 }
-.sk-search input::placeholder { color: var(--sk-text-secondary); }
-.sk-search input:focus { border-color: var(--sk-border-strong); background: var(--sk-surface-white); }
+.sk-search input::placeholder { color: var(--sk-muted-2); }
+.sk-search input:focus { border-color: var(--sk-accent); background: var(--sk-surface-white); }
 .sk-kbd {
   position: absolute;
   right: 12px;
@@ -298,7 +455,7 @@
   padding: 1px 4px;
   pointer-events: none;
 }
-.sk-topbar-right { display: flex; align-items: center; gap: var(--sk-md); }
+.sk-topbar-right { display: flex; align-items: center; gap: 14px; }
 .sk-meta-pill {
   display: flex;
   align-items: center;
@@ -369,7 +526,7 @@
    padding under the fixed top bar; the shared canvas has no top padding so the
    settings and billing frames can supply their own 32px. */
 @media (min-width: 1024px) {
-  .sk-canvas--wq { padding-top: 24px; }
+  .sk-canvas--wq { padding-top: 12px; }
 }
 
 /* page head */
@@ -533,11 +690,11 @@
   padding: var(--sk-md);
   box-shadow: var(--sk-shadow-sm);
 }
-.sk-filters { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sk-sm); }
+.sk-filters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sk-sm); }
 .sk-field { position: relative; display: flex; align-items: center; }
-.sk-field--search { grid-column: span 4; }
-.sk-field--select { grid-column: span 2; }
-.sk-field--pair { grid-column: span 2; display: flex; align-items: center; gap: var(--sk-xs); }
+.sk-field--search { grid-column: span 2; }
+.sk-field--select { grid-column: span 1; }
+.sk-field--pair { grid-column: span 1; display: flex; align-items: center; gap: var(--sk-xs); }
 .sk-field--search > .sk-i { position: absolute; left: 12px; color: var(--sk-text-secondary); pointer-events: none; }
 .sk-field input,
 .sk-field select {
@@ -1484,3 +1641,216 @@
 .sk-footer-links { display: flex; align-items: center; gap: 16px; }
 .sk-footer-links a { font-size: 12px; line-height: 16px; color: var(--sk-text-secondary); text-decoration: none; }
 .sk-footer-links a:hover { color: var(--sk-primary); }
+
+/* ─────────────────────────────────────────────────────────────
+   DESKTOP NAVIGATION REVISION — Work Queue page surface
+   Kevin's Consistent Customer Desktop p2–4, measured on the 1140×720
+   artboard. Page-level only: the shell tokens above are shared, these
+   classes belong to the Work Queue pilot.
+   ───────────────────────────────────────────────────────────── */
+.sk-eyebrow {
+  font-family: var(--sk-font-display);
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sk-accent);
+}
+.sk-wq-title {
+  font-family: var(--sk-font-display);
+  font-size: 35px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--sk-ink-strong);
+  margin: 0;
+}
+
+/* Tabs: one pill per destination with a 3px active edge and a counter. */
+.sk-tabs {
+  background: var(--sk-surface-white);
+  border: 1px solid var(--sk-header-border);
+  border-radius: var(--sk-r-lg);
+  padding: 3px;
+  min-height: 46px;
+}
+.sk-tab-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.sk-tabs-note { display: none; }
+.sk-tab {
+  position: relative;
+  height: 40px;
+  border-radius: var(--sk-r);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 9px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--sk-font-display);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--sk-ink-strong);
+}
+.sk-tab--active { background: #eaf0ff; color: var(--sk-accent); }
+.sk-tab--active::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sk-accent);
+}
+.sk-tab-count {
+  margin-left: auto;
+  min-width: 31px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--sk-r-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f6fb;
+  color: var(--sk-muted-2);
+  font-family: var(--sk-font-mono-num);
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 700;
+}
+.sk-tab--active .sk-tab-count { background: #dce7ff; color: var(--sk-accent); }
+
+/* KPI strip: four equal cards. */
+.sk-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sk-kpis > .sk-card { padding: 14px 12px; border-radius: var(--sk-r-lg); }
+.sk-kpis .sk-kpi-top { gap: 4px; }
+.sk-kpis .sk-amount-lg { white-space: nowrap; }
+.sk-kpi-label { font-size: 11px; line-height: 14px; font-weight: 700; color: var(--sk-muted); }
+.sk-kpi-value .sk-amount-lg {
+  font-family: var(--sk-font-display);
+  /* 22px, not the artboard's 26px: the design prints whole-dollar figures
+     ($842,610) and this app prints the exact amount ($842,610.45), which
+     would otherwise clip inside the same 207px card. */
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--sk-ink-value);
+}
+.sk-kpi-foot { font-size: 10px; line-height: 14px; color: var(--sk-muted); }
+
+/* Open payables chart + NEXT TO REVIEW row. */
+.sk-wq-row { display: grid; grid-template-columns: minmax(0, 553fr) minmax(0, 297fr); gap: 12px; }
+.sk-chart-card { border-radius: var(--sk-r-lg); padding: 14px 16px; }
+.sk-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sk-chart-title { font-family: var(--sk-font-display); font-size: 15px; line-height: 20px; font-weight: 700; color: var(--sk-ink-value); }
+.sk-chart-legend { display: flex; align-items: center; gap: 6px; font-size: 9px; line-height: 12px; font-weight: 700; color: var(--sk-muted); }
+.sk-chart-legend::before { content: ""; width: 6px; height: 6px; border-radius: var(--sk-r-full); background: var(--sk-accent); }
+.sk-chart-period {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--sk-r);
+  background: #f6f7fb;
+  border: 0;
+  font-family: var(--sk-font-display);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--sk-muted);
+}
+.sk-chart-body { margin-top: 8px; height: 103px; }
+
+.sk-next-card {
+  border-radius: var(--sk-r-lg);
+  background: #10234b;
+  padding: 13px 16px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sk-next-label { font-family: var(--sk-font-display); font-size: 10px; line-height: 12px; font-weight: 700; letter-spacing: 0.08em; color: #a9c2ff; }
+.sk-next-vendor { font-family: var(--sk-font-display); font-size: 20px; line-height: 24px; font-weight: 700; color: #ffffff; }
+.sk-next-ref { font-family: var(--sk-font-display); font-size: 13px; line-height: 16px; font-weight: 700; color: #d4e2ff; }
+.sk-next-badge {
+  align-self: flex-start;
+  height: 23px;
+  padding: 0 10px;
+  border-radius: var(--sk-r-full);
+  display: inline-flex;
+  align-items: center;
+  background: #fdebf0;
+  color: #a32843;
+  font-family: var(--sk-font-display);
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 700;
+}
+.sk-next-action {
+  margin-top: auto;
+  align-self: flex-start;
+  height: 45px;
+  padding: 0 22px;
+  border-radius: var(--sk-r-xl);
+  background: #e6edff;
+  color: var(--sk-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--sk-font-display);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+}
+.sk-next-action:hover { background: #d8e4ff; }
+.sk-next-empty { font-family: var(--sk-font-display); font-size: 13px; line-height: 18px; color: #a9c2ff; }
+
+/* Work list card heading. */
+.sk-worklist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 0;
+}
+.sk-worklist-title { font-family: var(--sk-font-display); font-size: 14px; line-height: 18px; font-weight: 700; color: var(--sk-ink-value); }
+
+@media (max-width: 1023px) {
+  .sk-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sk-wq-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+.sk-chart-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 12px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--sk-muted);
+}
+
+/* Pending approvals by due date — three counted buckets, no invented trend. */
+.sk-buckets { height: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }
+.sk-bucket { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; }
+.sk-bucket-count { font-family: var(--sk-font-display); font-size: 12px; font-weight: 700; color: var(--sk-ink-value); }
+.sk-bucket-bar { width: 100%; max-width: 56px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--sk-accent); }
+.sk-bucket-label { font-size: 8px; font-weight: 700; color: var(--sk-muted); }
+
+/* The 1140 artboard narrows the filter row; 12px controls keep every option
+   label readable instead of ellipsing "AP Stage: All" and "Priority: All". */
+.sk-panel .sk-field select,
+.sk-panel .sk-field input { font-size: 12px; }
+.sk-panel .sk-field select { padding-right: 26px; }
+.sk-panel .sk-field input { padding-left: 34px; }
+
+/* Five controls share the 862px work-list width on the 1140 artboard: the
+   search field and the priority pair get the extra room so no option label
+   ellipses. */
+.sk-panel .sk-filters {
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr);
+}
+.sk-panel .sk-filters > .sk-field { grid-column: auto; }

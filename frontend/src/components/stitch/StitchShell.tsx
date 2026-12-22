@@ -22,19 +22,15 @@ import { MobileBottomNav, MobileHeader, MobileNavDrawer } from "./MobileChrome";
  */
 export function StitchShell({
   children,
-  counts,
   workspace,
   user,
-  reportingCurrency,
   erpLabel,
   workspaceType,
   onSwitchWorkspace,
 }: {
   children: ReactNode;
-  counts?: { invoices?: number; exceptions?: number; approvals?: number };
   workspace?: { name: string; entity?: string };
   user?: { name: string; role: string };
-  reportingCurrency?: string;
   erpLabel?: string;
   /** "personal" selects the personal destination set; omitted keeps AP. */
   workspaceType?: string | null;
@@ -57,8 +53,6 @@ export function StitchShell({
         workspaceName={wsName}
         workspaceEntity={wsEntity}
         userName={userName}
-        userRole={userRole}
-        counts={counts}
         onProfileClick={() => setProfileOpen((v) => !v)}
         workspaceType={workspaceType}
         onSwitchWorkspace={onSwitchWorkspace}
@@ -70,7 +64,6 @@ export function StitchShell({
           onToggleProfile={() => setProfileOpen((v) => !v)}
           userName={userName}
           userRole={userRole}
-          reportingCurrency={reportingCurrency}
         />
 
         <MobileHeader

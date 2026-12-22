@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import {
   useAPInvoices,
   useAPSummary,
@@ -78,6 +79,21 @@ const money = (value: number, currency: string) => {
 const compact = (value: number) => (Number.isFinite(value) ? new Intl.NumberFormat("en-GB").format(value) : "—");
 
 const moneyWithCode = (value: number, currency: string) => `${money(value, currency)} ${currency}`;
+
+// Chart axis ticks use the compact form the design draws ($0k … $900k).
+const compactMoney = (value: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(value);
+  } catch {
+    return `${currency} ${Math.round(value / 1000)}k`;
+  }
+};
 
 const dateLabel = (iso: string | null) => {
   if (!iso) return "—";
@@ -239,12 +255,27 @@ export default function WorkQueueStitch({
   });
   const vendorsQuery = useVendorsList();
   const vendorOptions = Array.isArray(vendorsQuery.data) ? vendorsQuery.data : [];
-  const exceptionQuery = useAPExceptionQueue({ limit: 1 }, tab === "exceptions");
+  // Counts feed the tab badges on every lane, so the queue totals stay visible
+  // whichever tab is open.
+  const exceptionQuery = useAPExceptionQueue({ limit: 1 }, true);
+  // Urgency is a filtered total, not a count of the rows on this page.
+  const highSeverityQuery = useAPExceptionQueue({ limit: 1, severity: "high" }, tab === "exceptions");
   const exceptionListQuery = useAPExceptionQueue({ limit: EXCEPTIONS_PAGE_SIZE }, tab === "exceptions");
-  const approvalsQuery = usePendingApprovals(tab === "approvals");
+  const approvalsQuery = usePendingApprovals(true);
   const accessQuery = useAPActionAccess(false);
 
+  // The overdue count is the authoritative total of the overdue-filtered queue,
+  // not a count of whichever rows the current page happens to hold.
+  const overdueCountQuery = useAPInvoices({ limit: 1, status: "overdue" });
+  const overdueCount = overdueCountQuery.data?.total;
+
   const summary = summaryQuery.data;
+  // Open balance per month = billed − paid, from the authoritative monthly
+  // series. No trend is drawn when the contract returns no months.
+  const payablesSeries = (summary?.payables_by_month ?? []).map((m) => ({
+    month: m.month,
+    balance: Math.max(0, (m.billed ?? 0) - (m.paid ?? 0)),
+  }));
   const rows = useMemo(() => invoiceQuery.data?.items ?? [], [invoiceQuery.data]);
   const total = invoiceQuery.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / limit));
@@ -254,6 +285,16 @@ export default function WorkQueueStitch({
     .filter((e) => (exceptionSeverity ? (e.severity ?? "").toLowerCase() === exceptionSeverity : true))
     .filter((e) => (exceptionStatus ? (e.status ?? "").toLowerCase() === exceptionStatus : true));
   const overdueApprovals = approvals.filter((a) => a.is_urgent).length;
+  // Due-date buckets are counted from the authoritative approval rows, not
+  // inferred: an approval with no due date is never counted as due today.
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const dueTodayApprovals = approvals.filter((a) => (a.due_date ?? "").slice(0, 10) === todayIso).length;
+  const upcomingApprovals = approvals.filter((a) => (a.due_date ?? "").slice(0, 10) > todayIso).length;
+  const approvalBuckets = [
+    { bucket: "Overdue", count: overdueApprovals },
+    { bucket: "Today", count: dueTodayApprovals },
+    { bucket: "Upcoming", count: upcomingApprovals },
+  ];
   const shownApprovals = approvalFilter === "overdue" ? approvals.filter((a) => a.is_urgent) : approvals;
   const approvalsValue = approvals.reduce((sum, a) => sum + (a.total_amount ?? 0), 0);
   const approvalCurrency = approvals[0]?.currency ?? summary?.currency ?? "GBP";
@@ -355,10 +396,8 @@ export default function WorkQueueStitch({
       <div className="sk-desktop-only" >
       <div className={`sk-page-head${tab === "invoices" ? "" : " sk-page-head--compact"}`}>
         <div className="sk-page-title">
-          <h1 className="sk-headline-lg">Work Queue</h1>
-          {tab === "invoices" ? (
-            <span className="sk-page-sub">Manage invoice processing, exceptions, and pending approvals</span>
-          ) : null}
+          <span className="sk-eyebrow">FINANCE WORKSPACE</span>
+          <h1 className="sk-headline-lg sk-wq-title">Work Queue</h1>
         </div>
         <div className="sk-page-actions">
           <button type="button" className="sk-btn sk-btn--secondary" onClick={exportCsv}>
@@ -416,45 +455,22 @@ export default function WorkQueueStitch({
 
       <div className="sk-desktop-only" >
       {tab === "invoices" ? (
+      <>
       <div className="sk-kpis">
         <div className="sk-card">
           <div className="sk-kpi-top">
             <div>
-              <span className="sk-kpi-label">Total invoices</span>
+              <span className="sk-kpi-label">Open invoices</span>
               <div className="sk-kpi-value">
-                <span className="sk-amount-lg">{summary ? compact(summary.total_invoices) : "—"}</span>
-                {/* No invoice growth delta exists in APSummary, so the frame's
-                    trend chip stays absent rather than showing a vendor count
-                    in a percentage slot. */}
+                <span className="sk-amount-lg">{summary ? compact(summary.open_invoices) : "—"}</span>
               </div>
             </div>
             <div className="sk-kpi-icon">
-              <span className="sk-i">auto_graph</span>
+              <span className="sk-i">receipt_long</span>
             </div>
           </div>
           <div className="sk-kpi-foot">
-            <span>
-              Volume: <strong style={{ color: "var(--sk-on-surface)", fontWeight: 600 }}>{summary ? money(summary.total_amount, summary.currency) : "—"}</strong>
-            </span>
-            <span>All time</span>
-          </div>
-        </div>
-
-        <div className="sk-card">
-          <div className="sk-kpi-top">
-            <div>
-              <span className="sk-kpi-label">Outstanding</span>
-              <div className="sk-kpi-value">
-                <span className="sk-amount-lg">{summary ? money(summary.open_amount, summary.currency) : "—"}</span>
-              </div>
-            </div>
-            <div className="sk-kpi-icon">
-              <span className="sk-i">pending_actions</span>
-            </div>
-          </div>
-          <div className="sk-kpi-foot">
-            <span>{summary ? `${compact(summary.open_invoices)} open` : "—"}</span>
-            <span>{summary ? `${compact(summary.open_vendors)} vendors` : "—"}</span>
+            <span>Current workspace</span>
           </div>
         </div>
 
@@ -463,41 +479,129 @@ export default function WorkQueueStitch({
             <div>
               <span className="sk-kpi-label">Overdue</span>
               <div className="sk-kpi-value">
-                <span className="sk-amount-lg">{summary ? money(summary.overdue_amount, summary.currency) : "—"}</span>
-                {/* An overdue invoice count is not in the contract; the page's
-                    overdue total would be the whole dataset, which the KPI must
-                    never present as an overdue count. */}
+                <span className="sk-amount-lg">{overdueCount === undefined ? "—" : compact(overdueCount)}</span>
               </div>
             </div>
-            <div className="sk-kpi-icon" style={{ background: "var(--sk-error-bg)", color: "var(--sk-error-text)" }}>
-              <span className="sk-i">crisis_alert</span>
+            <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
+              <span className="sk-i">warning</span>
             </div>
           </div>
           <div className="sk-kpi-foot">
-            <span className="sk-trend sk-trend--error">
-              <span className="sk-i sk-i-14">priority_high</span>
-              Past due date
-            </span>
-            <button
-              type="button"
-              className="sk-reset"
-              style={{ padding: 0 }}
-              onClick={() => {
-                setStatus("overdue");
-                setPage(0);
-              }}
-            >
-              Review
-              <span className="sk-i sk-i-16">chevron_right</span>
-            </button>
+            <span>Part of open invoices</span>
+          </div>
+        </div>
+
+        <div className="sk-card">
+          <div className="sk-kpi-top">
+            <div>
+              <span className="sk-kpi-label">Open payables</span>
+              <div className="sk-kpi-value">
+                <span className="sk-amount-lg">{summary ? money(summary.open_amount, summary.currency) : "—"}</span>
+              </div>
+            </div>
+            <div className="sk-kpi-icon">
+              <span className="sk-i">account_balance_wallet</span>
+            </div>
+          </div>
+          <div className="sk-kpi-foot">
+            <span>{summary ? `${summary.currency} only` : "—"}</span>
+          </div>
+        </div>
+
+        <div className="sk-card">
+          <div className="sk-kpi-top">
+            <div>
+              <span className="sk-kpi-label">Overdue balance</span>
+              <div className="sk-kpi-value">
+                <span className="sk-amount-lg">{summary ? money(summary.overdue_amount, summary.currency) : "—"}</span>
+              </div>
+            </div>
+            <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
+              <span className="sk-i">timeline</span>
+            </div>
+          </div>
+          <div className="sk-kpi-foot">
+            <span>{summary ? `${summary.currency} only` : "—"}</span>
           </div>
         </div>
       </div>
+
+      <div className="sk-wq-row">
+        <section className="sk-card sk-chart-card" aria-label="Open payables by month">
+          <div className="sk-chart-head">
+            <div>
+              <div className="sk-chart-title">Open payables</div>
+              <div className="sk-chart-legend">{summary ? `${summary.currency} balance` : "Balance"}</div>
+            </div>
+            <span className="sk-chart-period">Monthly</span>
+          </div>
+          <div className="sk-chart-body">
+            {summaryQuery.isLoading ? (
+              <div className="sk-skeleton" style={{ height: "100%" }} />
+            ) : summaryQuery.isError ? (
+              <div className="sk-chart-empty">Payables history could not be loaded.</div>
+            ) : payablesSeries.length === 0 ? (
+              <div className="sk-chart-empty">No payables history yet. Monthly balances appear once invoices are billed.</div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={payablesSeries} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="skPayablesFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--sk-accent)" stopOpacity={0.22} />
+                      <stop offset="100%" stopColor="var(--sk-accent)" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} stroke="#e6ecf7" />
+                  <XAxis dataKey="month" tick={{ fontSize: 8, fill: "#546484" }} axisLine={false} tickLine={false} />
+                  <YAxis
+                    tick={{ fontSize: 8, fill: "#546484" }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={52}
+                    tickFormatter={(v: number) => compactMoney(v, summary?.currency ?? "USD")}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="balance"
+                    stroke="var(--sk-accent)"
+                    strokeWidth={2}
+                    fill="url(#skPayablesFill)"
+                    dot={{ r: 2.5, fill: "var(--sk-accent)" }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </section>
+
+        <aside className="sk-next-card" aria-label="Next to review">
+          <span className="sk-next-label">NEXT TO REVIEW</span>
+          {rows[0] ? (
+            <>
+              <span className="sk-next-vendor">{rows[0].vendor_name}</span>
+              <span className="sk-next-ref">
+                {rows[0].invoice_number ?? rows[0].document_id} · {money(rows[0].amount, rows[0].currency)}
+              </span>
+              <span className="sk-next-badge">{statusBadge(rows[0]).label}</span>
+              <Link href={`/dashboard/document/${rows[0].document_id}/ap-processing`} className="sk-next-action">
+                Review invoice
+                <span aria-hidden="true" className="sk-i sk-i-18">arrow_forward</span>
+              </Link>
+            </>
+          ) : (
+            <span className="sk-next-empty">Nothing is waiting for review in this queue.</span>
+          )}
+        </aside>
+      </div>
+      </>
 
       ) : null}
 
       {tab === "invoices" ? (
       <div className="sk-panel">
+        <div className="sk-worklist-head">
+          <span className="sk-worklist-title">Work list</span>
+        </div>
         <div className="sk-filters">
           <div className="sk-field sk-field--search">
             <span className="sk-i">search</span>
@@ -958,6 +1062,83 @@ export default function WorkQueueStitch({
 
       {tab === "exceptions" ? (
         <>
+        <div className="sk-kpis">
+          <div className="sk-card">
+            <div className="sk-kpi-top">
+              <div>
+                <span className="sk-kpi-label">Open exceptions</span>
+                <div className="sk-kpi-value">
+                  <span className="sk-amount-lg">{compact(exceptionTotal)}</span>
+                </div>
+              </div>
+              <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
+                <span className="sk-i">rule</span>
+              </div>
+            </div>
+            <div className="sk-kpi-foot">
+              <span>Current workspace</span>
+            </div>
+          </div>
+
+          <div className="sk-card">
+            <div className="sk-kpi-top">
+              <div>
+                <span className="sk-kpi-label">High severity</span>
+                <div className="sk-kpi-value">
+                  <span className="sk-amount-lg">
+                    {highSeverityQuery.data?.page.total === undefined ? "—" : compact(highSeverityQuery.data.page.total)}
+                  </span>
+                </div>
+              </div>
+              <div className="sk-kpi-icon" style={{ background: "var(--sk-error-bg)", color: "var(--sk-error-text)" }}>
+                <span className="sk-i">priority_high</span>
+              </div>
+            </div>
+            <div className="sk-kpi-foot">
+              <span>Subset of open</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="sk-wq-row">
+          <section className="sk-card sk-chart-card" aria-label="Open exceptions by type">
+            <div className="sk-chart-head">
+              <div>
+                <div className="sk-chart-title">Open exceptions by type</div>
+                <div className="sk-chart-legend">Open cases</div>
+              </div>
+            </div>
+            <div className="sk-chart-body">
+              <div className="sk-chart-empty">
+                Per-type totals are not in the exception queue contract: it returns a paged list, not a
+                category breakdown. The list below carries each exception&apos;s own type.
+              </div>
+            </div>
+          </section>
+
+          <aside className="sk-next-card" aria-label="Next to review">
+            <span className="sk-next-label">NEXT TO REVIEW</span>
+            {exceptionRows[0] ? (
+              <>
+                <span className="sk-next-vendor">{exceptionRows[0].document?.vendor_name ?? exceptionRows[0].document_id}</span>
+                <span className="sk-next-ref">
+                  {exceptionRows[0].document?.document_number ?? exceptionRows[0].document_id}
+                  {exceptionRows[0].document?.total_amount !== undefined && exceptionRows[0].document?.currency
+                    ? ` · ${money(Number(exceptionRows[0].document.total_amount), exceptionRows[0].document.currency)}`
+                    : ""}
+                </span>
+                <span className="sk-next-badge">{exceptionRows[0].exception_type.replace(/_/g, " ")}</span>
+                <Link href={`/dashboard/document/${exceptionRows[0].document_id}/ap-processing`} className="sk-next-action">
+                  Review exception
+                  <span aria-hidden="true" className="sk-i sk-i-18">arrow_forward</span>
+                </Link>
+              </>
+            ) : (
+              <span className="sk-next-empty">Nothing is waiting for review in this queue.</span>
+            )}
+          </aside>
+        </div>
+
         <div className="sk-exc-filters">
           <div className="sk-exc-filter-row">
             <div className="sk-field sk-field--search" style={{ gridColumn: "auto", flex: 1, minWidth: 260 }}>
@@ -1147,6 +1328,125 @@ export default function WorkQueueStitch({
 
       {tab === "approvals" ? (
         <>
+          <div className="sk-kpis">
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Pending approval</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{approvals.length.toLocaleString()}</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon">
+                  <span className="sk-i">verified</span>
+                </div>
+              </div>
+              <div className="sk-kpi-foot">
+                <span>Current workspace</span>
+              </div>
+            </div>
+
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Overdue</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{overdueApprovals.toLocaleString()}</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon" style={{ background: "var(--sk-error-bg)", color: "var(--sk-error-text)" }}>
+                  <span className="sk-i">priority_high</span>
+                </div>
+              </div>
+              <div className="sk-kpi-foot">
+                <span>Subset of pending</span>
+              </div>
+            </div>
+
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Due today</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{dueTodayApprovals.toLocaleString()}</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
+                  <span className="sk-i">today</span>
+                </div>
+              </div>
+              <div className="sk-kpi-foot">
+                <span>Subset of pending</span>
+              </div>
+            </div>
+
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Upcoming</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{upcomingApprovals.toLocaleString()}</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon">
+                  <span className="sk-i">event</span>
+                </div>
+              </div>
+              <div className="sk-kpi-foot">
+                <span>Subset of pending</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="sk-wq-row">
+            <section className="sk-card sk-chart-card" aria-label="Pending approvals by due date">
+              <div className="sk-chart-head">
+                <div>
+                  <div className="sk-chart-title">Pending approvals by due date</div>
+                  <div className="sk-chart-legend">Pending decisions</div>
+                </div>
+              </div>
+              <div className="sk-chart-body">
+                {approvalsQuery.isLoading ? (
+                  <div className="sk-skeleton" style={{ height: "100%" }} />
+                ) : (
+                  <div className="sk-buckets">
+                    {approvalBuckets.map((b) => {
+                      const max = Math.max(1, ...approvalBuckets.map((x) => x.count));
+                      return (
+                        <div className="sk-bucket" key={b.bucket}>
+                          <span className="sk-bucket-count">{b.count}</span>
+                          <span className="sk-bucket-bar" style={{ height: `${Math.round((b.count / max) * 100)}%` }} />
+                          <span className="sk-bucket-label">{b.bucket}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <aside className="sk-next-card" aria-label="Next to review">
+              <span className="sk-next-label">NEXT TO REVIEW</span>
+              {activeApprovalRow ? (
+                <>
+                  <span className="sk-next-vendor">{activeApprovalRow.vendor_name}</span>
+                  <span className="sk-next-ref">
+                    {activeApprovalRow.document_number ?? activeApprovalRow.document_id} ·{" "}
+                    {money(activeApprovalRow.total_amount ?? NaN, activeApprovalRow.currency ?? "")}
+                  </span>
+                  <span className="sk-next-badge">Awaiting approval</span>
+                  <Link href={`/dashboard/document/${activeApprovalRow.document_id}/ap-processing`} className="sk-next-action">
+                    Review approval
+                    <span aria-hidden="true" className="sk-i sk-i-18">arrow_forward</span>
+                  </Link>
+                </>
+              ) : (
+                <span className="sk-next-empty">Nothing is waiting for review in this queue.</span>
+              )}
+            </aside>
+          </div>
+
           <div className="sk-assign-banner">
             <span className="sk-assign-icon"><span className="sk-i sk-i-18">assignment_ind</span></span>
             <span className="sk-assign-text">

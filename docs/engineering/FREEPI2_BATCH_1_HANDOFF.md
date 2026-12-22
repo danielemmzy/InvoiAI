@@ -1,27 +1,29 @@
-# FreePi 1 → FreePi 2 — Batch 1 scoped handoff
+# FreePi 1 → FreePi 2 — Batch 1 shared-component handoff
 
 From: FreePi 1 (canonical shared design system, sole combined integration owner).
 To: FreePi 2 (Purchase Order Detail and receipt-evidence pilot).
 Worktree: `/home/developer/invoiai-design-batch1`, branch
-`feat/design-batch-1-canonical-shell`, based on combined candidate `d1d9b45`.
+`feat/design-batch-1-canonical-shell`.
 
-## 1. What you must consume — and must not rebuild
+Supersedes the handoff published at `fbfa89d`. **The shared shell changed in this
+revision** (Kevin's Desktop Navigation Side by Side), so FreePi 2 must rebase onto this
+candidate before its pilot can be integrated.
 
-Consume these files from the combined candidate; do not fork, copy or re-implement them.
+## 1. Consume these files — do not fork or rebuild them
 
 | Capability | File | SHA-256 (12) |
 |---|---|---|
-| Shell composition | `frontend/src/components/stitch/StitchShell.tsx` | `a32fd0c29108` |
-| Shell host + live state wiring | `frontend/src/components/stitch/DashboardShell.tsx` | `3de2fba7ce67` |
-| Sidebar | `frontend/src/components/stitch/Sidebar.tsx` | `ffa3287433ea` |
-| Top bar | `frontend/src/components/stitch/TopBar.tsx` | `e425ab26252a` |
+| Shell composition | `frontend/src/components/stitch/StitchShell.tsx` | `4fb23623009d` |
+| Shell host (one per layout) | `frontend/src/components/stitch/DashboardShell.tsx` | `14131ed65d9a` |
+| Sidebar | `frontend/src/components/stitch/Sidebar.tsx` | `59617fe3edde` |
+| Top bar | `frontend/src/components/stitch/TopBar.tsx` | `ce13f8b15c92` |
 | Mobile chrome | `frontend/src/components/stitch/MobileChrome.tsx` | `d360b6deb14e` |
-| Navigation model | `frontend/src/components/stitch/nav.ts` | `cc5aec75ddc5` |
+| Navigation model | `frontend/src/components/stitch/nav.ts` | `eb822b1e5d69` |
 | Workspace switcher | `frontend/src/components/stitch/WorkspaceSwitcher.tsx` | `91c501576b6b` |
 | Global search | `frontend/src/components/stitch/GlobalSearch.tsx` | `9ff008af044f` |
 | Profile menu | `frontend/src/components/stitch/ProfileMenu.tsx` | `308e994ed46b` |
-| Footer | `frontend/src/components/stitch/StitchFooter.tsx` | `6edc6dc518d2` |
-| Shared tokens + primitives | `frontend/src/app/stitch.css` | `c7af3d58e77a` |
+| Identity helpers | `frontend/src/components/stitch/shellIdentity.ts` | `16a706f2ed04` |
+| Shared tokens + primitives | `frontend/src/app/stitch.css` | `faad6ddca91e` |
 | Feature token layer | `frontend/src/app/stitch-features.css` | `187f41e118e0` |
 | Pre-Stitch semantic tokens | `frontend/src/styles/design-tokens.css` | `6223044d6be3` |
 
@@ -29,56 +31,102 @@ Consume these files from the combined candidate; do not fork, copy or re-impleme
 (`app/dashboard/layout.tsx`, `app/integrations/layout.tsx`). If your pilot route lives
 under `/dashboard`, it already has the shell — mount nothing.
 
-## 2. What Batch 1 changed that reaches you
+## 2. Shared-component contracts you must match
 
-Only one file changed:
-`frontend/src/components/stitch/WorkQueueStitch.tsx` (Work Queue only).
+### Navigation configuration (`nav.ts`)
 
-- The Work Queue tab and search text are now written back into `?view=` / `?q=`
-  (`router.replace`, `scroll: false`). Nothing outside the Work Queue route is affected.
-- The Work Queue invoice search is debounced 250 ms.
+One group, one order, exported as `NAV_GROUPS`:
 
-No shell component, no token file and no navigation definition changed, so your
-procurement and receipt-evidence work needs no re-base beyond the shared base commit
-`d1d9b45`.
+```
+Workspace
+  Work Queue                    /dashboard/work-queue
+  Invoices                      /dashboard/ap
+  Exceptions                    /dashboard/ap/exceptions
+  Approvals                     /dashboard/approvals
+  Suppliers                     /dashboard/vendors
+  Purchase Orders & Receipts    /dashboard/purchase-orders
+  Document Intake               /dashboard/upload
+  Documents                     /dashboard/history
+  Reports                       /dashboard/insights
+  Settings                      /dashboard/settings
+  Team                          /dashboard/settings/organization-access
+  Integrations                  /integrations
+  Billing & Usage               /dashboard/billing
+```
 
-## 3. Work Queue → Purchase Order Detail navigation
+`Workspace analytics` is drawn in Kevin's design but is **not** approved for
+implementation — do not add it, and do not add a route for it.
 
-The assignment's navigation requirement (§16 K) is satisfied by the existing supported
-path: Work Queue → **Purchase Orders & Receipts** (`/dashboard/purchase-orders`) →
-Purchase Order Detail (`/dashboard/purchase-orders/<id>`). No new Work Queue → PO
-shortcut was added, and none should be added to satisfy a test.
+Active state comes from `activeHref(groups, pathname)` (longest-prefix). It already keeps
+`/dashboard/purchase-orders/<id>` highlighting **Purchase Orders & Receipts** and
+`/dashboard/vendors/<id>` highlighting **Suppliers**. Do not replace it with exact
+matching.
 
-Your `activeHref()` contract in `nav.ts` keeps `/dashboard/purchase-orders/<id>`
-highlighting **Purchase Orders & Receipts**, and `/dashboard/vendors/<id>` highlighting
-**Suppliers**. Do not widen that to exact matching.
+Personal workspaces use `PERSONAL_NAV_GROUPS` (one `WORKSPACE` group, 9 destinations).
+`navGroupsFor(workspaceType)` and `mobileNavFor(workspaceType)` stay the single switch.
 
-## 4. Blocked on the same authority as FreePi 1
+### Semantic tokens (declared once in `.sk-app`)
 
-Kevin's redesign PDFs (`InvoiAI - Consistent Customer Desktop.pdf`,
-`InvoiAI - Desktop Navigation Side by Side.pdf`, `InvoiAI - Missing Screen Coverage.pdf`)
-are not retrievable in this environment, and there is no owner-approved native PNG for the
-desktop Work Queue frames. See
-`docs/product-audit/BATCH_1_DESIGN_AUTHORITY_REGISTER.md`.
+| Purpose | Token |
+|---|---|
+| Rail surface / ink / label | `--sk-rail-bg` `#0e1c36`, `--sk-rail-ink` `#dce6f8`, `--sk-rail-label` `#b7c6e3` |
+| Rail active row / edge | `--sk-rail-active` `#28467c`, `--sk-rail-active-edge` `#a8c1ff` |
+| Rail pill / avatar | `--sk-rail-pill` `#1a3159`, `--sk-rail-avatar` `#395589` |
+| Page background | `--sk-page-bg` `#f3f6fc` |
+| Header rule / field | `--sk-header-border` `#dde5f2`, `--sk-field-bg` `#f4f6fb`, `--sk-field-border` `#dee6f3` |
+| Ink | `--sk-ink-strong` `#142643`, `--sk-ink-value` `#101a36`, `--sk-muted` `#546484`, `--sk-muted-2` `#506481` |
+| Accent | `--sk-accent` `#234edc` |
+| Display / numeric type | `--sk-font-display` (Manrope), `--sk-font-mono-num` (IBM Plex Sans) |
+| Rail width | `--sk-rail-w` 230 px |
 
-Consequence for you: **do not restyle your Purchase Order Detail pilot to an unreviewed
-design in the meantime.** Keep the current approved geometry and tokens.
+Use the token, never the hex. A new colour is a token proposal to FreePi 1, not a local
+variable.
 
-## 5. Open items you should not pick up
+### Responsive breakpoints
 
-- `B1-DS-01` (two Stitch token definitions) — FreePi 1 owns the merge; do not start one.
-- `B1-PERF-01` (Work Queue font-swap CLS) — FreePi 1 owns it; needs an approved
-  typography decision.
-- `B5-MOB-01` / `B5-MOB-02` (mobile chrome conflict, duplicate mobile generations) —
-  Product Owner decisions; keep using the pinned generation `b82bcae9…` / `57fdf63e…`.
+- `≥ 1024 px` — desktop shell: 230 px rail, 64 px fixed top bar, `.sk-desktop-only`.
+- `< 1024 px` — 60 px compact bar + 64 px bottom navigation, `.sk-mobile-only`.
+- `≤ 1023 px` — Work Queue KPI strip collapses 4 → 2 columns, chart/next row stacks.
 
-## 6. Verification to run before you hand back
+### Shared state components
+
+Reuse, do not clone: `.sk-state` (+ `--error`), `.sk-skeleton`, `.sk-btn`
+(`--primary` / `--secondary`), `.sk-field`, `.sk-table-card` / `.sk-table`,
+`.sk-mobile-card`, `.sk-chip`, `.sk-panel`, `.sk-kpi-*`, `.sk-tab*`, `.sk-next-card`
+(`.sk-next-label`, `-vendor`, `-ref`, `-badge`, `-action`).
+
+### What changed in this revision that reaches you
+
+- Rail 256 → 230 px, white → navy, one `WORKSPACE` group, profile row replaced.
+- Top bar no longer renders the Reporting / Period pills; it has one search field, one
+  documents shortcut and the account control (`aria-label="Account menu"` preserved).
+- `StitchShell` no longer accepts `counts` or `reportingCurrency`; `Sidebar` no longer
+  accepts `userRole` or `counts`. If your code passed them, drop the props.
+- `--sk-page-bg` is now `#f3f6fc`.
+
+## 3. Purchase Order Detail pilot boundaries
+
+- Work Queue → Purchase Order Detail stays **Work Queue → Purchase Orders & Receipts →
+  Purchase Order Detail**. No new Work Queue → PO shortcut was added, and none should be.
+- Your procurement and receipt-evidence safeguards are untouched by this batch.
+- Do not restyle your pilot's page content to another reference; Batch 1 stops at the
+  shell and the Work Queue pilot.
+
+## 4. What FreePi 2 must not pick up
+
+- `B1-DS-01` duplicate Stitch token definitions — FreePi 1 owns the migration.
+- `B1-PERF-01` font-swap CLS — FreePi 1 owns it.
+- `B1-NAV-01` Workspace analytics — blocked on Product Owner approval.
+- `B1-NAV-02` mobile dock count conflict (4 vs 5) — Product Owner decision; the
+  five-item dock stays until then.
+
+## 5. Verification before you hand back
 
 `npm run type-check`, `npm run lint`, `npm test`, `npm run build` in `frontend/`, plus
 `PW_BASE_URL=… npx playwright test tests/e2e/shell-consistency.spec.ts
-tests/e2e/mobile-shell.spec.ts` so the shared shell invariants stay proven across your
+tests/e2e/mobile-shell.spec.ts` so the shared-shell invariants stay proven across your
 routes.
 
-Trap: after `next build`, kill the listening `next-server` pid, not the `npx` wrapper, and
-start one fresh server — a stale server over a rebuilt `.next` throws `ChunkLoadError` for
-every new client chunk and every view renders empty.
+Trap: after `next build`, kill the listening `next-server` pid (not the `npx` wrapper) and
+start one fresh server — a stale server over a rebuilt `.next` throws `ChunkLoadError`
+for every new client chunk and every view renders empty.
