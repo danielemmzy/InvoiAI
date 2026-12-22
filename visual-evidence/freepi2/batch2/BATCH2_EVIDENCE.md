@@ -450,3 +450,8 @@ screen-reader user met an unlabelled chooser. Both now carry
 Not claimed: contrast ratios (verified by eye against the approved palette, not measured),
 screen-reader announcement order, and reduced-motion behaviour beyond the suite's
 `reducedMotion: "reduce"` render — these need a human/AT pass and are listed as unverified.
+
+### 2.6.7 Hermes regression lane (separate config, own server)
+
+`npx playwright test -c playwright.hermes.config.ts` against the production build at `5ecebcb`:
+**37/37 passed** (`hermes-capture`, `hermes-history`, `hermes-batch-diagnostics`), 0 retries.

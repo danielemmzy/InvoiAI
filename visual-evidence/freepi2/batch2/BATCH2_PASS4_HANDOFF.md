@@ -111,7 +111,7 @@ gap (MD-07, narrow credit creation).
 | Upload-to-Approval journey lane | **6/6** | upload → review → correction → match → GL coding → submit → approval queue, plus refusals |
 | Shell consistency (part of the main lane) | **19/19** | one shell on every route |
 | Workspace isolation | **pass** | a held second page never crosses a workspace switch |
-| Hermes lanes (`hermes-batch-diagnostics`, `hermes-history`, `hermes-capture`) | **pass** | included in the 176 |
+| Hermes lane, separate config on its own server (`playwright.hermes.config.ts`, production build) | **37/37** | `hermes-capture`, `hermes-history`, `hermes-batch-diagnostics`; 0 retries |
 
 Every failure, skip and warning is accounted for: **0 skipped, 0 retried, 0 quarantined**. No
 assertion was weakened to obtain this result; two existing receipt assertions were *changed* because
