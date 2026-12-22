@@ -155,41 +155,25 @@ export function findReceiptByReference(
 }
 
 /**
- * How long an unanswered receipt attempt must have been outstanding before its
- * absence may be believed.
+ * What an unresolved receipt attempt allows, which is nothing financial.
  *
- * An empty readback is a race, not proof. A POST whose answer was lost can still
- * be executing on the server after the browser gave up, so "not stored yet" a
- * few hundred milliseconds later says nothing about whether it will be stored.
- * The window is measured from the moment the attempt was recorded, which is the
- * moment it was dispatched.
+ * An unresolved attempt is a financial write whose outcome the workspace has not
+ * established. Neither elapsed time nor an empty readback is evidence of
+ * non-admission: the server may still be committing, and a read can race a write.
+ * So there is exactly one authorised next step — an authoritative read — and no
+ * combination of elapsed time and absence unlocks a second mutation. The attempt
+ * stays unresolved until the workspace itself shows the receipt.
  */
-export const RECEIPT_SETTLE_WINDOW_MS = 60_000;
-
-/** Has this attempt been outstanding long enough for an empty readback to mean something? */
-export function isReceiptAttemptSettled(createdAt: string | null | undefined, now: number = Date.now()): boolean {
-  const started = Date.parse(String(createdAt ?? ""));
-  if (!Number.isFinite(started)) return false;
-  return now - started >= RECEIPT_SETTLE_WINDOW_MS;
-}
-
 export type ReceiptReplayReason =
   /** No unresolved attempt: this is an ordinary first submission. */
   | "fresh"
-  /** Settled and authoritatively absent: a replay may reuse the stored identity. */
-  | "settled-absent"
-  /** An attempt exists and nothing authoritative has been read back yet. */
+  /** An attempt exists and no authoritative outcome has been established. */
   | "unresolved"
-  /** The readback succeeded and found nothing, but the attempt is not old enough. */
-  | "settling"
-  /** The readback itself failed, so absence is unknown. */
-  | "unreadable"
-  /** The attempt carries no usable identity, so a replay could not reuse it. */
-  | "no-identity"
-  /** The caller tried to send a different body under the same attempt identity. */
-  | "conflicting-payload";
+  /** The attempt carries no usable identity, so nothing can be reconciled against it. */
+  | "no-identity";
 
 export interface ReceiptReplayDecision {
+  /** True only for a first submission, when nothing is outstanding for this purchase order. */
   allowed: boolean;
   reason: ReceiptReplayReason;
 }
@@ -197,53 +181,79 @@ export interface ReceiptReplayDecision {
 /**
  * The one gate every goods-receipt write goes through, on both layouts.
  *
- * A financial write may only be (re)dispatched when either nothing is
- * outstanding, or the stored attempt is settled *and* an authoritative read of
- * the workspace's own receipts reported it absent. An empty readback on its own
- * never unlocks a replay, and a replay always reuses the stored identity and the
- * stored payload verbatim.
+ * A new receipt may only be dispatched when this workspace and purchase order have
+ * no unresolved attempt. Any outstanding attempt refuses the write, whatever the
+ * readback says and however long it has been outstanding; the only way out is an
+ * authoritative answer from the workspace — the receipt is stored, or the write was
+ * refused.
  */
 export function evaluateReceiptReplay(input: {
-  attempt: { externalId?: string | null; reference?: string | null; createdAt?: string | null } | null | undefined;
-  check: "idle" | "checking" | "absent" | "unavailable";
-  /** True when the caller is trying to send something other than the stored body. */
-  conflictingPayload?: boolean;
-  now?: number;
+  attempt: { externalId?: string | null; reference?: string | null } | null | undefined;
 }): ReceiptReplayDecision {
-  const { attempt, check, conflictingPayload } = input;
+  const { attempt } = input;
   if (!attempt) return { allowed: true, reason: "fresh" };
   if (!String(attempt.externalId ?? "").trim() || !String(attempt.reference ?? "").trim()) {
     return { allowed: false, reason: "no-identity" };
   }
-  if (conflictingPayload) return { allowed: false, reason: "conflicting-payload" };
-  if (check === "unavailable") return { allowed: false, reason: "unreadable" };
-  if (check !== "absent") return { allowed: false, reason: "unresolved" };
-  if (!isReceiptAttemptSettled(attempt.createdAt, input.now ?? Date.now())) return { allowed: false, reason: "settling" };
-  return { allowed: true, reason: "settled-absent" };
+  return { allowed: false, reason: "unresolved" };
 }
 
 /**
- * Did the workspace answer with a receipt, or only with a fragment of one?
+ * Informational only: how long this attempt has been outstanding, for the operator's
+ * own context. It authorises nothing — a long wait is not an answer.
+ */
+export function describeReceiptAttemptAge(createdAt: string | null | undefined, now: number = Date.now()): string | null {
+  const started = Date.parse(String(createdAt ?? ""));
+  if (!Number.isFinite(started)) return null;
+  const minutes = Math.max(0, Math.round((now - started) / 60_000));
+  if (minutes < 1) return "less than a minute ago";
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
+/**
+ * Did the workspace return a complete receipt, or only a fragment of one?
  *
- * A created receipt needs an id, and — when the response carries lines at all —
- * at least the lines that were submitted. A header without its lines is not a
- * recorded delivery: the caller keeps the attempt unresolved instead of
- * reporting success over an incomplete record.
+ * Success needs the whole record: an identifier *and* the lines that were submitted,
+ * with the quantities that were asked for. An identifier on its own is not evidence
+ * that the delivery was recorded — a header can exist without its lines, which is
+ * exactly the state the backend contract is currently allowed to leave behind.
  */
 export function assessCreatedReceipt(
   record: { id?: unknown; lines?: unknown; goods_receipt_lines?: unknown } | null | undefined,
-  submittedLines: Array<{ quantity_received?: unknown }> | null | undefined,
+  submittedLines: Array<{ purchase_order_line_id?: string | null; quantity_received?: unknown }> | null | undefined,
 ): { authoritative: boolean; detail?: string } {
   const id = String((record as { id?: unknown } | null)?.id ?? "").trim();
   if (!id) return { authoritative: false, detail: "The workspace answered without a receipt identifier." };
   const rawLines = (record as { lines?: unknown; goods_receipt_lines?: unknown } | null)?.lines
     ?? (record as { goods_receipt_lines?: unknown } | null)?.goods_receipt_lines;
-  if (rawLines === undefined || rawLines === null) return { authoritative: true };
+  if (rawLines === undefined || rawLines === null) {
+    return { authoritative: false, detail: "The workspace answered with a receipt identifier and no lines." };
+  }
   if (!Array.isArray(rawLines)) return { authoritative: false, detail: "The workspace answered with an unreadable receipt body." };
-  const expected = (submittedLines ?? []).filter((l) => Number(l?.quantity_received) > 0).length;
+  const wanted = (submittedLines ?? []).filter((l) => Number(l?.quantity_received) > 0);
   if (rawLines.length === 0) return { authoritative: false, detail: "The workspace answered with a receipt header and no lines." };
-  if (expected > 0 && rawLines.length < expected) {
-    return { authoritative: false, detail: `The workspace answered with ${rawLines.length} of ${expected} receipt lines.` };
+  if (wanted.length > 0 && rawLines.length < wanted.length) {
+    return { authoritative: false, detail: `The workspace answered with ${rawLines.length} of ${wanted.length} receipt lines.` };
+  }
+  // The stored quantities must cover what was submitted, line by line, where the
+  // answer identifies its lines. A short receipt is not the delivery that was asked for.
+  const stored = new Map<string, number>();
+  for (const line of rawLines as Array<Record<string, unknown>>) {
+    const key = String(line?.purchase_order_line_id ?? "");
+    if (!key) continue;
+    stored.set(key, (stored.get(key) ?? 0) + Number(line?.quantity_received ?? 0));
+  }
+  for (const line of wanted) {
+    const key = String(line?.purchase_order_line_id ?? "");
+    if (!key) continue;
+    const got = stored.get(key) ?? 0;
+    if (got + 1e-9 < Number(line?.quantity_received ?? 0)) {
+      return { authoritative: false, detail: "The workspace stored fewer units than this receipt submitted." };
+    }
   }
   return { authoritative: true };
 }

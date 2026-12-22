@@ -18,6 +18,7 @@ import toast from "react-hot-toast";
 import { documentsApi } from "@/api/documents";
 import { getErrorMessage } from "@/api/client";
 import { useDocumentIntelligence } from "@/hooks/useDocuments";
+import { canRenderPdfInline, useDocumentPreview } from "@/hooks/useDocumentPreview";
 import { useAppStore } from "@/store/useAppStore";
 import { MaterialIcon } from "@/components/documents/MaterialIcon";
 import "@/components/documents/intake-ops.css";
@@ -44,7 +45,9 @@ export default function ManualKeyingWorkbench({ documentId }: { documentId: stri
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [zoom, setZoom] = useState(100);
   const [invert, setInvert] = useState(false);
-  const [previewFailed, setPreviewFailed] = useState(false);
+  // The same canonical preview the review composition uses: the signed link is read
+  // once and only a real document is handed to the viewer.
+  const preview = useDocumentPreview({ documentId, source, revision: query.dataUpdatedAt });
 
   const merged = useMemo(() => {
     const base = {
@@ -193,16 +196,25 @@ export default function ManualKeyingWorkbench({ documentId }: { documentId: stri
               <button type="button" className="ix-icon-btn ix-icon-btn--lg" aria-label="Rotate view" disabled title="Rotation is applied by the OCR preprocessor, not the viewer."><MaterialIcon name="rotate_right" size={18} /></button>
             </div>
           </div>
-          <div className={`ix-scan${invert ? " is-inverted" : ""}`}>
-            {source?.url && !previewFailed
-              ? (/pdf/i.test(source.mime_type || source.file_name || "") || /\.pdf/i.test(document?.file_name || "")
-                ? <iframe key={source.url} src={source.url} title="Authorized source document" style={{ width: `${zoom}%`, height: "100%", border: 0, background: "#fff" }} />
-                : <img src={source.url} alt={document?.file_name || "Authorized source document"} style={{ width: `${zoom}%`, objectFit: "contain" }} onError={() => setPreviewFailed(true)} />)
+          <div className={`ix-scan${invert ? " is-inverted" : ""}`} data-preview-status={preview.state.status}>
+            {preview.state.status === "ready" && preview.state.kind === "pdf" && !canRenderPdfInline()
+              ? <div className="ix-scan-empty" data-preview-status="external-viewer">
+                <MaterialIcon name="open_in_new" size={40} />
+                <strong>Open the invoice document</strong>
+                <p>This browser cannot display PDFs inline. The authorized source has been read and is ready to open while you key the fields.</p>
+                {/* The scan viewport is a dark surface, so the action carries its own
+                    on-surface colours instead of the light-page secondary button. */}
+                <a className="ix-btn" href={preview.state.url} target="_blank" rel="noopener noreferrer" style={{ background: "#ffffff", color: "#151A32", fontWeight: 600 }}>Open invoice PDF</a>
+              </div>
+              : preview.state.status === "ready"
+              ? (preview.state.kind === "pdf"
+                ? <iframe key={preview.state.url} src={preview.state.url} title="Authorized source document" data-preview-kind="pdf" data-preview-bytes={preview.state.byteLength} style={{ width: `${zoom}%`, height: "100%", border: 0, background: "#fff" }} />
+                : <img src={preview.state.url} alt={document?.file_name || "Authorized source document"} data-preview-kind="image" style={{ width: `${zoom}%`, objectFit: "contain" }} />)
               : <div className="ix-scan-empty">
-                <MaterialIcon name="image_not_supported" size={40} />
-                <strong>Authorized preview unavailable</strong>
-                <p>The signed source link is missing or has expired. Keying still writes to the document record; request a new link to verify against the image.</p>
-                <button type="button" className="ix-btn ix-btn--secondary" onClick={() => { setPreviewFailed(false); void query.refetch(); }} disabled={query.isFetching}><MaterialIcon name="refresh" size={18} />{query.isFetching ? "Requesting…" : "Retry preview"}</button>
+                <MaterialIcon name={preview.state.status === "loading" ? "progress_activity" : "image_not_supported"} size={40} />
+                <strong>{preview.state.status === "loading" ? "Loading source document…" : preview.state.status === "invalid" ? "Preview is not a document" : "Authorized preview unavailable"}</strong>
+                <p>{preview.state.status === "loading" ? "Reading the authorized source for this invoice." : preview.state.status === "invalid" ? "The workspace answered the preview request with something that is not a document, so nothing is shown rather than an unreadable page." : preview.state.status === "expired" ? "The signed source link has expired. Request a new link to verify against the image; keying still writes to the document record." : "The signed source link is missing. Keying still writes to the document record; request a new link to verify against the image."}</p>
+                {preview.state.status !== "loading" && <button type="button" className="ix-btn ix-btn--secondary" onClick={() => { preview.retry(); void query.refetch(); }} disabled={query.isFetching}><MaterialIcon name="refresh" size={18} />{query.isFetching ? "Requesting…" : "Retry preview"}</button>}
               </div>}
           </div>
         </section>

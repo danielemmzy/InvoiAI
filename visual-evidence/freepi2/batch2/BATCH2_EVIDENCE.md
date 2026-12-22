@@ -455,3 +455,108 @@ screen-reader announcement order, and reduced-motion behaviour beyond the suite'
 
 `npx playwright test -c playwright.hermes.config.ts` against the production build at `5ecebcb`:
 **37/37 passed** (`hermes-capture`, `hermes-history`, `hermes-batch-diagnostics`), 0 retries.
+
+---
+
+## 2.7 Pass 5 — no timer authorises a replay, and the source preview must be a document
+
+Kevin accepted the screenshots and the accessibility work, and rejected the receipt
+replay gate as still unsafe: a settle window plus an empty readback is not proof of
+non-admission, and combining them does not make a second mutation safe. He also found
+that the mobile invoice review and manual keying compositions displayed an empty JSON
+answer where the invoice should be. Both are corrected at the source.
+
+### 2.7.1 The receipt gate now authorises exactly one thing
+
+`evaluateReceiptReplay` no longer takes a readback state, an elapsed time or a payload
+comparison. It answers one question: does this workspace and purchase order carry an
+unresolved attempt? If yes, no financial write is dispatched from any surface. Elapsed
+time survives only as `describeReceiptAttemptAge`, which writes the sentence
+"Sent 7 minutes ago" and authorises nothing.
+
+| Rule | Where it is enforced |
+| --- | --- |
+| Attempt persisted before the mutation; refusal if storage fails | `recordReceiptAttempt` → `unavailable` |
+| A second identity cannot replace an unresolved attempt | `recordReceiptAttempt` → `conflict` |
+| No new mutation while an attempt is unresolved (desktop, mobile, hub modal) | `submissionGate`, `requestRecord`, `RecordGoodsReceiptModal` |
+| A 2xx answer is evidence, not success | `readBackReceipt` + `assessCreatedReceipt` |
+| Complete evidence = identifier **and** its lines **and** quantities covering what was submitted | `assessCreatedReceipt` |
+| A header without lines stays unresolved | `assessCreatedReceipt` → false |
+| The read-only reconciliation path applies the same completeness rule | form `reconcile`, PO detail `reconcileAttempt` |
+| Late answers never cross workspaces or purchase orders | dispatch-time workspace snapshot + per-workspace store key |
+| First-time creation on an order with no attempt still works | `submissionGate` → `fresh` |
+
+The surfaces offer **no** replay control in any state: the form footer becomes
+"Check receipt status", the PO detail header action becomes "Check receipt status", and
+the page banner repeats the same read. The held state is photographed at both viewports
+(`states/*/goods-receipt-unresolved-held.png`).
+
+### 2.7.2 Outgoing mutation counts, asserted not described
+
+`tests/e2e/po-receipt-replay.spec.ts` (13 cases) and the revised integrity lane assert
+the number of POSTs that left the browser, never the wording:
+
+| Case | POSTs |
+| --- | --- |
+| lost answer, then two register reads | **1** (0 after the first) |
+| offered attempt 7 minutes old, empty readback, two reads | **0** |
+| lost answer that was admitted (read finds it) | **1** |
+| 2xx whose receipt cannot be read back | **1** |
+| receipt header without its lines | **1** |
+| readback fails | **1** |
+| storage refusal | **0** |
+| reload during unresolved attempt | **1** |
+| close + reopen the form | **1** |
+| repeated clicks | **1** |
+| workspace switch | **0** |
+| first receipt, no attempt | **1** |
+
+`src/lib/goodsReceipts.test.ts` pins the gate itself: every attempt age (now, a minute,
+five minutes, a week) is refused identically, and an identifier alone or a short
+receipt is not authoritative. `src/lib/receiptAttemptStore.test.ts` pins the conflict
+path: a second identity is refused and the stored attempt is untouched.
+
+### 2.7.3 The source preview is a document or an honest state
+
+The defect had two causes, and both are fixed in the place they belong.
+
+1. **Fixture:** the harness had no branch for `documents/{id}/file`, so the catch-all
+   answered `[]`. It now builds a real synthetic invoice PDF — Apex Industrial Supply
+   Co., INV-2025-8841, issued 2026-10-12, due 2026-11-11, USD 18,450.00, three line
+   items, purchase order PO-99412 — as a valid 1,783-byte PDF whose text is
+   uncompressed so the content is verifiable. The identity is the same invoice the
+   fixture describes, not unrelated content.
+2. **Application:** both compositions handed the signed URL straight to an `<iframe>`,
+   which renders whatever arrives. They now read it through one hook
+   (`useDocumentPreview`), which decides by magic bytes what the workspace returned and
+   hands only a PDF or image to the viewer, as a blob URL it owns. JSON, HTML, an empty
+   body, an expired link and a failed read each become their own explicit state.
+
+`tests/e2e/document-preview.spec.ts` (11 cases) reads the URL the viewer was given back
+out of the page, decodes it and asserts the invoice identity inside the bytes — supplier,
+number, total and all three line descriptions — plus: JSON refused, HTML refused, empty
+body refused, failed read offers a retry, expiry comes from the server's refusal,
+document switching keeps identity, and manual keying still edits and saves.
+
+**Honest limit:** Playwright's headless Chromium ships no inline PDF viewer, so a
+screenshot of an embedded PDF is blank there. Rather than fake it, the app detects
+`navigator.pdfViewerEnabled === false` and offers the authorized file ("Open invoice
+PDF") instead of a white box — which is what the captured frames show. Browsers with a
+PDF viewer render the same blob inline. Pixel-level proof of PDF *rasterisation* is
+therefore not claimed from this environment; the document content is proven from the
+bytes.
+
+### 2.7.4 Gates at this candidate (`90e9128`, clean tree)
+
+| Gate | Result |
+| --- | --- |
+| `tsc --noEmit` | 0 errors |
+| `eslint` | 0 errors, 41 warnings (pre-existing) |
+| `node --test` | **133/133** |
+| `next build` | exit 0 |
+| Playwright main lane | **191/191** (+11 preview, +3 receipt) |
+| Separate Hermes lane | **37/37** |
+| Robustness matrix | **55/55, 0 crashes** |
+| Mobile overflow | **0 px / 15 routes** |
+| Accessibility | **30/30 clean** |
+| Route / interaction / state frames | **30 / 17 / 21**, all rebound to `90e9128` |

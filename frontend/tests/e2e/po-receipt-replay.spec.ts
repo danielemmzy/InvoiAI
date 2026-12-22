@@ -1,22 +1,14 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 
 /**
- * Batch 2 — goods-receipt replay safety.
+ * Batch 2 — goods-receipt replay safety (final contract).
  *
- * Kevin's finding: an empty readback was treated as proof that nothing had been
- * admitted, so a user could re-record a delivery while the original request was
- * still completing. Every case below counts the outgoing financial mutations, not
- * the wording on screen: the assertion is the number of POSTs that left the browser.
+ * Kevin's finding, second round: a settle window plus an empty readback is not proof
+ * of non-admission, so no combination of them may authorise another mutation. An
+ * unresolved attempt stays unresolved until the workspace itself shows the receipt.
+ * The only supported next step is a read.
  *
- *   1. a lost answer sends nothing further;
- *   2. a lost answer that was admitted is reconciled, never re-sent;
- *   3. an empty readback alone offers no replay;
- *   4. a header without lines is unresolved, not success;
- *   5. a refused storage write refuses the dispatch;
- *   6. a reload keeps the attempt and sends nothing;
- *   7. a settled, absent attempt replays exactly one identical request;
- *   8. repeated clicks send one request;
- *   9. a workspace switch does not replay the attempt into the new workspace.
+ * Every case asserts the number of outgoing financial mutations, not the wording.
  */
 
 const workspace = "local-ws-replay";
@@ -59,8 +51,8 @@ async function signIn(page: Page, workspaceId = workspace) {
     { name: "invoiai_bff_session", value: "local-only", url: "http://127.0.0.1:3100" },
   ]);
   await page.addInitScript(({ workspaceId }) => {
-    // Seed once: addInitScript runs on every navigation, and a reload after a
-    // workspace switch would otherwise restore the first workspace.
+    // Seed once: addInitScript runs on every navigation and would otherwise restore
+    // the first workspace after a switch test reloads.
     if (sessionStorage.getItem("replay-seeded") === "1") return;
     sessionStorage.setItem("replay-seeded", "1");
     localStorage.setItem("active_workspace_id", workspaceId);
@@ -76,9 +68,9 @@ async function signIn(page: Page, workspaceId = workspace) {
 }
 
 /** Put an attempt in the store exactly as the form writes it, with a chosen age. */
-async function seedAttempt(page: Page, options: { ageMs: number; reference?: string; workspaceId?: string }) {
+async function seedAttempt(page: Page, options: { ageMs: number; reference?: string; workspaceId?: string; quantity?: number }) {
   const reference = options.reference ?? "GRN-2026-SEED0001";
-  await page.addInitScript(({ workspaceId, ageMs, reference, poId, storeKey }) => {
+  await page.addInitScript(({ workspaceId, ageMs, reference, poId, storeKey, quantity }) => {
     const raw = localStorage.getItem(storeKey);
     const all = raw ? JSON.parse(raw) as Record<string, unknown> : {};
     all[`${workspaceId}:${poId}`] = {
@@ -96,23 +88,23 @@ async function seedAttempt(page: Page, options: { ageMs: number; reference?: str
         source: "manual",
         external_id: `grn-${poId}-${reference.slice(-8)}`,
         notes: null,
-        lines: [{ purchase_order_line_id: "line-1", description: "Hydraulic valve assembly", sku: "HVA-400", quantity_ordered: 10, quantity_received: 10, quantity_accepted: 10, quantity_rejected: 0, unit_price: 100 }],
+        lines: [{ purchase_order_line_id: "line-1", description: "Hydraulic valve assembly", sku: "HVA-400", quantity_ordered: 10, quantity_received: quantity, quantity_accepted: quantity, quantity_rejected: 0, unit_price: 100 }],
       },
       createdAt: new Date(Date.now() - ageMs).toISOString(),
     };
     localStorage.setItem(storeKey, JSON.stringify(all));
-  }, { workspaceId: options.workspaceId ?? workspace, ageMs: options.ageMs, reference, poId: PO_ID, storeKey: STORE_KEY });
+  }, { workspaceId: options.workspaceId ?? workspace, ageMs: options.ageMs, reference, poId: PO_ID, storeKey: STORE_KEY, quantity: options.quantity ?? 10 });
 }
 
 type PostPlan = {
-  /** How the first POST answers. */
+  /** How the POST answers. */
   answer: "lose-answer" | "accept" | "accept-committed-then-lose" | "header-only";
-  /** What the receipt read returns. */
-  readback: "empty" | "stored" | "fails";
+  /** What the receipt read returns after the attempt. */
+  readback: "empty" | "stored" | "stored-header-only" | "fails";
 };
 
 async function mockReplaySurface(page: Page, plan: PostPlan) {
-  const state = { posts: [] as Array<Record<string, unknown>>, reads: 0, stored: false };
+  const state = { posts: [] as Array<Record<string, unknown>>, reads: 0, stored: false, storedNumber: "" };
 
   await page.route("**/api/bff/**", async (route: Route) => {
     const request = route.request();
@@ -142,29 +134,25 @@ async function mockReplaySurface(page: Page, plan: PostPlan) {
       if (plan.answer === "accept-committed-then-lose" && state.posts.length === 1) {
         // Admitted, then the answer never reaches the browser.
         state.stored = true;
+        state.storedNumber = String(body.receipt_number ?? "");
         await route.abort("failed");
         return;
       }
       state.stored = true;
+      state.storedNumber = String(body.receipt_number ?? "");
       if (plan.answer === "header-only") {
-        // A header without its lines is not a recorded delivery.
-        return json(200, { id: "grn-header", receipt_number: String(body.receipt_number ?? ""), status: "confirmed", lines: [] });
+        return json(200, { id: "grn-header", receipt_number: state.storedNumber, status: "confirmed" });
       }
-      return json(200, {
-        id: "grn-new",
-        receipt_number: String(body.receipt_number ?? ""),
-        status: "confirmed",
-        purchase_order_id: PO_ID,
-        lines: [receiptLine],
-      });
+      return json(200, { id: "grn-new", receipt_number: state.storedNumber, status: "confirmed", purchase_order_id: PO_ID, lines: [receiptLine] });
     }
     if (path.includes("/ap/matching/receipts/")) {
       state.reads += 1;
       if (plan.readback === "fails") return json(500, { detail: "Receipt register unavailable" });
-      if (plan.readback === "stored" && (state.stored || state.posts.length > 0)) {
-        return json(200, [{ id: "grn-stored", receipt_number: String(state.posts[0]?.receipt_number ?? ""), purchase_order_id: PO_ID, status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [receiptLine] }]);
+      if (plan.readback === "empty" || !state.stored) return json(200, []);
+      if (plan.readback === "stored-header-only") {
+        return json(200, [{ id: "grn-header", receipt_number: state.storedNumber, purchase_order_id: PO_ID, status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [] }]);
       }
-      return json(200, []);
+      return json(200, [{ id: "grn-stored", receipt_number: state.storedNumber, purchase_order_id: PO_ID, status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [receiptLine] }]);
     }
     if (/\/purchase-orders\/[^/]+$/.test(path)) return json(200, purchaseOrder);
     return json(200, []);
@@ -183,7 +171,7 @@ async function openForm(page: Page) {
   return dialog;
 }
 
-test("a lost answer sends nothing further and offers no replay while settling", async ({ page }) => {
+test("a lost answer sends nothing further and never offers a second mutation", async ({ page }) => {
   await signIn(page);
   const state = await mockReplaySurface(page, { answer: "lose-answer", readback: "empty" });
   const dialog = await openForm(page);
@@ -192,14 +180,38 @@ test("a lost answer sends nothing further and offers no replay while settling", 
   await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
   expect(state.posts).toHaveLength(1);
 
-  // The readback is authoritative and finds nothing — and that alone is not proof.
+  // Read the register as many times as the user likes: no replay control appears.
   await dialog.getByRole("button", { name: /Check receipt status/i }).click();
-  await expect(page.getByText(/may still be completing/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /Check again/i }).click();
+  await expect.poll(() => state.reads).toBeGreaterThan(1);
   await expect(dialog.getByRole("button", { name: /Record again/i })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: /^Record receipt$/ })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });
 
-test("a lost answer that was admitted is reconciled, never re-sent", async ({ page }) => {
+test("an attempt minutes old with an empty readback still cannot be re-submitted", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "empty" });
+  await seedAttempt(page, { ageMs: 7 * 60_000 });
+
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
+  // The primary action is a read, on both the page and the form.
+  await page.getByRole("button", { name: /^Check receipt status$/ }).first().click();
+  await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
+  expect(state.posts).toHaveLength(0);
+
+  // A second read changes nothing, and the receipt form is not reachable at all.
+  await page.getByRole("button", { name: /Check again/i }).first().click();
+  await expect.poll(() => state.reads).toBeGreaterThan(1);
+  await expect(page.getByRole("dialog", { name: /Record goods receipt/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Record receipt$/ })).toHaveCount(0);
+  expect(state.posts).toHaveLength(0);
+});
+
+test("a lost answer that was admitted is reconciled from the read, never re-sent", async ({ page }) => {
   await signIn(page);
   const state = await mockReplaySurface(page, { answer: "accept-committed-then-lose", readback: "stored" });
   const dialog = await openForm(page);
@@ -208,29 +220,64 @@ test("a lost answer that was admitted is reconciled, never re-sent", async ({ pa
   await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
   await dialog.getByRole("button", { name: /Check receipt status/i }).click();
 
-  // The stored receipt is found, so the attempt closes on evidence.
   await expect(page.getByText(/Goods receipt .* recorded/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(dialog.getByRole("button", { name: /Record again/i })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });
 
-test("a header without lines is unresolved, not a recorded delivery", async ({ page }) => {
+test("a 2xx answer whose receipt is not readable is unresolved, not success", async ({ page }) => {
   await signIn(page);
-  const state = await mockReplaySurface(page, { answer: "header-only", readback: "empty" });
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "empty" });
+  const dialog = await openForm(page);
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+
+  // The mutation answered, but the workspace does not list a complete receipt.
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
+  // The attempt is still held in durable storage.
+  const stored = await page.evaluate((key) => localStorage.getItem(key), STORE_KEY);
+  expect(stored && stored.includes(PO_ID)).toBe(true);
+});
+
+test("a receipt header without its lines is unresolved, not a recorded delivery", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "stored-header-only" });
   const dialog = await openForm(page);
   await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
 
   await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/Goods receipt .* recorded/i)).toHaveCount(0);
-  // The attempt is still in durable storage, so nothing was silently accepted.
-  const stored = await page.evaluate((key) => localStorage.getItem(key), STORE_KEY);
-  expect(stored && stored.includes(PO_ID)).toBe(true);
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
+  await expect(page.getByText(/header and no lines|of 1 receipt lines/i).first()).toBeVisible({ timeout: 20_000 });
+  expect(state.posts).toHaveLength(1);
+});
+
+test("a failed readback leaves the attempt unresolved and never re-sends", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "fails" });
+  // With the register unreadable the page cannot load the order at all; the assertion
+  // below is about the mutation boundary, so open the surface that still exists.
+  const dialog = await openForm(page).catch(async () => {
+    await expect(page.getByText(/Unable to load purchase order/i).first()).toBeVisible({ timeout: 20_000 });
+    return null;
+  });
+  if (!dialog) {
+    expect(state.posts).toHaveLength(0);
+    return;
+  }
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /Check receipt status/i }).click();
+  // The register cannot be read, so the page reports that rather than guessing.
+  await expect(page.getByText(/could not be read back|register could not be read|Unable to load purchase order/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });
 
 test("a refused storage write refuses the dispatch", async ({ page }) => {
   await signIn(page);
-  const state = await mockReplaySurface(page, { answer: "accept", readback: "empty" });
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "stored" });
   await page.addInitScript(() => {
     const real = Storage.prototype.setItem;
     Storage.prototype.setItem = function setItem(key: string, value: string) {
@@ -257,52 +304,30 @@ test("a reload during an unresolved attempt keeps it and sends nothing", async (
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(reference).first()).toBeVisible();
-  // A reload is not a reason to re-send a financial write.
+  await page.waitForLoadState("networkidle");
   expect(state.posts).toHaveLength(1);
 });
 
-test("a settled, absent attempt replays exactly one identical request", async ({ page }) => {
+test("closing and reopening the form does not create a second identity or mutation", async ({ page }) => {
   await signIn(page);
-  const state = await mockReplaySurface(page, { answer: "accept", readback: "empty" });
-  await seedAttempt(page, { ageMs: 5 * 60_000 });
+  const state = await mockReplaySurface(page, { answer: "lose-answer", readback: "empty" });
+  const dialog = await openForm(page);
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /^Cancel$/ }).click();
 
-  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
-  // Opening the page never dispatches.
-  expect(state.posts).toHaveLength(0);
-
-  await page.getByRole("button", { name: /Check receipt status/i }).first().click();
-  await expect(page.getByText(/has had time to complete/i).first()).toBeVisible({ timeout: 20_000 });
-
-  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
-  const dialog = page.getByRole("dialog", { name: /Record goods receipt/i });
-  await expect(dialog).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /Check receipt status/i }).click();
-  const replay = dialog.getByRole("button", { name: /Record again \(same reference\)/i });
-  await expect(replay).toBeVisible({ timeout: 20_000 });
-  await replay.click();
-
-  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toBeVisible({ timeout: 20_000 });
+  // Reopening from the page can only reconcile: the order is closed to another receipt.
+  await page.locator('section[role="status"]').getByRole("button", { name: /Check receipt status/i }).first().click();
+  await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('section[role="status"]').getByRole("button", { name: /^Record receipt$/ })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
-  // The replay carries the stored identity and the stored payload verbatim.
-  const leftover = await page.evaluate((key) => localStorage.getItem(key), STORE_KEY);
-  expect(state.posts[0].receipt_number).toBe("GRN-2026-SEED0001");
-  expect(state.posts[0].external_id).toBe("grn-po-replay-SEED0001");
-  expect(state.posts[0].received_at).toBe("2026-11-05T12:00:00.000Z");
-  expect(state.posts[0].lines).toEqual([
-    { purchase_order_line_id: "line-1", description: "Hydraulic valve assembly", sku: "HVA-400", quantity_ordered: 10, quantity_received: 10, quantity_accepted: 10, quantity_rejected: 0, unit_price: 100 },
-  ]);
-  // A successful replay clears its own attempt, leaving nothing behind.
-  expect(leftover === null || !leftover.includes("GRN-2026-SEED0001")).toBe(true);
 });
 
 test("repeated clicks send one request", async ({ page }) => {
   await signIn(page);
-  const state = await mockReplaySurface(page, { answer: "accept", readback: "empty" });
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "stored" });
   const dialog = await openForm(page);
   const submit = dialog.getByRole("button", { name: /^Record receipt$/ });
-  // Two more clicks while the first is in flight must not become two more writes.
   await submit.click();
   await submit.click({ force: true, timeout: 1_000 }).catch(() => {});
   await submit.click({ force: true, timeout: 1_000 }).catch(() => {});
@@ -310,7 +335,7 @@ test("repeated clicks send one request", async ({ page }) => {
   expect(state.posts).toHaveLength(1);
 });
 
-test("a workspace switch does not replay the attempt into another workspace", async ({ page }) => {
+test("a workspace switch does not adopt another workspace's attempt", async ({ page }) => {
   await signIn(page);
   const state = await mockReplaySurface(page, { answer: "accept", readback: "empty" });
   await seedAttempt(page, { ageMs: 5 * 60_000 });
@@ -320,7 +345,6 @@ test("a workspace switch does not replay the attempt into another workspace", as
   await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
   expect(state.posts).toHaveLength(0);
 
-  // The other workspace has no attempt of its own: switching must not adopt this one.
   await page.evaluate(({ other }) => {
     localStorage.setItem("active_workspace_id", other);
     const raw = localStorage.getItem("invoiai-store");
@@ -334,4 +358,15 @@ test("a workspace switch does not replay the attempt into another workspace", as
   await page.waitForLoadState("networkidle");
   await expect(page.getByText(/An earlier receipt attempt is still unresolved/i)).toHaveCount(0);
   expect(state.posts).toHaveLength(0);
+});
+
+test("a first receipt on an order with no attempt is still allowed", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "stored" });
+  const dialog = await openForm(page);
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toBeVisible({ timeout: 20_000 });
+  expect(state.posts).toHaveLength(1);
+  const stored = await page.evaluate((key) => localStorage.getItem(key), STORE_KEY);
+  expect(stored === null || !stored.includes(PO_ID)).toBe(true);
 });

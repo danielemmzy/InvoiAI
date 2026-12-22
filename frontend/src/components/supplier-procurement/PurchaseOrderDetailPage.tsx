@@ -9,8 +9,9 @@ import { usePurchaseOrder, usePurchaseOrderReceipts } from "@/hooks/useApprovals
 import { useAppStore } from "@/store/useAppStore";
 import {
   activeReceipts,
+  assessCreatedReceipt,
   findReceiptByReference,
-  isReceiptAttemptSettled,
+  describeReceiptAttemptAge,
   isReceiptVoided,
   poStatusMeta,
   receiptUnits,
@@ -79,6 +80,7 @@ function PurchaseOrderDetailInner() {
   // reopened tab or a workspace switch cannot lose it.
   const attempt = useReceiptAttempt(workspaceId, order.data?.id ?? null);
   const [attemptCheckState, setAttemptCheckState] = useState<{ id: string; check: "checking" | "absent" | "unavailable" } | null>(null);
+  const [attemptDetail, setAttemptDetail] = useState<string | null>(null);
   const attemptCheck = attempt && attemptCheckState?.id === attempt.id ? attemptCheckState.check : "idle";
 
   const orderData = order.data;
@@ -105,7 +107,18 @@ function PurchaseOrderDetailInner() {
       const stored = await apApi.listMatchingReceipts(attempt.purchaseOrderId);
       const match = findReceiptByReference(stored, attempt.reference);
       if (match) {
+        // A receipt that carries this reference is not yet a recorded delivery: the
+        // same completeness rule the form applies decides it here too, so a header
+        // without its lines stays unresolved instead of becoming a success banner.
+        const submitted = (attempt.request as { lines?: Array<{ purchase_order_line_id?: string | null; quantity_received?: unknown }> })?.lines;
+        const verdict = assessCreatedReceipt(match as unknown as { id?: unknown; lines?: unknown }, submitted);
+        if (!verdict.authoritative) {
+          setAttemptCheckState({ id: attempt.id, check: "absent" });
+          setAttemptDetail(verdict.detail ?? null);
+          return "absent";
+        }
         if (workspaceId) clearReceiptAttempt(workspaceId, attempt.purchaseOrderId, attempt.id);
+        setAttemptDetail(null);
         setSuccessInfo({ grn: match.receipt_number || attempt.reference, po: attempt.purchaseOrderId });
         void receiptsQuery.refetch();
         return "found";
@@ -194,11 +207,15 @@ function PurchaseOrderDetailInner() {
           Receipt <span className="font-semibold tabular-nums">{attempt.reference}</span> was sent but its answer never arrived.
           Nothing has been re-sent. Check the workspace before recording another receipt.
         </p>
+        <p className="sp-body-sm text-[#5D6886]">
+          Sent {describeReceiptAttemptAge(attempt.createdAt) ?? "earlier"}. This purchase order stays closed to another
+          receipt until the workspace confirms what happened to this one.
+        </p>
         {attemptCheck === "absent" && (
           <p className="sp-body-sm text-[#5D6886]">
-            {isReceiptAttemptSettled(attempt.createdAt)
-              ? "No receipt with this reference is stored, and the original request has had time to complete. Recording again reuses the same attempt reference and quantities."
-              : "Nothing is stored under this reference yet, but the original request may still be completing. Keep the attempt unresolved and check again in a minute."}
+            {attemptDetail
+              ? `${attemptDetail} This is not a recorded delivery, so the attempt stays open and is not re-sent from here.`
+              : "No receipt with this reference is listed, but an empty read is not proof that nothing was admitted. The attempt stays open and is not re-sent from here."}
           </p>
         )}
         {attemptCheck === "unavailable" && (
@@ -236,11 +253,9 @@ function PurchaseOrderDetailInner() {
   ) : null;
 
   function requestRecord() {
-    // An attempt whose outcome is unknown holds the action: the next step is a
-    // readback, never a second receipt form.
-    if (attempt && attemptCheck !== "absent") { void reconcileAttempt(); return; }
-    // The form itself re-checks the settle window before it will dispatch, so
-    // opening it after an empty readback can never bypass the replay gate.
+    // An unresolved attempt closes this purchase order to another receipt, whatever
+    // the readback says: the only supported next step is a read, never a second form.
+    if (attempt) { void reconcileAttempt(); return; }
     setFormOpen(true);
   }
 
@@ -249,11 +264,13 @@ function PurchaseOrderDetailInner() {
       <PoSecondaryButton onClick={handleExport}>Export PDF</PoSecondaryButton>
       <PoPrimaryButton
         onClick={requestRecord}
-        disabled={!canRecord || (Boolean(attempt) && attemptCheck !== "absent")}
-        title={canRecord ? undefined : "Recording a goods receipt needs the finance-manage permission in this workspace."}
-        describedBy={canRecord ? undefined : "record-receipt-denied-reason"}
+        // While an attempt is unresolved this action becomes a read of the workspace's
+        // own receipts — the only thing that can resolve it — so it stays available.
+        disabled={!canRecord}
+        title={!canRecord ? "Recording a goods receipt needs the finance-manage permission in this workspace." : attempt ? "An earlier receipt attempt is unresolved, so this order is closed to another receipt. This checks the register instead." : undefined}
+        describedBy={!canRecord ? "record-receipt-denied-reason" : attempt ? "record-receipt-held-reason" : undefined}
       >
-        <Icon name="add" size={18} />Record receipt
+        <Icon name={attempt ? "refresh" : "add"} size={18} />{attempt ? "Check receipt status" : "Record receipt"}
       </PoPrimaryButton>
     </>
   ) : (
@@ -263,6 +280,11 @@ function PurchaseOrderDetailInner() {
   const denialNote = !isClosed && !canRecord ? (
     <p id="record-receipt-denied-reason" className="sp-body-sm text-[#5D6886]">
       Recording a goods receipt needs the finance-manage permission in this workspace.
+    </p>
+  ) : !isClosed && attempt ? (
+    <p id="record-receipt-held-reason" className="sp-body-sm text-[#5D6886]">
+      An earlier receipt attempt for this purchase order has no confirmed outcome, so this order accepts no further receipt
+      until the workspace shows what happened to it.
     </p>
   ) : null;
 
@@ -381,6 +403,7 @@ function PurchaseOrderDetailInner() {
           canRecord={canRecord && !isClosed}
           status={status.label}
           onRecord={requestRecord}
+          attemptHeld={Boolean(attempt)}
           onEvidence={(id) => openEvidence(id)}
           onAudit={() => setShowAudit(true)}
         />

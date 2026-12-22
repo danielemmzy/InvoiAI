@@ -33,6 +33,7 @@ export function PurchaseOrderMobile({
   canRecord,
   status,
   onRecord,
+  attemptHeld = false,
   onEvidence,
   onAudit,
   onBack,
@@ -45,6 +46,8 @@ export function PurchaseOrderMobile({
   canRecord: boolean;
   status: string;
   onRecord: () => void;
+  /** True while an unresolved receipt attempt closes this order to another receipt. */
+  attemptHeld?: boolean;
   onEvidence?: (id?: string) => void;
   /** Reaches the same audit dialog desktop opens; without it the row is inert. */
   onAudit?: () => void;
@@ -108,7 +111,12 @@ export function PurchaseOrderMobile({
         eyebrow="SUPPLIERS AND PURCHASING"
         title="Purchase order detail"
         subtitle="Keep order identity and received quantities visible before receipt actions."
-        actions={canRecord ? <PoPrimaryButton onClick={onRecord}><Icon name="add" size={18} />Record receipt</PoPrimaryButton> : undefined}
+        actions={canRecord ? (
+          <PoPrimaryButton onClick={onRecord}>
+            <Icon name={attemptHeld ? "refresh" : "add"} size={18} />
+            {attemptHeld ? "Check receipt status" : "Record receipt"}
+          </PoPrimaryButton>
+        ) : undefined}
       />
       <div className="grid grid-cols-2 gap-3">
         <PoMetricCard icon="inventory_2" label="Ordered" value={`${unitsOrdered} units`} sub={`Across ${lines.length} line${lines.length === 1 ? "" : "s"}`} />

@@ -26,7 +26,7 @@ export interface PendingReceiptAttempt {
   createdAt: string;
 }
 
-export type AttemptStorageResult = "recorded" | "unavailable" | "reused";
+export type AttemptStorageResult = "recorded" | "unavailable" | "reused" | "conflict";
 
 const STORAGE_KEY = "invoiai.receipt-attempts.v1";
 
@@ -121,12 +121,19 @@ export function attemptKey(workspaceId: string, purchaseOrderId: string): string
  * the record, `reused` when the identical attempt was already stored, and
  * `unavailable` when nothing could be written — the caller must then refuse to
  * submit, because an unanswered write could not be remembered.
+ *
+ * `conflict` means this purchase order already carries a *different* unresolved
+ * attempt. A second identity may not replace it: that is precisely how a duplicate
+ * delivery would slip past the safeguard, so the caller refuses to dispatch.
  */
 export function recordReceiptAttempt(attempt: PendingReceiptAttempt): AttemptStorageResult {
   const key = attemptKey(attempt.workspaceId, attempt.purchaseOrderId);
   const all = { ...readAll() };
   const existing = all[key];
-  if (existing && existing.id === attempt.id) return "reused";
+  if (existing) {
+    if (existing.id === attempt.id) return "reused";
+    return "conflict";
+  }
   all[key] = attempt;
   return writeAll(all) ? "recorded" : "unavailable";
 }

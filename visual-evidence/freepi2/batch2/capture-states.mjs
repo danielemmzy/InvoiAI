@@ -105,6 +105,37 @@ const JOBS = [
     handler: { variant: "receipt-fail" },
     expect: /not confirmed|failed|could not|retry/i,
   },
+  // The recovery surface Kevin's finding is about: an unresolved attempt must offer a
+  // read and no second financial mutation, and the frame must prove that by the
+  // absence of a replay control.
+  {
+    slug: "goods-receipt-unresolved-held",
+    route: "/dashboard/purchase-orders/po-99412?state=populated",
+    job: "receipt",
+    handler: { variant: "receipt-uncertain" },
+    expect: /could not confirm whether this receipt was saved|still unresolved/i,
+    reject: /Record again|Record receipt$|Goods receipt .* recorded/i,
+    both: true,
+  },
+  // The source document: the real invoice PDF, or the honest "open the file" state when
+  // the browser has no inline PDF viewer. Never a blank frame and never JSON.
+  {
+    slug: "document-review-source-preview",
+    route: "/dashboard/document/doc-1",
+    job: "preview",
+    handler: {},
+    expect: /Open the invoice document|Open invoice PDF|INV-2025-8841/i,
+    reject: /Preview is not a document|\[\]/,
+    both: true,
+  },
+  {
+    slug: "document-manual-keying-preview",
+    route: "/dashboard/document/doc-1/manual",
+    handler: {},
+    expect: /Open the invoice document|Open invoice PDF|Authorized source document/i,
+    reject: /Preview is not a document/,
+    both: true,
+  },
 ];
 
 async function signIn(context, { refuseStorage = false } = {}) {
@@ -157,6 +188,10 @@ for (const job of JOBS) {
       await page.goto(`${BASE}${job.route}`, { waitUntil: "networkidle", timeout: 45000 }).catch(() => {});
       await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important;caret-color:transparent!important}" }).catch(() => {});
       await page.waitForTimeout(1400);
+      if (job.job === "preview") {
+        await page.getByRole("button", { name: /View source document/i }).first().click().catch(() => {});
+        await page.waitForTimeout(2500);
+      }
       if (job.job === "receipt") {
         await page.getByRole("button", { name: /Record receipt/i }).first().click().catch(() => {});
         await page.waitForTimeout(700);

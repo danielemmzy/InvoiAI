@@ -20,13 +20,15 @@ import { errorDetail, errorStatus, money } from "./ui";
 
 export type ReceiptOutcomeCheck = "idle" | "checking" | "absent" | "unavailable";
 
-/** Honest copy for a replay that is not authorised yet. Never a retry offer. */
-const REPLAY_BLOCKED_COPY: Record<string, string> = {
-  unresolved: "Nothing has been re-sent. Check the purchase order's receipts to see whether this attempt was stored.",
-  settling: "Nothing has been re-sent. The original request may still be completing, so it is too early to record this delivery again.",
-  unreadable: "Nothing has been re-sent. The receipt register could not be read, so this attempt stays unresolved.",
-  "no-identity": "This attempt has no stored identity, so it cannot be replayed safely. Record the delivery with a new reference and check the register afterwards.",
-  "conflicting-payload": "The stored attempt carries different quantities from this form, so it will not be re-sent under its own reference.",
+/**
+ * Honest copy for a purchase order that must not accept another receipt yet.
+ * There is no retry wording here on purpose: the only way forward is an
+ * authoritative read, so the surface never offers a second mutation.
+ */
+const RECORD_BLOCKED_COPY: Record<string, string> = {
+  unresolved: "An earlier receipt attempt for this purchase order has no confirmed outcome yet, so nothing more is submitted. Checking the receipt register is the only next step.",
+  "no-identity": "This purchase order carries a receipt attempt without a usable identity, so no further receipt is submitted from here.",
+  conflict: "A different receipt attempt is already unresolved for this purchase order, so a second identity cannot be submitted.",
 };
 
 /** An attempt whose outcome the workspace has not confirmed yet. */
@@ -112,30 +114,6 @@ function resumedQuantities(
     if (Number.isFinite(qty) && qty >= 0) out[line.key] = String(qty);
   });
   return out;
-}
-
-/**
- * Do the draught and the stored attempt describe the same financial effect?
- *
- * Only the parts that change what is recorded are compared: the receipt period and
- * the per-line quantities. Free-text receiving detail never silently diverges
- * either — a replay sends the stored attempt as it was.
- */
-function receiptIntentConflicts(
-  attempt: PendingReceiptAttempt,
-  draftLines: GoodsReceiptLineInput[],
-  draftDate: string,
-): boolean {
-  const stored = attempt.request as unknown as GoodsReceiptCreateInput;
-  const storedDate = String(stored?.received_at ?? "").slice(0, 10);
-  if (storedDate && draftDate !== storedDate) return true;
-  const key = (lines: Array<{ purchase_order_line_id?: string | null; description?: string | null; quantity_received?: unknown }> | undefined) =>
-    (lines ?? [])
-      .filter((l) => Number(l?.quantity_received) > 0)
-      .map((l) => `${l.purchase_order_line_id ?? l.description ?? "?"}=${Number(l.quantity_received)}`)
-      .sort()
-      .join("|");
-  return key(stored?.lines) !== key(draftLines);
 }
 
 function todayInput() {
@@ -232,7 +210,7 @@ export function GoodsReceiptForm({
   const submitting = createReceipt.isPending;
   const phase: "form" | "validation" | "submitting" | "failure" = submitError ? "failure" : submitting ? "submitting" : summaryErrors.length ? "validation" : "form";
   // Computed on every render so the offered action always matches the stored attempt.
-  const replay = replayDecision();
+  const submission = submissionGate();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !submitting) onClose(); };
@@ -321,26 +299,21 @@ export function GoodsReceiptForm({
   /**
    * The single submission gate, shared by the desktop and the narrow layout.
    *
-   * A live attempt is replayed only when it is settled and authoritatively absent,
-   * and then only with the stored payload. Everything else keeps the attempt
-   * unresolved and offers reconciliation instead of a retry.
+   * A receipt is submitted only when this workspace and purchase order carry no
+   * unresolved attempt. Anything outstanding refuses the write: elapsed time and an
+   * empty readback are not an outcome, so neither of them can unlock a second one.
    */
-  function replayDecision(): ReceiptReplayDecision {
-    return evaluateReceiptReplay({
-      attempt: resumeAttempt ?? null,
-      check: unconfirmed?.check ?? "idle",
-      // Edits that would change the financial effect cannot ride under the stored identity.
-      conflictingPayload: resumeAttempt ? receiptIntentConflicts(resumeAttempt, draftLines(), receiptDate) : false,
-    });
+  function submissionGate(): ReceiptReplayDecision {
+    return evaluateReceiptReplay({ attempt: resumeAttempt ?? null });
   }
 
   async function submit() {
     if (inFlight.current || submitting) return;
     setSubmitError(null);
 
-    const decision = replayDecision();
+    const decision = submissionGate();
     if (!decision.allowed) {
-      setSubmitError(REPLAY_BLOCKED_COPY[decision.reason] ?? REPLAY_BLOCKED_COPY.unresolved);
+      setSubmitError(RECORD_BLOCKED_COPY[decision.reason] ?? RECORD_BLOCKED_COPY.unresolved);
       return;
     }
 
@@ -373,12 +346,14 @@ export function GoodsReceiptForm({
       externalId: String(body.external_id ?? ""),
       reference: attemptRef.current,
       request: body as unknown as Record<string, unknown>,
-      // A replay keeps the original dispatch time: the settle window is measured
-      // from the first attempt, not reset by a later read.
-      createdAt: resumeAttempt?.createdAt ?? new Date().toISOString(),
+      createdAt: new Date().toISOString(),
     });
     if (stored === "unavailable") {
       setSubmitError("This device could not record the attempt safely, so the receipt was not submitted. Allow site storage or use another browser.");
+      return;
+    }
+    if (stored === "conflict") {
+      setSubmitError(RECORD_BLOCKED_COPY.conflict);
       return;
     }
 
@@ -390,15 +365,16 @@ export function GoodsReceiptForm({
       // A late answer for a workspace the user has left is evidence about that
       // workspace only. It never updates another one.
       if (dispatchWorkspace.current !== useAppStore.getState().activeWorkspace?.id) return;
-      const verdict = assessCreatedReceipt(receipt, body.lines);
-      if (!verdict.authoritative) {
-        // A header without its lines is not a recorded delivery.
-        setUnconfirmed({ reference: attemptRef.current, check: "idle", detail: verdict.detail });
+      // The answer is evidence, not proof: the receipt must be read back from the
+      // workspace with its lines before this delivery is reported as recorded.
+      const evidence = await readBackReceipt();
+      if (!evidence.authoritative) {
+        setUnconfirmed({ reference: attemptRef.current, check: evidence.readFailed ? "unavailable" : "absent", detail: evidence.detail });
         return;
       }
       clearReceiptAttempt(workspaceId, order.id, attemptRef.current);
       if (!mounted.current) return;
-      onSuccess(receipt, receipt.receipt_number || attemptRef.current);
+      onSuccess(receipt, evidence.receiptNumber || receipt.receipt_number || attemptRef.current);
     } catch (err) {
       inFlight.current = false;
       if (dispatchWorkspace.current !== useAppStore.getState().activeWorkspace?.id) return;
@@ -418,6 +394,25 @@ export function GoodsReceiptForm({
     }
   }
 
+  /**
+   * Read this purchase order's stored receipts and require a complete receipt under
+   * this attempt's reference. A 2xx answer, an identifier alone or a header without
+   * its lines is not evidence that the delivery was recorded.
+   */
+  async function readBackReceipt(): Promise<{ authoritative: boolean; readFailed: boolean; detail?: string; receiptNumber?: string }> {
+    try {
+      const items = await apApi.listMatchingReceipts(order.id);
+      const match = findReceiptByReference(items, attemptRef.current);
+      if (!match) {
+        return { authoritative: false, readFailed: false, detail: "The workspace does not list this receipt yet, so the outcome is still unconfirmed." };
+      }
+      const verdict = assessCreatedReceipt(match as unknown as { id?: unknown; lines?: unknown }, buildBody().lines);
+      return { authoritative: verdict.authoritative, readFailed: false, detail: verdict.detail, receiptNumber: match.receipt_number ?? undefined };
+    } catch {
+      return { authoritative: false, readFailed: true, detail: "The receipt register could not be read back, so the outcome is still unconfirmed." };
+    }
+  }
+
   async function reconcile() {
     if (!unconfirmed || unconfirmed.check === "checking") return;
     const readWorkspace = workspaceId;
@@ -429,14 +424,21 @@ export function GoodsReceiptForm({
       if (readWorkspace !== useAppStore.getState().activeWorkspace?.id) return;
       const match = findReceiptByReference(items, unconfirmed.reference);
       if (match) {
+        // The readback must show a complete receipt: an identifier, its lines and the
+        // quantities this attempt submitted. A header alone is not a delivery.
+        const verdict = assessCreatedReceipt(match as unknown as { id?: unknown; lines?: unknown }, buildBody().lines);
+        if (!verdict.authoritative) {
+          setUnconfirmed((prev) => (prev ? { ...prev, check: "absent", detail: verdict.detail } : prev));
+          return;
+        }
         if (workspaceId) clearReceiptAttempt(workspaceId, order.id, attemptRef.current);
         setUnconfirmed(null);
         if (!mounted.current) return;
         onSuccess({ id: match.id, receipt_number: match.receipt_number ?? unconfirmed.reference, purchase_order_id: match.purchase_order_id ?? order.id }, match.receipt_number || unconfirmed.reference);
         return;
       }
-      // Absence is recorded, never interpreted: a replay still needs the attempt to
-      // have settled before it is offered.
+      // Absence is recorded, never interpreted: it authorises nothing, and the attempt
+      // stays open until the workspace itself shows this receipt.
       setUnconfirmed((prev) => (prev ? { ...prev, check: "absent" } : prev));
     } catch {
       if (readWorkspace !== useAppStore.getState().activeWorkspace?.id) return;
@@ -598,14 +600,8 @@ export function GoodsReceiptForm({
           </p>
           {unconfirmed.check === "checking" && <p className="sp-body-sm text-[#5D6886] mt-1">Checking the purchase order for this receipt…</p>}
           {unconfirmed.detail && <p className="sp-body-sm text-[#5D6886] mt-1">{unconfirmed.detail}</p>}
-          {unconfirmed.check === "absent" && replay.reason === "settled-absent" && (
-            <p className="sp-body-sm text-[#5D6886] mt-1">No receipt with this reference is stored, and the original request has had time to complete. Recording again re-sends the same reference and quantities, so the workspace cannot store this delivery twice.</p>
-          )}
-          {unconfirmed.check === "absent" && replay.reason === "settling" && (
-            <p className="sp-body-sm text-[#5D6886] mt-1">Nothing is stored under this reference yet, but the original request may still be completing. Keep this attempt unresolved and check again in a minute.</p>
-          )}
-          {replay.reason === "conflicting-payload" && (
-            <p className="sp-body-sm text-[#5D6886] mt-1">This form no longer matches the stored attempt, so the stored attempt will not be re-sent under its own reference.</p>
+          {unconfirmed.check === "absent" && (
+            <p className="sp-body-sm text-[#5D6886] mt-1">No receipt with this reference is listed, but an empty read is not proof that nothing was admitted. This attempt stays open until the workspace shows the receipt, and it is not re-sent from here.</p>
           )}
           {unconfirmed.check === "unavailable" && <p className="sp-body-sm text-[#5D6886] mt-1">The purchase order could not be read to confirm the outcome. Keep this attempt unresolved and check again later.</p>}
         </div>
@@ -629,11 +625,8 @@ export function GoodsReceiptForm({
       <button type="button" onClick={onClose} disabled={submitting} className="min-h-[44px] px-4 rounded-[10px] bg-white border border-[#DCE3F7] text-[#151A32] sp-title-sm hover:bg-[#F7FAFF] disabled:opacity-60">Cancel</button>
       {unconfirmed ? (
         <>
-          {replay.allowed && (
-            <button type="button" onClick={() => void submit()} disabled={submitting} className="min-h-[44px] px-4 rounded-[10px] border border-[#DCE3F7] bg-white text-[#151A32] sp-title-sm hover:bg-[#F7FAFF] disabled:opacity-60">
-              Record again (same reference)
-            </button>
-          )}
+          {/* There is deliberately no second submission here: the only action an
+              unresolved attempt allows is a read of the workspace's own receipts. */}
           <button
             type="button"
             onClick={() => void reconcile()}
@@ -645,6 +638,16 @@ export function GoodsReceiptForm({
             {unconfirmed.check === "checking" ? "Checking…" : unconfirmed.check === "idle" ? "Check receipt status" : "Check again"}
           </button>
         </>
+      ) : !submission.allowed ? (
+        <button
+          type="button"
+          onClick={() => void reconcile()}
+          disabled={submitting}
+          className="min-h-[44px] px-4 rounded-[10px] bg-[#234EDC] text-white sp-title-sm hover:bg-[#1B3FB8] disabled:opacity-60 inline-flex items-center gap-2"
+        >
+          <span aria-hidden="true" className="sp-i" style={{ fontSize: 18 }}>refresh</span>
+          Check receipt status
+        </button>
       ) : (
         <button
           type="button"

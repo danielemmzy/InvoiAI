@@ -3,6 +3,90 @@
 
 export const WORKSPACE_ID = "local-workspace-visual";
 
+/**
+ * A real, minimal invoice PDF whose text is uncompressed, so a reader — or a test —
+ * can verify the document's actual content rather than merely its existence. The
+ * identity is the fixture invoice it previews: Apex Industrial Supply Co.,
+ * INV-2025-8841, invoice date 2026-10-12, due 2026-11-11, USD 18,450.00, three lines.
+ *
+ * It lives in this module on purpose: a second ESM module imported by both a spec and
+ * this file resolved twice under the Playwright loader and lost its named exports.
+ */
+export const INVOICE_PDF_IDENTITY = {
+  supplier: "Apex Industrial Supply Co.",
+  address: "42 Foundry Road, Chicago, IL 60607, United States",
+  number: "INV-2025-8841",
+  issued: "2026-10-12",
+  due: "2026-11-11",
+  currency: "USD",
+  purchaseOrder: "PO-99412",
+  total: "18,450.00",
+  lines: [
+    ["Hydraulic hose assembly 3/4in", "12", "420.00", "5,040.00"],
+    ["Bearing kit, sealed", "8", "615.00", "4,920.00"],
+    ["Maintenance labour (hours)", "45", "188.67", "8,490.00"],
+  ],
+};
+
+function pdfEscape(text) {
+  return String(text).replace(/([()\\])/g, "\\$1");
+}
+
+function pdfText(size, x, y, value) {
+  return `BT /F1 ${size} Tf ${x} ${y} Td (${pdfEscape(value)}) Tj ET`;
+}
+
+export function invoicePdf() {
+  const identity = INVOICE_PDF_IDENTITY;
+  const rows = identity.lines.map((row, index) => {
+    const y = 620 - index * 24;
+    return [
+      pdfText(10, 60, y, row[0]),
+      pdfText(10, 360, y, row[1]),
+      pdfText(10, 420, y, row[2]),
+      pdfText(10, 500, y, row[3]),
+    ].join("\n");
+  }).join("\n");
+
+  const content = [
+    pdfText(18, 60, 760, identity.supplier),
+    pdfText(10, 60, 740, identity.address),
+    pdfText(14, 60, 700, `Invoice ${identity.number}`),
+    pdfText(10, 60, 680, `Invoice date: ${identity.issued}   Due date: ${identity.due}`),
+    pdfText(10, 60, 664, `Currency: ${identity.currency}   Payment terms: Net 30`),
+    pdfText(10, 60, 640, "Description"),
+    pdfText(10, 360, 640, "Qty"),
+    pdfText(10, 420, 640, "Unit price"),
+    pdfText(10, 500, 640, "Amount"),
+    rows,
+    pdfText(12, 420, 520, "Total due"),
+    pdfText(12, 500, 520, `${identity.currency} ${identity.total}`),
+    pdfText(9, 60, 480, `Purchase order ${identity.purchaseOrder}`),
+    pdfText(9, 60, 464, "Remit to Apex Industrial Supply Co., Chicago IL"),
+  ].join("\n");
+
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+
+  let pdf = "%PDF-1.4\n";
+  const offsets = [];
+  objects.forEach((object, index) => {
+    offsets.push(pdf.length);
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets) pdf += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return pdf;
+}
+
+
 const invoicesApex = [
   { id: "inv-8841", vendor_id: "v-apex", vendor_name: "Apex Industrial Supply Co.", invoice_number: "INV-2025-8841", amount: 18450, currency: "USD", status: "match_exception", ap_status: "exception", priority: "high", tags: [], issue_date: "2025-02-14", due_date: "2025-03-16", document_id: "d-8841" },
   { id: "inv-8790", vendor_id: "v-apex", vendor_name: "Apex Industrial Supply Co.", invoice_number: "INV-2025-8790", amount: 12400, currency: "USD", status: "overdue", ap_status: "awaiting_approval", priority: "high", tags: [], issue_date: "2025-01-10", due_date: "2025-02-09", document_id: "d-8790" },
@@ -705,6 +789,18 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [], go
     if (p.endsWith("/billing/plans")) return send([{ id: "team", display_name: "Team", price_monthly: 149, price_annual_monthly: 124, contact_sales: false, seats: 5, monthly_documents: 500, max_batch_upload: 50, max_accounting_integrations: 2, max_matching_ways: 3, max_business_workspaces: 1, export_formats: ["csv", "xlsx"], features: ["AP workflow", "Approvals", "ERP sync"] }]);
     if (p.endsWith("/members")) return send([]);
 
+    // The authorized source document is a real PDF, not JSON. Without this branch the
+    // preview request fell through to the catch-all list answer, and the viewer
+    // dutifully rendered `[]` in place of the invoice.
+    if (/^\/documents\/[^/]+\/(file|preview|download)$/.test(p)) {
+      const body = invoicePdf();
+      return route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/pdf", "content-disposition": "inline; filename=\"INV-2025-8841.pdf\"", "cache-control": "no-store" },
+        body,
+      });
+    }
+
     if (p.endsWith("/organization-settings")) {
       const base = {
         organization: { id: WORKSPACE_ID, name: "Northwind Trading Ltd", slug: "northwind", plan: "team", industry: "Distribution", company_size: "51-200", country: "US", currency: "USD", tax_id: null, logo_url: null, website: null },
@@ -873,6 +969,9 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [], go
       try { body = JSON.parse(req.postData() || "{}"); } catch { body = {}; }
       if (goodsReceiptDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, goodsReceiptDelayMs));
       if (variant === "receipt-fail") return send({ detail: "Receipt storage temporarily unavailable" }, 500);
+      // A lost answer: the write may or may not have been admitted, so the surface must
+      // hold the attempt and offer a read rather than another submission.
+      if (variant === "receipt-uncertain") return send({ detail: "Gateway timeout" }, 504);
       const { lines = [], ...header } = body;
       const created = {
         id: "grn-created", ...header,

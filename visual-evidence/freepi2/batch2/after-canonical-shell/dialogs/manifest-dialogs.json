@@ -1,7 +1,7 @@
 {
-  "captured_at": "2026-12-22T14:44:05.625Z",
+  "captured_at": "2026-12-22T17:07:51.913Z",
   "base": "http://127.0.0.1:3100",
-  "implementation": "5ecebcbc018f53fe08d0364c9ef66b93cdb4a9c9",
+  "implementation": "90e91287481854a69c14e24aa764f09216cf40bd",
   "worktree_dirty": true,
   "frames": [
     {
