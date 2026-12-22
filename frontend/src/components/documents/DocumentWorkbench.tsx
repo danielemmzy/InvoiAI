@@ -8,6 +8,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, Download, Fi
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import { getErrorMessage } from "@/api/client";
 import { useDocumentIntelligence } from "@/hooks/useDocuments";
+import { canRenderPdfInline, useDocumentPreview } from "@/hooks/useDocumentPreview";
 import { useAppStore } from "@/store/useAppStore";
 import { canReviewIntakeDocument, getIntakeReviewStatus, type IntakeReviewDecision } from "@/lib/intake-review";
 import { isAPActionQuery } from "@/lib/ap-actions";
@@ -89,8 +90,6 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   const reviewInFlight = useRef(false);
   const [reviewState, setReviewState] = useState<IntakeReviewDecision | null>(null);
   const [reviewError, setReviewError] = useState("");
-  const [previewError, setPreviewError] = useState(false);
-  const [previewExpired, setPreviewExpired] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [mobileFocus, setMobileFocus] = useState<string | null>(null);
@@ -99,11 +98,18 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   const source = data?.source_document;
   const sameWorkspace = () => useAppStore.getState().activeWorkspace?.id === workspaceId;
 
+  // The source preview is read once through the shared preview hook: a signed link
+  // that answers with JSON (or anything that is not a document) becomes an explicit
+  // unavailable state instead of being rendered into the viewer.
+  const preview = useDocumentPreview({ documentId, source, revision: query.dataUpdatedAt });
+  // The signed link expires on the server's clock; re-requesting it at that point is a
+  // read, not a mutation, and it is the only thing the timer does.
   useEffect(() => {
     if (!source?.url || !source.expires_in) return;
     const remaining = Math.max(0, query.dataUpdatedAt + source.expires_in * 1000 - Date.now());
-    const timer = window.setTimeout(() => setPreviewExpired(true), remaining);
+    const timer = window.setTimeout(() => { preview.retry(); void query.refetch(); }, remaining);
     return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source?.url, source?.expires_in, query.dataUpdatedAt]);
 
   useEffect(() => {
@@ -115,7 +121,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
 
   const refreshPreview = async () => {
     const result = await query.refetch();
-    if (sameWorkspace() && !result.error) { setPreviewError(false); setPreviewExpired(false); }
+    if (sameWorkspace() && !result.error) preview.retry();
   };
 
   if (query.isPending) return <><div className="hc-workbench hc-loading" role="status"><Loader2 className="hc-spin" size={28}/><h1>Loading document</h1><p>Retrieving the document and its extraction results…</p></div></>;
@@ -151,9 +157,14 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   const populated = fields.filter(([key]) => values[key] !== "").length;
   const progress = document.capture_progress;
   const canHandoff = captureReady && !draft && !missing && !duplicate && status === "accepted" && data.actions?.includes("run_ap");
-  const sourceMime = source?.mime_type || (source?.file_type === "pdf" ? "application/pdf" : "");
-  const isPdf = sourceMime.includes("pdf") || /\.pdf$/i.test(source?.file_name ?? "");
-  const canPreview = Boolean(source?.url) && !previewError && !previewExpired;
+  const previewState = preview.state;
+  const canPreview = previewState.status === "ready";
+  // A browser without an inline PDF viewer would show a white box, so the document is
+  // offered as a file instead of pretending to display it.
+  const pdfNeedsExternalViewer = previewState.status === "ready" && previewState.kind === "pdf" && !canRenderPdfInline();
+  const previewExpired = previewState.status === "expired";
+  const previewInvalid = previewState.status === "invalid";
+  const previewLoading = previewState.status === "loading";
 
   const save = async () => {
     if (!draft || inFlight.current || !sameWorkspace()) return;
@@ -301,11 +312,24 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
             <button type="button" className="hc-m-sheet-close" aria-label="Close source document preview" onClick={() => setPreviewOpen(false)}><MaterialIcon name="close" size={22} /></button>
           </div>
           <div className="hc-m-sheet-body">
-            {canPreview ? <div className="hc-m-sheet-doc">{isPdf ? <iframe key={source!.url} src={source!.url} title="Original invoice document" /> : <img src={source!.url} alt={source?.file_name || "Original invoice document"} onError={() => setPreviewError(true)} />}</div> : <div className="hc-m-sheet-empty">
-              <MaterialIcon name="description" size={32} />
-              <h4>{previewExpired ? "Document preview link expired" : previewError ? "Document preview unavailable" : "Source preview unavailable"}</h4>
-              <p>{previewExpired ? "For your security, document links expire. Request a new signed link to view the source." : source?.url ? "The original file has not been replaced. Retry the authorized preview." : "No authorized source preview is available for this document."}</p>
-              {(previewExpired || previewError || source?.url) && <button type="button" className="hc-m-inline-btn" onClick={() => void refreshPreview()} disabled={query.isFetching}>{query.isFetching ? "Requesting preview…" : "Retry preview"}</button>}
+            {canPreview && pdfNeedsExternalViewer ? (
+              <div className="hc-m-sheet-empty" data-preview-status="external-viewer">
+                <MaterialIcon name="open_in_new" size={32} />
+                <h4>Open the invoice document</h4>
+                <p>This browser cannot display PDFs inline. The authorized source has been read and is ready to open.</p>
+                <a className="hc-m-inline-btn" href={previewState.url} target="_blank" rel="noopener noreferrer">Open invoice PDF</a>
+              </div>
+            ) : canPreview ? (
+              <div className="hc-m-sheet-doc" data-preview-kind={previewState.kind} data-preview-bytes={previewState.byteLength}>
+                {previewState.kind === "pdf"
+                  ? <iframe key={previewState.url} src={previewState.url} title="Original invoice document" />
+                  : <img src={previewState.url} alt={source?.file_name || "Original invoice document"} />}
+              </div>
+            ) : <div className="hc-m-sheet-empty" data-preview-status={previewState.status}>
+              <MaterialIcon name={previewLoading ? "progress_activity" : "description"} size={32} />
+              <h4>{previewLoading ? "Loading source document…" : previewExpired ? "Document preview link expired" : previewInvalid ? "Preview is not a document" : "Source preview unavailable"}</h4>
+              <p>{previewLoading ? "Reading the authorized source for this invoice." : previewExpired ? "For your security, document links expire. Request a new signed link to view the source." : previewInvalid ? "The workspace answered the preview request with something that is not a document, so nothing is shown rather than an unreadable page." : source?.url ? "The original file has not been replaced. Retry the authorized preview." : "No authorized source preview is available for this document."}</p>
+              {!previewLoading && (previewExpired || previewInvalid || source?.url) && <button type="button" className="hc-m-inline-btn" onClick={() => void refreshPreview()} disabled={query.isFetching}>{query.isFetching ? "Requesting preview…" : "Retry preview"}</button>}
             </div>}
           </div>
         </div>
@@ -352,7 +376,7 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
       <section className="hc-panel hc-preview" aria-label="Original document">
         <div className="hc-mobile-preview-heading"><h2>Source document</h2>{data.ocr?.page_count != null && <span>{String(data.ocr.page_count)} pages</span>}</div>
         <div className="hc-preview-toolbar"><div><button className="hc-icon-button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(50, z - 10))} disabled={!canPreview || zoom <= 50}><ZoomOut size={20}/></button><span>{zoom}%</span><button className="hc-icon-button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(200, z + 10))} disabled={!canPreview || zoom >= 200}><ZoomIn size={20}/></button></div><span className="hc-preview-name" title={document.file_name}>{document.file_name || "Source document"}</span><div><button className="hc-icon-button" aria-label="Refresh source document" onClick={() => void refreshPreview()} disabled={query.isFetching}><RefreshCw size={18}/></button>{canPreview && <a className="hc-icon-button" href={source!.url} target="_blank" rel="noopener noreferrer" aria-label="Open or download original document"><Download size={20}/></a>}</div></div>
-        <div className="hc-preview-canvas">{canPreview ? <div className="hc-source" style={{ width: `${zoom}%` }}>{isPdf ? <iframe key={source!.url} src={source!.url} title="Original invoice document"/> : <img src={source!.url} alt={source?.file_name || "Original invoice document"} onError={() => setPreviewError(true)}/>}</div> : <div className="hc-preview-unavailable"><FileText size={40}/><h2>{previewExpired ? "Document preview link expired" : "Document preview unavailable"}</h2><p>{previewExpired ? "For your security, document links expire. Request a new signed link to view the source." : "The original file has not been replaced. You can retry the authorized preview without losing your edits."}</p><button className="hc-button" onClick={() => void refreshPreview()} disabled={query.isFetching}><RefreshCw size={16}/>{query.isFetching ? "Requesting preview…" : "Retry preview"}</button></div>}</div>
+        <div className="hc-preview-canvas" data-preview-status={previewState.status}>{canPreview && pdfNeedsExternalViewer ? <div className="hc-preview-unavailable" data-preview-status="external-viewer"><FileText size={40}/><h2>Open the invoice document</h2><p>This browser cannot display PDFs inline. The authorized source has been read and is ready to open.</p><a className="hc-button" href={previewState.url} target="_blank" rel="noopener noreferrer">Open invoice PDF</a></div> : canPreview ? <div className="hc-source" style={{ width: `${zoom}%` }} data-preview-kind={previewState.kind}>{previewState.kind === "pdf" ? <iframe key={previewState.url} src={previewState.url} title="Original invoice document"/> : <img src={previewState.url} alt={source?.file_name || "Original invoice document"}/>}</div> : <div className="hc-preview-unavailable"><FileText size={40}/><h2>{previewLoading ? "Loading source document" : previewExpired ? "Document preview link expired" : previewInvalid ? "Preview is not a document" : "Document preview unavailable"}</h2><p>{previewLoading ? "Reading the authorized source for this invoice." : previewExpired ? "For your security, document links expire. Request a new signed link to view the source." : previewInvalid ? "The workspace answered the preview request with something that is not a document, so nothing is shown rather than an unreadable page." : "The original file has not been replaced. You can retry the authorized preview without losing your edits."}</p>{!previewLoading && <button className="hc-button" onClick={() => void refreshPreview()} disabled={query.isFetching}><RefreshCw size={16}/>{query.isFetching ? "Requesting preview…" : "Retry preview"}</button>}</div>}</div>
       </section>
       <section className="hc-panel hc-fields" aria-labelledby="hc-fields-heading">
         <div className="hc-fields-heading"><div><h2 id="hc-fields-heading">{mobile ? "Captured details" : "Extracted Invoice Fields"}</h2><p>{draft ? "Edit extracted values. Original OCR is preserved." : "Verify AI-extracted values before routing to AP processing."}</p></div><span className="hc-badge hc-blue">{populated} / {fields.length} Populated</span></div>

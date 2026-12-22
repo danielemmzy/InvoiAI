@@ -174,8 +174,25 @@ async function mockPurchaseOrder(page: Page, mode: ReceiptMode, plan: SubmitPlan
         state.readbackServed += 1;
         // Only a completed retry, or a deliberate reconciliation, can find a stored receipt.
         if (plan.readbackAfterLoss === "stored") {
+          // Echo what the attempt submitted: a stored receipt must show the quantities
+          // that were sent, or the readback is not evidence of this delivery.
           const attempted = String(state.posts[0]?.receipt_number ?? "");
-          return json(200, [{ ...confirmedReceipt, id: "grn-recovered", receipt_number: attempted }]);
+          const sent = (state.posts[0]?.lines ?? []) as Array<Record<string, unknown>>;
+          return json(200, [{
+            ...confirmedReceipt,
+            id: "grn-recovered",
+            receipt_number: attempted,
+            lines: sent.map((line, index) => ({
+              id: `rline-recovered-${index}`,
+              purchase_order_line_id: String(line.purchase_order_line_id ?? ""),
+              description: String(line.description ?? ""),
+              sku: line.sku ?? null,
+              quantity_ordered: 10,
+              quantity_received: Number(line.quantity_received ?? 0),
+              quantity_accepted: Number(line.quantity_received ?? 0),
+              unit_price: 100,
+            })),
+          }]);
         }
         return json(200, []);
       }
@@ -260,7 +277,7 @@ test("an empty readback does not unlock a replay while the attempt is still sett
 
   await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
   await dialog.getByRole("button", { name: /Check receipt status/i }).click();
-  await expect(page.getByText(/may still be completing/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
 
   // No replay control exists, and the mutation count is unchanged.
   await expect(dialog.getByRole("button", { name: /Record again/i })).toHaveCount(0);
@@ -332,7 +349,7 @@ test("a role without receipt permission is told why the action is unavailable", 
   expect(state.posts).toHaveLength(0);
 });
 
-test("a reload keeps the unresolved attempt and replaying it reuses the stored identity", async ({ page }) => {
+test("a reload keeps the unresolved attempt and never replays it", async ({ page }) => {
   await signIn(page);
   const state = await mockPurchaseOrder(page, { kind: "stored", receipts: [] }, { first: "lose-answer", readbackAfterLoss: "nothing" });
 
@@ -353,36 +370,20 @@ test("a reload keeps the unresolved attempt and replaying it reuses the stored i
   await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(new RegExp(String(state.posts[0]?.receipt_number ?? ""))).first()).toBeVisible();
 
-  // Immediately after the lost answer the attempt is still settling: absence is
-  // observed, but it is not yet permission to send the write again.
-  await page.getByRole("button", { name: /Check receipt status/i }).first().click();
-  await expect(page.getByText(/may still be completing/i).first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("button", { name: /Record again/i })).toHaveCount(0);
-  expect(state.posts).toHaveLength(1);
-
-  // Come back later: the same stored attempt is now settled, so an authoritative
-  // empty readback may unlock exactly one replay under the stored identity.
+  // Even after the attempt is many minutes old, an empty readback authorises nothing:
+  // the page offers a read, and no mutation leaves the browser.
   await page.evaluate(() => {
     const key = "invoiai.receipt-attempts.v1";
     const all = JSON.parse(localStorage.getItem(key) || "{}") as Record<string, { createdAt: string }>;
-    for (const attempt of Object.values(all)) attempt.createdAt = new Date(Date.now() - 300_000).toISOString();
+    for (const attempt of Object.values(all)) attempt.createdAt = new Date(Date.now() - 3_600_000).toISOString();
     localStorage.setItem(key, JSON.stringify(all));
   });
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle");
-  await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /Check receipt status/i }).first().click();
-  await expect(page.getByText(/has had time to complete/i).first()).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
-  const reopened = page.getByRole("dialog", { name: /Record goods receipt/i });
-  await expect(reopened).toBeVisible({ timeout: 20_000 });
-  await reopened.getByRole("button", { name: /Check receipt status/i }).click();
-  await reopened.getByRole("button", { name: /Record again \(same reference\)/i }).click();
-  await expect(page.getByText(/recorded$/i).first()).toBeVisible({ timeout: 20_000 });
-
-  expect(state.posts).toHaveLength(2);
-  expect(state.posts[1].receipt_number).toBe(state.posts[0].receipt_number);
-  expect(state.posts[1].external_id).toBe(state.posts[0].external_id);
+  await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: /^Record receipt$/ })).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
 });
 
 test("a browser that cannot store the attempt refuses to send the receipt", async ({ page }) => {
@@ -449,7 +450,7 @@ test("mobile keeps the audit reachable and holds recording while an attempt is u
   await mobile.getByRole("button", { name: /Check receipt status/i }).first().click();
   // Same gate on the narrow layout: the empty readback is reported, and no replay
   // is offered while the original request may still be completing.
-  await expect(mobile.getByText(/may still be completing/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(mobile.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(mobile.getByRole("button", { name: /Record again/i })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });

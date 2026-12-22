@@ -119,3 +119,32 @@ test("a damaged store is treated as nothing recorded", () => {
   assert.equal(readReceiptAttempt("ws-a", "po-1"), null);
   useStorage(undefined);
 });
+
+test("a second identity cannot replace an unresolved attempt for the same purchase order", () => {
+  const store = new MemoryStorage();
+  useStorage(store);
+  const first = attempt();
+  assert.equal(recordReceiptAttempt(first), "recorded");
+
+  // A new form, a new reference, the same delivery: this is exactly how a duplicate
+  // receipt would be created while the first attempt is still unresolved.
+  const replacement = { ...attempt(), id: "attempt-2", reference: "GRN-2026-BBBB2222", externalId: "grn-po-1-bbbb2222" };
+  assert.equal(recordReceiptAttempt(replacement), "conflict");
+  // The stored attempt is untouched, so the surface stays held.
+  assert.equal(readReceiptAttempt("ws-a", "po-1")?.id, "attempt-1");
+  assert.equal(readReceiptAttempt("ws-a", "po-1")?.reference, "GRN-2026-AB12CD34");
+
+  // The same attempt may still be re-recorded idempotently (e.g. a retried save).
+  assert.equal(recordReceiptAttempt(first), "reused");
+  useStorage(undefined);
+});
+
+test("an attempt in another workspace is not a conflict", () => {
+  const store = new MemoryStorage();
+  useStorage(store);
+  assert.equal(recordReceiptAttempt(attempt()), "recorded");
+  assert.equal(recordReceiptAttempt({ ...attempt(), workspaceId: "ws-b", id: "attempt-b", reference: "GRN-2026-BBBB2222", externalId: "grn-po-1-bbbb2222" }), "recorded");
+  assert.equal(readReceiptAttempt("ws-a", "po-1")?.id, "attempt-1");
+  assert.equal(readReceiptAttempt("ws-b", "po-1")?.id, "attempt-b");
+  useStorage(undefined);
+});

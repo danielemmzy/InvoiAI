@@ -192,10 +192,18 @@ test("mobile intake review remains reachable from the document status row", asyn
 test("expired document links offer an authorized refresh instead of continuing to expose a stale preview", async ({ page }) => {
   const state = await setupCapture(page);
   state.fixture.source_document = { url: "https://source.example.test/synthetic-invoice.png", file_type: "image", expires_in: 1 };
-  await page.route("https://source.example.test/**", (route) => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><text x="20" y="40">Synthetic source document</text></svg>' }));
+  // Expiry is the server's answer, not a client timer: the signed link refuses the read
+  // until the app has requested a new one, and only then does the document render.
+  let expired = true;
+  await page.route("https://source.example.test/**", (route) => (
+    expired
+      ? route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ detail: "signed link expired" }) })
+      : route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><text x="20" y="40">Synthetic source document</text></svg>' })
+  ));
   await page.goto(`/dashboard/document/${id}`);
   await expect(page.getByRole("heading", { name: "Document preview link expired" })).toBeVisible({ timeout: 10_000 });
   state.fixture.source_document.expires_in = 300;
+  expired = false;
   await page.getByRole("button", { name: "Retry preview", exact: true }).click();
   await expect(page.getByAltText("Original invoice document")).toBeVisible();
 });

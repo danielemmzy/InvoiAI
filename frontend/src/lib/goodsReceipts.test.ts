@@ -5,11 +5,10 @@ import {
   activeReceipts,
   assessCreatedReceipt,
   classifyReceiptSubmissionError,
+  describeReceiptAttemptAge,
   evaluateReceiptReplay,
   findReceiptByReference,
-  isReceiptAttemptSettled,
   isReceiptVoided,
-  RECEIPT_SETTLE_WINDOW_MS,
   newReceiptReference,
   receiptStatusMeta,
   poStatusMeta,
@@ -141,67 +140,65 @@ const attemptAt = (createdAt: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-const settled = new Date(Date.now() - RECEIPT_SETTLE_WINDOW_MS - 5_000).toISOString();
-const fresh = new Date().toISOString();
+const justNow = new Date().toISOString();
+const aMinuteAgo = new Date(Date.now() - 60_000).toISOString();
+const fiveMinutesAgo = new Date(Date.now() - 300_000).toISOString();
+const aWeekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
 
-test("with nothing outstanding a submission is a first attempt, not a replay", () => {
-  assert.deepEqual(evaluateReceiptReplay({ attempt: null, check: "idle" }), { allowed: true, reason: "fresh" });
+test("with nothing outstanding a submission is a first attempt", () => {
+  assert.deepEqual(evaluateReceiptReplay({ attempt: null }), { allowed: true, reason: "fresh" });
+  assert.deepEqual(evaluateReceiptReplay({ attempt: undefined }), { allowed: true, reason: "fresh" });
 });
 
-test("an unresolved attempt is never replayed before the workspace answers", () => {
-  for (const check of ["idle", "checking"] as const) {
-    assert.deepEqual(evaluateReceiptReplay({ attempt: attemptAt(settled), check }), { allowed: false, reason: "unresolved" });
+test("an unresolved attempt refuses another mutation however long it has been outstanding", () => {
+  // Elapsed time is not an outcome. Every age is refused identically.
+  for (const createdAt of [justNow, aMinuteAgo, fiveMinutesAgo, aWeekAgo]) {
+    assert.deepEqual(evaluateReceiptReplay({ attempt: attemptAt(createdAt) }), { allowed: false, reason: "unresolved" });
   }
-  // A failed read says nothing about absence, however old the attempt is.
-  assert.deepEqual(evaluateReceiptReplay({ attempt: attemptAt(settled), check: "unavailable" }), { allowed: false, reason: "unreadable" });
 });
 
-test("an empty readback alone does not authorise a replay", () => {
-  // The in-flight window: the answer is lost, the read arrives before the write could land.
-  assert.deepEqual(evaluateReceiptReplay({ attempt: attemptAt(fresh), check: "absent" }), { allowed: false, reason: "settling" });
-  // One millisecond inside the window is still too early.
-  const justInside = new Date(Date.now() - RECEIPT_SETTLE_WINDOW_MS + 1_000).toISOString();
-  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(justInside), check: "absent" }).allowed, false);
+test("an attempt without a stored identity refuses a new mutation too", () => {
+  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(aWeekAgo, { externalId: "" }) }).reason, "no-identity");
+  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(aWeekAgo, { reference: "  " }) }).reason, "no-identity");
 });
 
-test("a settled, authoritatively absent attempt may be replayed under its own identity", () => {
-  assert.deepEqual(evaluateReceiptReplay({ attempt: attemptAt(settled), check: "absent" }), { allowed: true, reason: "settled-absent" });
-});
-
-test("an attempt without a stored identity is never replayed", () => {
-  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(settled, { externalId: "" }), check: "absent" }).reason, "no-identity");
-  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(settled, { reference: "  " }), check: "absent" }).reason, "no-identity");
-});
-
-test("a form that no longer matches the stored attempt cannot ride under its key", () => {
-  assert.equal(
-    evaluateReceiptReplay({ attempt: attemptAt(settled), check: "absent", conflictingPayload: true }).reason,
-    "conflicting-payload",
-  );
-  // A conflicting payload is refused even when the attempt is settled and absent.
-  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(settled), check: "absent", conflictingPayload: true }).allowed, false);
-});
-
-test("settling is measured from the stored dispatch time and survives a bad timestamp", () => {
-  assert.equal(isReceiptAttemptSettled(settled), true);
-  assert.equal(isReceiptAttemptSettled(fresh), false);
-  assert.equal(isReceiptAttemptSettled(null), false);
-  assert.equal(isReceiptAttemptSettled("not-a-date"), false);
-  assert.equal(isReceiptAttemptSettled(undefined), false);
+test("the age of an attempt is descriptive text, never permission", () => {
+  assert.equal(describeReceiptAttemptAge(justNow), "less than a minute ago");
+  assert.equal(describeReceiptAttemptAge(fiveMinutesAgo), "5 minutes ago");
+  assert.equal(describeReceiptAttemptAge(new Date(Date.now() - 2 * 3_600_000).toISOString()), "2 hours ago");
+  assert.equal(describeReceiptAttemptAge(aWeekAgo), "7 days ago");
+  assert.equal(describeReceiptAttemptAge(null), null);
+  assert.equal(describeReceiptAttemptAge("not-a-date"), null);
 });
 
 /* ── An accepted answer is only success when it is a whole receipt ─────────── */
 
 test("a receipt header without its lines is not a recorded delivery", () => {
-  const lines = [{ quantity_received: 4 }, { quantity_received: 2 }];
+  const lines = [
+    { purchase_order_line_id: "l1", quantity_received: 4 },
+    { purchase_order_line_id: "l2", quantity_received: 2 },
+  ];
   assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [] }, lines).authoritative, false);
-  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{ quantity_received: 4 }] }, lines).authoritative, false);
-  assert.equal(assessCreatedReceipt({ id: "grn-1", goods_receipt_lines: [{}, {}] }, lines).authoritative, true);
-  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{}, {}] }, lines).authoritative, true);
-  // A response that omits lines entirely is not a contradiction of the contract.
-  assert.equal(assessCreatedReceipt({ id: "grn-1" }, lines).authoritative, true);
-  // Zero-quantity drafts are not expected to produce lines.
-  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{}, {}] }, [{ quantity_received: 0 }]).authoritative, true);
+  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{ purchase_order_line_id: "l1", quantity_received: 4 }] }, lines).authoritative, false);
+  assert.equal(assessCreatedReceipt({ id: "grn-1", goods_receipt_lines: [
+    { purchase_order_line_id: "l1", quantity_received: 4 },
+    { purchase_order_line_id: "l2", quantity_received: 2 },
+  ] }, lines).authoritative, true);
+});
+
+test("an identifier alone is not evidence that the delivery was recorded", () => {
+  const lines = [{ purchase_order_line_id: "l1", quantity_received: 4 }];
+  // The old contract accepted this; a header can exist without its lines.
+  assert.equal(assessCreatedReceipt({ id: "grn-1" }, lines).authoritative, false);
+  assert.match(String(assessCreatedReceipt({ id: "grn-1" }, lines).detail), /no lines/i);
+});
+
+test("stored quantities must cover what the receipt submitted", () => {
+  const lines = [{ purchase_order_line_id: "l1", quantity_received: 4 }];
+  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{ purchase_order_line_id: "l1", quantity_received: 3 }] }, lines).authoritative, false);
+  assert.match(String(assessCreatedReceipt({ id: "grn-1", lines: [{ purchase_order_line_id: "l1", quantity_received: 3 }] }, lines).detail), /fewer units/i);
+  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{ purchase_order_line_id: "l1", quantity_received: 4 }] }, lines).authoritative, true);
+  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{ purchase_order_line_id: "l1", quantity_received: 6 }] }, lines).authoritative, true);
 });
 
 test("a created receipt needs an identifier and a readable body", () => {
