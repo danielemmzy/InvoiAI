@@ -26,18 +26,21 @@ for (const slug of fs.readdirSync(root)) {
     differing: m.differing_pixel_count,
     meanAbs: m.mean_absolute_channel_difference,
     over32: m.pixels_over_threshold_32,
-    refParity: v.reference_render_validation.mean_absolute_channel_difference,
+    refParity: v.reference_render_diagnostic.mean_absolute_channel_difference,
+    exact: m.exact_identity_met,
+    sha: v.source_identity.sha.slice(0, 7),
+    build: v.source_identity.build_id,
     overflow: v.page.has_horizontal_overflow,
     heading: v.page.heading,
   });
 }
 
 rows.sort((a, b) => a.slug.localeCompare(b.slug));
-console.log("| Frame | Approved state | Ref | Native dims ref/app | Identical px % | Differing px | Mean \\|Δ\\| | Δ>32 px | Ref-render parity | Overflow |");
-console.log("|---|---|---|---|---|---|---|---|---|---|");
+console.log("| Frame | Approved state | Ref | Native dims ref/app | Identical px % | Differing px | Mean \\|Δ\\| | Δ>32 px | Exact identity | Diagnostic render parity | Overflow |");
+console.log("|---|---|---|---|---|---|---|---|---|---|---|");
 for (const r of rows) {
   console.log(
-    `| \`${r.slug}\` | ${r.state} | \`${r.reference}\` | ${r.dims} | ${r.identical} | ${r.differing} | ${r.meanAbs} | ${r.over32} | ${r.refParity} | ${r.overflow ? "YES" : "no"} |`,
+    `| \`${r.slug}\` | ${r.state} | \`${r.reference}\` | ${r.dims} | ${r.identical} | ${r.differing} | ${r.meanAbs} | ${r.over32} | ${r.exact ? "MET" : "not met"} | ${r.refParity} | ${r.overflow ? "YES" : "no"} |`,
   );
 }
 console.log(`\n${rows.length} frames.`);

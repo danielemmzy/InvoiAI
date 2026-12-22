@@ -31,6 +31,7 @@ import { createRequire } from "node:module";
 import { frameBySlug, REFERENCE_ROOT, REFERENCE_SCALE } from "./frames.mjs";
 import { bffRoutes, sessionScript, workspaceId } from "./fixtures.mjs";
 
+const HARNESS_VERSION = "frame-compare/3 — native PNG target, no tolerance, full-height capture";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const frontendRoot = path.resolve(here, "../..");
 const repoRoot = path.resolve(frontendRoot, "..");
@@ -234,8 +235,15 @@ async function main() {
   };
 
   // ---- application ---------------------------------------------------------------
+  // When the approved export is a full-page capture taller than the frame viewport,
+  // the application is captured at the export's own CSS height so both sides land on
+  // the same native grid. Nothing is resized after capture; if the document still
+  // differs in size it is reported as a dimension mismatch.
+  const referencePixels = await readPixels(referenceImage);
+  const captureHeight = Math.max(frame.viewport.height, Math.round(referencePixels.height / scale));
+  const captureViewport = { width: frame.viewport.width, height: captureHeight };
   const appContext = await browser.newContext({
-    viewport: frame.viewport,
+    viewport: captureViewport,
     deviceScaleFactor: scale,
     locale: "en-GB",
     timezoneId: "Europe/London",
@@ -321,7 +329,7 @@ async function main() {
   await appContext.close();
 
   // ---- comparison: application pixels vs the exported native PNG -----------------
-  const refPixels = await readPixels(referenceImage);
+  const refPixels = referencePixels;
   const appPixels = await readPixels(appShot);
   const { diff, metrics } = comparePixels(refPixels, appPixels);
 
@@ -367,6 +375,7 @@ async function main() {
     route: frame.route,
     batch,
     generated_at: new Date().toISOString(),
+    harness_version: HARNESS_VERSION,
     source_identity: identity,
     reference: {
       screen_id: frame.reference,
@@ -379,7 +388,7 @@ async function main() {
     application_capture_sha256: sha256File(appShot),
     capture: {
       base,
-      viewport_css: `${frame.viewport.width}x${frame.viewport.height}`,
+      viewport_css: `${captureViewport.width}x${captureViewport.height}`,
       device_scale_factor: scale,
       locale: "en-GB",
       timezone: "Europe/London",
