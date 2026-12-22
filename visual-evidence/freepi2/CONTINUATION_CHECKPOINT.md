@@ -2,7 +2,7 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update at the end of every batch and before any long-running job.
 
-**Last updated:** Batch 1 (purchase order detail + receipt evidence) implemented, verified and published at `a4b1520` on `feat/po-detail-receipt-evidence-batch1`. Previous checkpoint: Batch U at `2311ab8`.
+**Last updated:** Batch 1 second pass — approved structural redesign, receipt-attempt persistence and mobile parity at `ef77f5d` (docs `af1b1dc`) on `feat/po-detail-receipt-evidence-batch1`. Earlier: `a4b1520` (first pass), Batch U at `2311ab8`.
 
 ## Current state
 
@@ -13,41 +13,58 @@
 - Fixture functional harness **14/14**; 39 Stitch frames + the 78-capture gallery (`batch-u/after-full/`: 41 desktop + 36 mobile + the reference mobile pair, `canonical_shell=true` and `legacy_shell=false` everywhere) at `2311ab8` with `dirty=false`.
 - Every allocated Stitch object in the FreePi 2 scope is implemented and measured at one provenance per family.
 
-## Batch 1 — purchase order detail + receipt evidence (`a4b1520`)
+## Batch 1 — purchase order detail + receipt evidence (`ef77f5d`, docs `af1b1dc`)
 
-Assignment: Kevin's Batch 1 redesign of Purchase Order Detail, receipt evidence and the
-directly associated receipt interactions. Branch
-`feat/po-detail-receipt-evidence-batch1` off the ownership tip `6289f96`; the shell comes from
-`6289f96` (pinned `7c10549`) and **this batch edits no shell, layout, token, provider, API-client
-or permission file**.
+Assignment: Kevin's Batch 1 redesign. Branch `feat/po-detail-receipt-evidence-batch1` off the
+ownership tip `6289f96`. Chain: `6289f96` → `a4b1520` (first pass) → `b41c587` (approved
+redesign + attempt persistence) → `ef77f5d` (mobile parity) → `af1b1dc` (docs). **This batch edits
+no shell, layout, token, provider, API-client or permission file.**
 
-Design authority is **BLOCKED — PIXEL REFERENCE AUTHORITY**: the ChatGPT space page is
-unauthenticated from here (200 + empty client shell), no PDF or owner-approved native PNG exists on
-this machine, and the brief forbids the superseded `s06-*` Stitch frames as a pixel target. The
-eight exact unblocking inputs are listed in `batch1/REFERENCE_MANIFEST.md` §1. Dependency-ready
-work continued instead of inventing a layout.
+### Design authority — RECOVERED, and it is structural, not pixel
+
+`docs/product-audit/design-authority/batch-1/rendered/` holds pages 036 / 038 / 039 / 042 at
+3046 × 1900, committed with hashes in `batch1/REFERENCE_MANIFEST.md` §1. Mapping verified: 36 =
+PO detail, 38 = receipt evidence, 39 = record goods receipt, 42 = no receipts. **The pages are
+copy-less wireframes** — they define shell, card count/order, metric pair, activity rows, modal
+anatomy and palette, and contain no copy, type scale or native pixels. So structure fidelity is
+implemented; pixel acceptance stays `BLOCKED — OWNER-APPROVED NATIVE PNG` (MD-06). MD-05 is now
+resolved. Known deviation: frame 39 puts the primary action bottom-left; the form keeps secondary
+left / primary right. Shell sidebar is navy in the wireframes and white in the app — that is
+FreePi 1's shell, a coordination note, not a Batch 1 deviation.
 
 | Item | Value |
 | --- | --- |
-| Candidate | `a4b1520` (parent `6289f96`) |
-| Gates | tsc 0 · lint 0 errors/43 warnings · `node --test` **99/99** (+9) · `next build` 0 (44 routes) · main Playwright **123/123** (+6, +2 later added = 123 total run) · Hermes 29/32 with 3 failures reproduced at `6289f96` |
-| New unit module | `frontend/src/lib/goodsReceipts.ts` — voided-status filtering, per-line received totals, per-receipt value, collision-free attempt references, outcome classification, reference readback |
-| New lane | `frontend/tests/e2e/po-receipt-integrity.spec.ts` — 6 cases |
-| Evidence | `batch1/BATCH1_EVIDENCE.md`, `batch1/REFERENCE_MANIFEST.md`, `batch1/reference-manifest.json`, `batch1/captures/` (8 PNGs + `capture-receipt.json`), `batch1/capture-states.mjs` |
+| Candidate | `ef77f5d` (docs `af1b1dc`), base `6289f96` |
+| Gates | tsc 0 · lint 0 errors/43 warnings · `node --test` **107/107** · `next build` 0 (44 routes) · main Playwright **128/128** · Hermes 29/32 with the 3 failures reproduced at `6289f96` |
+| New modules | `src/lib/receiptAttemptStore.ts` (+7 tests), `src/hooks/useReceiptAttempt.ts`, `src/components/supplier-procurement/PoApprovedViews.tsx` |
+| New lane cases | `po-receipt-integrity.spec.ts` — 9 (reload identity reuse, refused-storage hold, mobile audit + hold, plus the 6 originals) |
+| Evidence | `batch1/BATCH1_EVIDENCE.md`, `REFERENCE_MANIFEST.md`, `corrected capture-receipt.json` (candidate + shared-shell SHA), `captures/` (8 PNGs at `ef77f5d`) |
 
-Defects fixed (all in owned scope): voided receipts counted as received quantity; hardcoded
-`Verified` badge on every receipt row; duplicate order header (two render branches); success banner
-missing in the zero-receipts layout; receipt reference colliding every 10 s
-(`GRN-<year>-<last 4 of clock>`); closed-order receipt row showing the whole order's received
-value; a raw `TypeError` escaping into the receipt-evidence card from an unexpected
-`/documents/history` payload; a decorative ARIA tablist with three focusable dead buttons; an
-unreachable audit dialog on closed orders; an unexplained disabled Record action.
+### Receipt-attempt persistence (the financial correction)
 
-Submission outcomes are now tri-state: an answer with a client-side refusal is a failure; no answer
-(offline, timeout, or a 5xx that can follow a committed write) is **unresolved**, is never re-sent
-automatically, and is reconciled through the existing receipts read before a retry is offered. The
-retry reuses one reference and one `external_id`, which the workspace's
-`(org_id, external_id)` uniqueness makes replay-safe.
+A receipt attempt is recorded **before** dispatch — id, workspace, purchase order, `external_id`,
+reference and the exact request body — and a browser that cannot write **refuses to send**
+(`recordReceiptAttempt` → `unavailable` → submit blocked). The attempt survives closing the form,
+reload, navigation and workspace switch; `PurchaseOrderDetailPage` reads it through
+`useReceiptAttempt` and holds the record action until the workspace has been asked. A replay reuses
+the stored reference **and** payload, so it is byte-identical under `(org_id, external_id)`. A
+missing receipt on readback never authorises an automatic replay.
+
+Two real defects were found *by the new tests* and fixed: the store could answer `reused` for a
+write that never happened, and a failed write left a phantom attempt in memory.
+
+The mobile branch had no unresolved/confirmed banners, an inert audit row and a record button that
+bypassed the hold; `ef77f5d` routes both viewports through one `requestRecord` gate.
+
+### Backend contract — reported, not modified
+
+`backend/app/routers/goods_receipts.py:33-56` inserts the receipt header and lines as two separate
+statements with no transaction and no idempotency handling; `public.record_goods_receipt(...)`
+(`migrations/20261110_...atomic_receipts.sql:99`, security definer, idempotent on
+`(org_id, external_id)`) is never called by the mounted route. Consequences: orphaned header on
+line failure; a replay after a lost answer raises `uq_goods_receipts_org_external` as a 500 instead
+of returning the stored receipt. **FreePi 2 claims no replay safety and no financial acceptance**
+until this is fixed and independently verified. Integration acceptance stays HOLD.
 
 Open, tracked in `MISSING_DESIGN_REGISTER.md`: DEP-08 (`POST /goods-receipts` bypasses
 `record_goods_receipt`), DEP-09 (no per-attempt receipt status read), MD-05 (pixel authority),
@@ -105,15 +122,29 @@ competing combined candidate.
 
 ## Remaining ordered work
 
-1. Batch 1 is published and awaits FreePi 1 integration + Kevin's independent review.
-2. Still awaiting external inputs:
-   - MD-05: the Batch 1 reference inputs (PDF revision + owner-approved native PNGs) before any
-     exact pixel comparison; MD-06 expected-delivery contract decision.
-   - MD-01 mobile 03 reference, MD-02/MD-03 alternate generations + PO hub structure (product decision).
-   - DEP-01 organisation-wide GRN listing, DEP-08 receipt write path, DEP-09 per-attempt receipt read.
-   - MV-01/MV-03 authorized staging E2E (no nonproduction credentials in this session).
-2. When any of those land: `ONLY=<slug,...> node visual-evidence/freepi2/harness/run.mjs`, then publish as below.
-3. Kevin / Lead Architect feedback: apply to `COMPLETION_REGISTER.md` §Batch U (or the relevant batch), fix genuine defects, cite the lane that proves it. Never reopen a closed finding without regression evidence.
+1. Batch 1 is published at `ef77f5d` and awaits FreePi 1 integration + Kevin's independent review.
+2. **Backend, owner = Lead Architect / backend lane (blocks financial acceptance, not visual work):**
+   mount `record_goods_receipt` for `POST /goods-receipts`, or reproduce its guarantees — atomic
+   header+lines, full rollback, no orphaned headers, identical-payload idempotency, conflicting
+   payload rejection under the same identity. FreePi 2 must not claim replay safety until this lands.
+3. Still awaiting external inputs: owner-approved native PNGs for pixel acceptance (MD-06) and the
+   mobile equivalents; the `expiry_date` → expected-delivery contract decision; DEP-01 org-wide GRN
+   listing; DEP-09 per-attempt receipt read; MV-01/MV-03 authorized staging E2E.
+4. When any land: recapture with
+   `CANDIDATE_SHA=$(git rev-parse --short HEAD) SHARED_SHELL_SHA=7c105495... node visual-evidence/freepi2/batch1/capture-states.mjs http://127.0.0.1:3100`.
+5. Kevin / Lead Architect feedback: apply to `COMPLETION_REGISTER.md`, cite the lane that proves it,
+   never reopen a closed finding without regression evidence.
+
+## Exact next executable action
+
+```bash
+cd /tmp/freepi2/frontend && npx tsc --noEmit && npm run lint && npm test
+cd /tmp/freepi2/frontend && rm -rf .next && npm run build          # then kill the :3100 listener
+cd /tmp/freepi2/frontend && npx playwright test -c playwright.config.ts tests/e2e/po-receipt-integrity.spec.ts
+# recapture (the receipt must name the candidate that rendered it):
+cd /tmp/freepi2 && CANDIDATE_SHA=$(git rev-parse --short HEAD) SHARED_SHELL_SHA=7c105495a5d0f9416a65a476a1dfbf47824ae12b \
+  node visual-evidence/freepi2/batch1/capture-states.mjs http://127.0.0.1:3100
+```
 
 ## Ownership
 
