@@ -2,34 +2,11 @@
   "base": "http://127.0.0.1:3100",
   "total": 55,
   "unauthenticated": 0,
-  "failures": [
-    {
-      "slug": "document-intake",
-      "route": "/dashboard/upload",
-      "shape": "list_of_nulls",
-      "h1": "This page could not be displayed",
-      "url": "/dashboard/upload",
-      "unauthenticated": false,
-      "crashed": true,
-      "errors": [
-        "TypeError: Cannot read properties of null (reading 'id')\n    at http://127.0.0.1:3100/_next/static/chunks/3oiyh7oh_lqge.js:1:62286\n    at Array.find (<anonymous",
-        "[InvoiAI dashboard error] TypeError: Cannot read properties of null (reading 'id')\n    at http://127.0.0.1:3100/_next/static/chunks/3oiyh7oh_lqge.js:1:62286\n   "
-      ]
-    },
-    {
-      "slug": "documents-history",
-      "route": "/dashboard/history",
-      "shape": "wrong_types",
-      "h1": "This page could not be displayed",
-      "url": "/dashboard/history",
-      "unauthenticated": false,
-      "crashed": true,
-      "errors": [
-        "TypeError: Q.map is not a function or its return value is not iterable\n    at N (http://127.0.0.1:3100/_next/static/chunks/10p19pi1f9hh2.js:1:7855)\n    at fz (h",
-        "[InvoiAI dashboard error] TypeError: Q.map is not a function or its return value is not iterable\n    at N (http://127.0.0.1:3100/_next/static/chunks/10p19pi1f9h"
-      ]
-    }
-  ],
+  "failures": [],
+  "outcomes": {
+    "unreadable": 45,
+    "neutral": 10
+  },
   "rows": [
     {
       "slug": "suppliers-directory",
@@ -39,6 +16,8 @@
       "url": "/dashboard/vendors",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -49,6 +28,8 @@
       "url": "/dashboard/vendors",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -59,6 +40,8 @@
       "url": "/dashboard/vendors",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -69,6 +52,8 @@
       "url": "/dashboard/vendors",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -79,56 +64,68 @@
       "url": "/dashboard/vendors",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "supplier-profile",
       "route": "/dashboard/vendors/v-overview",
       "shape": "empty",
-      "h1": "",
+      "h1": "Unable to load supplier profile",
       "url": "/dashboard/vendors/v-overview",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "supplier-profile",
       "route": "/dashboard/vendors/v-overview",
       "shape": "strings_not_objects",
-      "h1": "",
+      "h1": "Unable to load supplier profile",
       "url": "/dashboard/vendors/v-overview",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "supplier-profile",
       "route": "/dashboard/vendors/v-overview",
       "shape": "objects_missing_every_field",
-      "h1": "Supplier",
+      "h1": "Unable to load supplier profile",
       "url": "/dashboard/vendors/v-overview",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "supplier-profile",
       "route": "/dashboard/vendors/v-overview",
       "shape": "list_of_nulls",
-      "h1": "",
+      "h1": "Unable to load supplier profile",
       "url": "/dashboard/vendors/v-overview",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "supplier-profile",
       "route": "/dashboard/vendors/v-overview",
       "shape": "wrong_types",
-      "h1": "Supplier",
+      "h1": "Unable to load supplier profile",
       "url": "/dashboard/vendors/v-overview",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -139,6 +136,8 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -149,6 +148,8 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -159,6 +160,8 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -169,6 +172,8 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -179,56 +184,68 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "po-detail",
       "route": "/dashboard/purchase-orders/po-99412",
       "shape": "empty",
-      "h1": "",
+      "h1": "Unable to load purchase order",
       "url": "/dashboard/purchase-orders/po-99412",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "po-detail",
       "route": "/dashboard/purchase-orders/po-99412",
       "shape": "strings_not_objects",
-      "h1": "",
+      "h1": "Unable to load purchase order",
       "url": "/dashboard/purchase-orders/po-99412",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "po-detail",
       "route": "/dashboard/purchase-orders/po-99412",
       "shape": "objects_missing_every_field",
-      "h1": "",
+      "h1": "Unable to load purchase order",
       "url": "/dashboard/purchase-orders/po-99412",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "po-detail",
       "route": "/dashboard/purchase-orders/po-99412",
       "shape": "list_of_nulls",
-      "h1": "",
+      "h1": "Unable to load purchase order",
       "url": "/dashboard/purchase-orders/po-99412",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "po-detail",
       "route": "/dashboard/purchase-orders/po-99412",
       "shape": "wrong_types",
-      "h1": "",
+      "h1": "Unable to load purchase order",
       "url": "/dashboard/purchase-orders/po-99412",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -239,6 +256,8 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -249,6 +268,8 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -259,6 +280,8 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -269,6 +292,8 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -279,6 +304,8 @@
       "url": "/dashboard/purchase-orders",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -289,6 +316,8 @@
       "url": "/dashboard/upload",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -299,6 +328,8 @@
       "url": "/dashboard/upload",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -309,20 +340,21 @@
       "url": "/dashboard/upload",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "document-intake",
       "route": "/dashboard/upload",
       "shape": "list_of_nulls",
-      "h1": "This page could not be displayed",
+      "h1": "Invoice Intake Hub",
       "url": "/dashboard/upload",
       "unauthenticated": false,
-      "crashed": true,
-      "errors": [
-        "TypeError: Cannot read properties of null (reading 'id')\n    at http://127.0.0.1:3100/_next/static/chunks/3oiyh7oh_lqge.js:1:62286\n    at Array.find (<anonymous",
-        "[InvoiAI dashboard error] TypeError: Cannot read properties of null (reading 'id')\n    at http://127.0.0.1:3100/_next/static/chunks/3oiyh7oh_lqge.js:1:62286\n   "
-      ]
+      "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
+      "errors": []
     },
     {
       "slug": "document-intake",
@@ -332,6 +364,8 @@
       "url": "/dashboard/upload",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -342,6 +376,8 @@
       "url": "/dashboard/history",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -352,6 +388,8 @@
       "url": "/dashboard/history",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -362,6 +400,8 @@
       "url": "/dashboard/history",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -372,139 +412,164 @@
       "url": "/dashboard/history",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "documents-history",
       "route": "/dashboard/history",
       "shape": "wrong_types",
-      "h1": "This page could not be displayed",
+      "h1": "Invoice History",
       "url": "/dashboard/history",
       "unauthenticated": false,
-      "crashed": true,
-      "errors": [
-        "TypeError: Q.map is not a function or its return value is not iterable\n    at N (http://127.0.0.1:3100/_next/static/chunks/10p19pi1f9hh2.js:1:7855)\n    at fz (h",
-        "[InvoiAI dashboard error] TypeError: Q.map is not a function or its return value is not iterable\n    at N (http://127.0.0.1:3100/_next/static/chunks/10p19pi1f9h"
-      ]
+      "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
+      "errors": []
     },
     {
       "slug": "batch-upload",
       "route": "/dashboard/upload/batch",
       "shape": "empty",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "batch-upload",
       "route": "/dashboard/upload/batch",
       "shape": "strings_not_objects",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "batch-upload",
       "route": "/dashboard/upload/batch",
       "shape": "objects_missing_every_field",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "batch-upload",
       "route": "/dashboard/upload/batch",
       "shape": "list_of_nulls",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "batch-upload",
       "route": "/dashboard/upload/batch",
       "shape": "wrong_types",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "batch-diagnostics",
       "route": "/dashboard/upload/batch/diagnostics",
       "shape": "empty",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch/diagnostics",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "batch-diagnostics",
       "route": "/dashboard/upload/batch/diagnostics",
       "shape": "strings_not_objects",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch/diagnostics",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "batch-diagnostics",
       "route": "/dashboard/upload/batch/diagnostics",
       "shape": "objects_missing_every_field",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch/diagnostics",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "batch-diagnostics",
       "route": "/dashboard/upload/batch/diagnostics",
       "shape": "list_of_nulls",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch/diagnostics",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "batch-diagnostics",
       "route": "/dashboard/upload/batch/diagnostics",
       "shape": "wrong_types",
-      "h1": "",
+      "h1": "No batch selected",
       "url": "/dashboard/upload/batch/diagnostics",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "neutral",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "document-workbench",
       "route": "/dashboard/document/doc-1",
       "shape": "empty",
-      "h1": "Loading document",
+      "h1": "Document retrieval failed",
       "url": "/dashboard/document/doc-1",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "document-workbench",
       "route": "/dashboard/document/doc-1",
       "shape": "strings_not_objects",
-      "h1": "Loading document",
+      "h1": "Document retrieval failed",
       "url": "/dashboard/document/doc-1",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -515,16 +580,20 @@
       "url": "/dashboard/document/doc-1",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
       "slug": "document-workbench",
       "route": "/dashboard/document/doc-1",
       "shape": "list_of_nulls",
-      "h1": "Loading document",
+      "h1": "Document retrieval failed",
       "url": "/dashboard/document/doc-1",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -535,6 +604,8 @@
       "url": "/dashboard/document/doc-1",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -545,6 +616,8 @@
       "url": "/dashboard/document/doc-1/ap-processing",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -555,6 +628,8 @@
       "url": "/dashboard/document/doc-1/ap-processing",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -565,6 +640,8 @@
       "url": "/dashboard/document/doc-1/ap-processing",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -575,6 +652,8 @@
       "url": "/dashboard/document/doc-1/ap-processing",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     },
     {
@@ -585,6 +664,8 @@
       "url": "/dashboard/document/doc-1/ap-processing",
       "unauthenticated": false,
       "crashed": false,
+      "outcome": "unreadable",
+      "renderedRows": 0,
       "errors": []
     }
   ]

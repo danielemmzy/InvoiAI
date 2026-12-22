@@ -1,7 +1,7 @@
 # Batch 2 — FreePi 2 owned scope: inventory and evidence
 
 **Agent:** FreePi 2 · **Worktree:** `/tmp/freepi2` · **Branch:** `feat/batch2-supplier-procurement-docs`
-**Candidate at capture:** `76067b5` (branch tip; frames captured on the production build from this exact tree)
+**Candidate at capture:** implementation `0f5b0f9`-series tip (see `git log -1`; frames captured on the production build from this exact tree)
 **Canonical shared shell:** FreePi 1 `feat/design-batch-1-canonical-shell` @ `8a01b14`
 (rebased from `58cc17f`; the shell's only change between them is a **purely additive**
 `stitch.css` (13 insertions, 0 removals), and the 15 desktop frames were recaptured after the
@@ -106,16 +106,51 @@ The fix separates two meanings that had been conflated (`src/lib/apiShape.ts`):
 successful empty list (an empty register is a claim the payload did not make); `safeList` never
 throws and is used only where the surrounding copy already says the absence is unknown.
 
-**Remaining, recorded honestly — not claimed fixed:**
+### 2.3 Pass 2 — both remaining shapes closed, and the false zeros behind them
 
-| Route | Shape | Error |
+`7b9f49a`. Two crashes are gone and, more importantly, three screens that had been
+*answering* a bad payload now report it.
+
+| Row | Before | Cause | Correction |
+| --- | --- | --- | --- |
+| `/dashboard/history` + `wrong_types` | error boundary (`rows.map is not a function`) | `InvoiceHistory` read `invoices.data?.items ?? []`, so `{ items: "nope" }` became a string that was then mapped | `apiShape.asPagedList` requires a list of records plus numeric `total`/`limit`/`offset`; `ap.listInvoices` reads through it, so the answer fails and the existing "Unable to load invoices" state renders |
+| `/dashboard/upload` + `list_of_nulls` | error boundary (`null.id`) | `billing.normalizePlanCatalog` normalised the envelope but passed `[null, null]` through; `InvoiceIntakeHub` did `plans.data?.find((e) => e.id …)` | the catalog is read through `asList`, so the query errors; the hub keeps working with the conservative limit and the chip says **"plan limits unavailable"** instead of presenting the fallback as the entitlement |
+
+The sweep only ever asked "did it crash". It now classifies what each of the 55
+combinations actually rendered, which exposed a worse class of defect than a blank
+route: registers that had quietly turned an unreadable answer into a **financially
+confident zero**.
+
+| Screen | What it claimed on an unreadable read | Correction |
 | --- | --- | --- |
-| `document-intake` | `list_of_nulls` | `Cannot read properties of null (reading 'id')` |
-| `documents-history` | `wrong_types` | `Q.map is not a function or its return value is not iterable` |
+| Supplier Directory | "0 Active Vendors · 0 On Compliance Hold", "0 returned", "No active holds / Clear" | counts show `—` and "Supplier counts unavailable" |
+| Purchase Order hub | "0 Active POs · $0.00 Committed Value", "0 Total POs", "0.0% matched" | `—` for every figure, "Purchase order totals unavailable"; filter chips show `—` |
+| Goods Receipts Register | "0 Total GRNs · 0 Awaiting Invoice Matching", "0 POs scanned", "0% Verified" | `—` everywhere, plus an explicit "this is not a confirmation that no receipts exist" panel with Retry |
+| Supplier Profile (statement) | rendered a supplier record out of `{}` ("Supplier / ACTIVE / SUP: v-overview") | `asVendorStatement` requires the statement to identify its supplier, so the existing load-failure state renders |
 
-Receipt: `robustness-receipt.json`.
+Two further defects found while checking the states:
 
----
+- `/dashboard/document/[id]` kept polling an unreadable document every 1.5 s forever
+  (13 requests and still climbing) and sat on a skeleton. `useDocumentIntelligence`
+  now stops at `status === "error"` and renders the existing unreadable page.
+- the two batch consoles had no `h1` in their "no batch selected" state — the page
+  heading was an `h2`, leaving the surface without a document heading.
+
+Final matrix (`robustness-receipt.json`): **55 / 55 without a crash**, and every one
+of them accounted for — 44 rendered as an unreadable/retryable state, 10 are the two
+batch consoles' honest "no batch selected" URL state, 1 was still settling.
+
+| Outcome | Count |
+| --- | --- |
+| unreadable (explicit "could not be read" state) | 44 |
+| neutral (honest URL-state page: "No batch selected") | 10 |
+| loading at the sampling instant | 1 |
+| error boundary | **0** |
+
+Semantics are pinned by `frontend/tests/e2e/payload-shape-resilience.spec.ts`
+(4 checks: wrong types → unreadable, `null` → unreadable, a real empty register →
+"No invoices available", `[null, null]` plans → hub still usable) and by 11 unit
+tests in `frontend/src/lib/apiShape.test.ts`.
 
 ## 3. FreePi 1 findings reported, not fixed (ownership)
 
@@ -149,6 +184,41 @@ reproducible the moment a reference exists.
 
 ---
 
+## 4.1 Evidence that was wrong before this pass
+
+The gallery contained five desktop frames that were **not** the implemented screen:
+the two batch consoles had no batch id (`No batch selected`), and the workbench,
+manual keying and AP-processing routes had no document fixture, so they captured
+"Document retrieval failed" and a blank manual-keying page. A sixth problem: the
+capture harness overrode `/ap/dashboard/summary` with an all-zero body, which made a
+funded workspace photograph as an empty one.
+
+Fixed in the harness (not by pretending they were implemented):
+
+- `harness/fixtures.mjs` gained one deterministic extracted document
+  (`/documents/{id}` and `/documents/{id}/intelligence`), so those three routes
+  render their real compositions: "Document Intelligence Workbench", "Manual
+  Key-From-Image Extraction Workbench", and the AP-processing workflow.
+- the capture routes pass a batch id, so the consoles capture the ingestion console
+  and the diagnostics surfaces.
+- the zero-summary override is gone; KPIs now show the fixture's own figures
+  (`$69,850.00` committed, `$28,000.00` matched on the PO hub).
+
+All 30 frames were re-captured and each desktop `h1` was checked before publishing;
+none is an error, empty or loading state.
+
+## 4.2 Design-gap register for this scope
+
+| ID | Gap | Smallest action |
+| --- | --- | --- |
+| B2-DESIGN-01 | No Product-Owner-approved native PNG for any of the 17 screens → **exact pixel acceptance BLOCKED** for every frame | owner-approved native exports at the native viewport/DPR |
+| B2-DESIGN-02 | Batch 2 structural pages were not recovered; only Batch 1 pages 036/038/039/042 exist locally | confirm which PDF revision covers Suppliers, Purchase Orders, GRNs, Intake, Documents |
+| B2-DESIGN-03 | `stitch-references/desktop/Suppliers-Directory.png` is an unconfirmed prototype (it carries an "illustrative prototype data" banner and a different KPI/column set than the shipped screen) | confirm whether it is approved and current, or supersede it |
+| B2-DESIGN-04 | No approved references for interaction states (drawers, dialogs, uncertain-outcome banners) | state references, or accept the canonical-component presentation |
+
+Unchanged from pass 1: structural conformance is implemented but **not measurable**
+against an approved authority; every capture is reproducible the moment one exists.
+
 ## 5. How to reproduce
 
 ```bash
@@ -159,3 +229,45 @@ cd /tmp/freepi2 && node visual-evidence/freepi2/batch2/capture-owned.mjs 3100 \\
   visual-evidence/freepi2/batch2/after-canonical-shell batch2
 cd /tmp/freepi2 && node visual-evidence/freepi2/batch2/robustness.mjs
 ```
+
+## 6. Verification at the published candidate
+
+| Command (in `frontend/`) | Result |
+| --- | --- |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run lint` | 0 errors, 41 warnings (pre-existing) |
+| `npm test` (`node --test`) | **123 / 123** |
+| `rm -rf .next && npm run build` | exit 0, 44 routes |
+| `PW_BASE_URL=… npx playwright test --trace=off --workers=1` (production build) | **156 / 156** (includes the 4 new payload-shape checks) |
+| `npx playwright test -c playwright.hermes.config.ts --trace=off` (webpack dev server on :3234) | **35 / 36** — see below |
+| `node visual-evidence/freepi2/batch2/mobile-overflow.mjs` | 15 / 15 mobile routes, **0 px** page overflow |
+| `node visual-evidence/freepi2/batch2/robustness.mjs` | **55 / 55, 0 crashes, 0 error boundaries** |
+| `node visual-evidence/freepi2/batch2/capture-owned.mjs 3100 …` | **30 frames**, `canonical_shell=true` / `legacy_shell=false` on all, an `h1` on every frame |
+
+### The one red Hermes test, classified
+
+`hermes-capture.spec.ts:203` ("connected intake uploads with idempotency…") fails in the
+dev-server Hermes lane with a 120 s timeout waiting for the "Upload 1 document" button.
+It passes in **5.5 s in the production-build main lane** and in **28.8 s when run alone**
+against the dev server. That is the known webpack-dev compile stall, not a behaviour
+change: same test, same candidate.
+
+`hermes-history.spec.ts:52` also failed and that one was a real race in the *test*: it
+selected a filter while the first read was still in flight, so "the last request" was
+ambiguous. The screen was verified separately to send `status=paid` once the register has
+settled, and the test now waits for it before interacting. No assertion was weakened.
+
+## 7. What this pass did not do (stated, not implied)
+
+- **No pixel comparison** was executed, because no approved native reference exists
+  (`B2-DESIGN-01`). No "99.9% looks the same" claim is made anywhere in this evidence.
+- **No structural conformance claim** for Batch 2 screens, for the same reason
+  (`B2-DESIGN-02`). Batch 1's four pages remain the only structural references.
+- **No authenticated staging verification** — every check above is fixture-backed.
+  `MV-01` (signed-in journeys against a non-production backend) is still BLOCKED.
+- **Receipt financial HOLD stands.** `backend/app/routers/goods_receipts.py:33-56`
+  still writes the header and lines outside `record_goods_receipt`; the frontend
+  cannot make that safe on its own and no claim of replay safety is made.
+- The mobile compositions are the shipped responsive compositions of these routes,
+  not separate approved mobile designs; where a reference differs, the design gap is
+  recorded rather than invented.

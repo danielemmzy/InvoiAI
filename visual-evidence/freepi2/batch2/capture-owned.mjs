@@ -38,8 +38,8 @@ const ROUTES = [
   { slug: "goods-receipt-register", route: "/dashboard/purchase-orders?view=receipts" },
   { slug: "document-intake", route: "/dashboard/upload" },
   { slug: "documents-history", route: "/dashboard/history" },
-  { slug: "batch-upload", route: "/dashboard/upload/batch" },
-  { slug: "batch-diagnostics", route: "/dashboard/upload/batch/diagnostics" },
+  { slug: "batch-upload", route: "/dashboard/upload/batch?ids=d-linked-1" },
+  { slug: "batch-diagnostics", route: "/dashboard/upload/batch/diagnostics?ids=d-linked-1" },
   { slug: "intake-exceptions", route: "/dashboard/upload/exceptions" },
   { slug: "document-workbench", route: "/dashboard/document/doc-1" },
   { slug: "document-manual-keying", route: "/dashboard/document/doc-1/manual" },
@@ -71,21 +71,9 @@ async function capture(browser, job, group, viewport, dpr) {
   await signIn(context);
   const page = await context.newPage();
   await page.route("**/api/bff/**", makeHandler({}));
-  // Typed aggregate endpoints the shared fixture set answers as lists. Supplied
-  // with their real contract shape (api/ap.ts) so both builds render the page
-  // instead of an error boundary, keeping the comparison about the shell.
-  await page.route("**/api/bff/ap/dashboard/summary*", (route) => route.fulfill({
-    status: 200, contentType: "application/json",
-    body: JSON.stringify({ currency: "USD", open_invoices: 0, total_amount: 0, total_paid: 0, open_amount: 0, overdue_amount: 0, payables_by_month: [], by_currency: [] }),
-  }));
-  await page.route("**/api/bff/ap/dashboard/aging*", (route) => route.fulfill({
-    status: 200, contentType: "application/json",
-    body: JSON.stringify({ currency: "USD", buckets: [], total_open: 0 }),
-  }));
-  await page.route("**/api/bff/ap/erp-sync*", (route) => route.fulfill({
-    status: 200, contentType: "application/json",
-    body: JSON.stringify({ items: [], next_cursor: null, total: 0 }),
-  }));
+  // The shared fixture set answers these aggregate endpoints with their real
+  // contract shape (api/ap.ts). They used to be overridden here with all-zero
+  // bodies, which made a funded workspace look like an empty one in the gallery.
   await page.goto(`${BASE}${job.route}`, { waitUntil: "networkidle", timeout: 45000 }).catch(() => {});
   await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important;caret-color:transparent!important}" }).catch(() => {});
   await page.waitForTimeout(1200);
