@@ -198,3 +198,30 @@ issues one request instead of four.
 | B1-DS-01 | Duplicate Stitch token definitions | Open — deferred, out of pilot scope |
 | B1-PERF-01 | Font-swap CLS | Open — measured; needs an approved typography decision |
 | B1-TEST-01 | Authenticated verification | **BLOCKED** — no authorised staging |
+
+
+## 9. FreePi 2 integration (combined candidate)
+
+FreePi 2 published `feat/po-detail-receipt-evidence-batch1` (tip `ac6f462`) on a base that
+did not include this branch. Its batch-1 changes are confined to
+`frontend/src/components/supplier-procurement/*`, a new `goodsReceipts` library, one hook,
+its tests and its own evidence directory, so they were merged into this branch as the
+single combined candidate.
+
+One conflict, in `frontend/package.json`: both branches extend the `test` script. Resolved
+by keeping this branch's list and adding FreePi 2's `src/lib/goodsReceipts.test.ts`.
+
+Combined verification at the merge:
+
+| Gate | Result |
+|---|---|
+| Type check | 0 errors |
+| Lint | 0 errors, 44 warnings |
+| Unit | **133/133** (124 + 9 goods-receipt tests) |
+| Build | exit 0 |
+| Playwright (production build) | **144/144** (138 + 6 `po-receipt-integrity`) |
+
+Both pilots now run on the same shell revision: the Purchase Order Detail route mounts
+`DashboardShell` from `app/dashboard/layout.tsx`, so its chrome comes from the 230 px navy
+rail and one `WORKSPACE` group without any procurement-side shell code. No competing
+procurement shell exists.

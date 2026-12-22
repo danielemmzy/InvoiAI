@@ -75,3 +75,12 @@ backend/baselines/
 backend/workspace_mapping.txt
 backend/app/routers/ap_reference_patch.txt
 .scratch/
+
+#################################################
+# Visual evidence: reference and capture PNGs live in the handoff repo
+#################################################
+visual-evidence/**/captures/*.png
+visual-evidence/**/desktop/*.png
+visual-evidence/**/mobile/*.png
+visual-evidence/**/stitch-references/**/*.png
+visual-evidence/**/comparisons/**/*.png

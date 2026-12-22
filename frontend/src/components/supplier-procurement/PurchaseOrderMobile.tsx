@@ -5,6 +5,8 @@ import type { MatchingReceipt } from "@/api/ap";
 import type { PurchaseOrderDetail } from "@/api/purchase-orders";
 import type { ReceiptLineDraft } from "./GoodsReceiptForm";
 import { Icon, fmtDate, money } from "./ui";
+import { ReceiptStatusBadge } from "./PurchaseOrderDetailViews";
+import { activeReceipts, isReceiptVoided, receiptUnits } from "@/lib/goodsReceipts";
 
 export function PurchaseOrderMobile({
   order,
@@ -26,6 +28,7 @@ export function PurchaseOrderMobile({
     closed: { label: "Closed", cls: "bg-[#ECEEF4] text-[#3E4863]", icon: "lock" },
   }[status];
   const lineByKey = new Map(lines.map((l) => [l.key, l]));
+  const activeCount = activeReceipts(receipts).length;
   return (
     <div className="w-full max-w-[390px] mx-auto min-h-screen bg-[#F7F9FF] flex flex-col">
       <header className="sticky top-0 z-30 bg-white shadow-sm flex justify-between items-center w-full px-2 h-14">
@@ -55,18 +58,18 @@ export function PurchaseOrderMobile({
         <section aria-label="Receipt Evidence" className="space-y-3">
           <div className="flex items-center justify-between px-0.5">
             <h2 className="sp-title-md text-[#151A32]">Receipt Evidence</h2>
-            <span className="sp-label-md text-[#5D6886] tabular-nums">{receipts.length} receipt{receipts.length === 1 ? "" : "s"}</span>
+            <span className="sp-label-md text-[#5D6886] tabular-nums">{activeCount} receipt{activeCount === 1 ? "" : "s"}</span>
           </div>
           {receipts.map((receipt) => (
             <article key={receipt.id} className="bg-white border border-[#DCE3F7] rounded-xl p-4 shadow-sm space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="sp-title-sm text-[#151A32] tabular-nums">{receipt.receipt_number || `GRN-${receipt.id.slice(0, 4)}`}</span>
-                  <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#EFFAF4] text-[#0F6B4A] sp-label-sm"><Icon name="check_circle" size={14} />Posted</span>
+                  <span className={`sp-title-sm tabular-nums ${isReceiptVoided(receipt.status) ? "text-[#5D6886] line-through" : "text-[#151A32]"}`}>{receipt.receipt_number || `GRN-${receipt.id.slice(0, 4)}`}</span>
+                  <ReceiptStatusBadge status={receipt.status} icon="check_circle" />
                 </div>
                 <Link aria-label={`Open receipt ${receipt.receipt_number || receipt.id}`} href={`/dashboard/purchase-orders/${encodeURIComponent(order.id)}?evidence=${encodeURIComponent(receipt.id)}`} className="text-[#5D6886]"><Icon name="chevron_right" size={18} /></Link>
               </div>
-              <div className="sp-body-sm text-[#5D6886] tabular-nums">Received: {fmtDate(receipt.received_at || null)}</div>
+              <div className="sp-body-sm text-[#5D6886] tabular-nums">Received: {fmtDate(receipt.received_at || null)} · {receiptUnits(receipt)} units</div>
               <ul className="space-y-2 pt-2 border-t border-[#DCE3F7]">
                 {(receipt.lines || []).map((line) => {
                   const poLine = line.purchase_order_line_id ? lineByKey.get(line.purchase_order_line_id) : undefined;

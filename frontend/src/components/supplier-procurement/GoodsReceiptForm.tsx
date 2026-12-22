@@ -1,10 +1,26 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { apApi } from "@/api/ap";
 import type { GoodsReceiptCreateInput, GoodsReceiptLineInput, GoodsReceiptRecord, MatchingReceipt } from "@/api/ap";
 import type { PurchaseOrderDetail, PurchaseOrderLine } from "@/api/purchase-orders";
 import { useCreateGoodsReceipt } from "@/hooks/useApprovalsInsightsPO";
+import {
+  classifyReceiptSubmissionError,
+  findReceiptByReference,
+  newReceiptReference,
+  receivedByPoLine,
+} from "@/lib/goodsReceipts";
 import { errorDetail, errorStatus, money } from "./ui";
+
+export type ReceiptOutcomeCheck = "idle" | "checking" | "absent" | "unavailable";
+
+/** An attempt whose outcome the workspace has not confirmed yet. */
+export interface UnconfirmedOutcome {
+  reference: string;
+  check: ReceiptOutcomeCheck;
+  detail?: string;
+}
 
 export interface ReceiptLineDraft {
   key: string;
@@ -19,15 +35,8 @@ export interface ReceiptLineDraft {
 
 export function buildReceiptLines(order: PurchaseOrderDetail | undefined, receipts: MatchingReceipt[] | undefined): ReceiptLineDraft[] {
   const source: PurchaseOrderLine[] = Array.isArray(order?.lines) ? order.lines : [];
-  const receivedByLine = new Map<string, number>();
-  receipts?.forEach((receipt) => {
-    receipt.lines?.forEach((line) => {
-      const qty = Number(line.quantity_received || 0);
-      if (line.purchase_order_line_id) {
-        receivedByLine.set(line.purchase_order_line_id, (receivedByLine.get(line.purchase_order_line_id) ?? 0) + qty);
-      }
-    });
-  });
+  // Voided receipts keep their rows but no longer count as received quantity.
+  const receivedByLine = receivedByPoLine(receipts);
   if (source.length) {
     return source.map((line, index) => {
       const qty = Number(line.quantity_ordered ?? 0);
@@ -103,11 +112,17 @@ export function GoodsReceiptForm({
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<{ receiptDate?: string; lines?: string }>({});
   const [summaryErrors, setSummaryErrors] = useState<string[]>([]);
+  const [unconfirmed, setUnconfirmed] = useState<UnconfirmedOutcome | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const inFlight = useRef(false);
   const externalId = useRef("");
+  // One identity per attempt: the receipt reference the workspace will store and
+  // the idempotency key that makes a replay safe. Both survive a retry so a lost
+  // answer can be reconciled instead of guessed.
+  const attemptRef = useRef("");
   useEffect(() => {
-    if (!externalId.current) externalId.current = `grn-${order.id}-${crypto.randomUUID()}`;
+    if (!attemptRef.current) attemptRef.current = newReceiptReference();
+    if (!externalId.current) externalId.current = `grn-${order.id}-${attemptRef.current.slice(-8)}`;
   }, [order.id]);
   const createReceipt = useCreateGoodsReceipt();
   const submitting = createReceipt.isPending;
@@ -170,6 +185,9 @@ export function GoodsReceiptForm({
 
   async function submit() {
     if (inFlight.current || submitting) return;
+    // An attempt whose outcome is unknown is never re-sent until the workspace
+    // has been asked whether it stored the receipt.
+    if (unconfirmed && unconfirmed.check !== "absent") return;
     setSubmitError(null);
     const result = validate();
     if (!result.ok) {
@@ -195,7 +213,7 @@ export function GoodsReceiptForm({
         };
       })
       .filter((l) => Number(l.quantity_received) > 0);
-    const grnNumber = `GRN-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`;
+    const grnNumber = attemptRef.current; // one reference per attempt, never regenerated on retry
     const body: GoodsReceiptCreateInput = {
       purchase_order_id: order.id,
       vendor_id: order.vendor_id,
@@ -212,6 +230,12 @@ export function GoodsReceiptForm({
       onSuccess(receipt, receipt.receipt_number || grnNumber);
     } catch (err) {
       inFlight.current = false;
+      if (classifyReceiptSubmissionError(err) === "uncertain") {
+        // No authoritative answer: the receipt may already be stored. Report it as
+        // unresolved, keep the entered quantities, and never auto-resend.
+        setUnconfirmed({ reference: attemptRef.current, check: "idle", detail: errorDetail(err, "The request did not receive an answer.") });
+        return;
+      }
       if (errorStatus(err) === 403) {
         setSubmitError("You do not have permission to record a goods receipt for this workspace.");
       } else {
@@ -220,8 +244,27 @@ export function GoodsReceiptForm({
     }
   }
 
+  async function reconcile() {
+    if (!unconfirmed || unconfirmed.check === "checking") return;
+    setUnconfirmed((prev) => (prev ? { ...prev, check: "checking" } : prev));
+    try {
+      // Existing supported read: the receipts stored for this purchase order.
+      const stored = await apApi.listMatchingReceipts(order.id);
+      const match = findReceiptByReference(stored, unconfirmed.reference);
+      if (match) {
+        setUnconfirmed(null);
+        onSuccess({ id: match.id, receipt_number: match.receipt_number ?? unconfirmed.reference, purchase_order_id: match.purchase_order_id ?? order.id }, match.receipt_number || unconfirmed.reference);
+        return;
+      }
+      setUnconfirmed((prev) => (prev ? { ...prev, check: "absent" } : prev));
+    } catch {
+      setUnconfirmed((prev) => (prev ? { ...prev, check: "unavailable" } : prev));
+    }
+  }
+
   const fieldBase = "w-full h-11 px-3.5 rounded-lg bg-white border text-[#151A32] sp-body-md focus:outline-none focus:border-[#315CF6] focus:ring-2 focus:ring-[#315CF6]/20";
   const labelBase = "block sp-title-sm text-[#151A32]";
+  const unconfirmedNotice = unconfirmed ? <UnconfirmedNotice outcome={unconfirmed} /> : null;
 
   function setQty(key: string, value: string) {
     setQuantities((p) => ({ ...p, [key]: value }));
@@ -487,6 +530,7 @@ export function GoodsReceiptForm({
           <input id="delivery-note" type="text" placeholder="e.g., DN-2025-8841" value={deliveryNote} onChange={(e) => setDeliveryNote(e.target.value)} className={`${fieldBase} border-[#BFCBFF] placeholder:text-[#5D6886]`} />
         </div>
       </div>
+      {unconfirmedNotice}
       {summaryErrors.length > 0 && (
         <div role="alert" className="p-3 rounded-lg bg-[#FDF1F2] border border-[#B4232F]/25 sp-body-sm text-[#B4232F]">
           {summaryErrors.map((msg) => <p key={msg}>• {msg}</p>)}
@@ -566,6 +610,7 @@ export function GoodsReceiptForm({
             <button type="button" aria-label="Close dialog" onClick={onClose} className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5D6886] hover:text-[#151A32] hover:bg-[#F3F2FF] shrink-0"><Icon name="close" size={20} /></button>
           </div>
           <div className="px-6 py-2 space-y-4 overflow-y-auto max-h-[calc(88vh-140px)]">
+            {unconfirmedNotice}
             {(submitError || summaryErrors.length > 0) && (
               <div role="alert" className="bg-[#FDF1F2] text-[#B4232F] border border-[#B4232F]/20 rounded-lg p-3.5 flex items-start gap-2.5">
                 <Icon name="error" size={20} className="shrink-0 mt-0.5" />
@@ -679,7 +724,11 @@ export function GoodsReceiptForm({
           </div>
           <div className="px-6 py-4 bg-white flex items-center justify-between gap-4 shadow-[0_-4px_12px_rgba(16,21,45,0.04)]">
             <button type="button" onClick={onClose} disabled={submitting} className="h-11 px-4 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F7F9FF] sp-title-sm flex items-center gap-1.5">Cancel</button>
-            <button type="button" onClick={() => void submit()} disabled={submitting} className="h-11 px-5 rounded-lg bg-[#315CF6] text-white hover:bg-[#0040DB] sp-title-sm shadow-md flex items-center gap-2 disabled:opacity-60">{submitting ? <><Icon name="progress_activity" size={18} className="sp-spin" /><span>Posting…</span></> : <><Icon name="check_circle" size={18} /><span>Post Goods Receipt</span></>}</button>
+            {unconfirmed ? (
+              <OutcomeActions outcome={unconfirmed} onReconcile={() => void reconcile()} onRetry={() => void submit()} submitting={submitting} />
+            ) : (
+              <button type="button" onClick={() => void submit()} disabled={submitting} className="h-11 px-5 rounded-lg bg-[#315CF6] text-white hover:bg-[#0040DB] sp-title-sm shadow-md flex items-center gap-2 disabled:opacity-60">{submitting ? <><Icon name="progress_activity" size={18} className="sp-spin" /><span>Posting…</span></> : <><Icon name="check_circle" size={18} /><span>Post Goods Receipt</span></>}</button>
+            )}
           </div>
         </div>
       </div>
@@ -688,8 +737,50 @@ export function GoodsReceiptForm({
   return (
     <ModalShell order={order} vendorName={vendorName} phase="form" onClose={onClose} onMouseDown={(e) => { if (e.target === e.currentTarget && !submitting) onClose(); }}>
       {body}
-      <ModalFooter onClose={onClose} submitting={submitting} onSubmit={() => void submit()} label="Submit Goods Receipt" />
+      <ModalFooter
+        onClose={onClose}
+        submitting={submitting}
+        onSubmit={() => void submit()}
+        label="Submit Goods Receipt"
+        unconfirmed={unconfirmed}
+        onReconcile={() => void reconcile()}
+      />
     </ModalShell>
+  );
+}
+
+function UnconfirmedNotice({ outcome }: { outcome: UnconfirmedOutcome }) {
+  return (
+    <div role="status" aria-live="polite" className="rounded-lg border border-[#8A5A00]/30 bg-[#FFF6E0] p-3.5 flex items-start gap-2.5">
+      <Icon name="help" size={20} className="text-[#8A5A00] shrink-0 mt-0.5" />
+      <div className="flex-1 space-y-1">
+        <p className="sp-title-sm text-[#8A5A00]">We could not confirm whether this receipt was saved</p>
+        <p className="sp-body-sm text-[#3E4863]">
+          Nothing has been re-sent. Receipt reference <span className="font-semibold tabular-nums">{outcome.reference}</span> will be checked against this purchase order before any retry.
+        </p>
+        {outcome.check === "checking" && <p className="sp-body-sm text-[#5D6886]">Checking the purchase order for this receipt…</p>}
+        {outcome.check === "absent" && (
+          <p className="sp-body-sm text-[#5D6886]">No receipt with this reference is stored yet. Retrying reuses the same attempt reference, so the same receipt cannot be recorded twice.</p>
+        )}
+        {outcome.check === "unavailable" && (
+          <p className="sp-body-sm text-[#5D6886]">The purchase order could not be read to confirm the outcome. Keep this attempt unresolved and check again once the connection returns.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function OutcomeActions({ outcome, onReconcile, onRetry, submitting }: { outcome: UnconfirmedOutcome; onReconcile: () => void; onRetry: () => void; submitting: boolean }) {
+  const busy = outcome.check === "checking" || submitting;
+  return (
+    <div className="flex items-center gap-3">
+      {outcome.check === "absent" && (
+        <button type="button" onClick={onRetry} disabled={busy} className="h-11 px-4 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F7F9FF] sp-title-sm disabled:opacity-60">Record again (same reference)</button>
+      )}
+      <button type="button" onClick={onReconcile} disabled={busy} aria-busy={outcome.check === "checking"} className="h-11 px-5 rounded-lg bg-[#315CF6] text-white hover:bg-[#0040DB] sp-title-sm shadow-md flex items-center gap-2 disabled:opacity-60">
+        {outcome.check === "checking" ? <><Icon name="progress_activity" size={18} className="sp-spin" /><span>Checking…</span></> : <><Icon name="refresh" size={18} /><span>{outcome.check === "idle" ? "Check receipt status" : "Check again"}</span></>}
+      </button>
+    </div>
   );
 }
 
@@ -763,18 +854,26 @@ function ModalFooter({
   submitting,
   onSubmit,
   label,
+  unconfirmed,
+  onReconcile,
 }: {
   onClose: () => void;
   submitting: boolean;
   onSubmit: () => void;
   label: string;
+  unconfirmed?: UnconfirmedOutcome | null;
+  onReconcile?: () => void;
 }) {
   return (
     <div className="px-6 py-4 bg-[#F7F9FF] border-t border-[#DCE3F7] flex items-center justify-end gap-3 shrink-0">
       <button type="button" onClick={onClose} disabled={submitting} className="min-h-[44px] px-5 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md hover:bg-[#F3F2FF] hover:border-[#BFCBFF] disabled:opacity-60">Cancel</button>
-      <button type="button" onClick={onSubmit} disabled={submitting} className="min-h-[44px] px-5 rounded-lg bg-[#315CF6] text-white sp-label-md hover:bg-[#0040DB] disabled:opacity-60 inline-flex items-center gap-2">
-        {submitting ? <><Icon name="progress_activity" size={18} className="sp-spin" />Submitting…</> : label}
-      </button>
+      {unconfirmed && onReconcile ? (
+        <OutcomeActions outcome={unconfirmed} onReconcile={onReconcile} onRetry={onSubmit} submitting={submitting} />
+      ) : (
+        <button type="button" onClick={onSubmit} disabled={submitting} className="min-h-[44px] px-5 rounded-lg bg-[#315CF6] text-white sp-label-md hover:bg-[#0040DB] disabled:opacity-60 inline-flex items-center gap-2">
+          {submitting ? <><Icon name="progress_activity" size={18} className="sp-spin" />Submitting…</> : label}
+        </button>
+      )}
     </div>
   );
 }

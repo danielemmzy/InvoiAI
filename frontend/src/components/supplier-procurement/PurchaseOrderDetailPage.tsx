@@ -18,8 +18,10 @@ import {
   PoNoReceipts,
   PoOverview,
   PoStatusPill,
+  ReceiptStatusBadge,
   computePoMetrics,
 } from "./PurchaseOrderDetailViews";
+import { activeReceipts, isReceiptVoided, receiptUnits } from "@/lib/goodsReceipts";
 import {
   PurchaseOrderDeniedState,
   PurchaseOrderLoadFailureState,
@@ -49,7 +51,10 @@ function PurchaseOrderDetailInner() {
   const [exportNote, setExportNote] = useState<string | null>(null);
 
   const orderData = order.data;
+  // Every returned receipt stays visible (a voided one for audit); only active
+  // receipts may move received / remaining / fulfilment figures.
   const receipts: MatchingReceipt[] = useMemo(() => receiptsQuery.data ?? [], [receiptsQuery.data]);
+  const activeReceiptList = useMemo(() => activeReceipts(receipts), [receipts]);
   const lines = useMemo(() => buildReceiptLines(orderData, receipts), [orderData, receipts]);
   const metrics = useMemo(() => orderData ? computePoMetrics(orderData, lines, receipts) : null, [orderData, lines, receipts]);
 
@@ -81,11 +86,12 @@ function PurchaseOrderDetailInner() {
     ? { score: vendor.data.risk_score, level: vendor.data.risk_level, fraudFlags: vendor.data.fraud_flags, anomalyCount: vendor.data.anomaly_count }
     : undefined;
   const isClosed = !orderData.is_open || ["closed", "cancelled", "void"].includes(String(orderData.status || "").toLowerCase());
-  const status = isClosed ? "closed" : receipts.length === 0 ? "open" : metrics.receivedPct >= 99.9 ? "matched" : "partial";
+  const status = isClosed ? "closed" : activeReceiptList.length === 0 ? "open" : metrics.receivedPct >= 99.9 ? "matched" : "partial";
   const canRecord = access.isLoading || access.isError ? false : access.canManage;
-  const effectiveReceipts = receipts;
+  const effectiveReceipts = activeReceiptList;
   const firstReceipt = effectiveReceipts[0];
-  const selectedEvidence = evidenceId ? (evidenceId === "__first__" ? firstReceipt : effectiveReceipts.find((r) => r.id === evidenceId) || firstReceipt) : null;
+  // Evidence lookup searches every returned receipt so a voided record stays inspectable.
+  const selectedEvidence = evidenceId ? (evidenceId === "__first__" ? firstReceipt : receipts.find((r) => r.id === evidenceId) || firstReceipt) : null;
 
   function openRecord() {
     if (isClosed || !canRecord) return;
@@ -145,10 +151,25 @@ function PurchaseOrderDetailInner() {
 
   const backgroundSplit = stateParam === "populated" || stateParam === "form";
 
+  // One banner, rendered wherever the active layout puts the order header. The
+  // zero-receipts layout used to omit it, so a successful retry showed nothing.
+  const successBanner = successInfo ? (
+    <div role="status" className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[#EFFAF4] border border-[#0F6B4A]/20">
+      <div className="flex items-start gap-3">
+        <Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" />
+        <div>
+          <p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p>
+          <p className="sp-body-sm text-[#3E4863]">Recorded quantities for {successInfo.po} now reflect the saved receipt.</p>
+        </div>
+      </div>
+      <button type="button" aria-label="Dismiss success message" onClick={() => setSuccessInfo(null)} className="text-[#3E4863] hover:text-[#151A32]"><Icon name="close" size={18} /></button>
+    </div>
+  ) : null;
+
   return (
     <div className="sp-root">
         <div className="md:hidden">
-          <PurchaseOrderMobile order={orderData} vendorName={vendorName} receipts={effectiveReceipts} lines={lines} status={isClosed ? "closed" : status === "matched" ? "matched" : status === "partial" ? "partial" : "open"} />
+          <PurchaseOrderMobile order={orderData} vendorName={vendorName} receipts={receipts} lines={lines} status={isClosed ? "closed" : status === "matched" ? "matched" : status === "partial" ? "partial" : "open"} />
         </div>
         <div className="hidden md:flex min-h-[calc(100vh-64px)] bg-[#F7F9FF]">
           {selectedEvidence ? (
@@ -180,19 +201,19 @@ function PurchaseOrderDetailInner() {
                     <table className="w-full text-left border-collapse">
                       <thead><tr className="h-10 bg-[#F7F9FF] border-b border-[#DCE3F7] sp-label-sm text-[#5D6886] uppercase"><th className="px-5 font-semibold">GRN ID</th><th className="px-4 font-semibold">Received Date</th><th className="px-4 font-semibold text-right">Units Recv.</th><th className="px-4 font-semibold">Status</th></tr></thead>
                       <tbody className="divide-y divide-[#DCE3F7] sp-body-md">
-                        {effectiveReceipts.map((receipt) => {
-                          const units = (receipt.lines || []).reduce((s, l) => s + Number(l.quantity_received || 0), 0);
+                        {receipts.map((receipt) => {
+                          const units = receiptUnits(receipt);
                           const active = selectedEvidence?.id === receipt.id;
                           return (
                             <tr key={receipt.id} onClick={() => setEvidenceId(receipt.id)} className={`h-12 cursor-pointer border-l-4 ${active ? "bg-[#F3F2FF] border-l-[#315CF6]" : "border-l-transparent hover:bg-[#F7F9FF]"}`}>
                               <td className="px-5 font-semibold text-[#0040DB]">{receipt.receipt_number || `GRN-${receipt.id.slice(0, 4)}`}</td>
                               <td className="px-4 text-[#5D6886]">{fmtDateTime(receipt.received_at || null)}</td>
-                              <td className="px-4 text-right sp-financial-md tabular-nums">{units}</td>
-                              <td className="px-4"><span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#EFFAF4] text-[#0F6B4A] sp-label-sm uppercase"><Icon name="fact_check" size={14} />Verified</span></td>
+                              <td className="px-4 text-right sp-financial-md tabular-nums">{isReceiptVoided(receipt.status) ? "—" : units}</td>
+                              <td className="px-4"><ReceiptStatusBadge status={receipt.status} icon="fact_check" /></td>
                             </tr>
                           );
                         })}
-                        {!effectiveReceipts.length && <tr><td colSpan={4} className="px-5 py-6 text-center sp-body-sm text-[#5D6886]">No goods receipts recorded for this order.</td></tr>}
+                        {!receipts.length && <tr><td colSpan={4} className="px-5 py-6 text-center sp-body-sm text-[#5D6886]">No goods receipts recorded for this order.</td></tr>}
                       </tbody>
                     </table>
                   </div>
@@ -205,27 +226,13 @@ function PurchaseOrderDetailInner() {
             <main className="flex-1 overflow-y-auto p-6">
               <div className="max-w-[1440px] w-full mx-auto space-y-6">
                 {isClosed ? (
-                  <PoClosedLayout order={orderData} lines={lines} receipts={effectiveReceipts} metrics={metrics} vendorName={vendorName} onExport={handleExport} />
+                  <PoClosedLayout order={orderData} lines={lines} receipts={receipts} metrics={metrics} vendorName={vendorName} onExport={handleExport} onAudit={() => setShowAudit(true)} />
                 ) : (
                   <>
-                    {!backgroundSplit && stateParam !== "no-receipts" && (
-                      <div className="space-y-6">
-                        <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
-                        {successInfo && (
-                          <div role="status" className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[#EFFAF4] border border-[#0F6B4A]/20">
-                            <div className="flex items-start gap-3">
-                              <Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" />
-                              <div>
-                                <p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p>
-                                <p className="sp-body-sm text-[#3E4863]">Recorded quantities for {successInfo.po} now reflect the saved receipt.</p>
-                              </div>
-                            </div>
-                            <button type="button" aria-label="Dismiss success message" onClick={() => setSuccessInfo(null)} className="text-[#3E4863] hover:text-[#151A32]"><Icon name="close" size={18} /></button>
-                          </div>
-                        )}
-                        {exportNote && <div role="status" className="p-3 rounded-lg bg-[#F3F2FF] border border-[#DCE3F7] sp-body-sm text-[#3E4863]">{exportNote}</div>}
-                      </div>
-                    )}
+                    {/* The order header and receipt banner are rendered once, by the active
+                        branch below. Rendering them here as well stacked two identical
+                        headers on every populated purchase order. */}
+                    {exportNote && <div role="status" className="p-3 rounded-lg bg-[#F3F2FF] border border-[#DCE3F7] sp-body-sm text-[#3E4863]">{exportNote}</div>}
                     {stateParam === "form" ? (
                       <div className="space-y-6">
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
@@ -240,37 +247,30 @@ function PurchaseOrderDetailInner() {
                     ) : backgroundSplit ? (
                       <div className="space-y-6">
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
-                        {successInfo && (
-                          <div role="status" className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[#EFFAF4] border border-[#0F6B4A]/20">
-                            <div className="flex items-start gap-3"><Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" /><div><p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p><p className="sp-body-sm text-[#3E4863]">Recorded quantities for {successInfo.po} now reflect the saved receipt.</p></div></div>
-                            <button type="button" aria-label="Dismiss success message" onClick={() => setSuccessInfo(null)} className="text-[#3E4863] hover:text-[#151A32]"><Icon name="close" size={18} /></button>
-                          </div>
-                        )}
+                        {successBanner}
                         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                           <div className="xl:col-span-8"><PoLineItemsTable order={orderData} lines={lines} /></div>
-                          <PoLinkedReceiptsCard order={orderData} receipts={effectiveReceipts} metrics={metrics} onInspect={(r) => setEvidenceId(r.id)} onViewAll={() => changeTab("receipts")} />
+                          <PoLinkedReceiptsCard order={orderData} receipts={receipts} metrics={metrics} onInspect={(r) => setEvidenceId(r.id)} onViewAll={() => changeTab("receipts")} />
                         </div>
                       </div>
                     ) : effectiveReceipts.length === 0 ? (
                       <div className="space-y-6">
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status="open" hasReceipts={false} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
-                        <div className="border-b border-[#DCE3F7] flex items-center gap-6" role="tablist" aria-label="Purchase Order Sections">
-                          <button type="button" role="tab" aria-selected="true" className="min-h-[44px] px-1 pb-3 pt-2 sp-title-sm text-[#0040DB] border-b-2 border-[#315CF6]">Line Items ({lines.length})</button>
-                          <button type="button" role="tab" aria-selected="false" className="min-h-[44px] px-1 pb-3 pt-2 sp-title-sm text-[#5D6886] border-b-2 border-transparent">Goods Receipts <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[#F3F2FF] sp-label-sm tabular-nums">0</span></button>
-                          <button type="button" role="tab" aria-selected="false" className="min-h-[44px] px-1 pb-3 pt-2 sp-title-sm text-[#5D6886] border-b-2 border-transparent">Matched Invoices (0)</button>
-                          <button type="button" role="tab" aria-selected="false" className="min-h-[44px] px-1 pb-3 pt-2 sp-title-sm text-[#5D6886] border-b-2 border-transparent">Activity &amp; Audit Log</button>
+                        {successBanner}
+                        {/* Static section labels, not a tablist: none of these has its own panel here,
+                            so they must not advertise ARIA tabs or accept keyboard focus. */}
+                        <div className="border-b border-[#DCE3F7] flex items-center gap-6" aria-label="Purchase Order sections summary">
+                          <span className="min-h-[44px] px-1 pb-3 pt-2 sp-title-sm text-[#0040DB] border-b-2 border-[#315CF6] inline-flex items-center">Line Items ({lines.length})</span>
+                          <span className="min-h-[44px] px-1 pb-3 pt-2 sp-title-sm text-[#5D6886] border-b-2 border-transparent inline-flex items-center gap-2">Goods Receipts <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[#F3F2FF] sp-label-sm tabular-nums">0</span></span>
+                          <span className="min-h-[44px] px-1 pb-3 pt-2 sp-title-sm text-[#5D6886] border-b-2 border-transparent inline-flex items-center">Matched Invoices (0)</span>
+                          <span className="min-h-[44px] px-1 pb-3 pt-2 sp-title-sm text-[#5D6886] border-b-2 border-transparent inline-flex items-center">Activity &amp; Audit Log</span>
                         </div>
                         <PoNoReceipts order={orderData} lines={lines} vendorName={vendorName} metrics={metrics} onRecord={openRecord} />
                       </div>
                     ) : (
                       <>
                         <PoHeader order={orderData} vendorName={vendorName} vendorCode={vendorCode} status={status === "matched" ? "partial" : status} hasReceipts={effectiveReceipts.length > 0} canRecord={canRecord} onRecord={openRecord} onExport={handleExport} />
-                        {successInfo && (
-                          <div role="status" className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[#EFFAF4] border border-[#0F6B4A]/20">
-                            <div className="flex items-start gap-3"><Icon name="check_circle" size={22} className="text-[#0F6B4A] shrink-0" /><div><p className="sp-title-sm text-[#0F6B4A]">Goods receipt {successInfo.grn} recorded successfully.</p><p className="sp-body-sm text-[#3E4863]">Recorded quantities for {successInfo.po} now reflect the saved receipt.</p></div></div>
-                            <button type="button" aria-label="Dismiss success message" onClick={() => setSuccessInfo(null)} className="text-[#3E4863] hover:text-[#151A32]"><Icon name="close" size={18} /></button>
-                          </div>
-                        )}
+                        {successBanner}
                         {stateParam !== "form" && (
                           <div role="tablist" aria-label="Purchase Order Sections" className="border-b border-[#DCE3F7] flex items-center gap-6">
                             <button type="button" role="tab" aria-selected={tab === "overview"} onClick={() => changeTab("overview")} className={`min-h-[44px] px-1 pb-3 pt-2 sp-title-sm border-b-2 flex items-center gap-2 ${tab === "overview" ? "text-[#0040DB] border-[#315CF6]" : "text-[#5D6886] border-transparent hover:text-[#151A32]"}`}>Overview</button>
@@ -279,12 +279,12 @@ function PurchaseOrderDetailInner() {
                         )}
                         {tab === "receipts" ? (
                           effectiveReceipts.length ? (
-                            <PoLinkedLayout order={orderData} lines={lines} receipts={effectiveReceipts} metrics={metrics} vendorName={vendorName} onRecord={openRecord} onInspect={(r) => setEvidenceId(r.id)} />
+                            <PoLinkedLayout order={orderData} lines={lines} receipts={receipts} metrics={metrics} vendorName={vendorName} onRecord={openRecord} onInspect={(r) => setEvidenceId(r.id)} />
                           ) : (
                             <PoNoReceipts order={orderData} lines={lines} vendorName={vendorName} metrics={metrics} onRecord={openRecord} />
                           )
                         ) : (
-                          <PoOverview order={orderData} lines={lines} receipts={effectiveReceipts} metrics={metrics} vendorName={vendorName} vendorCode={vendorCode} onInspect={(r) => setEvidenceId(r.id)} vendorRisk={vendorRisk} />
+                          <PoOverview order={orderData} lines={lines} receipts={receipts} metrics={metrics} vendorName={vendorName} vendorCode={vendorCode} onInspect={(r) => setEvidenceId(r.id)} vendorRisk={vendorRisk} />
                         )}
                       </>
                     )}
