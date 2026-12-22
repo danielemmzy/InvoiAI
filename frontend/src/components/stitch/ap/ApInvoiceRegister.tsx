@@ -210,106 +210,106 @@ export default function APInvoiceRegister() {
   const selectedReporting = filters.reporting_currency ?? activeWorkspace?.currency?.toUpperCase() ?? "";
 
   const filtersNode = (
-    <div className={`sk-filters ${styles.filterBar}`}>
-      <form className="sk-field sk-field--search" onSubmit={submitSearch} role="search">
-        <span className="sk-i">search</span>
-        <input
-          type="search"
-          placeholder="Search supplier or invoice number"
-          aria-label="Search supplier or invoice number"
-          value={pendingSearch}
-          onChange={(e) => setPendingSearch(e.target.value)}
-        />
-      </form>
-      <div className={`sk-field sk-field--select ${styles.dateField}`}>
-        <span className="sk-i">calendar_month</span>
-        <input
-          type="date"
-          value={filters.date_from ?? ""}
-          onChange={(e) => updateFilter("date_from", e.target.value)}
-          aria-label="Issued from"
-        />
-      </div>
-      <div className={`sk-field sk-field--select ${styles.dateField}`}>
-        <span className="sk-i">calendar_month</span>
-        <input
-          type="date"
-          value={filters.date_to ?? ""}
-          onChange={(e) => updateFilter("date_to", e.target.value)}
-          aria-label="Issued to"
-        />
-      </div>
-      <div className="sk-field sk-field--select">
-        <select
-          value={urlStatus}
-          onChange={(e) => updateFilter("status", e.target.value as InvoiceStatusFilter)}
-          aria-label="Filter by status"
-        >
-          {STATUS_OPTIONS.map((o) => (
-            <option key={o.value || "all"} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <span className="sk-i sk-select-caret">expand_more</span>
-      </div>
-      <div className="sk-field sk-field--select">
-        <select
-          value={filters.priority ?? ""}
-          onChange={(e) => updateFilter("priority", e.target.value as APDashboardFilters["priority"])}
-          aria-label="Filter by priority"
-        >
-          {PRIORITY_OPTIONS.map((o) => (
-            <option key={o.value || "all"} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <span className="sk-i sk-select-caret">expand_more</span>
-      </div>
-      <div className="sk-field sk-field--select">
-        <select
-          value={selectedReporting}
-          onChange={(e) => updateFilter("reporting_currency", e.target.value)}
-          aria-label="Reporting currency"
-        >
-          <option value="">Workspace currency</option>
-          {currencyOptions.map((currency) => (
-            <option key={currency} value={currency}>
-              {currency} · Reporting
-            </option>
-          ))}
-        </select>
-        <span className="sk-i sk-select-caret">expand_more</span>
-      </div>
-      <div className="sk-field sk-field--select">
-        <select
-          value={filters.currency ?? ""}
-          onChange={(e) => updateFilter("currency", e.target.value)}
-          aria-label="Uploaded currency"
-        >
-          <option value="">All uploaded currencies</option>
-          {(Array.isArray(summaryValue?.by_currency) ? summaryValue!.by_currency : []).map((item) => (
-            <option key={item.currency} value={item.currency}>
-              {item.currency} · Original
-            </option>
-          ))}
-        </select>
-        <span className="sk-i sk-select-caret">expand_more</span>
-      </div>
-      <div className={styles.filterActions}>
-        <span className={styles.filterHint}>Invoice currency is always preserved</span>
+    <>
+      <div className={styles.filterBar}>
+        <form className={`sk-field sk-field--search ${styles.searchField}`} onSubmit={submitSearch} role="search">
+          <span className="sk-i">search</span>
+          <input
+            type="search"
+            placeholder="Search supplier or invoice #"
+            aria-label="Search supplier or invoice number"
+            value={pendingSearch}
+            onChange={(e) => setPendingSearch(e.target.value)}
+          />
+        </form>
+        <div className={`sk-field sk-field--select ${styles.selectField}`}>
+          <select
+            value={urlStatus}
+            onChange={(e) => updateFilter("status", e.target.value as InvoiceStatusFilter)}
+            aria-label="Filter by status"
+          >
+            {STATUS_OPTIONS.map((o) => (
+              <option key={o.value || "all"} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <span className="sk-i sk-select-caret">expand_more</span>
+        </div>
+        <div className={`sk-field sk-field--select ${styles.selectField}`}>
+          <select
+            value={filters.priority ?? ""}
+            onChange={(e) => updateFilter("priority", e.target.value as APDashboardFilters["priority"])}
+            aria-label="Filter by priority"
+          >
+            {PRIORITY_OPTIONS.map((o) => (
+              <option key={o.value || "all"} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <span className="sk-i sk-select-caret">expand_more</span>
+        </div>
+        <div className={`sk-field sk-field--select ${styles.selectField}`}>
+          <select
+            value={selectedReporting}
+            onChange={(e) => updateFilter("reporting_currency", e.target.value)}
+            aria-label="Reporting currency"
+          >
+            <option value="">Workspace currency</option>
+            {currencyOptions.map((currency) => (
+              <option key={currency} value={currency}>
+                {currency} · Reporting
+              </option>
+            ))}
+          </select>
+          <span className="sk-i sk-select-caret">expand_more</span>
+        </div>
+        <div className={`sk-field sk-field--select ${styles.selectField}`}>
+          <select
+            value={filters.currency ?? ""}
+            onChange={(e) => updateFilter("currency", e.target.value)}
+            aria-label="Uploaded currency"
+          >
+            <option value="">All currencies</option>
+            {(Array.isArray(summaryValue?.by_currency) ? summaryValue!.by_currency : []).map((item) => (
+              <option key={item.currency} value={item.currency}>
+                {item.currency} · Original
+              </option>
+            ))}
+          </select>
+          <span className="sk-i sk-select-caret">expand_more</span>
+        </div>
+        <div className={`sk-field sk-field--select ${styles.dateField}`}>
+          <span className="sk-i">calendar_month</span>
+          <input
+            type="date"
+            value={filters.date_from ?? ""}
+            onChange={(e) => updateFilter("date_from", e.target.value)}
+            aria-label="Issued from"
+          />
+        </div>
+        <div className={`sk-field sk-field--select ${styles.dateField}`}>
+          <span className="sk-i">calendar_month</span>
+          <input
+            type="date"
+            value={filters.date_to ?? ""}
+            onChange={(e) => updateFilter("date_to", e.target.value)}
+            aria-label="Issued to"
+          />
+        </div>
         <button type="button" className="sk-btn sk-btn--secondary" onClick={resetFilters} disabled={!hasFilters}>
           <span className="sk-i sk-i-16">restart_alt</span>
           Reset
         </button>
       </div>
-    </div>
+      <p className={styles.filterHint}>Invoice currency is always preserved; the reporting currency only converts the totals.</p>
+    </>
   );
 
   const mobileFilters = (
-    <div className={`sk-filters ${styles.filterBar}`}>
-      <form className="sk-field sk-field--search" onSubmit={submitSearch} role="search">
+    <div className={styles.filterBar}>
+      <form className={`sk-field sk-field--search ${styles.searchField}`} onSubmit={submitSearch} role="search">
         <span className="sk-i">search</span>
         <input
           type="search"
@@ -325,7 +325,7 @@ export default function APInvoiceRegister() {
           }}
         />
       </form>
-      <div className="sk-field sk-field--select">
+      <div className={`sk-field sk-field--select ${styles.selectField}`}>
         <select
           value={urlStatus}
           onChange={(e) => updateFilter("status", e.target.value as InvoiceStatusFilter)}
@@ -339,7 +339,7 @@ export default function APInvoiceRegister() {
         </select>
         <span className="sk-i sk-select-caret">expand_more</span>
       </div>
-      <div className="sk-field sk-field--select">
+      <div className={`sk-field sk-field--select ${styles.selectField}`}>
         <select
           value={filters.priority ?? ""}
           onChange={(e) => updateFilter("priority", e.target.value as APDashboardFilters["priority"])}
@@ -353,7 +353,7 @@ export default function APInvoiceRegister() {
         </select>
         <span className="sk-i sk-select-caret">expand_more</span>
       </div>
-      <div className="sk-field sk-field--select">
+      <div className={`sk-field sk-field--select ${styles.selectField}`}>
         <select
           value={selectedReporting}
           onChange={(e) => updateFilter("reporting_currency", e.target.value)}

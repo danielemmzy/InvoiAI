@@ -54,22 +54,30 @@
   overflow-wrap: anywhere;
 }
 
+/* The canonical `.sk-filters` grid packs six equal columns; this register has
+   eight controls, so the bar is a wrapping flex row instead. Every control keeps
+   its own minimum width so nothing is squeezed or clipped. */
 .filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin: 0;
 }
 
-.filterActions {
-  grid-column: span 2;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+.searchField {
+  flex: 1 1 300px;
+  min-width: 0;
 }
 
-.filterHint {
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--sk-muted);
+.selectField {
+  flex: 0 1 176px;
+  min-width: 152px;
+}
+
+.dateField {
+  flex: 0 1 152px;
+  min-width: 140px;
 }
 
 .dateField input {
@@ -77,15 +85,17 @@
   padding-right: 10px;
 }
 
+.filterHint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--sk-muted);
+}
+
 @media (max-width: 1023px) {
-  .filterBar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .filterBar > * {
-    grid-column: span 1;
-  }
-  .filterActions {
-    grid-column: span 1;
-    justify-content: flex-start;
+  .searchField,
+  .selectField,
+  .dateField {
+    flex: 1 1 100%;
   }
 }
