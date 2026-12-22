@@ -86,6 +86,11 @@ export default function APProcessingPage() {
   const invoiceId = String(id || "");
   const [status, setStatus] = useState<APStatus | null>(null);
   const [invoice, setInvoice] = useState<DocumentIntelligence | null>(null);
+  // The AP envelope is not guaranteed to carry `document` — a partial or older
+  // payload omits it. Read it once behind a runtime guard so a missing block
+  // degrades to neutral labels instead of throwing the workflow into the error
+  // boundary (an unreadable answer is never an empty successful invoice).
+  const invoiceDoc = (invoice?.document ?? null) as DocumentIntelligence["document"] | null;
   const [lineItems, setLineItems] = useState<CodingLineItem[]>([]);
   const [exceptions, setExceptions] = useState<APException[]>([]);
   const [purchaseOrderResult, setPurchaseOrderResult] = useState<{ poId: string; value: PurchaseOrderDetail | null; error: boolean } | null>(null);
@@ -235,8 +240,8 @@ export default function APProcessingPage() {
           <div className={styles.invoiceHeading}>
             <div className={styles.invoiceTitle}>
               <span className={styles.eyebrow}>Accounts payable · Invoice workflow</span>
-              <h1>{invoice?.document.vendor_name || invoice?.vendor?.name || "Invoice"}</h1>
-              <p>{invoice?.document.file_name || source?.file_name || `Invoice ${invoiceId.slice(0, 8)}`} · {money(invoice?.document.total_amount, invoice?.document.currency)}</p>
+              <h1>{invoiceDoc?.vendor_name || invoice?.vendor?.name || "Invoice"}</h1>
+              <p>{invoiceDoc?.file_name || source?.file_name || `Invoice ${invoiceId.slice(0, 8)}`} · {money(invoiceDoc?.total_amount, invoiceDoc?.currency)}</p>
             </div>
             <span className={exceptionState ? styles.statusDanger : styles.status}>{apState.replaceAll("_", " ")}</span>
           </div>
@@ -255,7 +260,7 @@ export default function APProcessingPage() {
         <div className={styles.workGrid}>
           <section className={styles.documentColumn} aria-label="Invoice document and extracted data">
             <article className={styles.panel}>
-              <div className={styles.panelHeader}><h2><FileText size={17} aria-hidden="true" />Source document</h2><span>{source?.file_name || invoice?.document.file_name || "Original file"}</span></div>
+              <div className={styles.panelHeader}><h2><FileText size={17} aria-hidden="true" />Source document</h2><span>{source?.file_name || invoiceDoc?.file_name || "Original file"}</span></div>
               <div className={styles.preview}>
                 {source?.url && isPdf ? <iframe src={source.url} title={`Source invoice ${source.file_name || "PDF"}`} loading="lazy" /> : source?.url && isImage ? <img src={source.url} alt={`Source invoice ${source.file_name || "image"}`} loading="lazy" /> : invoiceError ? <p role="status">Source document preview is unavailable. Open invoice review to retry loading the document.</p> : <p><Loader2 size={16} /> Loading source preview…</p>}
               </div>
@@ -264,7 +269,7 @@ export default function APProcessingPage() {
 
             <article className={styles.panel}>
               <div className={styles.panelHeader}><h2>Invoice line items</h2><span>{lineItems.length} saved lines</span></div>
-              {invoiceError ? <p className={styles.empty} role="status">Invoice data could not be loaded.</p> : !lineItems.length ? <p className={styles.empty}>No saved line items are available for this invoice.</p> : <div className={styles.tableScroll}><table className={styles.dataTable}><thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead><tbody>{lineItems.map((line) => <tr key={line.id}><td>{line.description || "—"}</td><td>{line.quantity ?? "—"}</td><td>{money(line.unit_price, invoice?.document.currency)}</td><td>{money(line.amount, invoice?.document.currency)}</td></tr>)}</tbody></table></div>}
+              {invoiceError ? <p className={styles.empty} role="status">Invoice data could not be loaded.</p> : !lineItems.length ? <p className={styles.empty}>No saved line items are available for this invoice.</p> : <div className={styles.tableScroll}><table className={styles.dataTable}><thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead><tbody>{lineItems.map((line) => <tr key={line.id}><td>{line.description || "—"}</td><td>{line.quantity ?? "—"}</td><td>{money(line.unit_price, invoiceDoc?.currency)}</td><td>{money(line.amount, invoiceDoc?.currency)}</td></tr>)}</tbody></table></div>}
             </article>
           </section>
 
@@ -275,7 +280,7 @@ export default function APProcessingPage() {
               {status?.purchase_order_id && <div className={styles.evidenceBlock}><h3>Purchase order</h3>{purchaseOrderError ? <p role="status">Purchase order details are unavailable for this user.</p> : purchaseOrder ? <dl className={styles.evidenceGrid}><div><dt>PO number</dt><dd>{purchaseOrder.po_number || "—"}</dd></div><div><dt>Amount</dt><dd>{money(purchaseOrder.amount, purchaseOrder.currency)}</dd></div><div><dt>Status</dt><dd>{purchaseOrder.is_open ? "Open" : "Closed"}</dd></div><div><dt>Issued</dt><dd>{purchaseOrder.issued_date || "—"}</dd></div></dl> : <p>Loading purchase order…</p>}<p className={styles.apiNote}>The available PO detail response is header-only; it does not expose PO lines for a direct line-by-line comparison.</p></div>}
               {status?.goods_receipt_id && <div className={styles.evidenceBlock}><h3>Selected goods receipt</h3>{receiptError ? <p role="status">Receipt evidence could not be loaded.</p> : selectedReceipt ? <><p>{selectedReceipt.receipt_number || selectedReceipt.id} · {selectedReceipt.status || "Status unavailable"} · {dateTime(selectedReceipt.received_at)}</p>{selectedReceipt.lines?.length ? <div className={styles.tableScroll}><table className={styles.dataTable}><thead><tr><th scope="col">Receipt line</th><th scope="col">Qty received</th><th scope="col">Qty accepted</th></tr></thead><tbody>{selectedReceipt.lines.map((line) => <tr key={line.id}><td>{line.description || line.sku || "—"}</td><td>{line.quantity_received}</td><td>{line.quantity_accepted ?? "—"}</td></tr>)}</tbody></table></div> : <p>No receipt line details were returned.</p>}</> : <p>Loading receipt evidence…</p>}</div>}
               {!FINAL.has(apState) && <button type="button" className={styles.secondaryButton} onClick={() => setMatchingOpen((open) => !open)}>{matchingOpen ? "Close matching options" : "Review matching options"}</button>}
-              {matchingOpen && <div className={styles.matchEditor}><APMatchingPanel invoiceId={invoiceId} vendorId={invoice?.document.vendor_id} initialStatus={status} redirectTo={processingPath} onClose={() => setMatchingOpen(false)} onSaved={(next) => { setStatus(next); void apApi.getExceptions(invoiceId).then(setExceptions).catch(() => undefined); }} /></div>}
+              {matchingOpen && <div className={styles.matchEditor}><APMatchingPanel invoiceId={invoiceId} vendorId={invoiceDoc?.vendor_id} initialStatus={status} redirectTo={processingPath} onClose={() => setMatchingOpen(false)} onSaved={(next) => { setStatus(next); void apApi.getExceptions(invoiceId).then(setExceptions).catch(() => undefined); }} /></div>}
             </article>
 
             <article className={styles.panel + (openExceptions.length ? " " + styles.exceptionPanel : "")}>
@@ -287,7 +292,7 @@ export default function APProcessingPage() {
 
             <ApprovalHistoryPanel history={approvalHistory.data} loading={approvalHistory.isLoading} failed={approvalHistory.isError} processingPath={processingPath} />
 
-            {(apState === "coding" || apState === "coding_exception") && <GLCodingPanel invoiceId={invoiceId} currency={invoice?.document.currency} apStatus={apState} glCodingStatus={status?.gl_coding_status ?? null} lineItems={lineItems} onCodingSaved={() => { void refresh().catch(() => setConnectionIssue(true)); }} />}
+            {(apState === "coding" || apState === "coding_exception") && <GLCodingPanel invoiceId={invoiceId} currency={invoiceDoc?.currency} apStatus={apState} glCodingStatus={status?.gl_coding_status ?? null} lineItems={lineItems} onCodingSaved={() => { void refresh().catch(() => setConnectionIssue(true)); }} />}
             {readyToSubmit && <article className={styles.readyPanel}><div><h2>Ready for approval</h2><p>Matching and GL coding are complete. Submission sends this invoice for human approval; it does not initiate payment.</p></div><button type="button" className={styles.primaryButton} onClick={() => void submit()} disabled={submitting || !access.canManage || connectionIssue}>{submitting ? <Loader2 size={16} /> : <Send size={16} />}{submitting ? "Submitting…" : "Submit for approval"}</button></article>}
             {readyToSubmit && !access.isLoading && !access.canManage && <p className={styles.inlineNotice} role="status">Finance management permission is required to submit this invoice.</p>}
             {submission.isSuccess && <p className={styles.inlineNotice} role="status">Submission recorded. The invoice status above confirms its approval workflow; payment remains a separate step.</p>}

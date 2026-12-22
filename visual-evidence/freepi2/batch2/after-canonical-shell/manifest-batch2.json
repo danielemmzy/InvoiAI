@@ -1,0 +1,460 @@
+{
+  "label": "batch2",
+  "base": "http://127.0.0.1:3100",
+  "viewport": {
+    "desktop": "1440x900@2",
+    "mobile": "390x844@2"
+  },
+  "rows": [
+    {
+      "slug": "suppliers-directory",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/suppliers-directory.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "supplier-profile",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/supplier-profile.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Apex Industrial Supply Co."
+    },
+    {
+      "slug": "supplier-statement-reconciliation",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/supplier-statement-reconciliation.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "add-supplier-modal",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/add-supplier-modal.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "po-hub",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/po-hub.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Purchase Orders & Receipts Evidence"
+    },
+    {
+      "slug": "po-detail",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/po-detail.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Purchase order detail"
+    },
+    {
+      "slug": "goods-receipt-register",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/goods-receipt-register.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Goods Receipts Register (GRNs)"
+    },
+    {
+      "slug": "document-intake",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/document-intake.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Invoice Intake Hub"
+    },
+    {
+      "slug": "documents-history",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/documents-history.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Invoice History"
+    },
+    {
+      "slug": "batch-upload",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/batch-upload.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "batch-diagnostics",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/batch-diagnostics.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": ""
+    },
+    {
+      "slug": "intake-exceptions",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/intake-exceptions.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Invoice Intake — Ingestion Quarantine & Dead-Letter Queue"
+    },
+    {
+      "slug": "document-workbench",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/document-workbench.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Document answer could not be read"
+    },
+    {
+      "slug": "document-manual-keying",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/document-manual-keying.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Manual Key-From-Image Extraction Workbench"
+    },
+    {
+      "slug": "document-ap-processing",
+      "group": "desktop",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/desktop/document-ap-processing.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 230,
+      "header_h": 65,
+      "h1": "Invoice"
+    },
+    {
+      "slug": "mobile-suppliers-directory",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-suppliers-directory.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "mobile-supplier-profile",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-supplier-profile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Apex Industrial Supply Co."
+    },
+    {
+      "slug": "mobile-supplier-statement-reconciliation",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-supplier-statement-reconciliation.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "mobile-add-supplier-modal",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-add-supplier-modal.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "mobile-po-hub",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-po-hub.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Purchase Orders & Receipts Evidence"
+    },
+    {
+      "slug": "mobile-po-detail",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-po-detail.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Purchase order detail"
+    },
+    {
+      "slug": "mobile-goods-receipt-register",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-goods-receipt-register.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Goods Receipts Register (GRNs)"
+    },
+    {
+      "slug": "mobile-document-intake",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-document-intake.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Invoice Upload & Intake"
+    },
+    {
+      "slug": "mobile-documents-history",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-documents-history.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Invoice History"
+    },
+    {
+      "slug": "mobile-batch-upload",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-batch-upload.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": ""
+    },
+    {
+      "slug": "mobile-batch-diagnostics",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-batch-diagnostics.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": ""
+    },
+    {
+      "slug": "mobile-intake-exceptions",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-intake-exceptions.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Invoice Intake — Ingestion Quarantine & Dead-Letter Queue"
+    },
+    {
+      "slug": "mobile-document-workbench",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-document-workbench.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Document answer could not be read"
+    },
+    {
+      "slug": "mobile-document-manual-keying",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-document-manual-keying.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Manual Key-From-Image Extraction Workbench"
+    },
+    {
+      "slug": "mobile-document-ap-processing",
+      "group": "mobile",
+      "file": "visual-evidence/freepi2/batch2/after-canonical-shell/mobile/mobile-document-ap-processing.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "canonical_shell": true,
+      "legacy_shell": false,
+      "rail_width": 0,
+      "header_h": 0,
+      "h1": "Invoice"
+    }
+  ]
+}
