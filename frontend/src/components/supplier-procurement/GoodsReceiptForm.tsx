@@ -7,15 +7,27 @@ import type { PurchaseOrderDetail, PurchaseOrderLine } from "@/api/purchase-orde
 import { useCreateGoodsReceipt } from "@/hooks/useApprovalsInsightsPO";
 import { useAppStore } from "@/store/useAppStore";
 import {
+  assessCreatedReceipt,
   classifyReceiptSubmissionError,
+  evaluateReceiptReplay,
   findReceiptByReference,
   newReceiptReference,
   receivedByPoLine,
+  type ReceiptReplayDecision,
 } from "@/lib/goodsReceipts";
 import { clearReceiptAttempt, recordReceiptAttempt, type PendingReceiptAttempt } from "@/lib/receiptAttemptStore";
 import { errorDetail, errorStatus, money } from "./ui";
 
 export type ReceiptOutcomeCheck = "idle" | "checking" | "absent" | "unavailable";
+
+/** Honest copy for a replay that is not authorised yet. Never a retry offer. */
+const REPLAY_BLOCKED_COPY: Record<string, string> = {
+  unresolved: "Nothing has been re-sent. Check the purchase order's receipts to see whether this attempt was stored.",
+  settling: "Nothing has been re-sent. The original request may still be completing, so it is too early to record this delivery again.",
+  unreadable: "Nothing has been re-sent. The receipt register could not be read, so this attempt stays unresolved.",
+  "no-identity": "This attempt has no stored identity, so it cannot be replayed safely. Record the delivery with a new reference and check the register afterwards.",
+  "conflicting-payload": "The stored attempt carries different quantities from this form, so it will not be re-sent under its own reference.",
+};
 
 /** An attempt whose outcome the workspace has not confirmed yet. */
 export interface UnconfirmedOutcome {
@@ -102,6 +114,30 @@ function resumedQuantities(
   return out;
 }
 
+/**
+ * Do the draught and the stored attempt describe the same financial effect?
+ *
+ * Only the parts that change what is recorded are compared: the receipt period and
+ * the per-line quantities. Free-text receiving detail never silently diverges
+ * either — a replay sends the stored attempt as it was.
+ */
+function receiptIntentConflicts(
+  attempt: PendingReceiptAttempt,
+  draftLines: GoodsReceiptLineInput[],
+  draftDate: string,
+): boolean {
+  const stored = attempt.request as unknown as GoodsReceiptCreateInput;
+  const storedDate = String(stored?.received_at ?? "").slice(0, 10);
+  if (storedDate && draftDate !== storedDate) return true;
+  const key = (lines: Array<{ purchase_order_line_id?: string | null; description?: string | null; quantity_received?: unknown }> | undefined) =>
+    (lines ?? [])
+      .filter((l) => Number(l?.quantity_received) > 0)
+      .map((l) => `${l.purchase_order_line_id ?? l.description ?? "?"}=${Number(l.quantity_received)}`)
+      .sort()
+      .join("|");
+  return key(stored?.lines) !== key(draftLines);
+}
+
 function todayInput() {
   const d = new Date();
   const off = d.getTimezoneOffset();
@@ -154,7 +190,12 @@ export function GoodsReceiptForm({
     ...resumedQuantities(resumeAttempt, lines),
   }));
   const [descriptions, setDescriptions] = useState<Record<string, string>>(() => Object.fromEntries(lines.map((l) => [l.key, l.description])));
-  const [receiptDate, setReceiptDate] = useState(todayInput());
+  // A resumed attempt keeps its own received_at: the date is part of the financial
+  // effect, so a replay must not quietly move the receipt into another period.
+  const [receiptDate, setReceiptDate] = useState(() => {
+    const stored = String((resumeAttempt?.request as { received_at?: unknown } | undefined)?.received_at ?? "").slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(stored) ? stored : todayInput();
+  });
   const [deliveryNote, setDeliveryNote] = useState("");
   const [dock, setDock] = useState("HQ Warehouse — Dock B");
   const [receivedBy, setReceivedBy] = useState("");
@@ -163,8 +204,17 @@ export function GoodsReceiptForm({
   const [errors, setErrors] = useState<{ receiptDate?: string; lines?: string }>({});
   const [summaryErrors, setSummaryErrors] = useState<string[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [unconfirmed, setUnconfirmed] = useState<UnconfirmedOutcome | null>(null);
+  // A stored attempt is unresolved until the workspace says otherwise, so a reopened
+  // form starts from the remembered attempt instead of pretending nothing happened.
+  const [unconfirmed, setUnconfirmed] = useState<UnconfirmedOutcome | null>(() => (
+    resumeAttempt ? { reference: resumeAttempt.reference, check: "idle" } : null
+  ));
   const inFlight = useRef(false);
+  // The workspace the in-flight request belongs to. A late answer is only ever
+  // applied to the workspace that dispatched it.
+  const dispatchWorkspace = useRef<string | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
   const externalId = useRef(resumeAttempt?.externalId ?? "");
   // One identity per attempt: the receipt reference the workspace will store and
   // the idempotency key that makes a replay safe. Both survive a retry, a reload
@@ -181,6 +231,8 @@ export function GoodsReceiptForm({
   const createReceipt = useCreateGoodsReceipt();
   const submitting = createReceipt.isPending;
   const phase: "form" | "validation" | "submitting" | "failure" = submitError ? "failure" : submitting ? "submitting" : summaryErrors.length ? "validation" : "form";
+  // Computed on every render so the offered action always matches the stored attempt.
+  const replay = replayDecision();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !submitting) onClose(); };
@@ -220,8 +272,9 @@ export function GoodsReceiptForm({
     return { ok: summary.length === 0, fieldErrors, summary };
   }
 
-  function buildBody(): GoodsReceiptCreateInput {
-    const payloadLines: GoodsReceiptLineInput[] = lines
+  /** The payload lines the form currently describes. Ref-free: safe to read during render. */
+  function draftLines(): GoodsReceiptLineInput[] {
+    return lines
       .map((line) => {
         const qty = Number(quantities[line.key] || 0);
         return {
@@ -236,6 +289,10 @@ export function GoodsReceiptForm({
         };
       })
       .filter((l) => Number(l.quantity_received) > 0);
+  }
+
+  /** The body this form would dispatch on a first attempt. */
+  function buildDraftBody(): GoodsReceiptCreateInput {
     return {
       purchase_order_id: order.id,
       vendor_id: order.vendor_id,
@@ -245,16 +302,48 @@ export function GoodsReceiptForm({
       source: "manual",
       external_id: externalId.current || `grn-${order.id}-${attemptRef.current.slice(-8)}`,
       notes: [deliveryNote ? `Delivery note: ${deliveryNote}` : null, dock ? `Warehouse: ${dock}` : null, receivedBy ? `Received by: ${receivedBy}` : null, notes].filter(Boolean).join(" · ") || null,
-      lines: payloadLines,
+      lines: draftLines(),
     };
+  }
+
+  /**
+   * The body that will be dispatched.
+   *
+   * While an attempt is outstanding its payload is immutable: the exact body that
+   * may already have reached the workspace is the only body that can be re-sent
+   * under its identity.
+   */
+  function buildBody(): GoodsReceiptCreateInput {
+    const stored = resumeAttempt?.request as GoodsReceiptCreateInput | undefined;
+    return stored ? { ...stored } : buildDraftBody();
+  }
+
+  /**
+   * The single submission gate, shared by the desktop and the narrow layout.
+   *
+   * A live attempt is replayed only when it is settled and authoritatively absent,
+   * and then only with the stored payload. Everything else keeps the attempt
+   * unresolved and offers reconciliation instead of a retry.
+   */
+  function replayDecision(): ReceiptReplayDecision {
+    return evaluateReceiptReplay({
+      attempt: resumeAttempt ?? null,
+      check: unconfirmed?.check ?? "idle",
+      // Edits that would change the financial effect cannot ride under the stored identity.
+      conflictingPayload: resumeAttempt ? receiptIntentConflicts(resumeAttempt, draftLines(), receiptDate) : false,
+    });
   }
 
   async function submit() {
     if (inFlight.current || submitting) return;
-    // An attempt whose outcome is unknown is never re-sent until the workspace
-    // has been asked whether it stored the receipt.
-    if (unconfirmed && unconfirmed.check !== "absent") return;
     setSubmitError(null);
+
+    const decision = replayDecision();
+    if (!decision.allowed) {
+      setSubmitError(REPLAY_BLOCKED_COPY[decision.reason] ?? REPLAY_BLOCKED_COPY.unresolved);
+      return;
+    }
+
     const result = validate();
     if (!result.ok) {
       setErrors(result.fieldErrors);
@@ -264,31 +353,55 @@ export function GoodsReceiptForm({
     setErrors({});
     setSummaryErrors([]);
 
+    // A replay re-sends the stored attempt verbatim: same reference, same
+    // external_id, same quantities, same period. A different body under the same
+    // idempotency key is exactly what the workspace is entitled to reject.
     const body = buildBody();
     // The attempt is remembered *before* it is dispatched. If the browser cannot
     // store it, the write is not sent: an unanswered financial write whose identity
     // was lost could never be reconciled.
+    // No workspace means no attempt identity can be bound, so the write is refused
+    // before anything is recorded or dispatched.
+    if (!workspaceId) {
+      setSubmitError("No active workspace, so the receipt was not submitted.");
+      return;
+    }
     const stored = recordReceiptAttempt({
       id: attemptRef.current,
-      workspaceId: workspaceId || "",
+      workspaceId,
       purchaseOrderId: order.id,
       externalId: String(body.external_id ?? ""),
       reference: attemptRef.current,
       request: body as unknown as Record<string, unknown>,
-      createdAt: new Date().toISOString(),
+      // A replay keeps the original dispatch time: the settle window is measured
+      // from the first attempt, not reset by a later read.
+      createdAt: resumeAttempt?.createdAt ?? new Date().toISOString(),
     });
-    if (stored === "unavailable" || !workspaceId) {
+    if (stored === "unavailable") {
       setSubmitError("This device could not record the attempt safely, so the receipt was not submitted. Allow site storage or use another browser.");
       return;
     }
 
     inFlight.current = true;
+    dispatchWorkspace.current = workspaceId;
     try {
       const receipt = await createReceipt.mutateAsync(body);
+      inFlight.current = false;
+      // A late answer for a workspace the user has left is evidence about that
+      // workspace only. It never updates another one.
+      if (dispatchWorkspace.current !== useAppStore.getState().activeWorkspace?.id) return;
+      const verdict = assessCreatedReceipt(receipt, body.lines);
+      if (!verdict.authoritative) {
+        // A header without its lines is not a recorded delivery.
+        setUnconfirmed({ reference: attemptRef.current, check: "idle", detail: verdict.detail });
+        return;
+      }
       clearReceiptAttempt(workspaceId, order.id, attemptRef.current);
+      if (!mounted.current) return;
       onSuccess(receipt, receipt.receipt_number || attemptRef.current);
     } catch (err) {
       inFlight.current = false;
+      if (dispatchWorkspace.current !== useAppStore.getState().activeWorkspace?.id) return;
       if (classifyReceiptSubmissionError(err) === "uncertain") {
         // No authoritative answer: the receipt may already be stored. Report it as
         // unresolved, keep the entered quantities, and never auto-resend.
@@ -307,19 +420,26 @@ export function GoodsReceiptForm({
 
   async function reconcile() {
     if (!unconfirmed || unconfirmed.check === "checking") return;
+    const readWorkspace = workspaceId;
     setUnconfirmed((prev) => (prev ? { ...prev, check: "checking" } : prev));
     try {
       // Existing supported read: the receipts stored for this purchase order.
       const items = await apApi.listMatchingReceipts(order.id);
+      // A read that lands after the workspace changed is evidence about the old one.
+      if (readWorkspace !== useAppStore.getState().activeWorkspace?.id) return;
       const match = findReceiptByReference(items, unconfirmed.reference);
       if (match) {
         if (workspaceId) clearReceiptAttempt(workspaceId, order.id, attemptRef.current);
         setUnconfirmed(null);
+        if (!mounted.current) return;
         onSuccess({ id: match.id, receipt_number: match.receipt_number ?? unconfirmed.reference, purchase_order_id: match.purchase_order_id ?? order.id }, match.receipt_number || unconfirmed.reference);
         return;
       }
+      // Absence is recorded, never interpreted: a replay still needs the attempt to
+      // have settled before it is offered.
       setUnconfirmed((prev) => (prev ? { ...prev, check: "absent" } : prev));
     } catch {
+      if (readWorkspace !== useAppStore.getState().activeWorkspace?.id) return;
       setUnconfirmed((prev) => (prev ? { ...prev, check: "unavailable" } : prev));
     }
   }
@@ -477,7 +597,16 @@ export function GoodsReceiptForm({
             so closing this dialog and checking later is safe.
           </p>
           {unconfirmed.check === "checking" && <p className="sp-body-sm text-[#5D6886] mt-1">Checking the purchase order for this receipt…</p>}
-          {unconfirmed.check === "absent" && <p className="sp-body-sm text-[#5D6886] mt-1">No receipt with this reference is stored yet. Recording again reuses the same attempt reference, so it cannot be stored twice.</p>}
+          {unconfirmed.detail && <p className="sp-body-sm text-[#5D6886] mt-1">{unconfirmed.detail}</p>}
+          {unconfirmed.check === "absent" && replay.reason === "settled-absent" && (
+            <p className="sp-body-sm text-[#5D6886] mt-1">No receipt with this reference is stored, and the original request has had time to complete. Recording again re-sends the same reference and quantities, so the workspace cannot store this delivery twice.</p>
+          )}
+          {unconfirmed.check === "absent" && replay.reason === "settling" && (
+            <p className="sp-body-sm text-[#5D6886] mt-1">Nothing is stored under this reference yet, but the original request may still be completing. Keep this attempt unresolved and check again in a minute.</p>
+          )}
+          {replay.reason === "conflicting-payload" && (
+            <p className="sp-body-sm text-[#5D6886] mt-1">This form no longer matches the stored attempt, so the stored attempt will not be re-sent under its own reference.</p>
+          )}
           {unconfirmed.check === "unavailable" && <p className="sp-body-sm text-[#5D6886] mt-1">The purchase order could not be read to confirm the outcome. Keep this attempt unresolved and check again later.</p>}
         </div>
       )}
@@ -500,7 +629,7 @@ export function GoodsReceiptForm({
       <button type="button" onClick={onClose} disabled={submitting} className="min-h-[44px] px-4 rounded-[10px] bg-white border border-[#DCE3F7] text-[#151A32] sp-title-sm hover:bg-[#F7FAFF] disabled:opacity-60">Cancel</button>
       {unconfirmed ? (
         <>
-          {unconfirmed.check === "absent" && (
+          {replay.allowed && (
             <button type="button" onClick={() => void submit()} disabled={submitting} className="min-h-[44px] px-4 rounded-[10px] border border-[#DCE3F7] bg-white text-[#151A32] sp-title-sm hover:bg-[#F7FAFF] disabled:opacity-60">
               Record again (same reference)
             </button>

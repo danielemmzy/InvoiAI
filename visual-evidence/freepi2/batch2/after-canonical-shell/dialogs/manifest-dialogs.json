@@ -1,8 +1,8 @@
 {
-  "captured_at": "2026-12-22T12:46:41.236Z",
+  "captured_at": "2026-12-22T14:44:05.625Z",
   "base": "http://127.0.0.1:3100",
-  "implementation": "76bc47444ac065fc5881285f33886753b21b30f3",
-  "worktree_dirty": false,
+  "implementation": "5ecebcbc018f53fe08d0364c9ef66b93cdb4a9c9",
+  "worktree_dirty": true,
   "frames": [
     {
       "slug": "desktop-supplier-inspection-panel",

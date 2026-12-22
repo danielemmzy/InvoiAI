@@ -12,7 +12,7 @@
  * those are published, so those cells state the gap instead of inventing a
  * number. Retry, manual capture and the AP hand-off are the real mutations.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -173,9 +173,15 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   const readFailures = rows.filter((row) => row.state === "error");
   const failed = rows.filter((row) => row.state === "failed");
   const ready = rows.filter((row) => row.state === "parsed");
-  // Only genuinely unresolved attempts are persisted; a resolved outcome needs no marker.
+  // Only genuinely unresolved attempts are persisted; a resolved outcome needs no
+  // marker. Attempts dispatched in this run are included from the moment they leave,
+  // not once they come back uncertain.
+  const dispatched = useRef<Set<string>>(new Set());
   useEffect(() => {
-    writePendingHandoffs(workspaceId, uncertainIds(ready.map((row) => row.id), outcomes));
+    const readyIds = ready.map((row) => row.id);
+    const held = new Set(uncertainIds(readyIds, outcomes));
+    for (const id of dispatched.current) if (readyIds.includes(id)) held.add(id);
+    writePendingHandoffs(workspaceId, [...held]);
   }, [workspaceId, outcomes, ready]);
   const active = rows.filter((row) => row.state === "queued" || row.state === "extracting");
   const pending = rows.filter((row) => row.state === "loading").length;
@@ -225,12 +231,18 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
       const pendingIds = handoffQueue(ready.map((row) => row.id), outcomes);
       const next: Record<string, HandoffOutcome> = { ...outcomes };
       const needsReadback: string[] = [];
+      // Every attempt identity is recorded before the first request is dispatched: a
+      // reload during the run must not forget a document that may already be queued.
+      for (const id of pendingIds) dispatched.current.add(id);
+      writePendingHandoffs(workspaceId, [...dispatched.current]);
       for (const id of pendingIds) {
         try {
           // A 202 is not an admission: the body says whether anything was queued.
           const verdict = interpretPrepareResponse(await apAutomationApi.prepare(id));
-          if (verdict === "confirmed" || verdict === "queued") next[id] = verdict;
-          else {
+          if (verdict === "confirmed" || verdict === "queued") {
+            next[id] = verdict;
+            dispatched.current.delete(id);
+          } else {
             // "needs_readback" (nothing queued) and "unknown" (a body we do not understand) are both
             // settled only by the authoritative status read.
             next[id] = "uncertain";
@@ -241,6 +253,7 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
           next[id] = outcome;
           // A dropped answer may still have been applied: ask the server what it now holds.
           if (outcome === "uncertain") needsReadback.push(id);
+          else dispatched.current.delete(id);
         }
         setOutcomes({ ...next });
       }
@@ -249,8 +262,11 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
       // AP fields decide, and a read that settles neither question leaves the document held.
       for (const id of needsReadback) {
         next[id] = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
+        // Only an authoritative answer releases the marker; an uncertain read keeps it.
+        if (next[id] !== "uncertain") dispatched.current.delete(id);
         setOutcomes({ ...next });
       }
+      writePendingHandoffs(workspaceId, [...dispatched.current]);
 
       return next;
     },

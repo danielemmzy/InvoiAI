@@ -14,7 +14,7 @@
  * geometric de-skew repair have no published endpoint and are reported as
  * unavailable rather than simulated.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -457,8 +457,15 @@ function BatchDrawers(props: DrawerProps) {
     };
   }, [workspaceId]);
 
+  // Documents dispatched in this run whose answer has not been established yet. The
+  // marker is written before the request leaves, so a reload mid hand-off cannot
+  // forget a document that may already be in the AP workflow.
+  const dispatched = useRef<Set<string>>(new Set());
   useEffect(() => {
-    writePendingHandoffs(workspaceId, uncertainIds(readyRows.map((row) => row.id), handoffOutcomes));
+    const ready = readyRows.map((row) => row.id);
+    const held = new Set(uncertainIds(ready, handoffOutcomes));
+    for (const id of dispatched.current) if (ready.includes(id)) held.add(id);
+    writePendingHandoffs(workspaceId, [...held]);
   }, [workspaceId, handoffOutcomes, readyRows]);
   const handoffStatuses = useQueries({
     queries: readyRows.map((row) => ({
@@ -477,12 +484,17 @@ function BatchDrawers(props: DrawerProps) {
     const queue = handoffQueue(readyIds, handoffOutcomes);
     const next: Record<string, HandoffOutcome> = { ...handoffOutcomes };
     const needsReadback: string[] = [];
+    // Record every attempt identity before the first request is dispatched.
+    for (const id of queue) dispatched.current.add(id);
+    writePendingHandoffs(workspaceId, [...dispatched.current].filter((id) => readyIds.includes(id)));
     for (const id of queue) {
       try {
         // The prepare body states what happened; a 202 alone proves nothing was queued.
         const verdict = interpretPrepareResponse(await apAutomationApi.prepare(id));
-        if (verdict === "confirmed" || verdict === "queued") next[id] = verdict;
-        else {
+        if (verdict === "confirmed" || verdict === "queued") {
+          next[id] = verdict;
+          dispatched.current.delete(id);
+        } else {
           next[id] = "uncertain";
           needsReadback.push(id);
         }
@@ -490,6 +502,7 @@ function BatchDrawers(props: DrawerProps) {
         const outcome = classifyHandoffError(error);
         next[id] = outcome;
         if (outcome === "uncertain") needsReadback.push(id);
+        else dispatched.current.delete(id);
       }
       setHandoffOutcomes({ ...next });
     }
@@ -497,8 +510,11 @@ function BatchDrawers(props: DrawerProps) {
     // that shows the AP workflow owns the document counts as confirmed.
     for (const id of needsReadback) {
       next[id] = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
+      // Only an authoritative answer releases the marker; an uncertain read keeps it.
+      if (next[id] !== "uncertain") dispatched.current.delete(id);
       setHandoffOutcomes({ ...next });
     }
+    writePendingHandoffs(workspaceId, [...dispatched.current].filter((id) => readyIds.includes(id)));
     setHandingOff(false);
     await cache.invalidateQueries({ queryKey: ["ap-status", workspaceId] });
     const { success, problem } = handoffSummary(countOutcomes(readyIds, next));

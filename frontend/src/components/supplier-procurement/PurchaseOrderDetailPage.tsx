@@ -10,6 +10,7 @@ import { useAppStore } from "@/store/useAppStore";
 import {
   activeReceipts,
   findReceiptByReference,
+  isReceiptAttemptSettled,
   isReceiptVoided,
   poStatusMeta,
   receiptUnits,
@@ -194,7 +195,11 @@ function PurchaseOrderDetailInner() {
           Nothing has been re-sent. Check the workspace before recording another receipt.
         </p>
         {attemptCheck === "absent" && (
-          <p className="sp-body-sm text-[#5D6886]">No receipt with this reference is stored. Recording again reuses the same attempt reference.</p>
+          <p className="sp-body-sm text-[#5D6886]">
+            {isReceiptAttemptSettled(attempt.createdAt)
+              ? "No receipt with this reference is stored, and the original request has had time to complete. Recording again reuses the same attempt reference and quantities."
+              : "Nothing is stored under this reference yet, but the original request may still be completing. Keep the attempt unresolved and check again in a minute."}
+          </p>
         )}
         {attemptCheck === "unavailable" && (
           <p className="sp-body-sm text-[#5D6886]">This purchase order could not be read to confirm the outcome. Keep the attempt unresolved and check again later.</p>
@@ -234,6 +239,8 @@ function PurchaseOrderDetailInner() {
     // An attempt whose outcome is unknown holds the action: the next step is a
     // readback, never a second receipt form.
     if (attempt && attemptCheck !== "absent") { void reconcileAttempt(); return; }
+    // The form itself re-checks the settle window before it will dispatch, so
+    // opening it after an empty readback can never bypass the replay gate.
     setFormOpen(true);
   }
 
