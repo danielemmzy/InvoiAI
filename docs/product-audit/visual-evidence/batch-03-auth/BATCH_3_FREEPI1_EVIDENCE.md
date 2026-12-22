@@ -275,6 +275,9 @@ Reviewer: Kevin-Developer or the Lead Architect.
   `docs/product-audit/visual-evidence/batch-03-auth/<frame>/`.
 - Reproduce: `npx next start -p <port>` in `frontend/` after `npm run build`, then
   `node tests/visual/frame-compare.mjs <slug> --base=http://127.0.0.1:<port> --batch=batch-03-auth`.
+  `node tests/visual/frame-index.mjs batch-03-auth` rebuilds the §3 table from the artefacts;
+  `node tests/visual/frame-probe.mjs <slug> --base=…` prints the box model of both sides so a
+  discrepancy can be traced to a declaration instead of guessed.
 
 Requested decisions: confirm the canonical generation per auth family (`B5-AUTH-01/02`), decide the
 password policy (`B5-AUTH-03`), and rule on whether the shared-shell fidelity gap (§7) is in scope for
