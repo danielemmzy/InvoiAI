@@ -168,6 +168,14 @@ export function bffRoutes(options = {}) {
     const pending = () => new Promise(() => {});
 
     // ── Authentication family (Batch 3) ─────────────────────────────────
+    if (path.endsWith("/auth/login")) {
+      // The approved invalid-credentials frame needs a real 401 from the endpoint.
+      return route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({ detail: "Authentication failed" }),
+      });
+    }
     if (path.endsWith("/auth/reset-password")) {
       const state = options.auth?.reset ?? "ok";
       if (state === "pending") return pending();

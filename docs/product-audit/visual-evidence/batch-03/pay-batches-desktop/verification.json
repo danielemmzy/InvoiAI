@@ -1,0 +1,144 @@
+{
+  "slug": "pay-batches-desktop",
+  "family": "Payments",
+  "state": "Generated payment batches",
+  "route": "/dashboard/ap/payments",
+  "batch": "batch-03",
+  "generated_at": "2026-12-22T21:05:47.100Z",
+  "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
+  "source_identity": {
+    "sha": "c7090ac3f582b0416dd2e382905ff7dd7f5a85c0",
+    "branch": "feat/batch3-freepi1-auth-account",
+    "dirty": true,
+    "build_id": "1YMIDeH7sZn433GyK4LR0"
+  },
+  "reference": {
+    "screen_id": "cfc78f2eb18a4b758c56744496b69e7e",
+    "html": "../stitch-recovery/screens/cfc78f2eb18a4b758c56744496b69e7e/cfc78f2eb18a4b758c56744496b69e7e.html",
+    "image": "../stitch-recovery/screens/cfc78f2eb18a4b758c56744496b69e7e/cfc78f2eb18a4b758c56744496b69e7e.png",
+    "image_sha256": "55e8eeea765c63ca524c7e9957a255091ad2c9911b2576f9808f44f6b6107d54",
+    "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/pay-batches-desktop/01-native-reference.png",
+    "measured_against": "the exported native PNG, decoded and compared one-to-one"
+  },
+  "application_capture_sha256": "9c1736ba9e286d1540cabbc6dfc1d1a9e10c9e35dc9cb40f333dd2d9cc98991a",
+  "capture": {
+    "base": "http://127.0.0.1:3172",
+    "viewport_css": "1280x1674",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 3348
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 3348
+    }
+  },
+  "reference_render_diagnostic": {
+    "role": "diagnostic only — the HTML render never contributes to the measured identity result",
+    "exported_png": {
+      "file": "cfc78f2eb18a4b758c56744496b69e7e.png",
+      "width": 2560,
+      "height": 3348
+    },
+    "html_render": {
+      "file": "cfc78f2eb18a4b758c56744496b69e7e.html",
+      "width": 2560,
+      "height": 3348
+    },
+    "mean_absolute_channel_difference": 2.154,
+    "differ_percentage": 11.838
+  },
+  "metrics": {
+    "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
+    "identity_requirement": "100% identical decoded pixels, zero differing pixels, zero unmatched pixels",
+    "exact_identity_met": false,
+    "comparable": true,
+    "reference_width": 2560,
+    "reference_height": 3348,
+    "application_width": 2560,
+    "application_height": 3348,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 8570880,
+    "identical_pixel_count": 1823553,
+    "identical_percentage": 21.276,
+    "differing_pixel_count": 6747327,
+    "differing_percentage": 78.724,
+    "mean_absolute_channel_difference": 53.491,
+    "pixels_over_threshold_8": 3863115,
+    "pixels_over_threshold_16": 2436472,
+    "pixels_over_threshold_32": 2321124,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 558,
+        "y_to": 837,
+        "mean_max_channel_difference": 88.26
+      },
+      {
+        "y_from": 1674,
+        "y_to": 1953,
+        "mean_max_channel_difference": 71.28
+      },
+      {
+        "y_from": 2511,
+        "y_to": 2790,
+        "mean_max_channel_difference": 67.3
+      },
+      {
+        "y_from": 1116,
+        "y_to": 1395,
+        "mean_max_channel_difference": 64.34
+      },
+      {
+        "y_from": 279,
+        "y_to": 558,
+        "mean_max_channel_difference": 61.92
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/ap/payments",
+    "doc_width": 1280,
+    "doc_height": 2317,
+    "viewport_width": 1280,
+    "viewport_height": 1674,
+    "has_horizontal_overflow": false,
+    "heading": "Payment Instructions & Manual Status Handoff",
+    "shell_count": 1,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-native-reference.png",
+    "02-before.png",
+    "07-diagnostic-html-render.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

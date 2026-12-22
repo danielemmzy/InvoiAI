@@ -259,6 +259,14 @@ export function useAuth() {
         return;
       }
 
+      /*
+       * A credential failure is reported inline by the sign-in screen (approved
+       * frame `7772ce78`). Only surface a toast for failures that screen cannot
+       * explain itself, so the same error is never announced twice.
+       */
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 401) return;
+
       toast.error(
         getErrorMessage(
           error,
@@ -413,6 +421,8 @@ export function useAuth() {
     isSigningUp: signupMutation.isPending,
 
     login: loginMutation.mutate,
+    /** Same mutation, awaitable so a screen can render its own inline error state. */
+    loginAsync: loginMutation.mutateAsync,
     isLoggingIn: loginMutation.isPending,
 
     logout: logoutMutation.mutate,

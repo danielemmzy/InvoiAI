@@ -1016,6 +1016,25 @@ export const frames = [
     ],
   },
 
+  {
+    slug: "b3-login-invalid-credentials",
+    family: "Authentication (Batch 3)",
+    state: "Sign in — invalid credentials",
+    reference: "7772ce78680b47d7b5a340861eae2e91",
+    referenceImage: "7772ce78680b47d7b5a340861eae2e91.png",
+    route: "/login",
+    authed: false,
+    scale: 2,
+    viewport: { width: 1280, height: 1024 },
+    actions: [
+      { type: "fill", selector: "#login-email", value: "controller@acme-corp.com" },
+      { type: "fill", selector: "#login-password", value: "not-the-password" },
+      { type: "click", selector: "button[type=submit]" },
+      { type: "wait", ms: 900 },
+    ],
+    geometry: [],
+  },
+
   // ── Batch 3 · Settings state frames ───────────────────────────────────────
   {
     slug: "b3-settings-access-restricted",

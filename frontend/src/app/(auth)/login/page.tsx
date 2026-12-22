@@ -7,10 +7,12 @@
 // Form validation, the auth mutation and the redirect are unchanged.
 
 import Link from "next/link";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
+import { getErrorMessage } from "@/api/client";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { AuthPasswordField, AuthSplitLayout } from "@/components/auth/AuthStitchLayout";
 
@@ -21,10 +23,28 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function LoginPage() {
-  const { login, isLoggingIn } = useAuth();
+  const { loginAsync, isLoggingIn } = useAuth();
+  const [formError, setFormError] = useState("");
   const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<FormData>({ resolver: zodResolver(schema) });
   const password = useWatch({ control, name: "password" }) ?? "";
-  const onSubmit = (data: FormData) => login(data);
+  /*
+   * Approved frame `7772ce78…` draws an in-form invalid-credentials state. The
+   * server is the only authority: a 401 is reported as a credential problem
+   * without disclosing whether the account exists.
+   */
+  const onSubmit = async (data: FormData) => {
+    setFormError("");
+    try {
+      await loginAsync(data);
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 401) {
+        setFormError("The email or password is incorrect. Check them and try again.");
+        return;
+      }
+      setFormError(getErrorMessage(error, "We couldn't sign you in. Please try again."));
+    }
+  };
 
   return (
     <AuthSplitLayout
@@ -83,6 +103,15 @@ export default function LoginPage() {
             </Link>
           }
         />
+
+        {formError ? (
+          <p data-anchor="login-error" role="alert" className="sfa-form-error">
+            <span aria-hidden="true" className="material-symbols-outlined">
+              error
+            </span>
+            <span>{formError}</span>
+          </p>
+        ) : null}
 
         <div>
           <button type="submit" disabled={isLoggingIn} aria-busy={isLoggingIn} className="sfa-submit">

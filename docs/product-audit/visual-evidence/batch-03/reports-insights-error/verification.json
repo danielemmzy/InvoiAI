@@ -1,0 +1,144 @@
+{
+  "slug": "reports-insights-error",
+  "family": "AP Reports",
+  "state": "AP insights — load failure & retry",
+  "route": "/dashboard/insights",
+  "batch": "batch-03",
+  "generated_at": "2026-12-22T21:04:00.079Z",
+  "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
+  "source_identity": {
+    "sha": "c7090ac3f582b0416dd2e382905ff7dd7f5a85c0",
+    "branch": "feat/batch3-freepi1-auth-account",
+    "dirty": true,
+    "build_id": "1YMIDeH7sZn433GyK4LR0"
+  },
+  "reference": {
+    "screen_id": "b558f0b05c23425888fdcca279f3ede2",
+    "html": "../stitch-recovery/screens/b558f0b05c23425888fdcca279f3ede2/b558f0b05c23425888fdcca279f3ede2.html",
+    "image": "../stitch-recovery/screens/b558f0b05c23425888fdcca279f3ede2/b558f0b05c23425888fdcca279f3ede2.png",
+    "image_sha256": "c8ce57bc252de8018f9f786e50a1364b2783bfd1b758e19b90ea3af0a07b33eb",
+    "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/reports-insights-error/01-native-reference.png",
+    "measured_against": "the exported native PNG, decoded and compared one-to-one"
+  },
+  "application_capture_sha256": "b7452b7fad68282d553f055ae864b709c96cc3c6c5585dba11daf4005b582c18",
+  "capture": {
+    "base": "http://127.0.0.1:3172",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_diagnostic": {
+    "role": "diagnostic only — the HTML render never contributes to the measured identity result",
+    "exported_png": {
+      "file": "b558f0b05c23425888fdcca279f3ede2.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "b558f0b05c23425888fdcca279f3ede2.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 3.102,
+    "differ_percentage": 10.963
+  },
+  "metrics": {
+    "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
+    "identity_requirement": "100% identical decoded pixels, zero differing pixels, zero unmatched pixels",
+    "exact_identity_met": false,
+    "comparable": true,
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 3159209,
+    "identical_percentage": 60.257,
+    "differing_pixel_count": 2083671,
+    "differing_percentage": 39.743,
+    "mean_absolute_channel_difference": 45.701,
+    "pixels_over_threshold_8": 1655676,
+    "pixels_over_threshold_16": 1247172,
+    "pixels_over_threshold_32": 1192262,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 171,
+        "y_to": 342,
+        "mean_max_channel_difference": 68.1
+      },
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 62.98
+      },
+      {
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 61.35
+      },
+      {
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 57.82
+      },
+      {
+        "y_from": 1026,
+        "y_to": 1197,
+        "mean_max_channel_difference": 53.9
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/insights",
+    "doc_width": 1280,
+    "doc_height": 1136,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "AP Insights",
+    "shell_count": 1,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-native-reference.png",
+    "02-before.png",
+    "07-diagnostic-html-render.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

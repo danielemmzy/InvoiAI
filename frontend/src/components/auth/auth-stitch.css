@@ -378,6 +378,23 @@
    auth-card.css, transcribed from the approved frames `5300b47d` and
    `527742fd`. The MFA surface below keeps its own geometry. */
 
+/* In-form error state for the split layouts (approved frame `7772ce78`). */
+.sfa-form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sfa-form-error .material-symbols-outlined { font-size: 18px; flex: none; margin-top: 1px; }
+
 /* ── Enterprise MFA surface ────────────────────────────────── */
 
 .sfa-mfa-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--surface-page); color: var(--ink-primary); }
