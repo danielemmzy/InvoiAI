@@ -654,7 +654,7 @@ export const frames = [
     fixtures: "team",
     scale: 2,
     viewport: { width: 1280, height: 1024 },
-    permissions: ["ap:approve", "ap:pay", "settings:update"],
+    permissions: ["ap:approve", "ap:pay", "settings:update", "members:invite", "sod:manage"],
     actions: [
       { type: "wait", ms: 700 },
       { type: "click", selector: 'button:has-text("Invite Workspace Member")' },

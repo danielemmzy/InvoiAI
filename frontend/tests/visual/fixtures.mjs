@@ -405,6 +405,11 @@ export function bffRoutes(options = {}) {
       }
       if (path.endsWith("/members")) return send(team.members);
       if (path.endsWith("/billing/seats")) return send(team.seats);
+      // The team surface gates its actions on the permissions the settings read
+      // returns, so the frame's permission set is what the fixture answers with.
+      if (path.endsWith("/organization-settings")) {
+        return send({ ...settingsFixtures.organizationSettings, permissions });
+      }
       if (path.endsWith("/organization-access/roles")) return send(team.roles);
       if (path.endsWith("/organization-access/authorities")) return send(team.authorities);
       if (path.endsWith("/organization-access/delegations")) return send(team.delegations);
