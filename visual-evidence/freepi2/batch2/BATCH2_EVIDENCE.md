@@ -137,15 +137,18 @@ Two further defects found while checking the states:
   heading was an `h2`, leaving the surface without a document heading.
 
 Final matrix (`robustness-receipt.json`): **55 / 55 without a crash**, and every one
-of them accounted for — 44 rendered as an unreadable/retryable state, 10 are the two
-batch consoles' honest "no batch selected" URL state, 1 was still settling.
+of them accounted for — 45 rendered as an unreadable/retryable state and 10 are the two
+batch consoles' honest "no batch selected" URL state (no data read is involved).
 
 | Outcome | Count |
 | --- | --- |
-| unreadable (explicit "could not be read" state) | 44 |
+| unreadable (explicit "could not be read" state) | 45 |
 | neutral (honest URL-state page: "No batch selected") | 10 |
-| loading at the sampling instant | 1 |
 | error boundary | **0** |
+
+(The one row that used to classify as "loading" was PO detail sampled before its
+query settled; at a 3.5 s settle it renders "Unable to load purchase order" and stops —
+9 requests and flat, no polling loop.)
 
 Semantics are pinned by `frontend/tests/e2e/payload-shape-resilience.spec.ts`
 (4 checks: wrong types → unreadable, `null` → unreadable, a real empty register →

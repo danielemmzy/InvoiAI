@@ -60,7 +60,7 @@ for (const [slug, route] of ROUTES) {
     page.on("console", (m) => { if (m.type() === "error" && /TypeError|Cannot read/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.route("**/api/bff/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body()) }));
     await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => {});
-    await page.waitForTimeout(2600); // let query retries settle so the state we classify is the settled one
+    await page.waitForTimeout(3500); // let query retries settle so the state we classify is the settled one
     const { h1, url, text, rows } = await page.evaluate(() => ({
       h1: (document.querySelector("h1")?.textContent || "").trim().slice(0, 48),
       url: location.pathname,
