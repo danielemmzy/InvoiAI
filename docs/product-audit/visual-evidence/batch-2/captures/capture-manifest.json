@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-22T08:07:44.371Z",
-  "candidateSha": "58cc17fd296064a04ee0d17572c7e2d11958f12e",
+  "generatedAt": "2026-12-22T08:19:00.985Z",
+  "candidateSha": "13dd255eb6bd1ab1df4d4dc0d53c0735d9142f2b",
   "browser": "Chromium 159.0.8154.6",
   "frames": [
     {
       "slug": "ap-overview-desktop",
       "file": "ap-overview-desktop.png",
-      "sha256": "a7fe167115b273913ca721039603a606f9b791690ae65ff38b8c9d938533f228",
+      "sha256": "5cb2e799fd369373c54cae29523b17607c6274b9432c79e5c720373c704ec8d0",
       "route": "/dashboard/ap?view=overview",
       "viewport": "1140x720",
       "dpr": 2,
@@ -42,7 +42,7 @@
     {
       "slug": "ap-payments-desktop",
       "file": "ap-payments-desktop.png",
-      "sha256": "ff2500c553a520bc5281788bba70ad38500bb646889f8d62ea4667264ee30782",
+      "sha256": "30a7a775d5afe5cfd0b813322e0e37ed64d96f2379f66bc807e322070d87c270",
       "route": "/dashboard/ap/payments",
       "viewport": "1140x720",
       "dpr": 2,

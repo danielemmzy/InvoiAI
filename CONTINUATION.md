@@ -6,7 +6,8 @@ Permanent checkpoint. Read this first, then continue. Keep it under ~150 lines.
 
 - Agent: FreePi 1. Worktree `/home/developer/invoiai-design-batch1`.
 - Branch `feat/design-batch-1-canonical-shell`, remote `danielemmzy/InvoiAI`.
-- Implementation SHA: **`b8f767e`** (Batch 1 corrections C1–C5). Design commit `d21b2e8`,
+- Implementation SHA: **`13dd255`** (Batch 2 AP Overview + Workspace overview).
+  Batch 1 corrections `b8f767e`; design commit `d21b2e8`,
   combined merge with FreePi 2 `92b99d7`, shell/nav print `faad6ddca91e` (stitch.css).
 - Evidence publication is a separate commit on top so the evidence never changes the SHA
   it was captured from.
@@ -25,21 +26,28 @@ Permanent checkpoint. Read this first, then continue. Keep it under ~150 lines.
 Gates at `b8f767e`: type-check 0 · lint 0 errors / 44 warnings · unit **141/141** ·
 `next build` 0 · Playwright **146/146**.
 
-## Batch 2 — inventory published, implementation outstanding
+## Batch 2 — implementation in progress (13dd255)
 
-Inventory: `docs/product-audit/visual-evidence/batch-2/BATCH_2_INVENTORY.md`
-(19 desktop screens + 19 mobile compositions for AP / Payments / Reporting).
+Evidence: `docs/product-audit/visual-evidence/batch-2/BATCH_2_EVIDENCE.md`, 13 captures in
+`batch-2/captures/` (0 px horizontal overflow on every frame).
 
-Done: the revised shell now renders on all 19 because `DashboardShell` is mounted once
-from `app/dashboard/layout.tsx`.
+Done at 13dd255:
+- `/dashboard/ap` now hosts two views by URL state: bare route = Invoices register
+  (p7, unchanged behaviour), `?view=overview` = AP Overview (p5). 3 new e2e tests.
+- New shared `components/stitch/PageHeading.tsx` (eyebrow + Manrope 35px title).
+- AP Overview: 4 KPIs, Payables-by-month chart, aging snapshot (61+ = 61_90 + 90_plus),
+  needs-attention links.
+- Workspace overview (`/dashboard`) replaced: canonical cards, authoritative counts,
+  canonical unavailable state for the monthly intake chart (no contract).
+- Legacy register moved to `components/stitch/ap/ApInvoiceRegister.tsx`.
 
-Not done (the next work, in order):
-1. `/dashboard/ap` (AP Overview p5 + Invoices p7) and `/dashboard` (Workspace overview p17)
-   still render the **pre-Stitch legacy layout and its own token set** — the last competing
-   design system in the customer frontend.
-2. Eyebrow + Manrope display header pass on the Stitch-era AP/Payments/Reports screens
-   (approvals, exceptions, aging, payments, reconciliation, insights, history).
-3. No Batch 2 screenshots, overlays or pixel receipts exist yet.
+Still to do, in order:
+1. Eyebrow + Manrope heading pass on the Stitch-era AP/Payments/Reports pages
+   (aging, payments, exceptions, insights, reconciliation, history, approvals).
+2. Restyle the Invoices register's inner markup (still `dash-*` / lucide / `PageState`).
+3. Remaining inventory entries: payments detail + instruction detail, reconciliation,
+   report variants, approval dialogs — inspected, no page-level change yet.
+4. No exact pixel receipts (native PNGs still missing); no authenticated verification.
 
 ## Verification commands
 

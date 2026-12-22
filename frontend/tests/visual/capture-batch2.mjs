@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 import path from "node:path";
-import { seedBatch1 } from "./tests/visual/batch1-fixtures.mjs";
+import { seedBatch1 } from "./batch1-fixtures.mjs";
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:3167";
 const OUT = path.resolve(process.cwd(), "..", "docs/product-audit/visual-evidence/batch-2/captures");
