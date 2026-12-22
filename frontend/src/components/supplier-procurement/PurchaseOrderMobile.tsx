@@ -34,6 +34,7 @@ export function PurchaseOrderMobile({
   status,
   onRecord,
   onEvidence,
+  onAudit,
   onBack,
   evidenceId,
 }: {
@@ -45,6 +46,8 @@ export function PurchaseOrderMobile({
   status: string;
   onRecord: () => void;
   onEvidence?: (id?: string) => void;
+  /** Reaches the same audit dialog desktop opens; without it the row is inert. */
+  onAudit?: () => void;
   onBack?: () => void;
   evidenceId?: string;
 }) {
@@ -127,7 +130,11 @@ export function PurchaseOrderMobile({
           subtitle={`${lane.length} recorded receipt${lane.length === 1 ? "" : "s"}`}
           trailing={<PoRowAction onClick={() => onEvidence?.(receipts[0]?.id)} />}
         />
-        <PoActivityRow title="Audit history" subtitle="View status changes" trailing={<PoStatusPill label="Summary" tone="neutral" />} />
+        <PoActivityRow
+          title="Audit history"
+          subtitle="View status changes"
+          trailing={onAudit ? <PoRowAction onClick={onAudit} /> : <PoStatusPill label="Summary" tone="neutral" />}
+        />
       </PoActivityCard>
     </div>
   );

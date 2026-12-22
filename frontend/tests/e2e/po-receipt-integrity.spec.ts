@@ -376,12 +376,12 @@ test("a browser that cannot store the attempt refuses to send the receipt", asyn
   // Only the attempt record refuses writes, so the session itself still works.
   await page.addInitScript(() => {
     const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = function setItem(key: string, value: string) {
+    Storage.prototype.setItem = function setItem(this: Storage, key: string, value: string): void {
       if (String(key).startsWith("invoiai.receipt-attempts")) {
         throw new DOMException("QuotaExceededError", "QuotaExceededError");
       }
-      return original.call(this, key, value);
-    } as typeof Storage.prototype.setItem;
+      original.call(this, key, value);
+    };
   });
 
   await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
@@ -395,4 +395,40 @@ test("a browser that cannot store the attempt refuses to send the receipt", asyn
 
   await expect(page.getByText(/could not record the attempt safely/i).first()).toBeVisible({ timeout: 20_000 });
   expect(state.posts).toHaveLength(0);
+});
+
+test("mobile keeps the audit reachable and holds recording while an attempt is unresolved", async ({ page }) => {
+  await signIn(page);
+  const state = await mockPurchaseOrder(page, { kind: "stored", receipts: [confirmedReceipt] }, { first: "lose-answer", readbackAfterLoss: "nothing" });
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
+
+  // The audit affordance is a working control, not an inert label. The desktop
+  // branch is still in the DOM (and hidden), so scope to the narrow layout.
+  const mobile = page.locator('[class~="md:hidden"]').last();
+  const auditRow = mobile.getByText("Audit history").first();
+  await expect(auditRow).toBeVisible();
+  // Order lines, receipt evidence, then audit — the third row action is audit.
+  await mobile.getByRole("button", { name: /^View$/ }).nth(2).click();
+  await expect(page.getByRole("dialog", { name: /Audit history/i })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /Close audit history/i }).click();
+  await expect(page.getByRole("dialog", { name: /Audit history/i })).toBeHidden();
+
+  // Lose one answer, then try to record again from the narrow layout.
+  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
+  const dialog = page.getByRole("dialog", { name: /Record goods receipt/i });
+  await expect(dialog).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /^Cancel$/ }).click();
+  expect(state.posts).toHaveLength(1);
+
+  // The unresolved banner is shown on mobile too, and the action offers a readback.
+  await expect(mobile.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
+  await mobile.getByRole("button", { name: /Check receipt status/i }).first().click();
+  await expect(mobile.getByText(/No receipt with this reference is stored/i).first()).toBeVisible({ timeout: 20_000 });
+  expect(state.posts).toHaveLength(1);
 });
