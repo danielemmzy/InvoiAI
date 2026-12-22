@@ -58,7 +58,7 @@ export default function InvoiceHistory() {
     .filter(([key]) => params.get(key))
     .map(([key, name]) => {
       const value = params.get(key) as string;
-      const text = key === "vendor_id" ? (vendors.data ?? []).find((vendor) => vendor.id === value)?.name ?? value
+      const text = key === "vendor_id" ? (Array.isArray(vendors.data) ? vendors.data : []).find((vendor) => vendor.id === value)?.name ?? value
         : key === "status" ? (value === "paid" ? "Paid (customer-reported)" : label(value))
         : key === "ap_status" || key === "priority" ? label(value) : value;
       return { key, name, text };
@@ -79,7 +79,7 @@ export default function InvoiceHistory() {
       <div className="hh-filter-row"><form className="hh-search" onSubmit={(event) => { event.preventDefault(); update({ search: search.trim() }); }}><label className={advanced ? "hh-search-label" : "hh-sr-only"} htmlFor="hh-search">Search invoices</label><div><Search size={18}/><input id="hh-search" value={search} disabled={denied} placeholder="Search by vendor, invoice number…" onChange={(event) => setSearch(event.target.value)}/>{search && <button type="button" aria-label="Clear search" onClick={() => update({ search: "" })}><X size={15}/></button>}</div></form>
         {select("Invoice status", "status", statuses.map((value) => ({ value, text: value === "paid" ? "Paid (customer-reported)" : label(value) })), "All Statuses")}
         {select("AP stage", "ap_status", stages.map((value) => ({ value, text: label(value) })), "All AP Stages")}
-        {select("Vendor", "vendor_id", (vendors.data ?? []).map((vendor) => ({ value: vendor.id, text: vendor.name })), "All Vendors")}
+        {select("Vendor", "vendor_id", (Array.isArray(vendors.data) ? vendors.data : []).filter((vendor) => Boolean(vendor)).map((vendor) => ({ value: vendor.id, text: vendor.name })), "All Vendors")}
         <div className="hh-date-wrap"><button className="hc-button" aria-label="Date range" aria-expanded={dateOpen} disabled={denied} onClick={() => setDateOpen((open) => !open)}><CalendarDays size={18}/>{filters.date_from || filters.date_to ? `${filters.date_from || "Any start"} – ${filters.date_to || "Any end"}` : "All dates"}</button>{dateOpen && <div className="hh-date-panel"><label>Date from<input aria-label="Date from" type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)}/></label><label>Date to<input aria-label="Date to" type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)}/></label>{dateError && <p role="alert">{dateError}</p>}<button className="hc-button hc-primary" onClick={() => { if (dateFrom && dateTo && dateFrom > dateTo) { setDateError("The end date must not precede the start date."); return; } update({ date_from: dateFrom, date_to: dateTo }); setDateOpen(false); }}>Apply date range</button></div>}</div>
       </div>
       {vendors.isError && <p className="hh-filter-notice" role="status">Vendor options could not be loaded. Other invoice filters remain available.</p>}

@@ -8,6 +8,7 @@ import {
   isReceiptVoided,
   newReceiptReference,
   receiptStatusMeta,
+  poStatusMeta,
   receiptUnits,
   receivedByPoLine,
 } from "./goodsReceipts.ts";
@@ -62,8 +63,9 @@ test("lines without a purchase-order line never invent a key", () => {
 });
 
 test("receipt status is displayed from the authority, not assumed verified", () => {
-  assert.deepEqual(receiptStatusMeta("confirmed"), { label: "Verified", tone: "success", voided: false });
-  assert.deepEqual(receiptStatusMeta("complete"), { label: "Posted", tone: "success", voided: false });
+  assert.deepEqual(receiptStatusMeta("confirmed"), { label: "Recorded", tone: "success", voided: false });
+  assert.deepEqual(receiptStatusMeta("complete"), { label: "Complete", tone: "success", voided: false });
+  assert.equal(receiptStatusMeta("partial_delivery").label, "Partial");
   assert.deepEqual(receiptStatusMeta("voided"), { label: "Voided", tone: "danger", voided: true });
   assert.equal(receiptStatusMeta("draft").tone, "neutral");
   assert.equal(receiptStatusMeta(null).label, "Status not returned");
@@ -107,4 +109,13 @@ test("a lost response is reconciled by the attempt reference", () => {
   assert.equal(findReceiptByReference(receipts, "GRN-2026-OTHER000"), null);
   assert.equal(findReceiptByReference(receipts, null), null);
   assert.equal(findReceiptByReference(null, "GRN-2026-BB22CC33"), null);
+});
+
+test("purchase-order status uses the approved vocabulary and never invents completion", () => {
+  assert.equal(poStatusMeta(false, "open", 0).label, "Open");
+  assert.equal(poStatusMeta(false, "partially_matched", 40).label, "Part received");
+  assert.equal(poStatusMeta(false, "open", 40).label, "Part received");
+  assert.equal(poStatusMeta(false, "open", 100).label, "Received");
+  assert.equal(poStatusMeta(true, "open", 100).label, "Closed");
+  assert.equal(poStatusMeta(false, "cancelled", 0).tone, "neutral");
 });

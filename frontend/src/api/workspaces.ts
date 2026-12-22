@@ -1,10 +1,14 @@
 import client from "./client";
+import { asList } from "@/lib/apiShape";
 import type { CompanySize, WorkspaceSummary, WorkspaceType } from "@/types/workspace";
 
 export const workspacesApi = {
   list: async (): Promise<WorkspaceSummary[]> => {
-    const { data } = await client.get<WorkspaceSummary[]>("/workspaces");
-    return data;
+    const { data } = await client.get("/workspaces");
+    // This answer feeds the shared shell on every route, so a wrong shape must
+    // become the shell's error state rather than a null dereference that blanks
+    // the whole application.
+    return asList<WorkspaceSummary>(data);
   },
   create: async (input: {
     type: WorkspaceType;

@@ -1,5 +1,5 @@
 {
-  "candidate": "6d20af8",
+  "candidate": "53fd6a8",
   "base_url": "http://127.0.0.1:3100",
   "viewports": {
     "desktop": {
@@ -19,66 +19,66 @@
     {
       "name": "desktop-po-detail-populated",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-po-detail-populated.png",
-      "sha256": "1b92e8cd7d564b81293ed19ae504715cf805aca6e037dbf97840006a8b99b5e2",
+      "sha256": "d8370e1a383c12d04cfccf4d86e5f0f8c9d49d5f7c0570ef875a18ba2dfb14b5",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-21T18:56:46.196Z"
+      "captured_at": "2026-12-22T07:38:39.428Z"
     },
     {
       "name": "desktop-receipt-evidence-confirmed",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-receipt-evidence-confirmed.png",
-      "sha256": "bcc3f08deaff2a8a16cf99ddccd33b2a396237ffbc56db9ad498583d69077ac7",
+      "sha256": "539ca12e79881a860b712a73be28697d20ee97e9d83aff2b750406e9ed51432d",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-21T18:56:48.982Z"
+      "captured_at": "2026-12-22T07:38:41.240Z"
     },
     {
       "name": "desktop-receipt-evidence-voided",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-receipt-evidence-voided.png",
-      "sha256": "5510bf768c18fd77b4bf2f8159dc97156614e0ea1bb334a249347e1424136125",
+      "sha256": "b6dfc4301189121c42211329b91067419b12e812143e3840e3676da0521caf6d",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-21T18:56:51.518Z"
+      "captured_at": "2026-12-22T07:38:43.056Z"
     },
     {
       "name": "desktop-no-receipts-recorded",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-no-receipts-recorded.png",
-      "sha256": "ed53bd431d0f83696ad5045e2b8678b83f0222ba8139c2549a1ed52e26296186",
+      "sha256": "c873121358fb6ff12ba043b00f28d9b4815d389158492e0399b952e1fe1de95e",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-21T18:56:54.087Z"
+      "captured_at": "2026-12-22T07:38:44.892Z"
     },
     {
       "name": "desktop-record-goods-receipt",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-record-goods-receipt.png",
-      "sha256": "afc5687de323d5ba3d2e0060f6fba65d3e8d99db8c593e6fffb91d39085ac0b4",
+      "sha256": "aa9fa57448bbe26bf54ae69edc1b457c577309c3f70d1c50945ac4213327260e",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-21T18:56:57.322Z"
+      "captured_at": "2026-12-22T07:38:47.166Z"
     },
     {
       "name": "desktop-record-goods-receipt-unconfirmed",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-record-goods-receipt-unconfirmed.png",
-      "sha256": "2e351fa19fa656bc00689e7fc682b5a3ce64810c42ab1ed954dcfd6a0271bae9",
+      "sha256": "cf340634aa3ccf0a33eb230af04c82ab38297858519db1ba051ac8569df46af9",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-21T18:57:00.361Z"
+      "captured_at": "2026-12-22T07:38:49.117Z"
     },
     {
       "name": "desktop-permission-denied-record-action",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-permission-denied-record-action.png",
-      "sha256": "69bf8764275423e1bcf0661a0d903ec4ce508e19bea8462888fcdb1b683a56d2",
+      "sha256": "3906da4a4fa27a0d4689ed8b754c2016f1544867062a34e25d9a605f394a1b94",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-21T18:57:05.087Z"
+      "captured_at": "2026-12-22T07:38:51.105Z"
     },
     {
       "name": "mobile-po-detail-receipt-evidence",
       "file": "visual-evidence/freepi2/batch1/captures/mobile-po-detail-receipt-evidence.png",
-      "sha256": "e35a0b1e6164b3cbc831d05154f90a829bc739cb4efcae4cf78d1cf7d716918f",
+      "sha256": "3831e9a6fd79ef919b8d9969834d1c5783f303526b31eaf862f916d58b9edb01",
       "width": 390,
       "height": 844,
-      "captured_at": "2026-12-21T18:57:07.728Z"
+      "captured_at": "2026-12-22T07:38:52.904Z"
     }
   ]
 }

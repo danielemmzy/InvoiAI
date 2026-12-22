@@ -107,8 +107,13 @@ function LegacyUploadPage() {
         state.uploadProgress
     );
 
+  // A catalog answer containing unusable entries is treated as "no plan known",
+  // which keeps the conservative batch limit rather than dereferencing a null.
   const currentPlan =
-    (Array.isArray(plans) ? plans : []).find(
+    (Array.isArray(plans) ? plans : []).filter(
+      (plan): plan is NonNullable<typeof plan> =>
+        Boolean(plan) && typeof plan === "object"
+    ).find(
       (plan) =>
         plan.id ===
         (user?.plan || "free")

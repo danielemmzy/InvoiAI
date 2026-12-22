@@ -1,3 +1,4 @@
+import { asList, asRecord } from "@/lib/apiShape";
 import client from "./client";
 import { createAPActions } from "./apActions";
 import type { APRunRequest } from "./apActions";
@@ -143,7 +144,7 @@ export const apApi = {
     const query = buildExceptionQueueQuery(filters);
     return (await client.get<APExceptionQueueResponse>(`/ap/exceptions/queue${query ? `?${query}` : ""}`)).data;
   },
-  getExceptions: async (documentId: string) => (await client.get<APException[]>(`/ap/exceptions/${documentId}`)).data,
+  getExceptions: async (documentId: string) => asList<APException>((await client.get(`/ap/exceptions/${documentId}`)).data),
   getCodings: async (documentId: string) => (await client.get<InvoiceCoding[]>(`/ap/codings/${documentId}`)).data,
   saveLineCoding: async (documentId: string, lineItemId: string, body: { gl_account_id: string; amount?: number }) =>
     (await client.put<APLineCodingSaveResponse>(`/ap/codings/${documentId}/line/${lineItemId}`, body)).data,
@@ -163,7 +164,7 @@ export const apApi = {
   getStatus: async (documentId: string) => (await client.get<APStatus>(`/ap/documents/${documentId}/status`)).data,
   selectInvoice: async (documentId: string) => (await client.post(`/ap/documents/${documentId}/select`)).data,
   listMatchingPurchaseOrders: async (vendorId?: string) => (await client.get<MatchingPurchaseOrder[]>(`/ap/matching/purchase-orders${vendorId ? `?vendor_id=${encodeURIComponent(vendorId)}` : ""}`)).data,
-  listMatchingReceipts: async (purchaseOrderId: string) => (await client.get<MatchingReceipt[]>(`/ap/matching/receipts/${purchaseOrderId}`)).data,
+  listMatchingReceipts: async (purchaseOrderId: string) => asList<MatchingReceipt>((await client.get(`/ap/matching/receipts/${purchaseOrderId}`)).data),
   uploadReferenceDocument: async (file: File, referenceType: "purchase_order" | "goods_receipt") => {
     const form = new FormData();
     form.append("file", file);
@@ -195,7 +196,10 @@ export const apAutomationApi = {
 };
 
 export const integrationsApi = {
-  list: async () => (await client.get<IntegrationConnection[]>("/integrations")).data,
+  // The shared shell reads this on every authenticated route (`entries.find(e =>
+  // e.is_active)`), so a list containing nulls used to null-dereference and blank
+  // the whole application. An unreadable answer now reaches the shell as an error.
+  list: async () => asList<IntegrationConnection>((await client.get("/integrations")).data),
   syncSuppliers: async (provider: IntegrationProvider) =>
     (await client.post<SupplierImportResult>(`/integrations/${provider}/sync/vendors`)).data,
   connectQuickBooks: () => "/api/bff/integrations/quickbooks/connect",
@@ -575,22 +579,24 @@ export const apDashboardApi = {
     (await client.get<AgingResponse>(`/ap/dashboard/aging${toQuery(filters)}`)).data,
 
   getVendorStatement: async (vendorId: string) =>
-    (await client.get<VendorStatement>(`/vendors/${vendorId}/statement`)).data,
-  listVendorCredits: async (vendorId: string) => (await client.get<VendorCredit[]>(`/vendors/${vendorId}/credits`)).data,
+    asRecord<VendorStatement>((await client.get(`/vendors/${vendorId}/statement`)).data),
+  listVendorCredits: async (vendorId: string) =>
+    asList<VendorCredit>((await client.get(`/vendors/${vendorId}/credits`)).data),
   createVendorCredit: async (vendorId: string, body: VendorCreditCreate) => (await client.post<VendorCredit>(`/vendors/${vendorId}/credits`, body)).data,
   applyVendorCredit: async (creditId: string, body: { document_id: string; amount: number }) => (await client.post(`/vendors/credits/${creditId}/apply`, body)).data,
   cancelVendorCredit: async (creditId: string, reason: string) => (await client.post(`/vendors/credits/${creditId}/cancel`, { reason })).data,
-  getVendorCreditEvents: async (creditId: string) => (await client.get(`/vendors/credits/${creditId}/events`)).data,
+  getVendorCreditEvents: async (creditId: string) =>
+    asList<Record<string, unknown>>((await client.get(`/vendors/credits/${creditId}/events`)).data),
 
   listVendors: async (filters?: { search?: string; risk_level?: string }) => {
     const params = new URLSearchParams();
     if (filters?.search) params.set("query", filters.search);
     if (filters?.risk_level) params.set("risk_level", filters.risk_level);
     const query = params.toString();
-    return (await client.get<VendorListRow[]>(`/vendors${query ? `?${query}` : ""}`)).data;
+    return asList<VendorListRow>((await client.get(`/vendors${query ? `?${query}` : ""}`)).data);
   },
   getVendor: async (vendorId: string) =>
-    (await client.get<VendorDetail>(`/vendors/${encodeURIComponent(vendorId)}`)).data,
+    asRecord<VendorDetail>((await client.get(`/vendors/${encodeURIComponent(vendorId)}`)).data),
   createVendor: async (body: VendorCreateInput) =>
     (await client.post<VendorDetail>("/vendors", body)).data,
   updateVendor: async (vendorId: string, body: VendorUpdateInput) =>
@@ -871,7 +877,7 @@ export const paymentInstructionsApi = {
 
 export const vendorControlsApi = {
   listRequests: async (vendorId: string) =>
-    (await client.get<VendorDocumentRequest[]>(`/ap/vendors/${vendorId}/document-requests`)).data,
+    asList<VendorDocumentRequest>((await client.get(`/ap/vendors/${vendorId}/document-requests`)).data),
   requestDocument: async (vendorId: string, requestType: VendorDocumentRequestType) =>
     (await client.post<VendorDocumentRequest>(`/ap/vendors/${vendorId}/document-requests`, { request_type: requestType })).data,
   verifyBankChange: async (requestId: string, approve: boolean, reason?: string) =>

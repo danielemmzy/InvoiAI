@@ -1,0 +1,591 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "total": 55,
+  "unauthenticated": 0,
+  "failures": [
+    {
+      "slug": "document-intake",
+      "route": "/dashboard/upload",
+      "shape": "list_of_nulls",
+      "h1": "This page could not be displayed",
+      "url": "/dashboard/upload",
+      "unauthenticated": false,
+      "crashed": true,
+      "errors": [
+        "TypeError: Cannot read properties of null (reading 'id')\n    at http://127.0.0.1:3100/_next/static/chunks/3oiyh7oh_lqge.js:1:62286\n    at Array.find (<anonymous",
+        "[InvoiAI dashboard error] TypeError: Cannot read properties of null (reading 'id')\n    at http://127.0.0.1:3100/_next/static/chunks/3oiyh7oh_lqge.js:1:62286\n   "
+      ]
+    },
+    {
+      "slug": "documents-history",
+      "route": "/dashboard/history",
+      "shape": "wrong_types",
+      "h1": "This page could not be displayed",
+      "url": "/dashboard/history",
+      "unauthenticated": false,
+      "crashed": true,
+      "errors": [
+        "TypeError: Q.map is not a function or its return value is not iterable\n    at N (http://127.0.0.1:3100/_next/static/chunks/10p19pi1f9hh2.js:1:7855)\n    at fz (h",
+        "[InvoiAI dashboard error] TypeError: Q.map is not a function or its return value is not iterable\n    at N (http://127.0.0.1:3100/_next/static/chunks/10p19pi1f9h"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "slug": "suppliers-directory",
+      "route": "/dashboard/vendors",
+      "shape": "empty",
+      "h1": "Suppliers Directory",
+      "url": "/dashboard/vendors",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "suppliers-directory",
+      "route": "/dashboard/vendors",
+      "shape": "strings_not_objects",
+      "h1": "Suppliers Directory",
+      "url": "/dashboard/vendors",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "suppliers-directory",
+      "route": "/dashboard/vendors",
+      "shape": "objects_missing_every_field",
+      "h1": "Suppliers Directory",
+      "url": "/dashboard/vendors",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "suppliers-directory",
+      "route": "/dashboard/vendors",
+      "shape": "list_of_nulls",
+      "h1": "Suppliers Directory",
+      "url": "/dashboard/vendors",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "suppliers-directory",
+      "route": "/dashboard/vendors",
+      "shape": "wrong_types",
+      "h1": "Suppliers Directory",
+      "url": "/dashboard/vendors",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "supplier-profile",
+      "route": "/dashboard/vendors/v-overview",
+      "shape": "empty",
+      "h1": "",
+      "url": "/dashboard/vendors/v-overview",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "supplier-profile",
+      "route": "/dashboard/vendors/v-overview",
+      "shape": "strings_not_objects",
+      "h1": "",
+      "url": "/dashboard/vendors/v-overview",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "supplier-profile",
+      "route": "/dashboard/vendors/v-overview",
+      "shape": "objects_missing_every_field",
+      "h1": "Supplier",
+      "url": "/dashboard/vendors/v-overview",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "supplier-profile",
+      "route": "/dashboard/vendors/v-overview",
+      "shape": "list_of_nulls",
+      "h1": "",
+      "url": "/dashboard/vendors/v-overview",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "supplier-profile",
+      "route": "/dashboard/vendors/v-overview",
+      "shape": "wrong_types",
+      "h1": "Supplier",
+      "url": "/dashboard/vendors/v-overview",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-hub",
+      "route": "/dashboard/purchase-orders",
+      "shape": "empty",
+      "h1": "Purchase Orders & Receipts Evidence",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-hub",
+      "route": "/dashboard/purchase-orders",
+      "shape": "strings_not_objects",
+      "h1": "Purchase Orders & Receipts Evidence",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-hub",
+      "route": "/dashboard/purchase-orders",
+      "shape": "objects_missing_every_field",
+      "h1": "Purchase Orders & Receipts Evidence",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-hub",
+      "route": "/dashboard/purchase-orders",
+      "shape": "list_of_nulls",
+      "h1": "Purchase Orders & Receipts Evidence",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-hub",
+      "route": "/dashboard/purchase-orders",
+      "shape": "wrong_types",
+      "h1": "Purchase Orders & Receipts Evidence",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-detail",
+      "route": "/dashboard/purchase-orders/po-99412",
+      "shape": "empty",
+      "h1": "",
+      "url": "/dashboard/purchase-orders/po-99412",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-detail",
+      "route": "/dashboard/purchase-orders/po-99412",
+      "shape": "strings_not_objects",
+      "h1": "",
+      "url": "/dashboard/purchase-orders/po-99412",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-detail",
+      "route": "/dashboard/purchase-orders/po-99412",
+      "shape": "objects_missing_every_field",
+      "h1": "",
+      "url": "/dashboard/purchase-orders/po-99412",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-detail",
+      "route": "/dashboard/purchase-orders/po-99412",
+      "shape": "list_of_nulls",
+      "h1": "",
+      "url": "/dashboard/purchase-orders/po-99412",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "po-detail",
+      "route": "/dashboard/purchase-orders/po-99412",
+      "shape": "wrong_types",
+      "h1": "",
+      "url": "/dashboard/purchase-orders/po-99412",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "goods-receipt-register",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "shape": "empty",
+      "h1": "Goods Receipts Register (GRNs)",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "goods-receipt-register",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "shape": "strings_not_objects",
+      "h1": "Goods Receipts Register (GRNs)",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "goods-receipt-register",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "shape": "objects_missing_every_field",
+      "h1": "Goods Receipts Register (GRNs)",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "goods-receipt-register",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "shape": "list_of_nulls",
+      "h1": "Goods Receipts Register (GRNs)",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "goods-receipt-register",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "shape": "wrong_types",
+      "h1": "Goods Receipts Register (GRNs)",
+      "url": "/dashboard/purchase-orders",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-intake",
+      "route": "/dashboard/upload",
+      "shape": "empty",
+      "h1": "Invoice Intake Hub",
+      "url": "/dashboard/upload",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-intake",
+      "route": "/dashboard/upload",
+      "shape": "strings_not_objects",
+      "h1": "Invoice Intake Hub",
+      "url": "/dashboard/upload",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-intake",
+      "route": "/dashboard/upload",
+      "shape": "objects_missing_every_field",
+      "h1": "Invoice Intake Hub",
+      "url": "/dashboard/upload",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-intake",
+      "route": "/dashboard/upload",
+      "shape": "list_of_nulls",
+      "h1": "This page could not be displayed",
+      "url": "/dashboard/upload",
+      "unauthenticated": false,
+      "crashed": true,
+      "errors": [
+        "TypeError: Cannot read properties of null (reading 'id')\n    at http://127.0.0.1:3100/_next/static/chunks/3oiyh7oh_lqge.js:1:62286\n    at Array.find (<anonymous",
+        "[InvoiAI dashboard error] TypeError: Cannot read properties of null (reading 'id')\n    at http://127.0.0.1:3100/_next/static/chunks/3oiyh7oh_lqge.js:1:62286\n   "
+      ]
+    },
+    {
+      "slug": "document-intake",
+      "route": "/dashboard/upload",
+      "shape": "wrong_types",
+      "h1": "Invoice Intake Hub",
+      "url": "/dashboard/upload",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "documents-history",
+      "route": "/dashboard/history",
+      "shape": "empty",
+      "h1": "Invoice History",
+      "url": "/dashboard/history",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "documents-history",
+      "route": "/dashboard/history",
+      "shape": "strings_not_objects",
+      "h1": "Invoice History",
+      "url": "/dashboard/history",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "documents-history",
+      "route": "/dashboard/history",
+      "shape": "objects_missing_every_field",
+      "h1": "Invoice History",
+      "url": "/dashboard/history",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "documents-history",
+      "route": "/dashboard/history",
+      "shape": "list_of_nulls",
+      "h1": "Invoice History",
+      "url": "/dashboard/history",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "documents-history",
+      "route": "/dashboard/history",
+      "shape": "wrong_types",
+      "h1": "This page could not be displayed",
+      "url": "/dashboard/history",
+      "unauthenticated": false,
+      "crashed": true,
+      "errors": [
+        "TypeError: Q.map is not a function or its return value is not iterable\n    at N (http://127.0.0.1:3100/_next/static/chunks/10p19pi1f9hh2.js:1:7855)\n    at fz (h",
+        "[InvoiAI dashboard error] TypeError: Q.map is not a function or its return value is not iterable\n    at N (http://127.0.0.1:3100/_next/static/chunks/10p19pi1f9h"
+      ]
+    },
+    {
+      "slug": "batch-upload",
+      "route": "/dashboard/upload/batch",
+      "shape": "empty",
+      "h1": "",
+      "url": "/dashboard/upload/batch",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "batch-upload",
+      "route": "/dashboard/upload/batch",
+      "shape": "strings_not_objects",
+      "h1": "",
+      "url": "/dashboard/upload/batch",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "batch-upload",
+      "route": "/dashboard/upload/batch",
+      "shape": "objects_missing_every_field",
+      "h1": "",
+      "url": "/dashboard/upload/batch",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "batch-upload",
+      "route": "/dashboard/upload/batch",
+      "shape": "list_of_nulls",
+      "h1": "",
+      "url": "/dashboard/upload/batch",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "batch-upload",
+      "route": "/dashboard/upload/batch",
+      "shape": "wrong_types",
+      "h1": "",
+      "url": "/dashboard/upload/batch",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "batch-diagnostics",
+      "route": "/dashboard/upload/batch/diagnostics",
+      "shape": "empty",
+      "h1": "",
+      "url": "/dashboard/upload/batch/diagnostics",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "batch-diagnostics",
+      "route": "/dashboard/upload/batch/diagnostics",
+      "shape": "strings_not_objects",
+      "h1": "",
+      "url": "/dashboard/upload/batch/diagnostics",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "batch-diagnostics",
+      "route": "/dashboard/upload/batch/diagnostics",
+      "shape": "objects_missing_every_field",
+      "h1": "",
+      "url": "/dashboard/upload/batch/diagnostics",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "batch-diagnostics",
+      "route": "/dashboard/upload/batch/diagnostics",
+      "shape": "list_of_nulls",
+      "h1": "",
+      "url": "/dashboard/upload/batch/diagnostics",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "batch-diagnostics",
+      "route": "/dashboard/upload/batch/diagnostics",
+      "shape": "wrong_types",
+      "h1": "",
+      "url": "/dashboard/upload/batch/diagnostics",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-workbench",
+      "route": "/dashboard/document/doc-1",
+      "shape": "empty",
+      "h1": "Loading document",
+      "url": "/dashboard/document/doc-1",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-workbench",
+      "route": "/dashboard/document/doc-1",
+      "shape": "strings_not_objects",
+      "h1": "Loading document",
+      "url": "/dashboard/document/doc-1",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-workbench",
+      "route": "/dashboard/document/doc-1",
+      "shape": "objects_missing_every_field",
+      "h1": "Document answer could not be read",
+      "url": "/dashboard/document/doc-1",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-workbench",
+      "route": "/dashboard/document/doc-1",
+      "shape": "list_of_nulls",
+      "h1": "Loading document",
+      "url": "/dashboard/document/doc-1",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-workbench",
+      "route": "/dashboard/document/doc-1",
+      "shape": "wrong_types",
+      "h1": "Document answer could not be read",
+      "url": "/dashboard/document/doc-1",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-ap-processing",
+      "route": "/dashboard/document/doc-1/ap-processing",
+      "shape": "empty",
+      "h1": "Invoice",
+      "url": "/dashboard/document/doc-1/ap-processing",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-ap-processing",
+      "route": "/dashboard/document/doc-1/ap-processing",
+      "shape": "strings_not_objects",
+      "h1": "Invoice",
+      "url": "/dashboard/document/doc-1/ap-processing",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-ap-processing",
+      "route": "/dashboard/document/doc-1/ap-processing",
+      "shape": "objects_missing_every_field",
+      "h1": "Invoice",
+      "url": "/dashboard/document/doc-1/ap-processing",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-ap-processing",
+      "route": "/dashboard/document/doc-1/ap-processing",
+      "shape": "list_of_nulls",
+      "h1": "Invoice",
+      "url": "/dashboard/document/doc-1/ap-processing",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    },
+    {
+      "slug": "document-ap-processing",
+      "route": "/dashboard/document/doc-1/ap-processing",
+      "shape": "wrong_types",
+      "h1": "Invoice",
+      "url": "/dashboard/document/doc-1/ap-processing",
+      "unauthenticated": false,
+      "crashed": false,
+      "errors": []
+    }
+  ]
+}

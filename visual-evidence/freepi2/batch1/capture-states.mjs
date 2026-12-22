@@ -147,7 +147,7 @@ const PLAN = [
     name: "desktop-receipt-evidence-confirmed",
     viewport: DESKTOP,
     receipts: [receiptConfirmed, receiptVoided],
-    route: `/dashboard/purchase-orders/${PO_ID}?state=evidence`,
+    route: `/dashboard/purchase-orders/${PO_ID}?evidence=grn-4410`,
   },
   {
     name: "desktop-receipt-evidence-voided",
@@ -159,7 +159,7 @@ const PLAN = [
     name: "desktop-no-receipts-recorded",
     viewport: DESKTOP,
     receipts: [],
-    route: `/dashboard/purchase-orders/${PO_ID}`,
+    route: `/dashboard/purchase-orders/${PO_ID}?state=no-receipts`,
   },
   {
     name: "desktop-record-goods-receipt",
@@ -174,7 +174,7 @@ const PLAN = [
     loseAnswer: true,
     route: `/dashboard/purchase-orders/${PO_ID}?state=form`,
     after: async (page) => {
-      await page.getByRole("button", { name: /^Submit Goods Receipt$/i }).click();
+      await page.getByRole("dialog").getByRole("button", { name: /^Record receipt$/ }).click();
       await page.getByText(/We could not confirm whether this receipt was saved/i).waitFor({ timeout: 20_000 });
     },
   },

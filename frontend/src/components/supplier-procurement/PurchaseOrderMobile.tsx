@@ -1,99 +1,141 @@
 "use client";
 
-import Link from "next/link";
 import type { MatchingReceipt } from "@/api/ap";
 import type { PurchaseOrderDetail } from "@/api/purchase-orders";
 import type { ReceiptLineDraft } from "./GoodsReceiptForm";
+import { isReceiptVoided, receiptUnits } from "@/lib/goodsReceipts";
+import {
+  PoActivityCard,
+  PoActivityRow,
+  PoBackButton,
+  PoEmptyEvidenceState,
+  PoMetricCard,
+  PoPageHeader,
+  PoPrimaryButton,
+  PoRowAction,
+  PoStatusPill,
+  ReceiptStatusPill,
+} from "./PoApprovedViews";
 import { Icon, fmtDate, money } from "./ui";
-import { ReceiptStatusBadge } from "./PurchaseOrderDetailViews";
-import { activeReceipts, isReceiptVoided, receiptUnits } from "@/lib/goodsReceipts";
 
+/**
+ * Mobile composition of the approved Batch 1 frames (pages 36, 38, 42).
+ *
+ * The mobile chrome (header, drawer, bottom navigation) belongs to the shared
+ * canonical shell and is not rendered here: this component is page content only,
+ * so the shell never appears twice.
+ */
 export function PurchaseOrderMobile({
   order,
   vendorName,
   receipts,
   lines,
+  canRecord,
   status,
+  onRecord,
+  onEvidence,
+  onAudit,
+  onBack,
+  evidenceId,
 }: {
   order: PurchaseOrderDetail;
   vendorName: string;
   receipts: MatchingReceipt[];
   lines: ReceiptLineDraft[];
-  status: "open" | "partial" | "matched" | "closed";
+  canRecord: boolean;
+  status: string;
+  onRecord: () => void;
+  onEvidence?: (id?: string) => void;
+  /** Reaches the same audit dialog desktop opens; without it the row is inert. */
+  onAudit?: () => void;
+  onBack?: () => void;
+  evidenceId?: string;
 }) {
-  const statusConfig = {
-    open: { label: "Open", cls: "bg-[#ECECFF] text-[#0040DB]", icon: "schedule" },
-    partial: { label: "Partially Matched", cls: "bg-[#FFF6E0] text-[#8A5A00]", icon: "schedule" },
-    matched: { label: "Matched", cls: "bg-[#EFFAF4] text-[#0F6B4A]", icon: "check_circle" },
-    closed: { label: "Closed", cls: "bg-[#ECEEF4] text-[#3E4863]", icon: "lock" },
-  }[status];
-  const lineByKey = new Map(lines.map((l) => [l.key, l]));
-  const activeCount = activeReceipts(receipts).length;
-  return (
-    <div className="w-full max-w-[390px] mx-auto min-h-screen bg-[#F7F9FF] flex flex-col">
-      <header className="sticky top-0 z-30 bg-white shadow-sm flex justify-between items-center w-full px-2 h-14">
-        <div className="flex items-center gap-1">
-          <Link aria-label="Back to Purchase Orders" href="/dashboard/purchase-orders" className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#151A32] hover:bg-[#F3F2FF]">
-            <Icon name="arrow_back" size={22} />
-          </Link>
-          <h1 className="sp-title-md font-bold tracking-tight text-[#151A32]">Purchase Order</h1>
+  const lane = receipts.filter((r) => !isReceiptVoided(r.status));
+  const unitsOrdered = lines.reduce((sum, l) => sum + l.quantityOrdered, 0);
+  const unitsReceived = lines.reduce((sum, l) => sum + l.quantityReceived, 0);
+  const remaining = Math.max(0, unitsOrdered - unitsReceived);
+
+  // Page 38 on a narrow viewport: one receipt, its accepted quantity and evidence.
+  if (evidenceId) {
+    const receipt = receipts.find((r) => r.id === evidenceId);
+    if (!receipt) {
+      return (
+        <div className="w-full px-4 py-5 space-y-4 bg-[#F3F6FC] min-h-[calc(100vh-64px)]">
+          <PoPageHeader eyebrow="SUPPLIERS AND PURCHASING" title="No receipts recorded" subtitle="An empty evidence list does not say the order is unreceived elsewhere." />
+          <PoEmptyEvidenceState title="No receipts in this view" message="Only records returned for this purchase order appear here." />
+          {onBack && <PoBackButton label="Back to purchase order" onClick={onBack} />}
         </div>
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F3F2FF] text-[#5D6886] sp-label-sm mr-2">Workspace data</span>
-      </header>
+      );
+    }
+    const orderedTotal = lines.reduce((sum, l) => sum + l.quantityOrdered, 0) || receiptUnits(receipt);
+    const accepted = (receipt.lines ?? []).reduce((sum, l) => sum + Number(l.quantity_accepted ?? l.quantity_received ?? 0), 0);
+    const voided = isReceiptVoided(receipt.status);
+    return (
+      <div className="w-full px-4 py-5 space-y-4 bg-[#F3F6FC] min-h-[calc(100vh-64px)]">
+        <PoPageHeader
+          eyebrow="SUPPLIERS AND PURCHASING"
+          title="PO receipt evidence"
+          subtitle="Show the relationship between a receipt, each PO line and its supporting record."
+        />
+        {onBack && <PoBackButton label="Close" onClick={onBack} />}
+        {voided && (
+          <p role="status" className="rounded-xl border border-[#B4232F]/25 bg-[#FDF1F2] px-3 py-2 sp-body-sm text-[#B4232F]">
+            This receipt has been voided. It is excluded from received, remaining and fulfilment figures.
+          </p>
+        )}
+        <PoActivityCard title="Record and activity">
+          <PoActivityRow
+            title={`Receipt ${receipt.receipt_number || receipt.id.slice(0, 8)}`}
+            subtitle={fmtDate(receipt.received_at || null)}
+            trailing={<ReceiptStatusPill status={receipt.status} />}
+          />
+          <PoActivityRow
+            title="Accepted quantity"
+            subtitle={`${accepted} of ${orderedTotal} units`}
+            trailing={<PoStatusPill label={voided ? "Excluded" : accepted >= orderedTotal ? "Complete" : "Partial"} tone={voided ? "danger" : accepted >= orderedTotal ? "success" : "warning"} />}
+          />
+          <PoActivityRow title="Supporting evidence" subtitle="Receipt document and line history" trailing={<PoStatusPill label="Not returned" tone="neutral" />} />
+        </PoActivityCard>
+      </div>
+    );
+  }
 
-      <main className="flex-1 px-4 py-4 space-y-5">
-        <section aria-label="Purchase Order Summary" className="bg-white border border-[#DCE3F7] rounded-xl p-4 shadow-sm">
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="sp-headline-sm font-bold text-[#151A32] tracking-tight tabular-nums">{order.po_number}</h2>
-            <span className={`inline-flex items-center gap-1 h-6 px-2.5 rounded-full sp-label-sm shrink-0 ${statusConfig.cls}`}><Icon name={statusConfig.icon} size={14} />{statusConfig.label}</span>
-          </div>
-          <p className="sp-body-md text-[#5D6886] mt-1">{vendorName}</p>
-          <div className="mt-3 pt-3 border-t border-[#DCE3F7] flex items-baseline justify-between gap-3">
-            <span className="sp-label-sm text-[#5D6886] uppercase">Original Amount</span>
-            <span className="sp-financial-lg text-[#151A32] tabular-nums">{money(Number(order.amount), order.currency)} {order.currency}</span>
-          </div>
-          <div className="mt-2 flex items-center justify-between sp-body-sm text-[#5D6886]"><span>PO Date: {fmtDate(order.issued_date)}</span><span>Expected: {fmtDate(order.expiry_date)}</span></div>
-        </section>
-
-        <section aria-label="Receipt Evidence" className="space-y-3">
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="sp-title-md text-[#151A32]">Receipt Evidence</h2>
-            <span className="sp-label-md text-[#5D6886] tabular-nums">{activeCount} receipt{activeCount === 1 ? "" : "s"}</span>
-          </div>
-          {receipts.map((receipt) => (
-            <article key={receipt.id} className="bg-white border border-[#DCE3F7] rounded-xl p-4 shadow-sm space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className={`sp-title-sm tabular-nums ${isReceiptVoided(receipt.status) ? "text-[#5D6886] line-through" : "text-[#151A32]"}`}>{receipt.receipt_number || `GRN-${receipt.id.slice(0, 4)}`}</span>
-                  <ReceiptStatusBadge status={receipt.status} icon="check_circle" />
-                </div>
-                <Link aria-label={`Open receipt ${receipt.receipt_number || receipt.id}`} href={`/dashboard/purchase-orders/${encodeURIComponent(order.id)}?evidence=${encodeURIComponent(receipt.id)}`} className="text-[#5D6886]"><Icon name="chevron_right" size={18} /></Link>
-              </div>
-              <div className="sp-body-sm text-[#5D6886] tabular-nums">Received: {fmtDate(receipt.received_at || null)} · {receiptUnits(receipt)} units</div>
-              <ul className="space-y-2 pt-2 border-t border-[#DCE3F7]">
-                {(receipt.lines || []).map((line) => {
-                  const poLine = line.purchase_order_line_id ? lineByKey.get(line.purchase_order_line_id) : undefined;
-                  return (
-                    <li key={line.id} className="flex items-start justify-between gap-3 sp-body-md text-[#151A32]">
-                      <span>{line.description || poLine?.description || "Received item"}</span>
-                      <span className="sp-financial-md text-[#151A32] tabular-nums shrink-0">Qty: {line.quantity_received} {line.unit_of_measure || "EA"}</span>
-                    </li>
-                  );
-                })}
-                {!receipt.lines?.length && <li className="sp-body-sm text-[#5D6886]">No receipt line details returned.</li>}
-              </ul>
-            </article>
-          ))}
-          {!receipts.length && (
-            <div className="bg-white border border-dashed border-[#DCE3F7] rounded-xl p-6 text-center">
-              <div className="w-11 h-11 mx-auto rounded-full bg-[#ECECFF] text-[#0040DB] flex items-center justify-center"><Icon name="inventory_2" size={22} /></div>
-              <p className="sp-title-sm text-[#151A32] mt-3">No goods receipts recorded</p>
-              <p className="sp-body-sm text-[#5D6886] mt-1">Record a goods receipt to provide matching evidence for incoming supplier invoices.</p>
-            </div>
-          )}
-        </section>
-
-      </main>
+  // Page 36 on a narrow viewport.
+  return (
+    <div className="w-full px-4 py-5 space-y-4 bg-[#F3F6FC] min-h-[calc(100vh-64px)]">
+      <PoPageHeader
+        eyebrow="SUPPLIERS AND PURCHASING"
+        title="Purchase order detail"
+        subtitle="Keep order identity and received quantities visible before receipt actions."
+        actions={canRecord ? <PoPrimaryButton onClick={onRecord}><Icon name="add" size={18} />Record receipt</PoPrimaryButton> : undefined}
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <PoMetricCard icon="inventory_2" label="Ordered" value={`${unitsOrdered} units`} sub={`Across ${lines.length} line${lines.length === 1 ? "" : "s"}`} />
+        <PoMetricCard icon="check_circle" label="Received" value={`${unitsReceived} units`} sub={`${remaining} still open`} />
+      </div>
+      <PoActivityCard title="Record and activity">
+        <PoActivityRow
+          title={order.po_number}
+          subtitle={`${vendorName} · ${money(Number(order.amount), order.currency)} ${order.currency}`}
+          trailing={<PoStatusPill label={status} tone={status === "Received" ? "success" : status === "Closed" ? "neutral" : "warning"} />}
+        />
+        <PoActivityRow
+          title="Order lines"
+          subtitle={`${lines.length} line${lines.length === 1 ? "" : "s"} · compare receipt quantities`}
+          trailing={<PoRowAction onClick={() => { if (onEvidence) onEvidence(receipts[0]?.id); }} label="View" />}
+        />
+        <PoActivityRow
+          title="Receipt evidence"
+          subtitle={`${lane.length} recorded receipt${lane.length === 1 ? "" : "s"}`}
+          trailing={<PoRowAction onClick={() => onEvidence?.(receipts[0]?.id)} />}
+        />
+        <PoActivityRow
+          title="Audit history"
+          subtitle="View status changes"
+          trailing={onAudit ? <PoRowAction onClick={onAudit} /> : <PoStatusPill label="Summary" tone="neutral" />}
+        />
+      </PoActivityCard>
     </div>
   );
 }

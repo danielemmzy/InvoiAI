@@ -2,7 +2,48 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update at the end of every batch and before any long-running job.
 
-**Last updated:** Batch 1 (purchase order detail + receipt evidence) implemented, verified and published at `a4b1520` on `feat/po-detail-receipt-evidence-batch1`. Previous checkpoint: Batch U at `2311ab8`.
+**Last updated:** Batch 2 pass 1 — canonical shell adopted, owned-scope gallery captured, payload robustness 27→2 crashes. Batch 1 second pass (`ef77f5d`) is preserved and now sits on FreePi 1's canonical shell.
+
+## Batch 2 — current work
+
+| Item | Value |
+| --- | --- |
+| Worktree | `/tmp/freepi2` |
+| Branch | `feat/batch2-supplier-procurement-docs` (base **`8a01b14`**, FreePi 1's latest `feat/design-batch-1-canonical-shell`) |
+| Cherry-picked | `b41c587` (approved redesign + attempt persistence) → `53fd6a8`; only `frontend/package.json` conflicted (union of test paths) |
+| Canonical shell | rail **230px**, header **65px**, `#0e1c36` rail — measured on all 15 desktop frames; legacy shell present on **0**. Rebasing `58cc17f`→`8a01b14` left all 15 desktop frames **byte-identical** (shell change was 13 additive CSS lines), so the gallery is valid against the newest shell |
+| Owned scope | 17 screens, 10 dialogs/drawers, **30 captured frames** (15 desktop 1440×900@2 + 15 mobile 390×844@2) |
+| Evidence | `batch2/BATCH2_EVIDENCE.md`, `batch2/after-canonical-shell/manifest-batch2.json`, `batch2/robustness-receipt.json`, `batch2/capture-owned.mjs`, `batch2/robustness.mjs` |
+| Gates | tsc 0 · lint 0 errors/44 warnings · `node --test` **112/112** · `next build` 0 · owned lanes **42/42** · shell-consistency **19/19** |
+
+**Fixed this pass:** upload-to-approval route no longer crashes on a partial invoice payload
+(`invoice?.document` gap); 27/55 malformed-payload crashes → **2/55** via `src/lib/apiShape.ts`
+(`asList`/`asRecord` throw → existing unreadable state; `safeList` never throws) applied at the
+supplier/credit/statement/receipt/exception/PO/document/integration/workspace read boundaries.
+The last two **blanked every authenticated route** because the shell reads integrations and
+workspaces on every route.
+
+**Still open (recorded, not claimed fixed):** `document-intake` + `list_of_nulls` and
+`documents-history` + `wrong_types` still crash (exact errors in `BATCH2_EVIDENCE.md` §2.2).
+
+**Reported to FreePi 1, not fixed (their ownership):** `InsightsStitch.tsx:439` throws
+`Cannot read properties of undefined (reading 'toLocaleString')` on a sparse summary payload;
+reproduced in the shell-consistency lane.
+
+### Exact next executable action
+
+```bash
+cd /tmp/freepi2/frontend && rm -rf .next && npm run build
+cd /tmp/freepi2/frontend && (npx next start -H 127.0.0.1 -p 3100 &)
+cd /tmp/freepi2 && node visual-evidence/freepi2/batch2/robustness.mjs   # expect crashes: 2
+cd /tmp/freepi2 && node visual-evidence/freepi2/batch2/capture-owned.mjs 3100 \
+  visual-evidence/freepi2/batch2/after-canonical-shell batch2          # 30 frames
+```
+Then: fix the last two shapes, run the full main Playwright lane, and publish.
+
+Findings queue for the next pass (ordered): (1) the two remaining payload shapes; (2) Batch 2
+state coverage audit per screen against the PDFs if Batch 2 pages can be recovered; (3) publish to
+FreePi 1.
 
 ## Current state
 

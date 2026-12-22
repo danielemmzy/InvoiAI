@@ -1,4 +1,5 @@
 import { client } from "./client";
+import { asList, asRecord, UnreadablePayloadError } from "@/lib/apiShape";
 
 export type PurchaseOrderStatus = "open" | "partially_matched" | "matched";
 
@@ -77,12 +78,27 @@ function toQuery(filters?: PurchaseOrderFilters) {
   return qs ? `?${qs}` : "";
 }
 
+/** A page envelope whose `items` is not a list is unreadable, not an empty register. */
+function asPurchaseOrderList(value: unknown): PurchaseOrderList {
+  const page = asRecord<PurchaseOrderList>(value);
+  if (!Array.isArray(page.items)) throw new UnreadablePayloadError("a purchase order page");
+  return { ...page, items: asList<PurchaseOrderRow>(page.items) };
+}
+
+function asPurchaseOrderDetail(value: unknown): PurchaseOrderDetail {
+  const order = asRecord<PurchaseOrderDetail>(value);
+  if (order.lines !== undefined && order.lines !== null && !Array.isArray(order.lines)) {
+    throw new UnreadablePayloadError("purchase order lines");
+  }
+  return order;
+}
+
 // Backed by app/routers/purchase_orders.py.
 export const purchaseOrdersApi = {
   /** `signal` lets a workspace switch abort an in-flight page instead of letting it land. */
   list: async (filters?: PurchaseOrderFilters, signal?: AbortSignal) =>
-    (await client.get<PurchaseOrderList>(`/purchase-orders${toQuery(filters)}`, { signal })).data,
-  get: async (id: string) => (await client.get<PurchaseOrderDetail>(`/purchase-orders/${id}`)).data,
+    asPurchaseOrderList((await client.get(`/purchase-orders${toQuery(filters)}`, { signal })).data),
+  get: async (id: string) => asPurchaseOrderDetail((await client.get(`/purchase-orders/${id}`)).data),
   create: async (input: Partial<PurchaseOrderRow>) =>
     (await client.post<PurchaseOrderRow>("/purchase-orders", input)).data,
 };
