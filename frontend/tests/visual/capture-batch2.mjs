@@ -377,6 +377,8 @@ for (const viewportName of ["desktop", "mobile"]) {
       const clippedNodes = [];
       for (const el of Array.from(document.querySelectorAll("h1,h2,h3,p,span,dd,dt,button,a,strong,th,td,label"))) {
         if (!visibleRect(el) || el.closest(".sr-only")) continue;
+        const hiddenAncestor = el.closest("thead");
+        if (hiddenAncestor && getComputedStyle(hiddenAncestor).position === "absolute") continue;
         const text = (el.textContent || "").trim();
         if (!text) continue;
         if (el.classList.contains("truncate") || el.classList.contains("hh-sr-only")) continue;
