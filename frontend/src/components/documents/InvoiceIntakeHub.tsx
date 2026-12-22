@@ -183,7 +183,7 @@ export default function InvoiceIntakeHub() {
         <p>Upload supplier invoices for capture and AP review.</p>
       </header>
       <div {...dropzone.getRootProps({ className: `hi-m-drop${dropzone.isDragActive ? " dragging" : ""}` })} aria-label="Tap to select invoice files">
-        <input {...dropzone.getInputProps()} />
+        <input {...dropzone.getInputProps({ "aria-label": "Choose invoice files to upload" })} />
         <span className="hi-m-drop-icon"><MaterialIcon name="upload_file" size={26} /></span>
         <p className="hi-m-drop-title">Tap to select invoice files</p>
         <button type="button" className="hi-m-choose" disabled={uploading} onClick={(event) => { event.stopPropagation(); dropzone.open(); }}>Choose files</button>
@@ -238,7 +238,10 @@ export default function InvoiceIntakeHub() {
             <span className="hi-channel-chip">Channel 01</span>
           </div>
           <div {...dropzone.getRootProps({ className: `hi-dropbox${dropzone.isDragActive ? " dragging" : ""}`, "aria-label": "Drag and drop invoices or browse local files" })}>
-            <input {...dropzone.getInputProps()} />
+            {/* The file input is the drop zone's real control and is visually thin,
+                so it carries its own accessible name instead of relying on the copy
+                around it. */}
+            <input {...dropzone.getInputProps({ "aria-label": "Choose invoice files to upload" })} />
             <span className="hi-dropbox-icon"><MaterialIcon name="cloud_upload" size={24} /></span>
             <p className="hi-dropbox-title">Drag and drop invoices here, or <button type="button" className="hi-link-inline" disabled={uploading} onClick={(event) => { event.stopPropagation(); dropzone.open(); }}>browse local files</button></p>
             <p className="hi-dropbox-sub">Multi-file batch ingestion enabled. {acceptedFormats.join(", ")} up to {Math.round(MAX_SIZE_BYTES / (1024 * 1024))}MB per document. Automatic OCR queuing on upload.</p>
