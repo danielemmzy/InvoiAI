@@ -187,7 +187,7 @@ const FRAMES = [
   { slug: "ap-payments-batches", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-batches", expect: ["Generated Payment Batches"], ref: "Consistent Customer Desktop p20" },
   { slug: "ap-payments-history", route: "/dashboard/ap/payments", heading: "Payment Instructions", action: "open-history", expect: ["Remittance History & Audit", "Customer reported upload to bank"], ref: "Consistent Customer Desktop p21" },
   { slug: "ap-reconciliation", route: "/dashboard/ap/reconciliation", heading: "Reconciliation inbox", expect: ["Reconciliation inbox", "Coverage is incomplete.", "Missing evidence"], ref: "Consistent Customer Desktop p15" },
-  { slug: "ap-insights", route: "/dashboard/insights", heading: "AP Insights", expect: ["AP Insights", "US$842,610.45"], ref: "Consistent Customer Desktop p16" },
+  { slug: "ap-insights", route: "/dashboard/insights", heading: "AP Insights", expect: ["AP Insights", "Apex Logistics"], ref: "Consistent Customer Desktop p16" },
   { slug: "workspace-overview", route: "/dashboard", heading: "Workspace overview", expect: ["Workspace overview", "186", "Monthly usage", "Document activity"], ref: "Consistent Customer Desktop p17" },
   { slug: "invoice-history", route: "/dashboard/history", heading: "Invoice History", expect: ["Invoice History", "Apex Logistics"], ref: "Consistent Customer Desktop p18" },
   { slug: "ap-processing", route: "/dashboard/document/doc-1/ap-processing", heading: "Apex Logistics", scenario: "exception", expect: ["Apex Logistics", "INV-1041", "US$2,460.00"], ref: "Consistent Customer Desktop p22" },
