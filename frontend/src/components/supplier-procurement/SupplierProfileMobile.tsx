@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { APInvoiceRow, VendorStatement } from "@/api/ap";
 import type { SupplierProfileModel } from "./SupplierProfileSections";
+import { formatAmountSummary, summariseAmounts } from "@/lib/supplierLedger";
 import { Icon, fmtDate, money, titleCase } from "./ui";
 
 export function SupplierProfileMobile({ model, data, tab, tabHref, invoices, returnTo }: {
@@ -64,6 +65,7 @@ export function SupplierProfileMobile({ model, data, tab, tabHref, invoices, ret
               <MobileRow label="Average overdue days" value={String(data.avg_overdue_days)} />
             </dl>
           </section>
+          <MobileCreditsSection model={model} />
           <section className="px-4 py-4 border-t border-[#DCE3F7]">
             <h3 className="sp-label-sm text-[#5D6886] uppercase mb-3">Supplier details</h3>
             <dl className="space-y-3">
@@ -105,6 +107,148 @@ export function SupplierProfileMobile({ model, data, tab, tabHref, invoices, ret
         </main>
       )}
     </div>
+  );
+}
+
+/**
+ * Supplier credits on the narrow composition — Package C.
+ *
+ * The desktop profile has had credits since Batch 2; the mobile profile had none, so a
+ * reviewer on a phone could not see a supplier's credit balance, apply a credit or record
+ * one. This is the same model and the same dialogs, laid out for 390 px:
+ *
+ *   - the credits read's own state is shown (loading, unreadable) — a failed read is never
+ *     "no credits";
+ *   - each credit keeps its own currency, and open balances are totalled per currency only
+ *     (never one combined figure);
+ *   - apply / cancel are the existing dialogs, permission-gated exactly as on desktop;
+ *   - no client-side arithmetic decides what may be applied: the dialog shows the server's
+ *     remaining amount and the server validates the allocation.
+ */
+function MobileCreditsSection({ model }: { model: SupplierProfileModel }) {
+  const credits = model.credits;
+  if (model.creditsError) {
+    return (
+      <section className="px-4 py-4 border-t border-[#DCE3F7]" aria-label="Supplier credits">
+        <h3 className="sp-label-sm text-[#5D6886] uppercase mb-3">Supplier credits</h3>
+        <p role="alert" className="sp-body-sm text-[#B4232F] bg-[#FDF1F2] border border-[#B4232F]/25 rounded-lg px-3 py-2">
+          The supplier credits for this workspace could not be read, so no credit balance is shown. This is not a confirmation that the supplier has no credits.
+        </p>
+      </section>
+    );
+  }
+  if (model.creditsLoading && !credits.length) {
+    return (
+      <section className="px-4 py-4 border-t border-[#DCE3F7]" aria-label="Supplier credits">
+        <h3 className="sp-label-sm text-[#5D6886] uppercase mb-3">Supplier credits</h3>
+        <p role="status" className="sp-body-sm text-[#5D6886]">Loading supplier credits…</p>
+      </section>
+    );
+  }
+  const open = credits.filter((c) => ["open", "partially_applied"].includes(c.status));
+  const openRemaining = summariseAmounts(open, (c) => c.remaining_amount, (c) => c.currency);
+  return (
+    <section className="px-4 py-4 border-t border-[#DCE3F7]" aria-label="Supplier credits">
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <h3 className="sp-label-sm text-[#5D6886] uppercase">Supplier credits</h3>
+        <span className="sp-body-sm text-[#5D6886] tabular-nums">{credits.length} memo{credits.length === 1 ? "" : "s"}</span>
+      </div>
+
+      {credits.length === 0 ? (
+        <p className="sp-body-sm text-[#5D6886]">No credit memos have been returned for this supplier.</p>
+      ) : (
+        <ul className="space-y-3">
+          {credits.map((credit) => {
+            const remaining = Number(credit.remaining_amount);
+            const original = Number(credit.amount);
+            const active = ["open", "partially_applied"].includes(credit.status) && Number.isFinite(remaining) && remaining > 0;
+            const cancellable = active && Number.isFinite(original) && remaining === original;
+            return (
+              <li key={credit.id} className="rounded-xl border border-[#DCE3F7] bg-white p-3" data-credit-id={credit.id}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="sp-title-sm text-[#151A32] tabular-nums truncate">{credit.credit_number || `CRD-${credit.id.slice(0, 8)}`}</p>
+                    <p className="sp-body-sm text-[#5D6886] truncate">{credit.reason || credit.notes || "No reference returned"}</p>
+                  </div>
+                  <span className={`shrink-0 inline-flex items-center h-6 px-2 rounded-full sp-label-sm ${
+                    credit.status === "open" || credit.status === "partially_applied"
+                      ? "bg-[#EFFAF4] text-[#0F6B4A]"
+                      : credit.status === "cancelled" ? "bg-[#FDF1F2] text-[#B4232F]" : "bg-[#F3F2FF] text-[#5D6886]"
+                  }`}>{titleCase(credit.status)}</span>
+                </div>
+                <dl className="mt-3 space-y-1.5">
+                  <div className="flex justify-between gap-3">
+                    <dt className="sp-body-sm text-[#5D6886]">Issued</dt>
+                    <dd className="sp-body-sm text-[#151A32] tabular-nums">{fmtDate(credit.issued_at)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="sp-body-sm text-[#5D6886]">Original</dt>
+                    <dd className="sp-title-sm text-[#151A32] tabular-nums">{money(credit.amount, credit.currency)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="sp-body-sm text-[#5D6886]">Available balance</dt>
+                    <dd className="sp-title-sm text-[#151A32] tabular-nums">{money(credit.remaining_amount, credit.currency)}</dd>
+                  </div>
+                </dl>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {active && (
+                    <button
+                      type="button"
+                      onClick={() => model.onApplyCredit(credit)}
+                      disabled={!model.canManage}
+                      title={!model.canManage ? "Requires finance manage permission" : undefined}
+                      aria-label={`Apply credit ${credit.credit_number || credit.id} to a bill`}
+                      className="min-h-[44px] px-3 rounded-lg border border-[#DCE3F7] bg-white text-[#0040DB] sp-label-md font-medium hover:bg-[#F3F2FF] disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Apply credit
+                    </button>
+                  )}
+                  {cancellable && (
+                    <button
+                      type="button"
+                      onClick={() => model.onCancelCredit(credit)}
+                      disabled={!model.canManage}
+                      title={!model.canManage ? "Requires finance manage permission" : undefined}
+                      aria-label={`Cancel credit ${credit.credit_number || credit.id}`}
+                      className="min-h-[44px] px-3 rounded-lg border border-[#DCE3F7] bg-white text-[#B4232F] sp-label-md font-medium hover:bg-[#FDF1F2] disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => model.onOpenCreditsEvents(credit)}
+                    aria-label={`View credit history ${credit.credit_number || credit.id}`}
+                    className="min-h-[44px] px-3 rounded-lg text-[#5D6886] sp-label-md font-medium hover:bg-[#F3F2FF] inline-flex items-center gap-1.5"
+                  >
+                    <Icon name="history" size={18} /> History
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {open.length > 0 && (
+        <p className="mt-3 sp-body-sm text-[#5D6886]">
+          {open.length} active credit memo{open.length === 1 ? "" : "s"} · available{" "}
+          {formatAmountSummary(openRemaining, (total, currency) => money(total, currency), { unknownLabel: "amount not returned" })}
+          {openRemaining.mixedCurrencies ? " · each currency is shown separately and is never added together" : ""}
+          {openRemaining.unpriced ? ` · ${openRemaining.unpriced} without a returned balance` : ""}
+        </p>
+      )}
+
+      <button
+        type="button"
+        onClick={model.onRecordCredit}
+        disabled={!model.canManage}
+        title={!model.canManage ? "Requires finance manage permission" : undefined}
+        className="mt-3 w-full min-h-[44px] rounded-lg bg-[#315CF6] text-white sp-title-sm shadow-sm hover:bg-[#294BDC] inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <Icon name="add" size={18} /> Record supplier credit
+      </button>
+    </section>
   );
 }
 
