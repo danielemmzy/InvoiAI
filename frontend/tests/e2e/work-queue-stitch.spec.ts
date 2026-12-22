@@ -57,7 +57,7 @@ const APPROVALS = Array.from({ length: 2 }).map((_, i) => ({
   initiated_at: "2026-12-01T09:00:00Z",
 }));
 
-async function seed(page: import("@playwright/test").Page, opts: { permissions?: string[]; failAccess?: boolean } = {}) {
+async function seed(page: import("@playwright/test").Page, opts: { permissions?: string[]; failAccess?: boolean; approvals?: unknown[] } = {}) {
   await page.route("**/api/bff/**", async (route) => {
     const url = new URL(route.request().url());
     const p = url.pathname;
@@ -84,7 +84,7 @@ async function seed(page: import("@playwright/test").Page, opts: { permissions?:
       return send({ permissions: opts.permissions ?? ["finance:view", "approvals:approve"] });
     }
     if (p.endsWith("/approvals/overdue")) return send([]);
-    if (p.endsWith("/approvals")) return send(APPROVALS);
+    if (p.endsWith("/approvals")) return send(opts.approvals ?? APPROVALS);
     if (p.endsWith("/vendors")) return send([{ id: "vendor-1", name: "Apex Logistics Corp", risk_level: "low" }]);
     if (p.endsWith("/integrations")) return send([{ id: "int-1", provider: "quickbooks", is_active: true }]);
     return send({});
@@ -173,6 +173,34 @@ test.describe("Work Queue reference screen", () => {
     await expect(page.locator(".sk-table tbody tr")).toHaveCount(1);
   });
 
+  test("the URL stays authoritative across back, forward and external links", async ({ page }) => {
+    await seed(page);
+    await page.goto("/dashboard/work-queue?view=invoices");
+    await expect(page.locator(".sk-tab--active")).toContainText("Invoices");
+
+    await page.locator(".sk-tab", { hasText: "Exceptions" }).click();
+    await expect(page).toHaveURL(/view=exceptions/);
+    await page.locator(".sk-tab", { hasText: "Approvals" }).click();
+    await expect(page).toHaveURL(/view=approvals/);
+
+    // Back and forward re-derive the lane from the URL instead of trusting the
+    // last local click.
+    await page.goBack();
+    await expect(page).toHaveURL(/view=exceptions/);
+    await expect(page.locator(".sk-tab--active")).toContainText("Exceptions");
+    await page.goForward();
+    await expect(page.locator(".sk-tab--active")).toContainText("Approvals");
+
+    // A search deep link on the same route is adopted by the field, and the
+    // local input does not write the old lane back over it.
+    await page.evaluate(() => {
+      window.history.pushState(null, "", "/dashboard/work-queue?view=invoices&q=apex");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await expect(page.locator(".sk-field--search input").first()).toHaveValue("apex");
+    await expect(page).toHaveURL(/q=apex/);
+  });
+
   test("export downloads the rows currently in view", async ({ page }) => {
     await seed(page);
     await page.goto("/dashboard/work-queue");
@@ -206,6 +234,36 @@ test.describe("Work Queue reference screen", () => {
     await page.locator(".sk-table tbody tr").first().locator("input[type=checkbox]").check();
     const submit = page.getByRole("button", { name: /submit for approval/i });
     await expect(submit).toBeDisabled();
+  });
+
+  test("pending approvals split into mutually exclusive due-date buckets", async ({ page }) => {
+    // Kevin's finding: four pending tasks produced six chart tasks because an
+    // urgent approval that was also due today landed in two buckets at once.
+    const today = new Date();
+    const day = (offset: number) => {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T09:00:00Z`;
+    };
+    const base = APPROVALS[0];
+    const approvals = [
+      { ...base, step_id: "s-1", due_date: day(0), is_urgent: true },
+      { ...base, step_id: "s-2", due_date: day(0), is_urgent: true },
+      { ...base, step_id: "s-3", due_date: day(1), is_urgent: false },
+      { ...base, step_id: "s-4", due_date: day(-1), is_urgent: false },
+    ];
+    await seed(page, { approvals });
+    await page.goto("/dashboard/work-queue?view=approvals");
+
+    const cards = page.locator(".sk-kpis > .sk-card");
+    await expect(cards.nth(0)).toContainText("4");
+    await expect(cards.nth(1)).toContainText("1"); // overdue from the due date, not from is_urgent
+    await expect(cards.nth(2)).toContainText("2"); // due today
+    await expect(cards.nth(3)).toContainText("1"); // upcoming
+
+    const counts = await page.locator(".sk-bucket-count").allTextContents();
+    const numbers = counts.map((n) => Number(n.trim()));
+    expect(numbers.reduce((a, b) => a + b, 0)).toBe(4);
+    expect(numbers).toEqual([1, 2, 1]);
   });
 
   test("mobile tabs render their own datasets", async ({ page }) => {

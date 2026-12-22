@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import {
   useAPInvoices,
@@ -12,6 +12,7 @@ import {
   useVendorsList,
 } from "@/hooks/useAP";
 import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
+import { bucketApprovalsByDue, localToday } from "@/lib/approvalDueBuckets";
 import { useAppStore } from "@/store/useAppStore";
 import type { APInvoiceRow, APWorkflowStage, InvoiceStatusFilter } from "@/api/ap";
 
@@ -134,7 +135,7 @@ function statusBadge(row: APInvoiceRow, overdueDays?: number | null) {
   // An unsettled invoice past its due date is overdue whatever its workflow
   // stage says; the due column and the status pill must agree.
   if (row.status === "overdue" || overdueDays)
-    return { tone: "error", icon: "overdue", label: "Overdue" };
+    return { tone: "error", icon: "error", label: "Overdue" };
   if (row.status === "match_exception" || stage === "match_exception")
     return { tone: "warn", icon: "warning", label: "Match Exception" };
   if (row.status === "coding_exception" || stage === "coding_exception")
@@ -185,7 +186,6 @@ export default function WorkQueueStitch({
   initialView?: string;
   initialSearch?: string;
 }) {
-  const [tab, setTab] = useState<TabKey>(TAB_ALIASES[(initialView ?? "").toLowerCase()] ?? "invoices");
   const [search, setSearch] = useState(initialSearch ?? "");
   const [status, setStatus] = useState<"" | InvoiceStatusFilter>("");
   const [apStage, setApStage] = useState<"" | APWorkflowStage>("");
@@ -219,19 +219,19 @@ export default function WorkQueueStitch({
   const pathname = usePathname() || "/dashboard/work-queue";
   const searchParams = useSearchParams();
 
-  // `?view=` and `?q=` are the queue's documented link contract. Writing them
-  // back keeps the lane and the search text on refresh, on back-navigation from
-  // a record and in a shared link, instead of resetting the queue to Invoices.
-  useEffect(() => {
+  // `?view=` is the single source of truth for the active lane. Deriving it from
+  // the URL instead of mirroring it in state means a same-route navigation, the
+  // browser back/forward buttons and a shared link all win immediately, and
+  // local state can never write a stale lane back over a newer request.
+  const tab = TAB_ALIASES[(searchParams.get("view") ?? initialView ?? "").toLowerCase()] ?? "invoices";
+  const setTab = (nextTab: TabKey) => {
+    if (nextTab === tab) return;
     const next = new URLSearchParams(searchParams.toString());
-    next.set("view", tab);
-    const q = search.trim();
-    if (q) next.set("q", q);
-    else next.delete("q");
-    const qs = next.toString();
-    if (qs === searchParams.toString()) return;
-    router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
-  }, [tab, search, pathname, router, searchParams]);
+    next.set("view", nextTab);
+    // A lane change is a navigation the user asked for, so it pushes: back and
+    // forward then walk the lanes they visited instead of leaving the queue.
+    router.push(`${pathname}?${next.toString()}`, { scroll: false });
+  };
 
   // One request per pause, not per keystroke, over the same 250ms the other
   // search screens use.
@@ -240,6 +240,31 @@ export default function WorkQueueStitch({
     const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 250);
     return () => window.clearTimeout(timer);
   }, [search]);
+
+  // The settled search is written to `?q=` once it has been debounced, so the
+  // address bar follows the query rather than every keystroke.
+  const urlQ = searchParams.get("q") ?? "";
+  const lastWrittenQ = useRef<string>(urlQ);
+  useEffect(() => {
+    if (debouncedSearch === urlQ) return;
+    lastWrittenQ.current = debouncedSearch;
+    const next = new URLSearchParams(searchParams.toString());
+    if (debouncedSearch) next.set("q", debouncedSearch);
+    else next.delete("q");
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  }, [debouncedSearch, urlQ, pathname, router, searchParams]);
+
+  // A `?q=` that did not come from this input (deep link, back/forward, a
+  // same-route navigation) is adopted into the field. Our own echo is skipped
+  // twice over: once because it equals the debounced value, and once because it
+  // is the value we last wrote while the replace is still in flight.
+  useEffect(() => {
+    if (urlQ === debouncedSearch) return;
+    if (urlQ === lastWrittenQ.current) return;
+    lastWrittenQ.current = urlQ;
+    setSearch(urlQ);
+    setDebouncedSearch(urlQ);
+  }, [urlQ, debouncedSearch]);
 
   const summaryQuery = useAPSummary();
   const invoiceQuery = useAPInvoices({
@@ -270,11 +295,15 @@ export default function WorkQueueStitch({
   const overdueCount = overdueCountQuery.data?.total;
 
   const summary = summaryQuery.data;
-  // Open balance per month = billed − paid, from the authoritative monthly
-  // series. No trend is drawn when the contract returns no months.
+  // `payables_by_month` is the authoritative per-month **billed** and **paid**
+  // total of invoices dated in that month (APDashboardService builds it from
+  // document_date). It is a monthly movement, not a historical outstanding
+  // balance — the endpoint's `open` accumulator is not returned — so the chart
+  // plots exactly those two series and never invents a balance line.
   const payablesSeries = (summary?.payables_by_month ?? []).map((m) => ({
     month: m.month,
-    balance: Math.max(0, (m.billed ?? 0) - (m.paid ?? 0)),
+    billed: m.billed ?? 0,
+    paid: m.paid ?? 0,
   }));
   const rows = useMemo(() => invoiceQuery.data?.items ?? [], [invoiceQuery.data]);
   const total = invoiceQuery.data?.total ?? 0;
@@ -284,18 +313,22 @@ export default function WorkQueueStitch({
   const exceptionRows = exceptionRowsAll
     .filter((e) => (exceptionSeverity ? (e.severity ?? "").toLowerCase() === exceptionSeverity : true))
     .filter((e) => (exceptionStatus ? (e.status ?? "").toLowerCase() === exceptionStatus : true));
-  const overdueApprovals = approvals.filter((a) => a.is_urgent).length;
-  // Due-date buckets are counted from the authoritative approval rows, not
-  // inferred: an approval with no due date is never counted as due today.
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const dueTodayApprovals = approvals.filter((a) => (a.due_date ?? "").slice(0, 10) === todayIso).length;
-  const upcomingApprovals = approvals.filter((a) => (a.due_date ?? "").slice(0, 10) > todayIso).length;
+  // One approval belongs to exactly one due-date bucket, so the distribution
+  // adds up to the population it describes. `is_urgent` is a workflow priority,
+  // not a due-date fact: it is shown as Urgency and never decides a bucket.
+  const todayIso = localToday();
+  const dueBuckets = bucketApprovalsByDue(approvals, todayIso);
+  const overdueApprovals = dueBuckets.overdue.length;
+  const dueTodayApprovals = dueBuckets.today.length;
+  const upcomingApprovals = dueBuckets.upcoming.length;
+  const unknownDueApprovals = dueBuckets.unknown.length;
   const approvalBuckets = [
     { bucket: "Overdue", count: overdueApprovals },
     { bucket: "Today", count: dueTodayApprovals },
     { bucket: "Upcoming", count: upcomingApprovals },
+    ...(unknownDueApprovals > 0 ? [{ bucket: "No due date", count: unknownDueApprovals }] : []),
   ];
-  const shownApprovals = approvalFilter === "overdue" ? approvals.filter((a) => a.is_urgent) : approvals;
+  const shownApprovals = approvalFilter === "overdue" ? dueBuckets.overdue : approvals;
   const approvalsValue = approvals.reduce((sum, a) => sum + (a.total_amount ?? 0), 0);
   const approvalCurrency = approvals[0]?.currency ?? summary?.currency ?? "GBP";
   // The contract exposes when each step was initiated, not a turnaround metric,
@@ -527,11 +560,19 @@ export default function WorkQueueStitch({
       </div>
 
       <div className="sk-wq-row">
-        <section className="sk-card sk-chart-card" aria-label="Open payables by month">
+        <section
+          className="sk-card sk-chart-card"
+          aria-label={`Payables by month — billed and paid${summary ? `, ${summary.currency}` : ""}`}
+        >
           <div className="sk-chart-head">
             <div>
-              <div className="sk-chart-title">Open payables</div>
-              <div className="sk-chart-legend">{summary ? `${summary.currency} balance` : "Balance"}</div>
+              <div className="sk-chart-title">Payables by month</div>
+              <div className="sk-chart-legend">
+                <span className="sk-chart-dot sk-chart-dot--billed" aria-hidden="true" />
+                Billed
+                <span className="sk-chart-dot sk-chart-dot--paid" aria-hidden="true" />
+                Paid{summary ? ` · ${summary.currency}` : ""}
+              </div>
             </div>
             <span className="sk-chart-period">Monthly</span>
           </div>
@@ -541,7 +582,9 @@ export default function WorkQueueStitch({
             ) : summaryQuery.isError ? (
               <div className="sk-chart-empty">Payables history could not be loaded.</div>
             ) : payablesSeries.length === 0 ? (
-              <div className="sk-chart-empty">No payables history yet. Monthly balances appear once invoices are billed.</div>
+              <div className="sk-chart-empty">
+                No payables history yet. Monthly billed and paid totals appear once invoices are dated in a period.
+              </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={payablesSeries} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
@@ -562,11 +605,21 @@ export default function WorkQueueStitch({
                   />
                   <Area
                     type="monotone"
-                    dataKey="balance"
+                    dataKey="billed"
+                    name="Billed"
                     stroke="var(--sk-accent)"
                     strokeWidth={2}
                     fill="url(#skPayablesFill)"
                     dot={{ r: 2.5, fill: "var(--sk-accent)" }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="paid"
+                    name="Paid"
+                    stroke="var(--sk-success-text)"
+                    strokeWidth={2}
+                    fill="none"
+                    dot={{ r: 2.5, fill: "var(--sk-success-text)" }}
                   />
                 </AreaChart>
               </ResponsiveContainer>

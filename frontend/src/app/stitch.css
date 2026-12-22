@@ -1854,3 +1854,16 @@
   grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr);
 }
 .sk-panel .sk-filters > .sk-field { grid-column: auto; }
+
+/* Two-series chart legend: one dot per series, matching the stroke colours. */
+.sk-chart-legend { display: inline-flex; align-items: center; gap: 5px; }
+.sk-chart-dot { width: 6px; height: 6px; border-radius: var(--sk-r-full); display: inline-block; }
+.sk-chart-dot--billed { background: var(--sk-accent); }
+.sk-chart-dot--paid { background: var(--sk-success-text); margin-left: 6px; }
+
+/* The chart card and the NEXT TO REVIEW card share one row height in the design
+   (188px). Reserving it keeps the row from growing when the review card fills
+   in after its read resolves — that growth was the approvals lane's largest
+   layout shift. */
+.sk-wq-row { min-height: 196px; }
+.sk-next-card { min-height: 196px; }
