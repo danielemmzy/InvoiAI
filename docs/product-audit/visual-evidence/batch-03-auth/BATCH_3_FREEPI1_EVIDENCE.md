@@ -20,8 +20,10 @@ Read this with:
 | Branch | `feat/batch3-freepi1-auth-account` |
 | Base foundation | `e05fe72` (frozen Batch 2 closure evidence over implementation `2b5ec85`) |
 | Combined candidate | **not touched** — `feat/design-batch-1-canonical-shell` at `e05fe72` is unchanged |
-| Implementation SHA | recorded in §9 (filled by the closing commit) |
-| Build id | `.next/BUILD_ID` of the candidate that produced the captures (see each `verification.json` `capture.base`) |
+| Implementation SHA | `67240b8995d5e7eb4fdee592eb30ba9c26be1fc7` |
+| Build id | `tqZgJ0O3y_p4_0Qk00i9d` (`.next/BUILD_ID` of the build that produced every capture in this package) |
+| Published remote | `origin/feat/batch3-freepi1-auth-account` at the same SHA |
+| Tree state at capture | clean; no source file changed after the build that produced the captures |
 
 ## 2. Scope accounting (counting units stated)
 
