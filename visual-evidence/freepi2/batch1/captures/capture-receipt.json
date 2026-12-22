@@ -1,5 +1,8 @@
 {
-  "candidate": "unknown",
+  "candidate": "ef77f5d",
+  "shared_shell": "7c105495a5d0f9416a65a476a1dfbf47824ae12b",
+  "shared_shell_adoption": "fc4df1b",
+  "shared_shell_pin": "frontend/src/components/stitch (pinned 7c105495a5d0f9416a65a476a1dfbf47824ae12b)",
   "base_url": "http://127.0.0.1:3100",
   "viewports": {
     "desktop": {
@@ -22,7 +25,7 @@
       "sha256": "a256bfa96f4b83cf85d9db499f1874063fd8e2cd7b6612d50fd0b22ecd7943a3",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T06:03:51.853Z"
+      "captured_at": "2026-12-22T06:23:33.575Z"
     },
     {
       "name": "desktop-receipt-evidence-confirmed",
@@ -30,7 +33,7 @@
       "sha256": "8a9994496b0cd046b2e165f1577ef4848da7e4e3fb668e41f8bc6e60423df40c",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T06:03:54.488Z"
+      "captured_at": "2026-12-22T06:23:35.834Z"
     },
     {
       "name": "desktop-receipt-evidence-voided",
@@ -38,7 +41,7 @@
       "sha256": "305d257aa44ffc83c601f21363e9169b81ed6af251457b9afc3b0931ab21a95f",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T06:03:57.845Z"
+      "captured_at": "2026-12-22T06:23:37.962Z"
     },
     {
       "name": "desktop-no-receipts-recorded",
@@ -46,23 +49,23 @@
       "sha256": "2560617f4381243fe9994ad1592cf72b7847d8d64ebf3355ae4565a745066442",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T06:04:02.221Z"
+      "captured_at": "2026-12-22T06:23:40.704Z"
     },
     {
       "name": "desktop-record-goods-receipt",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-record-goods-receipt.png",
-      "sha256": "8c04cf7be9e523fd67083230a8dc2f3af51f2ecefa334b8da6575dce720193bd",
+      "sha256": "88219b5c7253a728a65484276896ba511c0df452f1653dc140257093a6366e07",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T06:04:05.818Z"
+      "captured_at": "2026-12-22T06:23:42.860Z"
     },
     {
       "name": "desktop-record-goods-receipt-unconfirmed",
       "file": "visual-evidence/freepi2/batch1/captures/desktop-record-goods-receipt-unconfirmed.png",
-      "sha256": "f2b7605fc4d275ed4cfd271a493db0ef786f77689479352bc45b8e6708c468f9",
+      "sha256": "86f09dca2bbdc98a6572806e86c36b2b5451b8fe43a88418bf64efe7a4c16745",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T06:04:09.242Z"
+      "captured_at": "2026-12-22T06:23:45.052Z"
     },
     {
       "name": "desktop-permission-denied-record-action",
@@ -70,15 +73,15 @@
       "sha256": "b9ba3ebb94d39aaadb8343105bd3907ba391abeecbe6173e506867af2175a95c",
       "width": 1440,
       "height": 900,
-      "captured_at": "2026-12-22T06:04:12.581Z"
+      "captured_at": "2026-12-22T06:23:47.264Z"
     },
     {
       "name": "mobile-po-detail-receipt-evidence",
       "file": "visual-evidence/freepi2/batch1/captures/mobile-po-detail-receipt-evidence.png",
-      "sha256": "2629dba31e87988996724f136e77f4e52bdacdf6136abbdb36874e121dea6b83",
+      "sha256": "3831e9a6fd79ef919b8d9969834d1c5783f303526b31eaf862f916d58b9edb01",
       "width": 390,
       "height": 844,
-      "captured_at": "2026-12-22T06:04:16.611Z"
+      "captured_at": "2026-12-22T06:23:49.202Z"
     }
   ]
 }

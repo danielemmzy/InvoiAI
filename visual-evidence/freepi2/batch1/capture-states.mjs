@@ -213,8 +213,12 @@ for (const job of PLAN) {
 await browser.close();
 
 const receiptFile = path.join(OUT, "capture-receipt.json");
+const SHELL_NOTE = "frontend/src/components/stitch (pinned 7c105495a5d0f9416a65a476a1dfbf47824ae12b)";
 fs.writeFileSync(receiptFile, JSON.stringify({
   candidate: process.env.CANDIDATE_SHA || "unknown",
+  shared_shell: process.env.SHARED_SHELL_SHA || "unknown",
+  shared_shell_adoption: "fc4df1b",
+  shared_shell_pin: SHELL_NOTE,
   base_url: BASE,
   viewports: { desktop: DESKTOP, mobile: MOBILE },
   devicePixelRatio: 1,

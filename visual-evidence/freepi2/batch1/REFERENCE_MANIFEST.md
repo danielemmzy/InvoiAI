@@ -1,36 +1,62 @@
 # Batch 1 — reference manifest (purchase order detail, receipt evidence, receipt capture)
 
-**Candidate:** `a4b1520` (branch `feat/po-detail-receipt-evidence-batch1`, parent `6289f96`)
+**Candidate:** `ef77f5d` (branch `feat/po-detail-receipt-evidence-batch1`, base `6289f96`; prior
+`a4b1520` → `b41c587` → `ef77f5d`).
 **Shared shell dependency:** unchanged by this batch. `components/stitch/DashboardShell.tsx`
 and `src/app/stitch.css` as delivered in Batch U; canonical FreePi 1 source pinned at
 `7c10549`. `git diff --name-only 6289f96..a4b1520 | grep -E "stitch/|stitch.css|layout.tsx"` → empty.
 **Combined integration candidate for comparison:** `d1d9b45` (FreePi 1 owns the combined branch).
 **Manifest machine copy:** `reference-manifest.json` in this folder.
 
-## 1. Design authority: what was retrieved and what was not
+## 1. Design authority: what was retrieved and what it actually establishes
 
-The Batch 1 brief names the design authority as a ChatGPT space page
-(`chatgpt.com/space/page_bfb80c7fdac88191ab981664bd50a830`) plus:
+The Batch 1 authority is **recovered and measured**: the four applicable pages are rendered at
+`docs/product-audit/design-authority/batch-1/rendered/` and are committed with this batch.
 
-- InvoiAI - Consistent Customer Desktop.pdf
-- InvoiAI - Desktop Navigation Side by Side.pdf
-- InvoiAI - Missing Screen Coverage.pdf
-- applicable mobile references and owner-approved native PNG exports
-- the permanent 19-section frontend protocol
+| File | Size | SHA-256 |
+| --- | --- | --- |
+| `page-036.png` — Purchase Order Detail | 3046 × 1900 | `6f5115748350ae58018e99cc122775dcbf35129282de03aae3e5b631cda0183a` |
+| `page-038.png` — Receipt Evidence | 3046 × 1900 | `106a4d3e20e36731ab25fc64c510fddd6cf3a1e785cb4a6787244a1abbe50ecf` |
+| `page-039.png` — Record Goods Receipt | 3046 × 1900 | `5d2aabb067201202588661d7ff2f2e525d30902a3ae6eafce1d9188b1604bb05` |
+| `page-042.png` — No Receipts Recorded | 3046 × 1900 | `0643ab8b58a81d2813242fd8c3455e077f330e5319d8381ad39984551ff38c6d` |
 
-**None of those artefacts are reachable from this environment.** The space page answers
-`200` with an unauthenticated client shell (no session, no file listing, no download
-endpoint), and no copy of the PDFs or the owner-approved native PNGs exists anywhere on
-this machine:
+Page-to-screen mapping verified against this revision: 36 = purchase order detail, 38 = receipt
+evidence, 39 = record goods receipt, 42 = no receipts recorded. Each page carries a desktop frame
+and a mobile frame side by side, so the mobile composition is authorized by the same revision.
 
-```bash
-$ curl -sS -o /dev/null -w '%{http_code}' https://chatgpt.com/space/page_bfb80c7fdac88191ab981664bd50a830
-200      # client-rendered shell; document body is empty without an authenticated session
-$ find / -iname '*InvoiAI*.pdf' -not -path '/proc/*'
-(no results)
-$ find / -iname '*Consistent*Customer*' -not -path '/proc/*'
-(no results)
-```
+**What these pages establish, and their limit.** They are **structural wireframes**: the shell,
+card count, card order, action placement, metric-card pair, activity-row list and modal anatomy
+are all defined, and the palette (page `#F3F6FC`, white cards, accent `#234EDC`) is fixed — but
+the pages carry **no copy, no type sizes and no pixel-level content**. The redesign therefore
+implements the approved *structure* exactly and cannot be pixel-compared to these files.
+
+**Consequently pixel acceptance remains `BLOCKED`** — not for want of a reference revision, but
+because a copy-less wireframe has no pixels to match. The blocker is now narrowed from
+"authority missing" (MD-05, resolved) to "owner-approved native PNGs missing" (MD-06, open).
+The PDFs are also not present as PDF files on this machine; the committed rendered pages are the
+recovered authority and the only artefact this session can hash.
+
+### What the wireframes fixed in the implementation
+
+| Frame | Structure taken |
+| --- | --- |
+| 36 | Page header with one primary action at the right; two metric cards side by side; one activity card of four rows, each trailing a pill or a `View` control |
+| 39 | Centred modal over the dimmed page: header block, stacked labelled input rows, footer with primary + secondary action |
+| 42 | Same page grammar as 36 with the activity card replaced by one empty-state card |
+| 38 | Single receipt-focused card with its line relationship and a trailing control |
+
+**Known deviation from frame 39:** the wireframe places the primary action bottom-left. The form
+keeps the safer, conventional order (secondary left, primary right) so a consequential financial
+write is not the leftmost control under the thumb on mobile. Recorded as a deviation, not a match.
+
+**Shell note:** the wireframes draw a dark navy sidebar; the application renders FreePi 1's
+approved white sidebar. The shell is FreePi 1's authority and is adopted verbatim, so the sidebar
+difference is a shell-level coordination item for FreePi 1, not a Batch 1 deviation.
+
+### Historical disposition
+
+No superseded Stitch frame was used as a pixel target. The historical `s06-*` family remains
+recorded as superseded by this redesign.
 
 The only procurement design PNGs present are the historical Stitch exports already used by
 the earlier measurement batches (`visual-evidence/freepi2/stitch-references/desktop/s06-*.png`,
@@ -38,15 +64,17 @@ the earlier measurement batches (`visual-evidence/freepi2/stitch-references/desk
 of the brief forbids using a superseded frame as the pixel target and forbids generating
 replacement designs, so those frames are recorded as **superseded**, not as pixel authority.
 
-### BLOCKED — PIXEL REFERENCE AUTHORITY
+### BLOCKED — OWNER-APPROVED NATIVE PIXELS (structure authority is resolved)
 
-Every Batch 1 frame below is `BLOCKED — PIXEL REFERENCE AUTHORITY`. Per the brief, unrelated
-dependency-ready work continued (implementation, functional, financial, accessibility and
-responsive verification), and no alternative layout was invented. Exact unblocking inputs:
+The **structure authority is resolved**: pages 36 / 38 / 39 / 42 are recovered, hashed and
+implemented, and the page-to-screen mapping is verified. What remains blocked is *pixel*
+acceptance only, because the recovered pages are copy-less wireframes with no native pixels to
+match. Per the brief, visual implementation and functional/financial verification continued.
+Remaining exact unblocking inputs:
 
 | # | Exact input required | Producer |
 | --- | --- | --- |
-| 1 | `InvoiAI - Consistent Customer Desktop.pdf` at its current revision, or the specific **page-36 / 38 / 39 / 42** crops, confirming the page-to-screen mapping named in the brief | Kevin / Product Owner |
+| ~~1~~ | ~~Consistent Customer Desktop PDF revision + page 36/38/39/42 mapping~~ — **received and verified (§1)** | _resolved_ |
 | 2 | Owner-approved **native PNG** for `/dashboard/purchase-orders/[id]` — populated, partial receipt, completed receipt (desktop) | Product Owner |
 | 3 | Owner-approved **native PNG** for receipt evidence — confirmed and voided states (desktop) | Product Owner |
 | 4 | Owner-approved **native PNG** for record goods receipt — form, validation, pending, failure (desktop) | Product Owner |
@@ -66,22 +94,22 @@ They are the capture configuration, **not** an approved reference.
 
 | Screen | Route | UI state | Approved native reference | Status |
 | --- | --- | --- | --- | --- |
-| Purchase Order Detail | `/dashboard/purchase-orders/po-batch1` | populated, partial receipt | not supplied | `BLOCKED — PIXEL REFERENCE AUTHORITY` |
-| Purchase Order Detail | same | completed receipt | not supplied | `BLOCKED — PIXEL REFERENCE AUTHORITY` |
-| Purchase Order Detail | same | no receipts recorded | not supplied | `BLOCKED — PIXEL REFERENCE AUTHORITY` |
-| Purchase Order Detail | same | action denied (no `finance:manage`) | not supplied | `BLOCKED — PIXEL REFERENCE AUTHORITY` |
-| Receipt Evidence | `?evidence=<id>` | confirmed receipt | not supplied | `BLOCKED — PIXEL REFERENCE AUTHORITY` |
-| Receipt Evidence | `?evidence=<id>` | voided receipt | not supplied | `BLOCKED — PIXEL REFERENCE AUTHORITY` |
-| Record Goods Receipt | `?state=form` | form | not supplied | `BLOCKED — PIXEL REFERENCE AUTHORITY` |
-| Record Goods Receipt | in-dialog | uncertain outcome | not supplied | `BLOCKED — PIXEL REFERENCE AUTHORITY` |
-| Mobile Purchase Order Detail | `/dashboard/purchase-orders/po-batch1` | receipts + voided receipt | not supplied | `BLOCKED — PIXEL REFERENCE AUTHORITY` |
+| Purchase Order Detail | `/dashboard/purchase-orders/po-batch1` | populated, partial receipt | not supplied | `BLOCKED — OWNER-APPROVED NATIVE PNG` |
+| Purchase Order Detail | same | completed receipt | not supplied | `BLOCKED — OWNER-APPROVED NATIVE PNG` |
+| Purchase Order Detail | same | no receipts recorded | not supplied | `BLOCKED — OWNER-APPROVED NATIVE PNG` |
+| Purchase Order Detail | same | action denied (no `finance:manage`) | not supplied | `BLOCKED — OWNER-APPROVED NATIVE PNG` |
+| Receipt Evidence | `?evidence=<id>` | confirmed receipt | not supplied | `BLOCKED — OWNER-APPROVED NATIVE PNG` |
+| Receipt Evidence | `?evidence=<id>` | voided receipt | not supplied | `BLOCKED — OWNER-APPROVED NATIVE PNG` |
+| Record Goods Receipt | `?state=form` | form | not supplied | `BLOCKED — OWNER-APPROVED NATIVE PNG` |
+| Record Goods Receipt | in-dialog | uncertain outcome | not supplied | `BLOCKED — OWNER-APPROVED NATIVE PNG` |
+| Mobile Purchase Order Detail | `/dashboard/purchase-orders/po-batch1` | receipts + voided receipt | not supplied | `BLOCKED — OWNER-APPROVED NATIVE PNG` |
 
 Capture configuration used for every actual PNG in `captures/` (so a future comparison is
 reproducible the moment a reference exists):
 
 | Parameter | Value |
 | --- | --- |
-| Candidate | `a4b1520` |
+| Candidate | `ef77f5d` |
 | Browser | Chromium via `@playwright/test` (version recorded in `capture-receipt.json`) |
 | Desktop viewport | 1440 × 900 CSS, device pixel ratio 1 |
 | Mobile viewport | 390 × 844 CSS, device pixel ratio 1 |

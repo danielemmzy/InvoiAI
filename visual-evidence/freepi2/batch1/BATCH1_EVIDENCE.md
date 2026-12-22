@@ -3,8 +3,9 @@
 **Agent:** FreePi 2 · **Worktree:** `/tmp/freepi2` (detached at the candidate so the production
 build resolves its real `node_modules`; the scoped branch itself is
 `feat/po-detail-receipt-evidence-batch1`)
-**Candidate:** `a4b1520` · **Parent:** `6289f96` (ownership tip) · **Combined candidate for
-comparison:** `d1d9b45` (FreePi 1 owns it)
+**Candidate:** `ef77f5d` · **Base:** `6289f96` (ownership tip); this batch is
+`a4b1520` → `b41c587` → `ef77f5d` on `feat/po-detail-receipt-evidence-batch1`.
+**Combined candidate for comparison:** FreePi 1's latest successor to `fbfa89d` (FreePi 1 owns it)
 **Shared-shell dependency:** unchanged. `7c10549` (Batch U), delivered in `6289f96`; zero shell,
 `stitch.css`, layout or token edits in this batch.
 
@@ -16,11 +17,11 @@ comparison:** `d1d9b45` (FreePi 1 owns it)
 | --- | --- | --- |
 | TypeScript `tsc --noEmit` | **PASS** — 0 errors | `frontend`, run at the candidate |
 | ESLint | **PASS** — 0 errors, 43 warnings (identical to the pre-batch baseline) | `npm run lint` |
-| Unit (`node --test`) | **PASS** — 99/99 (90 before, +9 new) | `src/lib/goodsReceipts.test.ts` |
+| Unit (`node --test`) | **PASS** — 107/107 (+8: 7 attempt-store cases + 1 new receipts case) | `src/lib/receiptAttemptStore.test.ts`, `src/lib/goodsReceipts.test.ts` |
 | Production build | **PASS** — exit 0, 44 routes | `rm -rf .next && npm run build` |
-| Browser lane (main) | **PASS** — 123/123 (119 before, +4 receipt-integrity, +2 added a11y/permission cases = 123) | `PW_WEBSERVER="npx next start -H 127.0.0.1 -p 3100" npx playwright test -c playwright.config.ts` |
+| Browser lane (main) | **PASS** — 128/128 (123 at `a4b1520`, +5: reload identity reuse, refused-storage hold, mobile audit/hold, plus the two earlier receipt cases) | `npx playwright test -c playwright.config.ts` |
 | Browser lane (Hermes) | **CORRECTION REQUIRED — pre-existing, not this batch** — 29/32; the 3 failures are the Batch V hand-off toasts and reproduce identically at parent `6289f96` | see §10 |
-| Exact pixel verification | **BLOCKED — PIXEL REFERENCE AUTHORITY** | `REFERENCE_MANIFEST.md` |
+| Exact pixel verification | **BLOCKED — OWNER-APPROVED NATIVE PNG** (structure authority recovered; the pages are copy-less wireframes) | `REFERENCE_MANIFEST.md` §1 |
 | Authenticated integration verification | **BLOCKED** — no authorised non-production environment in this session | §10 |
 | Independent acceptance | **not claimed** — Kevin / Lead Architect only | — |
 
@@ -217,9 +218,32 @@ clock-collision receipt reference; a closed-order receipt row showing the order 
 `TypeError` surfaced from an unexpected documents payload; a decorative ARIA tablist; an
 unreachable audit dialog; an unexplained disabled action.
 
+**Defects found and fixed in the second pass (this candidate)** —
+1. The attempt store could answer `reused` for a **browser that cannot write**, so a receipt would
+   have been dispatched with nothing recorded and no way to reconcile it. `recordReceiptAttempt`
+   now reports `unavailable` and the form refuses to send.
+2. A failed write left a **phantom attempt in memory**: the caller saw a pending record that the
+   browser had rejected. The cache is now only committed after a successful write.
+3. A reopened form minted a **new** reference and `external_id` after an uncertain outcome, which
+   would have created a competing attempt. The form now adopts the stored identity and the stored
+   payload, so a replay is byte-identical under the workspace's own key.
+4. The **narrow layout** had no unresolved banner, no confirmed-success banner, an **inert** audit
+   row and a record button that bypassed the hold. All four now match desktop through one shared
+   gate (`requestRecord`).
+
 **Defects found, deliberately not fixed (out of scope / needs a decision):**
-1. `POST /goods-receipts` bypasses `record_goods_receipt` (backend; backend changes are not
-   authorised for this batch). Owner: backend lane.
+1. `POST /goods-receipts` bypasses `record_goods_receipt` (backend). **Verified against the mounted
+   source, not inferred** — `backend/app/routers/goods_receipts.py:33-56` inserts the header and
+   then the lines as two independent calls with no transaction and no idempotency handling, while
+   `backend/migrations/20261110_purchase_order_lines_and_atomic_receipts.sql:99` defines
+   `public.record_goods_receipt(org, po, receipt, lines)` — `security definer`, line-validating,
+   idempotent on `(org_id, external_id)`, returning the stored receipt on retry — and the mounted
+   route never calls it. Concrete consequences: a failed line insert leaves an **orphaned receipt
+   header**; a replay after a lost answer raises the `uq_goods_receipts_org_external` unique
+   violation as a 500 instead of returning the stored receipt, so the user sees a failure on a
+   write that did commit. Owner: backend lane / Lead Architect. FreePi 2 makes no backend change
+   and does **not** claim replay safety or financial acceptance until that contract is fixed and
+   independently verified.
 2. No organisation-wide GRN listing — the receipt register is per purchase order (DEP-01, already
    disclosed in the UI).
 3. `order.expiry_date` is presented as "Expected Delivery"; the purchase-order contract has no
@@ -234,13 +258,15 @@ mobile *receiving* (Kevin's mobile design does not authorise it; read-only evide
 
 ## Integration hand-off to FreePi 1
 
-- Source SHA: **`a4b1520`** on `feat/po-detail-receipt-evidence-batch1`, parent `6289f96`. No
+- Source SHA: **`ef77f5d`** on `feat/po-detail-receipt-evidence-batch1`, base `6289f96`. No
   merge conflict surface with the combined branch is expected: no shell, layout, token, provider,
   API-client or permission file is touched.
 - Shared-component dependency: `7c10549` (already in `6289f96`). No shared change requested.
 - Test commands: see §0. Long lane ≈ 6 min; the new spec alone ≈ 20 s.
-- Evidence: `visual-evidence/freepi2/batch1/` (manifest, evidence, `captures/`), mirrored to the
-  handoff repo at `freepi2-review/batch1/`.
+- Evidence: `visual-evidence/freepi2/batch1/` (manifest, evidence, `captures/` with 8 PNGs at
+  `ef77f5d`), mirrored to the handoff repo at `freepi2-review/batch1/`.
+- Design authority: `docs/product-audit/design-authority/batch-1/rendered/` (4 pages, hashes in
+  `REFERENCE_MANIFEST.md` §1) — committed, so the structure authority now travels with the branch.
 - Known conflict surface: `frontend/src/hooks/useDocuments.ts` (a one-function hardening) — worth a
   glance if FreePi 1 has parallel edits there.
 - Outstanding dependencies for acceptance: the eight reference inputs, authenticated staging, and
