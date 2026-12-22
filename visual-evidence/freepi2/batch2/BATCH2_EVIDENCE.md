@@ -424,3 +424,29 @@ contract). The replay gate above is a client-side safety property; it does not a
 atomicity, and this evidence makes no claim about it. No approved native PNG exists for this
 release, so exact pixel acceptance remains **BLOCKED**; no authenticated staging is available, so
 every check above is fixture-backed.
+
+### 2.6.6 Accessibility and responsive receipt (30 checks, 15 routes × 2 viewports)
+
+`batch2/a11y-audit.mjs` → `batch2/a11y-receipt.json`. It measures what a machine can measure
+on the production build with the production fixtures, and it applies WCAG 2.2's exceptions
+instead of flagging them: inline links inside a sentence and 16 px checkboxes in 40 px rows
+with clear spacing are **not** undersized targets under 2.5.8.
+
+| Check | Result |
+| --- | --- |
+| Exactly one rendered `h1` per surface | 30 / 30 |
+| Interactive controls with an accessible name | 0 unnamed |
+| Form fields with a label, `aria-label` or `aria-labelledby` | 0 unlabelled |
+| Duplicate `id` attributes | 0 |
+| Targets under 24 px ignoring 2.5.8's inline + spacing exceptions | 0 |
+| Horizontal page overflow | 0 px |
+| First `Tab` lands on a visible control | 30 / 30 |
+
+Two real defects were found and fixed by it: both upload drop zones (`InvoiceIntakeHub`
+desktop and mobile compositions) rendered a file input with no accessible name, so a
+screen-reader user met an unlabelled chooser. Both now carry
+`aria-label="Choose invoice files to upload"`.
+
+Not claimed: contrast ratios (verified by eye against the approved palette, not measured),
+screen-reader announcement order, and reduced-motion behaviour beyond the suite's
+`reducedMotion: "reduce"` render — these need a human/AT pass and are listed as unverified.
