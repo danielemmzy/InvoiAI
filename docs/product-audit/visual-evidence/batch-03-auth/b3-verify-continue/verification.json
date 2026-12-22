@@ -4,14 +4,25 @@
   "state": "Email verification — continue after success",
   "route": "/verify-email?email=elena.vance%40acmecorp.com",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-22T19:07:42.073Z",
+  "generated_at": "2026-12-22T20:22:57.852Z",
+  "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
+  "source_identity": {
+    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "branch": "feat/batch3-freepi1-auth-account",
+    "dirty": false,
+    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+  },
   "reference": {
     "screen_id": "7605978ee2a14e4da6ceeacebc462be6",
     "html": "../stitch-recovery/screens/7605978ee2a14e4da6ceeacebc462be6/7605978ee2a14e4da6ceeacebc462be6.html",
-    "image": "../stitch-recovery/screens/7605978ee2a14e4da6ceeacebc462be6/7605978ee2a14e4da6ceeacebc462be6.png"
+    "image": "../stitch-recovery/screens/7605978ee2a14e4da6ceeacebc462be6/7605978ee2a14e4da6ceeacebc462be6.png",
+    "image_sha256": "8614bd45e93741bdb51e53a362c78f1bca80117f3e3ad5c78304bdf777a34653",
+    "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-verify-continue/01-native-reference.png",
+    "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
+  "application_capture_sha256": "74dd6235b16c7139ce3e18e2b22d4b66a053a7c2cd11fc23cc1710157da1492d",
   "capture": {
-    "base": "http://127.0.0.1:3171",
+    "base": "http://127.0.0.1:3172",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -29,8 +40,9 @@
       "height": 2048
     }
   },
-  "reference_render_validation": {
-    "shipped_image": {
+  "reference_render_diagnostic": {
+    "role": "diagnostic only — the HTML render never contributes to the measured identity result",
+    "exported_png": {
       "file": "7605978ee2a14e4da6ceeacebc462be6.png",
       "width": 2560,
       "height": 2048
@@ -44,7 +56,10 @@
     "differ_percentage": 0.516
   },
   "metrics": {
-    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
+    "identity_requirement": "100% identical decoded pixels, zero differing pixels, zero unmatched pixels",
+    "exact_identity_met": false,
+    "comparable": true,
     "reference_width": 2560,
     "reference_height": 2048,
     "application_width": 2560,
@@ -54,41 +69,41 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 5132211,
-    "identical_percentage": 97.889,
-    "differing_pixel_count": 110669,
-    "differing_percentage": 2.111,
-    "mean_absolute_channel_difference": 1.445,
-    "pixels_over_threshold_8": 86798,
-    "pixels_over_threshold_16": 67691,
-    "pixels_over_threshold_32": 60310,
+    "identical_pixel_count": 5114905,
+    "identical_percentage": 97.559,
+    "differing_pixel_count": 127975,
+    "differing_percentage": 2.441,
+    "mean_absolute_channel_difference": 2.007,
+    "pixels_over_threshold_8": 101503,
+    "pixels_over_threshold_16": 93702,
+    "pixels_over_threshold_32": 86575,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
-        "y_from": 1026,
-        "y_to": 1197,
-        "mean_max_channel_difference": 8.87
-      },
-      {
         "y_from": 1197,
         "y_to": 1368,
-        "mean_max_channel_difference": 5.9
+        "mean_max_channel_difference": 19.96
       },
       {
-        "y_from": 855,
-        "y_to": 1026,
-        "mean_max_channel_difference": 2.77
+        "y_from": 1026,
+        "y_to": 1197,
+        "mean_max_channel_difference": 5.74
       },
       {
         "y_from": 513,
         "y_to": 684,
-        "mean_max_channel_difference": 2.46
+        "mean_max_channel_difference": 4.51
       },
       {
         "y_from": 1368,
         "y_to": 1539,
-        "mean_max_channel_difference": 1.83
+        "mean_max_channel_difference": 2.19
+      },
+      {
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 1.46
       }
     ],
     "metric_definitions": {
@@ -144,9 +159,9 @@
         "name": "card",
         "found": true,
         "x": 420,
-        "y": 360,
+        "y": 350,
         "width": 440,
-        "height": 336,
+        "height": 356,
         "padding": "32px",
         "background": "rgb(255, 255, 255)",
         "fontSize": "16px",
@@ -157,7 +172,7 @@
         "name": "title",
         "found": true,
         "x": 567.67,
-        "y": 507,
+        "y": 497,
         "width": 144.64,
         "height": 32,
         "padding": "0px",
@@ -172,9 +187,9 @@
         "name": "card",
         "matched": true,
         "dx": 0,
-        "dy": 8.75,
+        "dy": -1.25,
         "dwidth": 0,
-        "dheight": -5.5,
+        "dheight": 14.5,
         "padding": {
           "reference": "32px",
           "application": "32px"
@@ -189,7 +204,7 @@
         "name": "title",
         "matched": true,
         "dx": 114.67,
-        "dy": 8.75,
+        "dy": -1.25,
         "dwidth": -229.36,
         "dheight": 0,
         "padding": {
@@ -216,9 +231,9 @@
     "main_count": 1
   },
   "artifacts": [
-    "01-stitch-original.png",
-    "01-stitch-original.fullpage.png",
+    "01-native-reference.png",
     "02-before.png",
+    "07-diagnostic-html-render.png",
     "03-implemented.png",
     "03-implemented.fullpage.png",
     "04-overlay.png",

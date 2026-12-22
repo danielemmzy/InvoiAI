@@ -4,15 +4,26 @@
   "state": "AP rules, approval limits & governance",
   "route": "/dashboard/settings/ap-rules",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T19:11:56.923Z",
+  "generated_at": "2026-12-22T20:26:41.172Z",
+  "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
+  "source_identity": {
+    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "branch": "feat/batch3-freepi1-auth-account",
+    "dirty": false,
+    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+  },
   "reference": {
     "screen_id": "58dc1bc158f8454c991e0c8b65f30099",
     "html": "../stitch-recovery/screens/58dc1bc158f8454c991e0c8b65f30099/58dc1bc158f8454c991e0c8b65f30099.html",
-    "image": "../stitch-recovery/screens/58dc1bc158f8454c991e0c8b65f30099/58dc1bc158f8454c991e0c8b65f30099.png"
+    "image": "../stitch-recovery/screens/58dc1bc158f8454c991e0c8b65f30099/58dc1bc158f8454c991e0c8b65f30099.png",
+    "image_sha256": "de37372d176168cfe88e5e46284f60fa7b75d533eab21ebee0dc1f1737dd08e2",
+    "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/ap-rules-governance/01-native-reference.png",
+    "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
+  "application_capture_sha256": "27e84c20c6fd0b7ac7206ace7af35f9e515f2f64551a6caa86092ac7eaff2559",
   "capture": {
-    "base": "http://127.0.0.1:3171",
-    "viewport_css": "1280x1024",
+    "base": "http://127.0.0.1:3172",
+    "viewport_css": "1280x2839",
     "device_scale_factor": 2,
     "locale": "en-GB",
     "timezone": "Europe/London",
@@ -22,15 +33,16 @@
     "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
     "reference_image_dimensions": {
       "width": 2560,
-      "height": 2048
+      "height": 5678
     },
     "application_image_dimensions": {
       "width": 2560,
-      "height": 2048
+      "height": 5678
     }
   },
-  "reference_render_validation": {
-    "shipped_image": {
+  "reference_render_diagnostic": {
+    "role": "diagnostic only — the HTML render never contributes to the measured identity result",
+    "exported_png": {
       "file": "58dc1bc158f8454c991e0c8b65f30099.png",
       "width": 2560,
       "height": 5678
@@ -44,51 +56,54 @@
     "differ_percentage": 32.315
   },
   "metrics": {
-    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
+    "identity_requirement": "100% identical decoded pixels, zero differing pixels, zero unmatched pixels",
+    "exact_identity_met": false,
+    "comparable": true,
     "reference_width": 2560,
-    "reference_height": 2048,
+    "reference_height": 5678,
     "application_width": 2560,
-    "application_height": 2048,
+    "application_height": 5678,
     "dimension_mismatch": {
       "width": false,
       "height": false
     },
-    "compared_pixel_count": 5242880,
-    "identical_pixel_count": 1341162,
-    "identical_percentage": 25.581,
-    "differing_pixel_count": 3901718,
-    "differing_percentage": 74.419,
-    "mean_absolute_channel_difference": 52.495,
-    "pixels_over_threshold_8": 2860621,
-    "pixels_over_threshold_16": 1653360,
-    "pixels_over_threshold_32": 1422553,
+    "compared_pixel_count": 14535680,
+    "identical_pixel_count": 5816815,
+    "identical_percentage": 40.017,
+    "differing_pixel_count": 8718865,
+    "differing_percentage": 59.983,
+    "mean_absolute_channel_difference": 49.472,
+    "pixels_over_threshold_8": 6003284,
+    "pixels_over_threshold_16": 3881819,
+    "pixels_over_threshold_32": 3615027,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
-        "y_from": 171,
-        "y_to": 342,
-        "mean_max_channel_difference": 71.53
+        "y_from": 473,
+        "y_to": 946,
+        "mean_max_channel_difference": 63.53
       },
       {
-        "y_from": 513,
-        "y_to": 684,
-        "mean_max_channel_difference": 70.96
+        "y_from": 946,
+        "y_to": 1419,
+        "mean_max_channel_difference": 61.49
       },
       {
-        "y_from": 1710,
-        "y_to": 1881,
-        "mean_max_channel_difference": 66.08
+        "y_from": 1419,
+        "y_to": 1892,
+        "mean_max_channel_difference": 60.91
       },
       {
-        "y_from": 1539,
-        "y_to": 1710,
-        "mean_max_channel_difference": 66
+        "y_from": 0,
+        "y_to": 473,
+        "mean_max_channel_difference": 60.86
       },
       {
-        "y_from": 684,
-        "y_to": 855,
-        "mean_max_channel_difference": 64.24
+        "y_from": 2365,
+        "y_to": 2838,
+        "mean_max_channel_difference": 58.45
       }
     ],
     "metric_definitions": {
@@ -107,18 +122,18 @@
   "page": {
     "url": "/dashboard/settings/ap-rules",
     "doc_width": 1280,
-    "doc_height": 2575,
+    "doc_height": 2951,
     "viewport_width": 1280,
-    "viewport_height": 1024,
+    "viewport_height": 2839,
     "has_horizontal_overflow": false,
     "heading": "AP Rules, Approval Limits & Governance",
     "shell_count": 2,
     "main_count": 1
   },
   "artifacts": [
-    "01-stitch-original.png",
-    "01-stitch-original.fullpage.png",
+    "01-native-reference.png",
     "02-before.png",
+    "07-diagnostic-html-render.png",
     "03-implemented.png",
     "03-implemented.fullpage.png",
     "04-overlay.png",

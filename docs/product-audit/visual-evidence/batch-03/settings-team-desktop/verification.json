@@ -4,14 +4,25 @@
   "state": "General settings — team & access summary",
   "route": "/dashboard/settings/organization?section=team",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T19:11:20.357Z",
+  "generated_at": "2026-12-22T20:23:50.653Z",
+  "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
+  "source_identity": {
+    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "branch": "feat/batch3-freepi1-auth-account",
+    "dirty": false,
+    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+  },
   "reference": {
     "screen_id": "9cf189f4c0ab41b39d08da1cfaa32fec",
     "html": "../stitch-recovery/screens/9cf189f4c0ab41b39d08da1cfaa32fec/9cf189f4c0ab41b39d08da1cfaa32fec.html",
-    "image": "../stitch-recovery/screens/9cf189f4c0ab41b39d08da1cfaa32fec/9cf189f4c0ab41b39d08da1cfaa32fec.png"
+    "image": "../stitch-recovery/screens/9cf189f4c0ab41b39d08da1cfaa32fec/9cf189f4c0ab41b39d08da1cfaa32fec.png",
+    "image_sha256": "91d6c16ba33670f0a703b2c32dafcd8947311dafa1c65294d5f60d435a09e984",
+    "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/settings-team-desktop/01-native-reference.png",
+    "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
+  "application_capture_sha256": "ba18bf52d7d6b30b027951dff821add795c8223e0926357df1f3bc9b13484b4f",
   "capture": {
-    "base": "http://127.0.0.1:3171",
+    "base": "http://127.0.0.1:3172",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -29,8 +40,9 @@
       "height": 2048
     }
   },
-  "reference_render_validation": {
-    "shipped_image": {
+  "reference_render_diagnostic": {
+    "role": "diagnostic only — the HTML render never contributes to the measured identity result",
+    "exported_png": {
       "file": "9cf189f4c0ab41b39d08da1cfaa32fec.png",
       "width": 2560,
       "height": 2048
@@ -44,7 +56,10 @@
     "differ_percentage": 2.668
   },
   "metrics": {
-    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
+    "identity_requirement": "100% identical decoded pixels, zero differing pixels, zero unmatched pixels",
+    "exact_identity_met": false,
+    "comparable": true,
     "reference_width": 2560,
     "reference_height": 2048,
     "application_width": 2560,
@@ -54,41 +69,41 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 3141886,
-    "identical_percentage": 59.927,
-    "differing_pixel_count": 2100994,
-    "differing_percentage": 40.073,
-    "mean_absolute_channel_difference": 46.664,
-    "pixels_over_threshold_8": 1602747,
-    "pixels_over_threshold_16": 1375257,
-    "pixels_over_threshold_32": 1306924,
+    "identical_pixel_count": 3158331,
+    "identical_percentage": 60.24,
+    "differing_pixel_count": 2084549,
+    "differing_percentage": 39.76,
+    "mean_absolute_channel_difference": 46.607,
+    "pixels_over_threshold_8": 1586562,
+    "pixels_over_threshold_16": 1359371,
+    "pixels_over_threshold_32": 1292106,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 513,
         "y_to": 684,
-        "mean_max_channel_difference": 76.3
-      },
-      {
-        "y_from": 1197,
-        "y_to": 1368,
-        "mean_max_channel_difference": 56.88
+        "mean_max_channel_difference": 75.59
       },
       {
         "y_from": 342,
         "y_to": 513,
-        "mean_max_channel_difference": 56.83
+        "mean_max_channel_difference": 56.55
+      },
+      {
+        "y_from": 1197,
+        "y_to": 1368,
+        "mean_max_channel_difference": 56.09
       },
       {
         "y_from": 855,
         "y_to": 1026,
-        "mean_max_channel_difference": 54.86
+        "mean_max_channel_difference": 54.4
       },
       {
         "y_from": 1026,
         "y_to": 1197,
-        "mean_max_channel_difference": 54.3
+        "mean_max_channel_difference": 53.6
       }
     ],
     "metric_definitions": {
@@ -116,9 +131,9 @@
     "main_count": 1
   },
   "artifacts": [
-    "01-stitch-original.png",
-    "01-stitch-original.fullpage.png",
+    "01-native-reference.png",
     "02-before.png",
+    "07-diagnostic-html-render.png",
     "03-implemented.png",
     "03-implemented.fullpage.png",
     "04-overlay.png",

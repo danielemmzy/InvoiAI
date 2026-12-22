@@ -4,15 +4,26 @@
   "state": "Workspace members & RBAC",
   "route": "/dashboard/settings/organization-access",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T19:11:33.012Z",
+  "generated_at": "2026-12-22T20:25:41.570Z",
+  "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
+  "source_identity": {
+    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "branch": "feat/batch3-freepi1-auth-account",
+    "dirty": false,
+    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+  },
   "reference": {
     "screen_id": "3a22831e0e214e31a4c39beb1e29bc9e",
     "html": "../stitch-recovery/screens/3a22831e0e214e31a4c39beb1e29bc9e/3a22831e0e214e31a4c39beb1e29bc9e.html",
-    "image": "../stitch-recovery/screens/3a22831e0e214e31a4c39beb1e29bc9e/3a22831e0e214e31a4c39beb1e29bc9e.png"
+    "image": "../stitch-recovery/screens/3a22831e0e214e31a4c39beb1e29bc9e/3a22831e0e214e31a4c39beb1e29bc9e.png",
+    "image_sha256": "13ee6b3889fcfe7e19d05eef2e69f4265d896de5e392f599be756470425acced",
+    "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/team-members-rbac/01-native-reference.png",
+    "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
+  "application_capture_sha256": "860f313f41647a0e4dd953e529a9b928b6547905a445dcc04b10c563cd9faecb",
   "capture": {
-    "base": "http://127.0.0.1:3171",
-    "viewport_css": "1280x1024",
+    "base": "http://127.0.0.1:3172",
+    "viewport_css": "1280x2015",
     "device_scale_factor": 2,
     "locale": "en-GB",
     "timezone": "Europe/London",
@@ -22,15 +33,16 @@
     "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
     "reference_image_dimensions": {
       "width": 2560,
-      "height": 2048
+      "height": 4030
     },
     "application_image_dimensions": {
       "width": 2560,
-      "height": 2048
+      "height": 4030
     }
   },
-  "reference_render_validation": {
-    "shipped_image": {
+  "reference_render_diagnostic": {
+    "role": "diagnostic only — the HTML render never contributes to the measured identity result",
+    "exported_png": {
       "file": "3a22831e0e214e31a4c39beb1e29bc9e.png",
       "width": 2560,
       "height": 4030
@@ -44,51 +56,54 @@
     "differ_percentage": 29.929
   },
   "metrics": {
-    "scope": "full viewport frame at native dimensions; reference and application captured at the frame's CSS viewport and device scale factor, neither image resized",
+    "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
+    "identity_requirement": "100% identical decoded pixels, zero differing pixels, zero unmatched pixels",
+    "exact_identity_met": false,
+    "comparable": true,
     "reference_width": 2560,
-    "reference_height": 2048,
+    "reference_height": 4030,
     "application_width": 2560,
-    "application_height": 2048,
+    "application_height": 4030,
     "dimension_mismatch": {
       "width": false,
       "height": false
     },
-    "compared_pixel_count": 5242880,
-    "identical_pixel_count": 1888237,
-    "identical_percentage": 36.015,
-    "differing_pixel_count": 3354643,
-    "differing_percentage": 63.985,
-    "mean_absolute_channel_difference": 52.242,
-    "pixels_over_threshold_8": 2301220,
-    "pixels_over_threshold_16": 1739223,
-    "pixels_over_threshold_32": 1481376,
+    "compared_pixel_count": 10316800,
+    "identical_pixel_count": 4093545,
+    "identical_percentage": 39.678,
+    "differing_pixel_count": 6223255,
+    "differing_percentage": 60.322,
+    "mean_absolute_channel_difference": 49.004,
+    "pixels_over_threshold_8": 3753557,
+    "pixels_over_threshold_16": 2902345,
+    "pixels_over_threshold_32": 2617397,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
-        "y_from": 171,
-        "y_to": 342,
-        "mean_max_channel_difference": 72.12
+        "y_from": 1008,
+        "y_to": 1344,
+        "mean_max_channel_difference": 62.55
       },
       {
-        "y_from": 855,
-        "y_to": 1026,
-        "mean_max_channel_difference": 69.02
+        "y_from": 1344,
+        "y_to": 1680,
+        "mean_max_channel_difference": 62.11
       },
       {
-        "y_from": 1368,
-        "y_to": 1539,
-        "mean_max_channel_difference": 64.2
+        "y_from": 672,
+        "y_to": 1008,
+        "mean_max_channel_difference": 61.14
       },
       {
-        "y_from": 684,
-        "y_to": 855,
-        "mean_max_channel_difference": 63.52
+        "y_from": 1680,
+        "y_to": 2016,
+        "mean_max_channel_difference": 60.18
       },
       {
-        "y_from": 342,
-        "y_to": 513,
-        "mean_max_channel_difference": 63.02
+        "y_from": 336,
+        "y_to": 672,
+        "mean_max_channel_difference": 57.13
       }
     ],
     "metric_definitions": {
@@ -107,18 +122,18 @@
   "page": {
     "url": "/dashboard/settings/organization-access",
     "doc_width": 1280,
-    "doc_height": 1382,
+    "doc_height": 2127,
     "viewport_width": 1280,
-    "viewport_height": 1024,
+    "viewport_height": 2015,
     "has_horizontal_overflow": false,
     "heading": "Team, Access & Approval Groups",
     "shell_count": 2,
     "main_count": 1
   },
   "artifacts": [
-    "01-stitch-original.png",
-    "01-stitch-original.fullpage.png",
+    "01-native-reference.png",
     "02-before.png",
+    "07-diagnostic-html-render.png",
     "03-implemented.png",
     "03-implemented.fullpage.png",
     "04-overlay.png",

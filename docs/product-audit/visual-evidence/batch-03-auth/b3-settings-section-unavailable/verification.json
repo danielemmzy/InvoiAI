@@ -1,0 +1,144 @@
+{
+  "slug": "b3-settings-section-unavailable",
+  "family": "Authentication (Batch 3)",
+  "state": "Settings — section unavailable",
+  "route": "/dashboard/settings/organization?section=general",
+  "batch": "batch-03-auth",
+  "generated_at": "2026-12-22T20:23:19.775Z",
+  "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
+  "source_identity": {
+    "sha": "7dc6e822e81e4892d2c85c2a2fc84058d2e22bd7",
+    "branch": "feat/batch3-freepi1-auth-account",
+    "dirty": false,
+    "build_id": "weUAL-CO3DMmLWGaCeBBx"
+  },
+  "reference": {
+    "screen_id": "a113ef42faf946169349489b5295def5",
+    "html": "../stitch-recovery/screens/a113ef42faf946169349489b5295def5/a113ef42faf946169349489b5295def5.html",
+    "image": "../stitch-recovery/screens/a113ef42faf946169349489b5295def5/a113ef42faf946169349489b5295def5.png",
+    "image_sha256": "f53481b0743f3582c04f6cef1ab5877137631a209dd4b07440299c0df9cad7b6",
+    "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-settings-section-unavailable/01-native-reference.png",
+    "measured_against": "the exported native PNG, decoded and compared one-to-one"
+  },
+  "application_capture_sha256": "e9620abfca200ba2d32b3155b0a7b0f2701b84e91f047e51f8b209f721656dfe",
+  "capture": {
+    "base": "http://127.0.0.1:3172",
+    "viewport_css": "1280x1024",
+    "device_scale_factor": 2,
+    "locale": "en-GB",
+    "timezone": "Europe/London",
+    "reduced_motion": "reduce",
+    "color_scheme": "light",
+    "fonts": "waited for document.fonts.ready",
+    "data_source": "deterministic fixtures intercepted at /api/bff/** inside the Playwright context",
+    "reference_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    },
+    "application_image_dimensions": {
+      "width": 2560,
+      "height": 2048
+    }
+  },
+  "reference_render_diagnostic": {
+    "role": "diagnostic only — the HTML render never contributes to the measured identity result",
+    "exported_png": {
+      "file": "a113ef42faf946169349489b5295def5.png",
+      "width": 2560,
+      "height": 2048
+    },
+    "html_render": {
+      "file": "a113ef42faf946169349489b5295def5.html",
+      "width": 2560,
+      "height": 2048
+    },
+    "mean_absolute_channel_difference": 0.18,
+    "differ_percentage": 1.071
+  },
+  "metrics": {
+    "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
+    "identity_requirement": "100% identical decoded pixels, zero differing pixels, zero unmatched pixels",
+    "exact_identity_met": false,
+    "comparable": true,
+    "reference_width": 2560,
+    "reference_height": 2048,
+    "application_width": 2560,
+    "application_height": 2048,
+    "dimension_mismatch": {
+      "width": false,
+      "height": false
+    },
+    "compared_pixel_count": 5242880,
+    "identical_pixel_count": 2688464,
+    "identical_percentage": 51.278,
+    "differing_pixel_count": 2554416,
+    "differing_percentage": 48.722,
+    "mean_absolute_channel_difference": 42.718,
+    "pixels_over_threshold_8": 1358951,
+    "pixels_over_threshold_16": 1110918,
+    "pixels_over_threshold_32": 1075520,
+    "unmatched_reference_pixels": 0,
+    "unmatched_application_pixels": 0,
+    "worst_bands": [
+      {
+        "y_from": 855,
+        "y_to": 1026,
+        "mean_max_channel_difference": 57.74
+      },
+      {
+        "y_from": 513,
+        "y_to": 684,
+        "mean_max_channel_difference": 57.14
+      },
+      {
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 54.85
+      },
+      {
+        "y_from": 684,
+        "y_to": 855,
+        "mean_max_channel_difference": 52.37
+      },
+      {
+        "y_from": 171,
+        "y_to": 342,
+        "mean_max_channel_difference": 47.77
+      }
+    ],
+    "metric_definitions": {
+      "identical": "max channel |Δ| == 0 for the pixel",
+      "differing": "max channel |Δ| > 0 for the pixel",
+      "threshold_n": "pixels where max channel |Δ| > n",
+      "mean_absolute_channel_difference": "mean |Δ| over every channel of every compared pixel (0-255)"
+    }
+  },
+  "geometry": {
+    "pairs": [],
+    "reference": [],
+    "application": [],
+    "deltas": []
+  },
+  "page": {
+    "url": "/dashboard/settings/organization?section=general",
+    "doc_width": 1280,
+    "doc_height": 1136,
+    "viewport_width": 1280,
+    "viewport_height": 1024,
+    "has_horizontal_overflow": false,
+    "heading": "General Settings",
+    "shell_count": 2,
+    "main_count": 1
+  },
+  "artifacts": [
+    "01-native-reference.png",
+    "02-before.png",
+    "07-diagnostic-html-render.png",
+    "03-implemented.png",
+    "03-implemented.fullpage.png",
+    "04-overlay.png",
+    "05-pixel-difference.png",
+    "06-side-by-side.png",
+    "verification.json"
+  ]
+}

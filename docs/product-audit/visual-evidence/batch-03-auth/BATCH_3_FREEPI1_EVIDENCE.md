@@ -1,284 +1,246 @@
-# Batch 3 — FreePi 1 implementation evidence
+# Batch 3 — FreePi 1 implementation evidence (round 2)
 
-**Status:** implementation complete for the dependency-ready Batch 3 surfaces listed below.
-**No acceptance is claimed.** Visual acceptance, functional acceptance and release acceptance are
-independent decisions for Kevin-Developer or the Lead Architect.
+**Status:** dependency-ready Batch 3 work implemented and measured. **No acceptance is claimed.**
+Exact-pixel acceptance is **not met** on any frame in this package — the measured residual and its
+cause are reported in §3.
 
-Read this with:
+Read with:
 
-- `docs/product-audit/BATCH_3_INVENTORY.md` — assigned scope, approved frame mappings.
-- `docs/product-audit/MISSING_DESIGN_REGISTER.md` — the register this batch updates.
-- `docs/product-audit/visual-evidence/batch-03-auth/<frame>/verification.json` — per-frame evidence.
-- `docs/product-audit/visual-evidence/batch-03/<family>/<frame>/verification.json` — re-verification of
-  the Batch 3 families that were already implemented before this batch.
+- `docs/product-audit/BATCH_3_INVENTORY.md` — assigned scope and approved frame mappings.
+- `docs/product-audit/MISSING_DESIGN_REGISTER.md` — rulings, gaps and category assignments.
+- `docs/product-audit/visual-evidence/batch-03-auth/<frame>/verification.json` — per-frame receipt.
+- `docs/product-audit/visual-evidence/batch-03/<family>/<frame>/verification.json` — re-measurement of
+  the Batch 3 families implemented before this round.
+- `docs/product-audit/visual-evidence/batch-03-mobile/capture-manifest.json` — structural mobile
+  captures (no approved phone frames exist for these families).
 
 ## 1. Candidate identity
 
 | Item | Value |
 |---|---|
-| Worktree | `/home/developer/invoiai-batch3-freepi1` (isolated Batch 3 lane) |
+| Worktree | `/home/developer/invoiai-batch3-freepi1` |
 | Branch | `feat/batch3-freepi1-auth-account` |
-| Base foundation | `e05fe72` (frozen Batch 2 closure evidence over implementation `2b5ec85`) |
-| Combined candidate | **not touched** — `feat/design-batch-1-canonical-shell` at `e05fe72` is unchanged |
-| Implementation SHA | `67240b8995d5e7eb4fdee592eb30ba9c26be1fc7` |
-| Build id | `tqZgJ0O3y_p4_0Qk00i9d` (`.next/BUILD_ID` of the build that produced every capture in this package) |
-| Published remote | `origin/feat/batch3-freepi1-auth-account` at the same SHA |
-| Tree state at capture | clean; no source file changed after the build that produced the captures |
+| Implementation SHA (captured build) | `7dc6e82` |
+| Build id (captured artefact) | `weUAL-CO3DMmLWGaCeBBx` |
+| Tree at capture | clean — `source_identity.dirty === false` in all 43 frames |
+| Base foundation | `e05fe72`; the combined candidate (`feat/design-batch-1-canonical-shell`) is untouched |
+| Receipts | 43 frame receipts + 10 mobile structural captures, all bound to the SHA/build above |
 
-## 2. Scope accounting (counting units stated)
+## 2. Measurement method (changed this round)
 
-Assigned Batch 3 concepts in `BATCH_3_INVENTORY.md`: **20 rows**. Counting units used below are
-*blessed frames* (approved Stitch exports), not routes and not screens: one route can carry many
-approved state frames.
+`frontend/tests/visual/frame-compare.mjs` now measures **application pixels against the immutable
+exported native PNG**:
 
-| Area | Approved frames assigned | Implemented before this batch | Newly implemented this batch | Frame conflicts registered |
-|---|---|---|---|---|
-| Password reset (`/reset-password`) | 9 | 0 (page existed, no frame conformance) | 9 | 4 (mutually inconsistent generations, §6) |
-| Email verification (`/verify-email`) | 10 | 0 (page existed, no frame conformance) | 10 | 5 (mutually inconsistent generations, §6) |
-| Sign in / sign up / MFA | 10 | 10 | 0 | — (unchanged, preserved) |
-| Account, organization, team, permissions settings | 16 | 16 | 0 | — (re-verified, §7) |
-| AP rules & governance | 6 | 6 | 0 | — |
-| Chart of accounts | 3 | 3 | 0 | 1 (`B5-SET-06`, not in export) |
-| Billing & usage | 13 | 13 | 0 | — |
-| ERP integrations | 4 | 4 | 0 | — |
-| Workspace switcher | 1 | 1 | 0 | — |
-| Onboarding | 0 usable | 0 | 0 | `B5-ONB-01` (Product Owner must supply per-step frames) |
-| Customer analytics | 0 | 0 | 0 | `B1-NAV-01` |
-| Landing / pricing | 0 | 0 | 0 | `B6-PUB-01`, `B6-PUB-02` |
+1. the exported reference PNG is copied into the receipt directory byte-for-byte
+   (`01-native-reference.png`) and hashed (`reference.image_sha256`);
+2. the application is captured at the frame's CSS viewport and device scale factor, with
+   deterministic fixtures intercepted at `/api/bff/**`; when the export is a taller full-page
+   capture, the application is captured at the export's own CSS height so both sides land on the
+   same native grid;
+3. decoded pixels are compared one-to-one. Nothing is resized, stretched, cropped, masked or
+   interpolated; a remaining size difference is reported as `dimension_mismatch` and the frame is
+   marked `comparable: false` rather than forced to fit;
+4. the capture is hashed (`application_capture_sha256`) and the receipt is bound to
+   `git rev-parse HEAD` and `.next/BUILD_ID` (`source_identity`);
+5. the approved HTML is still rendered, but **only as a diagnostic**
+   (`07-diagnostic-html-render.png`, `reference_render_diagnostic`). It never contributes to the
+   measured identity result.
 
-**Totals:** 19 approved frames newly implemented (all desktop 1280×1024 @2×, matching the native
-2560×2048 exports), 19 captured, 19 compared at native dimensions, 0 dimension mismatches,
-0 horizontal overflow, 0 clipped content. 53 further approved frames belonging to already
-implemented Batch 3 families were re-captured and re-compared against the same candidate (§7).
+`exact_identity_met` is true only when the dimensions match and the differing-pixel count is exactly
+zero. No tolerance band is applied and no perceptual metric is mapped onto the identity result.
 
-## 3. Frame-by-frame evidence index — authentication family
-| Frame | Approved state | Ref | Native dims ref/app | Identical px % | Differing px | Mean \|Δ\| | Δ>32 px | Ref-render parity | Overflow |
-|---|---|---|---|---|---|---|---|---|---|
-| `b3-reset-default` | Password reset — default form | `5300b47d` | 2560x2048 / 2560x2048 | 99.354 | 33877 | 0.242 | 10197 | 0.2 | no |
-| `b3-reset-expired-token` | Password reset — expired token | `9f8d1491` | 2560x2048 / 2560x2048 | 97.994 | 105193 | 1.501 | 65869 | 0.197 | no |
-| `b3-reset-invalid-token` | Password reset — invalid token | `a68834fd` | 2560x2048 / 2560x2048 | 98.328 | 87646 | 1.111 | 50358 | 0.222 | no |
-| `b3-reset-mismatch` | Password reset — password mismatch | `51997d90` | 2560x2048 / 2560x2048 | 94.714 | 277122 | 5.037 | 199756 | 0.588 | no |
-| `b3-reset-request-failed` | Password reset — request failed | `6aebdefe` | 2560x2048 / 2560x2048 | 90.22 | 512756 | 4.86 | 191162 | 0.404 | no |
-| `b3-reset-requirements` | Password reset — requirements visible | `9e7c9318` | 2560x2048 / 2560x2048 | 92.43 | 396892 | 3.727 | 164106 | 0.318 | no |
-| `b3-reset-submitting` | Password reset — submitting | `fa28375d` | 2560x2048 / 2560x2048 | 90.043 | 522053 | 3.619 | 149395 | 0.254 | no |
-| `b3-reset-success` | Password reset — successful | `b7beefd5` | 2560x2048 / 2560x2048 | 98.391 | 84375 | 1.048 | 49297 | 0.367 | no |
-| `b3-reset-validation` | Password reset — validation errors | `a8760b11` | 2560x2048 / 2560x2048 | 93.915 | 319047 | 5.345 | 218816 | 0.498 | no |
-| `b3-verify-continue` | Email verification — continue after success | `7605978e` | 2560x2048 / 2560x2048 | 97.889 | 110669 | 1.445 | 60310 | 0.262 | no |
-| `b3-verify-default` | Email verification — default code entry | `527742fd` | 2560x2048 / 2560x2048 | 94.052 | 311836 | 3.232 | 135807 | 0.155 | no |
-| `b3-verify-expired-code` | Email verification — expired code | `07dc82ce` | 2560x2048 / 2560x2048 | 90.42 | 502272 | 4.02 | 162999 | 0.358 | no |
-| `b3-verify-failed` | Email verification — verification failed | `37d274a4` | 2560x2048 / 2560x2048 | 91.947 | 422223 | 4.98 | 193145 | 0.282 | no |
-| `b3-verify-in-progress` | Email verification — verification in progress | `a28548d3` | 2560x2048 / 2560x2048 | 92.383 | 399341 | 3.163 | 136085 | 0.335 | no |
-| `b3-verify-invalid-code` | Email verification — invalid code | `2ce1ebd9` | 2560x2048 / 2560x2048 | 90.96 | 473966 | 5.938 | 238374 | 0.379 | no |
-| `b3-verify-resend-progress` | Email verification — resend in progress | `2b135151` | 2560x2048 / 2560x2048 | 95.402 | 241082 | 3.043 | 137763 | 0.314 | no |
-| `b3-verify-resend-rate-limit` | Email verification — resend rate limit | `294fbf8f` | 2560x2048 / 2560x2048 | 87.765 | 641451 | 4.66 | 185583 | 0.426 | no |
-| `b3-verify-resend-success` | Email verification — resend successful | `6b30629e` | 2560x2048 / 2560x2048 | 90.938 | 475102 | 3.458 | 143271 | 0.481 | no |
-| `b3-verify-success` | Email verification — successful | `083a96a1` | 2560x2048 / 2560x2048 | 96.672 | 174470 | 1.932 | 69192 | 0.193 | no |
+## 3. Authentication family and settings states — frame by frame
 
-19 frames.
+| Frame | Approved state | Ref | Native dims ref/app | Identical px % | Differing px | Mean \|Δ\| | Δ>32 px | Exact identity | Diagnostic render parity | Overflow |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `b3-reset-default` | Password reset — default form | `5300b47d` | 2560x2048 / 2560x2048 | 99.378 | 32600 | 0.085 | 11298 | not met | 0.2 | no |
+| `b3-reset-expired-token` | Password reset — expired token | `9f8d1491` | 2560x2048 / 2560x2048 | 98.077 | 100804 | 1.468 | 63710 | not met | 0.197 | no |
+| `b3-reset-invalid-token` | Password reset — invalid token | `a68834fd` | 2560x2048 / 2560x2048 | 98.377 | 85079 | 1.065 | 49171 | not met | 0.222 | no |
+| `b3-reset-mismatch` | Password reset — password mismatch | `51997d90` | 2560x2048 / 2560x2048 | 94.779 | 273709 | 5.083 | 199443 | not met | 0.588 | no |
+| `b3-reset-request-failed` | Password reset — request failed | `6aebdefe` | 2560x2048 / 2560x2048 | 90.219 | 512821 | 4.864 | 188977 | not met | 0.404 | no |
+| `b3-reset-requirements` | Password reset — requirements visible | `9e7c9318` | 2560x2048 / 2560x2048 | 92.451 | 395811 | 3.742 | 163377 | not met | 0.318 | no |
+| `b3-reset-submitting` | Password reset — submitting | `fa28375d` | 2560x2048 / 2560x2048 | 90.422 | 502153 | 3.644 | 148435 | not met | 0.254 | no |
+| `b3-reset-success` | Password reset — successful | `b7beefd5` | 2560x2048 / 2560x2048 | 98.47 | 80217 | 0.994 | 46805 | not met | 0.367 | no |
+| `b3-reset-validation` | Password reset — validation errors | `a8760b11` | 2560x2048 / 2560x2048 | 93.499 | 340819 | 5.415 | 218342 | not met | 0.498 | no |
+| `b3-settings-access-restricted` | Settings — permission / access restricted | `880952b2` | 2560x2048 / 2560x2048 | 62.883 | 1945974 | 42.514 | 1088520 | not met | 0.392 | no |
+| `b3-settings-section-unavailable` | Settings — section unavailable | `a113ef42` | 2560x2048 / 2560x2048 | 51.278 | 2554416 | 42.718 | 1075520 | not met | 0.18 | no |
+| `b3-verify-continue` | Email verification — continue after success | `7605978e` | 2560x2048 / 2560x2048 | 97.559 | 127975 | 2.007 | 86575 | not met | 0.262 | no |
+| `b3-verify-default` | Email verification — default code entry | `527742fd` | 2560x2048 / 2560x2048 | 94.115 | 308545 | 3.214 | 133479 | not met | 0.155 | no |
+| `b3-verify-expired-code` | Email verification — expired code | `07dc82ce` | 2560x2048 / 2560x2048 | 91.158 | 463554 | 3.222 | 127700 | not met | 0.365 | no |
+| `b3-verify-failed` | Email verification — verification failed | `37d274a4` | 2560x2048 / 2560x2048 | 92.026 | 418084 | 4.955 | 189698 | not met | 0.282 | no |
+| `b3-verify-in-progress` | Email verification — verification in progress | `a28548d3` | 2560x2048 / 2560x2048 | 92.891 | 372740 | 3.14 | 133006 | not met | 0.336 | no |
+| `b3-verify-invalid-code` | Email verification — invalid code | `2ce1ebd9` | 2560x2048 / 2560x2048 | 91.802 | 429820 | 5.363 | 211792 | not met | 0.379 | no |
+| `b3-verify-resend-progress` | Email verification — resend in progress | `2b135151` | 2560x2048 / 2560x2048 | 95.508 | 235535 | 2.97 | 134099 | not met | 0.315 | no |
+| `b3-verify-resend-rate-limit` | Email verification — resend rate limit | `294fbf8f` | 2560x2048 / 2560x2048 | 87.831 | 637994 | 4.572 | 178830 | not met | 0.427 | no |
+| `b3-verify-resend-success` | Email verification — resend successful | `6b30629e` | 2560x2048 / 2560x2048 | 91.7 | 435172 | 2.728 | 107076 | not met | 0.481 | no |
+| `b3-verify-success` | Email verification — successful | `083a96a1` | 2560x2048 / 2560x2048 | 96.721 | 171927 | 1.912 | 67339 | not met | 0.193 | no |
 
-Column definitions: **Identical px %** counts pixels whose maximum channel difference is exactly 0
-at native dimensions (zero tolerance); **Δ>32 px** counts pixels differing by more than 32 levels on
-some channel; **Ref-render parity** is the mean absolute channel difference between the shipped
-approved PNG and a render of that PNG's own approved HTML — it proves the comparison basis
-reproduces the shipped reference and bounds how much of any difference is the reference's own
-rendering noise (JPEG exports carry visible noise: `/work-queue` references are `.jpg`, mean |Δ|
-4.6–9.3 before the application is involved).
+21 frames.
+Reading the numbers honestly:
 
-Comparison method: `frontend/tests/visual/frame-compare.mjs`. Reference and application are captured
-in the same Chromium context at the frame's CSS viewport and `deviceScaleFactor` (1280×1024 @2×,
-`en-GB`, `Europe/London`, `reducedMotion: reduce`, light scheme, `document.fonts.ready` awaited,
-fixtures intercepted at `/api/bff/**`). Nothing is resized, cropped, masked or excluded; shared
-chrome is inside the compared frame. Every frame reports its own `verification.json` with
-`01-stitch-original.png`, `03-implemented.png`, `04-overlay.png`, `05-pixel-difference.png`,
-`06-side-by-side.png`.
+- **No frame reaches exact identity.** The best is `b3-reset-default` at **99.378 %** identical
+  (mean |Δ| 0.085). `tests/visual/frame-probe.mjs` confirms the card, title, lede, form, field, input
+  and submit boxes are identical on both sides, and the pixel-difference image shows differences
+  only along glyph edges: the residual is font rasterisation, because the approved export was
+  produced by a different browser build/platform. That class of difference is not correctable from
+  this repository, so the frame is reported **not met** for exact pixel acceptance.
+- Canonical-generation frames measure 94–99 %. Alternate-generation frames measure lower **because
+  they are different compositions**: the Product Owner ruled `5300b47d` and `527742fd` canonical
+  (`B5-AUTH-01/02`, resolved 2026-12-22), so matching another generation is explicitly out of scope.
+- `b3-settings-access-restricted` (62.9 %) and `b3-settings-section-unavailable` (51.3 %) implement
+  the approved state content, but those exports draw the **Stitch shell generation**; the gap there
+  is `B5-SHELL-01` / `B1-DS-01` (shared shell), not a defect in the state itself.
 
-## 4. What was implemented
+## 4. Contract corrections implemented in this round
 
-### 4.1 Shared primitives (reused by both pages, no page-specific copies)
+| Correction | Before | Now |
+|---|---|---|
+| Verification success | any resolved `verifyOtp()` treated as success | requires an explicit `verified: true`; an unconfirmed body is a failure, never a success |
+| Post-verification route | deep-linked `/onboarding` (protected) with no session | leads through real sign-in; workspace setup follows login |
+| Resend copy | "A new verification code has been sent to *address*" | the backend's generic anti-enumeration message + its `retry_after_seconds`; no delivery claim, no address echoed |
+| Invalid / locked / expired copy | invented UI strings | the server's own message (attempt counts, expiry); `OTP_LOCKED` now locks code entry |
+| Reset 503 with revocation failed | treated as retryable | its own terminal state: password saved, sessions active, contact support, **no retry** |
+| Recovery token lifetime | stripped from the URL only | also cleared from memory on every terminal outcome and on unmount |
+| Password policy | checklist implied three enforced rules | only the backend's 8-character minimum blocks submission; the rest are labelled `(recommended)` |
+| Direct-open email entry | address field outside the form | inside the form, honest copy, Enter submits |
+| Certification claims | "SOC 2 Type II" on verify-email, MFA, forgot-password | removed (not verifiable from the repository) |
+| Settings 403 | inline notice | the approved `880952b2` access-restricted gate with the contract's real permission key (`settings:update`) |
+| Team header at 390 px | action row overflowed | wraps |
 
-`src/components/auth/AuthStitchLayout.tsx` gained the state primitives the approved frames draw:
-`AuthStateCard` (terminal cards), `AuthBanner` (error / warning / success strip incl. the
-card-spanning variant from `6aebdefe`), `AuthChip` (`Valid`, `Expired`, `Checking code`), `AuthButton`
-/ `AuthLinkButton` (44px primary / secondary / quiet), `AuthSpinner`, `AuthFieldError`, and
-`AuthCardLayout` variants for the two card generations (`brand: full | compact`, `width: sm | md`,
-`icon` badge). `AuthPasswordField` gained `disabled` and `onFocus` so the pending state can lock the
-field and the checklist can appear on entry.
-
-`src/components/auth/auth-card.css` holds the compact card family, transcribed in pixels from
-`5300b47d` and `527742fd`, token-backed (`--accent-primary`, `--surface-page`, `--border-strong`,
-`--radius-md`, `--elevation-1`, `--danger`, `--warning`, `--success`, `--border-subtle`,
-`--surface-sunken`, `--ink-primary`, `--ink-secondary`). No new colour, radius or shadow token was
-introduced, and no hex value is hard-coded in a component.
-
-`src/lib/password-reset.ts` (new, unit-tested) owns the password rules and the failure taxonomy so the
-page component holds no domain logic.
-
-### 4.2 Password reset — `/reset-password`
-
-States: default form, live requirement checklist, inline field validation, mismatch, submitting
-(fields locked + pending button + spinner), request failed (full-width strip + `Retry`),
-successful, invalid token, expired token. Security behaviour is preserved exactly: the recovery
-token still lives only in React state, is still stripped from the URL, and is still attached as an
-explicit `Authorization` header on the single reset call.
-
-The `Back to sign in` link keeps the approved `label-md` treatment; the submit uses `title-sm` as
-`5300b47d` draws it.
-
-### 4.3 Email verification — `/verify-email`
-
-States: default code entry, invalid code (digits kept and marked invalid as `2ce1ebd9` draws),
-verification in progress, expired code (digits locked, resend promoted), resend in progress,
-resend successful, resend rate limit, verification failed (terminal card), successful (terminal
-card), continue-after-success (terminal card with the workspace-setup hand-off).
-
-OTP mechanics are unchanged (`src/lib/otp.ts`: six boxes, paste distribution, backspace/arrow
-navigation, TTL countdown, cooldown). One deliberate change: the resend button is enabled on first
-render and the cooldown now comes from the server's `retry_after_seconds` instead of an invented
-60-second client-side block, because the approved frames (`527742fd`, `07dc82ce`) draw the control
-enabled and the server is the rate-limit authority (`3/minute`).
+Preserved unchanged: HttpOnly BFF session cookie, `withCredentials` same-origin client, MFA
+challenge/step-up behaviour, the token-in-header reset call, no optimistic success, no client-side
+authorisation authority, all Batch 2 financial corrections.
 
 ## 5. Functional verification
 
-| Journey | What was exercised | Result | Level |
-|---|---|---|---|
-| Reset — client validation | submit with `pass12` / empty confirm | both fields show their approved inline errors, no request sent | running build, captured (`b3-reset-validation`) |
-| Reset — mismatch | `EnterpriseAP#2025` vs `…2024` | confirm field error, `Valid` chip on the new-password field, no request sent | running build, captured (`b3-reset-mismatch`) |
-| Reset — pending | submit with a never-answering BFF | fields disable, button shows spinner + `Resetting password…`, double submit blocked by `busy` guard | running build, captured (`b3-reset-submitting`) |
-| Reset — server failure | BFF answers 503 | full-width error strip, submit becomes `Retry`, entered values preserved | running build, captured (`b3-reset-request-failed`) |
-| Reset — success | BFF answers 200 | terminal success card; no optimistic success before the response | running build, captured (`b3-reset-success`) |
-| Reset — token validity | no `#access_token`; BFF answers 403 "expired" | `Invalid reset link` / `Reset link expired` cards with `Request new reset link` | running build, captured (`b3-reset-invalid-token`, `b3-reset-expired-token`) |
-| Verify — invalid code | BFF answers `OTP_INVALID` | digits kept, marked invalid, error strip, focus returns to the first box | running build, captured (`b3-verify-invalid-code`) |
-| Verify — expired code | BFF answers `OTP_EXPIRED` | warning strip, digits locked, resend promoted to the primary action | running build, captured (`b3-verify-expired-code`) |
-| Verify — in progress | BFF never answers | digits locked, button shows spinner + `Verifying…` | running build, captured (`b3-verify-in-progress`) |
-| Verify — resend | `code_sent: true` / `retry_after_seconds: 45` | success strip with the address, countdown replaced the button; rate limit shows the warning strip and a `Resend in 00:45` disabled control | running build, captured (`b3-verify-resend-success`, `b3-verify-resend-rate-limit`) |
-| Verify — failure | BFF answers `OTP_DELIVERY_FAILED` | terminal `Email verification failed` card with `Retry verification` and `Back to Sign In` | running build, captured (`b3-verify-failed`) |
-| Verify — success path | BFF answers verified | `Email verified` card → `Continue` → `You're all set` card → `Continue to workspace setup` (`/onboarding`) | running build, captured (`b3-verify-success`, `b3-verify-continue`) |
-| Authenticated backend journeys | real `/auth/*` round trips against a mounted backend | **not executed** — no authorised non-production staging (`D5` / `B1-TEST-01`); every result above is fixture-backed at the BFF boundary | not tested |
+| Journey | Exercise | Result |
+|---|---|---|
+| Verify — success requires confirmation | BFF answers `{}` | shown as failure, never as success |
+| Verify — invalid / locked / expired | `OTP_INVALID` / `OTP_LOCKED` (423) / `OTP_EXPIRED` | server message shown; digits kept-or-cleared per contract; locked state disables code entry and promotes resend |
+| Verify — resend | generic message + `retry_after_seconds` | generic copy only, countdown from the server |
+| Verify — success path | `verified: true` | success card → continue card → **sign-in**, workspace setup after login |
+| Reset — validation / mismatch | both fields | field-level errors, no request sent |
+| Reset — request failed | 503 generic | retryable strip, values preserved |
+| Reset — revocation failed | 503 "could not revoke existing sessions" | terminal state, no retry |
+| Reset — terminal outcomes | success / invalid / expired | recovery token cleared from memory and URL |
+| Settings — restricted | 403 on the settings read | access-restricted gate, real permission key |
+| Team — 390 px | header actions | wrap, no overflow |
+| Authenticated backend journeys | real `/auth/*` round trips | **not executed** — no authorised staging (`D5`); every row above is fixture-backed at the BFF boundary |
 
-Safeguards preserved: HttpOnly BFF session cookie only (no browser storage for credentials), token
-kept in React state, `withCredentials` same-origin client unchanged, no success state shown without an
-authoritative response, no client-side permission or verification authority added, no retry of an
-uncertain mutation.
-
-## 6. Engineering verification
+## 6. Engineering gates (at the captured candidate)
 
 | Gate | Command | Result |
 |---|---|---|
-| TypeScript | `npm run type-check` | **0 errors** |
-| ESLint | `npm run lint` | **0 errors, 46 warnings** (unchanged count from the Batch 2 candidate `2b5ec85`; no new warning in the touched files) |
-| Unit tests | `npm test` | **203/203 pass** (196 at `e05fe72` + 7 new in `src/lib/password-reset.test.ts`) |
-| Production build | `npm run build` | **success**, exit 0, `.next/BUILD_ID` regenerated |
-| Frame comparison | `node tests/visual/frame-compare.mjs <slug> --base=http://127.0.0.1:3171` | 19/19 auth frames at 2560×2048 both sides, 0 dimension mismatches, 0 overflow |
-| Accessibility (structure) | reviewed while implementing | semantic `h1` per card, `aria-invalid` + `aria-describedby` on invalid fields, `role="alert"` on error/warning strips, `role="status"` on in-flight notices, `aria-busy` on pending buttons, `aria-live="polite"` on the requirement list and expiry line, icon-only buttons keep `aria-label` + `aria-pressed`, focus ring never removed, tap targets ≥44px, reduced-motion removes the spinner rotation |
-| Responsive spot checks | 390×844 and 1280×1024 | cards stay centred, no horizontal overflow; the approved mobile references for these two routes **do not exist** (see §8) |
-| Performance | not measured in this batch | auth cards are static CSS + one small form; no measurement claimed |
+| TypeScript | `npm run type-check` | 0 errors |
+| ESLint | `npm run lint` | 0 errors, 46 warnings (unchanged baseline count) |
+| Unit tests | `npm test` | 204/204 pass (196 at `e05fe72`, +8 in `src/lib/password-reset.test.ts`) |
+| Production build | `npm run build` | success; build id `weUAL-CO3DMmLWGaCeBBx` |
+| Frame comparison | `node tests/visual/frame-compare.mjs <slug> --base=… --batch=…` | 43 frames, native dimensions on both sides for every frame, 0 dimension mismatches, 0 overflow |
+| Mobile structural | `node tests/visual/capture-batch3-mobile.mjs` | 10 frames at 390×844 @2×, 0 horizontal overflow, 0 overflowing nodes |
+| Playwright suites | `npm run test:e2e` | **not run** (reported, not skipped silently): the change set is the auth family, one settings branch, one team header row and the harness |
 
-Not run in this batch (reported, not hidden): full Playwright suites (`npm run test:e2e`, 215 + 37
-tests) and the Batch 2 capture harness, because the change set is confined to the auth card family
-and no authenticated surface, shell component or financial workflow was touched. The shell was
-spot-checked by re-capturing 9 already-implemented Batch 3 frames (§7).
+## 7. Re-measured already-implemented Batch 3 families
 
-## 7. Re-verification of already-implemented Batch 3 families at this candidate
+These frames were implemented before this round; they are re-measured here at the same candidate to
+show the shell-generation gap and to prove nothing regressed. **They are not new redesigns.**
 
-These frames were implemented before this batch. They were re-captured at this candidate to prove the
-new shared CSS did not disturb the canonical shell. They are **measurements, not acceptances**, and
-their low identity scores are a pre-existing finding about the shell generation, not a regression
-introduced here (no source file outside the auth family was modified — see the commit's file list).
+| Frame | Approved state | Ref | Native dims ref/app | Identical px % | Differing px | Mean \|Δ\| | Δ>32 px | Exact identity | Diagnostic render parity | Overflow |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ap-rules-edit-threshold` | AP rules — edit signing authority | `b663a1fd` | 2560x2048 / 2560x2048 | 11.031 | 4664516 | 51.344 | 2226348 | not met | 52.525 | no |
+| `ap-rules-governance` | AP rules, approval limits & governance | `58dc1bc1` | 2560x5678 / 2560x5678 | 40.017 | 8718865 | 49.472 | 3615027 | not met | 10.128 | no |
+| `billing-default` | Default overview | `3c87f02a` | 2560x2048 / 2560x2048 | 39.902 | 3150842 | 47.38 | 1258417 | not met | 1.819 | no |
+| `billing-enterprise-managed` | No self-serve billing record | `2fd5a951` | 2560x2048 / 2560x2048 | 33.181 | 3503243 | 46.412 | 1185144 | not met | 0.344 | no |
+| `billing-error` | Billing service unreachable | `0c88a168` | 2560x2048 / 2560x2048 | 70.605 | 1541134 | 42.089 | 1084454 | not met | 0.488 | no |
+| `billing-limit-reached` | Allowance exhausted | `f7c707df` | 2560x2048 / 2560x2048 | 38.179 | 3241188 | 52.271 | 1481269 | not met | 2.025 | no |
+| `billing-loading` | Loading subscription and usage | `01b2cf65` | 2560x2048 / 2560x2048 | 36.428 | 3333010 | 42.603 | 1015050 | not met | 0.438 | no |
+| `erp-connect-modal` | Connect provider modal | `7ee2ae4f` | 2560x2048 / 2560x2048 | 10.007 | 4718217 | 58.699 | 1896323 | not met | 20.911 | no |
+| `erp-integrations-hub` | Accounting integrations & ERP sync hub | `cc888398` | 2560x5212 / 2560x5212 | 21.946 | 10414525 | 51.434 | 3412647 | not met | 14.329 | no |
+| `erp-sync-error` | Sync error and bill recovery | `ed59b842` | 2560x3938 / 2560x3938 | 14.932 | 8575903 | 89.081 | 7024282 | not met | 6.878 | no |
+| `erp-sync-progress` | Sync in progress and live logs | `f751d97c` | 2560x2520 / 2560x2520 | 14.116 | 5540535 | 75.054 | 3452312 | not met | 9.184 | no |
+| `settings-account-desktop` | General settings — account overview and session | `0026d494` | 2560x2048 / 2560x2048 | 62.058 | 1989254 | 44.315 | 1200448 | not met | 0.927 | no |
+| `settings-accounting-desktop` | General settings — chart of accounts | `291d30c7` | 2560x2048 / 2560x2048 | 52.675 | 2481193 | 46.349 | 1266411 | not met | 0.942 | no |
+| `settings-hub-desktop` | Settings hub — default | `a7cd9d04` | 2560x2048 / 2560x2048 | 56.957 | 2256693 | 44.973 | 1232000 | not met | 0.619 | no |
+| `settings-organization-desktop` | General settings — organization profile | `95248793` | 2560x2048 / 2560x2048 | 60.485 | 2071731 | 45.81 | 1255476 | not met | 1.014 | no |
+| `settings-team-desktop` | General settings — team & access summary | `9cf189f4` | 2560x2048 / 2560x2048 | 60.24 | 2084549 | 46.607 | 1292106 | not met | 0.447 | no |
+| `team-approval-authority` | Approval authority by member | `9ebbbbb5` | 2560x3696 / 2560x3696 | 28.21 | 6792625 | 50.192 | 2387147 | not met | 2.546 | no |
+| `team-invite-modal` | Invite workspace member | `80ded284` | 2560x2048 / 2560x2048 | 14.771 | 4468460 | 46.042 | 1936390 | not met | 51.84 | no |
+| `team-members-rbac` | Workspace members & RBAC | `3a22831e` | 2560x4030 / 2560x4030 | 39.678 | 6223255 | 49.004 | 2617397 | not met | 13.969 | no |
+| `workspace-switcher` | Select corporate workspace | `201f4dd5` | 2560x2706 / 2560x2706 | 55.102 | 3110268 | 8.074 | 366302 | not met | 0.782 | no |
+| `workspace-switcher-empty` | Select corporate workspace — no workspace reported | `201f4dd5` | 2560x2706 / 2560x2706 | 49.081 | 3527339 | 7.405 | 322198 | not met | 0.782 | no |
+| `workspace-switcher-error` | Select corporate workspace — read failed | `201f4dd5` | 2560x2706 / 2560x2706 | 49.275 | 3513929 | 7.093 | 304632 | not met | 0.782 | no |
 
-| Frame | Approved state | Ref | Native dims ref/app | Identical px % | Differing px | Mean \|Δ\| | Δ>32 px | Ref-render parity | Overflow |
-|---|---|---|---|---|---|---|---|---|---|
-| `ap-rules-governance` | AP rules, approval limits & governance | `58dc1bc1` | 2560x2048 / 2560x2048 | 25.581 | 3901718 | 52.495 | 1422553 | 10.128 | no |
-| `billing-default` | Default overview | `3c87f02a` | 2560x2048 / 2560x2048 | 39.679 | 3162566 | 47.452 | 1271353 | 1.819 | no |
-| `erp-connect-modal` | Connect provider modal | `7ee2ae4f` | 2560x2048 / 2560x2048 | 39.712 | 3160852 | 50.579 | 1449589 | 20.892 | no |
-| `settings-account-desktop` | General settings — account overview and session | `0026d494` | 2560x2048 / 2560x2048 | 61.834 | 2001009 | 44.376 | 1210647 | 0.927 | no |
-| `settings-hub-desktop` | Settings hub — default | `a7cd9d04` | 2560x2048 / 2560x2048 | 56.661 | 2272188 | 45.02 | 1245658 | 0.619 | no |
-| `settings-organization-desktop` | General settings — organization profile | `95248793` | 2560x2048 / 2560x2048 | 60.232 | 2084994 | 45.858 | 1267898 | 1.014 | no |
-| `settings-team-desktop` | General settings — team & access summary | `9cf189f4` | 2560x2048 / 2560x2048 | 59.927 | 2100994 | 46.664 | 1306924 | 0.447 | no |
-| `team-members-rbac` | Workspace members & RBAC | `3a22831e` | 2560x2048 / 2560x2048 | 36.015 | 3354643 | 52.242 | 1481376 | 13.969 | no |
-| `workspace-switcher` | Select corporate workspace | `201f4dd5` | 2560x2048 / 2560x2048 | 52.437 | 2493695 | 9.22 | 333740 | 0.782 | no |
-| `wq-exceptions-desktop` | Exceptions — default | `f2fe2a54` | 3200x3150 / 3200x3150 | 40.569 | 5990632 | 54.375 | 2682946 | 4.626 | no |
-| `wq-invoices-desktop` | Invoices — default | `e3f66fbb` | 3200x2915 / 3200x2915 | 43.739 | 5248058 | 56.602 | 2653580 | 9.293 | no |
+22 frames.
 
-11 frames.
+Reading these: the approved frames draw the Stitch shell generation (rail width, header
+composition, canvas padding, type scale) while the canonical approved shell differs; that is
+`B5-SHELL-01` / `B1-DS-01`. Every frame still captures at matching native dimensions with no
+overflow, so this is a fidelity gap on shared chrome, not a functional regression.
 
-Reading these numbers: the shared dashboard shell drawn by the approved frames and the canonical
-approved shell implemented in Batch 1 differ (rail width, header composition, canvas padding, type
-scale), so any authenticated frame starts far from pixel identity before its page content is
-considered. `eslint`/`type-check`/`test`/`build` are green and every frame captured at matching
-dimensions with no overflow, so this is a **fidelity gap to be resolved by a shared-shell decision**,
-not a functional regression. The 19 authentication frames in §3 are the only frames this batch
-claims to have implemented.
+**Blocked frame:** `team-delegation-drawer` (`f5eb939c…`) produced no receipt. The approved drawer's
+trigger (`Record delegation`) stays disabled under the current fixtures even with
+`approval_delegations:manage` and `sod:manage`; the drawer is implemented but cannot be driven into a
+capture without changing the product's gating. Recorded as **BLOCKED — fixture/state** rather than
+silently dropped.
 
-## 8. Missing designs for the Product Owner
+## 8. Mobile structural evidence
+
+`docs/product-audit/visual-evidence/batch-03-mobile/` — 10 captures at 390×844 @2× of
+`/reset-password`, `/verify-email`, `/forgot-password`, settings hub, settings organization,
+settings restricted, billing, team, integrations and the workspace switcher. Result: zero horizontal
+overflow, zero overflowing nodes, correct `h1` on every frame. **No approved phone frames exist for
+these families** (`B5-MOB-01/02`), so no mobile pixel conformance is claimed or measurable.
+
+## 9. Missing designs and open decisions
 
 ### A. Customer application designs (blocks implementation)
 
-| Id | Area | Missing | Why it blocks |
-|---|---|---|---|
-| `B5-AUTH-04` | Authentication | Session-expiry screen; restricted-account-access screen | No approved frame exists; the brief asks for both states |
-| `B5-MOB-01`, `B5-MOB-02` | Mobile chrome | canonical mobile heading token + which mobile generation is canonical | unchanged from Batch 2 |
-| `B5-ONB-01` | Onboarding | per-step frames + loading/validation/failure/completion states | unchanged; the only onboarding reference is an access-gate prototype |
-| `B6-PUB-01`, `B6-PUB-02` | Landing, pricing | desktop + mobile frames | unchanged |
-| `B1-NAV-01` | Customer analytics | destination, design and data contract | unchanged |
+| Id | Area | Missing |
+|---|---|---|
+| `B5-AUTH-04` | Authentication | session-expiry screen; restricted-account-access screen |
+| `B5-ONB-01` | Onboarding | per-step frames plus loading/validation/failure/completion states |
+| `B6-PUB-01`, `B6-PUB-02` | Landing, pricing | desktop + mobile frames |
+| `B1-NAV-01` | Customer analytics | destination, design and data contract |
+| `B5-MOB-01`, `B5-MOB-02` | Mobile chrome | canonical mobile heading token; canonical mobile generation per screen |
 
-### B. Admin Console designs — not in this batch's ownership
+### B. Admin Console designs — not in this batch's ownership, nothing implemented or claimed.
 
-No Admin Console frame was implemented or claimed. The Batch 3 brief assigns none to FreePi 1; the
-Admin Console inventory stays with its own owner.
+### C. Customer PostHog designs — not authorised; `product-analytics-availability` still blocks new event collection.
 
-### C. Customer PostHog designs — not in this batch's ownership
+### D. Admin PostHog designs — not inventoried or implemented here.
 
-`src/lib/product-analytics-availability.test.mjs` still records that product analytics is not
-authorised to collect new events (`B1-NAV-01`). Nothing was added.
+### Resolved by Product Owner ruling (2026-12-22)
 
-### D. Admin PostHog designs — not in this batch's ownership
-
-Not inventoried or implemented here.
-
-### Design decisions needed on approved material already in hand
-
-| Id | Decision |
+| Id | Ruling |
 |---|---|
-| `B5-AUTH-01` | Name the canonical password-reset generation (nine approved frames, nine compositions) |
-| `B5-AUTH-02` | Name the canonical email-verification generation (ten approved frames, five compositions) |
-| `B5-AUTH-03` | Approve the password policy: the frames draw three rules + a 12-character minimum, the backend enforces 8 characters |
-| `B5-MOB-02` | Name the canonical mobile generation per screen (unchanged) |
+| `B5-AUTH-01` | `5300b47d` is the canonical password-reset geometry |
+| `B5-AUTH-02` | `527742fd` is the canonical email-verification geometry |
+| `B5-AUTH-03` | keep the backend's 8-character minimum; extra advice must read as optional |
 
-## 9. Remaining dependencies (separate from implementation defects)
+## 10. Remaining dependencies (not implementation defects)
 
 | Id | Type | Status |
 |---|---|---|
-| `D1`, `D7` | Backend (goods-receipt atomicity) | unchanged, not touched |
-| `D2` / `B1-NATIVE-01` | Native pixel authority | **resolved for the auth family** — this batch compared against the native 2560×2048 exports; still open for the Work Queue generation |
-| `D3` | Structural reference set | unchanged |
 | `D5` / `B1-TEST-01` | Authenticated staging | unchanged — functional verification stays fixture-backed |
-| `D8` | Document raster endpoint | unchanged, not touched |
-| `B2-INST-01`, `B2-APPR-01`, `B2-CONTRACT-01` | Backend contracts | unchanged, not touched |
-| `B5-AUTH-03`, `B5-AUTH-05` | Auth contract gaps | newly recorded in the register |
-| `DEP-01…08` | Backend dependency gaps | unchanged, not touched |
+| `D1`, `D7`, `D8`, `B2-INST-01`, `B2-APPR-01`, `B2-CONTRACT-01`, `DEP-01…08` | Backend | unchanged, untouched |
+| `B5-AUTH-05` | Auth contract | reset failure taxonomy is still classified on status + message; a structured `detail.code` would make it authoritative |
+| `B5-AUTH-04` | Design | session-expiry / restricted-access frames still missing |
+| `B5-SHELL-01`, `B1-DS-01` | Shared shell / tokens | the dominant cause of the measured gap on authenticated frames |
 
-No deployment, DNS, staging-database, preview or production change was made. The Batch 3 branch is
-not deployed.
+No deployment, DNS, staging-database, preview or production change was made, and no live financial
+effect was triggered.
 
-## 10. Independent review request
+## 11. Independent review request
 
-Reviewer: Kevin-Developer or the Lead Architect.
+- Candidate: `feat/batch3-freepi1-auth-account` at `7dc6e82`, build `weUAL-CO3DMmLWGaCeBBx`.
+- Reference manifest: `frontend/tests/visual/frames.mjs` (`family: "Authentication (Batch 3)"` and the
+  Batch 3 families) — each entry pins the `screen_id`, PNG filename, route, driving actions and
+  capture geometry.
+- Native references: `/home/developer/stitch-recovery/screens/<screen_id>/<screen_id>.png`.
+- Reproduce: `npm run build && npx next start -p <port>`, then
+  `node tests/visual/frame-compare.mjs <slug> --base=http://127.0.0.1:<port> --batch=<batch>`;
+  `node tests/visual/frame-index.mjs <batch>` rebuilds the tables;
+  `node tests/visual/frame-probe.mjs <slug> --base=…` prints both box models.
 
-- Candidate: `feat/batch3-freepi1-auth-account` (worktree `/home/developer/invoiai-batch3-freepi1`),
-  SHA in the handoff message.
-- Reference manifest: `frontend/tests/visual/frames.mjs`, entries whose `family` is
-  `Authentication (Batch 3)` — each pins the full `screen_id`, the PNG filename, the route, the
-  driving action and the capture geometry.
-- Native references: `/home/developer/stitch-recovery/screens/<screen_id>/<screen_id>.png`
-  (2560×2048, unmodified exports).
-- Captures, overlays, difference images and metrics:
-  `docs/product-audit/visual-evidence/batch-03-auth/<frame>/`.
-- Reproduce: `npx next start -p <port>` in `frontend/` after `npm run build`, then
-  `node tests/visual/frame-compare.mjs <slug> --base=http://127.0.0.1:<port> --batch=batch-03-auth`.
-  `node tests/visual/frame-index.mjs batch-03-auth` rebuilds the §3 table from the artefacts;
-  `node tests/visual/frame-probe.mjs <slug> --base=…` prints the box model of both sides so a
-  discrepancy can be traced to a declaration instead of guessed.
-
-Requested decisions: confirm the canonical generation per auth family (`B5-AUTH-01/02`), decide the
-password policy (`B5-AUTH-03`), and rule on whether the shared-shell fidelity gap (§7) is in scope for
-a later batch. No acceptance is claimed for any frame in this package.
+Requested decisions: confirm the two blocked items (`B5-AUTH-04` design, `team-delegation-drawer`
+fixture gating), and rule on whether the shared-shell gap (`B5-SHELL-01` / `B1-DS-01`) is scheduled
+before any exact-pixel acceptance attempt. No acceptance is claimed for any frame in this package.
