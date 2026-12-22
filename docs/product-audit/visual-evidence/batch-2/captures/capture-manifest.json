@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-22T13:43:58.867Z",
-  "candidateSha": "8e0fa5e3bd881605c968b3b7beb04b2ef90a2dc1",
+  "generatedAt": "2026-12-22T17:15:14.838Z",
+  "candidateSha": "fc4a2a08583521eae87c97a47003a17b3fe6872f",
   "implementationTreeDirty": false,
-  "servedBuildId": "ufpDaCa5J2Aj6yneJHGwc",
-  "base": "http://127.0.0.1:3167",
+  "servedBuildId": "PmVo9FNvUUtymRU-FU15I",
+  "base": "http://127.0.0.1:3170",
   "fixture": "tests/visual/batch1-fixtures.mjs + payments-fixtures.mjs + inline Batch 2 fixtures in capture-batch2.mjs",
   "guard": "tests/visual/capture-guards.mjs + negative controls tests/visual/capture-guards.test.mjs",
   "nativePixelReference": "BLOCKED — no owner-approved native PNG (B1-NATIVE-01); structural conformance only",
@@ -11,7 +11,7 @@
     {
       "slug": "ap-overview-desktop",
       "file": "ap-overview-desktop.png",
-      "sha256": "55c54da3207c2b4475bb35b839adf07418f3ce08bb506eb649f750dc1c3945d9",
+      "sha256": "d0c3639d4eaec9b2a339bf992056892c7e9c735f8c5caa535e7278db7d7fb600",
       "route": "/dashboard/ap?view=overview",
       "heading": "AP Overview",
       "uiState": "default",
@@ -71,14 +71,16 @@
     {
       "slug": "ap-invoices-desktop",
       "file": "ap-invoices-desktop.png",
-      "sha256": "d7daa808a7c7f56c84eceddf6a74b3033442461d664ffaa97f29fe83b830cd17",
+      "sha256": "8d48c9a9b169f8b6ef2bb65a395332e6708254a9dc5e7f3cad10b71c13170a65",
       "route": "/dashboard/ap?view=invoices",
-      "heading": "AP control center",
+      "heading": "Invoices",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p7",
       "expectedFixtureTexts": [
-        "AP control center",
-        "Apex Logistics"
+        "Invoices",
+        "Work list",
+        "Apex Logistics",
+        "US$842,610"
       ],
       "forbiddenFixtureTexts": [],
       "workspace": {
@@ -102,8 +104,7 @@
         "usedFamilies": [
           "Material Symbols Outlined",
           "Manrope",
-          "DM Sans",
-          "Playfair Display"
+          "DM Sans"
         ],
         "loadedFaces": [
           "Material Symbols Outlined 100 700",
@@ -112,10 +113,7 @@
           "DM Sans 600",
           "DM Sans 700",
           "Manrope 500",
-          "Manrope 700",
-          "Playfair Display 400",
-          "Playfair Display 600",
-          "Playfair Display 700"
+          "Manrope 700"
         ],
         "missingFonts": [],
         "manropeUsed": true,
@@ -134,13 +132,14 @@
     {
       "slug": "ap-invoices-overdue-desktop",
       "file": "ap-invoices-overdue-desktop.png",
-      "sha256": "1b0d998059f221f3630b61e01bf1cfdaf5a2db0dbfdd55b003e08efb1840a3a2",
+      "sha256": "57ed834f2848b703f6189ada8dacf1fe22ed70e964c80e909c6054358b460677",
       "route": "/dashboard/ap?view=invoices&status=overdue",
-      "heading": "AP control center",
+      "heading": "Invoices",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p7 (overdue deep link)",
       "expectedFixtureTexts": [
-        "AP control center",
+        "Invoices",
+        "Work list",
         "Apex Logistics"
       ],
       "forbiddenFixtureTexts": [],
@@ -165,8 +164,7 @@
         "usedFamilies": [
           "Material Symbols Outlined",
           "Manrope",
-          "DM Sans",
-          "Playfair Display"
+          "DM Sans"
         ],
         "loadedFaces": [
           "Material Symbols Outlined 100 700",
@@ -175,10 +173,7 @@
           "DM Sans 600",
           "DM Sans 700",
           "Manrope 500",
-          "Manrope 700",
-          "Playfair Display 400",
-          "Playfair Display 600",
-          "Playfair Display 700"
+          "Manrope 700"
         ],
         "missingFonts": [],
         "manropeUsed": true,
@@ -259,13 +254,14 @@
     {
       "slug": "ap-exceptions-desktop",
       "file": "ap-exceptions-desktop.png",
-      "sha256": "985e34f1e2bffa9f84ac34ac316b72eb3cf01219f58d11cee4e82c7f7081632e",
+      "sha256": "bd1a8cb2536796a2d4124924a90a8346de4a975a4ec7c877bfeccf15f5099987",
       "route": "/dashboard/ap/exceptions",
-      "heading": "Exceptions",
+      "heading": "AP Exceptions",
       "uiState": "default",
-      "designReference": "Consistent Customer Desktop p9",
+      "designReference": "Consistent Customer Desktop p11 (AP exceptions composition; p9 is the Work Queue lane)",
       "expectedFixtureTexts": [
-        "Exceptions",
+        "AP Exceptions",
+        "Needs attention",
         "PO total does not match the invoice"
       ],
       "forbiddenFixtureTexts": [],
@@ -318,13 +314,13 @@
     {
       "slug": "ap-exceptions-waiver-desktop",
       "file": "ap-exceptions-waiver-desktop.png",
-      "sha256": "d3e46a269afc7fc875e0b8ecc61213aee794085e0f6e42a265f8559f93ceef53",
+      "sha256": "9da4dfcb674f9a5f3ceb39c022f4eb4371c93685dd6eb20623601823b4ddd058",
       "route": "/dashboard/ap/exceptions",
-      "heading": "Exceptions",
+      "heading": "AP Exceptions",
       "uiState": "open-waiver",
       "designReference": "Consistent Customer Desktop p23 (inline waiver disclosure)",
       "expectedFixtureTexts": [
-        "Exceptions",
+        "AP Exceptions",
         "Resolve / waive",
         "Reason or resolution note",
         "Waive with reason"
@@ -797,15 +793,16 @@
     {
       "slug": "ap-reconciliation-desktop",
       "file": "ap-reconciliation-desktop.png",
-      "sha256": "acdfeae192af2306dbdd9ee475b0de31ef9e0e6610940a667bf68df91f019201",
+      "sha256": "9b11cee5536b75ec285bf9ab838c87ee1e04380c1d7c87d2918015a97c8ea68d",
       "route": "/dashboard/ap/reconciliation",
-      "heading": "Reconciliation inbox",
+      "heading": "AP reconciliation",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p15",
       "expectedFixtureTexts": [
-        "Reconciliation inbox",
+        "AP reconciliation",
         "Coverage is incomplete.",
-        "Missing evidence"
+        "Missing evidence",
+        "Breakdown"
       ],
       "forbiddenFixtureTexts": [],
       "workspace": {
@@ -830,7 +827,7 @@
           "Material Symbols Outlined",
           "Manrope",
           "DM Sans",
-          "ui-monospace"
+          "IBM Plex Sans"
         ],
         "loadedFaces": [
           "Material Symbols Outlined 100 700",
@@ -838,7 +835,9 @@
           "DM Sans 500",
           "DM Sans 600",
           "DM Sans 700",
+          "IBM Plex Sans 500",
           "Manrope 500",
+          "Manrope 600",
           "Manrope 700"
         ],
         "missingFonts": [],
@@ -846,8 +845,8 @@
         "manropeLoaded": true,
         "dmSansUsed": true,
         "dmSansLoaded": true,
-        "ibmPlexUsed": false,
-        "ibmPlexLoaded": false,
+        "ibmPlexUsed": true,
+        "ibmPlexLoaded": true,
         "materialUsed": true,
         "materialLoaded": true
       },
@@ -1158,7 +1157,7 @@
     {
       "slug": "ap-overview-mobile",
       "file": "ap-overview-mobile.png",
-      "sha256": "8cdee9efe4f7ee8bc9b243b20e244e917c959288b49afe9bbd90e3a3278a9dff",
+      "sha256": "4bec814e33ecc619344213140f0289c0db75e6ad256e968c1fcbb529df0a5dfa",
       "route": "/dashboard/ap?view=overview",
       "heading": "AP Overview",
       "uiState": "default",
@@ -1218,14 +1217,16 @@
     {
       "slug": "ap-invoices-mobile",
       "file": "ap-invoices-mobile.png",
-      "sha256": "3112fe9c4e61606cef7f2f8e38444c2da1253b4e9dacb4a5c9578c263188968d",
+      "sha256": "7d19fe6248a720c7bf51421a875715857c3b044513cbd7932cb41681191650f8",
       "route": "/dashboard/ap?view=invoices",
-      "heading": "AP control center",
+      "heading": "Invoices",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p7",
       "expectedFixtureTexts": [
-        "AP control center",
-        "Apex Logistics"
+        "Invoices",
+        "Work list",
+        "Apex Logistics",
+        "US$842,610"
       ],
       "forbiddenFixtureTexts": [],
       "workspace": {
@@ -1249,8 +1250,7 @@
         "usedFamilies": [
           "DM Sans",
           "Material Symbols Outlined",
-          "Manrope",
-          "Playfair Display"
+          "Manrope"
         ],
         "loadedFaces": [
           "Material Symbols Outlined 100 700",
@@ -1258,10 +1258,8 @@
           "DM Sans 500",
           "DM Sans 600",
           "DM Sans 700",
-          "Manrope 700",
-          "Playfair Display 400",
-          "Playfair Display 600",
-          "Playfair Display 700"
+          "Manrope 600",
+          "Manrope 700"
         ],
         "missingFonts": [],
         "manropeUsed": true,
@@ -1280,13 +1278,14 @@
     {
       "slug": "ap-invoices-overdue-mobile",
       "file": "ap-invoices-overdue-mobile.png",
-      "sha256": "db6526f0c2eeee706c10e27f7964f973965ab3acb57e8ee470426c9a8db0f854",
+      "sha256": "2a04fad08434dac7851addfe4649114769db1ec6b7ea80d2cca1459245fcca25",
       "route": "/dashboard/ap?view=invoices&status=overdue",
-      "heading": "AP control center",
+      "heading": "Invoices",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p7 (overdue deep link)",
       "expectedFixtureTexts": [
-        "AP control center",
+        "Invoices",
+        "Work list",
         "Apex Logistics"
       ],
       "forbiddenFixtureTexts": [],
@@ -1311,8 +1310,7 @@
         "usedFamilies": [
           "DM Sans",
           "Material Symbols Outlined",
-          "Manrope",
-          "Playfair Display"
+          "Manrope"
         ],
         "loadedFaces": [
           "Material Symbols Outlined 100 700",
@@ -1320,10 +1318,8 @@
           "DM Sans 500",
           "DM Sans 600",
           "DM Sans 700",
-          "Manrope 700",
-          "Playfair Display 400",
-          "Playfair Display 600",
-          "Playfair Display 700"
+          "Manrope 600",
+          "Manrope 700"
         ],
         "missingFonts": [],
         "manropeUsed": true,
@@ -1403,13 +1399,14 @@
     {
       "slug": "ap-exceptions-mobile",
       "file": "ap-exceptions-mobile.png",
-      "sha256": "77c9bdc053aa259501f6ae2beca71732a87e865645ae428bc3e5e9b4deeefb8b",
+      "sha256": "1a3dcbed7d9cfb4342b8657860a14f7b756c0a7aa23e1088e0f351b8ed7f5dec",
       "route": "/dashboard/ap/exceptions",
-      "heading": "Exceptions",
+      "heading": "AP Exceptions",
       "uiState": "default",
-      "designReference": "Consistent Customer Desktop p9",
+      "designReference": "Consistent Customer Desktop p11 (AP exceptions composition; p9 is the Work Queue lane)",
       "expectedFixtureTexts": [
-        "Exceptions",
+        "AP Exceptions",
+        "Needs attention",
         "PO total does not match the invoice"
       ],
       "forbiddenFixtureTexts": [],
@@ -1442,6 +1439,7 @@
           "DM Sans 500",
           "DM Sans 600",
           "DM Sans 700",
+          "Manrope 600",
           "Manrope 700"
         ],
         "missingFonts": [],
@@ -1461,13 +1459,13 @@
     {
       "slug": "ap-exceptions-waiver-mobile",
       "file": "ap-exceptions-waiver-mobile.png",
-      "sha256": "986bc4d7ffb9fbbcd807cafd5b7ca10f01be6d04f9fcde5c0b630f36857bf389",
+      "sha256": "bbe4d906df5be33db4fee839ab2032ed95879e045063e543328e0df0e610d821",
       "route": "/dashboard/ap/exceptions",
-      "heading": "Exceptions",
+      "heading": "AP Exceptions",
       "uiState": "open-waiver",
       "designReference": "Consistent Customer Desktop p23 (inline waiver disclosure)",
       "expectedFixtureTexts": [
-        "Exceptions",
+        "AP Exceptions",
         "Resolve / waive",
         "Reason or resolution note",
         "Waive with reason"
@@ -1502,6 +1500,7 @@
           "DM Sans 500",
           "DM Sans 600",
           "DM Sans 700",
+          "Manrope 600",
           "Manrope 700"
         ],
         "missingFonts": [],
@@ -1929,15 +1928,16 @@
     {
       "slug": "ap-reconciliation-mobile",
       "file": "ap-reconciliation-mobile.png",
-      "sha256": "6b0ee31856c5df29d012a39027ef661ef1cec3a4ec975b38328994571bfb1928",
+      "sha256": "eca9df8620dda6874f61bfa8b520ecf9b3d0c5a5d70443f16a49193d13bd810b",
       "route": "/dashboard/ap/reconciliation",
-      "heading": "Reconciliation inbox",
+      "heading": "AP reconciliation",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p15",
       "expectedFixtureTexts": [
-        "Reconciliation inbox",
+        "AP reconciliation",
         "Coverage is incomplete.",
-        "Missing evidence"
+        "Missing evidence",
+        "Breakdown"
       ],
       "forbiddenFixtureTexts": [],
       "workspace": {
@@ -1962,7 +1962,7 @@
           "DM Sans",
           "Material Symbols Outlined",
           "Manrope",
-          "ui-monospace"
+          "IBM Plex Sans"
         ],
         "loadedFaces": [
           "Material Symbols Outlined 100 700",
@@ -1970,6 +1970,8 @@
           "DM Sans 500",
           "DM Sans 600",
           "DM Sans 700",
+          "IBM Plex Sans 500",
+          "Manrope 600",
           "Manrope 700"
         ],
         "missingFonts": [],
@@ -1977,8 +1979,8 @@
         "manropeLoaded": true,
         "dmSansUsed": true,
         "dmSansLoaded": true,
-        "ibmPlexUsed": false,
-        "ibmPlexLoaded": false,
+        "ibmPlexUsed": true,
+        "ibmPlexLoaded": true,
         "materialUsed": true,
         "materialLoaded": true
       },

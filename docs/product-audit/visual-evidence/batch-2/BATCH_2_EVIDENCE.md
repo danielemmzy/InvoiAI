@@ -113,3 +113,64 @@ source of truth.
 10. **Functional/regression** — type-check, lint, unit 173/173, build, 38/38 captures, targeted + full Playwright main lane and separate Hermes lane receipts.
 11. **Branch and SHA** — `feat/design-batch-1-canonical-shell`, implementation `8e0fa5e3bd881605c968b3b7beb04b2ef90a2dc1`; evidence commit published separately; FreePi 2 latest integrated `0cec511` + `fb65171`.
 12. **Remaining dependencies** — section 5.
+
+---
+
+# Session 2 — final closure candidate (`fc4a2a0`)
+
+Implementation candidate: **`fc4a2a08583521eae87c97a47003a17b3fe6872f`** on
+`feat/design-batch-1-canonical-shell` (worktree `/home/developer/invoiai-design-batch1`).
+Base of the session: `8e51b3e` (evidence) on `8e0fa5e`. FreePi 2's latest source-stable
+successor **`fb10ef6`** (pass 4 evidence, `1483fa7` replay gate + one approval binding,
+`5ecebcb` a11y) is merged at `3d3ff6c`; `assessmentBinding` (`src/lib/approvalBinding.ts`)
+is the single approval identity authority.
+
+## 1. Finding disposition this session
+
+| Finding | Status | Implementation / evidence |
+|---|---|---|
+| **B2-LEGACY-01 A — AP Invoices register** | **CORRECTED / COMPLETE** | `src/components/stitch/ap/ApInvoiceRegister.tsx` rebuilt to the approved p7 composition: `Invoices` heading, shared 4-tab AP strip (`ap/apTabs.ts`), four authoritative KPIs (Open invoices, Overdue from the overdue-filtered query total, Open payables, Overdue balance — each in the summary's own reported currency), billed/paid chart, "Next to review" card from the queue head, canonical `sk-table` work list with wrapping supplier/invoice/amount cells, pager (25/page, clamped window), loading/error/empty states, preview drawer. Overdue `?status=` remains URL state through the shared write queue. **Frames:** `ap-invoices-desktop/mobile`, `ap-invoices-overdue-desktop/mobile` |
+| **B2-LEGACY-01 B — AP Exceptions** | **CORRECTED / COMPLETE** | `src/app/dashboard/ap/exceptions/page.tsx` rebuilt to p11: `AP Exceptions` + Filters action, AP tabs, 4 KPIs (Open exceptions, Urgent, PO mismatch, Coding issues), "Open exceptions by type" chart, Breakdown card, "Needs attention" work list. The legacy 1080px horizontal-scroll table and its module CSS are gone. Filters (search/status/severity/type) run client-side over the authoritative list. The p23 waiver disclosure stays inline per row; permission, MFA and waivable-type gates unchanged. **Frames:** `ap-exceptions-desktop/mobile`, `ap-exceptions-waiver-desktop/mobile` |
+| **B2-LEGACY-01 C — AP reconciliation** | **CORRECTED / COMPLETE** | `src/app/dashboard/ap/reconciliation/page.tsx` rebuilt to p15: `AP reconciliation` heading + note, lane filter + Refresh, two honest count cards (Open findings; Conflicting or unresolved — "Partial" when a lane could not be read, "—" when nothing could), Breakdown card with each lane's own counts and its Review (lane filter) / Refresh (read) control, Coverage card, canonical evidence table + mobile cards. **No** execute/resolve/retry/settlement control; customer-reported status is never presented as settlement. **Frames:** `ap-reconciliation-desktop/mobile` |
+| **Responsive tab overlap** | **CORRECTED** | The 5-tab `repeat(5, 1fr)` strip that squeezed labels is replaced by the shared 4-tab canonical strip; mobile uses the same 4 tabs in `sk-mobile-tabs`; the unapproved "AP settings" tab (reachable from Settings) is removed from the AP strip |
+| **Pending approval amount authority** | **CORRECTED** | New `pendingApprovalAmounts` in `src/lib/apDashboardData.ts`: one entry per invoice; duplicate steps do not double-count; steps that disagree on amount or currency return unavailable rather than picking a figure; missing identity/amount fails closed. Insights totals now come from it. Unit tests in `apDashboardData.test.ts` |
+| **Insights currency fallbacks** | **CORRECTED** | `InsightsStitch` reads only each endpoint's own reported currency (`reportedCurrency`); summary no longer falls back to the requested/workspace currency; mobile aging uses the validated aging currency (`validateAgingPayload`, so duplicate/missing/unknown buckets reject the snapshot); the reporting-currency selector no longer hardcodes USD/EUR/GBP — it lists the workspace currency and the currencies the summary reports |
+| **URL-state races** | **CORRECTED** | New `src/lib/urlQueryQueue.ts` + `src/lib/useUrlQueryWriter.ts`: every URL write builds on the newest pending query string, the queue settles only when the address bar catches up, and an address bar we never wrote (back/forward, deep link) discards the queue. Work Queue `?view=`/`?q=` and the register `?status=` use it. Unit tests + `tests/e2e/url-state-races.spec.ts` (7 browser cases, incl. the overdue filter requesting and rendering the overdue dataset) |
+| **Approval identity** | **PRESERVED — FreePi 2 stronger** | Merge took FreePi 2's `assessApprovalBinding` + mutation-boundary throw (not the weaker local helper); FreePi 1 additionally passes the invoice number when the document states one. Conflict tests updated to FreePi 2's UI (`[data-approval-bound="false"]`, `[data-approval-conflict]`, disabled Approve, zero decision requests) |
+| **Goods-receipt financial HOLD** | **HELD** | FreePi 2's `receiptAttemptStore`, `useReceiptAttempt`, one replay gate, hand-off marker before dispatch and the HOLD banner are present after the merge; `po-receipt-integrity` / `po-receipt-replay` suites pass. HOLD stays until the backend owner proves the atomic mounted contract |
+| **B2-INST-01 / B2-APPR-01 / B2-CONTRACT-01 / B1-NATIVE-01 / B1-TEST-01** | **BLOCKED (unchanged)** | No instruction-list route/contract, no version/ETag conflict contract, no monthly intake aggregate, no owner-approved native PNGs, no authorised non-production staging |
+
+## 2. Receipts at `fc4a2a0` (build `PmVo9FNvUUtymRU-FU15I`)
+
+| Gate | Result |
+|---|---|
+| `npm run type-check` | 0 errors |
+| `npm run lint` | 0 errors / 46 warnings |
+| `npm test` | **188/188** |
+| `npm run build` | exit 0, `BUILD_ID PmVo9FNvUUtymRU-FU15I` |
+| Capture harness (`capture-batch2.mjs`) | **38/38** published, `candidateSha fc4a2a0…`, `servedBuildId PmVo9FNvUUtymRU-FU15I`, `implementationTreeDirty false`, overflow 0, clipped 0, missingFonts 0, `/tmp/capture2.log` |
+| Playwright main lane | **196/196 passed** (12.5 min) at the production build of `fc4a2a0` (`PW_BASE_URL=http://127.0.0.1:3170`, `/tmp/pw-main-final3.log`) |
+| Separate Hermes lane (`playwright.hermes.config.ts`) | **37/37 passed** (4.6 min, `/tmp/pw-hermes-final.log`) |
+| Authenticated staging | **BLOCKED** — no authorised non-production staging |
+
+## 3. Financial and security safeguards (re-verified)
+
+- Summary and aging keep independent currencies; no cross-endpoint currency label, no guessed
+  USD, no cross-currency sum, genuine zero preserved, failures isolated per endpoint.
+- Approval counts are unique invoices; approval amounts deduplicate per invoice and refuse
+  contradictory amounts/currencies; bucket classification stays mutually exclusive and
+  `is_urgent` is never used as a due-date fact.
+- Approval decisions are bound to the invoice on screen (FreePi 2 `assessApprovalBinding`) and
+  refused at the mutation boundary; failed/malformed approval reads never render as zero.
+- Reconciliation stays read-only: no settle, resolve, retry or execute control; a 200 without
+  lane evidence is reported as unreadable, never as an empty reconciled inbox.
+
+## 4. Hermes lane, evidence and handoff
+
+- Hermes lane (`playwright.hermes.config.ts`): **37/37 passed** in 4.6 minutes at the merged
+  candidate (`/tmp/pw-hermes-final.log`) — no timeout, no retry, no skip.
+- Captures: `docs/product-audit/visual-evidence/batch-2/captures/` (38 files + manifest).
+- Exact native pixel acceptance: **0/38 BLOCKED (B1-NATIVE-01)** — no native PNGs; the
+  approved PDF pages were used as structural references only, never rasterised as a
+  substitute reference.
+- Independent acceptance belongs to Kevin-Developer / Lead Architect.

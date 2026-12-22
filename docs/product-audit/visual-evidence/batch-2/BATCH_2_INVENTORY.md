@@ -149,3 +149,30 @@ FreePi 2's published Batch 2 successor (`fb65171`) is merged at `c25b59b`.
   were rebuilt. AP processing remains FreePi 2 owned (latest `0cec511` merged; identity guard
   added by FreePi 1 integration).
 - Exact native pixel acceptance: **0/38 BLOCKED (B1-NATIVE-01)**.
+
+---
+
+## Session 2 closure at `fc4a2a0` (build `PmVo9FNvUUtymRU-FU15I`)
+
+Implementation candidate: **`fc4a2a08583521eae87c97a47003a17b3fe6872f`**. Published captures:
+**38 = 19 desktop + 19 mobile**, bound in `captures/capture-manifest.json` to that SHA, the
+served BUILD_ID, `implementationTreeDirty: false`, 0 document overflow, 0 clipped nodes,
+0 missing fonts.
+
+| # | Screen | Approved reference | Status now | Evidence |
+|---|---|---|---|---|
+| 2 | AP Invoices register `/dashboard/ap?view=invoices` | Consistent Customer Desktop p7 | **Implemented (page-specific)** | `ap-invoices-desktop/mobile`, `ap-invoices-overdue-desktop/mobile` — `Invoices` heading, canonical 4-tab AP strip, 4 authoritative KPIs (Open invoices, Overdue from the overdue-filtered total, Open payables, Overdue balance in the summary's reported currency), billed/paid chart, "Next to review" card from the queue head, canonical `sk-table` work list with wrapping supplier/invoice/amount cells, pager, loading/error/empty states |
+| 4 + 6 | AP Exceptions `/dashboard/ap/exceptions` (p11 composition; p9 is the Work Queue lane) | p11 | **Implemented (page-specific)** | `ap-exceptions-desktop/mobile`, `ap-exceptions-waiver-desktop/mobile` — `AP Exceptions` + Filters action, AP tabs with Exceptions active, 4 KPIs (Open exceptions, Urgent, PO mismatch, Coding issues), "Open exceptions by type" chart, Breakdown card, "Needs attention" work list with the inline p23 waiver disclosure |
+| 10 | AP reconciliation `/dashboard/ap/reconciliation` | p15 | **Implemented (page-specific)** | `ap-reconciliation-desktop/mobile` — `AP reconciliation` heading + note, lane filter + Refresh, two honest count cards (Open findings, Conflicting or unresolved; partial when a lane could not be read), Breakdown card per lane with its own counts and Review/Refresh, Coverage card, canonical evidence table + mobile cards. No execute/resolve/retry/settlement control |
+| 3, 5, 7, 8, 11, 13 | Approvals, Aging, Payments, Payment exceptions, Insights, Invoice history | p8/p10/p12/p13/p16/p18 | **Preserved** (unchanged this session; Insights currency/pending-amount authority corrected) | existing frames re-captured |
+| 1, 12 | AP Overview, Workspace overview | p5/p17 | **Preserved** | re-captured |
+| 9, 14, 18 | p14 handoff states, p19 approval confirmation, p23 waiver | p14/p19/p23 | **Preserved** (inline interactions, coherent identity) | re-captured |
+| 15, 16 | p20 instruction list / p21 instruction detail | p20/p21 | **Externally blocked (`B2-INST-01`)** | no route/contract; Batches/History tabs not claimed equivalent |
+| 19 | p24 approval already changed | p24 | **Externally blocked (`B2-APPR-01`)** | no version/ETag/conflict contract |
+| — | Workspace monthly document intake | p17 series | **Externally blocked (`B2-CONTRACT-01`)** | no monthly aggregate contract; unavailable presentation kept |
+| 17 | Investigate exception p22 | p22 | **FreePi 2 owned, integrated** | FreePi 2 successor `fb10ef6` merged at `3d3ff6c`; `assessApprovalBinding` identity authority |
+
+`B2-LEGACY-01` is **complete for the three FreePi 1-owned page compositions** this session was
+asked to finish (register, Exceptions, Reconciliation). Exact native pixel acceptance remains
+**0/38 BLOCKED (B1-NATIVE-01)** — no owner-approved native PNGs exist; the PDF pages were read
+as structural references only and no rasterised reference was substituted.

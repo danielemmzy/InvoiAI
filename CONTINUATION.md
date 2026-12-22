@@ -7,6 +7,9 @@ Checkpoint. Keep under ~150 lines.
 - Agent: FreePi 1. Worktree `/home/developer/invoiai-design-batch1`.
 - Branch `feat/design-batch-1-canonical-shell`, remote `danielemmzy/InvoiAI`.
 - Base of this session: `8e51b3e` (evidence) on implementation `8e0fa5e`.
+- Final implementation candidate: **`fc4a2a08583521eae87c97a47003a17b3fe6872f`**
+  (`b3ee055`, `3d3ff6c` merge `fb10ef6`, `df809c0`, `78ad228`, `e5ac85f`, `9f08873`,
+  `fc4a2a0`). Evidence publication on top of it.
 - Session commits:
   - `b3ee055` B2-LEGACY-01 page compositions (Invoices register, AP Exceptions,
     Reconciliation), currency/approval-amount/URL-state corrections.
@@ -48,27 +51,27 @@ Checkpoint. Keep under ~150 lines.
 - **Responsive**: tab strips use the canonical 4-tab grid (no 5-tab squeeze); register and
   exceptions rows wrap; reconciliation table wraps.
 
-## Receipts (combined candidate, `df809c0` + build `56T05x969FMsA6TUTCWLv`)
+## Receipts at the final candidate `fc4a2a0` (build `PmVo9FNvUUtymRU-FU15I`)
 
 - `npm run type-check`: 0 errors
 - `npm run lint`: 0 errors / 46 warnings
 - `npm test`: **188/188**
-- `npm run build`: exit 0 (BUILD_ID `56T05x969FMsA6TUTCWLv`)
-- Targeted Playwright (url-state-races, reconciliation-inbox, ap-action-permissions,
-  ap-route-views): **18/18**
-- Full main Playwright lane at merged candidate: running (`/tmp/pw-main-merged.log`)
-- Capture harness + manifest rebind: pending
-- Hermes lane: pending re-run after the rebind
+- `npm run build`: exit 0, BUILD_ID `PmVo9FNvUUtymRU-FU15I`
+- Capture harness: **38/38** published, candidateSha `fc4a2a0…`, servedBuildId
+  `PmVo9FNvUUtymRU-FU15I`, `implementationTreeDirty false`, overflow 0, clipped 0,
+  missingFonts 0 (`/tmp/capture2.log`)
+- Playwright main lane: **196/196 passed** (12.5 min) at the production build
+  (`/tmp/pw-main-final3.log`)
+- Separate Hermes lane: **37/37 passed** (4.6 min, `/tmp/pw-hermes-final.log`)
 
 ## Remaining ordered tasks
 
-1. Full main Playwright lane result (`/tmp/pw-main-merged.log`).
-2. Re-run `tests/visual/capture-batch2.mjs` against the production build, inspect the 38
-   frames, publish manifest with candidate SHA + BUILD_ID.
-3. Separate Hermes lane (`playwright.hermes.config.ts`) at the candidate.
-4. Update `docs/product-audit/visual-evidence/batch-2/BATCH_2_EVIDENCE.md` +
-   `BATCH_2_INVENTORY.md` (rows 2/4/6/10 status, new receipts), commit evidence, push.
-5. Deliver the closure handoff.
+1. ~~Full main Playwright lane~~ done (196/196).
+2. ~~Capture harness + manifest rebind~~ done (38/38 at `fc4a2a0`).
+3. ~~Hermes lane~~ done (37/37).
+4. ~~Evidence docs~~ done (`BATCH_2_EVIDENCE.md` §session 2, `BATCH_2_INVENTORY.md`).
+5. Commit the evidence publication, push `feat/design-batch-1-canonical-shell`, deliver the
+   closure handoff. Next: wait for the Lead Architect's Batch 2 transition decision.
 
 ## Genuine blockers (unchanged)
 
@@ -85,6 +88,7 @@ Checkpoint. Keep under ~150 lines.
 
 ## Exact next executable action
 
-Read `/tmp/pw-main-merged.log`, then run
-`node tests/visual/capture-batch2.mjs http://127.0.0.1:3170` from `frontend/` and publish the
-manifest and evidence docs.
+None in scope: all dependency-ready FreePi 1 Batch 2 work is complete and published. Batch 3
+does not start until the Lead Architect's transition decision. If a correction arrives:
+reopen the affected composition, then re-run the targeted spec, the capture harness and the
+main lane at the new candidate.
