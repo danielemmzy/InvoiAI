@@ -208,7 +208,15 @@ async function installFixtures(page, scenario) {
     const method = route.request().method();
 
     if (p.endsWith("/workspaces")) return send(route, [WORKSPACE]);
-    if (p.endsWith("/ap/dashboard/summary")) return send(route, SUMMARY);
+    if (p.endsWith("/ap/dashboard/summary")) {
+      // Billed/paid monthly movement with real paid values so both chart series
+      // are visible in the captured frame; totals unchanged from the shared fixture.
+      const paid = [520000, 610000, 580000, 700000, 760000];
+      return send(route, {
+        ...SUMMARY,
+        payables_by_month: SUMMARY.payables_by_month.map((point, index) => ({ ...point, paid: paid[index] ?? 0 })),
+      });
+    }
     if (p.endsWith("/ap/dashboard/aging")) return send(route, AGING);
     if (p.endsWith("/ap/dashboard/top-vendors")) return send(route, TOP_VENDORS);
     if (p.endsWith("/ap/dashboard/invoices")) {

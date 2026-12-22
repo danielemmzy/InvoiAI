@@ -184,12 +184,12 @@ export default function InsightsStitch() {
             <section aria-label="AP Summary" className="grid grid-cols-2 gap-2.5">
               <div className="bg-surface-white border border-border-subtle rounded-xl p-3 shadow-sm min-w-0">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Open amount</p>
-                <p className="font-financial-amount-lg text-[20px] text-on-surface tabular-nums mt-1 break-words min-w-0 leading-[28px]">{mobileSummaryValue ? money(mobileSummaryValue.open_amount, mobileCurrency) : "—"}</p>
+                <p className="font-financial-amount-lg text-[18px] leading-[24px] text-on-surface tabular-nums mt-1 whitespace-nowrap min-w-0">{mobileSummaryValue ? money(mobileSummaryValue.open_amount, mobileCurrency) : "—"}</p>
                 <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Reporting currency {mobileCurrency ?? "not reported"}</p>
               </div>
               <div className="bg-surface-white border border-border-subtle rounded-xl p-3 shadow-sm min-w-0">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Overdue amount</p>
-                <p className="font-financial-amount-lg text-[20px] text-on-surface tabular-nums mt-1 break-words min-w-0 leading-[28px]">{mobileSummaryValue ? money(mobileSummaryValue.overdue_amount, mobileCurrency) : "—"}</p>
+                <p className="font-financial-amount-lg text-[18px] leading-[24px] text-on-surface tabular-nums mt-1 whitespace-nowrap min-w-0">{mobileSummaryValue ? money(mobileSummaryValue.overdue_amount, mobileCurrency) : "—"}</p>
                 <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Computed from invoice due dates</p>
               </div>
               <div className="col-span-2 bg-surface-white border border-border-subtle rounded-xl p-3 shadow-sm flex items-center justify-between gap-3 min-w-0">
