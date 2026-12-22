@@ -9,9 +9,9 @@
 | Item | Value |
 | --- | --- |
 | Worktree | `/tmp/freepi2` |
-| Branch | `feat/batch2-supplier-procurement-docs` (base **`58cc17f`**, FreePi 1's `feat/design-batch-1-canonical-shell`) |
+| Branch | `feat/batch2-supplier-procurement-docs` (base **`8a01b14`**, FreePi 1's latest `feat/design-batch-1-canonical-shell`) |
 | Cherry-picked | `b41c587` (approved redesign + attempt persistence) → `53fd6a8`; only `frontend/package.json` conflicted (union of test paths) |
-| Canonical shell | rail **230px**, header **65px**, `#0e1c36` rail — measured on all 15 desktop frames; legacy shell present on **0** |
+| Canonical shell | rail **230px**, header **65px**, `#0e1c36` rail — measured on all 15 desktop frames; legacy shell present on **0**. Rebasing `58cc17f`→`8a01b14` left all 15 desktop frames **byte-identical** (shell change was 13 additive CSS lines), so the gallery is valid against the newest shell |
 | Owned scope | 17 screens, 10 dialogs/drawers, **30 captured frames** (15 desktop 1440×900@2 + 15 mobile 390×844@2) |
 | Evidence | `batch2/BATCH2_EVIDENCE.md`, `batch2/after-canonical-shell/manifest-batch2.json`, `batch2/robustness-receipt.json`, `batch2/capture-owned.mjs`, `batch2/robustness.mjs` |
 | Gates | tsc 0 · lint 0 errors/44 warnings · `node --test` **112/112** · `next build` 0 · owned lanes **42/42** · shell-consistency **19/19** |

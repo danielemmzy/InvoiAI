@@ -199,7 +199,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Document answer could not be read"
+      "h1": "Loading document"
     },
     {
       "slug": "document-manual-keying",
@@ -214,7 +214,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Manual Key-From-Image Extraction Workbench"
+      "h1": ""
     },
     {
       "slug": "document-ap-processing",
@@ -424,7 +424,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Document answer could not be read"
+      "h1": "Document retrieval failed"
     },
     {
       "slug": "mobile-document-manual-keying",
@@ -439,7 +439,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Manual Key-From-Image Extraction Workbench"
+      "h1": ""
     },
     {
       "slug": "mobile-document-ap-processing",

@@ -1,9 +1,12 @@
 # Batch 2 — FreePi 2 owned scope: inventory and evidence
 
 **Agent:** FreePi 2 · **Worktree:** `/tmp/freepi2` · **Branch:** `feat/batch2-supplier-procurement-docs`
-**Candidate at capture:** recorded in `after-canonical-shell/manifest-batch2.json`
-**Canonical shared shell:** FreePi 1 `feat/design-batch-1-canonical-shell` @ `58cc17f`
-**Base of this branch:** `58cc17f` (FreePi 1 merged an *earlier* FreePi 2 state — see §0)
+**Candidate at capture:** `76067b5` (branch tip; frames captured on the production build from this exact tree)
+**Canonical shared shell:** FreePi 1 `feat/design-batch-1-canonical-shell` @ `8a01b14`
+(rebased from `58cc17f`; the shell's only change between them is a **purely additive**
+`stitch.css` (13 insertions, 0 removals), and the 15 desktop frames were recaptured after the
+rebase and are **byte-identical** — so the evidence is valid against the newest shell)
+**Base of this branch:** `8a01b14` (FreePi 1 merged an *earlier* FreePi 2 state — see §0)
 
 ---
 
