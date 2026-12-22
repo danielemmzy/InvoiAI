@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-22T17:15:14.838Z",
-  "candidateSha": "fc4a2a08583521eae87c97a47003a17b3fe6872f",
+  "generatedAt": "2026-12-22T18:00:40.882Z",
+  "candidateSha": "2b5ec8563862f0f194555685a2cb28acc6d18ab0",
   "implementationTreeDirty": false,
-  "servedBuildId": "PmVo9FNvUUtymRU-FU15I",
+  "servedBuildId": "EgD9dtFzd-FveIen1sPwv",
   "base": "http://127.0.0.1:3170",
   "fixture": "tests/visual/batch1-fixtures.mjs + payments-fixtures.mjs + inline Batch 2 fixtures in capture-batch2.mjs",
   "guard": "tests/visual/capture-guards.mjs + negative controls tests/visual/capture-guards.test.mjs",
@@ -71,7 +71,7 @@
     {
       "slug": "ap-invoices-desktop",
       "file": "ap-invoices-desktop.png",
-      "sha256": "8d48c9a9b169f8b6ef2bb65a395332e6708254a9dc5e7f3cad10b71c13170a65",
+      "sha256": "a077fbf0790a46281aeeb4c02868b238279e04523cfb6ef4ce5f5d53f59db174",
       "route": "/dashboard/ap?view=invoices",
       "heading": "Invoices",
       "uiState": "default",
@@ -132,7 +132,7 @@
     {
       "slug": "ap-invoices-overdue-desktop",
       "file": "ap-invoices-overdue-desktop.png",
-      "sha256": "57ed834f2848b703f6189ada8dacf1fe22ed70e964c80e909c6054358b460677",
+      "sha256": "98055fcfdf7e20bdff770e86ea28565e3fa3bcaffaab0e90a4b9c334996edb58",
       "route": "/dashboard/ap?view=invoices&status=overdue",
       "heading": "Invoices",
       "uiState": "default",
@@ -192,15 +192,16 @@
     {
       "slug": "approvals-desktop",
       "file": "approvals-desktop.png",
-      "sha256": "8b136661cec5b9acd04e1e2004498161bf77a67fda3dd62702a96b5d5a9a8e63",
+      "sha256": "5a414d8cb76aca2e8453426dcd35ddfa48d9ac6c68a7b0572a9a605c0d1db42d",
       "route": "/dashboard/approvals",
       "heading": "Approvals",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p8",
       "expectedFixtureTexts": [
         "Approvals",
-        "West Coast Freight",
-        "US$6,120.00"
+        "Apex Logistics",
+        "INV-1041",
+        "US$2,460.00"
       ],
       "forbiddenFixtureTexts": [],
       "workspace": {
@@ -314,7 +315,7 @@
     {
       "slug": "ap-exceptions-waiver-desktop",
       "file": "ap-exceptions-waiver-desktop.png",
-      "sha256": "9da4dfcb674f9a5f3ceb39c022f4eb4371c93685dd6eb20623601823b4ddd058",
+      "sha256": "3cfd846e000200e8ed46b8660e46ef2931f70756d01dca17d07701683c0f11da",
       "route": "/dashboard/ap/exceptions",
       "heading": "AP Exceptions",
       "uiState": "open-waiver",
@@ -977,7 +978,7 @@
     {
       "slug": "invoice-history-desktop",
       "file": "invoice-history-desktop.png",
-      "sha256": "beeca84a68af528c1ef01a8e0cb21bfb057c8d4be2e47b1421b9ff4c2ee38347",
+      "sha256": "76aa35e488edffaa1fb59bc73c9ea848a12a65a355f8ce3df569fe3c3858cd0c",
       "route": "/dashboard/history",
       "heading": "Invoice History",
       "uiState": "default",
@@ -1278,7 +1279,7 @@
     {
       "slug": "ap-invoices-overdue-mobile",
       "file": "ap-invoices-overdue-mobile.png",
-      "sha256": "2a04fad08434dac7851addfe4649114769db1ec6b7ea80d2cca1459245fcca25",
+      "sha256": "158e9106027c6379d687bd390d1007a87ced3a0ca8f84a5dcf78707088c98a00",
       "route": "/dashboard/ap?view=invoices&status=overdue",
       "heading": "Invoices",
       "uiState": "default",
@@ -1338,15 +1339,16 @@
     {
       "slug": "approvals-mobile",
       "file": "approvals-mobile.png",
-      "sha256": "6704c6fcf55a5ba53227b4e6007762322d1899c5a37d5a7c28b27ac727950391",
+      "sha256": "37e8bd42c0554b1f18455f821d069e3197bb079f1972313fb7e5a80bfdb4f77f",
       "route": "/dashboard/approvals",
       "heading": "Approvals",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p8",
       "expectedFixtureTexts": [
         "Approvals",
-        "West Coast Freight",
-        "US$6,120.00"
+        "Apex Logistics",
+        "INV-1041",
+        "US$2,460.00"
       ],
       "forbiddenFixtureTexts": [],
       "workspace": {
@@ -1459,7 +1461,7 @@
     {
       "slug": "ap-exceptions-waiver-mobile",
       "file": "ap-exceptions-waiver-mobile.png",
-      "sha256": "bbe4d906df5be33db4fee839ab2032ed95879e045063e543328e0df0e610d821",
+      "sha256": "4f37b7c3d40f86efe338a59d470a9fecf0c16be321970fcba944bfd16d32df8a",
       "route": "/dashboard/ap/exceptions",
       "heading": "AP Exceptions",
       "uiState": "open-waiver",
@@ -1636,7 +1638,7 @@
     {
       "slug": "ap-payment-exceptions-mobile",
       "file": "ap-payment-exceptions-mobile.png",
-      "sha256": "47545a7ba9f9b89a4c8c783e3beb3010e45c04e560ba58202968c47254752d42",
+      "sha256": "a40f5ff1737986750bb42018da05710f61fb7e298fe76a74180efdbdf8c81fa1",
       "route": "/dashboard/ap/payments/exceptions",
       "heading": "Payment exceptions",
       "uiState": "default",
@@ -2108,7 +2110,7 @@
     {
       "slug": "invoice-history-mobile",
       "file": "invoice-history-mobile.png",
-      "sha256": "b9fa440fbf716dcc2955c5a8d0b92f2e128ff309e04bb925370a9c829084ab88",
+      "sha256": "5b23f90eddf5c8fd4c1d7b3fe8babb2ab888066f3b3ae8123f77a009d0d39c0b",
       "route": "/dashboard/history",
       "heading": "Invoice History",
       "uiState": "default",

@@ -1,4 +1,4 @@
-# CONTINUATION — FreePi 1 (Batch 2 closure, session 2)
+# CONTINUATION — FreePi 1 (Batch 2 frozen; Batch 3 prepared)
 
 Checkpoint. Keep under ~150 lines.
 
@@ -6,89 +6,63 @@ Checkpoint. Keep under ~150 lines.
 
 - Agent: FreePi 1. Worktree `/home/developer/invoiai-design-batch1`.
 - Branch `feat/design-batch-1-canonical-shell`, remote `danielemmzy/InvoiAI`.
-- Base of this session: `8e51b3e` (evidence) on implementation `8e0fa5e`.
-- Final implementation candidate: **`fc4a2a08583521eae87c97a47003a17b3fe6872f`**
-  (`b3ee055`, `3d3ff6c` merge `fb10ef6`, `df809c0`, `78ad228`, `e5ac85f`, `9f08873`,
-  `fc4a2a0`). Evidence publication on top of it.
-- Session commits:
-  - `b3ee055` B2-LEGACY-01 page compositions (Invoices register, AP Exceptions,
-    Reconciliation), currency/approval-amount/URL-state corrections.
-  - `3d3ff6c` merge FreePi 2 source-stable successor **`fb10ef6`** (pass 4 evidence,
-    `1483fa7` replay gate + one approval binding, `5ecebcb` a11y).
-  - `df809c0` approval-binding test assertions matched to FreePi 2's stronger UI.
-- FreePi 2 integration: `fb10ef6` merged at `3d3ff6c`; `assessmentBinding`
-  (`src/lib/approvalBinding.ts`) is the identity authority; Goods-receipt HOLD preserved.
+- **Batch 2 page redesigns frozen at `fc4a2a0`** (Invoices register p7, AP Exceptions p11,
+  Reconciliation p15 — unchanged since).
+- **Combined source-stable candidate: `2b5ec85`** (build `EgD9dtFzd-FveIen1sPwv`).
+  Chain this session: `fc4a2a0` → `76bab5f` merge FreePi 2 **final** successor `449b2b1`
+  (pass 5 at `90e9128`) → `2b5ec85` corrections (approvals counts, D6 fixture, test union).
+- Evidence publication: on top of `2b5ec85` (docs + 38 captures + `BATCH_3_INVENTORY.md`).
 
 ## Completed this session
 
-- **B2-LEGACY-01 A — AP Invoices register (`/dashboard/ap?view=invoices`)**: rebuilt to
-  Consistent Customer Desktop p7 — `PageHeading "Invoices"`, canonical 4-tab AP strip
-  (`src/components/stitch/ap/apTabs.ts`), four authoritative KPIs (Open invoices, Overdue
-  from the overdue-filtered total, Open payables, Overdue balance, each in the summary's own
-  reported currency), billed/paid chart, "Next to review" card from the queue head, and the
-  work-list panel with canonical `sk-table`, wrapping rules for long supplier/invoice/amount
-  text, pager (25/page, clamped window), loading/error/empty states, preview drawer.
-- **B2-LEGACY-01 B — AP Exceptions (`/dashboard/ap/exceptions`)**: rebuilt to p11 — heading
-  `AP Exceptions` + Filters action, AP tabs with Exceptions active, 4 KPIs, "Open exceptions
-  by type" chart, Breakdown card, "Needs attention" work list; the p23 waiver disclosure is
-  inline per row (reason field, resolve/waive buttons, MFA/permission notices). Filters are
-  client-side over the authoritative list. Old horizontal-scroll table removed.
-- **B2-LEGACY-01 C — AP reconciliation (`/dashboard/ap/reconciliation`)**: p15 composition —
-  `AP reconciliation` heading + note, lane filter + Refresh, two honest count cards
-  (Open findings, Conflicting or unresolved; partial when a lane could not be read), Breakdown
-  card per lane with its own counts + Review (lane filter) / Refresh (read retry), Coverage
-  card, canonical evidence table and mobile cards. No execute/resolve/retry/settlement control.
-- **Approval amount authority**: new `pendingApprovalAmounts` in `apDashboardData.ts`
-  (one entry per invoice; contradictory amount/currency or missing identity → unavailable);
-  Insights uses it. Unit tests added.
-- **Insights currency authority**: summary/aging currency only from each endpoint's own
-  reported currency (`reportedCurrency`), aging validated with `validateAgingPayload`,
-  reporting-currency options no longer hardcode USD/EUR/GBP.
-- **URL-state races**: `src/lib/urlQueryQueue.ts` + `useUrlQueryWriter` (serialised write
-  queue; newest pending write is the base; uncommitted writes are not reverted by a later one;
-  an external address-bar change wins). Work Queue (`?view=`, `?q=`) and register (`?status=`)
-  now use it. Unit tests + `tests/e2e/url-state-races.spec.ts` (7 browser cases).
-- **Responsive**: tab strips use the canonical 4-tab grid (no 5-tab squeeze); register and
-  exceptions rows wrap; reconciliation table wraps.
+- **Freeze:** no page-specific redesign changed after `fc4a2a0`.
+- **Approval urgency/risk counts (failed or malformed reads):** `approvals/page.tsx`
+  `countsReadable` gate — Urgent, High risk, steps-in-this-view, unique invoices and the two
+  tab counters read "—" (not 0) when the read failed or the payload was malformed; footnote
+  "Queue unreadable". Regressions: `tests/e2e/approvals-authority.spec.ts`.
+- **D6 fixture:** `tests/visual/batch1-fixtures.mjs` — one identity per document across the
+  combined harness (doc-1 Apex Logistics / INV-1041 / USD 2,460.00; doc-2 Northfield Studio /
+  INV-1032 / 620; doc-3 West Coast Freight / INV-1035 / 1,260); approvals state only those
+  identities with varied urgency/risk; `capture-batch2.mjs` approvals frame expects the
+  aligned identity.
+- **Insights sparse-summary crash (FreePi 2's open item):** verified already guarded
+  (`isRecord` + `countLabel`/`money`); regression added.
+- **Maintained test union:** `npm test` list now includes FreePi 2's `approvalBinding.test.ts`
+  (37 files).
+- **FreePi 2 final successor `449b2b1` merged** (`76bab5f`, no conflicts): `useDocumentPreview`,
+  no-timer receipt gate, `approvalBinding`, receipt-attempt store, `document-preview` /
+  `po-receipt-replay` / `approval-identity` specs, held-state evidence.
+- **URL + currency corrections preserved**; goods-receipt financial HOLD preserved.
+- **Batch 3 inventory + exact design mappings:** `docs/product-audit/BATCH_3_INVENTORY.md`
+  (prepared only; external release blockers tracked in its §4).
 
-## Receipts at the final candidate `fc4a2a0` (build `PmVo9FNvUUtymRU-FU15I`)
+## Receipts at `2b5ec85` (build `EgD9dtFzd-FveIen1sPwv`)
 
 - `npm run type-check`: 0 errors
 - `npm run lint`: 0 errors / 46 warnings
-- `npm test`: **188/188**
-- `npm run build`: exit 0, BUILD_ID `PmVo9FNvUUtymRU-FU15I`
-- Capture harness: **38/38** published, candidateSha `fc4a2a0…`, servedBuildId
-  `PmVo9FNvUUtymRU-FU15I`, `implementationTreeDirty false`, overflow 0, clipped 0,
-  missingFonts 0 (`/tmp/capture2.log`)
-- Playwright main lane: **196/196 passed** (12.5 min) at the production build
-  (`/tmp/pw-main-final3.log`)
-- Separate Hermes lane: **37/37 passed** (4.6 min, `/tmp/pw-hermes-final.log`)
+- `npm test`: **196/196** (union list)
+- `npm run build`: exit 0, BUILD_ID `EgD9dtFzd-FveIen1sPwv`
+- Capture harness: **38/38**, `candidateSha 2b5ec85…`, `implementationTreeDirty false`,
+  overflow 0, clipped 0, missingFonts 0 (`/tmp/capture3.log`)
+- Main Playwright lane: **215/215 passed** (13.7 min, `/tmp/pw-main-final4.log`)
+- Separate Hermes lane: **37/37 passed** (4.3 min, `/tmp/pw-hermes-final2.log`)
+- Targeted regression: `approvals-authority` 4/4; `url-state-races`, `ap-route-views`,
+  `ap-currency-authority`, `reconciliation-inbox`, `ap-action-permissions` green in the lane.
 
-## Remaining ordered tasks
+## Current state / next
 
-1. ~~Full main Playwright lane~~ done (196/196).
-2. ~~Capture harness + manifest rebind~~ done (38/38 at `fc4a2a0`).
-3. ~~Hermes lane~~ done (37/37).
-4. ~~Evidence docs~~ done (`BATCH_2_EVIDENCE.md` §session 2, `BATCH_2_INVENTORY.md`).
-5. Commit the evidence publication, push `feat/design-batch-1-canonical-shell`, deliver the
-   closure handoff. Next: wait for the Lead Architect's Batch 2 transition decision.
-
-## Genuine blockers (unchanged)
-
-- **B2-INST-01**: global payment instruction list (p20) / instruction detail (p21) — no route
-  or contract; Batches/History tabs are not claimed equivalent.
-- **B2-APPR-01** (p24 approval-already-changed): no invoice version/ETag/conflict contract.
-- **B2-CONTRACT-01**: workspace monthly intake aggregate absent.
-- **B1-NATIVE-01**: no owner-approved native PNGs → exact pixel acceptance 0/38 BLOCKED.
-- **B1-TEST-01**: authorised non-production staging unavailable.
-- **Goods-receipt financial HOLD**: backend atomic/idempotent contract must be verified by the
-  designated backend owner; FreePi 2 owns the frontend receipt correction.
-- **B1-NAV-01/02, B1-DS-01**: Product Owner / design decisions pending.
-- Independent acceptance belongs to Kevin-Developer / Lead Architect.
+- All dependency-ready FreePi 1 Batch 2 work is complete, corrected and published.
+- **Batch 3 is NOT started.** Start immediately on the Lead Architect's transition decision;
+  order in `BATCH_3_INVENTORY.md` §3 (auth reset/verify mapping first, then permissions
+  presentation, then re-capture already-implemented billing/integrations/settings/team).
+- Blocked until an external decision: onboarding `B5-ONB-01`, analytics `B1-NAV-01`,
+  landing/pricing `B6-PUB-01/02`, `B5-SET-06`, `B5-MOB-01/02`, `B1-DS-01`, `B1-PERF-01`.
+- External release blockers (not frontend tasks): `D1` receipt atomicity, `D2/B1-NATIVE-01`
+  native PNGs, `D3` structural refs, `D5/B1-TEST-01` staging, `D8` document raster,
+  `B2-INST-01`, `B2-APPR-01`, `B2-CONTRACT-01`, Batch 3 backend contracts, DEP-01..08.
 
 ## Exact next executable action
 
-None in scope: all dependency-ready FreePi 1 Batch 2 work is complete and published. Batch 3
-does not start until the Lead Architect's transition decision. If a correction arrives:
-reopen the affected composition, then re-run the targeted spec, the capture harness and the
-main lane at the new candidate.
+On transition clearance: open `docs/product-audit/BATCH_3_INVENTORY.md` §3 item 1
+(confirm the reset-password and verify-email frame mappings, then bring those two pages onto
+the listed frames without changing token handling or contracts).

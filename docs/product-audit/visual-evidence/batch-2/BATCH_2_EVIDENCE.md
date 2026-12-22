@@ -174,3 +174,53 @@ is the single approval identity authority.
   approved PDF pages were used as structural references only, never rasterised as a
   substitute reference.
 - Independent acceptance belongs to Kevin-Developer / Lead Architect.
+
+---
+
+# Session 3 — combined source-stable candidate (`2b5ec85`)
+
+Implementation candidate: **`2b5ec8563862f0f194555685a2cb28acc6d18ab0`** on
+`feat/design-batch-1-canonical-shell` (worktree `/home/developer/invoiai-design-batch1`).
+The completed Batch 2 page redesigns are **frozen at `fc4a2a0`**; this pass makes only the
+corrections the Lead Architect asked for on top of that freeze.
+
+- FreePi 2's **final** successor **`449b2b1`** (pass 5 at `90e9128`: no-timer receipt gate,
+  `useDocumentPreview`, held-state evidence) merged at `76bab5f`. `fb10ef6` is superseded.
+- D6 alignment: one invoice identity per document across the combined harness.
+- Approval urgency/risk counts fail closed on failed or malformed reads.
+- Maintained unit-test list is the union of both teams' tests.
+
+## 1. Finding disposition
+
+| Finding | Status | Evidence |
+|---|---|---|
+| **Frozen B2-LEGACY-01 compositions** | **FROZEN at `fc4a2a0`** | Invoices register (p7), AP Exceptions (p11), Reconciliation (p15) unchanged since `fc4a2a0`; the 38 published frames were re-captured at the new candidate |
+| **Approval urgency/risk counts on failed or malformed reads** | **CORRECTED** | `src/app/dashboard/approvals/page.tsx`: `countsReadable = !isLoading && !isError && !malformed && parsedItems !== null`. Urgent, High risk, steps-in-this-view, unique invoices and both tab counters read "—" instead of a confirmed 0 when the queue read failed or its payload was malformed; footnote states "Queue unreadable". A healthy read is unchanged (duplicate steps collapsed to one invoice). Browser regressions: `tests/e2e/approvals-authority.spec.ts` (failed read, malformed payload, healthy counts) |
+| **D6 — combined approval fixture identity** | **CORRECTED** | `tests/visual/batch1-fixtures.mjs`: doc-1 is Apex Logistics / INV-1041 / USD 2,460.00 everywhere (invoices, exceptions, AP processing, approvals); doc-2 Northfield Studio / INV-1032 / USD 620.00; doc-3 West Coast Freight / INV-1035 / USD 1,260.00. Approval steps state only those identities (no second, competing identity for a document another surface draws). Urgency (`is_urgent`) and analysis risk are varied so the KPI counts are exercised by real fixture variance. `capture-batch2.mjs` approvals frame expects the aligned identity |
+| **Insights sparse-summary crash (FreePi 2's open item)** | **VERIFIED FIXED** | `InsightsStitch` guards the summary with `isRecord` + `countLabel`/`money`; a `{ currency: "USD" }`-only summary renders "—" with no error boundary and no invented figure. Regression: `approvals-authority.spec.ts` "a sparse summary does not crash Insights" |
+| **Maintained unit-test union** | **CORRECTED** | `src/lib/approvalBinding.test.ts` (FreePi 2) was missing from `npm test`; the maintained list is now the union of both teams' test files (37 files, **196/196** passing) |
+| **Verified URL / currency corrections** | **PRESERVED** | `apDashboardData` currency authority, `pendingApprovalSummary` / `pendingApprovalAmounts`, `urlQueryQueue` + `useUrlQueryWriter` unchanged; `url-state-races`, `ap-currency-authority`, `ap-route-views`, `reconciliation-inbox` all green in the main lane |
+| **FreePi 2 final successor** | **INTEGRATED** | `449b2b1` merged at `76bab5f` with no conflicts; FreePi 2's guard files (`useDocumentPreview`, `approvalBinding`, `goodsReceipts` exports, `receiptAttemptStore`, `po-receipt-replay`, `document-preview`, `approval-identity`) present; the stronger of both sides' approval/receipt/handoff guards kept |
+| **Goods-receipt financial HOLD** | **HELD** | No timer authorises a replay; an unresolved attempt refuses every write; a header without lines stays unresolved (`receiptAttemptStore`, `evaluateReceiptReplay`). Backend atomicity (`D1`) remains with the backend owner |
+| **External blockers** | **BLOCKED, tracked separately** | See `docs/product-audit/BATCH_3_INVENTORY.md` §4 (D1, D2/D3/D5/D8, B2-INST-01, B2-APPR-01, B2-CONTRACT-01) |
+
+## 2. Receipts at `2b5ec85` (build `EgD9dtFzd-FveIen1sPwv`)
+
+| Gate | Result |
+|---|---|
+| `npm run type-check` | 0 errors |
+| `npm run lint` | 0 errors / 46 warnings |
+| `npm test` | **196/196** (union list, 37 files incl. `approvalBinding.test.ts`) |
+| `npm run build` | exit 0, `BUILD_ID EgD9dtFzd-FveIen1sPwv` |
+| Capture harness | **38/38**, `candidateSha 2b5ec85…`, `servedBuildId EgD9dtFzd-FveIen1sPwv`, `implementationTreeDirty false`, overflow 0, clipped 0, missingFonts 0 (`/tmp/capture3.log`) |
+| Playwright main lane | **215/215 passed** (13.7 min) at the production build (`/tmp/pw-main-final4.log`) |
+| Separate Hermes lane (`playwright.hermes.config.ts`) | **37/37 passed** (4.3 min, `/tmp/pw-hermes-final2.log`) |
+| Authenticated staging | **BLOCKED** — no authorised non-production staging |
+
+## 3. Hermes lane and Batch 3 readiness
+
+- Hermes lane (`playwright.hermes.config.ts`): **37/37 passed** (4.3 min, no retry/skip,
+  `/tmp/pw-hermes-final2.log`).
+- Batch 3 inventory and exact design mappings:
+  `docs/product-audit/BATCH_3_INVENTORY.md` (prepared only; nothing implemented; external
+  release blockers tracked in its §4).
