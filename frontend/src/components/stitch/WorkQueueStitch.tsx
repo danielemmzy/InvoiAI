@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import {
@@ -12,6 +12,7 @@ import {
   useVendorsList,
 } from "@/hooks/useAP";
 import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
+import { useUrlQueryWriter } from "@/lib/useUrlQueryWriter";
 import { bucketApprovalsByDue, localToday } from "@/lib/approvalDueBuckets";
 import { useAppStore } from "@/store/useAppStore";
 import type { APInvoiceRow, APWorkflowStage, InvoiceStatusFilter } from "@/api/ap";
@@ -215,9 +216,11 @@ export default function WorkQueueStitch({
   const storeUser = useAppStore((st) => st.user);
   const userName = storeUser?.email ? storeUser.email.split("@")[0].replace(/[._-]+/g, " ") : "AP Specialist";
 
-  const router = useRouter();
-  const pathname = usePathname() || "/dashboard/work-queue";
   const searchParams = useSearchParams();
+  // One serialised writer for both `?view=` and `?q=`: a debounced search that
+  // lands while a lane navigation is still pending must not build on the stale
+  // query string and revert the lane (and the reverse).
+  const { write: writeUrl } = useUrlQueryWriter();
 
   // `?view=` is the single source of truth for the active lane. Deriving it from
   // the URL instead of mirroring it in state means a same-route navigation, the
@@ -226,11 +229,9 @@ export default function WorkQueueStitch({
   const tab = TAB_ALIASES[(searchParams.get("view") ?? initialView ?? "").toLowerCase()] ?? "invoices";
   const setTab = (nextTab: TabKey) => {
     if (nextTab === tab) return;
-    const next = new URLSearchParams(searchParams.toString());
-    next.set("view", nextTab);
     // A lane change is a navigation the user asked for, so it pushes: back and
     // forward then walk the lanes they visited instead of leaving the queue.
-    router.push(`${pathname}?${next.toString()}`, { scroll: false });
+    writeUrl((next) => next.set("view", nextTab), "push");
   };
 
   // One request per pause, not per keystroke, over the same 250ms the other
@@ -248,11 +249,11 @@ export default function WorkQueueStitch({
   useEffect(() => {
     if (debouncedSearch === urlQ) return;
     lastWrittenQ.current = debouncedSearch;
-    const next = new URLSearchParams(searchParams.toString());
-    if (debouncedSearch) next.set("q", debouncedSearch);
-    else next.delete("q");
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  }, [debouncedSearch, urlQ, pathname, router, searchParams]);
+    writeUrl((next) => {
+      if (debouncedSearch) next.set("q", debouncedSearch);
+      else next.delete("q");
+    }, "replace");
+  }, [debouncedSearch, urlQ, writeUrl]);
 
   // A `?q=` that did not come from this input (deep link, back/forward, a
   // same-route navigation) is adopted into the field. Our own echo is skipped

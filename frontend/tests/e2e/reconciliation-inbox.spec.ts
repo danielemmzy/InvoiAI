@@ -88,11 +88,11 @@ test("the reconciliation inbox renders evidence, coverage warnings and no resolu
 
   await page.goto("/dashboard/ap/reconciliation");
 
-  await expect(page.getByRole("heading", { name: "Reconciliation inbox", level: 1 })).toBeVisible();
-  await expect(page.getByText("Coverage is incomplete.")).toBeVisible();
-  await expect(page.getByText("Provider coverage is unknown.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AP reconciliation", level: 1 })).toBeVisible();
+  await expect(page.getByText("Coverage is incomplete.").first()).toBeVisible();
+  await expect(page.getByText("Provider coverage is unknown.").first()).toBeVisible();
   await expect(page.getByText("Missing evidence").first()).toBeVisible();
-  await expect(page.getByText(/sha256-loc/)).toBeVisible();
+  await expect(page.getByText(/sha256-loc/).first()).toBeVisible();
 
   // Read-only by contract: the page must not offer a way to settle, retry or execute.
   for (const forbidden of [/resolve/i, /retry/i, /execute/i, /settle/i]) {
@@ -125,8 +125,8 @@ test("an unavailable lane is reported as unavailable rather than empty", async (
   await expect(page.getByText("Could not be read").first()).toBeVisible();
   await expect(page.getByText(/source_timeout/).first()).toBeVisible();
   await expect(page.getByText("Unavailable").first()).toBeVisible();
-  await expect(page.getByText(/More matching records exist than this page shows/)).toBeVisible();
-  await expect(page.getByText(/reported as unavailable rather than empty/)).toBeVisible();
+  await expect(page.getByText(/More matching records exist than this page shows/).first()).toBeVisible();
+  await expect(page.getByText(/reported as unavailable rather than empty/).first()).toBeVisible();
 });
 
 test("a failed read is an error state, never an empty successful inbox", async ({ page }) => {
@@ -135,8 +135,8 @@ test("a failed read is an error state, never an empty successful inbox", async (
 
   await page.goto("/dashboard/ap/reconciliation");
 
-  await expect(page.getByText("The inbox could not be read.")).toBeVisible();
-  await expect(page.getByText(/This is not a report that everything reconciles/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(page.getByText("The inbox could not be read.").first()).toBeVisible();
+  await expect(page.getByText(/This is not a report that everything reconciles/).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" }).first()).toBeVisible();
   await expect(page.getByText("Every lane answered and reported no open discrepancy.")).toHaveCount(0);
 });

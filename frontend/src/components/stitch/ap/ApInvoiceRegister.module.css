@@ -1,0 +1,91 @@
+/* Page-specific composition for the AP Invoices register (Consistent Customer
+   Desktop p7). Only what the canonical `sk-*` layer does not already provide:
+   wrapping rules that keep long supplier names, long invoice identifiers and
+   large financial amounts readable instead of clipped or overflowing. */
+
+.wrapCell {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  min-width: 0;
+}
+
+.amountCell {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.vendorName {
+  display: block;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.invoiceNumber {
+  display: block;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.vendorCell {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.statusCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.reportingNote {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--sk-muted);
+  overflow-wrap: anywhere;
+}
+
+.filterBar {
+  margin: 0;
+}
+
+.filterActions {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.filterHint {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--sk-muted);
+}
+
+.dateField input {
+  padding-left: 40px;
+  padding-right: 10px;
+}
+
+@media (max-width: 1023px) {
+  .filterBar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filterBar > * {
+    grid-column: span 1;
+  }
+  .filterActions {
+    grid-column: span 1;
+    justify-content: flex-start;
+  }
+}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import PageHeading from "@/components/stitch/PageHeading";
+import { AP_TABS } from "@/components/stitch/ap/apTabs";
 import { useAPAging, useAPSummary } from "@/hooks/useAP";
 // One financial formatter for every AP surface (`src/lib/money.ts`). An
 // unreported currency is labelled, never guessed as USD.
@@ -25,12 +26,9 @@ import { payablesSeries, reportedCurrency, sumAging, validateAgingPayload } from
 const count = (value: number) =>
   Number.isFinite(value) ? new Intl.NumberFormat("en-GB").format(value) : "—";
 
-const TABS = [
-  { label: "Overview", href: "/dashboard/ap?view=overview", key: "overview" },
-  { label: "Aging", href: "/dashboard/ap/aging", key: "aging" },
-  { label: "Exceptions", href: "/dashboard/ap/exceptions", key: "exceptions" },
-  { label: "Payments", href: "/dashboard/ap/payments", key: "payments" },
-] as const;
+// One canonical AP tab strip (`apTabs.ts`) shared with the register, Aging,
+// Exceptions and Payments so the destinations cannot drift apart.
+const TABS = AP_TABS;
 
 export default function APOverviewStitch() {
   const summaryQuery = useAPSummary();

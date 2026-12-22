@@ -112,7 +112,7 @@ test.describe("Accounts Payable route views", () => {
     await seed(page);
     await page.goto("/dashboard/ap?view=invoices&status=overdue");
 
-    await expect(page.locator("select.ap-filter-select").first()).toHaveValue("overdue");
+    await expect(page.getByLabel("Filter by status").first()).toHaveValue("overdue");
     await expect.poll(() => requested.some((url) => new URL(url).searchParams.get("status") === "overdue")).toBe(true);
   });
 

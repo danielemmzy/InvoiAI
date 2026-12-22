@@ -66,7 +66,7 @@ async function openExceptions(
   });
 
   await page.goto("/dashboard/ap/exceptions");
-  await expect(page.getByRole("heading", { name: "Exceptions", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AP Exceptions", level: 1 }).first()).toBeVisible();
 }
 
 async function openActionPanel(page: import("@playwright/test").Page) {
@@ -77,18 +77,18 @@ async function openActionPanel(page: import("@playwright/test").Page) {
 test("a reader without finance management permission cannot act on an exception", async ({ page }) => {
   await openExceptions(page, { permissions: ["finance:view"] });
 
-  await expect(page.getByText("Finance management permission is required to resolve exceptions.")).toBeVisible();
+  await expect(page.getByText("Finance management permission is required to resolve exceptions.").first()).toBeVisible();
   await openActionPanel(page);
-  await expect(page.getByRole("button", { name: "Resolve after correction" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Waive with reason" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Resolve after correction" }).first()).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Waive with reason" }).first()).toBeDisabled();
 });
 
 test("waiving requires a fresh financial MFA check even for an approver", async ({ page }) => {
   await openExceptions(page, { permissions: ["finance:view", "approvals:approve"], stepUpFresh: false });
 
-  await expect(page.getByText(/A fresh financial MFA check is required to waive an exception/)).toBeVisible();
+  await expect(page.getByText(/A fresh financial MFA check is required to waive an exception/).first()).toBeVisible();
   await openActionPanel(page);
-  await expect(page.getByRole("button", { name: "Waive with reason" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Waive with reason" }).first()).toBeDisabled();
 });
 
 test("an ineligible exception type is never waivable", async ({ page }) => {
@@ -100,7 +100,7 @@ test("an ineligible exception type is never waivable", async ({ page }) => {
 
   await openActionPanel(page);
   await expect(page.getByRole("button", { name: "Waive with reason" })).toHaveCount(0);
-  await expect(page.getByText("GL coding exceptions must be corrected with valid account coding; they cannot be waived.")).toBeVisible();
+  await expect(page.getByText("GL coding exceptions must be corrected with valid account coding; they cannot be waived.").first()).toBeVisible();
 });
 
 test("an eligible waiver sends the trimmed reason and reports the server outcome", async ({ page }) => {
@@ -112,13 +112,13 @@ test("an eligible waiver sends the trimmed reason and reports the server outcome
   });
 
   await openActionPanel(page);
-  const waive = page.getByRole("button", { name: "Waive with reason" });
+  const waive = page.getByRole("button", { name: "Waive with reason" }).first();
   await expect(waive).toBeDisabled();
 
-  await page.getByRole("textbox", { name: "Reason or resolution note" }).fill("short");
+  await page.getByRole("textbox", { name: "Reason or resolution note" }).first().fill("short");
   await expect(waive).toBeDisabled();
 
-  await page.getByRole("textbox", { name: "Reason or resolution note" }).fill("  Supplier confirmed the price increase in writing.  ");
+  await page.getByRole("textbox", { name: "Reason or resolution note" }).first().fill("  Supplier confirmed the price increase in writing.  ");
   await expect(waive).toBeEnabled();
   await waive.click();
 

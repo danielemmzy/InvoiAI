@@ -122,3 +122,41 @@ export function pendingApprovalSummary(value: unknown): PendingApprovalCount {
     duplicateSteps,
   };
 }
+
+export type PendingApprovalAmounts =
+  | { available: true; entries: { amount: number; currency: string | null }[] }
+  | { available: false; reason: string };
+
+/**
+ * Pending approval amounts, one entry per invoice.
+ *
+ * Several approval steps can belong to the same invoice. That is one invoice,
+ * so it contributes one amount — but only when every step for it states the
+ * same amount and currency. A contradiction is reported as unavailable instead
+ * of silently picking one of the figures, and a row without a document identity
+ * or an amount fails closed.
+ */
+export function pendingApprovalAmounts(value: unknown): PendingApprovalAmounts {
+  if (!Array.isArray(value)) return { available: false, reason: "approval queue response is not a list" };
+  const byDocument = new Map<string, { amount: number; currency: string | null }>();
+  for (const entry of value) {
+    if (!isRecord(entry)) return { available: false, reason: "approval queue contains a malformed row" };
+    const documentId = typeof entry.document_id === "string" ? entry.document_id.trim() : "";
+    if (!documentId) return { available: false, reason: "approval row is missing its document identity" };
+    const amount = finite(entry.total_amount);
+    if (amount === null) return { available: false, reason: "approval row is missing its invoice amount" };
+    const currency =
+      typeof entry.currency === "string" && entry.currency.trim() !== ""
+        ? entry.currency.trim().toUpperCase()
+        : null;
+    const existing = byDocument.get(documentId);
+    if (!existing) {
+      byDocument.set(documentId, { amount, currency });
+      continue;
+    }
+    if (Math.abs(existing.amount - amount) > 0.005 || existing.currency !== currency) {
+      return { available: false, reason: "approval steps disagree on the invoice amount or currency" };
+    }
+  }
+  return { available: true, entries: Array.from(byDocument.values()) };
+}

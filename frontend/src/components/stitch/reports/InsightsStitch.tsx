@@ -15,8 +15,13 @@ import PageHeading from "@/components/stitch/PageHeading";
 // labelled, never guessed, and a missing count is "—", never 0.
 import { compactMoney, countLabel, money, shortDate } from "@/lib/money";
 import { formatCurrencyTotals } from "@/lib/paymentCurrency";
-import { finiteNumber, isRecord, recordArray } from "@/lib/response-validation";
-import { pendingApprovalSummary } from "@/lib/apDashboardData";
+import { isRecord, recordArray } from "@/lib/response-validation";
+import {
+  pendingApprovalAmounts,
+  pendingApprovalSummary,
+  reportedCurrency,
+  validateAgingPayload,
+} from "@/lib/apDashboardData";
 
 const Icon = ({ name, className = "text-[18px]" }: { name: string; className?: string }) => (
   <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>
@@ -91,9 +96,14 @@ export default function InsightsStitch() {
   const insightRows = recordArray<InsightRow>(insights.data);
   const vendorRows = recordArray<TopVendor>(vendors.data);
   const mobileVendorRows = recordArray<TopVendor>(mobileVendors.data);
-  const mobileBucketRows = recordArray<AgingBucket>(mobileAging.data?.buckets);
+  // Aging is validated with the same authority rule AP Overview uses: duplicate,
+  // missing or unknown buckets reject the snapshot, and the aging response keeps
+  // its own currency — it never inherits the summary's.
+  const mobileAgingValidation = mobileAging.data === undefined ? null : validateAgingPayload(mobileAging.data);
+  const mobileAgingOk = mobileAgingValidation?.ok ? mobileAgingValidation : null;
+  const mobileAgingCurrency = mobileAgingOk?.currency ?? null;
+  const mobileBucketRows = mobileAgingOk ? mobileAgingOk.buckets : null;
   const mobileMonthRows = recordArray<{ month?: string; billed?: number; paid?: number }>(mobileSummaryValue?.payables_by_month);
-  const pendingRows = recordArray<{ document_id?: string; total_amount?: number; currency?: string }>(approvals.data);
   const byCurrencyRows = recordArray<{ currency?: string }>(currencyOptionsValue?.by_currency);
   const summaryMalformed = !summary.isLoading && !summary.isError && summary.data !== undefined && !isRecord(summary.data);
   const mobileSummaryMalformed = !mobileSummary.isLoading && !mobileSummary.isError && mobileSummary.data !== undefined && !isRecord(mobileSummary.data);
@@ -101,10 +111,13 @@ export default function InsightsStitch() {
   const insightsMalformed = !insights.isLoading && !generate.isPending && !insights.isError && insights.data !== undefined && insightRows === null;
   const vendorsMalformed = !vendors.isLoading && !vendors.isError && vendors.data !== undefined && vendorRows === null;
   const mobileVendorsMalformed = !mobileVendors.isLoading && !mobileVendors.isError && mobileVendors.data !== undefined && mobileVendorRows === null;
-  const mobileAgingMalformed = !mobileAging.isLoading && !mobileAging.isError && mobileAging.data !== undefined && mobileBucketRows === null;
+  const mobileAgingMalformed = !mobileAging.isLoading && !mobileAging.isError && mobileAging.data !== undefined && !mobileAgingOk;
 
   const activeInsights = (insightRows ?? []).filter((i) => !i.is_dismissed);
-  const currency = summaryValue?.currency || requestFilters.reporting_currency || wsCurrency || null;
+  // The reported currency of the summary answer, or nothing: a requested
+  // reporting currency is not evidence that the service reported one, and no
+  // endpoint's currency labels another endpoint's amounts.
+  const currency = reportedCurrency(summaryValue?.currency);
   const periodLabel = filters.date_from && filters.date_to
     ? `${shortDate(filters.date_from)} – ${shortDate(filters.date_to)}`
     : filters.date_from
@@ -112,22 +125,19 @@ export default function InsightsStitch() {
       : filters.date_to
         ? `Until ${shortDate(filters.date_to)}`
         : "All time";
-  const mobileCurrency = mobileSummaryValue?.currency || mobileRequest.reporting_currency || wsCurrency || null;
+  const mobileCurrency = reportedCurrency(mobileSummaryValue?.currency);
   const mobileMonths = (mobileMonthRows ?? []).filter((m) => m.billed !== 0 || m.paid !== 0);
   const approvalAuthority = approvals.data === undefined
     ? { available: false as const, reason: "loading" }
     : pendingApprovalSummary(approvals.data);
   const pendingCount = approvalAuthority.available ? approvalAuthority.uniqueInvoices : null;
-  const uniquePendingRows = (pendingRows ?? []).filter((row, index, all) => {
-    const id = typeof row.document_id === "string" ? row.document_id : "";
-    return Boolean(id) && all.findIndex((candidate) => candidate.document_id === id) === index;
-  });
-  const pendingValueLabel = approvalAuthority.available && uniquePendingRows.length
-    ? formatCurrencyTotals(
-        uniquePendingRows.map((row) => ({ amount: finiteNumber(row.total_amount), currency: typeof row.currency === "string" ? row.currency : null })),
-        money,
-      )
-    : "—";
+  // Steps for one invoice are counted once, must agree on the amount and
+  // currency, and are only totalled when the queue answer is complete.
+  const pendingAmounts = approvals.data === undefined ? null : pendingApprovalAmounts(approvals.data);
+  const pendingValueLabel =
+    approvalAuthority.available && pendingAmounts?.available && pendingAmounts.entries.length > 0
+      ? formatCurrencyTotals(pendingAmounts.entries, money)
+      : "—";
 
   const insightsLoading = insights.isLoading || generate.isPending;
   const insightsError = (insights.isError || insightsMalformed) && !generate.isPending;
@@ -166,7 +176,7 @@ export default function InsightsStitch() {
                   <label className="sr-only" htmlFor="mobile-ins-currency">Reporting currency</label>
                   <select id="mobile-ins-currency" value={mobileFilters.reporting_currency ?? ""} onChange={(e) => setMobileFilters((f) => ({ ...f, reporting_currency: e.target.value || undefined }))} className="w-full h-11 pl-3 pr-8 bg-surface-white border border-border-strong rounded-lg font-body-md text-body-md text-on-surface appearance-none">
                     <option value="">Currency</option>
-                    {Array.from(new Set(["USD", "EUR", "GBP", ...((byCurrencyRows ?? []).map((c) => c.currency).filter((c): c is string => !!c))])).map((c) => <option key={c} value={c}>{c}</option>)}
+                    {Array.from(new Set([...(wsCurrency ? [wsCurrency] : []), ...((byCurrencyRows ?? []).map((c) => c.currency).filter((c): c is string => !!c).map((c) => c.toUpperCase()))])).map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <Icon name="expand_more" className="text-[18px] text-text-secondary pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                 </div>
@@ -260,7 +270,7 @@ export default function InsightsStitch() {
                     <div key={b.bucket} className="py-2.5 flex items-center justify-between">
                       <span className="font-body-md text-body-md text-on-surface">{b.label}</span>
                       <div className="text-right tabular-nums">
-                        <p className="font-financial-amount-md text-financial-amount-md text-on-surface break-words">{money(b.amount, mobileAging.data?.currency || mobileCurrency)}</p>
+                        <p className="font-financial-amount-md text-financial-amount-md text-on-surface break-words">{money(b.amount, mobileAgingCurrency)}</p>
                         <p className="font-body-sm text-body-sm text-text-secondary">{b.invoice_count} invoice{b.invoice_count === 1 ? "" : "s"}</p>
                       </div>
                     </div>

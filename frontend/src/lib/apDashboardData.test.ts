@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { payablesSeries, pendingApprovalSummary, reportedCurrency, sumAging, validateAgingPayload } from "./apDashboardData.ts";
+import { payablesSeries, pendingApprovalAmounts, pendingApprovalSummary, reportedCurrency, sumAging, validateAgingPayload } from "./apDashboardData.ts";
 
 const bucket = (name: string, amount: number, invoice_count = 1) => ({ bucket: name, label: name, amount, invoice_count });
 const full = () => [bucket("current", 100), bucket("1_30", 20), bucket("31_60", 5), bucket("61_90", 0), bucket("90_plus", 0)];
@@ -82,4 +82,39 @@ test("pending approval authority counts unique invoices, not duplicate steps", (
   assert.equal(pendingApprovalSummary({ items: [] }).available, false);
   assert.equal(pendingApprovalSummary([{ step_id: "s1", document_id: "" }]).available, false, "missing identity makes the count unavailable");
   assert.equal(pendingApprovalSummary([{ step_id: "s1" }]).available, false, "missing document identity is not a unique invoice");
+});
+
+test("pending approval amounts count one invoice once and reject contradictions", () => {
+  const queue = [
+    { step_id: "s1", document_id: "doc-1", total_amount: 2460, currency: "usd" },
+    { step_id: "s2", document_id: "doc-1", total_amount: "2460.00", currency: "USD" },
+    { step_id: "s3", document_id: "doc-2", total_amount: 1780, currency: "EUR" },
+  ];
+  assert.deepEqual(pendingApprovalAmounts(queue), {
+    available: true,
+    entries: [
+      { amount: 2460, currency: "USD" },
+      { amount: 1780, currency: "EUR" },
+    ],
+  });
+  // Same invoice, two different amounts: reported, never silently picked.
+  assert.equal(
+    pendingApprovalAmounts([
+      { step_id: "s1", document_id: "doc-1", total_amount: 100, currency: "USD" },
+      { step_id: "s2", document_id: "doc-1", total_amount: 250, currency: "USD" },
+    ]).available,
+    false,
+  );
+  // Same invoice, two currencies: reported, never summed.
+  assert.equal(
+    pendingApprovalAmounts([
+      { step_id: "s1", document_id: "doc-1", total_amount: 100, currency: "USD" },
+      { step_id: "s2", document_id: "doc-1", total_amount: 100, currency: "EUR" },
+    ]).available,
+    false,
+  );
+  assert.equal(pendingApprovalAmounts([{ step_id: "s1", document_id: "doc-1" }]).available, false);
+  assert.equal(pendingApprovalAmounts([{ step_id: "s1", document_id: "", total_amount: 5, currency: "USD" }]).available, false);
+  assert.equal(pendingApprovalAmounts({ items: [] }).available, false);
+  assert.deepEqual(pendingApprovalAmounts([]), { available: true, entries: [] });
 });
