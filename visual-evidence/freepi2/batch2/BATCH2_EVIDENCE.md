@@ -334,3 +334,93 @@ settled, and the test now waits for it before interacting. No assertion was weak
 - The mobile compositions are the shipped responsive compositions of these routes,
   not separate approved mobile designs; where a reference differs, the design gap is
   recorded rather than invented.
+
+---
+
+## 2.6 Pass 4 — Kevin's financial-safety findings, closed at the one gate
+
+Kevin's combined review left three defects open in my scope. All three are corrected, and each is
+pinned by a lane that counts the outgoing financial mutations rather than the wording on screen.
+
+### 2.6.1 Unsafe goods-receipt replay (P0)
+
+The defect: an empty readback unlocked the "record again" control immediately, so a second receipt
+could be created while the original request was **still completing on the server**. Absence read a
+second too early is a race, not proof.
+
+The correction is one pure gate (`src/lib/goodsReceipts.ts`) that both layouts — desktop and the
+mobile composition — use through the same form:
+
+| Guard | Why |
+| --- | --- |
+| settle window (`RECEIPT_SETTLE_WINDOW_MS`, 60 s from dispatch) | the original request can no longer be executing |
+| authoritative readback that succeeded | a failed read says nothing about absence |
+| stored `external_id` + reference + payload unchanged | a replay is byte-identical, or it is refused |
+| body-vs-stored comparison (period and per-line quantities) | a different body under the same key is refused, not sent |
+| dispatch-time workspace snapshot | a late answer never applies to another workspace |
+| storage refusal / missing workspace → refuse before recording | an unanswered write whose identity was lost cannot be reconciled |
+
+`assessCreatedReceipt` adds the last one: a receipt answered without an id, or with a header and no
+lines, is **unresolved**, never success. Replays send the stored payload verbatim. The hub modal
+(`RecordGoodsReceiptModal`) now resumes the stored attempt too — it previously could mint a second
+identity for the same purchase order.
+
+Evidence: `tests/e2e/po-receipt-replay.spec.ts` (8 cases, each asserting the number of POSTs that
+left the browser — lost answer, admitted-but-lost, header without lines, refused storage, reload
+mid-attempt, settled replay, repeated clicks, workspace switch) + 12 unit tests, and the integrity
+lane re-read: the settling state offers no replay control at all.
+
+### 2.6.2 Document-specific approval identity (P0)
+
+The contradiction: a page headed Apex Logistics / INV-1041 / US$2,460 whose approval confirmation
+said West Coast Freight / INV-1072 / US$6,120. The queue row is now bound to the document on screen
+by `src/lib/approvalBinding.ts` before it can be acted on: document id (mandatory), invoice number
+and figures when both sides state them (currency exact, amount within one cent, supplier by
+normalised name). A bound-less step renders as blocked with its reason, cannot be approved,
+rejected or claimed, and the decision mutation re-checks the binding at the call site. The panel
+header reports "1 of 2 actionable" rather than implying two decisions.
+
+Evidence: `tests/e2e/approval-identity.spec.ts` (5 cases; the foreign-invoice case reproduces the
+captured contradiction and asserts **0** decision mutations) + 7 unit tests.
+
+### 2.6.3 AP hand-off identity written before dispatch (P0)
+
+Both batch surfaces wrote the workspace marker only *after* a prepare came back uncertain, so a
+reload during the request lost the identity of a document that may already have been queued. The
+attempt is now recorded in the workspace marker **before the first prepare leaves the browser**,
+and only an authoritative read releases it.
+
+Evidence: `tests/e2e/hermes-batch-diagnostics.spec.ts` — new case holds the prepare open, asserts
+the marker exists while the request is still outstanding, reloads, and asserts no second prepare is
+sent and the document leaves the queue only after the read reconciles it (17/17 in that lane).
+
+### 2.6.4 A register that answered a failed read with a confident zero
+
+Found while closing the two unconfirmed state frames. `GoodsReceiptsRegisterView` checked
+`ordersError` but not a failed **receipt** read, so when purchase orders loaded and every receipt
+read failed it rendered "No goods receipts recorded" with `0 GRNs`, `0% Verified` and `$0.00`
+awaiting matching — exactly the false-zero class §2.3 closed elsewhere, still present here. The
+register is now unreadable (unknown figures + "this is not a confirmation that no receipts exist" +
+Retry) when every read failed, and labelled **partial** when only some did.
+
+### 2.6.5 Gates at this candidate (`1483fa7`, clean tree)
+
+| Gate | Result |
+| --- | --- |
+| `tsc --noEmit` | 0 errors |
+| `eslint` | 0 errors, 41 warnings (pre-existing) |
+| `node --test` | **132/132** (19 new) |
+| `next build` | exit 0 |
+| Playwright main lane (one clean run, production build) | **176/176** (+14) |
+| Robustness matrix | **55/55, 0 crashes** — 45 unreadable, 10 honest neutral |
+| Mobile overflow | **0 px** on 15 owned routes |
+| Route frames | **30** (15 desktop + 15 mobile), canonical shell 30/30, legacy 0 |
+| Interaction frames | **17/17** verified open |
+| State frames | **15/15** confirmed, 0 normal-state leaks |
+
+Unchanged and still blocking independent financial acceptance: the **goods-receipt financial HOLD**
+(`backend/app/routers/goods_receipts.py:33-56` still writes header and lines outside the atomic
+contract). The replay gate above is a client-side safety property; it does not assert backend
+atomicity, and this evidence makes no claim about it. No approved native PNG exists for this
+release, so exact pixel acceptance remains **BLOCKED**; no authenticated staging is available, so
+every check above is fixture-backed.
