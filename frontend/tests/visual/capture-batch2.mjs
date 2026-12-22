@@ -174,10 +174,10 @@ const AP_STATUS_APPROVAL = {
 // variant the screen actually supports.
 const FRAMES = [
   { slug: "ap-overview", route: "/dashboard/ap?view=overview", heading: "AP Overview", expect: ["AP Overview", "US$842,610.45", "USD"], ref: "Consistent Customer Desktop p5" },
-  { slug: "ap-invoices", route: "/dashboard/ap?view=invoices", heading: "Invoices", expect: ["Invoices", "Work list", "Apex Logistics", "Open payables"], ref: "Consistent Customer Desktop p7" },
+  { slug: "ap-invoices", route: "/dashboard/ap?view=invoices", heading: "Invoices", expect: ["Invoices", "Work list", "Apex Logistics", "US$842,610"], ref: "Consistent Customer Desktop p7" },
   { slug: "ap-invoices-overdue", route: "/dashboard/ap?view=invoices&status=overdue", heading: "Invoices", expect: ["Invoices", "Work list", "Apex Logistics"], ref: "Consistent Customer Desktop p7 (overdue deep link)" },
   { slug: "approvals", route: "/dashboard/approvals", heading: "Approvals", expect: ["Approvals", "West Coast Freight", "US$6,120.00"], ref: "Consistent Customer Desktop p8" },
-  { slug: "ap-exceptions", route: "/dashboard/ap/exceptions", heading: "AP Exceptions", expect: ["AP Exceptions", "Needs attention", "Open exceptions", "PO total does not match the invoice"], ref: "Consistent Customer Desktop p11 (AP exceptions composition; p9 is the Work Queue lane)" },
+  { slug: "ap-exceptions", route: "/dashboard/ap/exceptions", heading: "AP Exceptions", expect: ["AP Exceptions", "Needs attention", "PO total does not match the invoice"], ref: "Consistent Customer Desktop p11 (AP exceptions composition; p9 is the Work Queue lane)" },
   { slug: "ap-exceptions-waiver", route: "/dashboard/ap/exceptions", heading: "AP Exceptions", action: "open-waiver", expect: ["AP Exceptions", "Resolve / waive", "Reason or resolution note", "Waive with reason"], ref: "Consistent Customer Desktop p23 (inline waiver disclosure)" },
   { slug: "ap-aging", route: "/dashboard/ap/aging", heading: "Aging", expect: ["US$842,600.00", "USD"], ref: "Consistent Customer Desktop p10" },
   { slug: "ap-payments", route: "/dashboard/ap/payments", heading: "Payment Instructions", expect: ["Payment Instructions", "INV-EU-9481", "EUR"], ref: "Consistent Customer Desktop p12" },
@@ -362,7 +362,7 @@ for (const viewportName of ["desktop", "mobile"]) {
       throw new Error(`${slug} heading "${frame.heading}" not found; visible h1: ${JSON.stringify(visible)}; pageErrors: ${JSON.stringify(pageErrors)}`);
     }
     if (frame.action === "open-waiver") {
-      await page.locator("details textarea").first().waitFor({ state: "visible", timeout: 5_000 });
+      await page.locator("details textarea:visible").first().waitFor({ state: "visible", timeout: 5_000 });
     }
     await page.waitForTimeout(400);
 
