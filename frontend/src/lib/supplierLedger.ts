@@ -112,6 +112,33 @@ export function formatAmountSummary(
     .join(" + ");
 }
 
+/**
+ * How a statement figure is presented.
+ *
+ * Three states, never two: an amount the workspace returned, an amount it returned
+ * without a currency (so no currency symbol may be invented), and an amount it did not
+ * return at all (which is never a zero).
+ */
+export type StatementAmount =
+  | { state: "amount"; text: string; currency: string }
+  | { state: "amount_no_currency"; text: string }
+  | { state: "unavailable" };
+
+export function statementAmount(value: unknown, currency: unknown): StatementAmount {
+  const amount = ledgerAmount(value);
+  if (amount === null) return { state: "unavailable" };
+  const code = ledgerCurrency(currency);
+  if (!code) {
+    // Grouped, two decimals, no symbol: the contract did not say which currency this is.
+    return { state: "amount_no_currency", text: amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) };
+  }
+  try {
+    return { state: "amount", currency: code, text: new Intl.NumberFormat("en-US", { style: "currency", currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount) };
+  } catch {
+    return { state: "amount_no_currency", text: `${code} ${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` };
+  }
+}
+
 /** The number of recent invoices the statement read model returns. */
 export const STATEMENT_RECENT_INVOICE_LIMIT = 10;
 

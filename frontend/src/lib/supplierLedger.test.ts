@@ -5,6 +5,7 @@ import {
   formatAmountSummary,
   invoiceListCoverage,
   ledgerAmount,
+  statementAmount,
   summariseAmounts,
   STATEMENT_RECENT_INVOICE_LIMIT,
 } from "./supplierLedger.ts";
@@ -85,4 +86,23 @@ test("a paginated read that returned fewer rows than it reported is partial", ()
 
   const unknownTotal = invoiceListCoverage({ source: "api", count: 12, apiFailed: false });
   assert.equal(unknownTotal.partial, false);
+});
+
+test("a statement figure the workspace did not return is unavailable, never 0.00", () => {
+  // Kevin's finding: a missing currency defaulted to USD and a missing figure to 0, so an
+  // unanswered statement read looked like a confirmed $0.00 balance.
+  for (const value of [null, undefined, "", "abc", Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.deepEqual(statementAmount(value, "USD"), { state: "unavailable" }, `${JSON.stringify(value)} is not an amount`);
+  }
+  assert.deepEqual(statementAmount(0, "USD"), { state: "amount", currency: "USD", text: "$0.00" });
+});
+
+test("a statement figure with no currency never invents one", () => {
+  const noCurrency = statementAmount(18450, null);
+  assert.equal(noCurrency.state, "amount_no_currency");
+  assert.equal((noCurrency as { text: string }).text, "18,450.00");
+  assert.equal(JSON.stringify(noCurrency).includes("USD"), false);
+  assert.equal(statementAmount(18450, "  ").state, "amount_no_currency");
+  // The real currency is preserved when the workspace returns one.
+  assert.deepEqual(statementAmount("18450", "eur"), { state: "amount", currency: "EUR", text: "€18,450.00" });
 });

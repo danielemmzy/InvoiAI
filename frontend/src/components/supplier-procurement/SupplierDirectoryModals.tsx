@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCreateVendor, useUnblockVendor, useVendorStatement } from "@/hooks/useAP";
 import type { VendorDetail, VendorListRow } from "@/api/ap";
+import { ledgerAmount, ledgerCurrency, statementAmount } from "@/lib/supplierLedger";
 import { Icon, errorDetail, fmtDate, fmtDateTime, money, titleCase } from "./ui";
 import { ModalFrame } from "./SupplierModals";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
@@ -123,13 +124,26 @@ export function AddSupplierMasterModal({ onClose }: { onClose: () => void }) {
 export function StatementReconciliationModal({ vendorId, vendorName, onClose, onRequestDocuments }: { vendorId: string; vendorName: string; onClose: () => void; onRequestDocuments?: () => void }) {
   const statement = useVendorStatement(vendorId);
   const data = statement.data;
-  const currency = data?.currency || "USD";
-  const total = Number(data?.total_purchases || 0);
-  const paid = Number(data?.total_payments || 0);
-  const balance = Number(data?.total_balance || 0);
+  // Kevin's finding: the modal defaulted a missing currency to USD and a missing figure to
+  // 0, so an unanswered statement read looked like a confirmed $0.00 balance. Both are
+  // now unknown: the currency is only shown when the workspace returned one, and an
+  // amount it did not return is stated as unavailable.
+  const currency = ledgerCurrency(data?.currency);
+  const currencyLabel = currency ?? "Currency not returned";
+  const total = ledgerAmount(data?.total_purchases);
+  const paid = ledgerAmount(data?.total_payments);
+  const balance = ledgerAmount(data?.total_balance);
   const recent = data?.recent_invoices ?? [];
   const openInvoices = recent.filter((inv) => !["paid", "reconciled"].includes(String(inv.status || "").toLowerCase()));
-  const health = total > 0 ? Math.min(100, Math.max(0, (paid / total) * 100)) : null;
+  // A ratio is only arithmetic when both sides were returned, and only meaningful when the
+  // invoiced total is above zero.
+  const health = total !== null && paid !== null && total > 0 ? Math.min(100, Math.max(0, (paid / total) * 100)) : null;
+  const show = (value: unknown, rowCurrency?: unknown) => {
+    const formatted = statementAmount(value, rowCurrency ?? currency);
+    if (formatted.state === "amount") return formatted.text;
+    if (formatted.state === "amount_no_currency") return formatted.text;
+    return "Unavailable";
+  };
 
   const reconciliationRef = useRef<HTMLDivElement>(null);
   useFocusTrap(reconciliationRef, true, onClose);
@@ -151,7 +165,7 @@ export function StatementReconciliationModal({ vendorId, vendorName, onClose, on
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1 flex-wrap">
               <span className="sp-label-sm uppercase px-2 py-0.5 rounded-full bg-[#ECECFF] text-[#0040DB] font-bold">Vendor {vendorId.length > 14 ? vendorId.slice(0, 8) : vendorId}</span>
-              <span className="sp-label-sm uppercase px-2.5 py-0.5 rounded-full bg-[#F3F2FF] text-[#5D6886]">Currency: {currency}</span>
+              <span className="sp-label-sm uppercase px-2.5 py-0.5 rounded-full bg-[#F3F2FF] text-[#5D6886]">Currency: {currencyLabel}</span>
               <span className="sp-label-sm uppercase px-2.5 py-0.5 rounded-full bg-[#ECECFF] text-[#434655] font-semibold">Live statement</span>
             </div>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -195,10 +209,10 @@ export function StatementReconciliationModal({ vendorId, vendorName, onClose, on
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatCard label="Statement Total" icon="receipt_long" value={money(total, currency)} badge={`${recent.length} items`} />
-                <StatCard label="Ledger Matched (paid)" icon="task_alt" value={money(paid, currency)} badge={`${recent.filter((i) => ["paid", "reconciled"].includes(String(i.status || "").toLowerCase())).length} paid`} tone="success" />
-                <StatCard label="Open / Unmatched" icon="warning" value={money(balance, currency)} badge={`${openInvoices.length} open`} tone="warning" />
-                <StatCard label="Reconciliation Health" icon="analytics" value={health === null ? "—" : `${health.toFixed(1)}%`} badge="Paid / purchases" tone="primary" />
+                <StatCard label="Statement Total" icon="receipt_long" value={show(data.total_purchases)} badge={total === null ? "not returned" : `${recent.length} items`} />
+                <StatCard label="Payments Recorded" icon="task_alt" value={show(data.total_payments)} badge={paid === null ? "not returned" : `${recent.filter((i) => ["paid", "reconciled"].includes(String(i.status || "").toLowerCase())).length} paid`} tone="success" />
+                <StatCard label="Open Balance (statement)" icon="warning" value={show(data.total_balance)} badge={balance === null ? "not returned" : `${openInvoices.length} open`} tone="warning" />
+                <StatCard label="Paid / Invoiced" icon="analytics" value={health === null ? "—" : `${health.toFixed(1)}%`} badge={health === null ? "needs both totals" : "statement figures only"} tone="primary" />
               </div>
 
               <section className="bg-white rounded-xl border border-[#DCE3F7] overflow-hidden">
@@ -217,7 +231,7 @@ export function StatementReconciliationModal({ vendorId, vendorName, onClose, on
                       <th className="px-4 sp-label-sm text-[#5D6886] uppercase">Due date</th>
                       <th className="px-4 sp-label-sm text-[#5D6886] uppercase">Status</th>
                       <th className="px-4 sp-label-sm text-[#5D6886] uppercase text-right">Statement amount</th>
-                      <th className="px-4 sp-label-sm text-[#5D6886] uppercase text-right">Ledger</th>
+                      <th className="px-4 sp-label-sm text-[#5D6886] uppercase text-right">AP subledger</th>
                     </tr></thead>
                     <tbody className="divide-y divide-[#DCE3F7]">
                       {recent.map((inv, index) => (
@@ -226,8 +240,11 @@ export function StatementReconciliationModal({ vendorId, vendorName, onClose, on
                           <td className="px-4 sp-body-md text-[#5D6886] tabular-nums">{inv.issue_date || "—"}</td>
                           <td className="px-4 sp-body-md text-[#5D6886] tabular-nums">{inv.due_date || "—"}</td>
                           <td className="px-4"><span className="inline-flex items-center px-2.5 h-6 rounded-full bg-[#F3F2FF] text-[#5D6886] sp-label-sm uppercase">{titleCase(inv.status)}</span></td>
-                          <td className="px-4 text-right sp-financial-md text-[#151A32] tabular-nums">{money(inv.amount, inv.currency || currency)}</td>
-                          <td className="px-4 text-right sp-financial-md text-[#5D6886] tabular-nums">{money(inv.amount, inv.currency || currency)}</td>
+                          <td className="px-4 text-right sp-financial-md text-[#151A32] tabular-nums">{show(inv.amount, inv.currency)}</td>
+                          {/* The statement contract returns no independent subledger figure for a
+                              statement line. Repeating the statement amount here presented one number
+                              as two sources that agreed; the gap is stated instead. */}
+                          <td className="px-4 text-right sp-body-sm text-[#5D6886]">Not returned by this contract</td>
                         </tr>
                       ))}
                       {!recent.length && <tr><td colSpan={6} className="px-6 py-8 text-center sp-body-sm text-[#5D6886]">No recent statement lines were returned for this supplier.</td></tr>}
@@ -235,7 +252,7 @@ export function StatementReconciliationModal({ vendorId, vendorName, onClose, on
                   </table>
                 </div>
               </section>
-              <p className="sp-body-sm text-[#5D6886]">The approved statement contract exposes aggregate totals and recent invoice rows only. Ledger matching, statement upload, OCR extraction and discrepancy flagging are owner-gated and not implemented here.</p>
+              <p className="sp-body-sm text-[#5D6886]">The approved statement contract exposes aggregate totals and recent invoice rows only. It returns no independent AP subledger figure per line, so the subledger column says so rather than repeating the statement amount. Ledger matching, statement upload, OCR extraction and discrepancy flagging are owner-gated and not implemented here.</p>
             </>
           )}
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { safeList } from "@/lib/apiShape";
+import { approvalHistoryGapNote, readApprovalHistory } from "@/lib/approvalHistory";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -445,21 +446,33 @@ function ApprovalDecisionCard({ item, identity, currentUserId, deciding, savingD
 }
 
 function ApprovalHistoryPanel({ history, loading, failed, processingPath }: { history?: DocumentApprovalTimeline[]; loading: boolean; failed: boolean; processingPath: string }) {
-  // A payload that is not a list of workflows is unreadable, not "0 workflows" — and neither is a
-  // list whose entries have no workflow block. The panel used to read `timeline.workflow.workflow_type`
-  // straight off each entry, so one sparse run took the whole AP-processing route into the error
-  // boundary; the entries are now checked one by one and the bad ones are reported, not rendered.
-  const rows = safeList<DocumentApprovalTimeline>(history);
-  const workflows = rows.filter((timeline) => typeof (timeline as { workflow?: { id?: unknown } })?.workflow?.id === "string");
-  const dropped = rows.length - workflows.length;
-  const unreadable = !loading && !failed && history !== undefined && (!Array.isArray(history) || (dropped > 0 && workflows.length === 0));
+  // Kevin's finding: the panel checked only `workflow.id` and then called `.replaceAll` on
+  // `workflow.workflow_type`, `workflow.status`, `step.decision` and `event.action`. One
+  // sparse payload threw inside render and took the whole AP-processing route into the
+  // error boundary. Every nested field is validated before it is rendered now, and
+  // anything unreadable is dropped and reported as partial — never as "no history".
+  const safe = readApprovalHistory(history);
+  const unreadable = !loading && !failed && safe.unreadable;
+  const gapNote = approvalHistoryGapNote(safe);
   return <article className={styles.panel}>
-    <div className={styles.panelHeader}><h2>Approval history</h2><span>{loading ? "Loading" : unreadable ? "Unavailable" : `${workflows.length} workflow${workflows.length === 1 ? "" : "s"}`}</span></div>
-    {failed || unreadable ? <p className={styles.empty} role="status">Approval history is unavailable for this user.</p> : workflows.length ? <div className={styles.timeline}>{dropped > 0 && <p className={styles.empty} role="status">{dropped} approval {dropped === 1 ? "workflow" : "workflows"} could not be read and {dropped === 1 ? "is" : "are"} not shown.</p>}{workflows.map((timeline) => <section key={timeline.workflow.id}>
-      <div className={styles.timelineHeading}><strong>{timeline.workflow.workflow_type.replaceAll("_", " ")}</strong><span>{timeline.workflow.status.replaceAll("_", " ")}</span></div>
-      <ol>{safeList<DocumentApprovalTimeline["steps"][number]>(timeline.steps).map((step) => <li key={step.id}><strong>{step.step_name}</strong><span>{step.approver_role}{step.approver_group_id ? " · group assigned" : step.approver_id ? ` · approver ${step.approver_id.slice(0, 8)}` : " · unassigned"}</span><span>{step.decision ? `${step.decision.replaceAll("_", " ")} · ${dateTime(step.decided_at)}` : step.claimed_by ? "Claimed" : "Pending"}</span>{step.comment && <p>{step.comment}</p>}</li>)}</ol>
-      {safeList<DocumentApprovalTimeline["history"][number]>(timeline.history).length > 0 && <div className={styles.auditEvents}><h3>Recorded decision events</h3>{safeList<DocumentApprovalTimeline["history"][number]>(timeline.history).map((event) => <div key={event.id}><span>{event.action.replaceAll("_", " ")} · {event.old_status} → {event.new_status}</span><time>{dateTime(event.created_at)}</time>{event.comment && <p>{event.comment}</p>}</div>)}</div>}
-    </section>)}</div> : <p className={styles.empty}>No approval history is available. This endpoint exposes approval events; general audit-log history is not available through the current frontend API.</p>}
+    <div className={styles.panelHeader}><h2>Approval history</h2><span>{loading ? "Loading" : unreadable ? "Unavailable" : safe.partial ? `${safe.workflows.length} workflow${safe.workflows.length === 1 ? "" : "s"} · partial` : `${safe.workflows.length} workflow${safe.workflows.length === 1 ? "" : "s"}`}</span></div>
+    {failed || unreadable ? <p className={styles.empty} role="status">Approval history is unavailable for this user.</p> : safe.workflows.length ? <div className={styles.timeline}>
+      {gapNote && <p className={styles.empty} role="status" data-approval-history-gap="true">{gapNote}</p>}
+      {safe.workflows.map((workflow) => <section key={workflow.id} data-approval-workflow-id={workflow.id}>
+        <div className={styles.timelineHeading}><strong>{workflow.workflow_type.replaceAll("_", " ")}</strong><span>{workflow.status.replaceAll("_", " ")}</span></div>
+        <ol>{workflow.steps.map((step) => <li key={step.id}>
+          <strong>{step.step_name}</strong>
+          <span>{step.approver_role ?? "Role not returned"}{step.approver_group_id ? " · group assigned" : step.approver_id ? ` · approver ${step.approver_id.slice(0, 8)}` : " · unassigned"}</span>
+          <span>{step.decision ? `${step.decision.replaceAll("_", " ")}${step.decided_at ? ` · ${dateTime(step.decided_at)}` : ""}` : step.claimed_by ? "Claimed" : "Pending"}</span>
+          {step.comment && <p>{step.comment}</p>}
+        </li>)}</ol>
+        {workflow.history.length > 0 && <div className={styles.auditEvents}><h3>Recorded decision events</h3>{workflow.history.map((event) => <div key={event.id}>
+          <span>{event.action.replaceAll("_", " ")}{event.old_status || event.new_status ? ` · ${event.old_status ?? "unknown"} → ${event.new_status ?? "unknown"}` : ""}</span>
+          <time>{event.created_at ? dateTime(event.created_at) : "Time not returned"}</time>
+          {event.comment && <p>{event.comment}</p>}
+        </div>)}</div>}
+      </section>)}</div> : <p className={styles.empty}>No approval history is available. This endpoint exposes approval events; general audit-log history is not available through the current frontend API.</p>}
     <Link className={styles.textLink} href={`/dashboard/approvals?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`}>Open approvals <ArrowRight size={15} aria-hidden="true" /></Link>
   </article>;
 }
+
