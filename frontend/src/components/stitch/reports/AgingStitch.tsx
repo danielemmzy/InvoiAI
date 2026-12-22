@@ -65,7 +65,10 @@ export default function AgingStitch() {
   const [filters, setFilters] = useState<APDashboardFilters>({});
   const [asOfLabel, setAsOfLabel] = useState("—");
   useEffect(() => {
-    setAsOfLabel(new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }));
+    const id = window.setTimeout(() => {
+      setAsOfLabel(new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }));
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
   const [view, setView] = useState<"main" | "delinquency">("main");
   const [exportOpen, setExportOpen] = useState(false);

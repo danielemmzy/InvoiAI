@@ -132,7 +132,10 @@ function LaneCard({ lane, now }: { lane: ReconciliationLane; now: number | null 
 export default function ReconciliationInboxPage() {
   const [lane, setLane] = useState<ReconciliationLaneName | undefined>(undefined);
   const [now, setNow] = useState<number | null>(null);
-  useEffect(() => { setNow(Date.now()); }, []);
+  useEffect(() => {
+    const id = window.setTimeout(() => setNow(Date.now()), 0);
+    return () => window.clearTimeout(id);
+  }, []);
   const { data, isLoading, isError, error, isFetching, refetch } = useReconciliationInbox(lane);
 
   const sorted = useMemo(
