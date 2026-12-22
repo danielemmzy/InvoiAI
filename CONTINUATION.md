@@ -1,30 +1,65 @@
-# CONTINUATION — FreePi 1 Batch 1 (canonical shell + Work Queue redesign)
+# CONTINUATION — FreePi 1 (Batch 1 closeout + Batch 2)
 
-> **Batch 1 branch.** `feat/design-batch-1-canonical-shell`, worktree
-> `/home/developer/invoiai-design-batch1`, based on combined candidate `d1d9b45`.
-> Read `docs/product-audit/BATCH_1_DESIGN_AUTHORITY_REGISTER.md` and
-> `docs/product-audit/BATCH_1_EVIDENCE.md` before touching anything here.
->
-> State: **design authority recovered.** Kevin's three PDFs are in
-> `docs/product-audit/design-authority/batch-1/` with SHA-256 hashes and applicable pages
-> recorded in `BATCH_1_DESIGN_AUTHORITY_REGISTER.md`. Desktop shell and the Work Queue
-> pilot are implemented to Consistent Customer Desktop p2–p4 and Desktop Navigation
-> Side by Side p1.
->
-> Delivered: 230px navy rail, one WORKSPACE navigation group (13 approved destinations),
-> 64px top bar, Workspace profile row, Work Queue Invoices/Exceptions/Approvals with
-> eyebrow + 35px title, counter tabs, 4-up KPI strip, Open payables chart, NEXT TO REVIEW
-> card and preserved work list; Work Queue URL state and 250ms search debounce from
-> `fbfa89d` retained. 14 captures + 9 full-page variants in
-> `docs/product-audit/visual-evidence/batch-1/` with `capture-manifest.json`.
->
-> Still BLOCKED: B1-NATIVE-01 (no owner-approved native PNG for exact pixel acceptance),
-> B1-NAV-01 (Workspace analytics destination not approved for implementation), B1-NAV-02
-> (mobile dock 4 vs 5 — Product Owner decision), B1-TEST-01 (no authorised staging).
->
-> Next action: when the Product Owner supplies native PNGs at 1140×720 @2× and
-> 390×844 @2×, run the §15 exact comparison against the already-captured application
-> frames; otherwise hand this candidate to Kevin for design-conformance review.
+Permanent checkpoint. Read this first, then continue. Keep it under ~150 lines.
+
+## Identity
+
+- Agent: FreePi 1. Worktree `/home/developer/invoiai-design-batch1`.
+- Branch `feat/design-batch-1-canonical-shell`, remote `danielemmzy/InvoiAI`.
+- Implementation SHA: **`b8f767e`** (Batch 1 corrections C1–C5). Design commit `d21b2e8`,
+  combined merge with FreePi 2 `92b99d7`, shell/nav print `faad6ddca91e` (stitch.css).
+- Evidence publication is a separate commit on top so the evidence never changes the SHA
+  it was captured from.
+
+## Batch 1 — closed out at b8f767e
+
+| Finding | Correction | Evidence |
+|---|---|---|
+| C1 four approvals → six buckets | `src/lib/approvalDueBuckets.ts`; one due-date bucket per approval, `is_urgent` is Urgency only | 8 unit tests + e2e "pending approvals split into mutually exclusive due-date buckets" |
+| C2 Open payables chart | `payables_by_month` is monthly billed/paid, not a balance; chart retitled **Payables by month**, two series | recaptured `wq-invoices-desktop.png` |
+| C3 mobile Overdue badge | icon `overdue` (not a ligature) → `error`, in the one shared status mapping | recaptured `wq-invoices-mobile.png` |
+| C4 URL authority | `?view=` derived from the URL; lane changes push, `?q=` replaces after debounce, external `?q=` adopted | e2e "the URL stays authoritative across back, forward and external links" |
+| C5 approvals CLS 0.120 | `.sk-wq-row` / `.sk-next-card` reserve the settled row height | CLS 0.035 / 0.041 / **0.099** / 0.069 |
+| C6 screenshot provenance | manifest now records `b8f767e` for all 14 captures | `visual-evidence/batch-1/capture-manifest.json` |
+
+Gates at `b8f767e`: type-check 0 · lint 0 errors / 44 warnings · unit **141/141** ·
+`next build` 0 · Playwright **146/146**.
+
+## Batch 2 — inventory published, implementation outstanding
+
+Inventory: `docs/product-audit/visual-evidence/batch-2/BATCH_2_INVENTORY.md`
+(19 desktop screens + 19 mobile compositions for AP / Payments / Reporting).
+
+Done: the revised shell now renders on all 19 because `DashboardShell` is mounted once
+from `app/dashboard/layout.tsx`.
+
+Not done (the next work, in order):
+1. `/dashboard/ap` (AP Overview p5 + Invoices p7) and `/dashboard` (Workspace overview p17)
+   still render the **pre-Stitch legacy layout and its own token set** — the last competing
+   design system in the customer frontend.
+2. Eyebrow + Manrope display header pass on the Stitch-era AP/Payments/Reports screens
+   (approvals, exceptions, aging, payments, reconciliation, insights, history).
+3. No Batch 2 screenshots, overlays or pixel receipts exist yet.
+
+## Verification commands
+
+`npm run type-check`, `npm run lint`, `npm test`, `npm run build` in `frontend/`.
+Browser lane: build, then kill the listening `next-server` pid (not the `npx` wrapper),
+start one fresh server, then `PW_BASE_URL=http://127.0.0.1:3167 npx playwright test`.
+Captures: `node tests/visual/capture-batch1.mjs http://127.0.0.1:3167`.
+Performance: `node tests/visual/perf-work-queue.mjs http://127.0.0.1:3167`.
+
+## Genuine blockers
+
+- B1-NATIVE-01 — no owner-approved native PNG (1140×720 @2× desktop, 390×844 @2× mobile),
+  so exact pixel acceptance is BLOCKED for every frame.
+- B1-NAV-01 — Workspace analytics drawn in the design, not approved for implementation.
+- B1-NAV-02 — mobile dock 5 (drawn, "MOBILE / UNCHANGED") vs 4 (Missing Screen Coverage p1);
+  the five-item dock is kept pending the Product Owner decision.
+- B1-DS-01 — two Stitch token definitions still coexist; the pilot declared its values once.
+- B1-TEST-01 — no authorised non-production staging, so no authenticated verification.
+- Receipt HOLD — FreePi 2's goods-receipt atomicity is unverified; FreePi 1 grants no
+  combined financial integration acceptance while it stands.
 
 ---
 
