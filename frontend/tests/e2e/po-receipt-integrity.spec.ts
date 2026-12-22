@@ -240,7 +240,12 @@ test("a lost answer is unresolved, not failed, and is never re-sent blindly", as
   expect(attemptReference).toMatch(/^GRN-\d{4}-[A-Z0-9]{8}$/);
 });
 
-test("a retry after an unreceipted attempt reuses the same attempt reference", async ({ page }) => {
+/**
+ * Kevin's Batch 2 finding, pinned at the form: an empty readback used to unlock a
+ * replay immediately, so a second receipt could be created while the first request
+ * was still completing. Absence is now an observation, not an authorisation.
+ */
+test("an empty readback does not unlock a replay while the attempt is still settling", async ({ page }) => {
   await signIn(page);
   const state = await mockPurchaseOrder(page, { kind: "stored", receipts: [] }, { first: "lose-answer", readbackAfterLoss: "nothing" });
 
@@ -254,17 +259,12 @@ test("a retry after an unreceipted attempt reuses the same attempt reference", a
   await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
 
   await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
-  // The attempt is remembered for the purchase order, so both the dialog and the
-  // page banner offer the readback. Drive the dialog's own control.
   await dialog.getByRole("button", { name: /Check receipt status/i }).click();
-  await expect(page.getByText(/No receipt with this reference is stored yet/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/may still be completing/i).first()).toBeVisible({ timeout: 20_000 });
 
-  await dialog.getByRole("button", { name: /Record again \(same reference\)/i }).click();
-  await expect(page.getByText(/recorded$/i).first()).toBeVisible({ timeout: 20_000 });
-
-  expect(state.posts).toHaveLength(2);
-  expect(state.posts[1].receipt_number).toBe(state.posts[0].receipt_number);
-  expect(state.posts[1].external_id).toBe(state.posts[0].external_id);
+  // No replay control exists, and the mutation count is unchanged.
+  await expect(dialog.getByRole("button", { name: /Record again/i })).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
 });
 
 test("a failed receipt read is an error, never an empty receipt register", async ({ page }) => {
@@ -353,13 +353,31 @@ test("a reload keeps the unresolved attempt and replaying it reuses the stored i
   await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(new RegExp(String(state.posts[0]?.receipt_number ?? ""))).first()).toBeVisible();
 
-  // Recording again re-reads first, then replays under the stored identity.
+  // Immediately after the lost answer the attempt is still settling: absence is
+  // observed, but it is not yet permission to send the write again.
   await page.getByRole("button", { name: /Check receipt status/i }).first().click();
-  await expect(page.getByText(/No receipt with this reference is stored/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/may still be completing/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: /Record again/i })).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
+
+  // Come back later: the same stored attempt is now settled, so an authoritative
+  // empty readback may unlock exactly one replay under the stored identity.
+  await page.evaluate(() => {
+    const key = "invoiai.receipt-attempts.v1";
+    const all = JSON.parse(localStorage.getItem(key) || "{}") as Record<string, { createdAt: string }>;
+    for (const attempt of Object.values(all)) attempt.createdAt = new Date(Date.now() - 300_000).toISOString();
+    localStorage.setItem(key, JSON.stringify(all));
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /Check receipt status/i }).first().click();
+  await expect(page.getByText(/has had time to complete/i).first()).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
   const reopened = page.getByRole("dialog", { name: /Record goods receipt/i });
   await expect(reopened).toBeVisible({ timeout: 20_000 });
-  await reopened.getByRole("button", { name: /^Record receipt$/ }).click();
+  await reopened.getByRole("button", { name: /Check receipt status/i }).click();
+  await reopened.getByRole("button", { name: /Record again \(same reference\)/i }).click();
   await expect(page.getByText(/recorded$/i).first()).toBeVisible({ timeout: 20_000 });
 
   expect(state.posts).toHaveLength(2);
@@ -429,6 +447,9 @@ test("mobile keeps the audit reachable and holds recording while an attempt is u
   // The unresolved banner is shown on mobile too, and the action offers a readback.
   await expect(mobile.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
   await mobile.getByRole("button", { name: /Check receipt status/i }).first().click();
-  await expect(mobile.getByText(/No receipt with this reference is stored/i).first()).toBeVisible({ timeout: 20_000 });
+  // Same gate on the narrow layout: the empty readback is reported, and no replay
+  // is offered while the original request may still be completing.
+  await expect(mobile.getByText(/may still be completing/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(mobile.getByRole("button", { name: /Record again/i })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });

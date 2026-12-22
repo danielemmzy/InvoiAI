@@ -53,6 +53,8 @@ async function setup(
     prepareBodies?: Record<string, unknown>;
     /** Authoritative AP status payloads; the default reports the document inside the AP workflow. */
     apStatuses?: Record<string, unknown>;
+    /** Prepares that never answer, so the attempt stays in flight while the test looks at it. */
+    prepareHangs?: string[];
   } = {},
 ) {
   await page.context().addCookies([{ name: "invoiai_bff_session", value: "synthetic-not-a-session", url: "http://127.0.0.1:3100" }]);
@@ -101,6 +103,11 @@ async function setup(
       if (failure === "uncertain") {
         // No response at all: the outcome of the mutation is unknown.
         await route.abort("connectionreset");
+        return;
+      }
+      if (options.prepareHangs?.includes(id)) {
+        // Never answer: the request is still outstanding when the browser reloads.
+        await new Promise((resolve) => setTimeout(resolve, 20_000));
         return;
       }
       body = options.prepareBodies?.[id] ?? { ok: true };
@@ -356,4 +363,40 @@ test("an unavailable readback leaves a lost hand-off held, never confirmed and n
   await expect(page.getByText(/ready for AP matching/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
   expect(calls.prepared).toEqual(["doc-m1", "doc-m2"]);
+});
+
+test("a hand-off attempt is recorded before its request leaves the browser", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  // The prepare never answers, so anything the console knows about the attempt at
+  // this moment had to be written *before* the request was dispatched.
+  await setup(page, { "doc-h1": "complete", "doc-h2": "failed" }, calls, { prepareHangs: ["doc-h1"] });
+  await page.goto("/dashboard/upload/batch/diagnostics?ids=doc-h1,doc-h2&doc=doc-h1");
+
+  const handOff = page.getByRole("button", { name: /Send 1 ready invoice to work queue/ });
+  await expect(handOff).toBeEnabled();
+  await handOff.click();
+  await expect.poll(() => calls.prepared).toEqual(["doc-h1"]);
+
+  const marker = await page.evaluate(() => {
+    const key = Object.keys(sessionStorage).find((entry) => entry.startsWith("invoiai.handoff.pending:"));
+    return key ? sessionStorage.getItem(key) : null;
+  });
+  expect(marker).toContain("doc-h1");
+
+  // Reload while the request is outstanding: the identity survives and no second
+  // prepare is sent — the marker only authorises a read-only reconciliation.
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Batch Intake Telemetry & Parser Diagnostics" })).toBeVisible({ timeout: 20_000 });
+  await page.waitForLoadState("networkidle");
+  expect(calls.prepared).toEqual(["doc-h1"]);
+  expect(calls.prepared).toEqual(["doc-h1"]);
+  // The reload reconciled the attempt from the AP read alone. This fixture answers that
+  // the document is in the AP workflow, so the marker clears on evidence — never because
+  // a timeout expired — and the document leaves the queue.
+  await expect(page.getByRole("button", { name: /Send 0 ready invoices to work queue/ })).toBeDisabled();
+  const afterReconcile = await page.evaluate(() => {
+    const key = Object.keys(sessionStorage).find((entry) => entry.startsWith("invoiai.handoff.pending:"));
+    return key ? sessionStorage.getItem(key) : null;
+  });
+  expect(afterReconcile).toBeNull();
 });

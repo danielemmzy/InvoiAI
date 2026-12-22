@@ -3,6 +3,8 @@
 import { GoodsReceiptForm } from "./GoodsReceiptForm";
 import { usePurchaseOrder, usePurchaseOrderReceipts } from "@/hooks/useApprovalsInsightsPO";
 import { useVendorDetail } from "@/hooks/useAP";
+import { useReceiptAttempt } from "@/hooks/useReceiptAttempt";
+import { useAppStore } from "@/store/useAppStore";
 import { Icon, errorDetail } from "./ui";
 
 export function RecordGoodsReceiptModal({
@@ -17,6 +19,10 @@ export function RecordGoodsReceiptModal({
   const order = usePurchaseOrder(orderId);
   const receipts = usePurchaseOrderReceipts(order.data?.id ?? null, Boolean(order.data));
   const vendor = useVendorDetail(order.data?.vendor_id ?? null);
+  const workspaceId = useAppStore((s) => s.activeWorkspace?.id);
+  // The hub surface honours the same unresolved attempt as the detail page: a
+  // second form opened here must resume the stored identity, never mint a new one.
+  const attempt = useReceiptAttempt(workspaceId, order.data?.id ?? orderId ?? null);
 
   if (!orderId) {
     return (
@@ -73,6 +79,7 @@ export function RecordGoodsReceiptModal({
       receipts={receipts.data ?? []}
       variant="modal"
       modalStyle="hub"
+      resumeAttempt={attempt}
       onClose={onClose}
       onSuccess={(receipt, fallbackGrn) => {
         onRecorded(`${receipt.receipt_number || fallbackGrn} recorded for ${order.data?.po_number || "purchase order"}.`);

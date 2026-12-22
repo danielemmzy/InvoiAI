@@ -1,0 +1,173 @@
+{
+  "captured_at": "2026-12-22T14:01:33.052Z",
+  "implementation": "0cec511b2c0bf966f757d56884827864c05111de",
+  "worktree_dirty": true,
+  "base": "http://127.0.0.1:3100",
+  "frames": [
+    {
+      "slug": "desktop-supplier-directory-unreadable",
+      "route": "/dashboard/vendors",
+      "viewport": "1440x900@2x",
+      "file": "desktop/supplier-directory-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Suppliers Directory",
+      "overflow_px": 0
+    },
+    {
+      "slug": "mobile-supplier-directory-unreadable",
+      "route": "/dashboard/vendors",
+      "viewport": "390x844@2x",
+      "file": "mobile/supplier-directory-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Suppliers Directory",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-po-hub-unreadable",
+      "route": "/dashboard/purchase-orders",
+      "viewport": "1440x900@2x",
+      "file": "desktop/po-hub-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Purchase Orders & Receipts Evidence",
+      "overflow_px": 0
+    },
+    {
+      "slug": "mobile-po-hub-unreadable",
+      "route": "/dashboard/purchase-orders",
+      "viewport": "390x844@2x",
+      "file": "mobile/po-hub-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Purchase Orders & Receipts Evidence",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-goods-receipt-register-unreadable",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "viewport": "1440x900@2x",
+      "file": "desktop/goods-receipt-register-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Goods Receipts Register (GRNs)",
+      "overflow_px": 0
+    },
+    {
+      "slug": "mobile-goods-receipt-register-unreadable",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "viewport": "390x844@2x",
+      "file": "mobile/goods-receipt-register-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Goods Receipts Register (GRNs)",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-po-detail-permission-denied",
+      "route": "/dashboard/purchase-orders/denied",
+      "viewport": "1440x900@2x",
+      "file": "desktop/po-detail-permission-denied.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Access restricted",
+      "overflow_px": 0
+    },
+    {
+      "slug": "mobile-po-detail-permission-denied",
+      "route": "/dashboard/purchase-orders/denied",
+      "viewport": "390x844@2x",
+      "file": "mobile/po-detail-permission-denied.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Access restricted",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-po-detail-unreadable",
+      "route": "/dashboard/purchase-orders/failure",
+      "viewport": "1440x900@2x",
+      "file": "desktop/po-detail-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Unable to load purchase order",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-supplier-profile-not-found",
+      "route": "/dashboard/vendors/missing",
+      "viewport": "1440x900@2x",
+      "file": "desktop/supplier-profile-not-found.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Supplier not found",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-supplier-profile-denied",
+      "route": "/dashboard/vendors/denied",
+      "viewport": "1440x900@2x",
+      "file": "desktop/supplier-profile-denied.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Access restricted",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-documents-history-unreadable",
+      "route": "/dashboard/history",
+      "viewport": "1440x900@2x",
+      "file": "desktop/documents-history-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Invoice History",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-document-intake-plan-limits-unreadable",
+      "route": "/dashboard/upload",
+      "viewport": "1440x900@2x",
+      "file": "desktop/document-intake-plan-limits-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Invoice Intake Hub",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-document-ap-processing-status-unreadable",
+      "route": "/dashboard/document/doc-1/ap-processing",
+      "viewport": "1440x900@2x",
+      "file": "desktop/document-ap-processing-status-unreadable.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Apex Industrial Supply Co.",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-goods-receipt-submission-failed",
+      "route": "/dashboard/purchase-orders/po-99412?state=populated",
+      "viewport": "1440x900@2x",
+      "file": "desktop/goods-receipt-submission-failed.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Purchase order detail",
+      "overflow_px": 0
+    }
+  ]
+}

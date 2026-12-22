@@ -12,6 +12,7 @@ import type { ApprovalQueueItem, DocumentApprovalTimeline } from "@/api/approval
 import GLCodingPanel from "@/components/ap/GLCodingPanel";
 import APMatchingPanel from "@/components/documents/APMatchingPanel";
 import { useApprovalHistory, useOverdueApprovals, usePendingApprovals, useDecideApproval } from "@/hooks/useApprovalsInsightsPO";
+import { assessApprovalBinding, type ApprovalBindingVerdict } from "@/lib/approvalBinding";
 import { useAPActionAccess, useAPWorkflowAction, useClaimApprovalStep } from "@/hooks/useAP";
 import { canSubmitAP } from "@/lib/ap-actions";
 import { useAppStore } from "@/store/useAppStore";
@@ -210,6 +211,31 @@ export default function APProcessingPage() {
   const approvalItems = [...(pendingApprovals.data ?? []), ...(overdueApprovals.data ?? [])]
     .filter((item, index, all) => item.document_id === invoiceId && all.findIndex((candidate) => candidate.step_id === item.step_id) === index)
     .filter((item) => !selectedApprovalStep || item.step_id === selectedApprovalStep);
+  // Every step is bound to *this* invoice before it can be decided. A step whose
+  // identity or figures disagree with the document on screen is shown as blocked:
+  // the queue row is never trusted on its own, and the route id is never assumed
+  // to be enough.
+  const approvalIdentities = new Map(approvalItems.map((item) => [
+    item.step_id,
+    assessApprovalBinding(
+      {
+        documentId: invoiceId,
+        // This surface does not carry the invoice number, so it is not stated here
+        // rather than guessed from the id.
+        documentNumber: null,
+        totalAmount: invoiceDoc?.total_amount ?? null,
+        currency: invoiceDoc?.currency ?? null,
+        vendorName: invoiceDoc?.vendor_name ?? invoice?.vendor?.name ?? null,
+      },
+      {
+        documentId: item.document_id,
+        documentNumber: item.document_number,
+        totalAmount: item.total_amount,
+        currency: item.currency,
+        vendorName: item.vendor_name,
+      },
+    ),
+  ]));
   const source = invoice?.source_document;
   const sourceType = `${source?.mime_type || source?.file_type || ""} ${source?.file_name || ""}`.toLowerCase();
   const isPdf = sourceType.includes("pdf");
@@ -308,8 +334,18 @@ export default function APProcessingPage() {
               decidingStep={decideApproval.variables?.stepId}
               claiming={claimApproval.isPending}
               claimingStep={claimApproval.variables}
-              onClaim={(stepId) => claimApproval.mutate(stepId)}
+              identities={approvalIdentities}
+              onClaim={(stepId) => {
+                // Claiming is a workflow write on the same step, so it is bound too.
+                const verdict = approvalIdentities.get(stepId);
+                if (verdict && !verdict.bound) return;
+                claimApproval.mutate(stepId);
+              }}
               onDecide={async (item, decision, comment) => {
+                // Second guard at the mutation boundary: a step that is not bound to
+                // this invoice must never reach the workspace as a decision.
+                const verdict = approvalIdentities.get(item.step_id);
+                if (!verdict || !verdict.bound) throw new Error("This approval step is not bound to this invoice.");
                 await decideApproval.mutateAsync({ stepId: item.step_id, documentId: invoiceId, decision, comment });
                 await refresh();
               }}
@@ -323,9 +359,10 @@ export default function APProcessingPage() {
 }
 
 function ApprovalDecisionPanel({
-  items, selectedStep, loading, failed, currentUserId, deciding, decidingStep, claiming, claimingStep, onClaim, onDecide,
+  items, identities, selectedStep, loading, failed, currentUserId, deciding, decidingStep, claiming, claimingStep, onClaim, onDecide,
 }: {
   items: ApprovalQueueItem[];
+  identities: Map<string, ApprovalBindingVerdict>;
   selectedStep: string | null;
   loading: boolean;
   failed: boolean;
@@ -337,11 +374,16 @@ function ApprovalDecisionPanel({
   onClaim: (stepId: string) => void;
   onDecide: (item: ApprovalQueueItem, decision: "approved" | "rejected", comment?: string) => Promise<void>;
 }) {
+  // A step whose identity could not be bound to this invoice is counted separately
+  // so the header never implies more decidable work than the panel can offer.
+  const blocked = items.filter((item) => !identities.get(item.step_id)?.bound).length;
+  const decidable = items.length - blocked;
   return <article className={styles.panel}>
-    <div className={styles.panelHeader}><h2>Human approval</h2><span>{items.length ? `${items.length} approval step${items.length === 1 ? "" : "s"}` : "Pending"}</span></div>
+    <div className={styles.panelHeader}><h2>Human approval</h2><span>{items.length ? (blocked ? `${decidable} of ${items.length} actionable` : `${items.length} approval step${items.length === 1 ? "" : "s"}`) : "Pending"}</span></div>
     {items.length ? <div className={styles.approvalTasks}>{items.map((item) => <ApprovalDecisionCard
       key={item.step_id}
       item={item}
+      identity={identities.get(item.step_id) ?? { bound: false, reason: "missing-identity", detail: "" }}
       currentUserId={currentUserId}
       deciding={deciding}
       savingDecision={deciding && decidingStep === item.step_id}
@@ -353,8 +395,9 @@ function ApprovalDecisionPanel({
   </article>;
 }
 
-function ApprovalDecisionCard({ item, currentUserId, deciding, savingDecision, claiming, claimingThisStep, onClaim, onDecide }: {
+function ApprovalDecisionCard({ item, identity, currentUserId, deciding, savingDecision, claiming, claimingThisStep, onClaim, onDecide }: {
   item: ApprovalQueueItem;
+  identity: ApprovalBindingVerdict;
   currentUserId?: string;
   deciding: boolean;
   savingDecision: boolean;
@@ -370,15 +413,20 @@ function ApprovalDecisionCard({ item, currentUserId, deciding, savingDecision, c
   const unclaimed = groupStep && !item.claimed_by;
   const claimedByOther = groupStep && Boolean(item.claimed_by) && Boolean(currentUserId) && !claimedByMe;
   const claimIdentityUnknown = groupStep && Boolean(item.claimed_by) && !currentUserId;
-  const canDecide = !groupStep || claimedByMe;
+  // A step that is not bound to the invoice on screen is never decidable here,
+  // whatever the group-claim state says.
+  const canDecide = identity.bound && (!groupStep || claimedByMe);
 
-  return <section className={styles.approvalTask} aria-labelledby={`approval-step-${item.step_id}`}>
+  return <section className={styles.approvalTask} aria-labelledby={`approval-step-${item.step_id}`} data-approval-bound={identity.bound ? "true" : "false"}>
     <div className={styles.approvalTaskHeader}>
       <div><h3 id={`approval-step-${item.step_id}`}>{item.step_name} · Step {item.step_number}</h3><p>{item.document_number || "Invoice"} · {item.vendor_name || "Unknown supplier"}</p></div>
       <span>{money(item.total_amount, item.currency)}</span>
     </div>
-    {groupStep && <p className={styles.approvalNotice} role="status">{claimedByMe ? "Claimed by you" : unclaimed ? "Claim this group step before deciding." : claimedByOther ? "This group step is claimed by another approver." : claimIdentityUnknown ? "Claim ownership could not be verified for this account." : "Claim ownership could not be verified for this group step."}</p>}
-    {unclaimed && <button type="button" className={styles.secondaryButton} onClick={() => onClaim(item.step_id)} disabled={claiming}>{claimingThisStep ? <Loader2 size={15} /> : null}{claimingThisStep ? "Claiming…" : "Claim approval"}</button>}
+    {!identity.bound && <p className={styles.approvalNotice} role="alert" data-approval-conflict={identity.reason}>
+      {identity.detail} It stays in the queue; decide it from the invoice it belongs to.
+    </p>}
+    {identity.bound && groupStep && <p className={styles.approvalNotice} role="status">{claimedByMe ? "Claimed by you" : unclaimed ? "Claim this group step before deciding." : claimedByOther ? "This group step is claimed by another approver." : claimIdentityUnknown ? "Claim ownership could not be verified for this account." : "Claim ownership could not be verified for this group step."}</p>}
+    {identity.bound && unclaimed && <button type="button" className={styles.secondaryButton} onClick={() => onClaim(item.step_id)} disabled={claiming}>{claimingThisStep ? <Loader2 size={15} /> : null}{claimingThisStep ? "Claiming…" : "Claim approval"}</button>}
     <label className={styles.approvalComment}>Comment{decision === "rejected" ? " (required for rejection)" : " (optional)"}
       <textarea value={comment} onChange={(event) => setComment(event.target.value)} rows={2} maxLength={2000} disabled={!canDecide || deciding} />
     </label>

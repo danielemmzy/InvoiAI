@@ -3,9 +3,13 @@ import test from "node:test";
 
 import {
   activeReceipts,
+  assessCreatedReceipt,
   classifyReceiptSubmissionError,
+  evaluateReceiptReplay,
   findReceiptByReference,
+  isReceiptAttemptSettled,
   isReceiptVoided,
+  RECEIPT_SETTLE_WINDOW_MS,
   newReceiptReference,
   receiptStatusMeta,
   poStatusMeta,
@@ -118,4 +122,92 @@ test("purchase-order status uses the approved vocabulary and never invents compl
   assert.equal(poStatusMeta(false, "open", 100).label, "Received");
   assert.equal(poStatusMeta(true, "open", 100).label, "Closed");
   assert.equal(poStatusMeta(false, "cancelled", 0).tone, "neutral");
+});
+
+/* ── The replay gate ──────────────────────────────────────────────────────────
+ * Every goods-receipt write, on both layouts, goes through one decision. An empty
+ * readback is a race, not proof: it only unlocks a replay once the attempt has
+ * settled, and then the replay carries the stored identity and payload verbatim.
+ */
+
+const attemptAt = (createdAt: string, extra: Record<string, unknown> = {}) => ({
+  id: "GRN-2026-AAAA1111",
+  workspaceId: "ws-1",
+  purchaseOrderId: "po-1",
+  externalId: "grn-po-1-aaaa1111",
+  reference: "GRN-2026-AAAA1111",
+  request: { purchase_order_id: "po-1", lines: [{ purchase_order_line_id: "l1", quantity_received: 4 }] },
+  createdAt,
+  ...extra,
+});
+
+const settled = new Date(Date.now() - RECEIPT_SETTLE_WINDOW_MS - 5_000).toISOString();
+const fresh = new Date().toISOString();
+
+test("with nothing outstanding a submission is a first attempt, not a replay", () => {
+  assert.deepEqual(evaluateReceiptReplay({ attempt: null, check: "idle" }), { allowed: true, reason: "fresh" });
+});
+
+test("an unresolved attempt is never replayed before the workspace answers", () => {
+  for (const check of ["idle", "checking"] as const) {
+    assert.deepEqual(evaluateReceiptReplay({ attempt: attemptAt(settled), check }), { allowed: false, reason: "unresolved" });
+  }
+  // A failed read says nothing about absence, however old the attempt is.
+  assert.deepEqual(evaluateReceiptReplay({ attempt: attemptAt(settled), check: "unavailable" }), { allowed: false, reason: "unreadable" });
+});
+
+test("an empty readback alone does not authorise a replay", () => {
+  // The in-flight window: the answer is lost, the read arrives before the write could land.
+  assert.deepEqual(evaluateReceiptReplay({ attempt: attemptAt(fresh), check: "absent" }), { allowed: false, reason: "settling" });
+  // One millisecond inside the window is still too early.
+  const justInside = new Date(Date.now() - RECEIPT_SETTLE_WINDOW_MS + 1_000).toISOString();
+  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(justInside), check: "absent" }).allowed, false);
+});
+
+test("a settled, authoritatively absent attempt may be replayed under its own identity", () => {
+  assert.deepEqual(evaluateReceiptReplay({ attempt: attemptAt(settled), check: "absent" }), { allowed: true, reason: "settled-absent" });
+});
+
+test("an attempt without a stored identity is never replayed", () => {
+  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(settled, { externalId: "" }), check: "absent" }).reason, "no-identity");
+  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(settled, { reference: "  " }), check: "absent" }).reason, "no-identity");
+});
+
+test("a form that no longer matches the stored attempt cannot ride under its key", () => {
+  assert.equal(
+    evaluateReceiptReplay({ attempt: attemptAt(settled), check: "absent", conflictingPayload: true }).reason,
+    "conflicting-payload",
+  );
+  // A conflicting payload is refused even when the attempt is settled and absent.
+  assert.equal(evaluateReceiptReplay({ attempt: attemptAt(settled), check: "absent", conflictingPayload: true }).allowed, false);
+});
+
+test("settling is measured from the stored dispatch time and survives a bad timestamp", () => {
+  assert.equal(isReceiptAttemptSettled(settled), true);
+  assert.equal(isReceiptAttemptSettled(fresh), false);
+  assert.equal(isReceiptAttemptSettled(null), false);
+  assert.equal(isReceiptAttemptSettled("not-a-date"), false);
+  assert.equal(isReceiptAttemptSettled(undefined), false);
+});
+
+/* ── An accepted answer is only success when it is a whole receipt ─────────── */
+
+test("a receipt header without its lines is not a recorded delivery", () => {
+  const lines = [{ quantity_received: 4 }, { quantity_received: 2 }];
+  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [] }, lines).authoritative, false);
+  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{ quantity_received: 4 }] }, lines).authoritative, false);
+  assert.equal(assessCreatedReceipt({ id: "grn-1", goods_receipt_lines: [{}, {}] }, lines).authoritative, true);
+  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{}, {}] }, lines).authoritative, true);
+  // A response that omits lines entirely is not a contradiction of the contract.
+  assert.equal(assessCreatedReceipt({ id: "grn-1" }, lines).authoritative, true);
+  // Zero-quantity drafts are not expected to produce lines.
+  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: [{}, {}] }, [{ quantity_received: 0 }]).authoritative, true);
+});
+
+test("a created receipt needs an identifier and a readable body", () => {
+  assert.equal(assessCreatedReceipt({}, []).authoritative, false);
+  assert.equal(assessCreatedReceipt({ id: "  " }, []).authoritative, false);
+  assert.equal(assessCreatedReceipt(null, []).authoritative, false);
+  assert.equal(assessCreatedReceipt({ id: "grn-1", lines: "not-lines" }, []).authoritative, false);
+  assert.match(String(assessCreatedReceipt({}, []).detail), /identifier/i);
 });

@@ -73,6 +73,12 @@ export function GoodsReceiptsRegisterView({
     })),
   });
   const loadingReceipts = receiptQueries.some((q) => q.isLoading);
+  // A receipt read that failed is not a receipt that does not exist. When every read
+  // failed, the register is unreadable; when some did, the readable rows are shown and
+  // the gap is stated. Neither case may become a confident "0 GRNs".
+  const receiptsFailed = receiptQueries.filter((q) => q.isError).length;
+  const receiptsError = sourceOrders.length > 0 && receiptsFailed >= sourceOrders.length;
+  const receiptsPartial = !receiptsError && receiptsFailed > 0;
 
   const receipts: RegisterReceipt[] = useMemo(() => {
     const out: RegisterReceipt[] = [];
@@ -144,12 +150,12 @@ export function GoodsReceiptsRegisterView({
             <h1 className="sp-headline-lg text-[#151A32] tracking-tight font-bold">Goods Receipts Register (GRNs)</h1>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F2FF] border border-[#DCE3F7] text-[#0040DB] sp-label-md">
               <span className="w-2 h-2 rounded-full bg-[#315CF6]" />
-              {ordersError
+              {ordersError || receiptsError
                 ? "Receipt totals unavailable"
                 : <>{receipts.length} Total GRNs • {pendingReceipts.length} Awaiting Invoice Matching</>}
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF8E8] border border-[#8A5A00]/20 text-[#8A5A00] sp-label-sm" title="No organization-wide goods-receipt listing endpoint exists; receipts are fetched for the most recent purchase orders.">
-              <Icon name="info" size={14} />{ordersError ? "PO scope unavailable" : `Latest ${sourceOrders.length} POs only`}
+              <Icon name="info" size={14} />{ordersError ? "PO scope unavailable" : receiptsPartial ? `${receiptsFailed} PO reads failed` : `Latest ${sourceOrders.length} POs only`}
             </span>
           </div>
         </div>
@@ -160,15 +166,15 @@ export function GoodsReceiptsRegisterView({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Kpi label="Total Receipts Recorded" icon="inventory_2" value={ordersError ? UNKNOWN_FIGURE : String(receipts.length)} suffix="GRNs" pill={ordersError ? UNKNOWN_FIGURE : `${sourceOrders.length} POs scanned`} pillTone="good" loading={loadingReceipts || ordersLoading} />
-        <Kpi label="Verified Receipts" icon="check_circle" value={ordersError ? UNKNOWN_FIGURE : String(verifiedCount)} suffix="GRNs" pill={ordersError ? UNKNOWN_FIGURE : receipts.length ? `${Math.round((verifiedCount / receipts.length) * 100)}% Verified` : "0% Verified"} pillTone="good" iconTone="good" loading={loadingReceipts || ordersLoading} />
-        <Kpi label="Awaiting Matching" icon="pending_actions" value={ordersError ? UNKNOWN_FIGURE : money(pendingValue || totalValue, currency)} pill={ordersError ? UNKNOWN_FIGURE : `${pendingReceipts.length} Pending Bill`} pillTone="warn" iconTone="warn" loading={loadingReceipts || ordersLoading} />
+        <Kpi label="Total Receipts Recorded" icon="inventory_2" value={ordersError || receiptsError ? UNKNOWN_FIGURE : String(receipts.length)} suffix="GRNs" pill={ordersError || receiptsError ? UNKNOWN_FIGURE : `${sourceOrders.length} POs scanned`} pillTone="good" loading={loadingReceipts || ordersLoading} />
+        <Kpi label="Verified Receipts" icon="check_circle" value={ordersError || receiptsError ? UNKNOWN_FIGURE : String(verifiedCount)} suffix="GRNs" pill={ordersError || receiptsError ? UNKNOWN_FIGURE : receipts.length ? `${Math.round((verifiedCount / receipts.length) * 100)}% Verified` : "0% Verified"} pillTone="good" iconTone="good" loading={loadingReceipts || ordersLoading} />
+        <Kpi label="Awaiting Matching" icon="pending_actions" value={ordersError || receiptsError ? UNKNOWN_FIGURE : money(pendingValue || totalValue, currency)} pill={ordersError || receiptsError ? UNKNOWN_FIGURE : `${pendingReceipts.length} Pending Bill`} pillTone="warn" iconTone="warn" loading={loadingReceipts || ordersLoading} />
       </div>
 
       <div className="flex items-center justify-between bg-white rounded-xl px-4 shadow-sm border border-[#DCE3F7] overflow-x-auto">
         <div className="flex items-center gap-2 py-2">
           <button type="button" onClick={onViewOrders} className="min-h-[40px] px-4 rounded-lg sp-title-sm text-[#5D6886] hover:bg-[#F3F2FF] hover:text-[#151A32] flex items-center gap-2 shrink-0"><Icon name="receipt" size={18} />All Purchase Orders ({figure(orders.length, !ordersError)})</button>
-          <span className="min-h-[40px] px-4 rounded-lg sp-title-sm bg-[#315CF6] text-white shadow-sm flex items-center gap-2 shrink-0"><Icon name="local_shipping" size={18} />Goods Receipts Register (GRNs) ({figure(receipts.length, !ordersError)})</span>
+          <span className="min-h-[40px] px-4 rounded-lg sp-title-sm bg-[#315CF6] text-white shadow-sm flex items-center gap-2 shrink-0"><Icon name="local_shipping" size={18} />Goods Receipts Register (GRNs) ({figure(receipts.length, !ordersError && !receiptsError)})</span>
           <button type="button" onClick={onViewVariance} className="min-h-[40px] px-4 rounded-lg sp-title-sm text-[#5D6886] hover:bg-[#F3F2FF] hover:text-[#151A32] flex items-center gap-2 shrink-0"><Icon name="rule_settings" size={18} />Matching Variance Rules &amp; Tolerances</button>
         </div>
       </div>
@@ -192,9 +198,14 @@ export function GoodsReceiptsRegisterView({
         <button type="button" onClick={onRecord} className="min-h-[44px] px-4 rounded-lg bg-[#315CF6] text-white sp-title-sm shadow-sm hover:bg-[#0040DB] flex items-center justify-center gap-2 shrink-0"><Icon name="add" size={20} />Record Goods Receipt</button>
       </div>
 
+      {receiptsPartial && (
+        <p role="status" className="sp-body-sm text-[#8A5A00] bg-[#FFF8E8] border border-[#8A5A00]/20 rounded-lg px-3 py-2">
+          {receiptsFailed} of {sourceOrders.length} purchase-order receipt reads failed, so the rows and totals below are partial.
+        </p>
+      )}
       <div className="bg-white rounded-xl border border-[#DCE3F7] shadow-sm overflow-hidden">
         <div className="px-4 py-3 bg-[#F3F2FF] border-b border-[#DCE3F7] flex items-center justify-between">
-          <div className="flex items-center gap-2"><span className="sp-title-sm text-[#151A32] font-semibold">Goods Receipt Notes</span><span className="sp-label-sm text-[#5D6886] bg-white border border-[#DCE3F7] px-2 py-0.5 rounded-full">{ordersError ? "Receipt count unavailable" : `Showing ${filtered.length} of ${receipts.length}`}</span></div>
+          <div className="flex items-center gap-2"><span className="sp-title-sm text-[#151A32] font-semibold">Goods Receipt Notes</span><span className="sp-label-sm text-[#5D6886] bg-white border border-[#DCE3F7] px-2 py-0.5 rounded-full">{ordersError || receiptsError ? "Receipt count unavailable" : `Showing ${filtered.length} of ${receipts.length}`}</span></div>
           <button type="button" aria-label="Refresh goods receipts" onClick={() => setRefreshTick((t) => t + 1)} className="p-1.5 rounded-lg border border-[#DCE3F7] bg-white text-[#5D6886] hover:text-[#151A32]"><Icon name="refresh" size={18} className={loadingReceipts ? "sp-spin" : ""} /></button>
         </div>
         {ordersLoading || loadingReceipts ? (
@@ -202,6 +213,11 @@ export function GoodsReceiptsRegisterView({
         ) : ordersError ? (
           <div role="alert" className="p-6 flex items-center justify-between gap-3">
             <span className="sp-body-md text-[#B4232F]">The purchase orders behind this register could not be read, so receipts cannot be listed. This is not a confirmation that no receipts exist.</span>
+            <button type="button" onClick={() => { setRefreshTick((t) => t + 1); onRefresh(); }} className="min-h-[40px] px-4 rounded-lg bg-[#315CF6] text-white sp-label-md shrink-0">Retry</button>
+          </div>
+        ) : receiptsError ? (
+          <div role="alert" className="p-6 flex items-center justify-between gap-3">
+            <span className="sp-body-md text-[#B4232F]">The goods receipts for these purchase orders could not be read, so this register is incomplete. This is not a confirmation that no receipts exist.</span>
             <button type="button" onClick={() => { setRefreshTick((t) => t + 1); onRefresh(); }} className="min-h-[40px] px-4 rounded-lg bg-[#315CF6] text-white sp-label-md shrink-0">Retry</button>
           </div>
         ) : receiptQueries.every((q) => q.isError) && !orders.length ? (

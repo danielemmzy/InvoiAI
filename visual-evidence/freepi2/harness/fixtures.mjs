@@ -687,8 +687,15 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [], go
       await new Promise((resolve) => setTimeout(resolve, 15000));
       return route.fulfill({ status: 200, contentType: "application/json", body: "[]" }).catch(() => {});
     }
-    if (failPaths.some((f) => p.includes(f.path) && (!f.method || f.method === method))) {
-      return send(typeof f.body === "string" ? f.body : { detail: f.body?.detail || "Service unavailable" }, f.status || 500);
+    // `some`'s callback variable is scoped to the callback, so this branch used to throw
+    // `ReferenceError: f is not defined` the first time a lane injected a failure. The matched
+    // entry is looked up instead of leaked.
+    const failing = failPaths.find((entry) => p.includes(entry.path) && (!entry.method || entry.method === method));
+    if (failing) {
+      return send(
+        typeof failing.body === "string" ? failing.body : { detail: failing.body?.detail || "Service unavailable" },
+        failing.status || 500,
+      );
     }
 
     if (p.endsWith("/workspaces")) return send([{ id: WORKSPACE_ID, name: "Northwind Trading Ltd", type: "business" }]);
