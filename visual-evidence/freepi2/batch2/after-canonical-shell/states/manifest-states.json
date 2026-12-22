@@ -1,6 +1,6 @@
 {
-  "captured_at": "2026-12-22T16:51:25.158Z",
-  "implementation": "36454ef9df2f5d0e88bbdb66a16782b352569558",
+  "captured_at": "2026-12-22T17:10:04.108Z",
+  "implementation": "90e91287481854a69c14e24aa764f09216cf40bd",
   "worktree_dirty": true,
   "base": "http://127.0.0.1:3100",
   "frames": [
