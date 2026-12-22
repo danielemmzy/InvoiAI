@@ -1,12 +1,14 @@
 "use client";
 
 import "@/app/stitch-features.css";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAPAging, useAPInvoices, useAPSummary } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
-import type { AgingBucket, APDashboardFilters } from "@/api/ap";
-import { dayLabel, money as formatMoney } from "@/lib/money";
+import type { AgingBucket, AgingRow, APDashboardFilters } from "@/api/ap";
+import PageHeading from "@/components/stitch/PageHeading";
+import { countLabel, CURRENCY_NOT_REPORTED, dayLabel, money as formatMoney } from "@/lib/money";
+import { finiteNumber, recordArray } from "@/lib/response-validation";
 // The payments family already ships the verified dialog surface (focus trap,
 // Escape, focus restore, scroll lock). Reused here rather than reimplemented.
 // shortcut: it still lives under `components/stitch/payments`; extract to
@@ -61,6 +63,10 @@ export default function AgingStitch() {
   const workspace = useAppStore((s) => s.activeWorkspace);
   const wsCurrency = workspace?.currency?.toUpperCase();
   const [filters, setFilters] = useState<APDashboardFilters>({});
+  const [asOfLabel, setAsOfLabel] = useState("—");
+  useEffect(() => {
+    setAsOfLabel(new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }));
+  }, []);
   const [view, setView] = useState<"main" | "delinquency">("main");
   const [exportOpen, setExportOpen] = useState(false);
 
@@ -70,18 +76,44 @@ export default function AgingStitch() {
   const aging = useAPAging(requestFilters, rangeOk);
   const overdueInvoices = useAPInvoices({ ...requestFilters, status: "overdue", limit: 8, sort_by: "due_date", sort_order: "asc" });
 
-  const buckets = aging.data?.buckets ?? [];
-  const rows = aging.data?.rows ?? [];
+  // A malformed or incomplete aging payload is a read failure, not an empty
+  // aging report. Every one of the five buckets must carry finite figures
+  // before any of them is rendered as a zero balance.
+  const agingBuckets = recordArray<AgingBucket>(aging.data?.buckets);
+  const agingRows = recordArray<AgingRow>(aging.data?.rows);
+  const buckets = agingBuckets ?? [];
+  const rows = agingRows ?? [];
   const bucketMap = new Map(buckets.map((b) => [b.bucket, b]));
-  const totalOutstanding = buckets.reduce((t, b) => t + b.amount, 0);
-  const overdueTotal = buckets.reduce((t, b) => t + (OVERDUE.has(b.bucket) ? b.amount : 0), 0);
-  const overdueCount = buckets.reduce((t, b) => t + (OVERDUE.has(b.bucket) ? b.invoice_count : 0), 0);
+  const bucketsComplete = BUCKET_ORDER.every((key) => {
+    const b = bucketMap.get(key);
+    return !!b && finiteNumber(b.amount) !== null && finiteNumber(b.invoice_count) !== null;
+  });
+  const payloadMalformed =
+    !aging.isLoading && !aging.isError && aging.data !== undefined &&
+    (agingBuckets === null || agingRows === null || !bucketsComplete);
+  const totalOutstanding = buckets.reduce((t, b) => t + (finiteNumber(b.amount) ?? 0), 0);
+  const overdueTotal = buckets.reduce((t, b) => t + (OVERDUE.has(b.bucket) ? (finiteNumber(b.amount) ?? 0) : 0), 0);
+  const overdueCount = buckets.reduce((t, b) => t + (OVERDUE.has(b.bucket) ? (finiteNumber(b.invoice_count) ?? 0) : 0), 0);
   const current = bucketMap.get("current");
-  const invoiceCount = buckets.reduce((t, b) => t + b.invoice_count, 0);
+  const invoiceCount = buckets.reduce((t, b) => t + (finiteNumber(b.invoice_count) ?? 0), 0);
+  /** Sum a set of buckets only when every one of them was returned. */
+  const sumOf = (keys: AgingBucket["bucket"][]) => {
+    let total = 0;
+    for (const key of keys) {
+      const amount = finiteNumber(bucketMap.get(key)?.amount);
+      if (amount === null) return null;
+      total += amount;
+    }
+    return total;
+  };
   // No guessed currency: when neither the request nor the service reports one,
   // the figures render as "currency not reported".
-  const currency = requestFilters.reporting_currency || currencyOptions.data?.currency || null;
-  const pct = (amount: number) => (totalOutstanding > 0 ? ((amount / totalOutstanding) * 100).toFixed(1) : "0.0");
+  const currency = requestFilters.reporting_currency || (currencyOptions.data as { currency?: string } | undefined)?.currency || null;
+  const currencyLabel = currency ?? CURRENCY_NOT_REPORTED;
+  const pct = (amount: number | null | undefined) =>
+    amount === null || amount === undefined || !Number.isFinite(amount) || totalOutstanding <= 0
+      ? "—"
+      : ((amount / totalOutstanding) * 100).toFixed(1);
   const activeConstraints: { label: string; value: string; clear: () => void }[] = [];
   if (filters.search) activeConstraints.push({ label: "Keyword", value: `"${filters.search}"`, clear: () => setFilters((f) => ({ ...f, search: undefined })) });
   if (filters.reporting_currency) activeConstraints.push({ label: "Currency", value: filters.reporting_currency, clear: () => setFilters((f) => ({ ...f, reporting_currency: undefined })) });
@@ -91,7 +123,7 @@ export default function AgingStitch() {
   const resetFilters = () => setFilters({});
   const currencies = Array.from(new Set([...(currencyOptions.data?.by_currency.map((c) => c.currency) ?? []), ...(filters.reporting_currency ? [filters.reporting_currency] : [])]));
 
-  const state = !rangeOk ? "range-error" : aging.isLoading ? "loading" : aging.isError ? "error" : totalOutstanding <= 0 ? "empty" : "ready";
+  const state = !rangeOk ? "range-error" : aging.isLoading ? "loading" : aging.isError || payloadMalformed ? "error" : totalOutstanding <= 0 ? "empty" : "ready";
 
   return (
     <div className="sf-frame">
@@ -134,15 +166,19 @@ export default function AgingStitch() {
 
             {state === "range-error" && <div role="alert" className="bg-error-bg text-error-text rounded-xl p-3.5 font-body-sm text-body-sm">Invoice date start must be on or before the end date.</div>}
 
-            <section aria-label="Outstanding balance summary" className="grid grid-cols-2 gap-3">
-              <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
+            {/* One financial figure per row. Two 24px amounts side by side leave
+                145px of text width at 390px, which a rendered "US$842,610.45"
+                overflows, so the value wraps to its own line instead of being
+                clipped or shrunk below a legible financial size. */}
+            <section aria-label="Outstanding balance summary" className="grid grid-cols-1 gap-3">
+              <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm min-w-0">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase">Total Open Balance</p>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">{state === "ready" ? money(totalOutstanding, currency) : "—"}</p>
+                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1 break-words">{state === "ready" ? money(totalOutstanding, currency) : "—"}</p>
                 <p className="font-body-sm text-body-sm text-text-secondary mt-1">Derived from aging buckets</p>
               </div>
-              <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
+              <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm min-w-0">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase">Past-Due Balance</p>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">{state === "ready" ? money(overdueTotal, currency) : "—"}</p>
+                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1 break-words">{state === "ready" ? money(overdueTotal, currency) : "—"}</p>
                 <p className="font-body-sm text-body-sm text-text-secondary mt-1">Derived from aging buckets</p>
               </div>
             </section>
@@ -167,10 +203,10 @@ export default function AgingStitch() {
                     const b = bucketMap.get(key);
                     const label = key === "1_30" ? "1–30" : key === "31_60" ? "31–60" : key === "61_90" ? "61–90" : key === "90_plus" ? "90+" : "Current";
                     return (
-                      <div key={key} className="py-2.5 flex items-center justify-between min-h-[44px]">
-                        <span className="font-title-sm text-title-sm text-on-surface">{label}</span>
-                        <div className="text-right">
-                          <p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums">{b ? money(b.amount, currency) : "—"}</p>
+                      <div key={key} className="py-2.5 flex items-center justify-between gap-3 min-h-[44px]">
+                        <span className="font-title-sm text-title-sm text-on-surface shrink-0">{label}</span>
+                        <div className="text-right min-w-0">
+                          <p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums break-words">{b ? money(b.amount, currency) : "—"}</p>
                           <p className="font-body-sm text-body-sm text-text-secondary tabular-nums">{b ? `${b.invoice_count} invoices` : "— invoices"}</p>
                         </div>
                       </div>
@@ -192,17 +228,21 @@ export default function AgingStitch() {
                 <div className="bg-surface-white border border-border-subtle rounded-xl p-4 shadow-sm font-body-md text-body-md text-text-secondary">{state === "loading" ? "Fetching supplier aging rows…" : state === "error" ? "Supplier aging rows are unavailable." : "Adjust the date range to load supplier aging rows."}</div>
               )}
               {rows.map((r) => (
-                <div key={r.vendor_id} className="bg-surface-white border border-border-subtle rounded-xl p-4 shadow-sm space-y-3">
+                <div key={r.vendor_id} className="bg-surface-white border border-border-subtle rounded-xl p-4 shadow-sm space-y-3 min-w-0">
+                  {/* A long supplier name loses the width race, not the Total:
+                      the name wraps, the amount keeps its digits. */}
                   <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-border-subtle">
-                    <div><p className="font-label-sm text-label-sm text-text-secondary uppercase">Vendor Name</p><p className="font-title-sm text-title-sm text-on-surface mt-0.5">{r.vendor_name}</p></div>
-                    <div className="text-right"><p className="font-label-sm text-label-sm text-text-secondary uppercase">Total</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5">{money(r.total, currency)}</p></div>
+                    <div className="min-w-0"><p className="font-label-sm text-label-sm text-text-secondary uppercase">Vendor Name</p><p className="font-title-sm text-title-sm text-on-surface mt-0.5 break-words">{r.vendor_name}</p></div>
+                    <div className="text-right shrink-0"><p className="font-label-sm text-label-sm text-text-secondary uppercase">Total</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums mt-0.5">{money(r.total, currency)}</p></div>
                   </div>
-                  <div className="grid grid-cols-3 gap-x-3 gap-y-2">
-                    <div><p className="font-label-sm text-label-sm text-text-secondary">Current</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums">{money(r.current, currency)}</p></div>
-                    <div><p className="font-label-sm text-label-sm text-text-secondary">1–30</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums">{money(r.d1_30, currency)}</p></div>
-                    <div><p className="font-label-sm text-label-sm text-text-secondary">31–60</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums">{money(r.d31_60, currency)}</p></div>
-                    <div><p className="font-label-sm text-label-sm text-text-secondary">61–90</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums">{money(r.d61_90, currency)}</p></div>
-                    <div><p className="font-label-sm text-label-sm text-text-secondary">90+</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums">{money(r.d90_plus, currency)}</p></div>
+                  {/* Two value columns, not three: five buckets at three columns
+                      leave ~100px per amount, which an exact amount overflows. */}
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+                    <div className="min-w-0"><p className="font-label-sm text-label-sm text-text-secondary">Current</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums break-words">{money(r.current, currency)}</p></div>
+                    <div className="min-w-0"><p className="font-label-sm text-label-sm text-text-secondary">1–30</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums break-words">{money(r.d1_30, currency)}</p></div>
+                    <div className="min-w-0"><p className="font-label-sm text-label-sm text-text-secondary">31–60</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums break-words">{money(r.d31_60, currency)}</p></div>
+                    <div className="min-w-0"><p className="font-label-sm text-label-sm text-text-secondary">61–90</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums break-words">{money(r.d61_90, currency)}</p></div>
+                    <div className="min-w-0"><p className="font-label-sm text-label-sm text-text-secondary">90+</p><p className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums break-words">{money(r.d90_plus, currency)}</p></div>
                   </div>
                 </div>
               ))}
@@ -211,24 +251,25 @@ export default function AgingStitch() {
 
           {/* ── Desktop composition (AP Reports & Aging Insights reference) ── */}
           <div className="hidden lg:flex flex-col gap-space-lg">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex flex-col gap-1">
-                <nav className="flex items-center gap-2 font-label-md text-label-md text-text-secondary" aria-label="Breadcrumb">
-                  <span>Operations</span><Icon name="chevron_right" className="text-[14px]" /><span>Reports</span><Icon name="chevron_right" className="text-[14px]" /><span className="font-title-sm text-title-sm text-primary">AP Aging &amp; Cash Commitments</span>
-                </nav>
-                <div className="flex flex-wrap items-center gap-3 mt-1">
-                  <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">AP Aging &amp; Working Capital Insights</h1>
-                  <div className="flex items-center gap-2">
-                    <span className="bg-surface-container text-primary font-label-sm text-label-sm px-2.5 py-1 rounded-full flex items-center gap-1"><Icon name="info" className="text-[14px]" /> Live API data</span>
-                    <span className="bg-success-bg text-success-text font-label-sm text-label-sm px-2.5 py-1 rounded-full flex items-center gap-1"><Icon name="sync" className="text-[14px]" /> Reporting currency {currency}</span>
-                  </div>
-                </div>
-                <p className="font-body-md text-body-md text-text-secondary max-w-4xl">Consolidated accounts payable aging breakdown and supplier liability concentration from the workspace aging read model.</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
-                <div className="flex items-center gap-2 bg-surface-white px-3 py-2 rounded-lg shadow-sm"><Icon name="event_repeat" className="text-text-secondary" /><span className="font-body-sm text-body-sm text-text-secondary">As of: <strong className="text-on-surface">{new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</strong></span></div>
-                <button type="button" disabled title="Scheduled report snapshots are not an approved backend capability." className="h-10 px-3 rounded-lg bg-surface-white text-text-secondary font-title-sm text-title-sm shadow-sm flex items-center gap-2 opacity-60 cursor-not-allowed"><Icon name="schedule" /> Schedule Snapshot</button>
-                <button type="button" data-anchor="aging-export-open" onClick={() => setExportOpen(true)} className="h-10 px-3 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm shadow-sm flex items-center gap-2"><Icon name="file_download" /> Export Aging Report</button>
+            <div className="flex flex-col gap-2">
+              <nav className="flex items-center gap-2 font-label-md text-label-md text-text-secondary" aria-label="Breadcrumb">
+                <span>Operations</span><Icon name="chevron_right" className="text-[14px]" /><span>Reports</span><Icon name="chevron_right" className="text-[14px]" /><span className="font-title-sm text-title-sm text-primary">AP Aging &amp; Cash Commitments</span>
+              </nav>
+              <PageHeading
+                eyebrow="REPORTS"
+                title="AP Aging & Working Capital Insights"
+                note="Consolidated accounts payable aging breakdown and supplier liability concentration from the workspace aging read model."
+                actions={
+                  <>
+                    <div className="flex items-center gap-2 bg-surface-white px-3 py-2 rounded-lg shadow-sm"><Icon name="event_repeat" className="text-text-secondary" /><span className="font-body-sm text-body-sm text-text-secondary">As of: <strong className="text-on-surface">{asOfLabel}</strong></span></div>
+                    <button type="button" disabled title="Scheduled report snapshots are not an approved backend capability." className="h-10 px-3 rounded-lg bg-surface-white text-text-secondary font-title-sm text-title-sm shadow-sm flex items-center gap-2 opacity-60 cursor-not-allowed"><Icon name="schedule" /> Schedule Snapshot</button>
+                    <button type="button" data-anchor="aging-export-open" onClick={() => setExportOpen(true)} className="h-10 px-3 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm shadow-sm flex items-center gap-2"><Icon name="file_download" /> Export Aging Report</button>
+                  </>
+                }
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="bg-surface-container text-primary font-label-sm text-label-sm px-2.5 py-1 rounded-full flex items-center gap-1"><Icon name="info" className="text-[14px]" /> Live API data</span>
+                <span className="bg-success-bg text-success-text font-label-sm text-label-sm px-2.5 py-1 rounded-full flex items-center gap-1"><Icon name="sync" className="text-[14px]" /> Reporting currency {currencyLabel}</span>
               </div>
             </div>
 
@@ -262,7 +303,11 @@ export default function AgingStitch() {
               <div role="alert" className="bg-error-bg text-error-text rounded-xl p-6 flex flex-col items-center gap-3">
                 <Icon name="error_outline" className="text-[28px]" />
                 <div className="font-title-md text-title-md">Aging data couldn&rsquo;t load</div>
-                <p className="font-body-md text-body-md">Check the filters or reporting currency, then retry.</p>
+                <p className="font-body-md text-body-md">
+                  {payloadMalformed
+                    ? "The aging response was incomplete or malformed, so no balances are shown."
+                    : "Check the filters or reporting currency, then retry."}
+                </p>
                 <button type="button" onClick={() => aging.refetch()} className="h-10 px-4 rounded-lg bg-surface-white text-on-surface font-title-sm text-title-sm">Retry</button>
               </div>
             )}
@@ -305,7 +350,7 @@ export default function AgingStitch() {
                   </div>
                   <div className="bg-surface-white rounded-xl p-space-md shadow-sm flex items-center gap-4">
                     <div className="w-10 h-10 rounded-lg bg-success-bg flex items-center justify-center text-success-text"><Icon name="check_circle" /></div>
-                    <div><div className="font-label-sm text-label-sm uppercase text-text-secondary">Current / not due</div><div className="font-financial-amount-lg text-financial-amount-lg text-on-surface">{money(current?.amount ?? 0, currency)}</div><div className="font-body-sm text-body-sm text-text-secondary">{pct(current?.amount ?? 0)}% of open payables</div></div>
+                    <div><div className="font-label-sm text-label-sm uppercase text-text-secondary">Current / not due</div><div className="font-financial-amount-lg text-financial-amount-lg text-on-surface">{money(current?.amount, currency)}</div><div className="font-body-sm text-body-sm text-text-secondary">{pct(current?.amount)}% of open payables</div></div>
                   </div>
                   <div className="bg-surface-white rounded-xl p-space-md shadow-sm flex items-center gap-4">
                     <div className="w-10 h-10 rounded-lg bg-error-bg flex items-center justify-center text-error-text"><Icon name="warning" /></div>
@@ -320,15 +365,16 @@ export default function AgingStitch() {
                       {BUCKET_ORDER.map((key) => {
                         const b = bucketMap.get(key);
                         const label = key === "current" ? "Current 0–30d" : key === "1_30" ? "1–30d" : key === "31_60" ? "31–60d" : key === "61_90" ? "61–90d" : "90+d";
-                        return <span key={key} className="flex items-center gap-1.5"><span className={`w-2.5 h-2.5 rounded-full ${BUCKET_DOT[key]}`} />{label} ({pct(b?.amount ?? 0)}%)</span>;
+                        return <span key={key} className="flex items-center gap-1.5"><span className={`w-2.5 h-2.5 rounded-full ${BUCKET_DOT[key]}`} />{label} ({pct(b?.amount)}%)</span>;
                       })}
                     </div>
                   </div>
                   <div className="w-full h-3 bg-surface-container-low rounded-full overflow-hidden flex shadow-inner mt-4" role="img" aria-label={`Aging distribution totaling ${money(totalOutstanding, currency)}`}>
                     {BUCKET_ORDER.map((key) => {
                       const b = bucketMap.get(key);
-                      const width = totalOutstanding > 0 ? ((b?.amount ?? 0) / totalOutstanding) * 100 : 0;
-                      return <div key={key} className={`h-full ${BUCKET_BAR[key]}`} style={{ width: `${width}%` }} title={`${b?.label ?? key}: ${money(b?.amount ?? 0, currency)} (${pct(b?.amount ?? 0)}%)`} />;
+                      const amount = finiteNumber(b?.amount);
+                      const width = totalOutstanding > 0 && amount !== null ? (amount / totalOutstanding) * 100 : 0;
+                      return <div key={key} className={`h-full ${BUCKET_BAR[key]}`} style={{ width: `${width}%` }} title={`${b?.label ?? key}: ${money(b?.amount, currency)} (${pct(b?.amount)}%)`} />;
                     })}
                   </div>
                   <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 pt-4">
@@ -338,8 +384,8 @@ export default function AgingStitch() {
                         <div key={key} className="p-3 rounded-lg bg-surface-container-low border border-border-subtle flex flex-col justify-between">
                           <div className="flex items-center justify-between"><span className="font-label-sm text-label-sm text-text-secondary uppercase">{BUCKET_CARD_LABEL[key]}</span><span className={`w-2 h-2 rounded-full ${BUCKET_DOT[key]}`} /></div>
                           <div className="mt-2">
-                            <div className={`font-financial-amount-md text-financial-amount-md ${key === "90_plus" || key === "61_90" ? "text-error-text" : key === "31_60" ? "text-warning-text" : "text-on-surface"}`}>{money(b?.amount ?? 0, currency)}</div>
-                            <div className="flex items-center justify-between text-body-sm font-body-sm text-text-secondary mt-1"><span>{b?.invoice_count ?? 0} voucher{(b?.invoice_count ?? 0) === 1 ? "" : "s"}</span><span>{pct(b?.amount ?? 0)}%</span></div>
+                            <div className={`font-financial-amount-md text-financial-amount-md ${key === "90_plus" || key === "61_90" ? "text-error-text" : key === "31_60" ? "text-warning-text" : "text-on-surface"}`}>{money(b?.amount, currency)}</div>
+                            <div className="flex items-center justify-between text-body-sm font-body-sm text-text-secondary mt-1"><span>{b ? countLabel(b.invoice_count) : "—"} voucher{b?.invoice_count === 1 ? "" : "s"}</span><span>{pct(b?.amount)}%</span></div>
                             <p className="font-body-sm text-body-sm text-text-secondary mt-1.5 border-t border-border-subtle pt-1.5">Source: aging bucket API{b?.label ? ` · ${b.label}` : ""}</p>
                           </div>
                         </div>
@@ -407,9 +453,9 @@ export default function AgingStitch() {
                   <p className="font-body-md text-body-md text-text-secondary">Overdue payables across returned aging buckets. Vendor intervention and dispute actions are gated — no backend contract exists for them in this release.</p>
                 </div>
                 <div className="grid grid-cols-3 gap-space-md">
-                  <div className="bg-surface-white rounded-xl p-space-md shadow-sm"><div className="font-label-sm text-label-sm uppercase text-text-secondary">Overdue payables (&gt;30d)</div><div className="font-financial-amount-lg text-financial-amount-lg text-on-surface">{money((bucketMap.get("31_60")?.amount ?? 0) + (bucketMap.get("61_90")?.amount ?? 0) + (bucketMap.get("90_plus")?.amount ?? 0), currency)}</div><div className="font-body-sm text-body-sm text-text-secondary">{(bucketMap.get("31_60")?.invoice_count ?? 0) + (bucketMap.get("61_90")?.invoice_count ?? 0) + (bucketMap.get("90_plus")?.invoice_count ?? 0)} flagged vouchers across buckets</div></div>
-                  <div className="bg-surface-white rounded-xl p-space-md shadow-sm"><div className="font-label-sm text-label-sm uppercase text-text-secondary">Severe delinquency (&gt;60d)</div><div className="font-financial-amount-lg text-financial-amount-lg text-on-surface">{money((bucketMap.get("61_90")?.amount ?? 0) + (bucketMap.get("90_plus")?.amount ?? 0), currency)}</div><div className="font-body-sm text-body-sm text-text-secondary">61–90 and 90+ buckets</div></div>
-                  <div className="bg-surface-white rounded-xl p-space-md shadow-sm"><div className="font-label-sm text-label-sm uppercase text-text-secondary">90+ days overdue</div><div className="font-financial-amount-lg text-financial-amount-lg text-on-surface">{money(bucketMap.get("90_plus")?.amount ?? 0, currency)}</div><div className="font-body-sm text-body-sm text-text-secondary">{bucketMap.get("90_plus")?.invoice_count ?? 0} vouchers</div></div>
+                  <div className="bg-surface-white rounded-xl p-space-md shadow-sm"><div className="font-label-sm text-label-sm uppercase text-text-secondary">Overdue payables (&gt;30d)</div><div className="font-financial-amount-lg text-financial-amount-lg text-on-surface">{money(sumOf(["31_60", "61_90", "90_plus"]), currency)}</div><div className="font-body-sm text-body-sm text-text-secondary">{bucketMap.get("31_60") || bucketMap.get("61_90") || bucketMap.get("90_plus") ? (finiteNumber(bucketMap.get("31_60")?.invoice_count) ?? 0) + (finiteNumber(bucketMap.get("61_90")?.invoice_count) ?? 0) + (finiteNumber(bucketMap.get("90_plus")?.invoice_count) ?? 0) : "—"} flagged vouchers across buckets</div></div>
+                  <div className="bg-surface-white rounded-xl p-space-md shadow-sm"><div className="font-label-sm text-label-sm uppercase text-text-secondary">Severe delinquency (&gt;60d)</div><div className="font-financial-amount-lg text-financial-amount-lg text-on-surface">{money(sumOf(["61_90", "90_plus"]), currency)}</div><div className="font-body-sm text-body-sm text-text-secondary">61–90 and 90+ buckets</div></div>
+                  <div className="bg-surface-white rounded-xl p-space-md shadow-sm"><div className="font-label-sm text-label-sm uppercase text-text-secondary">90+ days overdue</div><div className="font-financial-amount-lg text-financial-amount-lg text-on-surface">{money(bucketMap.get("90_plus")?.amount, currency)}</div><div className="font-body-sm text-body-sm text-text-secondary">{bucketMap.get("90_plus") ? countLabel(bucketMap.get("90_plus")?.invoice_count) : "—"} vouchers</div></div>
                 </div>
                 <div className="bg-surface-white rounded-xl shadow-sm overflow-hidden">
                   <div className="p-4 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle">

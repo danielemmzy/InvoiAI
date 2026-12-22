@@ -61,6 +61,12 @@ export function compactMoney(value: number | null | undefined, currency?: string
   }
 }
 
+/** Formats an integer count. A missing or non-finite value is "—", never 0. */
+export function countLabel(value: unknown): string {
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN;
+  return Number.isFinite(n) ? new Intl.NumberFormat(NUMBER_LOCALE).format(n) : "—";
+}
+
 /** Short calendar date (`12 Mar 2026`). Missing or unparsable values stay honest. */
 export function shortDate(value: string | null | undefined): string {
   if (!value) return "—";

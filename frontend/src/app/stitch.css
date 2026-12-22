@@ -1194,6 +1194,26 @@
 }
 .sk-mobile-list { display: flex; flex-direction: column; gap: 12px; }
 .sk-mobile-actions { display: flex; align-items: center; gap: 8px; }
+/* Phone KPI card: one financial figure per row so a rendered
+   "US$842,610.45" can never overflow its card at 390px. */
+.sk-mobile-kpi { display: flex; flex-direction: column; gap: 2px; border-radius: var(--sk-r-lg); }
+.sk-mobile-kpi .sk-kpi-label { text-transform: uppercase; }
+.sk-mobile-kpi .sk-amount-lg {
+  font-family: var(--sk-font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--sk-ink-value);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sk-mobile-kpi .sk-kpi-foot { margin-top: 4px; font-size: 11px; line-height: 14px; color: var(--sk-muted); }
+/* Count KPIs are short, so they keep the approved two-up rhythm. */
+.sk-mobile-kpi-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sk-mobile-kpi-pair .sk-mobile-kpi .sk-amount-lg { font-size: 20px; line-height: 28px; }
+/* A two-line label ("PENDING APPROVALS") must not push its value and divider
+   below the neighbouring card's: both cards reserve the same label height. */
+.sk-mobile-kpi-pair .sk-mobile-kpi .sk-kpi-label { min-height: 28px; }
 .sk-mobile-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
 .sk-mobile-tabs::-webkit-scrollbar { display: none; }
 .sk-mobile-card {
@@ -1273,6 +1293,10 @@
   .sk-filters { grid-template-columns: 1fr 1fr; }
   .sk-field--search, .sk-field--select, .sk-field--pair { grid-column: span 2; }
   .sk-page-head { flex-direction: column; align-items: flex-start; }
+  /* PageHeading is the only page header on phone for pages without a separate
+     mobile composition; the approved mobile titles are 24–26px, not 35px. */
+  .sk-page-head .sk-wq-title { font-size: 24px; line-height: 32px; }
+  .sk-page-head .sk-page-sub { max-width: 60ch; }
   .sk-tabs { flex-direction: column; align-items: stretch; }
   .sk-table-foot { flex-direction: column; align-items: flex-start; }
   .sk-result-count { margin-left: 0; }

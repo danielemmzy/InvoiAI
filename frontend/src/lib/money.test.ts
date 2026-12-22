@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CURRENCY_NOT_REPORTED, compactMoney, dayLabel, money, shortDate } from "./money.ts";
+import { CURRENCY_NOT_REPORTED, compactMoney, countLabel, dayLabel, money, shortDate } from "./money.ts";
 
 test("money formats a reported currency", () => {
   assert.equal(money(1234.5, "EUR"), "€1,234.50");
@@ -33,6 +33,14 @@ test("compactMoney prefixes a symbol only for a reported currency", () => {
   assert.equal(compactMoney(12000, null), "12k");
   assert.equal(compactMoney(12000, undefined), "12k");
   assert.equal(compactMoney(null, "USD"), "—");
+});
+
+test("countLabel never turns a missing count into zero", () => {
+  assert.equal(countLabel(1248), "1,248");
+  assert.equal(countLabel(0), "0");
+  assert.equal(countLabel(null), "—");
+  assert.equal(countLabel(undefined), "—");
+  assert.equal(countLabel("many"), "—");
 });
 
 test("dates do not invent a value", () => {

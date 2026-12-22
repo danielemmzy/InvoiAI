@@ -7,6 +7,11 @@ import PersonalDashboardPage from "./personal/page";
 import { useDocuments, useDocumentSummary } from "@/hooks/useDocuments";
 import { useAPAging, useAPExceptionQueue, useAPSummary } from "@/hooks/useAP";
 import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
+// One financial formatter for every AP surface (`src/lib/money.ts`); an
+// unreported currency is labelled, never guessed as USD.
+import { CURRENCY_NOT_REPORTED, money } from "@/lib/money";
+import { finiteNumber, isRecord, recordArray } from "@/lib/response-validation";
+import type { AgingBucket } from "@/api/ap";
 
 /**
  * Workspace overview — Kevin's Consistent Customer Desktop p17.
@@ -18,22 +23,9 @@ import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
  * count, not a monthly series), so that card renders the canonical
  * unavailable state instead of a fabricated trend.
  */
-const compact = (value: number) =>
-  Number.isFinite(value) ? new Intl.NumberFormat("en-GB").format(value) : "—";
-
-const money = (value: number, currency: string) => {
-  if (!Number.isFinite(value)) return "—";
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      currencyDisplay: "narrowSymbol",
-      maximumFractionDigits: 2,
-    }).format(value);
-  } catch {
-    return `${currency} ${value.toFixed(2)}`;
-  }
-};
+/** Integer counts only — never money. */
+const compact = (value: number | null | undefined) =>
+  value !== null && value !== undefined && Number.isFinite(value) ? new Intl.NumberFormat("en-GB").format(value) : "—";
 
 export default function DashboardPage() {
   const { activeWorkspace } = useAppStore();
@@ -49,16 +41,29 @@ function WorkspaceOverview() {
   const documentSummary = useDocumentSummary();
   const { documents } = useDocuments();
 
-  const summary = summaryQuery.data;
-  const currency = summary?.currency ?? agingQuery.data?.currency ?? "";
-  const openExceptions = exceptionsQuery.data?.page?.total;
+  const summary = isRecord(summaryQuery.data) ? summaryQuery.data : null;
+  const agingValue = isRecord(agingQuery.data) ? agingQuery.data : null;
+  const currency = (typeof summary?.currency === "string" ? summary.currency : null)
+    ?? (typeof agingValue?.currency === "string" ? agingValue.currency : null)
+    ?? null;
+  const openExceptions = finiteNumber((isRecord(exceptionsQuery.data) ? exceptionsQuery.data.page : undefined) && isRecord((exceptionsQuery.data as { page?: unknown }).page) ? (exceptionsQuery.data as { page?: { total?: unknown } }).page?.total : undefined);
   const pendingApprovals = Array.isArray(approvalsQuery.data) ? approvalsQuery.data.length : undefined;
-  const needsReview = documentSummary.data?.needs_attention;
-
-  const bucketOf = (names: string[]) =>
-    (agingQuery.data?.buckets ?? [])
-      .filter((b) => names.includes(b.bucket))
-      .reduce((sum, b) => sum + (b.amount ?? 0), 0);
+  const needsReview = finiteNumber(isRecord(documentSummary.data) ? documentSummary.data.needs_attention : undefined) ?? undefined;
+  const bucketRows = recordArray<AgingBucket>(agingValue?.buckets);
+  const agingMalformed = !agingQuery.isLoading && !agingQuery.isError && agingQuery.data !== undefined && (agingValue === null || bucketRows === null);
+  const bucketOf = (names: string[]) => {
+    let total = 0;
+    for (const name of names) {
+      const matches = (bucketRows ?? []).filter((b) => b.bucket === name);
+      if (!matches.length) return null;
+      for (const b of matches) {
+        const amount = finiteNumber(b.amount);
+        if (amount === null) return null;
+        total += amount;
+      }
+    }
+    return total;
+  };
   const snapshot = [
     { label: "Current", amount: bucketOf(["current"]) },
     { label: "1–30 days", amount: bucketOf(["1_30"]) },
@@ -110,7 +115,7 @@ function WorkspaceOverview() {
                 <div>
                   <span className="sk-kpi-label">Open invoices</span>
                   <div className="sk-kpi-value">
-                    <span className="sk-amount-lg">{summary ? compact(summary.open_invoices) : "—"}</span>
+                    <span className="sk-amount-lg">{summary ? (Number.isFinite(Number(summary.open_invoices)) ? compact(Number(summary.open_invoices)) : "—") : "—"}</span>
                   </div>
                 </div>
                 <div className="sk-kpi-icon"><span className="sk-i">receipt_long</span></div>
@@ -149,24 +154,134 @@ function WorkspaceOverview() {
               </div>
             </section>
 
-            <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot${currency ? `, ${currency}` : ""}`}>
-              <div className="sk-chart-title">Aging snapshot{currency ? ` · ${currency}` : ""}</div>
+            <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot, ${currency ?? CURRENCY_NOT_REPORTED}`}>
+              <div className="sk-chart-title">Aging snapshot · {currency ?? CURRENCY_NOT_REPORTED}</div>
               {agingQuery.isLoading ? (
                 <div className="sk-skeleton" style={{ height: 96 }} />
-              ) : agingQuery.isError ? (
+              ) : agingQuery.isError || agingMalformed ? (
                 <div className="sk-chart-empty">Aging could not be loaded.</div>
               ) : (
                 <dl className="sk-snapshot-grid">
                   {snapshot.map((b) => (
                     <div key={b.label}>
                       <dt>{b.label}</dt>
-                      <dd>{currency ? money(b.amount, currency) : "—"}</dd>
+                      <dd>{money(b.amount, currency)}</dd>
                     </div>
                   ))}
                 </dl>
               )}
             </section>
           </div>
+
+          <section className="sk-card sk-attention-card" aria-label="Needs attention">
+            <div className="sk-chart-title">Needs attention</div>
+            <div className="sk-attention-row">
+              <div>
+                <div className="sk-attention-title">Work Queue</div>
+                <div className="sk-attention-sub">Review incoming documents</div>
+              </div>
+              <Link href="/dashboard/work-queue" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+            <div className="sk-attention-row">
+              <div>
+                <div className="sk-attention-title">AP Overview</div>
+                <div className="sk-attention-sub">Track bills and due amounts</div>
+              </div>
+              <Link href="/dashboard/ap?view=overview" className="sk-btn sk-btn--secondary">Open</Link>
+            </div>
+          </section>
+
+          {documents.length > 0 ? (
+            <section className="sk-card sk-attention-card" aria-label="Recent documents">
+              <div className="sk-chart-title">Recent documents</div>
+              {documents.slice(0, 5).map((doc) => (
+                <div className="sk-attention-row" key={doc.id}>
+                  <div>
+                    <div className="sk-attention-title">{doc.vendor_name ?? doc.document_number ?? doc.id}</div>
+                    <div className="sk-attention-sub">{doc.document_number ?? doc.status}</div>
+                  </div>
+                  <Link href={`/dashboard/document/${doc.id}`} className="sk-btn sk-btn--secondary">Open</Link>
+                </div>
+              ))}
+            </section>
+          ) : null}
+        </div>
+
+        {/* ── Mobile composition (Consistent Customer Desktop p17, <1024px) ──
+            Same contracts, same counts and the same honest unavailable state
+            for the monthly intake chart, which has no backend series. */}
+        <div className="sk-mobile-only">
+          <div className="sk-mobile-head">
+            <h1 className="sk-headline-md">Workspace overview</h1>
+          </div>
+
+          <div className="sk-mobile-kpi-pair">
+            <section aria-label="Needs review" className="sk-card sk-mobile-kpi">
+              <span className="sk-kpi-label">Needs review</span>
+              <div className="sk-kpi-value">
+                <span className="sk-amount-lg">{needsReview === undefined ? "—" : compact(needsReview)}</span>
+              </div>
+              <div className="sk-kpi-foot"><span>Documents</span></div>
+            </section>
+
+            <section aria-label="Open exceptions" className="sk-card sk-mobile-kpi">
+              <span className="sk-kpi-label">Open exceptions</span>
+              <div className="sk-kpi-value">
+                <span className="sk-amount-lg">{openExceptions === undefined ? "—" : compact(openExceptions)}</span>
+              </div>
+              <div className="sk-kpi-foot"><span>Triage</span></div>
+            </section>
+
+            <section aria-label="Open invoices" className="sk-card sk-mobile-kpi">
+              <span className="sk-kpi-label">Open invoices</span>
+              <div className="sk-kpi-value">
+                <span className="sk-amount-lg">{summary ? (Number.isFinite(Number(summary.open_invoices)) ? compact(Number(summary.open_invoices)) : "—") : "—"}</span>
+              </div>
+              <div className="sk-kpi-foot"><span>Awaiting payment</span></div>
+            </section>
+
+            <section aria-label="Pending approvals" className="sk-card sk-mobile-kpi">
+              <span className="sk-kpi-label">Pending approvals</span>
+              <div className="sk-kpi-value">
+                <span className="sk-amount-lg">{pendingApprovals === undefined ? "—" : compact(pendingApprovals)}</span>
+              </div>
+              <div className="sk-kpi-foot"><span>In review</span></div>
+            </section>
+          </div>
+
+          <section className="sk-card sk-chart-card" aria-label="Invoice intake">
+            <div className="sk-chart-head">
+              <div>
+                <div className="sk-chart-title">Invoice intake</div>
+                <div className="sk-chart-legend">Files accepted · Monthly</div>
+              </div>
+            </div>
+            <div className="sk-chart-body">
+              <div className="sk-chart-empty">
+                Monthly intake history is not in the document contract: the summary reports point-in-time counts
+                ({documentSummary.data ? `${compact(documentSummary.data.total)} documents in total` : "counts unavailable"}),
+                not a monthly series.
+              </div>
+            </div>
+          </section>
+
+          <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot, ${currency ?? CURRENCY_NOT_REPORTED}`}>
+            <div className="sk-chart-title">Aging snapshot · {currency ?? CURRENCY_NOT_REPORTED}</div>
+            {agingQuery.isLoading ? (
+              <div className="sk-skeleton" style={{ height: 96 }} />
+            ) : agingQuery.isError || agingMalformed ? (
+              <div className="sk-chart-empty">Aging could not be loaded.</div>
+            ) : (
+              <dl className="sk-snapshot-grid">
+                {snapshot.map((b) => (
+                  <div key={b.label}>
+                    <dt>{b.label}</dt>
+                    <dd>{money(b.amount, currency)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
 
           <section className="sk-card sk-attention-card" aria-label="Needs attention">
             <div className="sk-chart-title">Needs attention</div>

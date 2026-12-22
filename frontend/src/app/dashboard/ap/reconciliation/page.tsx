@@ -7,7 +7,7 @@
 // authenticated evidence paths, and a button on a read-only inbox is how a reconciliation becomes a
 // shortcut to closing a finding that was never examined.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -27,6 +27,8 @@ import type {
   ReconciliationLane,
   ReconciliationLaneName,
 } from "@/api/reconciliation";
+import PageHeading from "@/components/stitch/PageHeading";
+import { money as formatMoney } from "@/lib/money";
 import styles from "./ReconciliationPage.module.css";
 
 const LANE_LABEL: Record<ReconciliationLaneName, string> = {
@@ -52,21 +54,14 @@ const KIND_ORDER: DiscrepancyKind[] = [
 ];
 
 function money(amount: string | number | null | undefined, currency?: string | null) {
-  if (amount == null || amount === "") return "—";
-  const value = typeof amount === "number" ? amount : Number(amount);
-  if (!Number.isFinite(value)) return "—";
-  try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency: currency || "USD", maximumFractionDigits: 2 }).format(value);
-  } catch {
-    return `${value.toFixed(2)}`;
-  }
+  return formatMoney(amount, currency);
 }
 
-function freshness(observedAt?: string | null) {
-  if (!observedAt) return "unknown";
+function freshness(observedAt?: string | null, now?: number | null) {
+  if (!observedAt || now == null) return "unknown";
   const observed = new Date(observedAt).getTime();
   if (Number.isNaN(observed)) return "unknown";
-  const seconds = Math.max(0, Math.round((Date.now() - observed) / 1000));
+  const seconds = Math.max(0, Math.round((now - observed) / 1000));
   if (seconds < 120) return `${seconds}s ago`;
   if (seconds < 7200) return `${Math.round(seconds / 60)}m ago`;
   if (seconds < 172800) return `${Math.round(seconds / 3600)}h ago`;
@@ -83,7 +78,7 @@ function KindPill({ kind }: { kind: DiscrepancyKind }) {
   );
 }
 
-function LaneCard({ lane }: { lane: ReconciliationLane }) {
+function LaneCard({ lane, now }: { lane: ReconciliationLane; now: number | null }) {
   const unavailable = lane.status === "unavailable";
   return (
     <article className={styles.lane} aria-labelledby={`reconciliation-lane-${lane.lane}`}>
@@ -100,7 +95,7 @@ function LaneCard({ lane }: { lane: ReconciliationLane }) {
           </span>
         ) : (
           <span className={styles.pill}>
-            <Clock3 size={13} aria-hidden="true" /> {freshness(lane.observed_at)}
+            <Clock3 size={13} aria-hidden="true" /> {freshness(lane.observed_at, now)}
           </span>
         )}
       </div>
@@ -119,7 +114,7 @@ function LaneCard({ lane }: { lane: ReconciliationLane }) {
           {KIND_ORDER.map((kind) => (
             <div key={kind}>
               <dt>{KIND_META[kind].label}</dt>
-              <dd>{lane.counts?.[kind] ?? 0}</dd>
+              <dd>{lane.counts?.[kind] ?? "—"}</dd>
             </div>
           ))}
         </dl>
@@ -136,6 +131,8 @@ function LaneCard({ lane }: { lane: ReconciliationLane }) {
 
 export default function ReconciliationInboxPage() {
   const [lane, setLane] = useState<ReconciliationLaneName | undefined>(undefined);
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => { setNow(Date.now()); }, []);
   const { data, isLoading, isError, error, isFetching, refetch } = useReconciliationInbox(lane);
 
   const sorted = useMemo(
@@ -148,12 +145,11 @@ export default function ReconciliationInboxPage() {
       <main className={styles.page}>
         <div className={styles.header}>
           <div>
-            <div className={styles.eyebrow}>Financial integrity</div>
-            <h1>Reconciliation inbox</h1>
-            <p>
-              Read-only. Every row is evidence about money that may have moved. Nothing on this page settles,
-              releases, retries or executes a payment.
-            </p>
+            <PageHeading
+              eyebrow="FINANCIAL INTEGRITY"
+              title="Reconciliation inbox"
+              note="Read-only. Every row is evidence about money that may have moved. Nothing on this page settles, releases, retries or executes a payment."
+            />
           </div>
           <div className={styles.controls}>
             <label htmlFor="reconciliation-lane-filter">
@@ -229,7 +225,7 @@ export default function ReconciliationInboxPage() {
             ) : null}
 
             <div className={styles.lanes}>
-              {data.lanes.map((entry) => <LaneCard key={entry.lane} lane={entry} />)}
+              {data.lanes.map((entry) => <LaneCard key={entry.lane} lane={entry} now={now} />)}
             </div>
 
             {sorted.length === 0 ? (
@@ -267,7 +263,7 @@ export default function ReconciliationInboxPage() {
                         <td data-label="Evidence" className={styles.mono} title={item.evidence_digest ?? undefined}>
                           {item.evidence_digest ? `${item.evidence_digest.slice(0, 12)}…` : "no evidence"}
                         </td>
-                        <td data-label="Freshness" className={styles.mono}>{freshness(item.observed_at)}</td>
+                        <td data-label="Freshness" className={styles.mono}>{freshness(item.observed_at, now)}</td>
                         <td data-label="Discrepancy key" className={styles.mono} title={item.discrepancy_key}>
                           {item.discrepancy_key.slice(0, 10)}…
                         </td>
@@ -281,7 +277,7 @@ export default function ReconciliationInboxPage() {
             {data.coverage_complete === false && sorted.length > 0 ? (
               <p className={styles.laneNote} role="status">
                 This page is bounded: some lanes returned more records than are shown here, or a lane could not be
-                read. Observed at {new Date(data.observed_at).toLocaleString()}.
+                read. Observed at {now != null ? new Date(data.observed_at).toLocaleString() : "unknown"}.
               </p>
             ) : null}
           </>

@@ -89,7 +89,8 @@ test.describe("Accounts Payable route views", () => {
     await expect(cards.nth(3)).toContainText("46");
 
     // The snapshot aggregates the authoritative aging buckets; 61+ is 61–90 + 90+.
-    await expect(page.locator(".sk-snapshot-card")).toContainText("$7,700.00");
+    // Desktop composition only: the phone composition renders its own card in DOM.
+    await expect(page.locator(".sk-desktop-only .sk-snapshot-card")).toContainText("$7,700.00");
     // Tabs are links to the sibling AP routes, not a new navigation model.
     await expect(page.locator(".sk-tab-group--4 a")).toHaveCount(4);
   });
@@ -101,6 +102,18 @@ test.describe("Accounts Payable route views", () => {
     await expect(page.locator("aside.sk-rail")).toContainText("InvoiAI");
     // The register is what Invoices has always opened: its filter row is present.
     await expect(page.getByLabel(/search/i).first()).toBeVisible();
+  });
+
+  test("the Review overdue deep link applies the overdue status filter to the query", async ({ page }) => {
+    const requested: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/ap/dashboard/invoices")) requested.push(request.url());
+    });
+    await seed(page);
+    await page.goto("/dashboard/ap?view=invoices&status=overdue");
+
+    await expect(page.locator("select.ap-filter-select").first()).toHaveValue("overdue");
+    await expect.poll(() => requested.some((url) => new URL(url).searchParams.get("status") === "overdue")).toBe(true);
   });
 
   test("overview and invoices are one route, and back returns to the previous view", async ({ page }) => {

@@ -16,6 +16,7 @@ import {
 import { apApi, type PaymentQueueRow, type PaymentAuthorizationStatus } from "@/api/ap";
 import { useAppStore } from "@/store/useAppStore";
 import { getErrorMessage } from "@/api/client";
+import PageHeading from "@/components/stitch/PageHeading";
 import { ConfirmDialog, ModalShell, SanctionsModal } from "./payment-dialogs";
 import { Icon, STATUS_LABEL, STATUS_TONE, dateLabel, money, todayIso } from "./payment-ui";
 import { nextSortDirection, sortPaymentRows, type PaymentSortDirection, type PaymentSortKey } from "@/lib/paymentQueue";
@@ -148,7 +149,7 @@ export default function PaymentsStitch() {
   /** Single currency of the batch composition, or null when the selection is mixed. */
   const batchCurrency = singleCurrency(batchRows);
   // No guessed currency: an unreported currency renders as "currency not reported".
-  const queueCurrency = batchCurrency ?? currencies[0] ?? ws?.currency ?? null;
+  const queueCurrency = batchCurrency || currencies[0] || ws?.currency || null;
 
   async function submitManualStatus() {
     if (!selected || !canAuthorize || schedule.isPending) return;
@@ -252,8 +253,12 @@ export default function PaymentsStitch() {
           <div className="flex flex-col w-full">
             {/* Top utility context & breadcrumbs */}
             <div className="px-space-lg pt-space-lg pb-space-md">
-              <div className="flex flex-col gap-space-sm md:flex-row md:items-center md:justify-between">
-                <nav className="flex items-center gap-2" aria-label="Breadcrumb">
+              {/* These two rows only split side-by-side where there is room for
+                  both halves. At `lg` (1024) the rail leaves ~790px of content,
+                  so the action pair squeezed the title column to ~250px and the
+                  h1 wrapped onto five lines. */}
+              <div className="flex flex-col gap-space-sm xl:flex-row xl:items-center xl:justify-between">
+                <nav className="flex flex-wrap items-center gap-2" aria-label="Breadcrumb">
                   <span className="font-body-sm text-body-sm text-text-secondary">Operations</span>
                   <Icon name="chevron_right" className="text-[14px] text-text-secondary" />
                   <span className="font-body-sm text-body-sm text-text-secondary">Payments</span>
@@ -270,34 +275,32 @@ export default function PaymentsStitch() {
                   </span>
                 </div>
               </div>
-              <div className="mt-space-md flex flex-col gap-space-md lg:flex-row lg:items-end lg:justify-between">
-                <div className="max-w-3xl">
-                  <h1 className="sf-page-title font-headline-lg text-headline-lg text-on-surface tracking-tight">
-                    Payment Instructions &amp; Manual Status Handoff
-                  </h1>
-                  <p className="mt-1 font-body-md text-body-md text-text-secondary">
-                    Prepare payment instruction exports for approved vouchers and record external customer-reported disbursement status.{" "}
-                    <strong className="font-title-sm text-title-sm text-on-surface">InvoiAI does not execute bank transfers.</strong>
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-space-sm shrink-0">
-                  <button
-                    type="button"
-                    data-anchor="remittance-open" onClick={() => setModal("remittance")}
-                    className="sf-focus inline-flex items-center justify-center gap-2 h-11 px-space-md rounded-lg bg-surface-white text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-container-low transition-colors"
-                  >
-                    <Icon name="upload_file" className="text-[20px] text-text-secondary" />
-                    Import Remittance Confirmation (CSV)
-                  </button>
-                  <button
-                    type="button"
-                    data-anchor="sepa-open" onClick={() => setModal("sepa")}
-                    className="sf-focus inline-flex items-center justify-center gap-2 h-11 px-space-md rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm shadow-sm hover:bg-secondary transition-colors"
-                  >
-                    <Icon name="add_circle" className="text-[20px] text-on-primary" />
-                    + Create Payment Instruction Batch
-                  </button>
-                </div>
+              <div className="mt-space-md min-w-0">
+                <PageHeading
+                  eyebrow="FINANCE WORKSPACE"
+                  title="Payment Instructions & Manual Status Handoff"
+                  note="Prepare payment instruction exports for approved vouchers and record external customer-reported disbursement status. InvoiAI does not execute bank transfers."
+                  actions={
+                    <div className="flex flex-wrap items-center gap-space-sm xl:justify-end">
+                      <button
+                        type="button"
+                        data-anchor="remittance-open" onClick={() => setModal("remittance")}
+                        className="sf-focus inline-flex items-center justify-center gap-2 h-11 px-space-md rounded-lg bg-surface-white text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-container-low transition-colors"
+                      >
+                        <Icon name="upload_file" className="text-[20px] text-text-secondary" />
+                        Import Remittance Confirmation (CSV)
+                      </button>
+                      <button
+                        type="button"
+                        data-anchor="sepa-open" onClick={() => setModal("sepa")}
+                        className="sf-focus inline-flex items-center justify-center gap-2 h-11 px-space-md rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm shadow-sm hover:bg-secondary transition-colors"
+                      >
+                        <Icon name="add_circle" className="text-[20px] text-on-primary" />
+                        + Create Payment Instruction Batch
+                      </button>
+                    </div>
+                  }
+                />
               </div>
             </div>
 

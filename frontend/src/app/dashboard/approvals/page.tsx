@@ -6,17 +6,16 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Clock3, ShieldAlert, ExternalLink, Loader2 } from "lucide-react";
 import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
+import PageHeading from "@/components/stitch/PageHeading";
+import { money as formatMoney } from "@/lib/money";
+import { recordArray } from "@/lib/response-validation";
 import { useOverdueApprovals, usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
 import { useClaimApprovalStep } from "@/hooks/useAP";
 import type { ApprovalQueueItem } from "@/api/approvals";
 import { buildApprovalReviewHref } from "@/lib/approvalNavigation";
 
-function money(n: number, currency = "USD") {
-  try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(n);
-  } catch {
-    return `${currency} ${n.toLocaleString()}`;
-  }
+function money(n: number | null | undefined, currency?: string | null) {
+  return formatMoney(n, currency);
 }
 
 function fmtDate(d: string | null) {
@@ -36,25 +35,27 @@ function ApprovalsContent() {
   const overdue = useOverdueApprovals(tab === "overdue");
   const claim = useClaimApprovalStep();
   const query = tab === "overdue" ? overdue : pending;
-  const items = query.data ?? [];
+  const parsedItems = recordArray<ApprovalQueueItem>(query.data);
+  const malformed = !query.isLoading && !query.isError && query.data !== undefined && parsedItems === null;
+  const items = parsedItems ?? [];
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">Accounts payable</div>
-          <h1 className="page-title">Approvals</h1>
-          <p className="page-subtitle">Everything routed to you, ranked by how urgent it is.</p>
-        </div>
-        <div className="ap-subnav">
-          <button type="button" className={`ap-subnav-item${tab === "pending" ? " active" : ""}`} onClick={() => setTab("pending")}>Pending</button>
-          <button type="button" className={`ap-subnav-item${tab === "overdue" ? " active" : ""}`} onClick={() => setTab("overdue")}>Overdue</button>
-        </div>
-      </div>
+      <PageHeading
+        eyebrow="FINANCE WORKSPACE"
+        title="Approvals"
+        note="Everything routed to you, ranked by how urgent it is."
+        actions={
+          <div className="ap-subnav">
+            <button type="button" className={`ap-subnav-item${tab === "pending" ? " active" : ""}`} onClick={() => setTab("pending")}>Pending</button>
+            <button type="button" className={`ap-subnav-item${tab === "overdue" ? " active" : ""}`} onClick={() => setTab("overdue")}>Overdue</button>
+          </div>
+        }
+      />
 
       {query.isLoading ? (
         <PageLoading variant="table" rows={6} />
-      ) : query.isError ? (
+      ) : query.isError || malformed ? (
         <PageError title="Couldn't load your approval queue" onRetry={query.refetch} />
       ) : !items.length ? (
         <EmptyState

@@ -66,10 +66,14 @@ export const APPROVALS = [
 
 /**
  * @param {import('@playwright/test').Page} page
- * @param {{ state?: "default" | "loading" | "empty" | "error" | "denied" }} options
+ * @param {{ state?: "default" | "loading" | "empty" | "error" | "denied"; pinDate?: boolean }} options
  */
 export async function seedBatch1(page, options = {}) {
   const state = options.state ?? "default";
+  // Work Queue buckets due dates against the pinned clock; screens that show
+  // "today" or relative freshness keep the real clock so SSR and hydration
+  // agree, unless a capture explicitly asks for the pinned day.
+  const pinDate = options.pinDate !== false;
   const send = (route, body, status = 200) =>
     route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
@@ -111,25 +115,27 @@ export async function seedBatch1(page, options = {}) {
 
   await page.context().addCookies([{ name: "invoiai_bff_session", value: "fixture-session", domain: "127.0.0.1", path: "/" }]);
   await page.addInitScript(
-    ({ ws, user }) => {
+    ({ ws, user, pinDate }) => {
       localStorage.setItem(
         "invoiai-store",
         JSON.stringify({ state: { user, isAuthenticated: true, activeWorkspace: ws }, version: 3 })
       );
-      // Approval due dates are bucketed against the browser clock, so the
-      // capture pins it to the same day the fixtures were written for.
-      const fixed = new Date("2026-12-20T09:00:00Z").valueOf();
-      const RealDate = Date;
-      class FixedDate extends RealDate {
-        constructor(...args) {
-          super(...(args.length ? args : [fixed]));
+      if (pinDate) {
+        // Approval due dates are bucketed against the browser clock, so the
+        // capture pins it to the same day the fixtures were written for.
+        const fixed = new Date("2026-12-20T09:00:00Z").valueOf();
+        const RealDate = Date;
+        class FixedDate extends RealDate {
+          constructor(...args) {
+            super(...(args.length ? args : [fixed]));
+          }
+          static now() {
+            return fixed;
+          }
         }
-        static now() {
-          return fixed;
-        }
+        window.Date = FixedDate;
       }
-      window.Date = FixedDate;
     },
-    { ws: WORKSPACE, user: USER }
+    { ws: WORKSPACE, user: USER, pinDate }
   );
 }

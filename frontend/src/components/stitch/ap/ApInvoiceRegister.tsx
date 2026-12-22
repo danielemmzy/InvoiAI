@@ -5,6 +5,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight, Building2, FileStack, Wallet,
   Clock3, X, Search, RotateCcw, ChevronRight, ShieldAlert, ShieldCheck, ExternalLink,
@@ -18,6 +19,7 @@ import { PageLoading, PageError, EmptyState } from "@/components/ui/PageState";
 import { useAPSummary, useAPInvoices, useTopVendors } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
 import type { APDashboardFilters, APInvoiceRow, InvoiceStatusFilter } from "@/api/ap";
+import PageHeading from "@/components/stitch/PageHeading";
 import { compactMoney, money, shortDate } from "@/lib/money";
 
 /**
@@ -69,28 +71,60 @@ const emptyFilters: APDashboardFilters = {};
 
 export default function APDashboardPage() {
   const activeWorkspace = useAppStore((s) => s.activeWorkspace);
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const [filters, setFilters] = useState<APDashboardFilters>(emptyFilters);
   const [pendingSearch, setPendingSearch] = useState("");
   const [previewId, setPreviewId] = useState<string | null>(null);
 
+  /**
+   * `status` is URL state, not local state.
+   *
+   * The AP Overview's "Review overdue" action navigates to
+   * `/dashboard/ap?view=invoices&status=overdue`; a local-only filter would
+   * land on the register with the control still reading "All statuses" and the
+   * query still unfiltered. Deriving it from the URL makes the deep link, a
+   * refresh, back/forward and an external same-route navigation all end in the
+   * same applied filter, and the select always shows what the query used.
+   * The remaining filters stay local: they were never URL contracts.
+   */
+  const urlStatus = (params.get("status") ?? "") as InvoiceStatusFilter | "";
+
   const effectiveFilters = useMemo(() => ({
     ...filters,
+    status: urlStatus || undefined,
     reporting_currency: filters.reporting_currency ?? activeWorkspace?.currency.toUpperCase(),
-  }), [filters, activeWorkspace?.currency]);
+  }), [filters, urlStatus, activeWorkspace?.currency]);
 
   const summary = useAPSummary(effectiveFilters);
   const invoices = useAPInvoices({ ...effectiveFilters, limit: 25 });
   const topVendors = useTopVendors(effectiveFilters);
 
-  const hasFilters = Object.entries(filters).some(([key, v]) => key !== "reporting_currency" && !!v);
+  const hasFilters =
+    Object.entries(filters).some(([key, v]) => key !== "reporting_currency" && !!v) || !!urlStatus;
+
+  /** Writes the URL and lets the derived `effectiveFilters` drive the query. */
+  function writeStatus(value: string) {
+    const next = new URLSearchParams(params.toString());
+    if (value) next.set("status", value);
+    else next.delete("status");
+    const query = next.toString();
+    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+  }
 
   function updateFilter<K extends keyof APDashboardFilters>(key: K, value: APDashboardFilters[K]) {
+    if (key === "status") {
+      writeStatus(value ? String(value) : "");
+      return;
+    }
     setFilters((f) => ({ ...f, [key]: value || undefined }));
   }
 
   function resetFilters() {
     setFilters(emptyFilters);
     setPendingSearch("");
+    if (urlStatus) writeStatus("");
   }
 
   function submitSearch(e: React.FormEvent) {
@@ -107,14 +141,11 @@ export default function APDashboardPage() {
     <>
       {/* Header */}
       <div className="page-head">
-        <div>
-          <div className="eyebrow">Accounts payable</div>
-          <h1 className="page-title">AP control center</h1>
-          <p className="page-subtitle">
-            Every vendor balance, every open invoice, and what needs a decision today,
-            all in one place.
-          </p>
-        </div>
+        <PageHeading
+          eyebrow="FINANCE WORKSPACE"
+          title="AP control center"
+          note="Every vendor balance, every open invoice, and what needs a decision today, all in one place."
+        />
         <div className="ap-subnav">
           <Link href="/dashboard/ap" className="ap-subnav-item active">Overview</Link>
           <Link href="/dashboard/ap/aging" className="ap-subnav-item">Aging analysis</Link>
@@ -144,7 +175,7 @@ export default function APDashboardPage() {
           <CalendarDays size={13} />
           <input type="date" value={filters.date_to ?? ""} onChange={(e) => updateFilter("date_to", e.target.value)} aria-label="To date" />
         </div>
-        <select className="ap-filter-select" value={filters.status ?? ""} onChange={(e) => updateFilter("status", e.target.value as InvoiceStatusFilter)}>
+        <select className="ap-filter-select" value={urlStatus} onChange={(e) => updateFilter("status", e.target.value as InvoiceStatusFilter)}>
           {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <select className="ap-filter-select" value={filters.priority ?? ""} onChange={(e) => updateFilter("priority", e.target.value as APDashboardFilters["priority"])}>

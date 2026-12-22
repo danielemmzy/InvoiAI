@@ -7,6 +7,7 @@ import { AlertTriangle, ArrowRight, Check, CheckCircle2, ChevronDown, FileText, 
 import type { APException } from "@/api/ap";
 import { apActionMessage, canWaiveException, createAPActionGate } from "@/lib/ap-actions";
 
+import PageHeading from "@/components/stitch/PageHeading";
 import { buildExceptionProcessingHref } from "@/lib/apExceptionNavigation";
 import styles from "./ExceptionsPage.module.css";
 
@@ -65,7 +66,11 @@ export default function ExceptionsPage() {
     <>
       <main className={styles.page}>
       <div className={styles.header}>
-        <div><div className={styles.eyebrow}>Accounts payable</div><h1>Exceptions</h1><p>Resolve corrected issues or waive with a reason.</p></div>
+        <PageHeading
+          eyebrow="FINANCE WORKSPACE"
+          title="Exceptions"
+          note="Resolve corrected issues or waive with a reason."
+        />
       </div>
       {feedback && feedback.workspace === access.workspace && <div className={styles.feedback} role="status">{feedback.text}</div>}
       {access.isError && <div className={styles.feedback} role="alert">Workspace AP permissions could not be loaded, so actions are disabled. Refresh to try again.</div>}

@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePaymentQueue } from "@/hooks/useAP";
 import { apApi, type PaymentQueueRow } from "@/api/ap";
 import { useAppStore } from "@/store/useAppStore";
+import PageHeading from "@/components/stitch/PageHeading";
 import { SanctionsModal } from "./payment-dialogs";
 import { Icon, STATUS_LABEL, STATUS_TONE_SUCCESS as STATUS_TONE, dateLabel, initials, money } from "./payment-ui";
 import { formatCurrencyTotals, isMixedCurrency, singleCurrency, totalsByCurrency } from "@/lib/paymentCurrency";
@@ -45,7 +46,7 @@ export default function PaymentExceptionsStitch() {
   /** Reporting currency of the returned set; null when the rows span currencies. */
   // No guessed currency: when neither the rows nor the workspace report one,
   // the figures render as "currency not reported".
-  const currency = singleCurrency(rows) ?? ws?.currency ?? null;
+  const currency = singleCurrency(rows) || ws?.currency || null;
 
   const blocked = useMemo(
     () => rows.filter((row) => row.authorization_status === "blocked" || row.authorization_status === "override_required"),
@@ -83,16 +84,24 @@ export default function PaymentExceptionsStitch() {
             <span className="font-title-sm text-title-sm text-on-surface">Banking Exceptions &amp; Blocked Beneficiaries</span>
           </nav>
 
+          <div className="mt-space-md">
+            <PageHeading
+              eyebrow="FINANCE WORKSPACE"
+              title="Payment exceptions"
+              note="Beneficiary banking discrepancies that halt payment export."
+            />
+          </div>
+
           <div data-anchor="exceptions-alert" className="mt-space-md rounded-xl bg-surface-container px-space-md py-space-sm">
             <div className="flex flex-wrap items-start justify-between gap-space-md">
               <div className="flex items-start gap-3">
                 <Icon name="gpp_maybe" className="mt-0.5 text-[24px] text-error-text" />
                 <div>
-                  <h1 className="font-title-md text-title-md text-error-text">
+                  <h2 className="font-title-md text-title-md text-error-text">
                     {blocked.length
                       ? `${blocked.length} voucher${blocked.length === 1 ? "" : "s"} excluded from payment export due to beneficiary banking discrepancies`
                       : "No vouchers are currently excluded from payment export"}
-                  </h1>
+                  </h2>
                   <p className="mt-1 max-w-3xl font-body-sm text-body-sm text-text-secondary">
                     {blocked.length
                       ? "The payment authorization check returned blocked or override-required results. Nothing is exported, batched or marked paid while an exception is open."

@@ -16,8 +16,6 @@ export const Icon = ({ name, className = "text-[18px]" }: { name: string; classN
 // screens keep importing `money` from here so no call site changes, while the
 // AP Overview, Aging and Exceptions surfaces read the same function.
 export { money } from "@/lib/money";
-import { money as formatMoney } from "@/lib/money";
-const money = formatMoney;
 
 export function dateLabel(value: string | null | undefined) {
   if (!value) return "Not set";

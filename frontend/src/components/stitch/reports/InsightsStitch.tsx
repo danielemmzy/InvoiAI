@@ -7,35 +7,22 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 import { useAPAging, useAPSummary, useTopVendors } from "@/hooks/useAP";
 import { usePendingApprovals, useInsights, useGenerateInsights, useDismissInsight } from "@/hooks/useApprovalsInsightsPO";
 import { useAppStore } from "@/store/useAppStore";
-import type { APDashboardFilters } from "@/api/ap";
+import type { AgingBucket, APDashboardFilters, APSummary, TopVendor } from "@/api/ap";
 import type { InsightRow } from "@/api/insights";
 import { getErrorMessage } from "@/api/client";
+import PageHeading from "@/components/stitch/PageHeading";
+// One financial formatter (`src/lib/money.ts`): an unreported currency is
+// labelled, never guessed, and a missing count is "—", never 0.
+import { compactMoney, countLabel, money, shortDate } from "@/lib/money";
+import { formatCurrencyTotals } from "@/lib/paymentCurrency";
+import { finiteNumber, isRecord, recordArray } from "@/lib/response-validation";
 
 const Icon = ({ name, className = "text-[18px]" }: { name: string; className?: string }) => (
   <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>
 );
 
-function money(value: number | null | undefined, currency: string) {
-  if (value == null || Number.isNaN(Number(value))) return "—";
-  try {
-    return new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(value));
-  } catch {
-    return `${currency} ${Number(value).toLocaleString("en-GB", { maximumFractionDigits: 2 })}`;
-  }
-}
-function compactMoney(value: number, currency: string) {
-  try {
-    return new Intl.NumberFormat("en-GB", { style: "currency", currency, notation: "compact", maximumFractionDigits: 1 }).format(value);
-  } catch {
-    return `${currency} ${Math.round(value / 1000)}k`;
-  }
-}
 function validRange(f: APDashboardFilters) {
   return !f.date_from || !f.date_to || f.date_from <= f.date_to;
-}
-function shortDate(value: string) {
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 const RANGE_PRESETS: Record<string, number> = { last_90_days: 90, last_6_months: 182, last_12_months: 365 };
 function presetDates(key: string): { date_from?: string; date_to?: string } {
@@ -95,8 +82,28 @@ export default function InsightsStitch() {
   const mobileAging = useAPAging(mobileRequest, mobileRangeOk);
   const mobileVendors = useTopVendors(mobileRequest, mobileRangeOk);
 
-  const activeInsights = (insights.data ?? []).filter((i) => !i.is_dismissed);
-  const currency = summary.data?.currency || requestFilters.reporting_currency || wsCurrency || "USD";
+  // Shape-guard every list before mapping it. A malformed 200 answer is a read
+  // failure, not an empty list (the earlier `(data ?? []).slice` crash).
+  const summaryValue: APSummary | null = isRecord(summary.data) ? (summary.data as unknown as APSummary) : null;
+  const mobileSummaryValue: APSummary | null = isRecord(mobileSummary.data) ? (mobileSummary.data as unknown as APSummary) : null;
+  const currencyOptionsValue = isRecord(currencySource.data) ? (currencySource.data as unknown as APSummary) : null;
+  const insightRows = recordArray<InsightRow>(insights.data);
+  const vendorRows = recordArray<TopVendor>(vendors.data);
+  const mobileVendorRows = recordArray<TopVendor>(mobileVendors.data);
+  const mobileBucketRows = recordArray<AgingBucket>(mobileAging.data?.buckets);
+  const mobileMonthRows = recordArray<{ month?: string; billed?: number; paid?: number }>(mobileSummaryValue?.payables_by_month);
+  const pendingRows = recordArray<{ total_amount?: number; currency?: string }>(approvals.data);
+  const byCurrencyRows = recordArray<{ currency?: string }>(currencyOptionsValue?.by_currency);
+  const summaryMalformed = !summary.isLoading && !summary.isError && summary.data !== undefined && !isRecord(summary.data);
+  const mobileSummaryMalformed = !mobileSummary.isLoading && !mobileSummary.isError && mobileSummary.data !== undefined && !isRecord(mobileSummary.data);
+  const mobileMonthsMalformed = mobileSummaryValue !== null && mobileSummaryValue.payables_by_month !== undefined && mobileMonthRows === null;
+  const insightsMalformed = !insights.isLoading && !generate.isPending && !insights.isError && insights.data !== undefined && insightRows === null;
+  const vendorsMalformed = !vendors.isLoading && !vendors.isError && vendors.data !== undefined && vendorRows === null;
+  const mobileVendorsMalformed = !mobileVendors.isLoading && !mobileVendors.isError && mobileVendors.data !== undefined && mobileVendorRows === null;
+  const mobileAgingMalformed = !mobileAging.isLoading && !mobileAging.isError && mobileAging.data !== undefined && mobileBucketRows === null;
+
+  const activeInsights = (insightRows ?? []).filter((i) => !i.is_dismissed);
+  const currency = summaryValue?.currency || requestFilters.reporting_currency || wsCurrency || null;
   const periodLabel = filters.date_from && filters.date_to
     ? `${shortDate(filters.date_from)} – ${shortDate(filters.date_to)}`
     : filters.date_from
@@ -104,14 +111,19 @@ export default function InsightsStitch() {
       : filters.date_to
         ? `Until ${shortDate(filters.date_to)}`
         : "All time";
-  const mobileCurrency = mobileSummary.data?.currency || mobileRequest.reporting_currency || wsCurrency || "USD";
-  const mobileMonths = mobileSummary.data?.payables_by_month.filter((m) => m.billed !== 0 || m.paid !== 0) ?? [];
-  const pendingCount = approvals.data?.length ?? 0;
-  const pendingValue = (approvals.data ?? []).reduce((t, a) => t + (Number((a as { amount?: number }).amount) || 0), 0);
+  const mobileCurrency = mobileSummaryValue?.currency || mobileRequest.reporting_currency || wsCurrency || null;
+  const mobileMonths = (mobileMonthRows ?? []).filter((m) => m.billed !== 0 || m.paid !== 0);
+  const pendingCount = pendingRows ? pendingRows.length : null;
+  const pendingValueLabel = pendingRows && pendingRows.length
+    ? formatCurrencyTotals(
+        pendingRows.map((row) => ({ amount: finiteNumber(row.total_amount), currency: typeof row.currency === "string" ? row.currency : null })),
+        money,
+      )
+    : "—";
 
   const insightsLoading = insights.isLoading || generate.isPending;
-  const insightsError = insights.isError && !generate.isPending;
-  const summaryLoading = summary.isLoading || aging.isLoading || vendors.isLoading || approvals.isLoading;
+  const insightsError = (insights.isError || insightsMalformed) && !generate.isPending;
+  const summaryLoading = summary.isLoading || aging.isLoading || vendors.isLoading || approvals.isLoading || summaryMalformed;
 
   const dismissInsight = (row: InsightRow) => dismiss.mutate(row.id);
 
@@ -146,7 +158,7 @@ export default function InsightsStitch() {
                   <label className="sr-only" htmlFor="mobile-ins-currency">Reporting currency</label>
                   <select id="mobile-ins-currency" value={mobileFilters.reporting_currency ?? ""} onChange={(e) => setMobileFilters((f) => ({ ...f, reporting_currency: e.target.value || undefined }))} className="w-full h-11 pl-3 pr-8 bg-surface-white border border-border-strong rounded-lg font-body-md text-body-md text-on-surface appearance-none">
                     <option value="">Reporting currency</option>
-                    {Array.from(new Set(["USD", "EUR", "GBP", ...(currencySource.data?.by_currency.map((c) => c.currency) ?? [])])).map((c) => <option key={c} value={c}>{c}</option>)}
+                    {Array.from(new Set(["USD", "EUR", "GBP", ...((byCurrencyRows ?? []).map((c) => c.currency).filter((c): c is string => !!c))])).map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <Icon name="expand_more" className="text-[18px] text-text-secondary pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                 </div>
@@ -164,12 +176,12 @@ export default function InsightsStitch() {
             <section aria-label="AP Summary" className="grid grid-cols-2 gap-2.5">
               <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Open amount</p>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">{mobileSummary.data ? money(mobileSummary.data.open_amount, mobileCurrency) : "—"}</p>
-                <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Reporting currency {mobileCurrency}</p>
+                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">{mobileSummaryValue ? money(mobileSummaryValue.open_amount, mobileCurrency) : "—"}</p>
+                <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Reporting currency {mobileCurrency ?? "not reported"}</p>
               </div>
               <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
                 <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Overdue amount</p>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">{mobileSummary.data ? money(mobileSummary.data.overdue_amount, mobileCurrency) : "—"}</p>
+                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums mt-1">{mobileSummaryValue ? money(mobileSummaryValue.overdue_amount, mobileCurrency) : "—"}</p>
                 <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Computed from invoice due dates</p>
               </div>
               <div className="col-span-2 bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm flex items-center justify-between">
@@ -177,7 +189,7 @@ export default function InsightsStitch() {
                   <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Open invoices</p>
                   <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Active AP portfolio</p>
                 </div>
-                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{mobileSummary.data ? mobileSummary.data.open_invoices.toLocaleString() : "—"}</p>
+                <p className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{mobileSummaryValue ? countLabel(mobileSummaryValue.open_invoices) : "—"}</p>
               </div>
             </section>
 
@@ -193,7 +205,7 @@ export default function InsightsStitch() {
                 <div className="mt-3 pt-3 border-t border-border-subtle">
                   {mobileSummary.isLoading ? (
                     <div className="h-28 bg-page-bg border border-dashed border-border-strong rounded-lg flex items-center justify-center"><Icon name="progress_activity" className="text-[24px] text-text-secondary sf-pulse" /></div>
-                  ) : mobileSummary.isError || !mobileRangeOk ? (
+                  ) : mobileSummary.isError || mobileSummaryMalformed || mobileMonthsMalformed || !mobileRangeOk ? (
                     <div role="alert" className="font-body-md text-body-md text-error-text">AP summary data couldn&rsquo;t load. <button type="button" className="underline" onClick={() => mobileSummary.refetch()}>Retry</button></div>
                   ) : mobileMonths.length >= 2 ? (
                     <div className="h-32" aria-label="Billed and paid by month">
@@ -228,15 +240,15 @@ export default function InsightsStitch() {
             <section aria-label="Aging Bucket Summary" className="bg-surface-white border border-border-subtle rounded-xl p-4 shadow-sm">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle">
                 <h2 className="font-title-md text-title-md text-on-surface">Aging Bucket Summary</h2>
-                <span className="font-body-sm text-body-sm text-text-secondary tabular-nums">{mobileAging.data ? `${mobileAging.data.buckets.length} buckets • ${mobileAging.data.currency}` : "5 buckets • —"}</span>
+                <span className="font-body-sm text-body-sm text-text-secondary tabular-nums">{mobileBucketRows ? `${mobileBucketRows.length} buckets • ${mobileCurrency ?? "currency not reported"}` : "5 buckets • —"}</span>
               </div>
               {mobileAging.isLoading ? (
                 <div className="py-4 flex flex-col gap-2"><div className="h-3.5 w-2/3 bg-surface-container-low rounded sf-pulse" /><div className="h-3.5 w-full bg-surface-container-low rounded sf-pulse" /><div className="h-3.5 w-4/5 bg-surface-container-low rounded sf-pulse" /></div>
-              ) : mobileAging.isError || !mobileRangeOk ? (
+              ) : mobileAging.isError || mobileAgingMalformed || !mobileRangeOk ? (
                 <div role="alert" className="py-3 font-body-md text-body-md text-error-text">Unable to load aging buckets. <button type="button" className="underline" onClick={() => mobileAging.refetch()}>Retry</button></div>
               ) : (
                 <div className="divide-y divide-border-subtle">
-                  {(mobileAging.data?.buckets ?? []).map((b) => (
+                  {(mobileBucketRows ?? []).map((b) => (
                     <div key={b.bucket} className="py-2.5 flex items-center justify-between">
                       <span className="font-body-md text-body-md text-on-surface">{b.label}</span>
                       <div className="text-right tabular-nums">
@@ -245,7 +257,7 @@ export default function InsightsStitch() {
                       </div>
                     </div>
                   ))}
-                  {(mobileAging.data?.buckets ?? []).length === 0 && <p className="py-3 font-body-sm text-body-sm text-text-secondary">No aging buckets returned for this filter set.</p>}
+                  {(mobileBucketRows ?? []).length === 0 && <p className="py-3 font-body-sm text-body-sm text-text-secondary">No aging buckets returned for this filter set.</p>}
                 </div>
               )}
             </section>
@@ -258,7 +270,7 @@ export default function InsightsStitch() {
               </div>
               {mobileVendors.isLoading ? (
                 <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm"><div className="h-3.5 w-2/3 bg-surface-container-low rounded sf-pulse mb-2" /><div className="h-3.5 w-full bg-surface-container-low rounded sf-pulse" /></div>
-              ) : mobileVendors.isError ? (
+              ) : mobileVendors.isError || mobileVendorsMalformed ? (
                 <div role="alert" className="bg-error-bg border border-error-bg rounded-xl p-3.5">
                   <p className="font-label-sm text-label-sm text-error-text uppercase tracking-wider">Error state</p>
                   <div className="flex items-center justify-between gap-3 mt-2">
@@ -268,7 +280,7 @@ export default function InsightsStitch() {
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  {(mobileVendors.data ?? []).slice(0, 5).map((v) => (
+                  {(mobileVendorRows ?? []).slice(0, 5).map((v) => (
                     <Link key={v.vendor_id} href={`/dashboard/vendors/${encodeURIComponent(v.vendor_id)}?returnTo=/dashboard/insights&returnLabel=AP%20Insights`} className="block bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm">
                       <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-border-subtle">
                         <div>
@@ -289,7 +301,7 @@ export default function InsightsStitch() {
                       </div>
                     </Link>
                   ))}
-                  {(mobileVendors.data ?? []).length === 0 && <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm font-body-sm text-body-sm text-text-secondary">No open supplier balances returned for this filter set.</div>}
+                  {mobileVendorRows?.length === 0 && <div className="bg-surface-white border border-border-subtle rounded-xl p-3.5 shadow-sm font-body-sm text-body-sm text-text-secondary">No open supplier balances returned for this filter set.</div>}
                 </div>
               )}
             </section>
@@ -297,20 +309,23 @@ export default function InsightsStitch() {
 
           {/* ── Desktop composition (AP Insights references), ≥1024px ── */}
           <div className="hidden lg:flex flex-col gap-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-2 text-body-sm font-body-sm text-text-secondary">
-                  <Link href="/dashboard/ap/aging" className="hover:text-on-surface">Reports</Link>
-                  <Icon name="chevron_right" className="text-[16px]" />
-                  <span className="text-on-surface font-medium">AP Insights</span>
-                </div>
-                <h1 className="font-headline-lg text-headline-lg text-on-surface">AP Insights</h1>
-                <p className="font-body-md text-body-md text-text-secondary">Executive spend intelligence, anomaly detection, and vendor payment velocity.</p>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2 text-body-sm font-body-sm text-text-secondary">
+                <Link href="/dashboard/ap/aging" className="hover:text-on-surface">Reports</Link>
+                <Icon name="chevron_right" className="text-[16px]" />
+                <span className="text-on-surface font-medium">AP Insights</span>
               </div>
-              <button type="button" disabled={insightsLoading} aria-busy={insightsLoading} onClick={() => generate.mutate()} className={`inline-flex items-center gap-2 bg-primary-container hover:bg-primary text-on-primary rounded-lg min-h-[44px] px-5 font-title-sm text-title-sm ${insightsLoading ? "opacity-75 cursor-not-allowed" : "active:scale-[0.98]"}`}>
-                <Icon name={insightsLoading ? "progress_activity" : "auto_awesome"} className={`text-[18px] ${insightsLoading ? "sf-pulse" : ""}`} />
-                <span>{insightsLoading ? "Generating Insights..." : "Generate Insights"}</span>
-              </button>
+              <PageHeading
+                eyebrow="REPORTS"
+                title="AP Insights"
+                note="Executive spend intelligence, anomaly detection, and vendor payment velocity."
+                actions={
+                  <button type="button" disabled={insightsLoading} aria-busy={insightsLoading} onClick={() => generate.mutate()} className={`inline-flex items-center gap-2 bg-primary-container hover:bg-primary text-on-primary rounded-lg min-h-[44px] px-5 font-title-sm text-title-sm ${insightsLoading ? "opacity-75 cursor-not-allowed" : "active:scale-[0.98]"}`}>
+                    <Icon name={insightsLoading ? "progress_activity" : "auto_awesome"} className={`text-[18px] ${insightsLoading ? "sf-pulse" : ""}`} />
+                    <span>{insightsLoading ? "Generating Insights..." : "Generate Insights"}</span>
+                  </button>
+                }
+              />
             </div>
 
             {insightsLoading && (
@@ -372,26 +387,26 @@ export default function InsightsStitch() {
                       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                         <div className="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-2">
                           <span className="font-label-sm text-label-sm text-text-secondary uppercase">Total open payables</span>
-                          <div className="flex items-baseline justify-between gap-2"><span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{summaryLoading ? "—" : money(summary.data?.open_amount, currency)}</span></div>
-                          <span className="font-body-sm text-body-sm text-text-secondary">Across {summary.data ? summary.data.open_invoices.toLocaleString() : "—"} open invoices</span>
+                          <div className="flex items-baseline justify-between gap-2"><span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{summaryLoading ? "—" : money(summaryValue?.open_amount, currency)}</span></div>
+                          <span className="font-body-sm text-body-sm text-text-secondary">Across {summaryValue ? countLabel(summaryValue.open_invoices) : "—"} open invoices</span>
                         </div>
                         <div className="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-2">
                           <span className="font-label-sm text-label-sm text-text-secondary uppercase">Pending approvals</span>
                           <div className="flex items-baseline justify-between gap-2">
-                            <span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{approvals.isLoading ? "—" : pendingCount.toLocaleString()}</span>
-                            {pendingCount > 0 && <span className="inline-flex items-center gap-1 px-2 h-6 rounded-full bg-warning-bg text-warning-text font-label-sm text-label-sm"><Icon name="schedule" className="text-[14px]" /> awaiting</span>}
+                            <span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{approvals.isLoading ? "—" : countLabel(pendingCount)}</span>
+                            {(pendingCount ?? 0) > 0 && <span className="inline-flex items-center gap-1 px-2 h-6 rounded-full bg-warning-bg text-warning-text font-label-sm text-label-sm"><Icon name="schedule" className="text-[14px]" /> awaiting</span>}
                           </div>
-                          <span className="font-body-sm text-body-sm text-text-secondary">{pendingValue > 0 ? `Valued at ${money(pendingValue, currency)}` : "Awaiting decision queue"}</span>
+                          <span className="font-body-sm text-body-sm text-text-secondary">{pendingRows?.length ? `Valued at ${pendingValueLabel}` : "Awaiting decision queue"}</span>
                         </div>
                         <div className="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-2">
                           <span className="font-label-sm text-label-sm text-text-secondary uppercase">Overdue payables</span>
-                          <div className="flex items-baseline justify-between gap-2"><span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{summaryLoading ? "—" : money(summary.data?.overdue_amount, currency)}</span></div>
+                          <div className="flex items-baseline justify-between gap-2"><span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{summaryLoading ? "—" : money(summaryValue?.overdue_amount, currency)}</span></div>
                           <span className="font-body-sm text-body-sm text-text-secondary">Computed from invoice due dates</span>
                         </div>
                         <div className="bg-surface-white rounded-xl border border-border-subtle p-5 shadow-sm flex flex-col gap-2">
                           <span className="font-label-sm text-label-sm text-text-secondary uppercase">Top vendor</span>
-                          <div className="flex items-baseline justify-between gap-2"><span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{vendors.data?.[0] ? money(vendors.data[0].current_balance, vendors.data[0].currency) : "—"}</span></div>
-                          <span className="font-body-sm text-body-sm text-on-surface font-medium truncate">{vendors.data?.[0]?.vendor_name ?? "No vendor balances"}</span>
+                          <div className="flex items-baseline justify-between gap-2"><span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{vendorRows?.[0] ? money(vendorRows[0].current_balance, vendorRows[0].currency) : "—"}</span></div>
+                          <span className="font-body-sm text-body-sm text-on-surface font-medium truncate">{vendorRows?.[0]?.vendor_name ?? (vendors.isError || vendorsMalformed ? "Vendor balances unavailable" : "No vendor balances")}</span>
                         </div>
                       </div>
                     </section>
@@ -425,28 +440,36 @@ export default function InsightsStitch() {
                           <span className="inline-flex items-center px-2.5 h-6 rounded-full bg-surface-container-low text-primary font-label-sm text-label-sm uppercase">Live API data</span>
                         </div>
                         <div className="flex items-center gap-4 font-body-sm text-body-sm text-text-secondary">
-                          <span className="inline-flex items-center gap-1.5"><Icon name="payments" className="text-[16px]" /><span>Currency: <strong className="text-on-surface font-semibold">{currency}</strong></span></span>
+                          <span className="inline-flex items-center gap-1.5"><Icon name="payments" className="text-[16px]" /><span>Currency: <strong className="text-on-surface font-semibold">{currency ?? "not reported"}</strong></span></span>
                           <span className="inline-flex items-center gap-1.5"><Icon name="calendar_today" className="text-[16px]" /><span>Period: <strong className="text-on-surface font-semibold">{periodLabel}</strong></span></span>
                         </div>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
-                        <div className="flex flex-col gap-1">
+                      {/* Four 24px money columns do not fit the ~880px of content
+                          the rail leaves at 1140: each cell is ~208px, so a
+                          rendered "US$4,829,150.00" spilled into the next cell
+                          and read as one number with the invoice count. Two
+                          columns until `xl` keeps every figure inside its own
+                          cell. */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 pt-4">
+                        <div className="flex flex-col gap-1 min-w-0">
                           <span className="font-label-sm text-label-sm text-text-secondary uppercase">Total AP volume</span>
-                          <span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{summary.data ? money(summary.data.total_amount, currency) : "—"}</span>
+                          <span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums break-words">{summaryValue ? money(summaryValue.total_amount, currency) : "—"}</span>
                         </div>
-                        <div className="flex flex-col gap-1">
+                        <div className="flex flex-col gap-1 min-w-0">
                           <span className="font-label-sm text-label-sm text-text-secondary uppercase">Invoices processed</span>
-                          <span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums">{summary.data ? summary.data.total_invoices.toLocaleString() : "—"}</span>
+                          <span className="font-financial-amount-lg text-financial-amount-lg text-on-surface tabular-nums break-words">{summaryValue ? countLabel(summaryValue.total_invoices) : "—"}</span>
                         </div>
-                        <div className="flex flex-col gap-1">
+                        {/* `money()` already renders the reported currency, so the
+                            trailing currency code repeated it ("US$55,200.00 USD"). */}
+                        <div className="flex flex-col gap-1 min-w-0">
                           <span className="font-label-sm text-label-sm text-text-secondary uppercase">Top vendor</span>
-                          <span className="font-title-md text-title-md text-on-surface truncate">{vendors.data?.[0]?.vendor_name ?? "—"}</span>
-                          <span className="font-body-sm text-body-sm text-text-secondary tabular-nums">{vendors.data?.[0] ? `${money(vendors.data[0].current_balance, vendors.data[0].currency)} ${vendors.data[0].currency}` : "—"}</span>
+                          <span className="font-title-md text-title-md text-on-surface truncate">{vendorRows?.[0]?.vendor_name ?? "—"}</span>
+                          <span className="font-body-sm text-body-sm text-text-secondary tabular-nums">{vendorRows?.[0] ? money(vendorRows[0].current_balance, vendorRows[0].currency) : "—"}</span>
                         </div>
-                        <div className="flex flex-col gap-1">
+                        <div className="flex flex-col gap-1 min-w-0">
                           <span className="font-label-sm text-label-sm text-text-secondary uppercase">Second vendor</span>
-                          <span className="font-title-md text-title-md text-on-surface truncate">{vendors.data?.[1]?.vendor_name ?? "—"}</span>
-                          <span className="font-body-sm text-body-sm text-text-secondary tabular-nums">{vendors.data?.[1] ? `${money(vendors.data[1].current_balance, vendors.data[1].currency)} ${vendors.data[1].currency}` : "—"}</span>
+                          <span className="font-title-md text-title-md text-on-surface truncate">{vendorRows?.[1]?.vendor_name ?? "—"}</span>
+                          <span className="font-body-sm text-body-sm text-text-secondary tabular-nums">{vendorRows?.[1] ? money(vendorRows[1].current_balance, vendorRows[1].currency) : "—"}</span>
                         </div>
                       </div>
                     </section>
@@ -468,10 +491,10 @@ export default function InsightsStitch() {
                           <div className="lg:col-span-5 bg-surface-white border border-border-subtle rounded-2xl p-6 shadow-sm flex flex-col gap-5">
                             <div className="flex items-center justify-between">
                               <div className="flex flex-col gap-1"><h3 className="font-title-md text-title-md text-on-surface">Top vendors by balance</h3><p className="font-body-sm text-body-sm text-text-secondary">Largest open supplier balances in scope</p></div>
-                              <span className="px-2.5 h-6 inline-flex items-center rounded-full bg-surface-container-low font-label-sm text-label-sm text-text-secondary">{currency}</span>
+                              <span className="px-2.5 h-6 inline-flex items-center rounded-full bg-surface-container-low font-label-sm text-label-sm text-text-secondary">{currency ?? "not reported"}</span>
                             </div>
                             <div className="flex flex-col divide-y divide-border-subtle">
-                              {(vendors.data ?? []).map((v) => (
+                              {(vendorRows ?? []).map((v) => (
                                 <Link key={v.vendor_id} href={`/dashboard/vendors/${encodeURIComponent(v.vendor_id)}?returnTo=/dashboard/insights&returnLabel=AP%20Insights`} className="py-3.5 flex items-center justify-between gap-4 hover:bg-surface-container-low rounded px-1">
                                   <div className="flex items-center gap-3 min-w-0">
                                     <div className="w-9 h-9 rounded-lg bg-surface-container-low text-primary flex items-center justify-center shrink-0"><Icon name="domain" /></div>
@@ -480,7 +503,8 @@ export default function InsightsStitch() {
                                   <span className="font-financial-amount-md text-financial-amount-md text-on-surface tabular-nums shrink-0">{money(v.current_balance, v.currency)}</span>
                                 </Link>
                               ))}
-                              {(vendors.data ?? []).length === 0 && <p className="py-3 font-body-sm text-body-sm text-text-secondary">No open supplier balances returned for this filter set.</p>}
+                              {vendorRows?.length === 0 && <p className="py-3 font-body-sm text-body-sm text-text-secondary">No open supplier balances returned for this filter set.</p>}
+                              {(vendors.isError || vendorsMalformed) && <p role="alert" className="py-3 font-body-sm text-body-sm text-error-text">Vendor balances could not be read.</p>}
                             </div>
                           </div>
                           <div className="lg:col-span-7 flex flex-col gap-4">

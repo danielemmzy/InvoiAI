@@ -59,6 +59,12 @@ test("states the currency scope only when more than one currency is present", ()
   assert.match(currencyScopeNote(mixed), /2 currencies \(EUR, USD\) totalled separately, never combined/);
 });
 
+test("does not guess USD when neither the row nor the caller reports a currency", () => {
+  const totals = totalsByCurrency([{ amount: 12, currency: null }]);
+  assert.deepEqual(totals, [{ currency: "", total: 12, count: 1, missing: 0 }]);
+  assert.equal(formatCurrencyTotals([{ amount: 12, currency: null }], (value, currency) => `${currency || "unreported"} ${value}`), "unreported 12");
+});
+
 test("normalises lower-case currency codes so one currency is not double-counted", () => {
   const rows = [{ amount: 10, currency: "eur" }, { amount: 10, currency: "EUR" }];
   assert.deepEqual(totalsByCurrency(rows), [{ currency: "EUR", total: 20, count: 2, missing: 0 }]);

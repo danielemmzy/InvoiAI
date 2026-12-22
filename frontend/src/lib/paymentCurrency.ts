@@ -18,8 +18,12 @@ export type CurrencyTotal = {
   missing: number;
 };
 
-/** Fallback used only when a row carries no currency at all. */
-export const DEFAULT_CURRENCY = "USD";
+/**
+ * Group key used only when neither the row nor the caller reports a currency.
+ * It is deliberately not a real ISO code: `money()` renders it as
+ * "currency not reported" instead of guessing USD.
+ */
+export const DEFAULT_CURRENCY = "";
 
 /**
  * Groups rows by currency and sums each group on its own. Order is stable by
@@ -28,7 +32,7 @@ export const DEFAULT_CURRENCY = "USD";
 export function totalsByCurrency(rows: readonly AmountRow[], fallbackCurrency?: string | null): CurrencyTotal[] {
   const groups = new Map<string, CurrencyTotal>();
   for (const row of rows) {
-    const currency = (row.currency || fallbackCurrency || DEFAULT_CURRENCY).toUpperCase();
+    const currency = (row.currency || fallbackCurrency || DEFAULT_CURRENCY).trim().toUpperCase();
     const group = groups.get(currency) ?? { currency, total: 0, count: 0, missing: 0 };
     if (row.amount == null || Number.isNaN(Number(row.amount))) group.missing += 1;
     else group.total += Number(row.amount);
