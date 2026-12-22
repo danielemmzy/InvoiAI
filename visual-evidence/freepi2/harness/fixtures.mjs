@@ -20,6 +20,7 @@ export const INVOICE_PDF_IDENTITY = {
   due: "2026-11-11",
   currency: "USD",
   purchaseOrder: "PO-99412",
+  remit: "Remit to Apex Industrial Supply Co., Chicago IL",
   total: "18,450.00",
   lines: [
     ["Hydraulic hose assembly 3/4in", "12", "420.00", "5,040.00"],
@@ -28,16 +29,33 @@ export const INVOICE_PDF_IDENTITY = {
   ],
 };
 
-function pdfEscape(text) {
-  return String(text).replace(/([()\\])/g, "\\$1");
-}
+/**
+ * A second, distinguishable synthetic invoice.
+ *
+ * Adversarial preview cases need two documents that cannot be confused: a delayed
+ * response for one must be provably *not* the other, so each PDF carries its own
+ * supplier, number, date and total in the bytes themselves.
+ */
+export const INVOICE_PDF_B_IDENTITY = {
+  supplier: "West Coast Freight Ltd.",
+  address: "18 Harbour Way, Oakland, CA 94607, United States",
+  number: "INV-1072",
+  issued: "2026-09-30",
+  due: "2026-10-30",
+  currency: "USD",
+  purchaseOrder: "PO-99360",
+  remit: "Remit to West Coast Freight Ltd., Oakland CA",
+  total: "7,280.00",
+  lines: [
+    ["Port drayage", "4", "1,220.00", "4,880.00"],
+    ["Terminal handling fee", "4", "600.00", "2,400.00"],
+  ],
+};
 
-function pdfText(size, x, y, value) {
-  return `BT /F1 ${size} Tf ${x} ${y} Td (${pdfEscape(value)}) Tj ET`;
-}
+const INVOICE_PDF_A_IDENTITY = INVOICE_PDF_IDENTITY;
 
-export function invoicePdf() {
-  const identity = INVOICE_PDF_IDENTITY;
+/** The fixture PDF for one identity. Both invoices are built the same way. */
+export function invoicePdfFor(identity) {
   const rows = identity.lines.map((row, index) => {
     const y = 620 - index * 24;
     return [
@@ -62,7 +80,7 @@ export function invoicePdf() {
     pdfText(12, 420, 520, "Total due"),
     pdfText(12, 500, 520, `${identity.currency} ${identity.total}`),
     pdfText(9, 60, 480, `Purchase order ${identity.purchaseOrder}`),
-    pdfText(9, 60, 464, "Remit to Apex Industrial Supply Co., Chicago IL"),
+    pdfText(9, 60, 464, identity.remit),
   ].join("\n");
 
   const objects = [
@@ -85,6 +103,25 @@ export function invoicePdf() {
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return pdf;
 }
+
+/** The invoice on the fixture document A (INV-2025-8841). */
+export function invoicePdf() {
+  return invoicePdfFor(INVOICE_PDF_A_IDENTITY);
+}
+
+/** The invoice on the fixture document B (INV-1072) — a distinguishable document. */
+export function invoicePdfB() {
+  return invoicePdfFor(INVOICE_PDF_B_IDENTITY);
+}
+
+function pdfEscape(text) {
+  return String(text).replace(/([()\\])/g, "\\$1");
+}
+
+function pdfText(size, x, y, value) {
+  return `BT /F1 ${size} Tf ${x} ${y} Td (${pdfEscape(value)}) Tj ET`;
+}
+
 
 
 const invoicesApex = [

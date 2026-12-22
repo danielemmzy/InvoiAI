@@ -99,12 +99,22 @@ async function seedAttempt(page: Page, options: { ageMs: number; reference?: str
 type PostPlan = {
   /** How the POST answers. */
   answer: "lose-answer" | "accept" | "accept-committed-then-lose" | "header-only";
+  /** A receipt the workspace already holds, for a seeded attempt with no POST in this run. */
+  seeded?: { reference: string; externalId: string };
   /** What the receipt read returns after the attempt. */
-  readback: "empty" | "stored" | "stored-header-only" | "fails";
+  readback: "empty" | "stored" | "stored-header-only" | "fails"
+    | "wrong-order" | "wrong-workspace" | "no-external-id" | "malformed-quantity" | "duplicate-lines" | "over-quantity";
 };
 
 async function mockReplaySurface(page: Page, plan: PostPlan) {
-  const state = { posts: [] as Array<Record<string, unknown>>, reads: 0, stored: false, storedNumber: "" };
+  const state = {
+    posts: [] as Array<Record<string, unknown>>,
+    reads: 0,
+    stored: false,
+    storedNumber: "",
+    // The idempotency key of the stored receipt, as the backend keeps it.
+    storedExternal: "",
+  };
 
   await page.route("**/api/bff/**", async (route: Route) => {
     const request = route.request();
@@ -135,24 +145,93 @@ async function mockReplaySurface(page: Page, plan: PostPlan) {
         // Admitted, then the answer never reaches the browser.
         state.stored = true;
         state.storedNumber = String(body.receipt_number ?? "");
+        state.storedExternal = String(body.external_id ?? "");
         await route.abort("failed");
         return;
       }
       state.stored = true;
       state.storedNumber = String(body.receipt_number ?? "");
+      state.storedExternal = String(body.external_id ?? "");
       if (plan.answer === "header-only") {
         return json(200, { id: "grn-header", receipt_number: state.storedNumber, status: "confirmed" });
       }
-      return json(200, { id: "grn-new", receipt_number: state.storedNumber, status: "confirmed", purchase_order_id: PO_ID, lines: [receiptLine] });
+      return json(200, {
+        id: "grn-new",
+        receipt_number: state.storedNumber,
+        status: "confirmed",
+        purchase_order_id: PO_ID,
+        org_id: workspace,
+        external_id: state.storedExternal,
+        lines: [receiptLine],
+      });
     }
     if (path.includes("/ap/matching/receipts/")) {
       state.reads += 1;
       if (plan.readback === "fails") return json(500, { detail: "Receipt register unavailable" });
+      if (plan.seeded && !state.stored) {
+        // The workspace already holds this seeded attempt's receipt, with its own identity.
+        state.storedNumber = plan.seeded.reference;
+        state.storedExternal = plan.seeded.externalId;
+        state.stored = true;
+      }
       if (plan.readback === "empty" || !state.stored) return json(200, []);
       if (plan.readback === "stored-header-only") {
-        return json(200, [{ id: "grn-header", receipt_number: state.storedNumber, purchase_order_id: PO_ID, status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [] }]);
+        return json(200, [{
+          id: "grn-header", receipt_number: state.storedNumber, purchase_order_id: PO_ID, org_id: workspace,
+          external_id: state.storedExternal, status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [],
+        }]);
       }
-      return json(200, [{ id: "grn-stored", receipt_number: state.storedNumber, purchase_order_id: PO_ID, status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [receiptLine] }]);
+      if (plan.readback === "wrong-order") {
+        // The same reference and lines on another purchase order: a different receipt.
+        return json(200, [{
+          id: "grn-other-order", receipt_number: state.storedNumber, purchase_order_id: "po-other", org_id: workspace,
+          external_id: state.storedExternal, status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [receiptLine],
+        }]);
+      }
+      if (plan.readback === "wrong-workspace") {
+        return json(200, [{
+          id: "grn-other-ws", receipt_number: state.storedNumber, purchase_order_id: PO_ID, org_id: otherWorkspace,
+          external_id: state.storedExternal, status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [receiptLine],
+        }]);
+      }
+      if (plan.readback === "no-external-id") {
+        // The answer omits the submission identity. The contract exposes it, so its
+        // absence is not evidence that this attempt created the receipt.
+        return json(200, [{
+          id: "grn-no-external", receipt_number: state.storedNumber, purchase_order_id: PO_ID, org_id: workspace,
+          status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [receiptLine],
+        }]);
+      }
+      if (plan.readback === "malformed-quantity") {
+        return json(200, [{
+          id: "grn-malformed", receipt_number: state.storedNumber, purchase_order_id: PO_ID, org_id: workspace,
+          external_id: state.storedExternal, status: "confirmed", received_at: "2026-11-05T12:00:00Z",
+          lines: [{ ...receiptLine, quantity_received: "not-a-number" }],
+        }]);
+      }
+      if (plan.readback === "duplicate-lines") {
+        return json(200, [{
+          id: "grn-duplicate", receipt_number: state.storedNumber, purchase_order_id: PO_ID, org_id: workspace,
+          external_id: state.storedExternal, status: "confirmed", received_at: "2026-11-05T12:00:00Z",
+          lines: [
+            { ...receiptLine, id: "rline-a", quantity_received: 5 },
+            { ...receiptLine, id: "rline-b", quantity_received: 5 },
+          ],
+        }]);
+      }
+      if (plan.readback === "over-quantity") {
+        return json(200, [{
+          id: "grn-over", receipt_number: state.storedNumber, purchase_order_id: PO_ID, org_id: workspace,
+          external_id: state.storedExternal, status: "confirmed", received_at: "2026-11-05T12:00:00Z",
+          lines: [{ ...receiptLine, quantity_received: 14 }],
+        }]);
+      }
+      // The stored receipt carries the identity the org-scoped read returns: the
+      // attempt's reference *and* its idempotency key, in this workspace and order.
+      return json(200, [{
+        id: "grn-stored", receipt_number: state.storedNumber, purchase_order_id: PO_ID, org_id: workspace,
+        external_id: state.storedExternal, status: "confirmed", received_at: "2026-11-05T12:00:00Z", lines: [receiptLine],
+      }]);
     }
     if (/\/purchase-orders\/[^/]+$/.test(path)) return json(200, purchaseOrder);
     return json(200, []);
@@ -181,7 +260,7 @@ test("a lost answer sends nothing further and never offers a second mutation", a
   expect(state.posts).toHaveLength(1);
 
   // Read the register as many times as the user likes: no replay control appears.
-  await dialog.getByRole("button", { name: /Check receipt status/i }).click();
+  await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
   await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
   await dialog.getByRole("button", { name: /Check again/i }).click();
   await expect.poll(() => state.reads).toBeGreaterThan(1);
@@ -218,7 +297,7 @@ test("a lost answer that was admitted is reconciled from the read, never re-sent
   await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
 
   await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /Check receipt status/i }).click();
+  await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
 
   await expect(page.getByText(/Goods receipt .* recorded/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(dialog.getByRole("button", { name: /Record again/i })).toHaveCount(0);
@@ -268,7 +347,7 @@ test("a failed readback leaves the attempt unresolved and never re-sends", async
   await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
 
   await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /Check receipt status/i }).click();
+  await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
   // The register cannot be read, so the page reports that rather than guessing.
   await expect(page.getByText(/could not be read back|register could not be read|Unable to load purchase order/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
@@ -369,4 +448,113 @@ test("a first receipt on an order with no attempt is still allowed", async ({ pa
   expect(state.posts).toHaveLength(1);
   const stored = await page.evaluate((key) => localStorage.getItem(key), STORE_KEY);
   expect(stored === null || !stored.includes(PO_ID)).toBe(true);
+});
+
+/* ── Adversarial reconciliation ──────────────────────────────────────────────
+ * Kevin's finding: malformed quantities bypassed the rejection comparisons and a
+ * receipt that merely resembled the submission cleared an unresolved attempt. Each
+ * case below counts the outgoing financial mutations and requires the attempt to stay
+ * held unless the workspace returns *this* submission's receipt, exactly.
+ */
+
+test("a receipt for another purchase order never resolves the attempt", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "wrong-order" });
+  const dialog = await openForm(page);
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
+  await expect(page.getByText(/different purchase order/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
+});
+
+test("a receipt belonging to another workspace never resolves the attempt", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "wrong-workspace" });
+  const dialog = await openForm(page);
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
+  await expect(page.getByText(/different workspace/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
+});
+
+test("a receipt without the submission identity never resolves the attempt", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "no-external-id" });
+  const dialog = await openForm(page);
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
+  await expect(page.getByText(/submission identity/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
+});
+
+test("a malformed stored quantity never resolves the attempt", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "malformed-quantity" });
+  const dialog = await openForm(page);
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
+  await expect(page.getByText(/not a usable number/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
+});
+
+test("a stored receipt that splits one line into two never resolves the attempt", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "duplicate-lines" });
+  const dialog = await openForm(page);
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
+  await expect(page.getByText(/more than once/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Goods receipt .* recorded/i)).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
+});
+
+test("a stored receipt with more units than submitted never resolves the attempt", async ({ page }) => {
+  await signIn(page);
+  const state = await mockReplaySurface(page, { answer: "accept", readback: "over-quantity" });
+  const dialog = await openForm(page);
+  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+
+  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
+  await expect(page.getByText(/different quantities/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
+  expect(state.posts).toHaveLength(1);
+});
+
+test("editing the form while the attempt is unresolved does not change what reconciles it", async ({ page }) => {
+  await signIn(page);
+  // The stored submission asked for 10 units. The readback holds 14: a receipt that
+  // merely resembles the submission. Reconciling must compare against the remembered
+  // submission, not against whatever the form now holds.
+  const state = await mockReplaySurface(page, {
+    answer: "accept",
+    readback: "over-quantity",
+    seeded: { reference: "GRN-2026-SEED0001", externalId: `grn-${PO_ID}-SEED0001` },
+  });
+  await seedAttempt(page, { ageMs: 60_000, quantity: 10 });
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
+
+  // The page offers a read, never a second submission.
+  await expect(page.getByRole("button", { name: /^Record receipt$/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /Check receipt status/i }).first().click();
+  await expect(page.getByText(/different quantities/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
+  await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible();
+  expect(state.posts).toHaveLength(0);
 });

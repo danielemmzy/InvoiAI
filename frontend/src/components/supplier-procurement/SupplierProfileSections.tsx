@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { APInvoiceRow, VendorCredit, VendorDetail, VendorStatement } from "@/api/ap";
+import { formatAmountSummary, summariseAmounts } from "@/lib/supplierLedger";
 import { Icon, fmtDate, money, statusTone, titleCase } from "./ui";
 
 export interface SupplierProfileModel {
@@ -28,6 +29,11 @@ export interface SupplierProfileModel {
   isBlocked: boolean;
   invoices: APInvoiceRow[];
   credits: VendorCredit[];
+  /** State of the credits read: a failure must not look like "no credits". */
+  creditsLoading?: boolean;
+  creditsError?: string | null;
+  /** Why the invoice list on screen is not the whole ledger, when it is not. */
+  invoicesNote?: string | null;
   onEdit: () => void;
   canManage: boolean;
   onRecordCredit: () => void;
@@ -576,8 +582,27 @@ export function SupplierPopulatedLayout({ model, invoiceCount }: { model: Suppli
 /* ── Credits section (e2e + legacy credit screens) ────────────────────── */
 export function CreditsSection({ model }: { model: SupplierProfileModel }) {
   const credits = model.credits;
+  // A credits read that failed is not a supplier with no credits. The section stays
+  // on screen and says the ledger could not be read.
+  if (model.creditsError) {
+    return (
+      <section className="bg-white border border-[#DCE3F7] rounded-xl shadow-[0_1px_2px_rgba(16,21,45,0.06)] overflow-hidden" aria-label="Supplier credits">
+        <div className="px-6 py-4 border-b border-[#DCE3F7]"><h2 className="sp-title-md text-[#151A32]">Supplier Credits</h2></div>
+        <p role="alert" className="px-6 py-4 sp-body-md text-[#B4232F]">The supplier credits for this workspace could not be read, so no credit balance is shown. This is not a confirmation that the supplier has no credits — {model.creditsError}</p>
+      </section>
+    );
+  }
+  if (model.creditsLoading && !credits.length) {
+    return (
+      <section className="bg-white border border-[#DCE3F7] rounded-xl shadow-[0_1px_2px_rgba(16,21,45,0.06)] overflow-hidden" aria-label="Supplier credits">
+        <div className="px-6 py-4 border-b border-[#DCE3F7]"><h2 className="sp-title-md text-[#151A32]">Supplier Credits</h2></div>
+        <p role="status" className="px-6 py-4 sp-body-md text-[#5D6886]">Loading supplier credits…</p>
+      </section>
+    );
+  }
   if (!credits.length) return null;
   const openCredits = credits.filter((c) => ["open", "partially_applied"].includes(c.status));
+  const openRemaining = summariseAmounts(openCredits, (c) => c.remaining_amount, (c) => c.currency);
   return (
     <section className="bg-white border border-[#DCE3F7] rounded-xl shadow-[0_1px_2px_rgba(16,21,45,0.06)] overflow-hidden" aria-label="Supplier credits">
       <div className="px-6 py-4 flex items-center justify-between border-b border-[#DCE3F7]">
@@ -632,7 +657,10 @@ export function CreditsSection({ model }: { model: SupplierProfileModel }) {
       </div>
       {openCredits.length > 0 && (
         <div className="px-6 py-3 bg-[#F7F9FF] border-t border-[#DCE3F7] sp-body-sm text-[#5D6886]">
-          {openCredits.length} active credit memo{openCredits.length === 1 ? "" : "s"} · available {money(openCredits.reduce((sum, c) => sum + Number(c.remaining_amount || 0), 0), model.currency)}
+          {openCredits.length} active credit memo{openCredits.length === 1 ? "" : "s"} · available {formatAmountSummary(openRemaining, (total, currency) => money(total, currency), { unknownLabel: "amount not returned" })}
+          {openRemaining.mixedCurrencies ? " · each currency is shown separately and is never added together" : ""}
+          {openRemaining.unpriced ? ` · ${openRemaining.unpriced} credit memo${openRemaining.unpriced === 1 ? "" : "s"} without a returned balance` : ""}
+          {openRemaining.unknownCurrency ? ` · ${openRemaining.unknownCurrency} without a currency` : ""}
         </div>
       )}
     </section>
@@ -691,7 +719,7 @@ export function SupplierHistoryLayout({ model, invoices, loading, error, onRetry
       <section aria-label="Supplier Financial Summary" className="grid grid-cols-4 gap-4">
         <SummaryCard label="Total Spend (YTD)" value={money(statement.total_purchases, model.currency)} sub={`${invoices.length || recent.length} invoices processed`} />
         <SummaryCard label="Open Balance" value={money(statement.total_balance, model.currency)} sub={`${statement.open_invoices} open invoices`} />
-        <SummaryCard label="Overdue Amount" value={money(overdue.reduce((s, i) => s + Number(i.amount || 0), 0), model.currency)} sub={`${overdue.length} invoice${overdue.length === 1 ? "" : "s"} past due`} tone="danger" />
+        <SummaryCard label="Overdue Amount" value={formatAmountSummary(summariseAmounts(overdue, (i) => i.amount, (i) => i.currency), (total, currency) => money(total, currency), { unknownLabel: "Amount not returned" })} sub={`${overdue.length} invoice${overdue.length === 1 ? "" : "s"} past due`} tone="danger" />
         <SummaryCard label="Match Exceptions" value={String(exceptions.length)} sub="Requires PO/Receipt review" tone="warning" />
       </section>
 
@@ -717,6 +745,9 @@ export function SupplierHistoryLayout({ model, invoices, loading, error, onRetry
         </div>
         <span className="sp-body-sm text-[#5D6886]">Last 12 Months</span>
       </div>
+      {model.invoicesNote && (
+        <p role="status" className="sp-body-sm text-[#8A5A00] bg-[#FFF8E8] border border-[#8A5A00]/20 rounded-lg px-3 py-2">{model.invoicesNote}</p>
+      )}
 
       <div className="bg-white rounded-xl border border-[#DCE3F7] shadow-[0_1px_2px_rgba(0,0,0,0.05)] overflow-hidden">
         {loading ? (

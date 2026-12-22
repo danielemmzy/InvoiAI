@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { apApi } from "@/api/ap";
 import type { MatchingReceipt } from "@/api/ap";
@@ -9,13 +9,13 @@ import { usePurchaseOrder, usePurchaseOrderReceipts } from "@/hooks/useApprovals
 import { useAppStore } from "@/store/useAppStore";
 import {
   activeReceipts,
-  assessCreatedReceipt,
-  findReceiptByReference,
   describeReceiptAttemptAge,
+  findReceiptByReference,
   isReceiptVoided,
   poStatusMeta,
   receiptUnits,
   receiptValue,
+  reconcileReceiptAttempt,
 } from "@/lib/goodsReceipts";
 import { clearReceiptAttempt } from "@/lib/receiptAttemptStore";
 import { useReceiptAttempt } from "@/hooks/useReceiptAttempt";
@@ -100,50 +100,64 @@ function PurchaseOrderDetailInner() {
   // order's receipts are read, the stored attempt is resolved from that
   // authoritative read rather than replayed. State is only written from the
   // async reconciliation, never synchronously on mount.
+  // State writes are idempotent: a reconciliation that reaches the same answer twice
+  // must not produce a new state object, because the effect below re-runs whenever the
+  // receipts read returns a new array and a fresh object on every run would loop.
+  const markCheck = useCallback((id: string, check: "checking" | "absent" | "unavailable") => {
+    setAttemptCheckState((prev) => (prev && prev.id === id && prev.check === check ? prev : { id, check }));
+  }, []);
+  const markDetail = useCallback((detail: string | null) => {
+    setAttemptDetail((prev) => (prev === detail ? prev : detail));
+  }, []);
+
+  // `refetch` is stable in react-query, so the callback no longer closes over the query
+  // result object — which changed identity on every render and re-armed the effect.
+  const refetchReceipts = receiptsQuery.refetch;
+
   const reconcileAttempt = useCallback(async (): Promise<"found" | "absent" | "unavailable"> => {
     if (!attempt) return "absent";
-    setAttemptCheckState({ id: attempt.id, check: "checking" });
+    markCheck(attempt.id, "checking");
     try {
       const stored = await apApi.listMatchingReceipts(attempt.purchaseOrderId);
-      const match = findReceiptByReference(stored, attempt.reference);
-      if (match) {
-        // A receipt that carries this reference is not yet a recorded delivery: the
-        // same completeness rule the form applies decides it here too, so a header
-        // without its lines stays unresolved instead of becoming a success banner.
-        const submitted = (attempt.request as { lines?: Array<{ purchase_order_line_id?: string | null; quantity_received?: unknown }> })?.lines;
-        const verdict = assessCreatedReceipt(match as unknown as { id?: unknown; lines?: unknown }, submitted);
-        if (!verdict.authoritative) {
-          setAttemptCheckState({ id: attempt.id, check: "absent" });
-          setAttemptDetail(verdict.detail ?? null);
-          return "absent";
-        }
+      // The same reconciliation authority the form uses, on the stored attempt's own
+      // immutable identity and lines: a header without its lines, another receipt on the
+      // same order, or a malformed quantity stays unresolved instead of becoming a
+      // success banner.
+      const verdict = reconcileReceiptAttempt({ attempt, receipts: stored });
+      if (verdict.resolved && verdict.receipt) {
         if (workspaceId) clearReceiptAttempt(workspaceId, attempt.purchaseOrderId, attempt.id);
-        setAttemptDetail(null);
-        setSuccessInfo({ grn: match.receipt_number || attempt.reference, po: attempt.purchaseOrderId });
-        void receiptsQuery.refetch();
+        markDetail(null);
+        setSuccessInfo({ grn: verdict.receipt.receipt_number || attempt.reference, po: attempt.purchaseOrderId });
+        void refetchReceipts();
         return "found";
       }
-      setAttemptCheckState({ id: attempt.id, check: "absent" });
+      markCheck(attempt.id, "absent");
+      markDetail(verdict.detail ?? null);
       return "absent";
     } catch {
-      setAttemptCheckState({ id: attempt.id, check: "unavailable" });
+      markCheck(attempt.id, "unavailable");
       return "unavailable";
     }
-  }, [attempt, workspaceId, receiptsQuery]);
+  }, [attempt, workspaceId, markCheck, markDetail, refetchReceipts]);
+
+  // The effect reads the latest reconciliation through a ref, so its dependencies stay
+  // the two things that actually matter: the stored attempt and the receipts read.
+  const reconcileRef = useRef(reconcileAttempt);
+  useEffect(() => { reconcileRef.current = reconcileAttempt; }, [reconcileAttempt]);
 
   useEffect(() => {
     if (!attempt || !receiptsQuery.isSuccess) return;
     const stored = findReceiptByReference(receipts, attempt.reference);
     if (!stored) return;
-    // The workspace already holds this receipt: resolve it and stop showing it as
-    // unresolved. The read is scheduled off the effect body so the effect never
-    // writes state synchronously on mount.
+    // The workspace lists a receipt under this reference: verify it is *this* attempt's
+    // receipt and then resolve it. The read is scheduled off the effect body so the
+    // effect never writes state synchronously on mount.
     let active = true;
     Promise.resolve()
-      .then(() => (active ? reconcileAttempt() : undefined))
+      .then(() => (active ? reconcileRef.current() : undefined))
       .catch(() => {});
     return () => { active = false; };
-  }, [attempt, receipts, receiptsQuery.isSuccess, reconcileAttempt]);
+  }, [attempt, receipts, receiptsQuery.isSuccess]);
 
   const canRecord = !(access.isLoading || access.isError) && access.canManage;
 
@@ -213,9 +227,9 @@ function PurchaseOrderDetailInner() {
         </p>
         {attemptCheck === "absent" && (
           <p className="sp-body-sm text-[#5D6886]">
-            {attemptDetail
-              ? `${attemptDetail} This is not a recorded delivery, so the attempt stays open and is not re-sent from here.`
-              : "No receipt with this reference is listed, but an empty read is not proof that nothing was admitted. The attempt stays open and is not re-sent from here."}
+            {attemptDetail ? `${attemptDetail} ` : ""}
+            No receipt with this reference was confirmed as the receipt of this attempt. An empty read is
+            not proof that nothing was admitted, and the attempt stays open and is not re-sent from here.
           </p>
         )}
         {attemptCheck === "unavailable" && (

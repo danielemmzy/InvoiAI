@@ -12,25 +12,22 @@
  * those are published, so those cells state the gap instead of inventing a
  * number. Retry, manual capture and the AP hand-off are the real mutations.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { apApi, apAutomationApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import {
-  classifyHandoffError,
   countOutcomes,
   handoffQueue,
   handoffSummary,
-  interpretPrepareResponse,
-  outcomeFromAdmission,
   pendingOutcomes,
   readPendingHandoffs,
-  reconcileApAdmission,
+  reconcilePendingHandoffs,
   retryTargetId,
+  runHandoff,
   uncertainIds,
-  writePendingHandoffs,
   type HandoffOutcome,
 } from "@/lib/batchHandoff";
 import { getErrorMessage } from "@/api/client";
@@ -125,17 +122,21 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   const [outcomes, setOutcomes] = useState<Record<string, HandoffOutcome>>(() => pendingOutcomes(workspaceId));
 
   // Read-only reconciliation of those held attempts: ask the authoritative status once. No prepare
-  // call is repeated, and nothing is promoted to success without the AP fields saying so.
+  // call is repeated, nothing is promoted to success without the AP fields saying so, and a
+  // marker is cleared only by an authoritative answer.
   useEffect(() => {
     const held = readPendingHandoffs(workspaceId);
     if (held.length === 0) return;
     let cancelled = false;
     void (async () => {
-      for (const id of held) {
-        const outcome = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
-        if (cancelled) return;
-        setOutcomes((current) => ({ ...current, [id]: outcome }));
-      }
+      const result = await reconcilePendingHandoffs({
+        workspaceId: workspaceId ?? "",
+        readStatus: (id) => apApi.getStatus(id),
+        documentIds: held,
+        isWorkspaceCurrent: () => !cancelled,
+        onOutcome: (id, outcome) => setOutcomes((current) => ({ ...current, [id]: outcome })),
+      });
+      if (cancelled || result.crossWorkspace) return;
     })();
     return () => {
       cancelled = true;
@@ -173,16 +174,6 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
   const readFailures = rows.filter((row) => row.state === "error");
   const failed = rows.filter((row) => row.state === "failed");
   const ready = rows.filter((row) => row.state === "parsed");
-  // Only genuinely unresolved attempts are persisted; a resolved outcome needs no
-  // marker. Attempts dispatched in this run are included from the moment they leave,
-  // not once they come back uncertain.
-  const dispatched = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    const readyIds = ready.map((row) => row.id);
-    const held = new Set(uncertainIds(readyIds, outcomes));
-    for (const id of dispatched.current) if (readyIds.includes(id)) held.add(id);
-    writePendingHandoffs(workspaceId, [...held]);
-  }, [workspaceId, outcomes, ready]);
   const active = rows.filter((row) => row.state === "queued" || row.state === "extracting");
   const pending = rows.filter((row) => row.state === "loading").length;
   const focused = rows.find((row) => row.id === focusedId) || failed[0] || rows[0];
@@ -230,50 +221,29 @@ export default function BatchDiagnosticsView({ ids, batchName, focusedId }: { id
     mutationFn: async () => {
       const pendingIds = handoffQueue(ready.map((row) => row.id), outcomes);
       const next: Record<string, HandoffOutcome> = { ...outcomes };
-      const needsReadback: string[] = [];
-      // Every attempt identity is recorded before the first request is dispatched: a
-      // reload during the run must not forget a document that may already be queued.
-      for (const id of pendingIds) dispatched.current.add(id);
-      writePendingHandoffs(workspaceId, [...dispatched.current]);
-      for (const id of pendingIds) {
-        try {
-          // A 202 is not an admission: the body says whether anything was queued.
-          const verdict = interpretPrepareResponse(await apAutomationApi.prepare(id));
-          if (verdict === "confirmed" || verdict === "queued") {
-            next[id] = verdict;
-            dispatched.current.delete(id);
-          } else {
-            // "needs_readback" (nothing queued) and "unknown" (a body we do not understand) are both
-            // settled only by the authoritative status read.
-            next[id] = "uncertain";
-            needsReadback.push(id);
-          }
-        } catch (error: unknown) {
-          const outcome = classifyHandoffError(error);
+      // One lifecycle: each attempt is recorded before it is dispatched, a refused
+      // storage write refuses the dispatch, and only an authoritative answer clears a
+      // marker. Markers for other documents are never touched.
+      const result = await runHandoff(pendingIds, {
+        workspaceId: workspaceId ?? "",
+        prepare: (id) => apAutomationApi.prepare(id),
+        readStatus: (id) => apApi.getStatus(id),
+        isWorkspaceCurrent: () => useAppStore.getState().activeWorkspace?.id === workspaceId,
+        onOutcome: (id, outcome) => {
           next[id] = outcome;
-          // A dropped answer may still have been applied: ask the server what it now holds.
-          if (outcome === "uncertain") needsReadback.push(id);
-          else dispatched.current.delete(id);
-        }
-        setOutcomes({ ...next });
-      }
-
-      // Authoritative readback before any retry. A successful read is not proof of admission: the
-      // AP fields decide, and a read that settles neither question leaves the document held.
-      for (const id of needsReadback) {
-        next[id] = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
-        // Only an authoritative answer releases the marker; an uncertain read keeps it.
-        if (next[id] !== "uncertain") dispatched.current.delete(id);
-        setOutcomes({ ...next });
-      }
-      writePendingHandoffs(workspaceId, [...dispatched.current]);
-
-      return next;
+          setOutcomes({ ...next });
+        },
+      });
+      Object.assign(next, result.outcomes);
+      return { next, result };
     },
-    onSuccess: (next) => {
+    onSuccess: ({ next, result }) => {
       const { success, problem } = handoffSummary(countOutcomes(ready.map((row) => row.id), next));
       if (success) toast.success(success);
       if (problem) toast.error(problem);
+      if (result.notDispatched.length) {
+        toast.error(`${result.notDispatched.length} document${result.notDispatched.length === 1 ? "" : "s"} were not handed off: this browser could not record the attempt, so nothing was sent. Allow site storage and try again.`);
+      }
       void cache.invalidateQueries({ queryKey: ["document-intelligence", workspaceId] });
       void cache.invalidateQueries({ queryKey: ["ap-status", workspaceId] });
     },

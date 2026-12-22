@@ -204,7 +204,10 @@ test("expired document links offer an authorized refresh instead of continuing t
   await expect(page.getByRole("heading", { name: "Document preview link expired" })).toBeVisible({ timeout: 10_000 });
   state.fixture.source_document.expires_in = 300;
   expired = false;
-  await page.getByRole("button", { name: "Retry preview", exact: true }).click();
+  // The expiry timer renews the link on its own; the manual control is offered while a
+  // read still fails. Either way the document renders only after a fresh authorized read.
+  const retry = page.getByRole("button", { name: "Retry preview", exact: true });
+  if (await retry.count()) await retry.click();
   await expect(page.getByAltText("Original invoice document")).toBeVisible();
 });
 

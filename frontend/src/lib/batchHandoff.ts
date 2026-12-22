@@ -250,33 +250,160 @@ export function handoffSummary(counts: HandoffCounts): {
   return { success, problem: parts.length ? `${parts.join("; ")}.` : null };
 }
 
-/**
- * Reconciliation markers for hand-offs whose answer never arrived.
+/* ══════════════════════════════════════════════════════════════════════════════
+ * The one hand-off lifecycle
+ * ══════════════════════════════════════════════════════════════════════════════
  *
- * This is not a financial record and decides nothing: it only keeps the *identity* of a document
- * whose attempt is unresolved across a reload or a navigation, so the console keeps blocking that
- * retry and can reconcile it read-only. Only the authoritative AP status read moves a document out
- * of this set — the marker says nothing about what the server did.
+ * Kevin's Batch 2 findings on AP hand-off persistence, closed here:
  *
- * Keys are workspace-scoped so switching workspace cannot carry a marker across tenants.
+ *   1. the attempt is recorded *before* prepare is dispatched, so a reload, a
+ *      navigation or a workspace switch while the request is in flight cannot lose
+ *      the fact that an operation may already have reached the server;
+ *   2. a storage write that fails refuses the dispatch — an attempt that cannot be
+ *      remembered is not sent, because its recovery could not be guaranteed;
+ *   3. a marker is only ever added or resolved one document at a time. Writing the
+ *      pending set from whatever happens to be on screen silently discarded another
+ *      batch's unresolved hand-off; the store now preserves every other marker;
+ *   4. only an authoritative answer clears a marker: confirmed, queued, a documented
+ *      refusal, or a status read that proves non-admission *after* the request could
+ *      still have been committing;
+ *   5. a late answer for workspace A never touches workspace B's state.
+ *
+ * The record is continuity, not a financial record: it says "an attempt exists",
+ * never what the server did with it.
  */
-const PENDING_PREFIX = "invoiai.handoff.pending:";
 
-export function readPendingHandoffs(workspaceId: string | null | undefined): string[] {
-  if (!workspaceId || typeof window === "undefined") return [];
+/** One recorded, unresolved attempt. `startedAt` is when the request was dispatched. */
+export interface PendingRecord {
+  documentId: string;
+  startedAt: number;
+}
+
+/**
+ * Storage port for pending attempts. `write` returns `false` when the browser refuses
+ * storage (private mode, quota, blocked cookies), so the caller refuses to dispatch
+ * rather than promise a recovery it cannot give.
+ */
+export interface HandoffStore {
+  read(workspaceId: string): PendingRecord[];
+  write(workspaceId: string, records: readonly PendingRecord[]): boolean;
+}
+
+const PENDING_KEY_PREFIX = "invoiai.handoff.pending:";
+
+function storage(): Storage | null {
+  if (typeof window === "undefined") return null;
   try {
-    const raw = window.sessionStorage.getItem(`${PENDING_PREFIX}${workspaceId}`);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+    return window.sessionStorage ?? null;
   } catch {
-    return [];
+    return null;
   }
 }
 
 /**
- * The held outcomes a surface should start with, read straight from the markers. Used as a lazy
- * `useState` initialiser so mounting does not need a synchronous state write inside an effect.
+ * Normalises a stored payload. The current format is `[{documentId, startedAt}]`; the
+ * earlier array-of-ids format is still understood, so an upgrade never silently drops
+ * an unresolved attempt.
+ */
+function parseRecords(raw: string | null): PendingRecord[] {
+  if (!raw) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const records: PendingRecord[] = [];
+  for (const entry of parsed) {
+    if (typeof entry === "string") records.push({ documentId: entry, startedAt: 0 });
+    else if (entry && typeof entry === "object") {
+      const record = entry as Partial<PendingRecord>;
+      if (typeof record.documentId === "string" && record.documentId) {
+        records.push({
+          documentId: record.documentId,
+          startedAt: typeof record.startedAt === "number" && Number.isFinite(record.startedAt) ? record.startedAt : 0,
+        });
+      }
+    }
+  }
+  return records;
+}
+
+/** Session-backed store, workspace scoped so a marker cannot cross tenants. */
+export const sessionHandoffStore: HandoffStore = {
+  read(workspaceId) {
+    if (!workspaceId) return [];
+    const box = storage();
+    if (!box) return [];
+    try {
+      return parseRecords(box.getItem(PENDING_KEY_PREFIX + workspaceId));
+    } catch {
+      return [];
+    }
+  },
+  write(workspaceId, records) {
+    if (!workspaceId) return false;
+    const box = storage();
+    if (!box) return false;
+    try {
+      const key = PENDING_KEY_PREFIX + workspaceId;
+      const unique = new Map<string, PendingRecord>();
+      for (const record of records) {
+        if (!record || typeof record.documentId !== "string" || !record.documentId) continue;
+        const previous = unique.get(record.documentId);
+        // Keep the earliest dispatch time: the settle window is about the original request.
+        unique.set(
+          record.documentId,
+          previous && previous.startedAt <= record.startedAt ? previous : record,
+        );
+      }
+      if (unique.size === 0) box.removeItem(key);
+      else box.setItem(key, JSON.stringify([...unique.values()]));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+};
+
+/** The unresolved hand-off identities recorded for this workspace. */
+export function readPendingHandoffs(workspaceId: string | null | undefined): string[] {
+  if (!workspaceId) return [];
+  return sessionHandoffStore.read(workspaceId).map((record) => record.documentId);
+}
+
+/** Records one document's pending hand-off, preserving every other document's marker. */
+export function recordPendingHandoff(
+  workspaceId: string | null | undefined,
+  documentId: string,
+  startedAt: number = Date.now(),
+  store: HandoffStore = sessionHandoffStore,
+): boolean {
+  if (!workspaceId || !documentId) return false;
+  const existing = store.read(workspaceId);
+  const next = existing.some((record) => record.documentId === documentId)
+    ? existing
+    : [...existing, { documentId, startedAt }];
+  return store.write(workspaceId, next);
+}
+
+/** Clears one document's marker after an authoritative answer; nothing else is touched. */
+export function resolvePendingHandoff(
+  workspaceId: string | null | undefined,
+  documentId: string,
+  store: HandoffStore = sessionHandoffStore,
+): boolean {
+  if (!workspaceId || !documentId) return false;
+  const existing = store.read(workspaceId);
+  if (!existing.some((record) => record.documentId === documentId)) return true;
+  return store.write(workspaceId, existing.filter((record) => record.documentId !== documentId));
+}
+
+/**
+ * The held outcomes a surface should start with, read straight from the markers. Used as
+ * a lazy `useState` initialiser so mounting does not need a synchronous state write
+ * inside an effect.
  */
 export function pendingOutcomes(workspaceId: string | null | undefined): Record<string, HandoffOutcome> {
   const outcomes: Record<string, HandoffOutcome> = {};
@@ -284,16 +411,161 @@ export function pendingOutcomes(workspaceId: string | null | undefined): Record<
   return outcomes;
 }
 
-export function writePendingHandoffs(
-  workspaceId: string | null | undefined,
-  ids: readonly string[],
-): void {
-  if (!workspaceId || typeof window === "undefined") return;
-  try {
-    const key = `${PENDING_PREFIX}${workspaceId}`;
-    if (ids.length === 0) window.sessionStorage.removeItem(key);
-    else window.sessionStorage.setItem(key, JSON.stringify([...new Set(ids)]));
-  } catch {
-    // Storage is continuity only; the status readback stays authoritative without it.
+export interface HandoffRunDeps {
+  /** Workspace the attempts belong to. Captured once; never re-read mid-run. */
+  workspaceId: string;
+  prepare: (documentId: string) => Promise<unknown>;
+  readStatus: (documentId: string) => Promise<unknown>;
+  store?: HandoffStore;
+  /** Clock, injectable so the settle window is testable. */
+  now?: () => number;
+  /**
+   * How long after dispatch a "not admitted" read stays inconclusive. A request that may
+   * still be committing must not be called safe to replay.
+   */
+  settleWindowMs?: number;
+  /** False once the user switched workspace: late results must not reach the new workspace. */
+  isWorkspaceCurrent?: () => boolean;
+  /** Progressive reporting for the surface that started the run. */
+  onOutcome?: (documentId: string, outcome: HandoffOutcome) => void;
+}
+
+export interface HandoffRunResult {
+  outcomes: Record<string, HandoffOutcome>;
+  /** False when an attempt could not be recorded, or a marker could not be updated. */
+  storageReliable: boolean;
+  /**
+   * Documents that were *not* dispatched because the browser refused to record the
+   * attempt. Nothing was sent for them, so they stay retryable — the surface must say so.
+   */
+  notDispatched: string[];
+  /** True when the workspace changed mid-run and late results were not applied to the surface. */
+  crossWorkspace: boolean;
+}
+
+const DEFAULT_SETTLE_WINDOW_MS = 30_000;
+
+/**
+ * Resolves one dispatched attempt.
+ *
+ * `prepare` already answered (or threw): either that answer settles the document, or the
+ * authoritative read does. A `not_admitted` read only counts once the settle window has
+ * passed, because a request dispatched moments ago may still be applying.
+ */
+async function settleAttempt(
+  outcome: HandoffOutcome,
+  record: PendingRecord,
+  deps: { readStatus: (documentId: string) => Promise<unknown>; now: () => number; settleWindowMs: number },
+  /** The endpoint itself answered in full that it queued nothing. */
+  explicitNothingQueued = false,
+): Promise<HandoffOutcome> {
+  if (outcome === "confirmed" || outcome === "queued" || outcome === "refused") return outcome;
+  const check = await reconcileApAdmission(() => deps.readStatus(record.documentId));
+  const resolved = outcomeFromAdmission(check);
+  if (resolved !== "not_admitted") return resolved;
+  // When the endpoint answered in full that it queued nothing, a read that proves there
+  // is no AP record settles it: the document is not in the AP workflow.
+  if (explicitNothingQueued) return "not_admitted";
+  // Otherwise the request itself is unanswered and may still be committing, so
+  // non-admission only counts once it can no longer commit.
+  const settled = deps.now() - (record.startedAt || 0) >= deps.settleWindowMs;
+  return settled ? "not_admitted" : "uncertain";
+}
+
+function uniqueIds(ids: readonly string[]): string[] {
+  return [...new Set(ids.filter((id): id is string => typeof id === "string" && id.length > 0))];
+}
+
+/**
+ * Runs one hand-off attempt for every id, in order, recording each attempt before
+ * dispatching it. An id is dispatched at most once per run, so a run can never
+ * duplicate a hand-off, and a document whose attempt could not be recorded is not sent.
+ */
+export async function runHandoff(
+  documentIds: readonly string[],
+  deps: HandoffRunDeps,
+): Promise<HandoffRunResult> {
+  const store = deps.store ?? sessionHandoffStore;
+  const now = deps.now ?? (() => Date.now());
+  const settleWindowMs = deps.settleWindowMs ?? DEFAULT_SETTLE_WINDOW_MS;
+  const workspaceId = deps.workspaceId;
+  const outcomes: Record<string, HandoffOutcome> = {};
+  const notDispatched: string[] = [];
+  let storageReliable = true;
+  let crossWorkspace = false;
+
+  const current = () => (deps.isWorkspaceCurrent ? deps.isWorkspaceCurrent() : true);
+  const report = (documentId: string, outcome: HandoffOutcome) => {
+    outcomes[documentId] = outcome;
+    if (current()) deps.onOutcome?.(documentId, outcome);
+    else crossWorkspace = true;
+  };
+
+  for (const documentId of uniqueIds(documentIds)) {
+    // 1. Record before dispatch. A refused write refuses the dispatch: sending a
+    //    financial operation whose identity the browser could not keep would leave no
+    //    way to reconcile it after a reload.
+    const recorded = recordPendingHandoff(workspaceId, documentId, now(), store);
+    if (!recorded) {
+      storageReliable = false;
+      notDispatched.push(documentId);
+      continue;
+    }
+    const record = store.read(workspaceId).find((entry) => entry.documentId === documentId)
+      ?? { documentId, startedAt: now() };
+
+    let outcome: HandoffOutcome;
+    let explicitNothingQueued = false;
+    try {
+      const verdict = interpretPrepareResponse(await deps.prepare(documentId));
+      // `needs_readback` (nothing queued) and `unknown` (a body this build cannot read)
+      // are both unsettled: the authoritative read decides, and neither is success.
+      outcome = verdict === "confirmed" || verdict === "queued" ? verdict : "uncertain";
+      explicitNothingQueued = verdict === "needs_readback";
+    } catch (error: unknown) {
+      outcome = classifyHandoffError(error);
+    }
+
+    const settled = await settleAttempt(outcome, record, { readStatus: deps.readStatus, now, settleWindowMs }, explicitNothingQueued);
+    report(documentId, settled);
+    if (settled !== "uncertain") {
+      if (!resolvePendingHandoff(workspaceId, documentId, store)) storageReliable = false;
+    }
   }
+
+  return { outcomes, storageReliable, notDispatched, crossWorkspace };
+}
+
+/**
+ * Read-only reconciliation of attempts left unresolved by an earlier run (reload,
+ * navigation, workspace switch, crash). It never dispatches a request, so it cannot
+ * duplicate a hand-off, and it only clears a marker on an authoritative answer.
+ */
+export async function reconcilePendingHandoffs(
+  deps: Omit<HandoffRunDeps, "prepare"> & { documentIds?: readonly string[] },
+): Promise<HandoffRunResult> {
+  const store = deps.store ?? sessionHandoffStore;
+  const now = deps.now ?? (() => Date.now());
+  const settleWindowMs = deps.settleWindowMs ?? DEFAULT_SETTLE_WINDOW_MS;
+  const workspaceId = deps.workspaceId;
+  const outcomes: Record<string, HandoffOutcome> = {};
+  let storageReliable = true;
+  let crossWorkspace = false;
+
+  const current = () => (deps.isWorkspaceCurrent ? deps.isWorkspaceCurrent() : true);
+  const records = store.read(workspaceId);
+  const filter = deps.documentIds ? new Set(uniqueIds(deps.documentIds)) : null;
+
+  for (const record of records) {
+    if (filter && !filter.has(record.documentId)) continue;
+    const settled = await settleAttempt("uncertain", record, { readStatus: deps.readStatus, now, settleWindowMs });
+    outcomes[record.documentId] = settled;
+    if (settled !== "uncertain") {
+      if (!resolvePendingHandoff(workspaceId, record.documentId, store)) storageReliable = false;
+    }
+    if (current()) deps.onOutcome?.(record.documentId, settled);
+    else crossWorkspace = true;
+  }
+
+  return { outcomes, storageReliable, notDispatched: [], crossWorkspace };
 }

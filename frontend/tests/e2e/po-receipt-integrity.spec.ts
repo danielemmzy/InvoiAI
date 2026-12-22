@@ -18,6 +18,8 @@ type Receipt = {
   id: string;
   receipt_number: string;
   purchase_order_id?: string;
+  org_id?: string;
+  external_id?: string;
   status: string;
   received_at: string;
   lines: Array<{
@@ -162,6 +164,9 @@ async function mockPurchaseOrder(page: Page, mode: ReceiptMode, plan: SubmitPlan
         ...confirmedReceipt,
         id: `grn-${state.posts.length}`,
         receipt_number: String(body.receipt_number ?? "GRN-UNKNOWN"),
+        purchase_order_id: PO_ID,
+        org_id: workspace,
+        external_id: String(body.external_id ?? ""),
         status: "confirmed",
         lines: confirmedReceipt.lines,
       };
@@ -177,11 +182,15 @@ async function mockPurchaseOrder(page: Page, mode: ReceiptMode, plan: SubmitPlan
           // Echo what the attempt submitted: a stored receipt must show the quantities
           // that were sent, or the readback is not evidence of this delivery.
           const attempted = String(state.posts[0]?.receipt_number ?? "");
+          const attemptedExternal = String(state.posts[0]?.external_id ?? "");
           const sent = (state.posts[0]?.lines ?? []) as Array<Record<string, unknown>>;
           return json(200, [{
             ...confirmedReceipt,
             id: "grn-recovered",
             receipt_number: attempted,
+            purchase_order_id: PO_ID,
+            org_id: workspace,
+            external_id: attemptedExternal,
             lines: sent.map((line, index) => ({
               id: `rline-recovered-${index}`,
               purchase_order_line_id: String(line.purchase_order_line_id ?? ""),
