@@ -1,5 +1,7 @@
 {
   "label": "batch2",
+  "implementation": "b6070cfc021771bab391221d67dc8287ffbfb8e0",
+  "worktree_dirty": false,
   "base": "http://127.0.0.1:3100",
   "viewport": {
     "desktop": "1440x900@2",
@@ -154,7 +156,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": ""
+      "h1": "Active Batch Upload & OCR Ingestion"
     },
     {
       "slug": "batch-diagnostics",
@@ -169,7 +171,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": ""
+      "h1": "Batch Intake Telemetry & Parser Diagnostics"
     },
     {
       "slug": "intake-exceptions",
@@ -199,7 +201,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Loading document"
+      "h1": "Document Intelligence Workbench"
     },
     {
       "slug": "document-manual-keying",
@@ -214,7 +216,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": ""
+      "h1": "Manual Key-From-Image Extraction Workbench"
     },
     {
       "slug": "document-ap-processing",
@@ -229,7 +231,7 @@
       "legacy_shell": false,
       "rail_width": 230,
       "header_h": 65,
-      "h1": "Invoice"
+      "h1": "Apex Industrial Supply Co."
     },
     {
       "slug": "mobile-suppliers-directory",
@@ -379,7 +381,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": ""
+      "h1": "Active Batch Upload & OCR Ingestion"
     },
     {
       "slug": "mobile-batch-diagnostics",
@@ -394,7 +396,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": ""
+      "h1": "Batch Intake Telemetry & Parser Diagnostics"
     },
     {
       "slug": "mobile-intake-exceptions",
@@ -424,7 +426,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Document retrieval failed"
+      "h1": "doc-1 capture review"
     },
     {
       "slug": "mobile-document-manual-keying",
@@ -439,7 +441,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": ""
+      "h1": "Manual Key-From-Image Extraction Workbench"
     },
     {
       "slug": "mobile-document-ap-processing",
@@ -454,7 +456,7 @@
       "legacy_shell": false,
       "rail_width": 0,
       "header_h": 0,
-      "h1": "Invoice"
+      "h1": "Apex Industrial Supply Co."
     }
   ]
 }

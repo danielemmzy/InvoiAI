@@ -7,7 +7,7 @@ import type { VendorDetail, VendorListRow } from "@/api/ap";
 import { useAPSummary, useVendorsList, useVendorDetail } from "@/hooks/useAP";
 import { VendorDocumentRequestsDrawer } from "./VendorDrawers";
 import { AddSupplierMasterModal, BlockedVendorDrawer, StatementReconciliationModal } from "./SupplierDirectoryModals";
-import { Icon, errorDetail, money, titleCase } from "./ui";
+import { Icon, UNKNOWN_FIGURE, errorDetail, figure, money, titleCase } from "./ui";
 import { BlockedVendorDirectory } from "./BlockedVendorDirectory";
 
 type Segment = "all" | "active" | "hold" | "preferred";
@@ -130,7 +130,10 @@ export function SupplierDirectoryPage() {
               <div className="flex items-center gap-3 flex-wrap">
                 <h1 className="sp-headline-lg text-[#151A32] tracking-tight">Suppliers Directory</h1>
                 <span className="px-2.5 py-1 rounded-full bg-[#ECECFF] text-[#0040DB] sp-label-sm font-semibold border border-[#DCE3F7]">
-                  {activeTotal} Active Vendors • {blockedCount} On Compliance Hold
+                  {/* An unreadable directory is not a directory with no suppliers. */}
+                  {vendors.isError
+                    ? "Supplier counts unavailable"
+                    : `${activeTotal} Active Vendors • ${blockedCount} On Compliance Hold`}
                 </span>
               </div>
             </div>
@@ -149,10 +152,10 @@ export function SupplierDirectoryPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <MetricCard
               label="Total Active Vendors"
-              value={String(activeTotal)}
+              value={figure(activeTotal, !vendors.isError)}
               icon="domain"
-              footerLeft="Tenant-scoped supplier records"
-              footerRight={`${rows.length} returned`}
+              footerLeft={vendors.isError ? "Supplier directory could not be read" : "Tenant-scoped supplier records"}
+              footerRight={vendors.isError ? UNKNOWN_FIGURE : `${rows.length} returned`}
             />
             <MetricCard
               label="Total Open AP Balance"
@@ -163,11 +166,11 @@ export function SupplierDirectoryPage() {
             />
             <MetricCard
               label="Compliance / Blocked"
-              value={String(blockedCount)}
+              value={figure(blockedCount, !vendors.isError)}
               tone="danger"
               icon="shield"
-              footerLeft={blockedCount ? "Blocked or payment hold flagged" : "No active holds"}
-              footerRight={blockedCount ? "Action Required" : "Clear"}
+              footerLeft={vendors.isError ? "Hold status unavailable" : blockedCount ? "Blocked or payment hold flagged" : "No active holds"}
+              footerRight={vendors.isError ? UNKNOWN_FIGURE : blockedCount ? "Action Required" : "Clear"}
             />
           </div>
 
@@ -203,7 +206,11 @@ export function SupplierDirectoryPage() {
               </div>
             </div>
             <div className="flex items-center gap-2 justify-between lg:justify-end shrink-0">
-              <span className="sp-body-sm text-[#5D6886]">Showing <strong className="text-[#151A32] sp-title-sm">{filteredRows.length ? `1–${filteredRows.length}` : "0"}</strong> of {rows.length} suppliers</span>
+              <span className="sp-body-sm text-[#5D6886]">
+                {vendors.isError
+                  ? "Supplier count unavailable"
+                  : <>Showing <strong className="text-[#151A32] sp-title-sm">{filteredRows.length ? `1–${filteredRows.length}` : "0"}</strong> of {rows.length} suppliers</>}
+              </span>
               <button type="button" title="Refresh Table" aria-label="Refresh suppliers" onClick={() => void vendors.refetch()} className="w-10 h-10 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F3F2FF] flex items-center justify-center"><Icon name="refresh" size={20} className={vendors.isFetching ? "sp-spin" : ""} /></button>
             </div>
           </div>

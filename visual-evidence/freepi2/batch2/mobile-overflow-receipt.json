@@ -1,0 +1,186 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "viewport": "390x844@2x",
+  "rows": [
+    {
+      "slug": "suppliers-directory",
+      "route": "/dashboard/vendors",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "table.w-full @1044px",
+        "thead. @1044px",
+        "tr.bg-[#F3F2FF] @1044px"
+      ],
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "supplier-profile",
+      "route": "/dashboard/vendors/v-overview",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [],
+      "h1": "Apex Industrial Supply Co."
+    },
+    {
+      "slug": "supplier-statement-reconciliation",
+      "route": "/dashboard/vendors?state=statement&vendor=v-apex",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "table.w-full @1044px",
+        "thead. @1044px",
+        "tr.bg-[#F3F2FF] @1044px"
+      ],
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "add-supplier-modal",
+      "route": "/dashboard/vendors?state=add-supplier",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "table.w-full @1044px",
+        "thead. @1044px",
+        "tr.bg-[#F3F2FF] @1044px"
+      ],
+      "h1": "Suppliers Directory"
+    },
+    {
+      "slug": "po-hub",
+      "route": "/dashboard/purchase-orders",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "table.w-full @763px",
+        "thead.bg-[#F7F9FF] @763px",
+        "tr.h-10 @763px"
+      ],
+      "h1": "Purchase Orders & Receipts Evidence"
+    },
+    {
+      "slug": "po-detail",
+      "route": "/dashboard/purchase-orders/po-99412?state=populated",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [],
+      "h1": "Purchase order detail"
+    },
+    {
+      "slug": "goods-receipt-register",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "div.flex @423px",
+        "span.min-h-[40px] @560px",
+        "button.min-h-[40px] @878px"
+      ],
+      "h1": "Goods Receipts Register (GRNs)"
+    },
+    {
+      "slug": "document-intake",
+      "route": "/dashboard/upload",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [],
+      "h1": "Invoice Upload & Intake"
+    },
+    {
+      "slug": "documents-history",
+      "route": "/dashboard/history",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "thead. @999px",
+        "tr. @999px",
+        "th. @456px"
+      ],
+      "h1": "Invoice History"
+    },
+    {
+      "slug": "batch-upload",
+      "route": "/dashboard/upload/batch?ids=d-linked-1",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "div.ix-segment @538px",
+        "button. @435px",
+        "span.ix-count @423px"
+      ],
+      "h1": "Active Batch Upload & OCR Ingestion"
+    },
+    {
+      "slug": "batch-diagnostics",
+      "route": "/dashboard/upload/batch/diagnostics?ids=d-linked-1",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "thead. @659px",
+        "tr. @659px",
+        "th. @423px"
+      ],
+      "h1": "Batch Intake Telemetry & Parser Diagnostics"
+    },
+    {
+      "slug": "intake-exceptions",
+      "route": "/dashboard/upload/exceptions",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "button.ix-tab @505px",
+        "button.ix-tab @629px",
+        "thead. @763px"
+      ],
+      "h1": "Invoice Intake — Ingestion Quarantine & Dead-Letter Queue"
+    },
+    {
+      "slug": "document-workbench",
+      "route": "/dashboard/document/doc-1",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [],
+      "h1": "doc-1 capture review"
+    },
+    {
+      "slug": "document-manual-keying",
+      "route": "/dashboard/document/doc-1/manual",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "thead. @559px",
+        "tr. @559px",
+        "th. @503px"
+      ],
+      "h1": "Manual Key-From-Image Extraction Workbench"
+    },
+    {
+      "slug": "document-ap-processing",
+      "route": "/dashboard/document/doc-1/ap-processing",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": 0,
+      "culprits": [
+        "div.Ndp2pW_stage @480px",
+        "span.Ndp2pW_stageDot @421px",
+        "span. @465px"
+      ],
+      "h1": "Apex Industrial Supply Co."
+    }
+  ],
+  "overflowing": []
+}

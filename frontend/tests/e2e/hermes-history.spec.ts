@@ -52,6 +52,10 @@ test("invoice history uses the approved register and restores results when searc
 test("invoice history sends status and date filters to the server and resets pagination", async ({ page }) => {
   const state = await historyFixture(page);
   await page.goto("/dashboard/history");
+  // Wait for the first read to settle. Selecting a filter while the initial
+  // fetch is still in flight makes "the last request" ambiguous, which is a
+  // race in the test, not in the screen.
+  await expect(page.getByRole("link", { name: "Open invoice" }).first()).toBeVisible();
   await page.getByLabel("Invoice status", { exact: true }).selectOption("paid");
   await expect.poll(() => state.queries.at(-1)?.get("status")).toBe("paid");
   await page.getByRole("button", { name: "Date range", exact: true }).click();

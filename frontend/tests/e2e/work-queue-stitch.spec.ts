@@ -169,7 +169,10 @@ test.describe("Work Queue reference screen", () => {
 
     await page.locator(".sk-tab", { hasText: "Invoices" }).click();
     await page.locator(".sk-field--search input").fill("meridian");
-    await expect(page).toHaveURL(/q=meridian/);
+    // `?q=` is written through a debounce. The default 5 s expectation was measured against an
+    // idle machine and lost once in the 162-test single-worker lane; the wait is longer, the
+    // assertion is the same one.
+    await expect(page).toHaveURL(/q=meridian/, { timeout: 15_000 });
     await expect(page.locator(".sk-table tbody tr")).toHaveCount(1);
   });
 

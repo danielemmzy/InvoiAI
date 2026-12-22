@@ -49,7 +49,7 @@ async function signIn(context) {
 }
 
 const browser = await chromium.launch();
-const rows = [];
+const results = [];
 for (const [slug, route] of ROUTES) {
   for (const [shapeName, body] of Object.entries(SHAPES)) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
@@ -60,33 +60,60 @@ for (const [slug, route] of ROUTES) {
     page.on("console", (m) => { if (m.type() === "error" && /TypeError|Cannot read/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.route("**/api/bff/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body()) }));
     await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => {});
-    await page.waitForTimeout(700);
-    const { h1, url } = await page.evaluate(() => ({
+    await page.waitForTimeout(3500); // let query retries settle so the state we classify is the settled one
+    const { h1, url, text, rows } = await page.evaluate(() => ({
       h1: (document.querySelector("h1")?.textContent || "").trim().slice(0, 48),
       url: location.pathname,
+      text: (document.querySelector("main")?.innerText || "").replace(/\s+/g, " ").slice(0, 4000),
+      rows: document.querySelectorAll("main tbody tr, main [role=row], main li").length,
     }));
+    // "No crash" is not the standard. A wrong-shaped answer may only end as an
+    // *unreadable* state; it must never be presented as the customer's lucky day
+    // ("no suppliers yet") or as confirmed data. Classify what was rendered.
+    const outcome = /could not be displayed/i.test(h1)
+      ? "error-boundary"
+      : /permission denied|no permission|not permitted/i.test(text)
+        ? "denied"
+        : /could not be read|cannot be read|unreadable|unable to load|could not be loaded|failed to load|unsupported format|could not be retrieved|could not load|retrieval failed|failed to retrieve|unavailable/i.test(text)
+          ? "unreadable"
+          : /loading/i.test(text) && rows === 0
+            ? "loading"
+            : rows > 0
+              ? "populated"
+              : /\bno\b[^.]{0,40}\b(available|yet|found|match)/i.test(text)
+                ? "empty-claim"
+                : "neutral";
     // Authentication must actually hold, otherwise "no crash" would only mean
     // 55 renders of the login page and would prove nothing.
     const unauthenticated = url.startsWith("/login");
     const crashed = /could not be displayed/i.test(h1) || errors.length > 0;
-    rows.push({ slug, route, shape: shapeName, h1, url, unauthenticated, crashed, errors });
+    results.push({ slug, route, shape: shapeName, h1, url, unauthenticated, crashed, outcome, renderedRows: rows, errors });
     await context.close();
   }
 }
 await browser.close();
 
-const unauthenticated = rows.filter((r) => r.unauthenticated);
+const unauthenticated = results.filter((r) => r.unauthenticated);
 const out = "/tmp/freepi2/visual-evidence/freepi2/batch2/robustness-receipt.json";
 fs.writeFileSync(out, JSON.stringify({
   base: BASE,
-  total: rows.length,
+  total: results.length,
   unauthenticated: unauthenticated.length,
-  failures: rows.filter((r) => r.crashed),
-  rows,
+  failures: results.filter((r) => r.crashed),
+  outcomes: results.reduce((acc, r) => ({ ...acc, [r.outcome]: (acc[r.outcome] ?? 0) + 1 }), {}),
+  rows: results,
 }, null, 2));
-console.log(`checked ${rows.length} route x shape combinations`);
+console.log(`checked ${results.length} route x shape combinations`);
 console.log(`unauthenticated (login redirect): ${unauthenticated.length}`);
 for (const r of unauthenticated.slice(0, 3)) console.log(`  ! ${r.slug} ${r.shape} -> ${r.url}`);
-const bad = rows.filter((r) => r.crashed);
+const byOutcome = results.reduce((acc, r) => {
+  (acc[r.outcome] ??= []).push(`${r.slug}/${r.shape}`);
+  return acc;
+}, {});
+console.log("outcomes:");
+for (const [outcome, entries] of Object.entries(byOutcome).sort()) {
+  console.log(`  ${outcome.padEnd(15)} ${String(entries.length).padStart(2)}`);
+}
+const bad = results.filter((r) => r.crashed);
 console.log(`crashes: ${bad.length}`);
 for (const r of bad) console.log(`  ${r.shape.padEnd(26)} ${r.slug}  ${r.h1}  ${r.errors[0] ?? ""}`);

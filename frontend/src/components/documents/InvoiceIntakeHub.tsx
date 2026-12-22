@@ -243,7 +243,11 @@ export default function InvoiceIntakeHub() {
             <p className="hi-dropbox-title">Drag and drop invoices here, or <button type="button" className="hi-link-inline" disabled={uploading} onClick={(event) => { event.stopPropagation(); dropzone.open(); }}>browse local files</button></p>
             <p className="hi-dropbox-sub">Multi-file batch ingestion enabled. {acceptedFormats.join(", ")} up to {Math.round(MAX_SIZE_BYTES / (1024 * 1024))}MB per document. Automatic OCR queuing on upload.</p>
             <div className="hi-format-chips">{acceptedFormats.map((format) => <span key={format} className="hi-format-chip">{format}</span>)}</div>
-            <span className="hi-batch-chip">Max {batchLimit} file{batchLimit === 1 ? "" : "s"}/batch</span>
+            {/* An unreadable plan catalog is not "the plan allows one file". The
+                gate still keeps the conservative limit so nothing unsafe is
+                accepted, but the chip says the limit is unknown rather than
+                presenting a default as the customer's entitlement. */}
+            <span className="hi-batch-chip">{plans.isError ? `Max ${batchLimit} file${batchLimit === 1 ? "" : "s"}/batch (plan limits unavailable)` : `Max ${batchLimit} file${batchLimit === 1 ? "" : "s"}/batch`}</span>
           </div>
           <span className="hi-sr-only" role="status">{dropzone.isDragActive ? "Drop files to select them" : ""}</span>
           <div className="hi-channel-foot2">

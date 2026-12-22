@@ -10,7 +10,7 @@ import { GoodsReceiptsRegisterView } from "./GoodsReceiptsRegisterView";
 import { buildReceiptLines } from "./GoodsReceiptForm";
 import { MatchingVarianceView } from "./MatchingVarianceView";
 import { RecordGoodsReceiptModal } from "./RecordGoodsReceiptModal";
-import { Icon, errorDetail, fmtDate, fmtDateTime, money, titleCase } from "./ui";
+import { Icon, UNKNOWN_FIGURE, errorDetail, figure, fmtDate, fmtDateTime, money, titleCase } from "./ui";
 import { aggregateScopeLabel, currencyScopeLabel, summarizePurchaseOrderTotals } from "@/lib/purchaseOrderTotals";
 
 type StatusFilter = "all" | "open" | "partial" | "matched" | "closed";
@@ -112,6 +112,7 @@ export function PurchaseOrderHubPage() {
             <GoodsReceiptsRegisterView
               orders={orders}
               ordersLoading={ordersQuery.isLoading}
+              ordersError={ordersQuery.isError}
               onRecord={() => openRecord()}
               onViewOrders={() => changeView("orders")}
               onViewVariance={() => changeView("variance")}
@@ -158,7 +159,11 @@ export function PurchaseOrderHubPage() {
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h1 className="sp-headline-sm text-[#151A32]">Purchase Orders &amp; Receipts Evidence</h1>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECECFF] text-[#0040DB] sp-label-sm font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#315CF6] animate-pulse" />{openOrders.length} Active POs • {money(committedValue, currency)} Committed Value
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#315CF6] animate-pulse" />
+                    {/* An unreadable register is not "0 active POs / $0.00 committed". */}
+                    {ordersQuery.isError
+                      ? "Purchase order totals unavailable"
+                      : <>{openOrders.length} Active POs • {money(committedValue, currency)} Committed Value</>}
                   </span>
                 </div>
                 <span className="sp-body-sm text-[#5D6886]">Real-time purchase order commitments, goods receipt milestones (GRN), and 3-way matching tolerances</span>
@@ -182,21 +187,21 @@ export function PurchaseOrderHubPage() {
               <div className="flex items-center justify-between"><span className="sp-label-sm text-[#5D6886] uppercase tracking-wider">Committed PO Balance</span><div className="w-8 h-8 rounded-lg bg-[#F3F2FF] flex items-center justify-center text-[#315CF6]"><Icon name="account_balance_wallet" size={18} /></div></div>
               <div className="mt-3">
                 <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? money(committedValue, currency) : "—"}</div>
-                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#315CF6]">{totalCount} Total POs</span><span>{aggregateScope}{currencyScope}</span></div>
+                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#315CF6]">{figure(totalCount, Boolean(ordersQuery.data))} Total POs</span><span>{aggregateScope}{currencyScope}</span></div>
               </div>
             </div>
             <div className="p-4 rounded-xl bg-white border border-[#DCE3F7] shadow-[0_1px_2px_rgba(16,21,45,0.04)]">
               <div className="flex items-center justify-between"><span className="sp-label-sm text-[#5D6886] uppercase tracking-wider">Matched to Invoices</span><div className="w-8 h-8 rounded-lg bg-[#EFFAF4] flex items-center justify-center text-[#0F6B4A]"><Icon name="receipt_long" size={18} /></div></div>
               <div className="mt-3">
                 <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? money(totalMatched, currency) : "—"}</div>
-                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#0F6B4A]">{billedPct.toFixed(1)}%</span><span>matched to approved invoices</span></div>
+                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#0F6B4A]">{ordersQuery.data ? `${billedPct.toFixed(1)}%` : UNKNOWN_FIGURE}</span><span>matched to approved invoices</span></div>
               </div>
             </div>
             <div className="p-4 rounded-xl bg-white border border-[#DCE3F7] shadow-[0_1px_2px_rgba(16,21,45,0.04)]">
               <div className="flex items-center justify-between"><span className="sp-label-sm text-[#5D6886] uppercase tracking-wider">Open Unbilled Commitments</span><div className="w-8 h-8 rounded-lg bg-[#FFF6E0] flex items-center justify-center text-[#8A5A00]"><Icon name="pending_actions" size={18} /></div></div>
               <div className="mt-3">
                 <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? money(unbilled, currency) : "—"}</div>
-                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#8A5A00]">{unbilledPct.toFixed(1)}%</span><span>awaiting invoice reconciliation</span></div>
+                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#8A5A00]">{ordersQuery.data ? `${unbilledPct.toFixed(1)}%` : UNKNOWN_FIGURE}</span><span>awaiting invoice reconciliation</span></div>
               </div>
             </div>
           </div>
@@ -217,7 +222,7 @@ export function PurchaseOrderHubPage() {
                       ["all", "All"], ["open", "Open"], ["partial", "Partially Matched"], ["matched", "Matched"], ["closed", "Closed"],
                     ] as const).map(([value, label]) => {
                       const count = value === "all" ? orders.length : orders.filter((o) => derivedStatus(o) === value).length;
-                      return <button key={value} type="button" onClick={() => { setStatusFilter(value); setPage(1); }} aria-pressed={statusFilter === value} className={`px-3 min-h-[28px] rounded-full sp-label-sm font-semibold transition-colors ${statusFilter === value ? "bg-[#315CF6] text-white" : "bg-[#F3F2FF] hover:bg-[#E6E9FF] text-[#3E4863]"}`}>{label} ({count})</button>;
+                      return <button key={value} type="button" onClick={() => { setStatusFilter(value); setPage(1); }} aria-pressed={statusFilter === value} className={`px-3 min-h-[28px] rounded-full sp-label-sm font-semibold transition-colors ${statusFilter === value ? "bg-[#315CF6] text-white" : "bg-[#F3F2FF] hover:bg-[#E6E9FF] text-[#3E4863]"}`}>{label} ({figure(count, !ordersQuery.isError)})</button>;
                     })}
                   </div>
                   <div className="flex items-center gap-2">

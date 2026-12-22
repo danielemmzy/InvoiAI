@@ -2,7 +2,7 @@
 
 **Purpose:** recover exact implementation state after a context interruption without re-reading the whole repository. Update at the end of every batch and before any long-running job.
 
-**Last updated:** Batch 2 pass 1 — canonical shell adopted, owned-scope gallery captured, payload robustness 27→2 crashes. Batch 1 second pass (`ef77f5d`) is preserved and now sits on FreePi 1's canonical shell.
+**Last updated:** Batch 2 pass 3 — the Upload-to-Approval journey is now proven end to end (6 checks), the interaction surfaces are photographed (17 frames), and one more sparse-payload crash (approval history) is closed.
 
 ## Batch 2 — current work
 
@@ -10,40 +10,57 @@
 | --- | --- |
 | Worktree | `/tmp/freepi2` |
 | Branch | `feat/batch2-supplier-procurement-docs` (base **`8a01b14`**, FreePi 1's latest `feat/design-batch-1-canonical-shell`) |
-| Cherry-picked | `b41c587` (approved redesign + attempt persistence) → `53fd6a8`; only `frontend/package.json` conflicted (union of test paths) |
-| Canonical shell | rail **230px**, header **65px**, `#0e1c36` rail — measured on all 15 desktop frames; legacy shell present on **0**. Rebasing `58cc17f`→`8a01b14` left all 15 desktop frames **byte-identical** (shell change was 13 additive CSS lines), so the gallery is valid against the newest shell |
-| Owned scope | 17 screens, 10 dialogs/drawers, **30 captured frames** (15 desktop 1440×900@2 + 15 mobile 390×844@2) |
-| Evidence | `batch2/BATCH2_EVIDENCE.md`, `batch2/after-canonical-shell/manifest-batch2.json`, `batch2/robustness-receipt.json`, `batch2/capture-owned.mjs`, `batch2/robustness.mjs` |
-| Gates | tsc 0 · lint 0 errors/44 warnings · `node --test` **112/112** · `next build` 0 · owned lanes **42/42** · shell-consistency **19/19** |
+| Implementation SHA | **`cc0dc97`** (pass 3 evidence tip; source tip `b6070cf`, journey lane `7fdcfcf`). Previously `4854a96` (pass 2), `76067b5` (pass 1), `fb65171` (evidence) |
+| Canonical shell | rail **230px**, header **65px**, `#0c1c36`-family rail — measured on all 15 desktop route frames and all 9 desktop interaction frames; legacy shell on **0** |
+| Owned scope | 17 screens (15 distinct routes), **30 route frames** + **17 interaction frames**, 1 recorded composition gap (MD-07) |
+| Evidence | both manifests record `implementation` + `worktree_dirty`; `batch2/BATCH2_EVIDENCE.md`, `batch2/after-canonical-shell/manifest-batch2.json`, `batch2/after-canonical-shell/dialogs/manifest-dialogs.json`, `batch2/robustness-receipt.json`, `batch2/mobile-overflow-receipt.json`, `batch2/capture-owned.mjs`, `batch2/capture-dialogs.mjs`, `batch2/robustness.mjs`, `batch2/mobile-overflow.mjs` |
+| Gates at pass 3 | tsc 0 · lint 0 errors/41 warnings · `node --test` **123/123** · `next build` 0 · main Playwright **162/162** (one clean run) · robustness **55/55, 0 crashes** · mobile overflow **0px / 15 routes** · journey lane **6/6** · interaction frames **17/17** |
 
-**Fixed this pass:** upload-to-approval route no longer crashes on a partial invoice payload
-(`invoice?.document` gap); 27/55 malformed-payload crashes → **2/55** via `src/lib/apiShape.ts`
-(`asList`/`asRecord` throw → existing unreadable state; `safeList` never throws) applied at the
-supplier/credit/statement/receipt/exception/PO/document/integration/workspace read boundaries.
-The last two **blanked every authenticated route** because the shell reads integrations and
-workspaces on every route.
+**Pass 3 (this commit).**
+- New lane `frontend/tests/e2e/upload-to-approval.spec.ts` (6 checks) and a new **stateful** fixture
+  `variant: "journey"` in `harness/fixtures.mjs`: the server moves the document and refuses a
+  submission before coding (409). Previously every fixture was stateless, so no lane could prove a
+  transition.
+- Defect fixed: `ApprovalHistoryPanel` crashed the whole AP-processing route on an approval-history
+  row without its `workflow` block. Entries are now validated individually and reported.
+- `batch2/capture-dialogs.mjs`: 9 dialogs/drawers reached through the UI, **verified open by an
+  explicit probe** (a hidden node is not an open dialog — this pass made that mistake and then
+  fixed it), captured at 1440×900@2 and 390×844@2.
+- Test-harness correction: the Work Queue `?q=` debounce assertion now allows 15 s (it lost once
+  inside the 162-test single-worker run and passes 3/3 alone). Same assertion, realistic window.
+- New register entry **MD-07**: the narrow supplier profile has no credit-creation action.
 
-**Still open (recorded, not claimed fixed):** `document-intake` + `list_of_nulls` and
-`documents-history` + `wrong_types` still crash (exact errors in `BATCH2_EVIDENCE.md` §2.2).
+**Still open / next (ordered):**
+1. Independent review by Kevin / the Lead Architect at this candidate.
+2. Batch 2 structural references (B2-DESIGN-02/03) — still the only thing blocking a design
+   conformance claim.
+3. MD-07: an approved narrow composition for supplier credit creation (or a scope decision).
+4. Receipt financial HOLD unchanged: `backend/app/routers/goods_receipts.py:33-56` still writes
+   header and lines outside `record_goods_receipt`.
+5. MV-01: no authenticated staging, so every check above stays fixture-backed.
 
-**Reported to FreePi 1, not fixed (their ownership):** `InsightsStitch.tsx:439` throws
-`Cannot read properties of undefined (reading 'toLocaleString')` on a sparse summary payload;
-reproduced in the shell-consistency lane.
+**For FreePi 1 (shared boundaries this branch now reads through):** `apiShape.asPagedList`, the
+`ap.listInvoices` guard, the `billing.normalizePlanCatalog` guard, pass 1's `integrationsApi.list` /
+`workspacesApi.list` guards. All additive; none restyles the shell. Their `InsightsStitch.tsx:439`
+sparse-summary crash is still theirs and still open.
 
 ### Exact next executable action
 
 ```bash
-cd /tmp/freepi2/frontend && rm -rf .next && npm run build
-cd /tmp/freepi2/frontend && (npx next start -H 127.0.0.1 -p 3100 &)
-cd /tmp/freepi2 && node visual-evidence/freepi2/batch2/robustness.mjs   # expect crashes: 2
+cd /tmp/freepi2/frontend && npx tsc --noEmit && npm run lint && npm test
+cd /tmp/freepi2/frontend && rm -rf .next && npm run build   # then kill the :3100 listener BY PID
+for pid in $(ss -ltnp | grep ':3100' | grep -o 'pid=[0-9]*' | cut -d= -f2); do kill -9 $pid; done
+cd /tmp/freepi2/frontend && (setsid nohup npx next start -H 127.0.0.1 -p 3100 > /tmp/server3100.log 2>&1 </dev/null &)
+cd /tmp/freepi2/frontend && PW_BASE_URL=http://127.0.0.1:3100 npx playwright test --trace=off --workers=1
+cd /tmp/freepi2 && node visual-evidence/freepi2/batch2/robustness.mjs        # expect 0 crashes
+cd /tmp/freepi2 && node visual-evidence/freepi2/batch2/mobile-overflow.mjs    # expect 0px
 cd /tmp/freepi2 && node visual-evidence/freepi2/batch2/capture-owned.mjs 3100 \
-  visual-evidence/freepi2/batch2/after-canonical-shell batch2          # 30 frames
+  visual-evidence/freepi2/batch2/after-canonical-shell batch2                 # 30 frames
 ```
-Then: fix the last two shapes, run the full main Playwright lane, and publish.
 
-Findings queue for the next pass (ordered): (1) the two remaining payload shapes; (2) Batch 2
-state coverage audit per screen against the PDFs if Batch 2 pages can be recovered; (3) publish to
-FreePi 1.
+**Trap paid for twice:** `next start` on a busy port exits silently (EADDRINUSE, only in the
+log) and the *old* server keeps serving a `.next` that `rm -rf` deleted — every chunk answers
+500 and routes look crashed. Always `ss -ltn | grep 3100` after starting, and kill by pid.
 
 ## Current state
 

@@ -1,4 +1,4 @@
-import { asList, asRecord } from "@/lib/apiShape";
+import { UnreadablePayloadError, asList, asPagedList, asRecord } from "@/lib/apiShape";
 import client from "./client";
 import { createAPActions } from "./apActions";
 import type { APRunRequest } from "./apActions";
@@ -403,6 +403,22 @@ export interface VendorStatement {
   recent_invoices: APInvoiceRow[];
 }
 
+/**
+ * A statement has to identify the supplier it belongs to. Without that, the
+ * profile falls back to neutral placeholders and renders "Supplier / ACTIVE"
+ * out of an answer that never said so — a fabricated record rather than an
+ * unreadable one. Figures are allowed to be absent (they render as “—”).
+ */
+function asVendorStatement(value: unknown): VendorStatement {
+  const record = asRecord<VendorStatement>(value);
+  if (typeof record.vendor_name !== "string" && typeof record.vendor_id !== "string") {
+    throw new UnreadablePayloadError("a supplier statement that identifies its supplier");
+  }
+  const recent = (record as { recent_invoices?: unknown }).recent_invoices;
+  if (recent !== undefined && recent !== null) asList(recent);
+  return record;
+}
+
 export interface VendorListRow {
   id: string;
   name: string;
@@ -569,8 +585,12 @@ export const apDashboardApi = {
   getSummary: async (filters?: APDashboardFilters) =>
     (await client.get<APSummary>(`/ap/dashboard/summary${toQuery(filters)}`)).data,
 
+  // A register read must be a paged record of invoice rows. `null`, a bare
+  // string or `{ items: "nope" }` is an unreadable answer, not an empty
+  // workspace: the screens render their unreadable state instead of claiming
+  // "no invoices" or throwing into the error boundary.
   listInvoices: async (filters?: APDashboardInvoiceFilters) =>
-    (await client.get<APInvoiceList>(`/ap/dashboard/invoices${toQuery(filters)}`)).data,
+    asPagedList<APInvoiceRow>((await client.get(`/ap/dashboard/invoices${toQuery(filters)}`)).data) as APInvoiceList,
 
   getTopVendors: async (filters?: APDashboardFilters) =>
     (await client.get<TopVendor[]>(`/ap/dashboard/top-vendors${toQuery(filters)}`)).data,
@@ -579,7 +599,7 @@ export const apDashboardApi = {
     (await client.get<AgingResponse>(`/ap/dashboard/aging${toQuery(filters)}`)).data,
 
   getVendorStatement: async (vendorId: string) =>
-    asRecord<VendorStatement>((await client.get(`/vendors/${vendorId}/statement`)).data),
+    asVendorStatement((await client.get(`/vendors/${vendorId}/statement`)).data),
   listVendorCredits: async (vendorId: string) =>
     asList<VendorCredit>((await client.get(`/vendors/${vendorId}/credits`)).data),
   createVendorCredit: async (vendorId: string, body: VendorCreditCreate) => (await client.post<VendorCredit>(`/vendors/${vendorId}/credits`, body)).data,

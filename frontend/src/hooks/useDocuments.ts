@@ -154,6 +154,10 @@ export function useDocumentIntelligence(documentId: string | null) {
     queryFn: () => documentsApi.getIntelligence(documentId!),
     enabled: !!ws && !!documentId,
     refetchInterval: (query) => {
+      // An unreadable or failed answer is not "still processing". Polling it
+      // forever would keep a doomed request running every 1.5s and leave the
+      // user on a skeleton instead of the existing unreadable state.
+      if (query.state.status === "error") return false;
       const step = query.state.data?.document?.processing_step;
       const ready = query.state.data?.ready;
       const intelligenceStatus = query.state.data?.document?.intelligence_status;

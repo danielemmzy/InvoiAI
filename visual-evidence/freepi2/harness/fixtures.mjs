@@ -374,6 +374,64 @@ const linkedDocuments = [
   },
 ];
 
+
+// One fully extracted document, so the workbench, manual keying and the
+// upload-to-approval workflow can be captured in their populated normal state.
+// Synthetic and deterministic: nothing here is production data.
+const intelligenceDoc1 = {
+  document: {
+    id: "doc-1", document_type: "invoice", file_name: "INV-2025-8841.pdf",
+    status: "processed", pipeline_stage: "completed", workflow_route: "accounts_payable",
+    processing_step: "ap_ready", processing_message: "Ready for AP matching", processing_progress: 100,
+    error_message: null, validation_warnings: [],
+    vendor_id: "v-apex", vendor_name: "Apex Industrial Supply Co.",
+    total_amount: 18450, currency: "USD", ap_enabled: true,
+    human_review_status: "accepted", intelligence_status: "complete",
+    capture_status: "complete", capture_progress: 100, capture_error: null, capture_overrides: {},
+    purchase_order_id: "po-99412", gl_account_id: "gl-6200", gl_account_code: "6200", gl_account_name: "Maintenance & Repairs",
+  },
+  ocr: {
+    confidence: 0.97,
+    text: "APEX INDUSTRIAL SUPPLY CO.\nINV-2025-8841  Issued 2026-10-12  Due 2026-11-11\nNet 30",
+    raw_text: "APEX INDUSTRIAL SUPPLY CO.\nINV-2025-8841  Issued 2026-10-12  Due 2026-11-11\nNet 30",
+    pages: [{ page_number: 1, text: "APEX INDUSTRIAL SUPPLY CO.\nINV-2025-8841", confidence: 0.97 }],
+    key_value_pairs: { invoice_number: "INV-2025-8841", invoice_date: "2026-10-12", due_date: "2026-11-11", total: "18450.00" },
+  },
+  analysis: {
+    summary: "Invoice from Apex Industrial Supply Co. for maintenance parts against PO-99412.",
+    document_type: "invoice", confidence: 0.96,
+    fields: { invoice_number: "INV-2025-8841", total: "18450.00", currency: "USD" },
+  },
+  embedding: { model_used: "text-embedding-3-small", created_at: "2026-10-14T09:00:00Z" },
+  vendor: {
+    name: "Apex Industrial Supply Co.", risk_score: 18, risk_level: "low", is_verified: true, is_blocked: false,
+    total_spend: 482910.5, average_spend: 10060.6, invoice_count: 48, fraud_flags: 0, anomaly_count: 0,
+    ai_summary: "Long-standing supplier, no open disputes.", ai_risk_explanation: "Consistent delivery and pricing history.",
+  },
+  vendor_embedding_ready: true,
+  source_document: { url: "/api/bff/documents/doc-1/file", file_name: "INV-2025-8841.pdf", file_type: "pdf", mime_type: "application/pdf", expires_in: 900 },
+  ready: true,
+  line_items: [
+    { line_number: 1, description: "Hydraulic hose assembly 3/4in", sku: "HH-3Q-4410", quantity: 12, unit_price: 420, line_total: 5040 },
+    { line_number: 2, description: "Bearing kit, sealed", sku: "BK-2210", quantity: 8, unit_price: 615, line_total: 4920 },
+    { line_number: 3, description: "Maintenance labour (hours)", sku: null, quantity: 45, unit_price: 188.667, line_total: 8490 },
+  ],
+  structured_data: {
+    industry: "general", document_type: "invoice", extraction_confidence: "high",
+    sections: {
+      document: { invoice_number: "INV-2025-8841", invoice_date: "2026-10-12", due_date: "2026-11-11" },
+      vendor: { name: "Apex Industrial Supply Co.", tax_id: "36-4829104" },
+      line_items: [
+        { description: "Hydraulic hose assembly 3/4in", quantity: 12, unit_price: 420, line_total: 5040 },
+        { description: "Bearing kit, sealed", quantity: 8, unit_price: 615, line_total: 4920 },
+        { description: "Maintenance labour (hours)", quantity: 45, unit_price: 188.667, line_total: 8490 },
+      ],
+    },
+    raw_totals: { subtotal: 17850, tax: 600, total: 18450 },
+  },
+  actions: ["review", "ap_handoff"],
+};
+
 const apStatusByDocument = {
   "d-linked-1": {
     id: "d-linked-1", ap_enabled: true, ap_status: "exception", ap_match_mode: "three_way",
@@ -407,14 +465,223 @@ const apExceptionsByDocument = {
 
 const defaultApStatus = { ap_status: "pending", match_status: null, two_way_match_passed: null, three_way_match_passed: null };
 
+/**
+ * Stateful Upload-to-Approval journey (`variant: "journey"`, additive).
+ *
+ * Every other fixture in this file answers the same thing forever, which is fine for a screenshot
+ * and useless for a journey: intake review, matching, GL coding and submission only mean something
+ * if the *server* moves. This one keeps the document's real workflow state and refuses the actions
+ * the product refuses — a submission before coding is complete answers 409, not a cheerful 200.
+ *
+ * Nothing here is production data; it is a contract-shaped script of one document's life.
+ */
+const JOURNEY_DOCUMENT_ID = "doc-journey";
+const JOURNEY_LINES = [
+  { line_number: 1, id: "line-1", description: "Hydraulic hose assembly 3/4in", sku: "HH-3Q-4410", quantity: 12, unit_price: 420, line_total: 5040 },
+  { line_number: 2, id: "line-2", description: "Bearing kit, sealed", sku: "BK-2210", quantity: 8, unit_price: 615, line_total: 4920 },
+  { line_number: 3, id: "line-3", description: "Maintenance labour (hours)", sku: null, quantity: 45, unit_price: 188.667, line_total: 8490 },
+];
+const JOURNEY_ACCOUNTS = [
+  { id: "gl-6200", account_code: "6200", account_name: "Maintenance & Repairs", account_type: "expense", is_active: true, is_postable: true },
+  { id: "gl-6300", account_code: "6300", account_name: "Consumables", account_type: "expense", is_active: true, is_postable: true },
+  { id: "gl-1400", account_code: "1400", account_name: "Inventory", account_type: "asset", is_active: true, is_postable: true },
+];
+
+function createJourney() {
+  const state = {
+    uploaded: false,
+    review: "pending", // pending → accepted
+    capture: {},        // document header fields written by a correction
+    apStatus: "pending",
+    matchMode: null,
+    glCodingStatus: "pending",
+    codings: {},        // lineItemId → gl account id
+    purchaseOrderId: null,
+    runs: 0,
+    submits: 0,
+  };
+
+  const document = () => ({
+    ...intelligenceDoc1.document,
+    id: JOURNEY_DOCUMENT_ID,
+    status: "processed",
+    file_name: "INV-2025-9001.pdf",
+    human_review_status: state.review === "accepted" ? "accepted" : "pending",
+    capture_status: "complete",
+    capture_overrides: { ...state.capture },
+    ap_enabled: true,
+    ...state.capture,
+  });
+
+  const codingComplete = () => JOURNEY_LINES.every((line) => state.codings[line.id]);
+
+  const status = () => ({
+    id: JOURNEY_DOCUMENT_ID,
+    ap_enabled: true,
+    ap_status: state.apStatus,
+    ap_match_mode: state.matchMode,
+    match_status: state.matchMode ? "matched" : null,
+    two_way_match_passed: state.matchMode === "two_way" || state.matchMode === "three_way" ? true : null,
+    three_way_match_passed: state.matchMode === "three_way" ? true : null,
+    purchase_order_id: state.purchaseOrderId,
+    goods_receipt_id: state.purchaseOrderId ? "grn-4410" : null,
+    gl_coding_status: state.glCodingStatus,
+    erp_bill_id: null,
+    payment_ready_at: null,
+    processing_step: state.apStatus,
+    processing_message: state.apStatus === "awaiting_approval" ? "Waiting for approver decision"
+      : state.apStatus === "coding" ? "Every line needs a GL account before approval"
+      : "Validated and queued for matching",
+    processing_progress: state.apStatus === "awaiting_approval" ? 90 : 80,
+    error_message: null,
+    updated_at: new Date().toISOString(),
+  });
+
+  // The queue row is the `approval_queue` contract, not a guess: the shared Approvals screen reads
+  // `total_amount`, `document_number`, `health_score` and `due_date` straight off it.
+  const approvalItem = () => ({
+    org_id: "local-workspace-visual",
+    workflow_id: "wf-1",
+    step_id: "step-1",
+    step_name: "Finance manager approval",
+    step_number: 1,
+    due_date: new Date(Date.now() + 86400000).toISOString(),
+    document_id: JOURNEY_DOCUMENT_ID,
+    document_number: state.capture.document_number || "INV-2025-9001",
+    vendor_name: state.capture.vendor_name || intelligenceDoc1.document.vendor_name,
+    total_amount: Number(state.capture.total_amount || intelligenceDoc1.document.total_amount),
+    currency: "USD",
+    document_type: "invoice",
+    health_score: 96,
+    risk_level: "low",
+    recommendation: "review",
+    is_urgent: false,
+    initiated_at: new Date().toISOString(),
+    approver_id: null,
+    approver_group_id: null,
+    claimed_by: null,
+  });
+
+  return async ({ p, method, req, send, url }) => {
+    if (method === "POST" && p === "/documents") {
+      state.uploaded = true;
+      state.review = "pending";
+      state.apStatus = "pending";
+      state.capture = {};
+      state.codings = {};
+      state.glCodingStatus = "pending";
+      state.matchMode = null;
+      state.purchaseOrderId = null;
+      state.runs = 0;
+      state.submits = 0;
+      return send({ id: JOURNEY_DOCUMENT_ID, status: "processing", document_type: "invoice", file_name: "INV-2025-9001.pdf", industry: "general", pipeline_stage: "extracting", processing_step: "ocr", processing_message: "Reading the document", processing_progress: 30, validation_warnings: [], created_at: new Date().toISOString() }, 201);
+    }
+    if (method === "GET" && p === "/documents") {
+      return send([{ id: JOURNEY_DOCUMENT_ID, document_type: "invoice", file_name: "INV-2025-9001.pdf", status: "processed", created_at: new Date().toISOString(), amount: state.capture.total_amount || intelligenceDoc1.document.total_amount, currency: "USD", vendor_name: state.capture.vendor_name || intelligenceDoc1.document.vendor_name, vendor_id: intelligenceDoc1.document.vendor_id }, ...linkedDocuments]);
+    }
+    if (method === "GET" && p === `/documents/${JOURNEY_DOCUMENT_ID}`) return send(document());
+    if (method === "GET" && p === `/documents/${JOURNEY_DOCUMENT_ID}/intelligence`) {
+      return send({ ...intelligenceDoc1, document: document(), line_items: JOURNEY_LINES });
+    }
+    if (method === "POST" && p === `/documents/${JOURNEY_DOCUMENT_ID}/review`) {
+      const decision = url.searchParams.get("decision");
+      if (decision !== "approve" && decision !== "reject") return send({ detail: "decision must be approve or reject" }, 422);
+      state.review = decision === "approve" ? "accepted" : "rejected";
+      if (decision === "approve") state.apStatus = "matching";
+      return send({ id: JOURNEY_DOCUMENT_ID, human_review_status: state.review });
+    }
+    if (method === "PATCH" && p === `/documents/${JOURNEY_DOCUMENT_ID}/capture`) {
+      let body = {};
+      try { body = JSON.parse(req.postData() || "{}"); } catch { body = {}; }
+      const editable = ["vendor_name", "document_number", "document_date", "due_date", "currency", "subtotal", "tax_amount", "total_amount", "vat_number", "document_type"];
+      for (const key of editable) if (key in body) state.capture[key] = body[key];
+      return send({ ...document(), capture_overrides: { ...state.capture } });
+    }
+    if (method === "GET" && p === `/ap/documents/${JOURNEY_DOCUMENT_ID}/status`) return send(status());
+    if (method === "GET" && p === "/ap/chart-of-accounts") return send(JOURNEY_ACCOUNTS);
+    if (method === "GET" && p === `/ap/codings/${JOURNEY_DOCUMENT_ID}`) {
+      return send(JOURNEY_LINES.filter((line) => state.codings[line.id]).map((line) => {
+        const account = JOURNEY_ACCOUNTS.find((item) => item.id === state.codings[line.id]);
+        return { id: `coding-${line.id}`, document_id: JOURNEY_DOCUMENT_ID, line_item_id: line.id, gl_account_id: account.id, account_code: account.account_code, account_name: account.account_name, status: "saved", source: "manual" };
+      }));
+    }
+    const codingLine = p.match(/^\/ap\/codings\/doc-journey\/line\/([^/]+)$/);
+    if (method === "PUT" && codingLine) {
+      let body = {};
+      try { body = JSON.parse(req.postData() || "{}"); } catch { body = {}; }
+      if (!JOURNEY_ACCOUNTS.some((item) => item.id === body.gl_account_id)) return send({ detail: "Unknown GL account" }, 422);
+      state.codings[decodeURIComponent(codingLine[1])] = body.gl_account_id;
+      if (codingComplete() && state.glCodingStatus === "pending") state.glCodingStatus = "complete";
+      return send({ saved: true, gl_coding_status: state.glCodingStatus });
+    }
+    if (method === "POST" && p === `/ap/codings/${JOURNEY_DOCUMENT_ID}/approve`) {
+      if (!codingComplete()) return send({ detail: "Every line needs a GL account before coding can be approved" }, 409);
+      state.glCodingStatus = "approved";
+      return send({ approved: true, gl_coding_status: state.glCodingStatus, ap_status: state.apStatus });
+    }
+    if (method === "POST" && p === `/ap/documents/${JOURNEY_DOCUMENT_ID}/run`) {
+      let body = {};
+      try { body = JSON.parse(req.postData() || "{}"); } catch { body = {}; }
+      state.runs += 1;
+      state.matchMode = body.match_mode || "two_way";
+      state.purchaseOrderId = body.purchase_order_id || null;
+      state.apStatus = "coding";
+      return send({ queued: false, in_progress: false, ap_status: state.apStatus, document_id: JOURNEY_DOCUMENT_ID });
+    }
+    if (method === "POST" && p === `/ap/documents/${JOURNEY_DOCUMENT_ID}/submit-for-approval`) {
+      if (state.apStatus === "awaiting_approval") {
+        return send({ submitted: true, already_submitted: true, ap_status: state.apStatus, workflow_id: "wf-1" });
+      }
+      if (!(state.apStatus === "coding" && ["approved", "auto_coded"].includes(state.glCodingStatus))) {
+        return send({ detail: "Matching and GL coding must be complete before submission" }, 409);
+      }
+      state.submits += 1;
+      state.apStatus = "awaiting_approval";
+      return send({ submitted: true, ap_status: state.apStatus, workflow_id: "wf-1" });
+    }
+    if (method === "GET" && p === "/ap/matching/purchase-orders") {
+      return send([{ id: "po-99412", po_number: "PO-99412", vendor_id: "v-apex", vendor_name: "Apex Industrial Supply Co.", amount: 18450, currency: "USD", is_open: true }]);
+    }
+    if (method === "GET" && p === "/approvals") {
+      return send(state.apStatus === "awaiting_approval" ? [approvalItem()] : []);
+    }
+    if (method === "GET" && p === "/approvals/overdue") return send([]);
+    if (method === "GET" && p === `/approvals/document/${JOURNEY_DOCUMENT_ID}/history`) {
+      return send([{
+        workflow: {
+          id: "wf-1", status: state.apStatus === "awaiting_approval" ? "pending" : "draft",
+          workflow_type: "invoice_approval", execution_mode: "sequential", current_step: 1,
+          current_stage: 1, total_steps: 1, initiated_at: new Date().toISOString(), completed_at: null,
+        },
+        history: [],
+        steps: [{
+          id: "step-1", step_name: "Finance manager approval", approver_role: "finance_manager", approver_id: null,
+          approver_group_id: null, claimed_by: null, decision: null, decided_at: null, comment: null,
+        }],
+      }]);
+    }
+    return false;
+  };
+}
+
 export function makeHandler({ variant = "default", hang = [], failPaths = [], goodsReceiptDelayMs = 0 } = {}) {
   const receiptsState = Object.fromEntries(Object.entries(receiptsByPo).map(([key, rows]) => [key, rows.map((row) => ({ ...row }))]));
+  const journey = variant === "journey" ? createJourney() : null;
   return async (route) => {
     const req = route.request();
     const url = new URL(req.url());
     const p = url.pathname.replace(/^\/api\/bff/, "");
     const method = req.method();
     const send = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+
+    // The one stateful script in this file: it owns its own paths and bows out for every other one.
+    // `route.fulfill()` resolves to nothing, so "did it answer?" is tracked explicitly rather than
+    // inferred from a return value — an inferred one fell through and answered the same route twice.
+    if (journey) {
+      let answered = false;
+      await journey({ p, method, req, url, send: (body, status = 200) => { answered = true; return send(body, status); } });
+      if (answered) return;
+    }
 
     if (hang.some((h) => p.includes(h))) {
       await new Promise((resolve) => setTimeout(resolve, 15000));
@@ -543,6 +810,16 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [], go
     }
 
     // AP documents, AP status, exceptions
+    m = p.match(/^\/documents\/([^/]+)$/);
+    if (m && method === "GET") {
+      const did = decodeURIComponent(m[1]);
+      const { document: doc } = intelligenceDoc1;
+      return send({ ...doc, id: did });
+    }
+    if (/\/documents\/[^/]+\/intelligence$/.test(p)) {
+      const did = decodeURIComponent(p.split("/")[2]);
+      return send({ ...intelligenceDoc1, document: { ...intelligenceDoc1.document, id: did } });
+    }
     if (p === "/documents" && method === "GET") return send(linkedDocuments);
     if (p.match(/^\/ap\/documents\/[^/]+\/status$/)) {
       const did = decodeURIComponent(p.split("/")[3]);

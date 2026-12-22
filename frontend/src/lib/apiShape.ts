@@ -14,7 +14,7 @@
  */
 
 export class UnreadablePayloadError extends Error {
-  constructor(readonly expected: string) {
+  constructor(expected: string) {
     super(`Unexpected payload shape: expected ${expected}`);
     this.name = "UnreadablePayloadError";
   }
@@ -35,6 +35,34 @@ export function asRecord<T>(value: unknown): T {
     throw new UnreadablePayloadError("a record");
   }
   return value as T;
+}
+
+/**
+ * A paged answer: a record carrying a list of records and the total the server
+ * counted. Both parts are load-bearing — the list fills the table and the total
+ * is what the "Showing 1–10 of N" line and the pager claim — so neither may be
+ * guessed. A bare `{ items: "nope" }` or a bare `null` fails here instead of
+ * reaching `rows.map`.
+ */
+export interface PagedList<T> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+  [key: string]: unknown;
+}
+
+export function asPagedList<T>(value: unknown, field = "items"): PagedList<T> {
+  const record = asRecord<Record<string, unknown>>(value);
+  const items = asList<T>(record[field]);
+  const count = (name: string): number => {
+    const raw = record[name];
+    if (typeof raw !== "number" || !Number.isFinite(raw)) {
+      throw new UnreadablePayloadError(`a numeric ${name} alongside "${field}"`);
+    }
+    return raw;
+  };
+  return { ...record, items, total: count("total"), limit: count("limit"), offset: count("offset") };
 }
 
 /** An answer that may legitimately be absent (a 204 or an empty body). */
