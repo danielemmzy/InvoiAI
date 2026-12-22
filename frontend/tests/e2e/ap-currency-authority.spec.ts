@@ -225,9 +225,12 @@ test.describe("Approval identity safeguards", () => {
       if (request.method() === "POST" && request.url().includes("/approvals/step-1/decide")) decisionRequests.push(request.url());
     });
     await page.goto("/dashboard/document/doc-1/ap-processing?approvalStep=step-1");
-    await expect(page.getByRole("heading", { name: "Approval identity mismatch" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Approve$/ })).toHaveCount(0);
-    await expect(page.getByText(/does not match this invoice/).first()).toBeVisible();
+    // FreePi 2's document<->step binding: the step is rendered as not bound to this
+    // invoice, the conflict reason is stated, and the decision control stays disabled.
+    await expect(page.locator('[data-approval-bound="false"]')).toBeVisible();
+    await expect(page.locator("[data-approval-conflict]")).toHaveAttribute("data-approval-conflict", "amount-conflict");
+    await expect(page.getByText(/disagrees with the invoice on this page/).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Approve$/ }).first()).toBeDisabled();
     await expect(page.getByText(/Confirm approval for this invoice/)).toHaveCount(0);
     expect(decisionRequests).toEqual([]);
   });
@@ -242,7 +245,8 @@ test.describe("Approval identity safeguards", () => {
       }],
     });
     await page.goto("/dashboard/document/doc-1/ap-processing?approvalStep=step-1");
-    await expect(page.getByRole("button", { name: /^Approve$/ })).toBeVisible();
+    await expect(page.locator('[data-approval-bound="true"]')).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Approve$/ })).toBeEnabled();
     await page.getByRole("button", { name: /^Approve$/ }).click();
     await expect(page.getByText("Confirm approval for this invoice?")).toBeVisible();
     await expect(page.getByText("West Coast Freight")).toHaveCount(0);
