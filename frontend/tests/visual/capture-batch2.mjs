@@ -259,10 +259,12 @@ async function installFixtures(page, scenario) {
 
 async function performAction(page, action) {
   if (action === "open-waiver") {
-    const summary = page.locator("details summary").first();
+    // The desktop and phone compositions both carry the disclosure; only one is
+    // rendered at a given viewport, so the action targets the visible one.
+    const summary = page.locator("details summary:visible").first();
     await summary.scrollIntoViewIfNeeded();
     await summary.click();
-    const field = page.locator("details textarea").first();
+    const field = page.locator("details textarea:visible").first();
     await field.waitFor({ state: "visible", timeout: 10_000 });
     await field.scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
