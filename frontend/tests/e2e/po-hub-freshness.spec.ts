@@ -175,7 +175,7 @@ test("a confirmed goods receipt refreshes hub aggregates without a page reload",
 
   await page.getByRole("button", { name: /Record Goods Receipt \(GRN\)/ }).click();
   await expect(page.getByRole("dialog", { name: /Record goods receipt/i })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /^(Post|Submit) Goods Receipt$/i }).click();
+  await page.getByRole("button", { name: /^Record receipt$/i }).click();
 
   // Committed drops to £200 and matched rises to £100: the mutation's authoritative effect.
   await expect(page.getByText("£200.00").first()).toBeVisible({ timeout: 20_000 });
@@ -196,7 +196,7 @@ test("a failed goods receipt never produces a fabricated financial update", asyn
 
   await page.getByRole("button", { name: /Record Goods Receipt \(GRN\)/ }).click();
   await expect(page.getByRole("dialog", { name: /Record goods receipt/i })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /^(Post|Submit) Goods Receipt$/i }).click();
+  await page.getByRole("button", { name: /^Record receipt$/i }).click();
 
   // The failure is surfaced and the committed balance stays where the server last confirmed it.
   await expect(page.getByText("Receipt service unavailable").first()).toBeVisible({ timeout: 20_000 });
@@ -249,10 +249,11 @@ test("a receipt recorded on the PO detail page leaves the Hub aggregates fresh (
   await page.getByRole("link", { name: "Inspect PO" }).first().click();
   await page.waitForURL("**/dashboard/purchase-orders/a", { timeout: 20_000 });
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: /^Record Goods Receipt$/ }).first().click();
-  await expect(page.getByRole("dialog", { name: /Record goods receipt/i })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /^(Post|Submit) Goods Receipt$/i }).click();
-  await expect(page.getByText(/GRN-2026-0001|Goods receipt recorded/i).first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
+  const receiptDialog = page.getByRole("dialog", { name: /Record goods receipt/i });
+  await expect(receiptDialog).toBeVisible({ timeout: 20_000 });
+  await receiptDialog.getByRole("button", { name: /^Record receipt$/i }).click();
+  await expect(page.getByText(/GRN-2026-0001|recorded/i).first()).toBeVisible({ timeout: 20_000 });
 
   // Back to the Hub client-side, still inside the 30s stale window: a stale cache would show £300.
   await page.getByRole("link", { name: /Purchase Orders & Receipts/ }).first().click();
