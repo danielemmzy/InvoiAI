@@ -91,3 +91,37 @@ and its own token set.
 | Batch 2 screenshots | **CORRECTION REQUIRED** — not yet captured |
 | Exact native pixel acceptance | **BLOCKED — PIXEL REFERENCE AUTHORITY** (no owner-approved native PNG supplied) |
 | Authenticated integration | **BLOCKED** — no authorised staging |
+
+---
+
+## Update at candidate `6e49634` (continuation completion pass)
+
+Counts reconciled against the implementation and the 38 published captures:
+
+| Measure | Delivered | Note |
+|---|---|---|
+| Desktop principal/interaction compositions captured | 19 | `captures/*-desktop.png`, manifest `candidateSha 6e49634` |
+| Mobile compositions captured | 19 | `captures/*-mobile.png`, same manifest |
+| Distinct routes represented | 13 | AP overview/invoices/aging/exceptions, approvals, payments, payment exceptions, reconciliation, insights, workspace overview, invoice history, AP processing, payment batches/history tabs |
+| Dialog/state captures | 3 | payment manual-status confirmation (p14), recorded handoff (p14), approval confirmation (p19); exception waiver (p23) is an inline disclosure |
+| Exact native pixel receipts | 0 | **BLOCKED** — B1-NATIVE-01; captures are structural conformance only |
+
+Reconciliation of the 19 catalogue rows:
+
+- Screens 1–13 (AP, Payments, Reporting routes) are implemented and captured on desktop and
+  mobile. p9 and p11 share the single `/dashboard/ap/exceptions` composition; the waiver
+  disclosure is captured separately.
+- Screen 14 (Confirm approval p19) is the existing inline confirmation group in AP
+  processing. Screen 18 (Confirm exception waiver p23) is the existing inline disclosure.
+  Neither was converted into a modal, preserving working financial/MFA behaviour.
+- Screens 15–16 (Payment instructions p20 / instruction detail p21) are captured as the
+  Payments main view plus its Batches and Remittance History & Audit tabs; there is no
+  separate payment-instruction drawer in the contract.
+- Screen 17 (Investigate exception p22) is captured on `/dashboard/document/doc-1/ap-processing`.
+- Screen 19 (Approval already changed p24) is **NOT IMPLEMENTED / BLOCKED (B2-APPR-01)**:
+  no invoice version/ETag contract exists to distinguish a version conflict.
+
+Remaining implementation debt is recorded in `BATCH_2_EVIDENCE.md` section 5
+(`B2-LEGACY-01` inner Stitch restyle of register/exceptions/approvals/reconciliation/
+history/AP processing, `B2-APPR-01`, `B2-CONTRACT-01`, `B1-NATIVE-01`, `B1-TEST-01`).
+FreePi 2's published Batch 2 successor (`fb65171`) is merged at `c25b59b`.

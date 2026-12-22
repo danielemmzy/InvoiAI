@@ -104,3 +104,22 @@ this worktree.
 
 No customer-facing PostHog dashboard is authorised, and none is designed here. A workspace privacy or
 consent panel remains **conditional** on Product Owner approval plus a supported server-side contract.
+
+## Batch 2 reconciliation (candidate `6e49634`)
+
+Eight distinct route families (AP overview, invoices register, aging, exceptions,
+payments, payment exceptions, reconciliation, insights, workspace overview, invoice
+history, AP processing) have structural captures on desktop and mobile; 38 frames are
+published under `docs/product-audit/visual-evidence/batch-2/captures/`. This does not
+close any pixel gap.
+
+| Gap id | Area | Screen | Route | Status |
+|---|---|---|---|---|
+| B1-NATIVE-01 | Exact pixel target | All Batch 2 desktop/mobile frames | per frame | **BLOCKED — PIXEL REFERENCE AUTHORITY**: owner-approved native PNGs not supplied; §15 forbids PDF rasterisation as pixel target |
+| B2-LEGACY-01 | Structural design | Invoices register inner markup, Exceptions, Approvals, Reconciliation, Invoice history filters/table, AP processing | existing dashboard routes | **CORRECTION REQUIRED** — PageHeading/tokens applied; full page-specific Stitch restyle not completed this batch. Functional tables, filters, totals and actions preserved. |
+| B2-APPR-01 | Design + contract | p24 Approval already changed | `/dashboard/document/[id]/ap-processing` (approval step) | **BLOCKED / NOT IMPLEMENTED** — no version/ETag conflict contract to drive a faithful stale-approval state |
+| B2-CONTRACT-01 | Contract | Workspace overview monthly invoice-intake chart | `/dashboard` | **BLOCKED** — document summary is point-in-time only; card states what is missing |
+| B1-TEST-01 | Verification | Authenticated Batch 2 journeys | — | **BLOCKED** — no authorised non-production staging/credentials |
+
+Categories remain separate: customer frontend (this register); Admin Console, Customer
+PostHog and Admin PostHog are out of scope and unchanged.
