@@ -389,6 +389,9 @@ for (const viewportName of ["desktop", "mobile"]) {
           const r = el.getBoundingClientRect();
           for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
             const ps = getComputedStyle(p);
+            // A deliberate horizontal/vertical scroll container is scrollable,
+            // not clipped; only hidden/clip ancestors truncate text.
+            if (ps.overflowX === "auto" || ps.overflowX === "scroll" || ps.overflowY === "auto" || ps.overflowY === "scroll") break;
             if (ps.overflowX === "hidden" || ps.overflowX === "clip") {
               const pr = p.getBoundingClientRect();
               if (r.right > pr.right + 1 || r.left < pr.left - 1) {
