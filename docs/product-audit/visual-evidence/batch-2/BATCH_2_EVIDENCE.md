@@ -1,173 +1,115 @@
-# Batch 2 — implementation checkpoint and evidence
+# Batch 2 — final closure candidate and evidence
 
-Implementation candidate: **`6e496345d9f9b6a3312c99fb5b675fbf2fd34e1d`**
-(`fix(lint): mount-gate client clock updates in Aging and Reconciliation`) on
+Implementation candidate: **`8e0fa5e3bd881605c968b3b7beb04b2ef90a2dc1`** on
 `feat/design-batch-1-canonical-shell`, worktree `/home/developer/invoiai-design-batch1`.
-Evidence is published in a separate commit so the evidence SHA never changes the
-implementation SHA the captures came from.
+Evidence is committed separately on top so the evidence SHA never changes the implementation
+SHA the captures came from.
 
-This closes the interrupted Batch 2 session at `8a01b14` / `13dd255`, recovers its
-uncommitted corrections, completes the heading and financial-correctness pass, integrates
-FreePi 2's published Batch 2 successor (`fb65171`), and publishes 19 desktop + 19 mobile
-compositions captured from the production build of this exact SHA.
+This successor closes the independent findings against `6e49634` / evidence `bb718e0`,
+integrates FreePi 2's latest Batch 2 successor **`0cec511`** (on top of the earlier `fb65171`
+integration `c25b59b`), and republishes all 38 compositions under the hardened capture
+harness. Batch 1 corrections (`b8f767e`), the canonical shell and verified producer work are
+preserved.
 
-Batch 1 corrections (`b8f767e`) and the canonical shell are preserved unchanged.
+## 1. Finding disposition register
 
-## 1. What shipped / recovered
+| Finding | Status | Implementation / evidence |
+|---|---|---|
+| **P0 currency authority** — summary currency leaked onto aging | **CORRECTED** | `src/lib/apDashboardData.ts`: `reportedCurrency`, `validateAgingPayload`, `sumAging`, `payablesSeries`. `APOverviewStitch` and Workspace overview keep summaryCurrency and agingCurrency separate. Unit tests cover USD/EUR, EUR/GBP, missing either currency, duplicate/missing/unknown/malformed buckets, genuine zero, one endpoint failing while the other succeeds. 10 browser regressions in `tests/e2e/ap-currency-authority.spec.ts`. |
+| **P0 pending approval count authority** | **CORRECTED** | `pendingApprovalSummary` counts unique `document_id`s (approved metric) rather than raw rows; missing document identity is unavailable, duplicate steps are reported. Workspace overview and Insights use it. Unit tests cover duplicates, multi-step invoices, missing identity and malformed envelopes. |
+| **P0 approval identity contradiction** | **CORRECTED (fixture + application guard)** | Harness fixture now binds doc-1 / INV-1041 / Apex Logistics / USD 2,460 / step-1. AP processing gained `approvalIdentityConflict`: foreign document, supplier, invoice number, amount or currency mismatch is shown as non-actionable and blocked before mutation. Browser tests cover conflicting and coherent approval, asserting no decision request on mismatch. FreePi 2 owns the AP-processing redesign; latest successor `0cec511` is merged and the guard is additive. |
+| **P0 goods-receipt financial HOLD** | **HELD** | FreePi 2 owns `GoodsReceiptForm.tsx`; unsafe replay paths at the reported lines are not accepted or weakened. FreePi 2 receipt-attempt files, durable predispatch persistence, stable `external_id`/request identity and refusal on persistence failure remain present after merging `0cec511`. HOLD remains until backend owner/Lead Architect verifies the atomic mounted contract. |
+| **P1 B2-LEGACY-01** | **PARTIAL — CORRECTION REQUIRED** | AP register now mounts canonical canvas/PageHeading/Stitch tabs/KPI grid/cards/canonical loading/error/empty states while preserving URL `status`, filters, export, selection and pagination. Approvals page rebuilt on canonical Stitch composition with authoritative counts and canonical states. Exceptions waiver opens with reason field/waive controls visible on desktop and mobile (capture asserts expected labels). Reconciliation and Invoice history retain their responsive structures with canonical heading/tokens; Exceptions/Reconciliation module CSS and FreePi 2 owned AP processing remain pre-Stitch internals. |
+| **P1 Insights mobile clipping** | **CORRECTED** | Mobile AP summary goes single-column with wrapped financial amounts, no clipped currency labels, full month names (`interval={0}`), wider y-axis and wider margins; supplier balances keep full currency and single column until `sm`. Capture asserts expected values, zero clipping/overflow and no missing fonts. |
+| **P1 AP Overview chart clipping** | **CORRECTED** | Chart y-axis width 78, zero negative left margin, responsive right margin, currency formatted through `compactMoney`; desktop and mobile charts captured with no clipping. Billed/paid semantics and malformed-series rejection preserved. |
+| **P1 Payments responsive** | **CORRECTED** | PageHeading/actions stack below 1280px; Desktop confirmation/handoff actions use minimum-height wrapping buttons instead of fixed-height clipped labels. Customer-reported wording, permission gate, confirmation and audit behaviour preserved. |
+| **P1 Batch 1 residuals** | **VERIFIED — no contradictory evidence** | Existing Batch 1 deadline buckets, URL authority, approvals fail-closed and URL/search tests remain green; full main lane passed. No previously verified correction was reopened. |
+| **P1 Workspace overview affordances** | **CORRECTED** | Restored canonical Monthly usage/plan-limit/upgrade card (with limit-reached notice and `/dashboard/billing` link), Document activity (completed/processing/needs attention + history link), Approvals/Insights shortcuts and recent documents on desktop and mobile. Monthly intake series remains contract-blocked (`B2-CONTRACT-01`). |
+| **P1 typography / font evidence** | **CORRECTED (evidence + mobile heading)** | Runtime probe showed Manrope 500/700 and DM Sans 400–700 were loaded and used, while the old harness checked unused weight 400 and unused IBM Plex 500. Harness now inspects actual computed font family/weight/size on rendered text, records used families, loaded faces and missing fonts (0 missing across all 38 frames). Mobile `.sk-headline-md` uses Manrope; Stitch-era mobile compositions use DM Sans per their Stitch references. No paid font service added. |
+| **P1 capture harness integrity** | **CORRECTED** | `capture-guards.mjs` asserts visible heading, expected fixture/financial texts, forbidden conflicting values (approval frame), non-blank region, no error boundary/loading skeleton, zero document/internal clipping, required fonts and workspace/role identity. Manifest binds candidate SHA, served `.next/BUILD_ID`, dirty=false assertion, workspace, clock, fixture, viewport/DPR/browser/locale/timezone/theme, per-frame digests and design reference. Negative controls in `tests/visual/capture-guards.test.mjs` reject wrong heading/fixture amount/forbidden value/blank/error/settled/overflow/clipping/fonts. |
+| **P1 inventory reconciliation** | **CORRECTED** | See §2. p20/p21 batch/history views are no longer claimed as approved instruction list/detail equivalence; missing contracts recorded. p19/p23 are inline interactions, not modals. p24 remains BLOCKED. |
+| **P1 design inventory / native PNGs** | **BLOCKED** | No owner-approved native PNGs (`B1-NATIVE-01`); exact pixel acceptance 0/38 BLOCKED. No PDF rasterisation or resized references substituted. |
+| **Hermes lane** | **35/36 + retry pass** | Separate maintained `playwright.hermes.config.ts` executed at the candidate: 35 passed, 1 dev cold-compile timeout, isolated retry passed; see §3. |
 
-### Recovered from the interrupted session (`8a01b14` dirty tree)
+## 2. Inventory reconciliation (19 catalogue rows)
 
-- **Mobile AP Overview and Workspace overview compositions** — the blank mobile screens
-  now render their own content (KPIs, chart, aging snapshot, needs-attention links,
-  recent documents) instead of the desktop-only markup.
-- **Mobile financial overflow fix** — Aging mobile amounts wrap inside their cards, one
-  financial figure per row; no hidden overflow at 390 px.
-- **Payments header wrap fix** — title/action split only at `xl`, so the heading no longer
-  squeezes to two characters at 1024–1280 px.
-- **Insights summary overflow fix** — four money columns become two until `xl`.
-- **URL authority for the overdue deep link** — `ApInvoiceRegister` derives `status` from
-  `?status=`; `/dashboard/ap?view=invoices&status=overdue` now applies the overdue filter
-  instead of showing "All statuses". New e2e test asserts both the control value and the
-  query string sent to `/ap/dashboard/invoices`.
-- **Capture preconditions** — every Batch 2 capture asserts the visible page heading,
-  non-blank content, no error boundary/denied/loading frame and zero horizontal overflow.
+| # | Screen (PDF page) | Approved reference | Route / supported state | Desktop | Mobile | Implementation status | Contract / blocker |
+|---|---|---|---|---|---|---|---|
+| 1 | AP Overview p5 | Consistent Customer Desktop p5 | `/dashboard/ap?view=overview` | captured | captured | canonical Stitch shell + PageHeading/cards/chart | none (intake chart not on this screen) |
+| 2 | Invoices register p7 | p7 | `/dashboard/ap` / `?view=invoices` | captured | captured | canonical canvas/head/tabs/KPI/cards/states; legacy inner table CSS | full page-specific restyle residual B2-LEGACY-01 |
+| 3 | Approvals p8 | p8 | `/dashboard/approvals` | captured | captured | rebuilt canonical composition | none |
+| 4 | Exceptions p9 | p9 | `/dashboard/ap/exceptions` | captured | captured | PageHeading + responsive table/cards | inner module CSS residual B2-LEGACY-01 |
+| 5 | Aging analysis p10 | p10 | `/dashboard/ap/aging` | captured | captured | Stitch composition, complete-bucket validation, export/deep-dive modals | none |
+| 6 | AP exceptions p11 | p11 | shares `/dashboard/ap/exceptions` composition | captured | captured | same route; waiver state separately captured | not a distinct second route |
+| 7 | Payments p12 | p12 | `/dashboard/ap/payments` | captured | captured | Stitch composition | none |
+| 8 | Payment exceptions p13 | p13 | `/dashboard/ap/payments/exceptions` | captured | captured | Stitch composition | none |
+| 9 | Record bank handoff p14 | p14 | Payments confirmation + recorded handoff views | captured | captured | existing inline form/confirmation state | no separate drawer route |
+| 10 | Reconciliation p15 | p15 | `/dashboard/ap/reconciliation` | captured | captured | read-only responsive inbox; PageHeading | module CSS residual B2-LEGACY-01 |
+| 11 | AP insights p16 | p16 | `/dashboard/insights` | captured | captured | Stitch composition; mobile clipping/labels corrected | none |
+| 12 | Workspace overview p17 | p17 | `/dashboard` | captured | captured | canonical cards + restored usage/activity/shortcuts | monthly intake blocked B2-CONTRACT-01 |
+| 13 | Invoice history p18 | p18 | `/dashboard/history` | captured | captured | Stitch-styled history filters/table + PageHeading | none |
+| 14 | Confirm approval p19 | p19 | AP processing approval confirmation | captured | captured | inline confirmation group (not modal); coherent identity | modal design not built |
+| 15 | Payment instructions p20 | p20 | no approved global instruction-list route/contract | — | — | **NOT EQUIVALENT** — Batches tab captured and labelled as Batches only | contract/route for global instruction list absent |
+| 16 | Payment instruction detail p21 | p21 | no approved instruction detail drawer | — | — | **NOT EQUIVALENT** — selected-voucher history tab captured and labelled | drawer/contract absent |
+| 17 | Investigate exception p22 | p22 | `/dashboard/document/doc-1/ap-processing` | captured | captured | FreePi 2 owned page (latest `0cec511` merged) | full Stitch redesign FreePi 2 |
+| 18 | Confirm exception waiver p23 | p23 | Exceptions inline waiver disclosure | captured | captured | reason field/waive controls visible on both viewports | modal design not built |
+| 19 | Approval already changed p24 | p24 | — | — | — | **BLOCKED / NOT IMPLEMENTED** | no invoice version/ETag/conflict contract |
 
-### Completed in this session
+**Published captures: 38 = 19 desktop + 19 mobile.** They comprise 17 route/view frames
+plus supported interaction states (overdue deep link, waiver disclosure, payment
+confirmation/handoff, batches/history tabs, approval confirmation). Batches/history tabs
+are not counted as p20/p21 approved screens. `capture-manifest.json` is the machine-readable
+source of truth.
 
-- **One money/count formatter** (`src/lib/money.ts`): `countLabel` never turns a missing
-  count into `0`; an unreported currency is labelled `currency not reported`, never
-  guessed as USD. `InsightsStitch`, `AgingStitch`, `APOverviewStitch`, Workspace overview,
-  Approvals, Reconciliation and Invoice history use the shared formatter.
-- **Response-shape guards** (`src/lib/response-validation.ts`, unit-tested): a malformed
-  200 answer (wrong type, envelope where a list is required, list of nulls) is a read
-  failure, not a successful empty result or a zero balance. Applied to Insights, Aging,
-  AP Overview, Workspace overview, Approvals and Invoice history; FreePi 2's
-  `src/lib/apiShape.ts` guards are merged alongside for its surfaces.
-- **Insights / Aging / AP Overview correctness**:
-  - no `x.toLocaleString()` crash on a sparse summary — counts go through `countLabel`;
-  - missing or partial aging buckets render `—`, never `$0.00`; incomplete bucket sets
-    produce an explicit error state instead of a fabricated total;
-  - Insights pending-approval value is shown per currency (`formatCurrencyTotals`), never
-    summed across currencies; top vendors keep their own currency;
-  - `payables_by_month` points with invalid/missing billed or paid values are dropped
-    rather than plotted as zero bars.
-- **PageHeading pass** (eyebrow + Manrope display title via the canonical
-  `components/stitch/PageHeading.tsx`) on Payments, Payment exceptions, Aging, Insights,
-  Approvals, Exceptions, Reconciliation, Invoice history and the AP register. Mobile
-  PageHeading uses the 24px mobile title token rather than 35px.
-- **Hydration-safe clocks** — the "As of" date in Aging and the freshness/observed clock in
-  Reconciliation are mount-gated, removing the React #418 hydration mismatch observed in
-  capture.
-- **FreePi 2 Batch 2 successor integrated** — `origin/feat/batch2-supplier-procurement-docs`
-  at `fb65171` merged at `c25b59b`; verified present: `receiptAttemptStore.ts`,
-  `useReceiptAttempt.ts`, `PoApprovedViews.tsx`, durable receipt-attempt persistence,
-  stable `external_id`/request identity, persistence-failure dispatch refusal, shared
-  `apiShape` guards and PO desktop/mobile parity. Both agents' unit tests remain in the
-  one maintained suite.
-- **38-frame capture harness** (`tests/visual/capture-batch2.mjs`): deterministic BFF
-  fixtures, fixed locale/timezone/light/reduced-motion, DPR 2, SHA-256 per PNG, 0 px
-  overflow assertion per frame.
-
-## 2. Screenshots — 19 desktop + 19 mobile compositions
-
-`docs/product-audit/visual-evidence/batch-2/captures/` — **38 frames**, captured from the
-production build of `6e49634`, DPR 2, locale `en-GB`, timezone `Europe/London`, theme
-light, reduced motion, deterministic synthetic fixtures, fonts awaited.
-Machine-readable manifest: `capture-manifest.json` (`candidateSha`,
-`implementationTreeDirty: false`, route, heading, uiState, designReference, viewport,
-DPR, fonts, overflow, SHA-256).
-
-| # | Desktop + Mobile slug | Route / state | Approved reference |
-|---|---|---|---|
-| 1 | `ap-overview-{desktop,mobile}` | `/dashboard/ap?view=overview` | Consistent Customer Desktop p5 |
-| 2 | `ap-invoices-{desktop,mobile}` | `/dashboard/ap?view=invoices` | p7 |
-| 2b | `ap-invoices-overdue-{desktop,mobile}` | `?view=invoices&status=overdue` | p7 overdue deep link |
-| 3 | `approvals-{desktop,mobile}` | `/dashboard/approvals` | p8 |
-| 4 | `ap-exceptions-{desktop,mobile}` | `/dashboard/ap/exceptions` | p9 |
-| 5 | `ap-exceptions-waiver-{desktop,mobile}` | Exceptions, resolve/waive disclosure open | p11 / p23 |
-| 6 | `ap-aging-{desktop,mobile}` | `/dashboard/ap/aging` | p10 |
-| 7 | `ap-payments-{desktop,mobile}` | `/dashboard/ap/payments` | p12 |
-| 8 | `ap-payment-exceptions-{desktop,mobile}` | `/dashboard/ap/payments/exceptions` | p13 |
-| 9 | `ap-payments-confirm-{desktop,mobile}` | Payments, manual-status confirmation dialog | p14 |
-| 10 | `ap-payments-handoff-{desktop,mobile}` | Payments, recorded status handoff view | p14 |
-| 11 | `ap-payments-batches-{desktop,mobile}` | Payments, Generated Payment Batches tab | p20 |
-| 12 | `ap-payments-history-{desktop,mobile}` | Payments, Remittance History & Audit tab | p21 |
-| 13 | `ap-reconciliation-{desktop,mobile}` | `/dashboard/ap/reconciliation` | p15 |
-| 14 | `ap-insights-{desktop,mobile}` | `/dashboard/insights` | p16 |
-| 15 | `workspace-overview-{desktop,mobile}` | `/dashboard` | p17 |
-| 16 | `invoice-history-{desktop,mobile}` | `/dashboard/history` | p18 |
-| 17 | `ap-processing-{desktop,mobile}` | `/dashboard/document/doc-1/ap-processing` | p22 |
-| 18 | `ap-processing-approval-{desktop,mobile}` | AP processing, approval confirmation open | p19 |
-
-Every frame: visible expected heading, non-blank main region, no error boundary / denied /
-unexpected loading, loaded fonts, 0 px horizontal overflow. The previous "failed captures"
-(Exceptions, Insights, Payments) now show populated normal states — the old fixtures
-answered list endpoints with object envelopes or `{}` and captured the route error boundary.
-
-### Inventory reconciliation
-
-- `p9` (Exceptions) and `p11` (AP exceptions) share the single implemented
-  `/dashboard/ap/exceptions` composition; the waiver disclosure is captured separately.
-- `p14` Record bank handoff is captured in both its confirmation and recorded-handoff
-  views; `p20`/`p21` are the Batches and Remittance History tabs of `/dashboard/ap/payments`.
-- `p19` Confirm approval is the existing inline confirmation group in AP processing (not a
-  modal); `p23` Confirm exception waiver is the existing inline disclosure (not a modal).
-- `p24` Approval already changed has no version/ETag contract in the current API and no
-  distinct implemented state; recorded as remaining (`B2-APPR-01`).
-
-## 3. Gate receipts at `6e49634`
+## 3. Gate receipts at `8e0fa5e`
 
 | Gate | Result |
 |---|---|
 | `npm run type-check` | 0 errors |
-| `npm run lint` | 0 errors / 40 warnings |
-| `npm test` | **154/154** including `response-validation`, `money`, `paymentCurrency`, `receiptAttemptStore` |
+| `npm run lint` | 0 errors / 44 warnings |
+| `npm test` | **173/173** (includes `apDashboardData`, `capture-guards` negative controls, `apiShape`, `receiptAttemptStore`, `money`, `paymentCurrency`) |
 | `npm run build` | exit 0 |
-| `capture-batch2.mjs` | **38/38 frames**, all preconditions passed, 0 overflow |
-| Playwright main lane | **153/153** passed (7.8 min) against the production build of `6e49634` on `127.0.0.1:3167`; includes the Hermes history/diagnostics specs and all shell/AP/Payments/reporting lanes |
-| Authenticated staging verification | **BLOCKED** — no authorised non-production staging |
+| Capture harness | **38/38** at `8e0fa5e`, served BUILD_ID `ufpDaCa5J2Aj6yneJHGwc`, `implementationTreeDirty:false`, expected values/workspace asserted, 0 clipping/overflow, 0 missing fonts; 33/38 frames use Manrope, the 5 Stitch/legacy mobile compositions use DM Sans per their references, 2 frames use IBM Plex counters; no declared font missing |
+| Playwright main lane | **175/175 passed** (10.3 min) at production build of `8e0fa5e` (`PW_BASE_URL=http://127.0.0.1:3167`) |
+| Separate Hermes lane (`playwright.hermes.config.ts`) | **35/36 passed** in the cold-dev run; the one failure was a 120s cold-compile timeout waiting for `Upload 1 document` in `hermes-capture.spec.ts`; the isolated retry passed **1/1**. No assertion was weakened. |
+| Authenticated staging | **BLOCKED** — no authorised non-production staging |
 
 ## 4. Financial and security safeguards
 
-- No figure is hardcoded from a design; every figure reads the authoritative contract.
-- Nothing is summed across currencies: totals are grouped by currency or shown in the
-  service-reported reporting currency; an unreported currency is labelled, never guessed.
-- A malformed or partial payload fails the read; it never becomes an empty list, a zero
-  balance or a successful operation.
-- Reconciliation remains read-only; no resolve/retry/execute controls were added.
-- Payment execution stays disabled and customer-reported status cannot mark a bill paid;
-  manual status mutations keep their confirmation, permission and audit behaviour.
-- `receiptAttemptStore.ts`, `useReceiptAttempt.ts`, `PoApprovedViews.tsx`, durable
-  receipt-attempt persistence, stable request identity and persistence-failure dispatch
-  refusal are preserved from FreePi 2. The **goods-receipt financial HOLD remains** until
-  backend ownership independently establishes atomic creation, rollback, idempotency,
-  concurrent duplicate protection and authoritative readback.
-- No new mutation path, API client, permission bypass or production change.
+- Summary and aging keep independent currencies; no conversion, no cross-currency sum, no guessed USD.
+- Duplicate/missing/malformed aging buckets reject the snapshot; genuine zero preserved; failures isolated per endpoint.
+- Pending approval counts unique invoices; duplicate/incomplete identity is labelled or unavailable.
+- Approval decisions require coherent document identity; conflicting/foreign steps are non-actionable and guarded before mutation.
+- Reconciliation stays read-only; no settlement/resolve/retry/execute controls added.
+- Payments execution remains disabled; customer-reported status cannot mark a bill paid; confirmation/permission/audit preserved.
+- FreePi 2 receipt safeguards preserved; goods-receipt financial HOLD remains.
+- No credentials, bank details, invoice contents or personal data added to evidence.
 
-## 5. Remaining defects and dependencies
+## 5. Remaining dependencies and smallest actions
 
-| Id | Item | Status / smallest action |
+| Id | Status | Smallest action |
 |---|---|---|
-| B1-NATIVE-01 | Owner-approved native PNGs for exact pixel acceptance | **BLOCKED** — Product Owner exports 1140×720 @2× desktop and 390×844 @2× mobile per frame; captures are structural conformance only |
-| B2-APPR-01 | p24 "Approval already changed" version-conflict state | **BLOCKED / NOT IMPLEMENTED** — no invoice version/ETag contract; backend must expose a version or conflict body before a faithful state can be built |
-| B2-LEGACY-01 | Invoices register inner markup, Exceptions, Approvals, Reconciliation, Invoice history filters/table and AP processing still use pre-Stitch CSS/lucide layers (heading + tokens corrected) | **CORRECTION REQUIRED** — full page-specific Stitch restyle not completed in this batch; functional tables, filters, totals and actions preserved |
-| B2-CONTRACT-01 | Monthly document-intake series for Workspace overview | **BLOCKED** — no contract; card names what is missing |
-| B1-TEST-01 | Authenticated integration journeys | **BLOCKED** — authorised non-production staging/credentials |
-| B1-NAV-01 / B1-NAV-02 / B1-DS-01 | Workspace analytics destination, 4-vs-5 mobile dock, duplicated token layers | Unchanged blocking product/design decisions |
-| Receipt HOLD | Goods-receipt atomicity (mounted backend route) | Preserved financial HOLD; Lead Architect / backend owner action |
-| Independent acceptance | Kevin-Developer / Lead Architect | Not claimed; producer verification only |
+| B2-LEGACY-01 | **CORRECTION REQUIRED** | Finish page-specific inner restyle for Exceptions, Reconciliation and AP register table against approved references; coordinate AP processing with FreePi 2 |
+| B2-APPR-01 | **BLOCKED / NOT IMPLEMENTED** | Backend exposes invoice version/ETag or conflict body for p24 |
+| B2-INST-01 | **BLOCKED** | Approved global payment instruction list/detail route + contract for p20/p21, or approve equivalent presentation |
+| B1-NATIVE-01 | **BLOCKED** | Product Owner supplies approved native PNGs (1140×720 @2×, 390×844 @2×) for exact pixel receipts |
+| B1-TEST-01 | **BLOCKED** | Authorised non-production staging/credentials for authenticated journeys |
+| B2-CONTRACT-01 | **BLOCKED** | Monthly document-intake aggregate contract |
+| B1-NAV-01 / B1-NAV-02 / B1-DS-01 | Open product/design decisions | Analytics route/contract, canonical mobile dock, token consolidation |
+| Receipt HOLD | Preserved | Lead Architect/backend owner verifies atomic goods-receipt contract; FreePi 2 fixes GoodsReceiptForm replay paths |
+| Independent acceptance | Not claimed | Kevin-Developer / Lead Architect review |
 
 ## 6. Twelve evidence categories
 
-1. **Skills read/applied** — repo UI/UX, UI styling, Karpathy/Ponytail surgical-change rules, systematic debugging (probe-driven fixture/contract failures), verification-before-completion (gates + captures run at candidate).
-2. **Shared components/tokens** — `PageHeading`, `ModalShell` reuse, `src/app/stitch.css` tokens; no new token or duplicate shell; mobile heading token override only.
-3. **State management** — server state stays in existing React Query hooks; URL owns AP `view` and `status`; new local state limited to disclosure/tab/clock display.
-4. **API/asynchronous** — no new endpoint; malformed response shapes rejected; no cross-currency totals; no automatic retries of financial mutations.
-5. **Error handling/recovery** — loading/error/empty/partial/denied states preserved; malformed 200 becomes error; recovery copy unchanged.
-6. **Accessibility/responsive** — 390/1140 captures, 0 overflow, existing headings/labels/buttons preserved; `PageHeading` uses single h1; mobile PageHeading 24px; focus/dialog behaviour untouched.
-7. **Performance** — no new polling or subscriptions; mount-gated clocks avoid hydration re-render errors; no unmeasured performance claims (CLS receipts unchanged from Batch 1).
-8. **Financial/security safeguards** — see section 4.
-9. **Visual references/evidence** — 38 captures + manifest at `6e49634`; references recorded in each frame; exact native PNG acceptance blocked.
-10. **Functional/regression** — type-check/lint/unit/build/e2e receipts above and below.
-11. **Branch and candidate SHA** — `feat/design-batch-1-canonical-shell`, `6e496345d9f9b6a3312c99fb5b675fbf2fd34e1d` (evidence committed separately).
-12. **Remaining defects/dependencies** — section 5.
+1. **Skills applied** — systematic debugging (probe-driven currency/font/identity investigation), Karpathy/Ponytail smallest-correction rule, test-driven regressions, verification-before-completion (final build, gates, captures, main + Hermes lanes).
+2. **Shared components/tokens** — `PageHeading`, `ModalShell`, `sk-*` tokens/components, `ModalShell` reuse; no duplicate shell/token system added.
+3. **State management** — URL owns AP `view`/`status`; React Query remains server cache; workspace-scoped keys; local state only for tabs/disclosures/forms/confirmation.
+4. **API/asynchronous** — no new endpoint or speculative API; shared `apiShape`/response validation; shape failures error; no cross-currency aggregation; no blind replay.
+5. **Error handling/recovery** — loading/error/empty/partial/stale/denied states preserved; malformed answers never become zero/empty success; retry paths preserved.
+6. **Accessibility/responsive** — 1140/390 captures, no clipping/overflow, semantic headings, labels, existing focus/dialog/MFA behaviour preserved; mobile actions wrap instead of clipping.
+7. **Performance** — no new polling/subscriptions; mount-gated clocks; no unmeasured performance claims (Batch 1 CLS receipts unchanged).
+8. **Financial/security safeguards** — section 4.
+9. **Visual references/evidence** — 38 captures at `8e0fa5e`, manifest with hashes/build/fixtures/fonts/clipping; references and missing-contract mapping in §2.
+10. **Functional/regression** — type-check, lint, unit 173/173, build, 38/38 captures, targeted + full Playwright main lane and separate Hermes lane receipts.
+11. **Branch and SHA** — `feat/design-batch-1-canonical-shell`, implementation `8e0fa5e3bd881605c968b3b7beb04b2ef90a2dc1`; evidence commit published separately; FreePi 2 latest integrated `0cec511` + `fb65171`.
+12. **Remaining dependencies** — section 5.

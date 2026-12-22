@@ -125,3 +125,27 @@ Remaining implementation debt is recorded in `BATCH_2_EVIDENCE.md` section 5
 (`B2-LEGACY-01` inner Stitch restyle of register/exceptions/approvals/reconciliation/
 history/AP processing, `B2-APPR-01`, `B2-CONTRACT-01`, `B1-NATIVE-01`, `B1-TEST-01`).
 FreePi 2's published Batch 2 successor (`fb65171`) is merged at `c25b59b`.
+
+---
+
+## Final closure reconciliation at `0a0585d`
+
+- **19 desktop + 19 mobile published captures = 38**, bound to candidate
+  `0a0585d1cf2cb29222f54ff62a3b6dedce1c6e2f`, served BUILD_ID
+  `68VxjQSBIt77nvmf5EJFn`, clean implementation tree.
+- 17 route/view frames + supported interaction states: overdue deep link, exceptions waiver
+  disclosure (reason field/waive controls visible on desktop and mobile), payment
+  confirmation, recorded handoff, Batches tab, Remittance History & Audit tab, approval
+  confirmation (coherent doc-1 / INV-1041 / Apex Logistics / USD 2,460 identity).
+- `p9` and `p11` share `/dashboard/ap/exceptions`; the waiver disclosure is a separate state.
+- `p20` approved global payment instruction list and `p21` instruction detail drawer are
+  **NOT established by the existing route/contract**; the Batches and History tabs are
+  labelled as supported views only and are **not claimed as p20/p21 equivalents**
+  (`B2-INST-01`).
+- `p19` approval confirmation and `p23` waiver remain inline interactions (not modals);
+  `p24` approval-already-changed remains **BLOCKED / NOT IMPLEMENTED** (`B2-APPR-01`).
+- `B2-LEGACY-01` remains **CORRECTION REQUIRED** for the Exceptions, Reconciliation and AP
+  register inner table styling; Approvals and AP register outer composition/canonical states
+  were rebuilt. AP processing remains FreePi 2 owned (latest `0cec511` merged; identity guard
+  added by FreePi 1 integration).
+- Exact native pixel acceptance: **0/38 BLOCKED (B1-NATIVE-01)**.

@@ -1,17 +1,36 @@
 {
-  "generatedAt": "2026-12-22T11:36:56.121Z",
-  "candidateSha": "6e496345d9f9b6a3312c99fb5b675fbf2fd34e1d",
+  "generatedAt": "2026-12-22T13:43:58.867Z",
+  "candidateSha": "8e0fa5e3bd881605c968b3b7beb04b2ef90a2dc1",
   "implementationTreeDirty": false,
+  "servedBuildId": "ufpDaCa5J2Aj6yneJHGwc",
+  "base": "http://127.0.0.1:3167",
   "fixture": "tests/visual/batch1-fixtures.mjs + payments-fixtures.mjs + inline Batch 2 fixtures in capture-batch2.mjs",
+  "guard": "tests/visual/capture-guards.mjs + negative controls tests/visual/capture-guards.test.mjs",
+  "nativePixelReference": "BLOCKED — no owner-approved native PNG (B1-NATIVE-01); structural conformance only",
   "frames": [
     {
       "slug": "ap-overview-desktop",
       "file": "ap-overview-desktop.png",
-      "sha256": "525e237628ea9bd3c6b9a9d0fd82e4499aaed70749b29bad8fcb0c31d81f6255",
+      "sha256": "55c54da3207c2b4475bb35b839adf07418f3ce08bb506eb649f750dc1c3945d9",
       "route": "/dashboard/ap?view=overview",
       "heading": "AP Overview",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p5",
+      "expectedFixtureTexts": [
+        "AP Overview",
+        "US$842,610.45",
+        "USD"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -21,10 +40,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -33,11 +71,25 @@
     {
       "slug": "ap-invoices-desktop",
       "file": "ap-invoices-desktop.png",
-      "sha256": "59c64aa64c831290d2d94e00c703c2f174836a507c54d468df81def762287625",
+      "sha256": "d7daa808a7c7f56c84eceddf6a74b3033442461d664ffaa97f29fe83b830cd17",
       "route": "/dashboard/ap?view=invoices",
       "heading": "AP control center",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p7",
+      "expectedFixtureTexts": [
+        "AP control center",
+        "Apex Logistics"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -47,10 +99,33 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans",
+          "Playfair Display"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700",
+          "Playfair Display 400",
+          "Playfair Display 600",
+          "Playfair Display 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -59,11 +134,25 @@
     {
       "slug": "ap-invoices-overdue-desktop",
       "file": "ap-invoices-overdue-desktop.png",
-      "sha256": "940b60723fa10f5aa8b656176567d9e09b6d7928f9adcc6d121bed804c6a60e0",
+      "sha256": "1b0d998059f221f3630b61e01bf1cfdaf5a2db0dbfdd55b003e08efb1840a3a2",
       "route": "/dashboard/ap?view=invoices&status=overdue",
       "heading": "AP control center",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p7 (overdue deep link)",
+      "expectedFixtureTexts": [
+        "AP control center",
+        "Apex Logistics"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -73,10 +162,33 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans",
+          "Playfair Display"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700",
+          "Playfair Display 400",
+          "Playfair Display 600",
+          "Playfair Display 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -85,11 +197,26 @@
     {
       "slug": "approvals-desktop",
       "file": "approvals-desktop.png",
-      "sha256": "9886241b5fb1c3fa2877fc7976205b73cfe9e7c7f4de5981c3511f38dbf8d5cb",
+      "sha256": "8b136661cec5b9acd04e1e2004498161bf77a67fda3dd62702a96b5d5a9a8e63",
       "route": "/dashboard/approvals",
       "heading": "Approvals",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p8",
+      "expectedFixtureTexts": [
+        "Approvals",
+        "West Coast Freight",
+        "US$6,120.00"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -99,10 +226,31 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans",
+          "IBM Plex Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "IBM Plex Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": true,
+        "ibmPlexLoaded": true,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -116,6 +264,20 @@
       "heading": "Exceptions",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p9",
+      "expectedFixtureTexts": [
+        "Exceptions",
+        "PO total does not match the invoice"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -125,10 +287,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -137,11 +318,27 @@
     {
       "slug": "ap-exceptions-waiver-desktop",
       "file": "ap-exceptions-waiver-desktop.png",
-      "sha256": "6584b545fa305f08f82de854046078d3d16699e5b007ae386dc969e9ff2d91d0",
+      "sha256": "d3e46a269afc7fc875e0b8ecc61213aee794085e0f6e42a265f8559f93ceef53",
       "route": "/dashboard/ap/exceptions",
       "heading": "Exceptions",
       "uiState": "open-waiver",
-      "designReference": "Consistent Customer Desktop p11 / p23",
+      "designReference": "Consistent Customer Desktop p23 (inline waiver disclosure)",
+      "expectedFixtureTexts": [
+        "Exceptions",
+        "Resolve / waive",
+        "Reason or resolution note",
+        "Waive with reason"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -151,10 +348,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -168,6 +384,20 @@
       "heading": "Aging",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p10",
+      "expectedFixtureTexts": [
+        "US$842,600.00",
+        "USD"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -177,10 +407,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -189,11 +438,26 @@
     {
       "slug": "ap-payments-desktop",
       "file": "ap-payments-desktop.png",
-      "sha256": "d40c5264ffb39b7b74af40ce6d184b1d60bdc8fffa9b89f4d5da0624f7928c86",
+      "sha256": "f1f2bccfed45f66f5a46418cc107480b73360be0fd2d5c481c63977ffd934264",
       "route": "/dashboard/ap/payments",
       "heading": "Payment Instructions",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p12",
+      "expectedFixtureTexts": [
+        "Payment Instructions",
+        "INV-EU-9481",
+        "EUR"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -203,10 +467,30 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -220,6 +504,20 @@
       "heading": "Payment exceptions",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p13",
+      "expectedFixtureTexts": [
+        "Payment exceptions",
+        "Zenith Watchlist Holdings"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -229,10 +527,30 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -241,11 +559,25 @@
     {
       "slug": "ap-payments-confirm-desktop",
       "file": "ap-payments-confirm-desktop.png",
-      "sha256": "18406342c6932e0f65605074c4f070b9dabdba2a69c5dbf7061ed2ac92456689",
+      "sha256": "af405817e8c152d8fddeafbc8bbcfd731d466f97fa9dced19864774a8c7bd221",
       "route": "/dashboard/ap/payments",
       "heading": "Payment Instructions",
       "uiState": "open-payment-confirm",
       "designReference": "Consistent Customer Desktop p14 (confirmation)",
+      "expectedFixtureTexts": [
+        "Record this customer-reported payment status?",
+        "INV-EU-9481"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -255,10 +587,30 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -267,11 +619,25 @@
     {
       "slug": "ap-payments-handoff-desktop",
       "file": "ap-payments-handoff-desktop.png",
-      "sha256": "b71b633157777f53d618463e4bf89dd1c95320d298cb407250dca52b2d1f6789",
+      "sha256": "70a08c6256f8a6bd4a37fe1344f9cb3697d24d76b6e3941bbeb2bf6006a25f7d",
       "route": "/dashboard/ap/payments",
       "heading": "INV-EU-9481",
       "uiState": "submit-payment-status",
       "designReference": "Consistent Customer Desktop p14",
+      "expectedFixtureTexts": [
+        "Record External Banking Status Handoff",
+        "INV-EU-9481"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -281,10 +647,30 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -293,11 +679,24 @@
     {
       "slug": "ap-payments-batches-desktop",
       "file": "ap-payments-batches-desktop.png",
-      "sha256": "cf9eabbcae267e60e26269284862b55bd3abb5f9cea30f70f6e70f5ccdb90291",
+      "sha256": "d6617135420787e2d31062c808fdc47e122230685c505727488564194efffd6c",
       "route": "/dashboard/ap/payments",
       "heading": "Payment Instructions",
       "uiState": "open-batches",
-      "designReference": "Consistent Customer Desktop p20",
+      "designReference": "Payments Generated Payment Batches tab (supported view; p20 instruction list not established by contract)",
+      "expectedFixtureTexts": [
+        "Generated Payment Batches"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -307,10 +706,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -319,11 +737,25 @@
     {
       "slug": "ap-payments-history-desktop",
       "file": "ap-payments-history-desktop.png",
-      "sha256": "b96681a05e108b4aa728969865c1bd73c2215c32202b98cac8e15aa95c9d236e",
+      "sha256": "1587612d6e7c63cd3bd366e7455cd4c86ffbe906752b63f553c2b3bac90c77db",
       "route": "/dashboard/ap/payments",
       "heading": "Payment Instructions",
       "uiState": "open-history",
-      "designReference": "Consistent Customer Desktop p21",
+      "designReference": "Payments Remittance History & Audit tab (supported view; p21 instruction detail not established by contract)",
+      "expectedFixtureTexts": [
+        "Remittance History & Audit",
+        "Customer reported upload to bank"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -333,10 +765,30 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -345,11 +797,26 @@
     {
       "slug": "ap-reconciliation-desktop",
       "file": "ap-reconciliation-desktop.png",
-      "sha256": "56ffc839f36b10638d39d3872736083dc76d5452f76d4b8dd60574781576ee3f",
+      "sha256": "acdfeae192af2306dbdd9ee475b0de31ef9e0e6610940a667bf68df91f019201",
       "route": "/dashboard/ap/reconciliation",
       "heading": "Reconciliation inbox",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p15",
+      "expectedFixtureTexts": [
+        "Reconciliation inbox",
+        "Coverage is incomplete.",
+        "Missing evidence"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -359,10 +826,30 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -371,11 +858,25 @@
     {
       "slug": "ap-insights-desktop",
       "file": "ap-insights-desktop.png",
-      "sha256": "5d4e9f9cea880033e710553a9c7799229b15befadbed3b165b8567402824759e",
+      "sha256": "df6e3bb6282286e626b83a235dc29f0d0a87f6ba73715271a573b27e6247829c",
       "route": "/dashboard/insights",
       "heading": "AP Insights",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p16",
+      "expectedFixtureTexts": [
+        "AP Insights",
+        "Apex Logistics"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -385,10 +886,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -397,11 +917,27 @@
     {
       "slug": "workspace-overview-desktop",
       "file": "workspace-overview-desktop.png",
-      "sha256": "8e5c744388cd50c809c9d3d0ce3598a0d112e188626b29635bd52f9a08c8f847",
+      "sha256": "667943ef3ecffd6df376e7a47d17679983835f1ef6619241eea2fb12bdf41f29",
       "route": "/dashboard",
       "heading": "Workspace overview",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p17",
+      "expectedFixtureTexts": [
+        "Workspace overview",
+        "186",
+        "Monthly usage",
+        "Document activity"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -411,10 +947,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -428,6 +983,20 @@
       "heading": "Invoice History",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p18",
+      "expectedFixtureTexts": [
+        "Invoice History",
+        "Apex Logistics"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -437,10 +1006,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -454,6 +1042,21 @@
       "heading": "Apex Logistics",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p22",
+      "expectedFixtureTexts": [
+        "Apex Logistics",
+        "INV-1041",
+        "US$2,460.00"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -463,10 +1066,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -475,11 +1097,27 @@
     {
       "slug": "ap-processing-approval-desktop",
       "file": "ap-processing-approval-desktop.png",
-      "sha256": "897eec4963436dac772ac44a79906b661940a78f9c5fe5044379bb0944d6b9fd",
+      "sha256": "f908861ba68d085e434cc509d8d1e9bebb134af8c35c8c836ce35f877abbf3c2",
       "route": "/dashboard/document/doc-1/ap-processing?approvalStep=step-1",
       "heading": "Apex Logistics",
       "uiState": "open-approval-confirm",
       "designReference": "Consistent Customer Desktop p19",
+      "expectedFixtureTexts": [
+        "Apex Logistics",
+        "INV-1041",
+        "US$2,460.00",
+        "Confirm approval for this invoice?"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "1140x720",
       "dpr": 2,
       "imagePixels": "2280x1440",
@@ -489,10 +1127,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "Material Symbols Outlined",
+          "Manrope",
+          "DM Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 500",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -501,11 +1158,26 @@
     {
       "slug": "ap-overview-mobile",
       "file": "ap-overview-mobile.png",
-      "sha256": "763334f3ca0040b361e506eebb58facb8d47f812498b69182347b72ea2904e6b",
+      "sha256": "8cdee9efe4f7ee8bc9b243b20e244e917c959288b49afe9bbd90e3a3278a9dff",
       "route": "/dashboard/ap?view=overview",
       "heading": "AP Overview",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p5",
+      "expectedFixtureTexts": [
+        "AP Overview",
+        "US$842,610.45",
+        "USD"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -515,10 +1187,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 600",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -527,11 +1218,25 @@
     {
       "slug": "ap-invoices-mobile",
       "file": "ap-invoices-mobile.png",
-      "sha256": "5abf14e3067864d89661c7bdf137030151807c74b331f1da3125a396e7bdd2a3",
+      "sha256": "3112fe9c4e61606cef7f2f8e38444c2da1253b4e9dacb4a5c9578c263188968d",
       "route": "/dashboard/ap?view=invoices",
       "heading": "AP control center",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p7",
+      "expectedFixtureTexts": [
+        "AP control center",
+        "Apex Logistics"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -541,10 +1246,32 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope",
+          "Playfair Display"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700",
+          "Playfair Display 400",
+          "Playfair Display 600",
+          "Playfair Display 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -553,11 +1280,25 @@
     {
       "slug": "ap-invoices-overdue-mobile",
       "file": "ap-invoices-overdue-mobile.png",
-      "sha256": "8f3818b92248a402317efd0f5450c741d5480d0c8f8472a5c8ad3ecec1af169a",
+      "sha256": "db6526f0c2eeee706c10e27f7964f973965ab3acb57e8ee470426c9a8db0f854",
       "route": "/dashboard/ap?view=invoices&status=overdue",
       "heading": "AP control center",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p7 (overdue deep link)",
+      "expectedFixtureTexts": [
+        "AP control center",
+        "Apex Logistics"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -567,10 +1308,32 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope",
+          "Playfair Display"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700",
+          "Playfair Display 400",
+          "Playfair Display 600",
+          "Playfair Display 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -579,11 +1342,26 @@
     {
       "slug": "approvals-mobile",
       "file": "approvals-mobile.png",
-      "sha256": "0c1920bd5470a261b3afdcce57e21fb8ffa65d84b34bfe40d76bced722a86903",
+      "sha256": "6704c6fcf55a5ba53227b4e6007762322d1899c5a37d5a7c28b27ac727950391",
       "route": "/dashboard/approvals",
       "heading": "Approvals",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p8",
+      "expectedFixtureTexts": [
+        "Approvals",
+        "West Coast Freight",
+        "US$6,120.00"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -593,10 +1371,30 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope",
+          "IBM Plex Sans"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "IBM Plex Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": true,
+        "ibmPlexLoaded": true,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -610,6 +1408,20 @@
       "heading": "Exceptions",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p9",
+      "expectedFixtureTexts": [
+        "Exceptions",
+        "PO total does not match the invoice"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -619,10 +1431,28 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -631,11 +1461,27 @@
     {
       "slug": "ap-exceptions-waiver-mobile",
       "file": "ap-exceptions-waiver-mobile.png",
-      "sha256": "a819598dbf55d4f87fbe56c39cfde7653d1eb6bf86e204abab74fb78d8fa1dc5",
+      "sha256": "986bc4d7ffb9fbbcd807cafd5b7ca10f01be6d04f9fcde5c0b630f36857bf389",
       "route": "/dashboard/ap/exceptions",
       "heading": "Exceptions",
       "uiState": "open-waiver",
-      "designReference": "Consistent Customer Desktop p11 / p23",
+      "designReference": "Consistent Customer Desktop p23 (inline waiver disclosure)",
+      "expectedFixtureTexts": [
+        "Exceptions",
+        "Resolve / waive",
+        "Reason or resolution note",
+        "Waive with reason"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -645,10 +1491,28 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -662,6 +1526,20 @@
       "heading": "Aging",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p10",
+      "expectedFixtureTexts": [
+        "US$842,600.00",
+        "USD"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -671,10 +1549,26 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": false,
+        "manropeLoaded": false,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -688,6 +1582,21 @@
       "heading": "Payment Instructions",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p12",
+      "expectedFixtureTexts": [
+        "Payment Instructions",
+        "INV-EU-9481",
+        "EUR"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -697,10 +1606,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -714,6 +1642,20 @@
       "heading": "Payment exceptions",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p13",
+      "expectedFixtureTexts": [
+        "Payment exceptions",
+        "Zenith Watchlist Holdings"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -723,10 +1665,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -740,6 +1701,20 @@
       "heading": "Payment Instructions",
       "uiState": "open-payment-confirm",
       "designReference": "Consistent Customer Desktop p14 (confirmation)",
+      "expectedFixtureTexts": [
+        "Record this customer-reported payment status?",
+        "INV-EU-9481"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -749,10 +1724,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -761,11 +1755,25 @@
     {
       "slug": "ap-payments-handoff-mobile",
       "file": "ap-payments-handoff-mobile.png",
-      "sha256": "c2ecd73b89fb0441929a5e93da82e580abc59f92f0a7a69e0a8be59f7284d0ac",
+      "sha256": "31a84f9400a79ac0ea521e03173afa0bfdab354a7e1c395fe7c98252f8104691",
       "route": "/dashboard/ap/payments",
       "heading": "INV-EU-9481",
       "uiState": "submit-payment-status",
       "designReference": "Consistent Customer Desktop p14",
+      "expectedFixtureTexts": [
+        "Record External Banking Status Handoff",
+        "INV-EU-9481"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -775,10 +1783,28 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": false,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -791,7 +1817,20 @@
       "route": "/dashboard/ap/payments",
       "heading": "Payment Instructions",
       "uiState": "open-batches",
-      "designReference": "Consistent Customer Desktop p20",
+      "designReference": "Payments Generated Payment Batches tab (supported view; p20 instruction list not established by contract)",
+      "expectedFixtureTexts": [
+        "Generated Payment Batches"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -801,10 +1840,28 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -817,7 +1874,21 @@
       "route": "/dashboard/ap/payments",
       "heading": "Payment Instructions",
       "uiState": "open-history",
-      "designReference": "Consistent Customer Desktop p21",
+      "designReference": "Payments Remittance History & Audit tab (supported view; p21 instruction detail not established by contract)",
+      "expectedFixtureTexts": [
+        "Remittance History & Audit",
+        "Customer reported upload to bank"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -827,10 +1898,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -844,6 +1934,21 @@
       "heading": "Reconciliation inbox",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p15",
+      "expectedFixtureTexts": [
+        "Reconciliation inbox",
+        "Coverage is incomplete.",
+        "Missing evidence"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -853,10 +1958,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope",
+          "ui-monospace"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -865,11 +1989,25 @@
     {
       "slug": "ap-insights-mobile",
       "file": "ap-insights-mobile.png",
-      "sha256": "84caaae73d03db131e58e55562b8df8dd0df77b7f1c39429d6a1ed4962b2e6b9",
+      "sha256": "aafc718d8905d6d8520b685fc827a7eedb07ab93aa871ad39ba186fc3a0eec9b",
       "route": "/dashboard/insights",
       "heading": "AP Insights",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p16",
+      "expectedFixtureTexts": [
+        "AP Insights",
+        "Apex Logistics"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -879,10 +2017,26 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": false,
+        "manropeLoaded": false,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -891,11 +2045,27 @@
     {
       "slug": "workspace-overview-mobile",
       "file": "workspace-overview-mobile.png",
-      "sha256": "0f2d646adaf26e07f0f0c8e4fc75284e0881a5f945bba8d40bbcbf090d24c450",
+      "sha256": "49d72afa1514546e459a7b0231f8e9e239a9849ccb488ced974ebccd5c199325",
       "route": "/dashboard",
       "heading": "Workspace overview",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p17",
+      "expectedFixtureTexts": [
+        "Workspace overview",
+        "186",
+        "Monthly usage",
+        "Document activity"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -905,10 +2075,29 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 600",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -922,6 +2111,20 @@
       "heading": "Invoice History",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p18",
+      "expectedFixtureTexts": [
+        "Invoice History",
+        "Apex Logistics"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -931,10 +2134,28 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined",
+          "Manrope"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700",
+          "Manrope 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": true,
+        "manropeLoaded": true,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -948,6 +2169,21 @@
       "heading": "Apex Logistics",
       "uiState": "default",
       "designReference": "Consistent Customer Desktop p22",
+      "expectedFixtureTexts": [
+        "Apex Logistics",
+        "INV-1041",
+        "US$2,460.00"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -957,10 +2193,26 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": false,
+        "manropeLoaded": false,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],
@@ -969,11 +2221,27 @@
     {
       "slug": "ap-processing-approval-mobile",
       "file": "ap-processing-approval-mobile.png",
-      "sha256": "8119116284b4893cca0d0ad336c3e0039163a8f4adf941c00a3fac711fcbc597",
+      "sha256": "66b006363c0de7923e7f233ba7fc5f2228e5ab35990eddcf74a9832a4722727c",
       "route": "/dashboard/document/doc-1/ap-processing?approvalStep=step-1",
       "heading": "Apex Logistics",
       "uiState": "open-approval-confirm",
       "designReference": "Consistent Customer Desktop p19",
+      "expectedFixtureTexts": [
+        "Apex Logistics",
+        "INV-1041",
+        "US$2,460.00",
+        "Confirm approval for this invoice?"
+      ],
+      "forbiddenFixtureTexts": [],
+      "workspace": {
+        "id": "batch1-ws-1",
+        "name": "Acme Global Ops",
+        "role": "ap_specialist"
+      },
+      "workspaceAsserted": true,
+      "fixtureClock": "browser clock (not pinned for Batch 2)",
+      "clippedNodes": [],
+      "settled": true,
       "viewport": "390x844",
       "dpr": 2,
       "imagePixels": "780x1688",
@@ -983,10 +2251,26 @@
       "theme": "light",
       "reducedMotion": "reduce",
       "fontsLoaded": {
-        "dm": true,
-        "manrope": false,
-        "ibmPlex": false,
-        "material": true
+        "usedFamilies": [
+          "DM Sans",
+          "Material Symbols Outlined"
+        ],
+        "loadedFaces": [
+          "Material Symbols Outlined 100 700",
+          "DM Sans 400",
+          "DM Sans 500",
+          "DM Sans 600",
+          "DM Sans 700"
+        ],
+        "missingFonts": [],
+        "manropeUsed": false,
+        "manropeLoaded": false,
+        "dmSansUsed": true,
+        "dmSansLoaded": true,
+        "ibmPlexUsed": false,
+        "ibmPlexLoaded": false,
+        "materialUsed": true,
+        "materialLoaded": true
       },
       "overflowPx": 0,
       "overflowingNodes": [],

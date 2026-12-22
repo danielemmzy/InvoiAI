@@ -123,3 +123,14 @@ close any pixel gap.
 
 Categories remain separate: customer frontend (this register); Admin Console, Customer
 PostHog and Admin PostHog are out of scope and unchanged.
+
+## Final Batch 2 closure update (`0a0585d`)
+
+| Gap id | Area | Screen | Status / smallest action |
+|---|---|---|---|
+| B2-INST-01 | Customer frontend | p20 payment instruction list; p21 instruction detail | **BLOCKED** — no approved route/contract for global instruction list or detail drawer; Batches/History tabs are labelled supported views, not equivalents. Product Owner/backend must supply route + contract or approve equivalence. |
+| B2-APPR-01 | Customer frontend | p24 approval already changed | **BLOCKED / NOT IMPLEMENTED** — no invoice version/ETag/conflict body contract |
+| B2-LEGACY-01 | Customer frontend | Exceptions, Reconciliation, AP register inner table, AP processing | **CORRECTION REQUIRED** — heading/canonical outer composition and functional safeguards done; full page-specific inner restyle outstanding (AP processing FreePi 2 owned) |
+| B1-NATIVE-01 | Exact pixel authority | all Batch 2 frames | **BLOCKED** — no owner-approved native PNGs |
+| B2-CONTRACT-01 | Contract | Workspace overview monthly intake | **BLOCKED** — point-in-time summary only |
+| B1-TEST-01 | Verification | authenticated journeys | **BLOCKED** — no authorised staging |
