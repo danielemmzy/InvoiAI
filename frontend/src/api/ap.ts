@@ -57,8 +57,14 @@ export interface MatchingReceipt {
   id: string;
   receipt_number?: string | null;
   purchase_order_id?: string;
+  /** Workspace that owns the receipt; returned by the org-scoped receipts read. */
+  org_id?: string | null;
+  /** Idempotency key this receipt was created under, when the row carries one. */
+  external_id?: string | null;
   status?: string;
   received_at?: string;
+  source?: string | null;
+  notes?: string | null;
   lines?: Array<{
     id: string;
     purchase_order_line_id?: string | null;

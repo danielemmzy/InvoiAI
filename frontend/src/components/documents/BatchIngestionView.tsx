@@ -14,24 +14,20 @@
  * geometric de-skew repair have no published endpoint and are reported as
  * unavailable rather than simulated.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { apApi, apAutomationApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import {
-  classifyHandoffError,
   countOutcomes,
   handoffQueue,
   handoffSummary,
-  interpretPrepareResponse,
-  outcomeFromAdmission,
   pendingOutcomes,
   readPendingHandoffs,
-  reconcileApAdmission,
-  uncertainIds,
-  writePendingHandoffs,
+  reconcilePendingHandoffs,
+  runHandoff,
   type HandoffOutcome,
 } from "@/lib/batchHandoff";
 import { getErrorMessage } from "@/api/client";
@@ -446,27 +442,20 @@ function BatchDrawers(props: DrawerProps) {
     if (held.length === 0) return;
     let cancelled = false;
     void (async () => {
-      for (const id of held) {
-        const outcome = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
-        if (cancelled) return;
-        setHandoffOutcomes((current) => ({ ...current, [id]: outcome }));
-      }
+      const result = await reconcilePendingHandoffs({
+        workspaceId: workspaceId ?? "",
+        readStatus: (id) => apApi.getStatus(id),
+        documentIds: held,
+        isWorkspaceCurrent: () => !cancelled,
+        onOutcome: (id, outcome) => setHandoffOutcomes((current) => ({ ...current, [id]: outcome })),
+      });
+      if (cancelled || result.crossWorkspace) return;
     })();
     return () => {
       cancelled = true;
     };
   }, [workspaceId]);
 
-  // Documents dispatched in this run whose answer has not been established yet. The
-  // marker is written before the request leaves, so a reload mid hand-off cannot
-  // forget a document that may already be in the AP workflow.
-  const dispatched = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    const ready = readyRows.map((row) => row.id);
-    const held = new Set(uncertainIds(ready, handoffOutcomes));
-    for (const id of dispatched.current) if (ready.includes(id)) held.add(id);
-    writePendingHandoffs(workspaceId, [...held]);
-  }, [workspaceId, handoffOutcomes, readyRows]);
   const handoffStatuses = useQueries({
     queries: readyRows.map((row) => ({
       queryKey: ["ap-status", workspaceId, row.id],
@@ -483,43 +472,29 @@ function BatchDrawers(props: DrawerProps) {
     const readyIds = readyRows.map((row) => row.id);
     const queue = handoffQueue(readyIds, handoffOutcomes);
     const next: Record<string, HandoffOutcome> = { ...handoffOutcomes };
-    const needsReadback: string[] = [];
-    // Record every attempt identity before the first request is dispatched.
-    for (const id of queue) dispatched.current.add(id);
-    writePendingHandoffs(workspaceId, [...dispatched.current].filter((id) => readyIds.includes(id)));
-    for (const id of queue) {
-      try {
-        // The prepare body states what happened; a 202 alone proves nothing was queued.
-        const verdict = interpretPrepareResponse(await apAutomationApi.prepare(id));
-        if (verdict === "confirmed" || verdict === "queued") {
-          next[id] = verdict;
-          dispatched.current.delete(id);
-        } else {
-          next[id] = "uncertain";
-          needsReadback.push(id);
-        }
-      } catch (error: unknown) {
-        const outcome = classifyHandoffError(error);
+    // One lifecycle: each attempt is recorded before it is dispatched, a refused
+    // storage write refuses the dispatch, and only an authoritative answer clears a
+    // marker. Markers for documents outside this batch are preserved.
+    const result = await runHandoff(queue, {
+      workspaceId: workspaceId ?? "",
+      prepare: (id) => apAutomationApi.prepare(id),
+      readStatus: (id) => apApi.getStatus(id),
+      isWorkspaceCurrent: () => useAppStore.getState().activeWorkspace?.id === workspaceId,
+      onOutcome: (id, outcome) => {
         next[id] = outcome;
-        if (outcome === "uncertain") needsReadback.push(id);
-        else dispatched.current.delete(id);
-      }
-      setHandoffOutcomes({ ...next });
-    }
-    // Authoritative readback resolves a held attempt instead of blindly retrying it, and only a read
-    // that shows the AP workflow owns the document counts as confirmed.
-    for (const id of needsReadback) {
-      next[id] = outcomeFromAdmission(await reconcileApAdmission(() => apApi.getStatus(id)));
-      // Only an authoritative answer releases the marker; an uncertain read keeps it.
-      if (next[id] !== "uncertain") dispatched.current.delete(id);
-      setHandoffOutcomes({ ...next });
-    }
-    writePendingHandoffs(workspaceId, [...dispatched.current].filter((id) => readyIds.includes(id)));
+        setHandoffOutcomes({ ...next });
+      },
+    });
+    Object.assign(next, result.outcomes);
+    setHandoffOutcomes({ ...next });
     setHandingOff(false);
     await cache.invalidateQueries({ queryKey: ["ap-status", workspaceId] });
     const { success, problem } = handoffSummary(countOutcomes(readyIds, next));
     if (success) toast.success(success);
     if (problem) toast.error(problem);
+    if (result.notDispatched.length) {
+      toast.error(`${result.notDispatched.length} document${result.notDispatched.length === 1 ? "" : "s"} were not handed off: this browser could not record the attempt, so nothing was sent. Allow site storage and try again.`);
+    }
   };
   const handoffRemaining = handoffQueue(readyRows.map((row) => row.id), handoffOutcomes).length;
 

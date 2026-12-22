@@ -16,6 +16,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { client } from "@/api/client";
+import { useAppStore } from "@/store/useAppStore";
+import { isPreviewCurrent, previewIdentity, previewKey } from "@/lib/previewIdentity";
 
 export type PreviewKind = "pdf" | "image";
 
@@ -92,33 +94,53 @@ export function useDocumentPreview({ documentId, source, revision = 0 }: UseDocu
   retry: () => void;
 } {
   const url = source?.url ?? "";
+  // The workspace owns the document. A preview is only ever valid for the workspace
+  // and document it was read for: switching workspace while a read is in flight must
+  // not let the previous tenant's document appear in the new one.
+  const workspaceId = useAppStore((s) => s.activeWorkspace?.id ?? null);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; state: PreviewState } | null>(null);
   const objectUrl = useRef<string | null>(null);
-  // One identity per read: a document switch or a link refresh cannot reuse a stale answer.
-  const key = `${documentId ?? ""}|${url}|${attempt}|${revision}`;
+  // One identity per read: a workspace switch, a document switch or a link refresh can
+  // never reuse a stale answer.
+  const identity = previewIdentity({ workspaceId, documentId, url, attempt, revision });
+  const key = previewKey(identity);
+  const bound = identity !== null;
 
   useEffect(() => {
-    if (!url || !documentId) return;
+    if (!bound) return;
     let cancelled = false;
+    // Superseding a read cancels it: a late answer for document A must not even be
+    // downloaded, let alone replace document B's preview.
+    const controller = new AbortController();
 
     (async () => {
       try {
-        const response = await client.get(url.replace(/^\/api\/bff/, ""), { responseType: "arraybuffer" });
-        if (cancelled) return;
+        const response = await client.get(url.replace(/^\/api\/bff/, ""), {
+          responseType: "arraybuffer",
+          signal: controller.signal,
+        });
+        if (cancelled || controller.signal.aborted) return;
         const bytes = new Uint8Array(response.data as ArrayBuffer);
         const verdict = classifyPreviewPayload(String(response.headers?.["content-type"] ?? ""), bytes);
         if (!verdict.kind) {
           setResult({ key, state: { status: "invalid", detail: verdict.detail || "The workspace answered with content that is not a readable document." } });
           return;
         }
-        if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
         const blob = new Blob([bytes], { type: verdict.kind === "pdf" ? "application/pdf" : "image/*" });
         const next = URL.createObjectURL(blob);
+        // A URL created for a superseded read is released at once, never shown.
+        if (cancelled || controller.signal.aborted) {
+          URL.revokeObjectURL(next);
+          return;
+        }
+        const previous = objectUrl.current;
         objectUrl.current = next;
         setResult({ key, state: { status: "ready", kind: verdict.kind, url: next, byteLength: bytes.length } });
+        if (previous) URL.revokeObjectURL(previous);
       } catch (error) {
-        if (cancelled) return;
+        // A cancelled read is not a failure: it says nothing about the document.
+        if (cancelled || controller.signal.aborted) return;
         if (isExpiredError(error)) {
           setResult({ key, state: { status: "expired" } });
           return;
@@ -129,8 +151,9 @@ export function useDocumentPreview({ documentId, source, revision = 0 }: UseDocu
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [documentId, url, key]);
+  }, [bound, documentId, url, key]);
 
   // The viewer never keeps a URL for a document that is no longer on screen.
   useEffect(() => () => {
@@ -138,14 +161,16 @@ export function useDocumentPreview({ documentId, source, revision = 0 }: UseDocu
     objectUrl.current = null;
   }, [key]);
 
-  const state: PreviewState = !url || !documentId
+  const state: PreviewState = !bound
     ? { status: "absent" }
-    : result?.key === key
+    : result && isPreviewCurrent(result.key, key)
       ? result.state
       : { status: "loading" };
 
   return {
     state,
+    // Retrying bumps the read identity, which aborts the read in flight and clears the
+    // previous answer for this document.
     retry: () => setAttempt((value) => value + 1),
   };
 }

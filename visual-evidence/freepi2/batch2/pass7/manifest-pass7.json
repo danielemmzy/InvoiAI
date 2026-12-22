@@ -1,0 +1,63 @@
+{
+  "captured_at": "2026-12-22T19:50:00.772Z",
+  "implementation": "a1f56ff80950d5feb9b8aacdc254f4f79a39281f",
+  "worktree_dirty": true,
+  "base": "http://127.0.0.1:3100",
+  "frames": [
+    {
+      "slug": "desktop-statement-modal-no-currency",
+      "route": "/dashboard/vendors?state=statement",
+      "viewport": "1440x900@2x",
+      "file": "desktop/statement-modal-no-currency.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Suppliers Directory",
+      "overflow_px": 0
+    },
+    {
+      "slug": "mobile-statement-modal-no-currency",
+      "route": "/dashboard/vendors?state=statement",
+      "viewport": "390x844@2x",
+      "file": "mobile/statement-modal-no-currency.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Suppliers Directory",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-statement-modal-subledger-gap",
+      "route": "/dashboard/vendors?state=statement",
+      "viewport": "1440x900@2x",
+      "file": "desktop/statement-modal-subledger-gap.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Suppliers Directory",
+      "overflow_px": 0
+    },
+    {
+      "slug": "desktop-ap-processing-approval-history-partial",
+      "route": "/dashboard/document/doc-1/ap-processing",
+      "viewport": "1440x900@2x",
+      "file": "desktop/ap-processing-approval-history-partial.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Apex Industrial Supply Co.",
+      "overflow_px": 0
+    },
+    {
+      "slug": "mobile-ap-processing-approval-history-partial",
+      "route": "/dashboard/document/doc-1/ap-processing",
+      "viewport": "390x844@2x",
+      "file": "mobile/ap-processing-approval-history-partial.png",
+      "state_confirmed": true,
+      "normal_state_leaked": false,
+      "canonical_shell": true,
+      "h1": "Apex Industrial Supply Co.",
+      "overflow_px": 0
+    }
+  ]
+}

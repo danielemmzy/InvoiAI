@@ -2,7 +2,7 @@
 
 **Purpose:** recover exact implementation state after a context interruption. Update before every expensive command and at the end of every pass.
 
-**Last updated:** Batch 2 pass 5 — the receipt gate no longer accepts a timer, the source preview renders a real invoice or says why it cannot, and the corrected candidate is published.
+**Last updated:** Batch 2 pass 7 — the hand-off fence, the statement modal and the approval-history validator are closed; see `visual-evidence/freepi2/batch2/BATCH2_PASS7_HANDOFF.md`.
 
 ## Batch 2 — current work
 
@@ -10,9 +10,10 @@
 | --- | --- |
 | Worktree | `/tmp/freepi2` (clean) |
 | Branch | `feat/batch2-supplier-procurement-docs` (base `8a01b14`) |
-| Implementation SHA | **`90e9128`** · evidence `88147b2` · handoff repo `4882637` |
+| Implementation SHA | pass 7 successor (see `BATCH2_PASS7_HANDOFF.md`) · pass 6 `f3f7ba9` / `a1f56ff` · pass 5 `90e9128` / `88147b2` |
 | Canonical shell | rail 230 px, header 65 px, canonical 30/30 route frames, legacy 0 |
 | Scope | 17 screens / 15 routes · 30 route + 17 interaction + **21 state** frames |
+| Gates at pass 7 | tsc 0 · lint 0 errors/41 warnings · `node --test` **182/182** · build 0 · affected Playwright 77/77 + regression 50/50 · frames 5/5 · RED script |
 | Gates at `90e9128` | tsc 0 · lint 0 errors/41 warnings · `node --test` 133/133 · build 0 · main Playwright **191/191** · Hermes **37/37** · robustness 55/55 (0 crashes) · mobile overflow 0 px/15 · a11y 30/30 |
 
 **Pass 5 closed:**

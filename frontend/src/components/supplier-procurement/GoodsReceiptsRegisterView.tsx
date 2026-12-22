@@ -6,6 +6,7 @@ import { useQueries } from "@tanstack/react-query";
 import type { MatchingReceipt } from "@/api/ap";
 import { apApi } from "@/api/ap";
 import type { PurchaseOrderRow } from "@/api/purchase-orders";
+import { receiptUnits, receiptValue, summariseReceiptValues } from "@/lib/goodsReceipts";
 import { Icon, UNKNOWN_FIGURE, figure, fmtDate, fmtDateTime, money, titleCase } from "./ui";
 
 interface RegisterReceipt extends MatchingReceipt {
@@ -29,13 +30,6 @@ function extractWarehouse(notes?: string | null) {
   const match = notes.match(/Warehouse:\s*([^·]+)/i);
   return match ? match[1].trim() : "—";
 }
-function receiptValue(receipt: RegisterReceipt) {
-  return (receipt.lines || []).reduce((sum, l) => sum + Number(l.quantity_received || 0) * Number(l.unit_price || 0), 0);
-}
-function receiptTotals(receipt: RegisterReceipt) {
-  return (receipt.lines || []).reduce((sum, l) => sum + Number(l.quantity_received || 0), 0);
-}
-
 export function GoodsReceiptsRegisterView({
   orders,
   ordersLoading,
@@ -101,9 +95,32 @@ export function GoodsReceiptsRegisterView({
 
   const verifiedCount = receipts.filter((r) => ["confirmed", "complete", "posted"].includes(String(r.status || "").toLowerCase())).length;
   const pendingReceipts = receipts.filter((r) => !["confirmed", "complete", "posted"].includes(String(r.status || "").toLowerCase()));
-  const pendingValue = pendingReceipts.reduce((sum, r) => sum + receiptValue(r), 0);
-  const totalValue = receipts.reduce((sum, r) => sum + receiptValue(r), 0);
-  const currency = sourceOrders[0]?.currency || "USD";
+  // Totals are per currency and never across currencies, and a receipt the workspace
+  // did not price is reported as unpriced rather than counted as zero.
+  const pendingTotals = summariseReceiptValues(pendingReceipts);
+  // Coverage: receipts are read per purchase order, for a bounded number of orders.
+  // Anything short of every order is stated, never presented as an organisation-wide total.
+  const scopeIncomplete = orders.length > sourceOrders.length;
+  const coveragePartial = scopeIncomplete || receiptsPartial;
+  const coverageLabel = ordersError || receiptsError
+    ? "coverage unknown"
+    : coveragePartial
+      ? `partial: ${sourceOrders.length - receiptsFailed} of ${orders.length} purchase orders read`
+      : "all loaded purchase orders read";
+
+  function summaryAmount(summary: ReturnType<typeof summariseReceiptValues>): string {
+    if (summary.count === 0) return "— (no receipts)";
+    if (summary.totals.length === 0) return UNKNOWN_FIGURE;
+    return summary.totals.map((t) => `${money(t.total, t.currency)}${t.unpriced ? " (partial)" : ""}`).join(" + ");
+  }
+  function summaryNote(summary: ReturnType<typeof summariseReceiptValues>): string {
+    if (summary.count === 0) return "no unverified receipts";
+    const parts = [`${summary.count} awaiting verification`];
+    if (summary.mixedCurrencies) parts.push(`${summary.totals.length} currencies, not combined`);
+    if (summary.unpriced) parts.push(`${summary.unpriced} unpriced`);
+    if (summary.unknownCurrency) parts.push(`${summary.unknownCurrency} without a currency`);
+    return parts.join(" · ");
+  }
 
   const filtered = receipts.filter((receipt) => {
     const isVerified = ["confirmed", "complete", "posted"].includes(String(receipt.status || "").toLowerCase());
@@ -123,11 +140,17 @@ export function GoodsReceiptsRegisterView({
   const maxDate = receipts.length ? receipts[0].received_at : null;
 
   function exportCsv() {
-    const header = ["GRN Number", "Delivery Note Ref", "PO Number", "Supplier Name", "Date Received", "Warehouse Dock", "Total Value", "Status"];
-    const rows = filtered.map((r) => [
-      r.receipt_number || r.id, extractDeliveryNote(r.notes), r.poNumber, r.vendorName,
-      r.received_at || "", extractWarehouse(r.notes), receiptValue(r).toFixed(2), titleCase(String(r.status || "pending")),
-    ].map((c) => `"${String(c).replaceAll('"', '""')}"`).join(","));
+    // Values are exported with their own currency, and an unpriced receipt exports an
+    // empty amount instead of a fabricated 0.00 that a spreadsheet would add up.
+    const header = ["GRN Number", "Delivery Note Ref", "PO Number", "Supplier Name", "Date Received", "Warehouse Dock", "Currency", "Total Value", "Status"];
+    const rows = filtered.map((r) => {
+      const value = receiptValue(r);
+      return [
+        r.receipt_number || r.id, extractDeliveryNote(r.notes), r.poNumber, r.vendorName,
+        r.received_at || "", extractWarehouse(r.notes), r.currency || "",
+        value === null ? "" : value.toFixed(2), titleCase(String(r.status || "pending")),
+      ];
+    }).map((cells) => cells.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(","));
     const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -152,10 +175,10 @@ export function GoodsReceiptsRegisterView({
               <span className="w-2 h-2 rounded-full bg-[#315CF6]" />
               {ordersError || receiptsError
                 ? "Receipt totals unavailable"
-                : <>{receipts.length} Total GRNs • {pendingReceipts.length} Awaiting Invoice Matching</>}
+                : <>{coveragePartial ? "In scope: " : ""}{receipts.length} GRNs • {pendingReceipts.length} awaiting receipt verification</>}
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF8E8] border border-[#8A5A00]/20 text-[#8A5A00] sp-label-sm" title="No organization-wide goods-receipt listing endpoint exists; receipts are fetched for the most recent purchase orders.">
-              <Icon name="info" size={14} />{ordersError ? "PO scope unavailable" : receiptsPartial ? `${receiptsFailed} PO reads failed` : `Latest ${sourceOrders.length} POs only`}
+              <Icon name="info" size={14} />{ordersError ? "PO scope unavailable" : receiptsPartial ? `${receiptsFailed} PO reads failed` : scopeIncomplete ? `Latest ${sourceOrders.length} of ${orders.length} POs` : `${sourceOrders.length} POs read`}
             </span>
           </div>
         </div>
@@ -166,9 +189,9 @@ export function GoodsReceiptsRegisterView({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Kpi label="Total Receipts Recorded" icon="inventory_2" value={ordersError || receiptsError ? UNKNOWN_FIGURE : String(receipts.length)} suffix="GRNs" pill={ordersError || receiptsError ? UNKNOWN_FIGURE : `${sourceOrders.length} POs scanned`} pillTone="good" loading={loadingReceipts || ordersLoading} />
-        <Kpi label="Verified Receipts" icon="check_circle" value={ordersError || receiptsError ? UNKNOWN_FIGURE : String(verifiedCount)} suffix="GRNs" pill={ordersError || receiptsError ? UNKNOWN_FIGURE : receipts.length ? `${Math.round((verifiedCount / receipts.length) * 100)}% Verified` : "0% Verified"} pillTone="good" iconTone="good" loading={loadingReceipts || ordersLoading} />
-        <Kpi label="Awaiting Matching" icon="pending_actions" value={ordersError || receiptsError ? UNKNOWN_FIGURE : money(pendingValue || totalValue, currency)} pill={ordersError || receiptsError ? UNKNOWN_FIGURE : `${pendingReceipts.length} Pending Bill`} pillTone="warn" iconTone="warn" loading={loadingReceipts || ordersLoading} />
+        <Kpi label="Receipts Recorded" icon="inventory_2" value={ordersError || receiptsError ? UNKNOWN_FIGURE : String(receipts.length)} suffix={coveragePartial ? "GRNs in scope" : "GRNs"} pill={ordersError || receiptsError ? UNKNOWN_FIGURE : coverageLabel} pillTone="good" loading={loadingReceipts || ordersLoading} />
+        <Kpi label="Verified Receipts" icon="check_circle" value={ordersError || receiptsError ? UNKNOWN_FIGURE : String(verifiedCount)} suffix="GRNs" pill={ordersError || receiptsError ? UNKNOWN_FIGURE : receipts.length ? `${Math.round((verifiedCount / receipts.length) * 100)}% verified` : "no receipts in scope"} pillTone="good" iconTone="good" loading={loadingReceipts || ordersLoading} />
+        <Kpi label="Awaiting Receipt Verification" icon="pending_actions" value={ordersError || receiptsError ? UNKNOWN_FIGURE : summaryAmount(pendingTotals)} pill={ordersError || receiptsError ? UNKNOWN_FIGURE : summaryNote(pendingTotals)} pillTone="warn" iconTone="warn" loading={loadingReceipts || ordersLoading} />
       </div>
 
       <div className="flex items-center justify-between bg-white rounded-xl px-4 shadow-sm border border-[#DCE3F7] overflow-x-auto">
@@ -186,7 +209,7 @@ export function GoodsReceiptsRegisterView({
             <input aria-label="Filter goods receipts" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Filter by GRN, PO, supplier, delivery note…" className="w-full h-10 pl-9 pr-4 bg-[#F7F9FF] border border-[#DCE3F7] text-[#151A32] rounded-lg sp-body-sm focus:border-[#315CF6]" />
           </label>
           <div className="flex items-center gap-1 bg-[#F7F9FF] p-1 rounded-lg border border-[#DCE3F7]" role="group" aria-label="Receipt status filter">
-            {([["all", "All"], ["verified", "Verified"], ["pending", "Pending Matching"]] as const).map(([value, label]) => (
+            {([["all", "All"], ["verified", "Verified"], ["pending", "Pending Verification"]] as const).map(([value, label]) => (
               <button key={value} type="button" onClick={() => { setStatusFilter(value); setPage(1); }} aria-pressed={statusFilter === value} className={`px-3 min-h-[34px] rounded sp-title-sm ${statusFilter === value ? "bg-white text-[#0040DB] shadow-sm" : "text-[#5D6886] hover:text-[#151A32]"}`}>{label}</button>
             ))}
           </div>
@@ -201,6 +224,11 @@ export function GoodsReceiptsRegisterView({
       {receiptsPartial && (
         <p role="status" className="sp-body-sm text-[#8A5A00] bg-[#FFF8E8] border border-[#8A5A00]/20 rounded-lg px-3 py-2">
           {receiptsFailed} of {sourceOrders.length} purchase-order receipt reads failed, so the rows and totals below are partial.
+        </p>
+      )}
+      {scopeIncomplete && !ordersError && !receiptsError && (
+        <p role="status" className="sp-body-sm text-[#8A5A00] bg-[#FFF8E8] border border-[#8A5A00]/20 rounded-lg px-3 py-2">
+          Receipts were read for the {sourceOrders.length} most recent purchase orders of the {orders.length} loaded, so every count and total on this page is partial coverage — not an organisation-wide register.
         </p>
       )}
       <div className="bg-white rounded-xl border border-[#DCE3F7] shadow-sm overflow-hidden">
@@ -240,7 +268,7 @@ export function GoodsReceiptsRegisterView({
                   <th className="px-4 py-3 font-semibold">Date Received</th>
                   <th className="px-4 py-3 font-semibold">Warehouse Dock</th>
                   <th className="px-4 py-3 text-right font-semibold">Total Value</th>
-                  <th className="px-4 py-3 font-semibold">Match Status</th>
+                  <th className="px-4 py-3 font-semibold">Receipt Status</th>
                   <th className="px-4 py-3 text-center font-semibold">Action</th>
                 </tr>
               </thead>
@@ -257,12 +285,12 @@ export function GoodsReceiptsRegisterView({
                       <td className="px-4 py-3 text-[#151A32] font-medium">{receipt.vendorName}</td>
                       <td className="px-4 py-3 text-[#5D6886]">{fmtDateTime(receipt.received_at || null)}</td>
                       <td className="px-4 py-3 text-[#151A32]">{extractWarehouse(receipt.notes)}</td>
-                      <td className="px-4 py-3 text-right sp-financial-md text-[#151A32] tabular-nums">{value > 0 ? money(value, receipt.currency) : "—"}</td>
+                      <td className="px-4 py-3 text-right sp-financial-md text-[#151A32] tabular-nums">{value === null ? <span title="The workspace did not return a unit price for every line on this receipt.">Not priced</span> : value > 0 ? money(value, receipt.currency) : "—"}</td>
                       <td className="px-4 py-3">
                         {verified ? (
                           <span className="inline-flex items-center gap-1 sp-label-sm text-[#0F6B4A] bg-[#EFFAF4] px-2.5 py-0.5 rounded-full font-semibold"><Icon name="check_circle" size={13} />Verified</span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 sp-label-sm text-[#8A5A00] bg-[#FFF6E0] px-2.5 py-0.5 rounded-full font-semibold"><Icon name="timelapse" size={13} />Pending Matching</span>
+                          <span className="inline-flex items-center gap-1 sp-label-sm text-[#8A5A00] bg-[#FFF6E0] px-2.5 py-0.5 rounded-full font-semibold"><Icon name="timelapse" size={13} />Pending Verification</span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-center"><button type="button" onClick={() => setSelected(receipt)} className="px-2.5 py-1 rounded-lg text-[#0040DB] hover:bg-[#F3F2FF] sp-title-sm border border-transparent hover:border-[#DCE3F7]">Inspect GRN</button></td>
@@ -284,7 +312,7 @@ export function GoodsReceiptsRegisterView({
           </div>
         )}
       </div>
-      <p className="sp-body-sm text-[#5D6886]"><strong>Limited register scope:</strong> receipts are fetched from GET /ap/matching/receipts/&#123;po&#125; for the {sourceOrders.length} most recent purchase order{sourceOrders.length === 1 ? "" : "s"} (of {orders.length} loaded). An organization-wide paginated goods-receipt listing endpoint is not in the approved backend contract; requesting it requires contract approval. Invoice-match status is not returned by this endpoint, so confirmed receipts are labelled Verified rather than Matched.</p>
+      <p className="sp-body-sm text-[#5D6886]"><strong>Limited register scope:</strong> receipts are fetched from GET /ap/matching/receipts/&#123;po&#125; for the {sourceOrders.length} most recent purchase order{sourceOrders.length === 1 ? "" : "s"} (of {orders.length} loaded). An organization-wide paginated goods-receipt listing endpoint is not in the approved backend contract; requesting it requires contract approval. Invoice-match status is not returned by this endpoint, so a confirmed receipt is shown as a verified receipt — receipt verification is not an invoice match, and nothing here claims an invoice matched.</p>
 
       {selected && (
         <div className="sp-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}>
@@ -313,7 +341,7 @@ export function GoodsReceiptsRegisterView({
                         <tr key={line.id}>
                           <td className="px-3 py-2.5"><div className="font-medium text-[#151A32]">{line.description || "Unlabeled line"}</div><div className="sp-label-sm text-[#5D6886]">{line.sku || "No SKU"}</div></td>
                           <td className="px-3 py-2.5 text-right sp-financial-md tabular-nums">{line.quantity_received}</td>
-                          <td className="px-3 py-2.5 text-right sp-financial-md tabular-nums">{line.unit_price ? money(Number(line.unit_price), selected.currency) : "—"}</td>
+                          <td className="px-3 py-2.5 text-right sp-financial-md tabular-nums">{line.unit_price === null || line.unit_price === undefined || line.unit_price === "" ? "Not priced" : money(Number(line.unit_price), selected.currency)}</td>
                         </tr>
                       ))}
                       {!selected.lines?.length && <tr><td colSpan={3} className="px-3 py-5 text-center sp-body-sm text-[#5D6886]">No lines returned for this receipt.</td></tr>}
@@ -321,7 +349,7 @@ export function GoodsReceiptsRegisterView({
                   </table>
                 </div>
               </div>
-              <p className="sp-body-sm text-[#5D6886]">Total received units: {receiptTotals(selected)} · Total value: {receiptValue(selected) > 0 ? money(receiptValue(selected), selected.currency) : "—"}</p>
+              <p className="sp-body-sm text-[#5D6886]">Total received units: {receiptUnits(selected)} · Total value: {(() => { const v = receiptValue(selected); return v === null ? "Not priced by the workspace" : v > 0 ? money(v, selected.currency) : "—"; })()}</p>
             </div>
             <div className="px-6 py-4 border-t border-[#DCE3F7] flex items-center justify-between gap-2">
               <button type="button" onClick={() => setSelected(null)} className="min-h-[42px] px-4 rounded-lg border border-[#DCE3F7] bg-white sp-label-md text-[#151A32]">Close</button>

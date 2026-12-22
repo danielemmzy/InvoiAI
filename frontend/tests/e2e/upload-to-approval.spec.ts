@@ -225,6 +225,42 @@ test.describe("Upload-to-Approval journey", () => {
     await expect(page.getByRole("navigation", { name: /Invoice processing progress/i })).toBeVisible();
   });
 
+  test("a malformed nested approval history is reported as partial, not crashed", async ({ page }) => {
+    // Kevin's finding: the panel validated only `workflow.id` and then called `.replaceAll` on
+    // `workflow.workflow_type`, `workflow.status`, `step.decision` and `event.action`. A row
+    // with a workflow block but no type, a step with no name and an event with no action took
+    // the AP-processing route into the error boundary.
+    await seed(page, [
+      {
+        path: "/approvals/document/doc-journey/history",
+        method: "GET",
+        body: [
+          {
+            workflow: { id: "wf-good", status: "in_progress", workflow_type: "invoice_approval" },
+            steps: [
+              { id: "step-good", step_name: "AP approval", approver_role: "finance_manager", decision: null },
+              { id: "step-broken" },
+            ],
+            history: [
+              { id: "ev-good", action: "step_created", old_status: "pending", new_status: "open", created_at: "2026-11-01T10:00:00Z" },
+              { id: "ev-broken" },
+            ],
+          },
+          { workflow: { id: "wf-broken", status: "in_progress" }, steps: [], history: [] },
+        ],
+      },
+    ]);
+    await page.goto("/dashboard/document/doc-journey/ap-processing");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // The readable workflow still renders; the unreadable parts are named, not hidden.
+    await expect(page.getByText(/invoice approval/i).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('[data-approval-history-gap="true"]')).toContainText(/could not be read/i);
+    await expect(page.getByText(/1 approval workflow, 1 step, 1 recorded event/i)).toBeVisible();
+    // And the route itself never fell into the error boundary.
+    await expect(page.getByRole("navigation", { name: /Invoice processing progress/i })).toBeVisible();
+    await expect(page.getByText(/Approval history is unavailable for this user/i)).toHaveCount(0);
+  });
+
   test("the same journey runs in the mobile composition without overflow", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seed(page);

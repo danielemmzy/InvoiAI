@@ -60,10 +60,36 @@ export function activeReceipts(receipts: MatchingReceipt[] | null | undefined): 
   return (receipts ?? []).filter((r) => !isReceiptVoided(r.status));
 }
 
+/**
+ * Runtime numeric validation at the trust boundary.
+ *
+ * A receipt payload crosses the network and a stored attempt crosses `localStorage`,
+ * so neither can be trusted to carry numbers. `Number("abc")`, `undefined` and `null`
+ * all become NaN or 0 through `Number(...)`, which silently disables every `<`/`>`
+ * comparison downstream — that is how a malformed quantity bypassed the reconciliation
+ * check. This accepts only a finite decimal number or a string that is one.
+ */
+export function strictNumeric(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!/^[+-]?\d+(\.\d+)?$/.test(trimmed)) return null;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
 /** Units received on one receipt. A voided receipt contributes zero. */
 export function receiptUnits(receipt: MatchingReceipt): number {
   if (isReceiptVoided(receipt.status)) return 0;
-  return (receipt.lines ?? []).reduce((sum, line) => sum + Number(line.quantity_received || 0), 0);
+  let total = 0;
+  for (const line of receipt.lines ?? []) {
+    const qty = strictNumeric(line.quantity_received);
+    if (qty === null || qty < 0) continue;
+    total += qty;
+  }
+  return total;
 }
 
 /**
@@ -76,15 +102,78 @@ export function receiptValue(receipt: MatchingReceipt): number | null {
   let total = 0;
   let priced = false;
   for (const line of receipt.lines ?? []) {
-    const unitPrice = line.unit_price;
-    if (unitPrice === null || unitPrice === undefined || unitPrice === "") continue;
-    const price = Number(unitPrice);
-    const qty = Number(line.quantity_received || 0);
-    if (!Number.isFinite(price) || !Number.isFinite(qty)) continue;
+    const price = strictNumeric(line.unit_price);
+    const qty = strictNumeric(line.quantity_received);
+    if (price === null || qty === null || qty < 0) continue;
     total += price * qty;
     priced = true;
   }
   return priced ? total : null;
+}
+
+/** One currency's receipt value total, with what could and could not be priced. */
+export interface CurrencyTotal {
+  currency: string;
+  total: number;
+  /** Receipts that contributed to `total`. */
+  priced: number;
+  /** Receipts in this currency whose lines carried no price: excluded, never zero. */
+  unpriced: number;
+}
+
+/** Receipt totals, grouped by currency, with the gaps kept visible. */
+export interface ReceiptValueSummary {
+  /** One entry per currency, in the order first seen. Never a cross-currency sum. */
+  totals: CurrencyTotal[];
+  /** True when more than one currency is present: the totals cannot be added together. */
+  mixedCurrencies: boolean;
+  /** Receipts with no currency at all: their value cannot be attributed. */
+  unknownCurrency: number;
+  /** Receipts whose own lines carry no unit price, so their value is unknown, not zero. */
+  unpriced: number;
+  /** Receipts counted at all. */
+  count: number;
+}
+
+/**
+ * Value totals that never add different currencies together and never turn an
+ * unknown amount into a zero.
+ *
+ * Kevin's finding: the register summed every receipt's lines into one number and
+ * formatted it in the first purchase order's currency, with a missing unit price
+ * counted as 0.00. A total is now per currency, and a receipt whose price the
+ * workspace did not return is excluded and counted as unpriced rather than asserted
+ * to be worth nothing.
+ */
+export function summariseReceiptValues(receipts: Array<MatchingReceipt & { currency?: string | null }> | null | undefined): ReceiptValueSummary {
+  const byCurrency = new Map<string, CurrencyTotal>();
+  let unknownCurrency = 0;
+  let unpriced = 0;
+  const list = receipts ?? [];
+  for (const receipt of list) {
+    const value = receiptValue(receipt);
+    if (value === null) unpriced += 1;
+    const currency = String(receipt.currency ?? "").trim().toUpperCase();
+    if (!currency) {
+      unknownCurrency += 1;
+      continue;
+    }
+    const bucket = byCurrency.get(currency) ?? { currency, total: 0, priced: 0, unpriced: 0 };
+    if (value === null) bucket.unpriced += 1;
+    else {
+      bucket.total += value;
+      bucket.priced += 1;
+    }
+    byCurrency.set(currency, bucket);
+  }
+  const totals = [...byCurrency.values()];
+  return {
+    totals,
+    mixedCurrencies: totals.length > 1,
+    unknownCurrency,
+    unpriced,
+    count: list.length,
+  };
 }
 
 /** Units received per purchase-order line, ignoring voided receipts. */
@@ -93,8 +182,8 @@ export function receivedByPoLine(receipts: MatchingReceipt[] | null | undefined)
   for (const receipt of (receipts ?? [])) {
     if (isReceiptVoided(receipt.status)) continue;
     for (const line of receipt.lines ?? []) {
-      const qty = Number(line.quantity_received || 0);
-      if (!line.purchase_order_line_id || !Number.isFinite(qty)) continue;
+      const qty = strictNumeric(line.quantity_received);
+      if (!line.purchase_order_line_id || qty === null || qty < 0) continue;
       byLine.set(line.purchase_order_line_id, (byLine.get(line.purchase_order_line_id) ?? 0) + qty);
     }
   }
@@ -149,9 +238,10 @@ export function findReceiptByReference(
   receipts: MatchingReceipt[] | null | undefined,
   reference: string | null | undefined,
 ): MatchingReceipt | null {
-  const wanted = String(reference ?? "").trim().toLowerCase();
-  if (!wanted) return null;
-  return (receipts ?? []).find((r) => String(r.receipt_number ?? "").trim().toLowerCase() === wanted) ?? null;
+  // Two receipts carrying one reference is a contradiction, not a match: only an
+  // unambiguous record can be treated as "the" receipt of an attempt.
+  const matches = findReceiptsByReference(receipts, reference);
+  return matches.length === 1 ? matches[0] : null;
 }
 
 /**
@@ -214,48 +304,309 @@ export function describeReceiptAttemptAge(createdAt: string | null | undefined, 
   return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
-/**
- * Did the workspace return a complete receipt, or only a fragment of one?
+/* ── Authoritative receipt reconciliation ─────────────────────────────────────
  *
- * Success needs the whole record: an identifier *and* the lines that were submitted,
- * with the quantities that were asked for. An identifier on its own is not evidence
- * that the delivery was recorded — a header can exist without its lines, which is
- * exactly the state the backend contract is currently allowed to leave behind.
+ * One rule decides whether an unresolved attempt is resolved: the workspace must
+ * return the receipt that this exact submission created, with exactly the lines and
+ * quantities that were submitted. Nothing weaker counts.
+ *
+ * Kevin's Batch 2 finding, closed here: the previous check compared quantities with
+ * `Number(...)` and `>=`, so a malformed stored quantity (NaN, a missing field, a
+ * non-numeric string) made every comparison false and the receipt "covered" the
+ * submission; duplicated stored lines were summed, so two half receipts passed as
+ * one; and a submitted line with an unreadable quantity was filtered out of the
+ * expectation, leaving an empty expectation that any receipt satisfied. A `null`
+ * expectation line is no longer dropped — it is a contradiction.
+ *
+ * Identity is checked on every field the backend contract exposes: `id`,
+ * `receipt_number` (the attempt reference), `external_id` (the idempotency key),
+ * `purchase_order_id` and `org_id` (the workspace). `GET /ap/matching/receipts/{po}`
+ * reads with `select("*, goods_receipt_lines(*)")` inside an org-scoped query, so all
+ * of these fields are part of the contract the frontend can hold the answer to.
+ */
+
+/** The identity a stored receipt must carry to resolve this attempt. */
+export interface ReceiptIdentityExpectation {
+  workspaceId: string;
+  purchaseOrderId: string;
+  reference: string;
+  externalId: string;
+}
+
+/** One line of the immutable submission, in the identity form the reconciliation uses. */
+export interface SubmittedReceiptLine {
+  key: string;
+  quantity: number;
+  label: string;
+}
+
+/**
+ * A line's identity inside a receipt.
+ *
+ * A purchase-order line is identified by its id. A manual (non-PO) receipt line has no
+ * such id, so its description is the only identity the contract exposes; with neither,
+ * the line cannot be reconciled at all and is rejected rather than skipped.
+ */
+export function receiptLineIdentity(line: unknown): string | null {
+  if (!line || typeof line !== "object" || Array.isArray(line)) return null;
+  const record = line as { purchase_order_line_id?: unknown; description?: unknown };
+  const poLine = typeof record.purchase_order_line_id === "string" ? record.purchase_order_line_id.trim() : "";
+  if (poLine) return `po:${poLine}`;
+  const description = typeof record.description === "string"
+    ? record.description.trim().toLowerCase().replace(/\s+/g, " ")
+    : "";
+  return description ? `desc:${description}` : null;
+}
+
+/**
+ * The submitted lines of a remembered attempt, validated at runtime.
+ *
+ * The attempt comes from browser storage, so its shape is not trusted: a missing body,
+ * a missing line list, a duplicated line identity, a NaN/Infinity quantity, a negative
+ * quantity or a line with no identity all refuse the reconciliation instead of
+ * producing a weaker expectation that a wrong receipt could satisfy.
+ */
+export function parseSubmittedLines(
+  raw: unknown,
+): { ok: true; lines: SubmittedReceiptLine[] } | { ok: false; detail: string } {
+  const request = raw && typeof raw === "object" && !Array.isArray(raw)
+    ? (raw as { lines?: unknown })
+    : null;
+  const lines = request?.lines;
+  if (!Array.isArray(lines) || lines.length === 0) {
+    return { ok: false, detail: "The remembered attempt carries no submitted lines, so its receipt cannot be identified." };
+  }
+  const expected: SubmittedReceiptLine[] = [];
+  const seen = new Set<string>();
+  for (const line of lines) {
+    const key = receiptLineIdentity(line);
+    if (!key) {
+      return { ok: false, detail: "A submitted receipt line carries no line identity, so its receipt cannot be identified." };
+    }
+    const quantity = strictNumeric((line as { quantity_received?: unknown }).quantity_received);
+    if (quantity === null || quantity <= 0) {
+      return { ok: false, detail: "A submitted receipt line carries a quantity that is not a usable number." };
+    }
+    if (seen.has(key)) {
+      return { ok: false, detail: "The remembered attempt contains the same receipt line twice, so its quantities cannot be trusted." };
+    }
+    seen.add(key);
+    expected.push({ key, quantity, label: key });
+  }
+  return { ok: true, lines: expected };
+}
+
+const QTY_EPSILON = 1e-9;
+
+/**
+ * Did the workspace return *this* receipt, or only a fragment, a different record, or
+ * something that merely resembles the submission?
+ *
+ * `submittedLines` is the immutable line list of the attempt — never the lines the form
+ * currently happens to hold. `expect` is the attempt's identity. Every check fails
+ * closed: anything the check cannot establish leaves the attempt unresolved.
  */
 export function assessCreatedReceipt(
-  record: { id?: unknown; lines?: unknown; goods_receipt_lines?: unknown } | null | undefined,
-  submittedLines: Array<{ purchase_order_line_id?: string | null; quantity_received?: unknown }> | null | undefined,
+  record: unknown,
+  submittedLines: unknown,
+  expect: ReceiptIdentityExpectation,
 ): { authoritative: boolean; detail?: string } {
-  const id = String((record as { id?: unknown } | null)?.id ?? "").trim();
+  if (!record || typeof record !== "object" || Array.isArray(record)) {
+    return { authoritative: false, detail: "The workspace answered without a receipt record." };
+  }
+  const stored = record as Record<string, unknown>;
+  const id = typeof stored.id === "string" ? stored.id.trim() : "";
   if (!id) return { authoritative: false, detail: "The workspace answered without a receipt identifier." };
-  const rawLines = (record as { lines?: unknown; goods_receipt_lines?: unknown } | null)?.lines
-    ?? (record as { goods_receipt_lines?: unknown } | null)?.goods_receipt_lines;
+
+  // ── Identity: the receipt must be the one this attempt submitted, in this order,
+  //    in this workspace. A different receipt on the same purchase order is not it.
+  const expectedReference = String(expect.reference ?? "").trim().toLowerCase();
+  const storedReference = typeof stored.receipt_number === "string" ? stored.receipt_number.trim().toLowerCase() : "";
+  if (!expectedReference || storedReference !== expectedReference) {
+    return { authoritative: false, detail: "The stored receipt does not carry this attempt's reference, so it is a different receipt." };
+  }
+  const expectedExternal = String(expect.externalId ?? "").trim().toLowerCase();
+  const storedExternal = typeof stored.external_id === "string" ? stored.external_id.trim().toLowerCase() : "";
+  if (!expectedExternal) {
+    return { authoritative: false, detail: "The remembered attempt has no submission identity to compare against." };
+  }
+  if (!storedExternal) {
+    return { authoritative: false, detail: "The stored receipt does not report the submission identity that was sent." };
+  }
+  if (storedExternal !== expectedExternal) {
+    return { authoritative: false, detail: "The stored receipt carries a different submission identity, so it was not created by this attempt." };
+  }
+  const expectedOrder = String(expect.purchaseOrderId ?? "").trim();
+  const storedOrder = typeof stored.purchase_order_id === "string" ? stored.purchase_order_id.trim() : "";
+  if (!expectedOrder || storedOrder !== expectedOrder) {
+    return { authoritative: false, detail: "The stored receipt belongs to a different purchase order." };
+  }
+  const expectedWorkspace = String(expect.workspaceId ?? "").trim();
+  const storedWorkspace = typeof stored.org_id === "string" ? stored.org_id.trim() : "";
+  if (!expectedWorkspace) {
+    return { authoritative: false, detail: "No workspace is bound to this attempt, so its receipt cannot be confirmed." };
+  }
+  if (!storedWorkspace) {
+    return { authoritative: false, detail: "The stored receipt does not report the workspace that owns it." };
+  }
+  if (storedWorkspace !== expectedWorkspace) {
+    return { authoritative: false, detail: "The stored receipt belongs to a different workspace." };
+  }
+
+  // ── Lines: exact set equality, with exact quantities.
+  const rawLines = stored.lines ?? stored.goods_receipt_lines;
   if (rawLines === undefined || rawLines === null) {
     return { authoritative: false, detail: "The workspace answered with a receipt identifier and no lines." };
   }
-  if (!Array.isArray(rawLines)) return { authoritative: false, detail: "The workspace answered with an unreadable receipt body." };
-  const wanted = (submittedLines ?? []).filter((l) => Number(l?.quantity_received) > 0);
-  if (rawLines.length === 0) return { authoritative: false, detail: "The workspace answered with a receipt header and no lines." };
-  if (wanted.length > 0 && rawLines.length < wanted.length) {
-    return { authoritative: false, detail: `The workspace answered with ${rawLines.length} of ${wanted.length} receipt lines.` };
+  if (!Array.isArray(rawLines)) {
+    return { authoritative: false, detail: "The workspace answered with an unreadable receipt body." };
   }
-  // The stored quantities must cover what was submitted, line by line, where the
-  // answer identifies its lines. A short receipt is not the delivery that was asked for.
-  const stored = new Map<string, number>();
-  for (const line of rawLines as Array<Record<string, unknown>>) {
-    const key = String(line?.purchase_order_line_id ?? "");
-    if (!key) continue;
-    stored.set(key, (stored.get(key) ?? 0) + Number(line?.quantity_received ?? 0));
+  const parsed = parseSubmittedLines(submittedLines);
+  if (!parsed.ok) return { authoritative: false, detail: parsed.detail };
+  const wanted = parsed.lines;
+  if (rawLines.length === 0) {
+    return { authoritative: false, detail: "The workspace answered with a receipt header and no lines." };
+  }
+
+  const byKey = new Map<string, number>();
+  for (const line of rawLines) {
+    const key = receiptLineIdentity(line);
+    if (!key) {
+      return { authoritative: false, detail: "The workspace returned a receipt line without an identity, so the receipt cannot be reconciled." };
+    }
+    const quantity = strictNumeric((line as { quantity_received?: unknown })?.quantity_received);
+    if (quantity === null || quantity < 0) {
+      return { authoritative: false, detail: "The workspace returned a receipt line whose quantity is not a usable number." };
+    }
+    if (byKey.has(key)) {
+      return { authoritative: false, detail: "The workspace returned the same receipt line more than once, so its quantities are contradictory." };
+    }
+    byKey.set(key, quantity);
+  }
+
+  if (byKey.size !== wanted.length) {
+    return {
+      authoritative: false,
+      detail: `The workspace returned ${byKey.size} receipt line${byKey.size === 1 ? "" : "s"} where this attempt submitted ${wanted.length}.`,
+    };
   }
   for (const line of wanted) {
-    const key = String(line?.purchase_order_line_id ?? "");
-    if (!key) continue;
-    const got = stored.get(key) ?? 0;
-    if (got + 1e-9 < Number(line?.quantity_received ?? 0)) {
-      return { authoritative: false, detail: "The workspace stored fewer units than this receipt submitted." };
+    if (!byKey.has(line.key)) {
+      return { authoritative: false, detail: "The stored receipt is missing a line that this attempt submitted." };
+    }
+    const got = byKey.get(line.key) as number;
+    if (Math.abs(got - line.quantity) > QTY_EPSILON) {
+      return { authoritative: false, detail: "The stored receipt records different quantities than this attempt submitted." };
     }
   }
   return { authoritative: true };
+}
+
+/** A remembered attempt in the shape the reconciliation needs. */
+export interface ReceiptAttemptLike {
+  workspaceId?: unknown;
+  purchaseOrderId?: unknown;
+  externalId?: unknown;
+  reference?: unknown;
+  request?: unknown;
+}
+
+/** Why an attempt is, or is not, resolved by a receipts read. */
+export type ReceiptReconciliationReason =
+  | "resolved"
+  | "identity"
+  | "absent"
+  | "ambiguous"
+  | "contradictory";
+
+export interface ReceiptReconciliation {
+  resolved: boolean;
+  reason: ReceiptReconciliationReason;
+  detail?: string;
+  /** The authoritative receipt, present only when `resolved` is true. */
+  receipt?: MatchingReceipt;
+  reference?: string;
+}
+
+/**
+ * The one reconciliation entry point, used by the receipt form, the PO detail header,
+ * the banner and the narrow composition.
+ *
+ * `receipts` is the authoritative read of this purchase order's receipts. Only a record
+ * that proves it is *this* attempt's receipt resolves it; everything else — no record,
+ * two records with the same reference, a record with another identity, a partial or
+ * contradictory line set, or an attempt with no usable identity — leaves the attempt
+ * unresolved and says why. Nothing here authorises or dispatches a mutation.
+ */
+export function reconcileReceiptAttempt(input: {
+  attempt: ReceiptAttemptLike | null | undefined;
+  receipts: unknown;
+}): ReceiptReconciliation {
+  const attempt = input.attempt;
+  if (!attempt || typeof attempt !== "object") {
+    return { resolved: false, reason: "identity", detail: "No receipt attempt is remembered for this purchase order." };
+  }
+  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const workspaceId = text(attempt.workspaceId);
+  const purchaseOrderId = text(attempt.purchaseOrderId);
+  const externalId = text(attempt.externalId);
+  const reference = text(attempt.reference);
+  if (!workspaceId || !purchaseOrderId || !externalId || !reference) {
+    return {
+      resolved: false,
+      reason: "identity",
+      detail: "The remembered attempt does not identify its workspace, purchase order, submission and reference, so no receipt can be reconciled against it.",
+    };
+  }
+  if (typeof input.receipts === "undefined" || input.receipts === null) {
+    return { resolved: false, reason: "absent", detail: "The receipts read returned nothing, so the outcome is still unconfirmed.", reference };
+  }
+  if (!Array.isArray(input.receipts)) {
+    return { resolved: false, reason: "absent", detail: "The receipts read did not return a list of receipts, so the outcome is still unconfirmed.", reference };
+  }
+  const matches = findReceiptsByReference(input.receipts, reference);
+  if (matches.length === 0) {
+    return {
+      resolved: false,
+      reason: "absent",
+      detail: "The workspace does not list this receipt yet, so the outcome is still unconfirmed.",
+      reference,
+    };
+  }
+  if (matches.length > 1) {
+    return {
+      resolved: false,
+      reason: "ambiguous",
+      detail: "More than one stored receipt carries this attempt's reference, so the authoritative receipt cannot be established from this read.",
+      reference,
+    };
+  }
+  const verdict = assessCreatedReceipt(matches[0], attempt.request, {
+    workspaceId,
+    purchaseOrderId,
+    reference,
+    externalId,
+  });
+  if (!verdict.authoritative) {
+    return { resolved: false, reason: "contradictory", detail: verdict.detail, reference };
+  }
+  return {
+    resolved: true,
+    reason: "resolved",
+    detail: `Receipt ${reference} is stored with the submitted lines and quantities.`,
+    reference,
+    receipt: matches[0],
+  };
+}
+
+/** Every stored receipt carrying this reference. Two is a contradiction, not a match. */
+export function findReceiptsByReference(
+  receipts: MatchingReceipt[] | null | undefined,
+  reference: string | null | undefined,
+): MatchingReceipt[] {
+  const wanted = String(reference ?? "").trim().toLowerCase();
+  if (!wanted) return [];
+  return (receipts ?? []).filter((r) => String(r.receipt_number ?? "").trim().toLowerCase() === wanted);
 }
 
 /**

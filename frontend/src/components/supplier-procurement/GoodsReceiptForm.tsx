@@ -7,12 +7,11 @@ import type { PurchaseOrderDetail, PurchaseOrderLine } from "@/api/purchase-orde
 import { useCreateGoodsReceipt } from "@/hooks/useApprovalsInsightsPO";
 import { useAppStore } from "@/store/useAppStore";
 import {
-  assessCreatedReceipt,
   classifyReceiptSubmissionError,
   evaluateReceiptReplay,
-  findReceiptByReference,
   newReceiptReference,
   receivedByPoLine,
+  reconcileReceiptAttempt,
   type ReceiptReplayDecision,
 } from "@/lib/goodsReceipts";
 import { clearReceiptAttempt, recordReceiptAttempt, type PendingReceiptAttempt } from "@/lib/receiptAttemptStore";
@@ -188,6 +187,10 @@ export function GoodsReceiptForm({
     resumeAttempt ? { reference: resumeAttempt.reference, check: "idle" } : null
   ));
   const inFlight = useRef(false);
+  // The exact attempt that was dispatched, kept in memory for this session.
+  // Reconciliation reads this immutable snapshot — never the live form state, which the
+  // operator can keep editing while the outcome is unresolved.
+  const dispatchedAttempt = useRef<PendingReceiptAttempt | null>(null);
   // The workspace the in-flight request belongs to. A late answer is only ever
   // applied to the workspace that dispatched it.
   const dispatchWorkspace = useRef<string | null>(null);
@@ -211,6 +214,17 @@ export function GoodsReceiptForm({
   const phase: "form" | "validation" | "submitting" | "failure" = submitError ? "failure" : submitting ? "submitting" : summaryErrors.length ? "validation" : "form";
   // Computed on every render so the offered action always matches the stored attempt.
   const submission = submissionGate();
+
+  /**
+   * The immutable submission this surface must reconcile against: the remembered
+   * attempt (from storage, or the snapshot taken when this session dispatched it).
+   * Never `buildBody()`/`draftLines()` — those describe the form's *current* state, and
+   * an operator editing quantities while an attempt is unresolved would otherwise let
+   * a different receipt satisfy this attempt's check.
+   */
+  function authoritativeAttempt(): PendingReceiptAttempt | null {
+    return resumeAttempt ?? dispatchedAttempt.current;
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !submitting) onClose(); };
@@ -339,15 +353,18 @@ export function GoodsReceiptForm({
       setSubmitError("No active workspace, so the receipt was not submitted.");
       return;
     }
-    const stored = recordReceiptAttempt({
+    // Snapshot the exact body: the stored attempt is the submission of record, so it is
+    // cloned here and never read back from mutable form state.
+    const attempt: PendingReceiptAttempt = {
       id: attemptRef.current,
       workspaceId,
       purchaseOrderId: order.id,
       externalId: String(body.external_id ?? ""),
       reference: attemptRef.current,
-      request: body as unknown as Record<string, unknown>,
+      request: JSON.parse(JSON.stringify(body)) as Record<string, unknown>,
       createdAt: new Date().toISOString(),
-    });
+    };
+    const stored = recordReceiptAttempt(attempt);
     if (stored === "unavailable") {
       setSubmitError("This device could not record the attempt safely, so the receipt was not submitted. Allow site storage or use another browser.");
       return;
@@ -357,6 +374,9 @@ export function GoodsReceiptForm({
       return;
     }
 
+    // Both guards above returned: the attempt is recorded (fresh or reused), so this is
+    // the exact submission of record for this session.
+    dispatchedAttempt.current = attempt;
     inFlight.current = true;
     dispatchWorkspace.current = workspaceId;
     try {
@@ -402,12 +422,11 @@ export function GoodsReceiptForm({
   async function readBackReceipt(): Promise<{ authoritative: boolean; readFailed: boolean; detail?: string; receiptNumber?: string }> {
     try {
       const items = await apApi.listMatchingReceipts(order.id);
-      const match = findReceiptByReference(items, attemptRef.current);
-      if (!match) {
-        return { authoritative: false, readFailed: false, detail: "The workspace does not list this receipt yet, so the outcome is still unconfirmed." };
+      const verdict = reconcileReceiptAttempt({ attempt: authoritativeAttempt(), receipts: items });
+      if (!verdict.resolved) {
+        return { authoritative: false, readFailed: false, detail: verdict.detail };
       }
-      const verdict = assessCreatedReceipt(match as unknown as { id?: unknown; lines?: unknown }, buildBody().lines);
-      return { authoritative: verdict.authoritative, readFailed: false, detail: verdict.detail, receiptNumber: match.receipt_number ?? undefined };
+      return { authoritative: true, readFailed: false, detail: verdict.detail, receiptNumber: verdict.receipt?.receipt_number ?? undefined };
     } catch {
       return { authoritative: false, readFailed: true, detail: "The receipt register could not be read back, so the outcome is still unconfirmed." };
     }
@@ -422,24 +441,23 @@ export function GoodsReceiptForm({
       const items = await apApi.listMatchingReceipts(order.id);
       // A read that lands after the workspace changed is evidence about the old one.
       if (readWorkspace !== useAppStore.getState().activeWorkspace?.id) return;
-      const match = findReceiptByReference(items, unconfirmed.reference);
-      if (match) {
-        // The readback must show a complete receipt: an identifier, its lines and the
-        // quantities this attempt submitted. A header alone is not a delivery.
-        const verdict = assessCreatedReceipt(match as unknown as { id?: unknown; lines?: unknown }, buildBody().lines);
-        if (!verdict.authoritative) {
-          setUnconfirmed((prev) => (prev ? { ...prev, check: "absent", detail: verdict.detail } : prev));
-          return;
-        }
-        if (workspaceId) clearReceiptAttempt(workspaceId, order.id, attemptRef.current);
+      // One reconciliation authority: the stored attempt's own identity and its immutable
+      // submitted lines decide whether this read resolves it. Never the live form state.
+      const verdict = reconcileReceiptAttempt({ attempt: authoritativeAttempt(), receipts: items });
+      if (verdict.resolved && verdict.receipt) {
+        if (workspaceId) clearReceiptAttempt(workspaceId, order.id, authoritativeAttempt()?.id ?? attemptRef.current);
         setUnconfirmed(null);
         if (!mounted.current) return;
-        onSuccess({ id: match.id, receipt_number: match.receipt_number ?? unconfirmed.reference, purchase_order_id: match.purchase_order_id ?? order.id }, match.receipt_number || unconfirmed.reference);
+        onSuccess(
+          { id: verdict.receipt.id, receipt_number: verdict.receipt.receipt_number ?? unconfirmed.reference, purchase_order_id: verdict.receipt.purchase_order_id ?? order.id },
+          verdict.receipt.receipt_number || unconfirmed.reference,
+        );
         return;
       }
-      // Absence is recorded, never interpreted: it authorises nothing, and the attempt
-      // stays open until the workspace itself shows this receipt.
-      setUnconfirmed((prev) => (prev ? { ...prev, check: "absent" } : prev));
+      // Absence, ambiguity and contradiction are recorded, never interpreted: they
+      // authorise nothing, and the attempt stays open until the workspace shows *this*
+      // receipt, whole and exactly as submitted.
+      setUnconfirmed((prev) => (prev ? { ...prev, check: "absent", detail: verdict.detail } : prev));
     } catch {
       if (readWorkspace !== useAppStore.getState().activeWorkspace?.id) return;
       setUnconfirmed((prev) => (prev ? { ...prev, check: "unavailable" } : prev));

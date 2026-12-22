@@ -400,3 +400,34 @@ test("a hand-off attempt is recorded before its request leaves the browser", asy
   });
   expect(afterReconcile).toBeNull();
 });
+
+test("an unresolved marker refuses a second hand-off, and a negative readback never clears it", async ({ page }) => {
+  const calls = { retried: [] as string[], prepared: [] as string[] };
+  // The workspace already holds an unresolved attempt for doc-n1: a hand-off may have
+  // reached the server and never answered. The AP read then reports no AP record — which
+  // is not proof of anything, however many times it is read.
+  await setup(page, { "doc-n1": "complete" }, calls, {
+    apStatuses: { "doc-n1": { ap_enabled: false, ap_status: null, processing_step: "capture_complete" } },
+  });
+  await page.addInitScript((workspaceId) => {
+    const key = `invoiai.handoff.pending:${workspaceId}`;
+    if (!sessionStorage.getItem(key)) sessionStorage.setItem(key, JSON.stringify([{ documentId: "doc-n1", startedAt: 1 }]));
+  }, workspace.id);
+  await page.goto("/dashboard/upload/batch/diagnostics?ids=doc-n1&name=BATCH-N");
+
+  // The held document is not offered for hand-off at all: no second dispatch.
+  const handOff = page.getByRole("button", { name: /Send \d+ ready invoices? to work queue/ });
+  await expect(handOff).toBeDisabled();
+  expect(calls.prepared).toEqual([]);
+
+  // Reload: the marker is still there and still nothing is dispatched.
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Batch Intake Telemetry & Parser Diagnostics" })).toBeVisible({ timeout: 20_000 });
+  await page.waitForLoadState("networkidle");
+  expect(calls.prepared).toEqual([]);
+  const marker = await page.evaluate((workspaceId) => sessionStorage.getItem(`invoiai.handoff.pending:${workspaceId}`), workspace.id);
+  expect(marker).toContain("doc-n1");
+  // Still held after the readback had its say.
+  await expect(page.getByRole("button", { name: /Send \d+ ready invoices? to work queue/ })).toBeDisabled();
+  expect(calls.prepared).toEqual([]);
+});

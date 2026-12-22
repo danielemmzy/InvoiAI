@@ -19,6 +19,7 @@ import {
   type SupplierProfileModel,
 } from "./SupplierProfileSections";
 import { SupplierProfileMobile } from "./SupplierProfileMobile";
+import { invoiceListCoverage } from "@/lib/supplierLedger";
 import { Icon, errorDetail, errorStatus, metaString } from "./ui";
 
 function isVendorDetail(value: unknown): value is VendorDetail {
@@ -85,13 +86,26 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
     return () => window.removeEventListener("click", close);
   }, [menuOpen]);
 
+  // The invoice read is the ledger. The statement carries only the most recent
+  // invoices, so it is used as a labelled fallback — never as the complete list.
+  const invoiceSource: "api" | "statement" = useMemo(() => {
+    const fromApi = invoicesQuery.data?.items ?? [];
+    if (fromApi.length) return "api";
+    if (!invoicesQuery.isLoading && !invoicesQuery.isError) return "statement";
+    return "api";
+  }, [invoicesQuery.data, invoicesQuery.isLoading, invoicesQuery.isError]);
   const invoices = useMemo<APInvoiceRow[]>(() => {
     const fromApi = invoicesQuery.data?.items ?? [];
-    const fromStatement = statement.data?.recent_invoices ?? [];
     if (fromApi.length) return fromApi;
-    if (!invoicesQuery.isLoading && !invoicesQuery.isError) return fromStatement;
+    if (!invoicesQuery.isLoading && !invoicesQuery.isError) return statement.data?.recent_invoices ?? [];
     return fromApi;
   }, [invoicesQuery.data, invoicesQuery.isLoading, invoicesQuery.isError, statement.data]);
+  const invoicesCoverage = invoiceListCoverage({
+    source: invoiceSource,
+    count: invoices.length,
+    apiFailed: invoiceSource === "statement" && Boolean(invoicesQuery.isError),
+    apiTotal: invoicesQuery.data?.total ?? null,
+  });
 
   const credits = creditsQuery.data ?? [];
   const firstCredit = credits[0] ?? null;
@@ -169,6 +183,9 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
     isBlocked,
     invoices,
     credits,
+    creditsLoading: creditsQuery.isLoading,
+    creditsError: creditsQuery.isError ? errorDetail(creditsQuery.error, "the credits read did not answer.") : null,
+    invoicesNote: invoicesCoverage.note,
     canManage,
     onEdit: () => { if (canManage) setEditOpen(true); },
     onRecordCredit: () => { if (canManage) setCreditCreateOpen(true); },
