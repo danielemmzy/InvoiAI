@@ -41,12 +41,14 @@ export function isReceiptVoided(status: string | null | undefined): boolean {
 export function receiptStatusMeta(status: string | null | undefined): ReceiptStatusMeta {
   const s = String(status ?? "").trim().toLowerCase();
   if (isReceiptVoided(s)) return { label: "Voided", tone: "danger", voided: true };
-  if (s === "complete" || s === "completed") return { label: "Posted", tone: "success", voided: false };
-  if (s === "confirmed" || s === "posted" || s === "verified") {
-    return { label: "Verified", tone: "success", voided: false };
+  // Approved receipt vocabulary (Batch 1 design, page 38): a stored receipt is
+  // "Recorded", a finished one "Complete", an unfinished delivery "Partial".
+  if (s === "complete" || s === "completed") return { label: "Complete", tone: "success", voided: false };
+  if (s === "confirmed" || s === "posted" || s === "verified" || s === "recorded") {
+    return { label: "Recorded", tone: "success", voided: false };
   }
   if (s === "partial_delivery" || s === "partial" || s === "in_progress") {
-    return { label: "Partial delivery", tone: "warning", voided: false };
+    return { label: "Partial", tone: "warning", voided: false };
   }
   if (s === "draft") return { label: "Draft", tone: "neutral", voided: false };
   if (!s) return { label: "Status not returned", tone: "neutral", voided: false };
@@ -150,4 +152,25 @@ export function findReceiptByReference(
   const wanted = String(reference ?? "").trim().toLowerCase();
   if (!wanted) return null;
   return (receipts ?? []).find((r) => String(r.receipt_number ?? "").trim().toLowerCase() === wanted) ?? null;
+}
+
+/**
+ * Purchase-order status in the approved vocabulary (Batch 1 design, page 36).
+ * Derived from the workspace record only; a component never decides that an
+ * order is complete.
+ */
+export function poStatusMeta(isClosed: boolean, status: string | null | undefined, receivedPct: number): ReceiptStatusMeta {
+  const s = String(status ?? "").trim().toLowerCase();
+  if (isClosed || ["closed", "cancelled", "canceled", "void", "voided"].includes(s)) {
+    return { label: "Closed", tone: "neutral", voided: false };
+  }
+  if (["received", "complete", "completed", "matched"].includes(s)) {
+    return { label: "Received", tone: "success", voided: false };
+  }
+  if (receivedPct >= 99.9) return { label: "Received", tone: "success", voided: false };
+  if (receivedPct > 0 || ["partial", "partially_received", "part_received", "partially_matched"].includes(s)) {
+    return { label: "Part received", tone: "warning", voided: false };
+  }
+  if (s === "draft") return { label: "Draft", tone: "neutral", voided: false };
+  return { label: "Open", tone: "warning", voided: false };
 }
