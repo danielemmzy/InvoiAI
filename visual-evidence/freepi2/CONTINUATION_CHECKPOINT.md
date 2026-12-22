@@ -10,10 +10,10 @@
 | --- | --- |
 | Worktree | `/tmp/freepi2` |
 | Branch | `feat/batch2-supplier-procurement-docs` (base **`8a01b14`**, FreePi 1's latest `feat/design-batch-1-canonical-shell`) |
-| Implementation SHA | pass 3 (this commit). Previously `4854a96` (pass 2), `76067b5` (pass 1), `fb65171` (evidence), `7ef29b0` (sweep re-run) |
+| Implementation SHA | **`cc0dc97`** (pass 3 evidence tip; source tip `b6070cf`, journey lane `7fdcfcf`). Previously `4854a96` (pass 2), `76067b5` (pass 1), `fb65171` (evidence) |
 | Canonical shell | rail **230px**, header **65px**, `#0c1c36`-family rail — measured on all 15 desktop route frames and all 9 desktop interaction frames; legacy shell on **0** |
 | Owned scope | 17 screens (15 distinct routes), **30 route frames** + **17 interaction frames**, 1 recorded composition gap (MD-07) |
-| Evidence | `batch2/BATCH2_EVIDENCE.md`, `batch2/after-canonical-shell/manifest-batch2.json`, `batch2/after-canonical-shell/dialogs/manifest-dialogs.json`, `batch2/robustness-receipt.json`, `batch2/mobile-overflow-receipt.json`, `batch2/capture-owned.mjs`, `batch2/capture-dialogs.mjs`, `batch2/robustness.mjs`, `batch2/mobile-overflow.mjs` |
+| Evidence | both manifests record `implementation` + `worktree_dirty`; `batch2/BATCH2_EVIDENCE.md`, `batch2/after-canonical-shell/manifest-batch2.json`, `batch2/after-canonical-shell/dialogs/manifest-dialogs.json`, `batch2/robustness-receipt.json`, `batch2/mobile-overflow-receipt.json`, `batch2/capture-owned.mjs`, `batch2/capture-dialogs.mjs`, `batch2/robustness.mjs`, `batch2/mobile-overflow.mjs` |
 | Gates at pass 3 | tsc 0 · lint 0 errors/41 warnings · `node --test` **123/123** · `next build` 0 · main Playwright **162/162** (one clean run) · robustness **55/55, 0 crashes** · mobile overflow **0px / 15 routes** · journey lane **6/6** · interaction frames **17/17** |
 
 **Pass 3 (this commit).**

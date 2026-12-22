@@ -266,6 +266,19 @@ none is an error, empty or loading state.
 Unchanged from pass 1: structural conformance is implemented but **not measurable**
 against an approved authority; every capture is reproducible the moment one exists.
 
+## 4.3 Candidate binding
+
+Every frame now names the tree it was captured from, because a gallery that cannot name its
+candidate cannot be checked.
+
+| Evidence | Manifest `implementation` | Worktree dirty | Frames |
+| --- | --- | --- | --- |
+| Route gallery (`after-canonical-shell/`) | `b6070cf` | `false` | 30 |
+| Interaction frames (`after-canonical-shell/dialogs/`) | `76bc474` | `false` | 17 (+1 not in composition) |
+
+`git diff --stat b6070cf 76bc474` touches only these two manifests, so both sets photograph the
+same source tree. Candidate tip: `cc0dc97`.
+
 ## 5. How to reproduce
 
 ```bash
