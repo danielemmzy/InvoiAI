@@ -148,7 +148,9 @@ test.describe("B4-AUTH-02 password reset recovery", () => {
     await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
     expect(posts).toBe(1);
     // The one-shot credential must not remain in the address bar.
-    expect(new URL(page.url()).hash).toBe("");
+    // The fragment is stripped by the post-terminal effect; poll for it so the
+    // assertion never reads the address bar between the render and the effect.
+    await expect.poll(() => new URL(page.url()).hash).toBe("");
   });
 
   test("a failed reset request is retryable and the retry succeeds once", async ({ page }) => {
@@ -182,7 +184,9 @@ test.describe("B4-AUTH-02 password reset recovery", () => {
     await page.getByRole("button", { name: /^Retry$/ }).click();
     await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
     await expect.poll(() => posts).toBe(2);
-    expect(new URL(page.url()).hash).toBe("");
+    // The fragment is stripped by the post-terminal effect; poll for it so the
+    // assertion never reads the address bar between the render and the effect.
+    await expect.poll(() => new URL(page.url()).hash).toBe("");
   });
 
   test("an expired reset link is terminal, strips the token and offers no blind retry", async ({ page }) => {
@@ -207,7 +211,9 @@ test.describe("B4-AUTH-02 password reset recovery", () => {
     await expect(page.getByRole("button", { name: /^Retry$/ })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Request new reset link/i })).toBeVisible();
     // The one-shot credential is gone from the address bar at the terminal state.
-    expect(new URL(page.url()).hash).toBe("");
+    // The fragment is stripped by the post-terminal effect; poll for it so the
+    // assertion never reads the address bar between the render and the effect.
+    await expect.poll(() => new URL(page.url()).hash).toBe("");
   });
 
   test("a failed session revocation offers no blind retry", async ({ page }) => {
