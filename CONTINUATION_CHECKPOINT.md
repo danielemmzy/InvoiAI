@@ -10,11 +10,11 @@
 | --- | --- |
 | Worktree | `/tmp/freepi2-batch3` |
 | Branch | `feat/batch3-procurement-docs-freepi2` (base `5634128`, predecessor `58bc6ab`) |
-| Application-source SHA | **`15243849edf725b77074e4123bcf0ea502714aa8`** (financial corrections) |
-| Evidence-runner successors | `56f05b78754d31a32c0dcc14203ef55d237071fe`, **`e41d5209c323cae1d9a4347d506b3b68c9fbd31e`** (evidence scripts only; no app/test source) |
-| Production build | `BUILD_ID MmbXUWvPPk2fZ9Vkw9dc6` — proven served (static manifest 200 + id in rendered HTML) |
+| Implementation SHA | **`ef45d1d44b2768ae11db1db7cbf71e790a44704f`** (financial corrections + manual-keying currency rule; evidence bound to it) |
+| Published remote SHA | `1ae654380ae79c51ab88aef3a2e7a2669a3c44f9` (evidence + matrix + handoff) |
+| Production build | `BUILD_ID JAQ7AFR93fBEnOh93tqj8` — proven served (static manifest 200 + id in rendered HTML) |
 | Canonical shell | FreePi 1 `8a01b14` — untouched; no shell/token/provider/permission/API-client change |
-| Gates | tsc 0 · lint 0 errors / 41 warnings · `node --test` **207/207** · build 0 · Playwright main lane **214/214** |
+| Gates | tsc 0 · lint 0 errors / 41 warnings · `node --test` **208/208** · build 0 · Playwright main lane **214/214** (at `ef45d1d4`, build `JAQ7AFR93fBEnOh93tqj8`) |
 | Evidence | `visual-evidence/freepi2/batch3/evidence/` (tracked frames + `manifest.json`), `screen-matrix.md` (rebuilt by `build-matrix.mjs`) |
 
 **Financial gate closed (RED at `58bc6ab`, GREEN at `1524384`):**

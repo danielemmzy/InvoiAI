@@ -3,8 +3,8 @@
 **Owner:** FreePi 2 · **Branch:** `feat/batch3-procurement-docs-freepi2` · **Worktree:** `/tmp/freepi2-batch3`
 **Base (Batch 2 successor):** `7dab8bd` implementation / `5634128` published
 **Batch 3 predecessor:** `ea20cf6` → `b73b59c` → `58bc6ab`
-**Successor (this package):** `1524384` (financial-correctness corrections + evidence runner) → `56f05b7` (evidence-runner fixture fixes)
-**Production build identity:** `MmbXUWvPPk2fZ9Vkw9dc6`
+**Successor (this package):** `1524384` (financial corrections) → `ef45d1d` (manual-keying currency rule + evidence runner/evidence) — manifest bound to `ef45d1d44b2768ae11db1db7cbf71e790a44704f`
+**Production build identity:** `JAQ7AFR93fBEnOh93tqj8`
 
 This index is the entry point for independent review. Every claim below names the file
 that supports it.
@@ -47,10 +47,10 @@ that supports it.
 | --- | --- |
 | `npx tsc --noEmit` | exit 0 |
 | `npx eslint .` | exit 0 — 0 errors, 41 warnings (unchanged) |
-| `npm test` | **207/207** |
-| `npm run build` | exit 0, BUILD_ID `MmbXUWvPPk2fZ9Vkw9dc6` |
+| `npm test` | **208/208** |
+| `npm run build` | exit 0, BUILD_ID `JAQ7AFR93fBEnOh93tqj8` |
 | Playwright main lane (production build) | **214/214** |
-| Evidence frames | see `evidence/manifest.json` (`frame_count`, `failed_count`) |
+| Evidence frames | **88/88 confirmed, 0 failed** (`evidence/manifest.json`) |
 | Screen matrix | `screen-matrix.md` (regenerate with `build-matrix.mjs`) |
 
 ## 5. What is still open (external only)
