@@ -82,7 +82,7 @@ states are re-bound to this build in the Batch 3 set as well.
 | Unit tests | `cd frontend && npm test` | **208/208** (`58bc6ab`: 192; +16) |
 | Production build | `cd frontend && rm -rf .next && npm run build` | exit 0 · `BUILD_ID JAQ7AFR93fBEnOh93tqj8` |
 | Playwright main lane (production build) | `PW_BASE_URL=http://127.0.0.1:3131 npx playwright test --trace=off --workers=1` | **214/214** |
-| RED evidence | `bash visual-evidence/freepi2/batch3/successor-red-evidence.sh` | 9 RED lines — reproduces every predecessor defect |
+| RED evidence | `bash visual-evidence/freepi2/batch3/successor-red-evidence.sh` | 11 RED lines — reproduces every predecessor defect |
 | Evidence frames | `node visual-evidence/freepi2/batch3/capture-batch3-evidence.mjs 3131` | **88/88 confirmed, 0 failed** — 32 route · 38 state · 18 dialogs; 52 desktop / 36 mobile; `worktree_dirty_at_capture: false` |
 | Screen matrix | `node visual-evidence/freepi2/batch3/build-matrix.mjs` | 96 rows: **91 implemented and verified (fixture-backed)**, 5 shared boundary (FreePi 1 queue); 0 rows with an evidence gap |
 
