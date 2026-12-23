@@ -243,7 +243,8 @@ function MobileCreditsSection({ model }: { model: SupplierProfileModel }) {
           {open.length} active credit memo{open.length === 1 ? "" : "s"} · available{" "}
           {formatAmountSummary(openRemaining, (total, currency) => moneyIn(total, currency), { unknownLabel: "amount not returned" })}
           {openRemaining.mixedCurrencies ? " · each currency is shown separately and is never added together" : ""}
-          {openRemaining.unpriced ? ` · ${openRemaining.unpriced} without a returned balance` : ""}
+          {openRemaining.unpriced ? ` · ${openRemaining.unpriced} credit memo${openRemaining.unpriced === 1 ? "" : "s"} without a returned balance` : ""}
+          {openRemaining.unknownCurrency ? ` · ${openRemaining.unknownCurrency} without a currency` : ""}
         </p>
       )}
 

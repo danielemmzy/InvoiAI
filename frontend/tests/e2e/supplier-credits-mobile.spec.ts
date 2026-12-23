@@ -159,6 +159,27 @@ test("the mobile profile shows credits with each currency preserved and no combi
   expect(overflow).toBe(0);
 });
 
+test("a known credit and an unknown-currency credit show the known total with partial coverage", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  await openMobileProfile(page, {
+    credits: [
+      credit({ id: "credit-usd", credit_number: "CN-401", currency: "USD", amount: 100, remaining_amount: 100 }),
+      credit({ id: "credit-nocur", credit_number: "CN-402", currency: "", amount: 500, remaining_amount: 500 }),
+    ],
+  });
+
+  const section = page.getByRole("region", { name: "Supplier credits" });
+  await expect(section).toBeVisible();
+  // The known balance is stated in its own currency; the unknown-currency credit is excluded
+  // and named as coverage the total does not include — never implied to be USD.
+  await expect(section.getByText(/available\s+\$100\.00/)).toBeVisible();
+  await expect(section.getByText(/1 without a currency/)).toBeVisible();
+  await expect(section.getByText(/\$600\.00/)).toHaveCount(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBe(0);
+});
+
 test("a mobile credit can be applied through the canonical dialog, once", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page);

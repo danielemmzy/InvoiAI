@@ -243,7 +243,43 @@ test.describe("B4-AUTH-02 password reset recovery", () => {
 
 
 test.describe("B4-AUTH-03 email verification resend recovery", () => {
-  test("a resend recovers an expired verification context and names the submitted address", async ({ page }) => {
+  test("an accepted generic resend restores code entry after the code expired without claiming delivery", async ({ page }) => {
+    let resends = 0;
+    await page.clock.install();
+    await page.route("**/api/bff/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      const send = (status: number, body: unknown) =>
+        route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+      if (path.endsWith("/auth/resend-otp")) {
+        resends += 1;
+        // The live contract: the resend is accepted and dispatched in the background,
+        // the answer is generic and never confirms `code_sent`.
+        return send(200, { message: GENERIC, retry_after_seconds: 0, code_sent: false });
+      }
+      return send(200, {});
+    });
+
+    await page.goto("/verify-email?email=controller%40acme-corp.com");
+    await expect(page.locator('input[aria-label="Digit 1 of 6"]')).toBeEnabled();
+
+    // Let the local code window expire: the boxes lock and Resend becomes the recovery.
+    await page.clock.fastForward(10 * 60 * 1000 + 2000);
+    await expect(page.getByText("This code has expired. Request a new one.")).toBeVisible();
+    await expect(page.locator('input[aria-label="Digit 1 of 6"]')).toBeDisabled();
+
+    await page.getByRole("button", { name: /Resend code/i }).first().click();
+
+    // The accepted generic answer lets the user enter a new code again, and it does not
+    // claim that a code was delivered to the address.
+    await expect(page.locator('input[aria-label="Digit 1 of 6"]')).toBeEnabled();
+    await expect(page.locator('input[aria-label="Digit 1 of 6"]')).toHaveValue("");
+    await expect(page.getByText(/Code expires in/i)).toBeVisible();
+    await expect(page.getByText(GENERIC)).toBeVisible();
+    await expect(page.getByText(/A new verification code has been sent/i)).toHaveCount(0);
+    expect(resends).toBe(1);
+  });
+
+  test("a generic resend answer recovers the lockout context without claiming delivery", async ({ page }) => {
     let resends = 0;
     await page.route("**/api/bff/**", async (route) => {
       const path = new URL(route.request().url()).pathname;
@@ -254,7 +290,7 @@ test.describe("B4-AUTH-03 email verification resend recovery", () => {
       }
       if (path.endsWith("/auth/resend-otp")) {
         resends += 1;
-        return send(200, { message: GENERIC, retry_after_seconds: 60, code_sent: true });
+        return send(200, { message: GENERIC, retry_after_seconds: 0, code_sent: false });
       }
       return send(200, {});
     });
@@ -266,16 +302,14 @@ test.describe("B4-AUTH-03 email verification resend recovery", () => {
     await page.getByRole("button", { name: /Verify email/i }).click();
 
     // Locked context: the code boxes are disabled and the primary recovery is Resend.
-    await expect(page.getByRole("button", { name: /Resend code/i }).first()).toBeEnabled();
     await expect(page.locator('input[aria-label="Digit 1 of 6"]')).toBeDisabled();
+    await expect(page.getByRole("button", { name: /Resend code/i }).first()).toBeEnabled();
 
     await page.getByRole("button", { name: /Resend code/i }).first().click();
 
-    // A real code was sent: the context recovers and the copy names the submitted address.
-    await expect(page.getByText("A new verification code has been sent to controller@acme-corp.com.")).toBeVisible();
     await expect(page.locator('input[aria-label="Digit 1 of 6"]')).toBeEnabled();
-    await expect(page.locator('input[aria-label="Digit 1 of 6"]')).toHaveValue("");
-    await expect(page.getByRole("button", { name: /Resend in 1:00/i }).first()).toBeDisabled();
+    await expect(page.getByText(GENERIC)).toBeVisible();
+    await expect(page.getByText(/A new verification code has been sent/i)).toHaveCount(0);
     expect(resends).toBe(1);
   });
 
@@ -309,7 +343,7 @@ test.describe("B4-AUTH-03 email verification resend recovery", () => {
         return route.fulfill({
           status: 200,
           contentType: "application/json",
-          body: JSON.stringify({ message: GENERIC, retry_after_seconds: 60, code_sent: true }),
+          body: JSON.stringify({ message: GENERIC, retry_after_seconds: 0, code_sent: false }),
         });
       }
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({}) });

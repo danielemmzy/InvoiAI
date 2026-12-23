@@ -217,14 +217,21 @@ function VerifyEmailContent() {
           text: `${response.message} You can request another code in ${formatOtpCountdown(retryAfter)}.`,
         });
       } else {
-        /* Nothing was sent: keep the server's generic anti-enumeration wording
-           and never claim a delivery to the address. */
+        /* The live contract answers an accepted resend generically while it
+           dispatches in the background (`code_sent:false`, no cooldown). The
+           user must be able to enter the new code even when the previous code
+           expired, so the entry context is restored — without this screen
+           claiming a delivery to the address. */
+        setLockedOut(false);
+        restartCodeWindow(now);
+        setDigits(EMPTY_DIGITS);
         setNotice({
           tone: "info",
           text: typeof response.message === "string" && response.message.trim()
             ? response.message
-            : "We couldn't confirm that a new code was sent. Check your inbox before requesting another.",
+            : "If an account is waiting for verification, a new six-digit code has been sent.",
         });
+        focusBox(0);
       }
 
       if (retryAfter > 0) startCooldown(now, retryAfter);
