@@ -13,7 +13,7 @@ Architect, and production readiness stays **HOLD** (§10).
 | Worktree | `/home/developer/invoiai-batch4-freepi1` |
 | Branch | `feat/batch4-freepi1-closure` |
 | Implementation SHA (tested source) | `a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde` |
-| Published remote SHA | `__PUBLISHED_SHA__` — `origin/feat/batch4-freepi1-closure` (docs-only evidence commit over the implementation SHA, verified in §9) |
+| Published remote SHA | `892b06e338f1e4be7c0ee4dc17d51cdc7ca4762f` (`892b06e`) — `origin/feat/batch4-freepi1-closure` (docs-only evidence commit over `a0c55e3`/`5d745ae`, verified in §9) |
 | Tree at capture | clean for `src`, `package.json`, `tests` (`tree_dirty === false` on every receipt) |
 | Production build | `npm run build` at `a0c55e3` — `BUILD_ID` `Rjw2LSGuWVrpKt3RZ5Sgz` |
 | Served application | that build, `next start -H 127.0.0.1 -p 3167` from `frontend/` of the worktree |
@@ -302,7 +302,7 @@ stay open and Journey A/B against live Campaign III APIs remain unexecuted.
 | Identity | Value |
 |---|---|
 | Implementation SHA (tested source, receipts bound) | `a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde` |
-| Published remote SHA (`origin/feat/batch4-freepi1-closure`) | `__PUBLISHED_SHA__` |
+| Published remote SHA (`origin/feat/batch4-freepi1-closure`) | `892b06e338f1e4be7c0ee4dc17d51cdc7ca4762f` (`892b06e`) |
 | Production build identity | `Rjw2LSGuWVrpKt3RZ5Sgz` (`.next/BUILD_ID`) |
 | Served application identity | same build served by `next start -H 127.0.0.1 -p 3167` from the worktree |
 | Frame receipts | 58 × `verification.json` + `01-native-reference.png` (unchanged copy) + `02-before.png` + `03-implemented.png` + `03-implemented.fullpage.png` + `04-overlay.png` + `05-pixel-difference.png` + `06-side-by-side.png` + `07-diagnostic-html-render.png` under `docs/product-audit/visual-evidence/{batch-03,batch-03-auth}/<slug>/` |
@@ -349,8 +349,7 @@ accent `#234edc`, `--auth-*` block). No other agent's worktree was modified.
 
 ## 12. Publication and independent review request
 
-- Published branch: `origin/feat/batch4-freepi1-closure` at `__PUBLISHED_SHA__`
-  (docs-only evidence commit over `a0c55e3`).
+- Published branch: `origin/feat/batch4-freepi1-closure` — evidence commit `892b06e338f1e4be7c0ee4dc17d51cdc7ca4762f` (`892b06e`), docs-only over `a0c55e3`/`5d745ae`; this record is the following docs-only commit on the same branch.
 - FreePi 2 remote branch re-checked before publication: `origin/feat/batch3-procurement-docs-freepi2` still at `58bc6ab`; unpublished local head `8a27cc7` contains only evidence-runner/handoff commits after the integrated implementation `1524384`, with no application/test/shared-file change.
 - Worktree status at publication: clean (evidence committed; `git status --porcelain` empty).
 - **Requested:** independent review by Kevin-Developer of this candidate — the visual receipts
