@@ -4,9 +4,10 @@ import { safeList } from "@/lib/apiShape";
 import { approvalHistoryGapNote, readApprovalHistory } from "@/lib/approvalHistory";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText, Loader2, Send, XCircle } from "lucide-react";
-import { APException, APStatus, MatchingReceipt, apApi } from "@/api/ap";
+import { APException, MatchingReceipt, apApi } from "@/api/ap";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import { purchaseOrdersApi, type PurchaseOrderDetail } from "@/api/purchase-orders";
 import type { ApprovalQueueItem, DocumentApprovalTimeline } from "@/api/approvals";
@@ -14,8 +15,8 @@ import GLCodingPanel from "@/components/ap/GLCodingPanel";
 import APMatchingPanel from "@/components/documents/APMatchingPanel";
 import { useApprovalHistory, useOverdueApprovals, usePendingApprovals, useDecideApproval } from "@/hooks/useApprovalsInsightsPO";
 import { assessApprovalBinding, type ApprovalBindingVerdict } from "@/lib/approvalBinding";
-import { useAPActionAccess, useAPWorkflowAction, useClaimApprovalStep } from "@/hooks/useAP";
-import { canSubmitAP } from "@/lib/ap-actions";
+import { useAPActionAccess, useAPStatus, useAPWorkflowAction, useClaimApprovalStep } from "@/hooks/useAP";
+import { apWorkflowDisplay, canSubmitAP } from "@/lib/ap-actions";
 import { useAppStore } from "@/store/useAppStore";
 import styles from "./APProcessingPage.module.css";
 
@@ -88,10 +89,19 @@ function normalizeIdentity(value: unknown): string {
 
 export default function APProcessingPage() {
   const { id } = useParams<{ id: string }>();
+  const workspaceId = useAppStore((state) => state.activeWorkspace?.id);
+  if (!id || !workspaceId) return <main className={styles.page}><p role="status">Loading workspace…</p></main>;
+  // Reset page-local details and action state when the document or workspace changes.
+  return <APProcessingView key={JSON.stringify([workspaceId, id])} invoiceId={id} workspaceId={workspaceId} />;
+}
+
+function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; workspaceId: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const invoiceId = String(id || "");
-  const [status, setStatus] = useState<APStatus | null>(null);
+  const queryClient = useQueryClient();
+  const statusQuery = useAPStatus(invoiceId);
+  const { refetch: refetchStatus } = statusQuery;
+  const status = statusQuery.data ?? null;
   const [invoice, setInvoice] = useState<DocumentIntelligence | null>(null);
   // The AP envelope is not guaranteed to carry `document` — a partial or older
   // payload omits it. Read it once behind a runtime guard so a missing block
@@ -105,8 +115,15 @@ export default function APProcessingPage() {
   const [exceptionsLoadFailed, setExceptionsLoadFailed] = useState(false);
   const [invoiceError, setInvoiceError] = useState(false);
   const [matchingOpen, setMatchingOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [connectionIssue, setConnectionIssue] = useState(false);
+  const loading = !status && statusQuery.isPending;
+  const connectionIssue = statusQuery.isError;
+  const statusAuthoritative = Boolean(status && statusQuery.isFetchedAfterMount && !connectionIssue);
+  const activeView = useRef(false);
+  useEffect(() => {
+    activeView.current = true;
+    return () => { activeView.current = false; };
+  }, []);
+  const isCurrentView = useCallback(() => activeView.current && useAppStore.getState().activeWorkspace?.id === workspaceId, [workspaceId]);
   const access = useAPActionAccess();
   const submission = useAPWorkflowAction("submit");
   const submitting = submission.isPending;
@@ -123,12 +140,10 @@ export default function APProcessingPage() {
   const focusedExceptionRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!invoiceId) return null;
-    const next = await apApi.getStatus(invoiceId);
-    setStatus(next);
-    setConnectionIssue(false);
-    return next;
-  }, [invoiceId]);
+    if (!isCurrentView()) return null;
+    const result = await refetchStatus({ throwOnError: true });
+    return isCurrentView() ? result.data ?? null : null;
+  }, [isCurrentView, refetchStatus]);
 
   useEffect(() => {
     let disposed = false;
@@ -139,31 +154,6 @@ export default function APProcessingPage() {
       setInvoiceError(false);
     }).catch(() => { if (!disposed) setInvoiceError(true); });
     return () => { disposed = true; };
-  }, [invoiceId]);
-
-  useEffect(() => {
-    let disposed = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const poll = async () => {
-      try {
-        const next = await apApi.getStatus(invoiceId);
-        if (disposed) return;
-        setStatus(next);
-        setConnectionIssue(false);
-        setLoading(false);
-        if (!FINAL.has(String(next.ap_status))) {
-          const delay = ["match_exception", "coding_exception", "on_hold"].includes(String(next.ap_status)) ? 7000 : 3500;
-          timer = setTimeout(poll, delay);
-        }
-      } catch {
-        if (disposed) return;
-        setConnectionIssue(true);
-        setLoading(false);
-        timer = setTimeout(poll, 5000);
-      }
-    };
-    void poll();
-    return () => { disposed = true; if (timer) clearTimeout(timer); };
   }, [invoiceId]);
 
   useEffect(() => {
@@ -199,11 +189,12 @@ export default function APProcessingPage() {
     return () => { disposed = true; };
   }, [status?.purchase_order_id]);
 
-  const apState = String(status?.ap_status || "validating");
+  const { state: confirmedState, progress } = apWorkflowDisplay(status);
+  const apState = confirmedState ?? "";
   const exceptionState = ["match_exception", "coding_exception", "on_hold"].includes(apState);
   // Submitting is only truthful when coding is finished *and* matching is not outstanding.
   const readyToSubmit = canSubmitAP(status);
-  const currentStage = Math.max(0, STAGES.findIndex((stage) => stage.states.includes(apState)));
+  const currentStage = STAGES.findIndex((stage) => stage.states.includes(apState));
   const openExceptions = useMemo(() => exceptions.filter((item) => ["open", "in_review", "escalated"].includes(item.status)), [exceptions]);
   const activePoId = status?.purchase_order_id;
   const activePurchaseOrderResult = activePoId && purchaseOrderResult?.poId === activePoId ? purchaseOrderResult : null;
@@ -248,7 +239,7 @@ export default function APProcessingPage() {
   const isImage = sourceType.includes("image/") || /\.(png|jpe?g|webp|gif)$/.test(sourceType);
 
   const submit = async () => {
-    if (!access.canManage || !canSubmitAP(status)) return;
+    if (!access.canManage || !statusAuthoritative || !isCurrentView() || !canSubmitAP(status)) return;
     try {
       const result = await submission.execute({ documentId: invoiceId });
       if (!result) return;
@@ -276,7 +267,7 @@ export default function APProcessingPage() {
               <h1>{invoiceDoc?.vendor_name || invoice?.vendor?.name || "Invoice"}</h1>
               <p>{invoiceDoc?.file_name || source?.file_name || `Invoice ${invoiceId.slice(0, 8)}`} · {money(invoiceDoc?.total_amount, invoiceDoc?.currency)}</p>
             </div>
-            <span className={exceptionState ? styles.statusDanger : styles.status}>{apState.replaceAll("_", " ")}</span>
+            <span className={exceptionState ? styles.statusDanger : styles.status}>{apState ? apState.replaceAll("_", " ") : loading ? "Loading status" : "Status unavailable"}</span>
           </div>
           <nav className={styles.stageBar} aria-label="Invoice processing progress">
             {STAGES.map((stage, index) => {
@@ -286,8 +277,8 @@ export default function APProcessingPage() {
               return <div key={stage.label} className={className} aria-current={current ? "step" : undefined}><span className={styles.stageDot}>{done ? <CheckCircle2 size={15} /> : current && loading ? <Loader2 size={15} /> : index + 1}</span><span>{stage.label}</span></div>;
             })}
           </nav>
-          <div className={styles.progressLine} aria-label={`Processing ${Math.max(0, Math.min(100, Number(status?.processing_progress ?? 0)))} percent`}><span style={{ width: `${Math.max(0, Math.min(100, Number(status?.processing_progress ?? 0)))}%` }} /></div>
-          <p className={styles.progressMessage}>{loading ? "Loading workflow…" : status?.processing_message || `Current step: ${status?.processing_step?.replaceAll("_", " ") || apState.replaceAll("_", " ")}`}{connectionIssue && <span role="status"> · Status refresh failed; retrying.</span>}</p>
+          {progress !== null && <div className={styles.progressLine} role="progressbar" aria-label="Invoice processing progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div>}
+          <p className={styles.progressMessage}>{loading ? "Loading saved workflow…" : status?.processing_message || (apState ? `Current step: ${status?.processing_step?.replaceAll("_", " ") || apState.replaceAll("_", " ")}` : "Workflow status unavailable.")}{connectionIssue ? <span role="status"> · Status refresh failed; retrying.</span> : status && statusQuery.isFetching ? <span role="status"> · Refreshing saved workflow status…</span> : null}</p>
         </header>
 
         <div className={styles.workGrid}>
@@ -312,8 +303,8 @@ export default function APProcessingPage() {
               <div className={styles.matchSummary}><div><span>Mode</span><strong>{String(status?.ap_match_mode || "Not selected").replaceAll("_", " ")}</strong></div><div><span>2-way</span><strong>{status?.two_way_match_passed == null ? "Not reported" : status.two_way_match_passed ? "Passed" : "Needs review"}</strong></div>{status?.ap_match_mode === "three_way" && <div><span>3-way</span><strong>{status.three_way_match_passed == null ? "Not reported" : status.three_way_match_passed ? "Passed" : "Needs review"}</strong></div>}</div>
               {status?.purchase_order_id && <div className={styles.evidenceBlock}><h3>Purchase order</h3>{purchaseOrderError ? <p role="status">Purchase order details are unavailable for this user.</p> : purchaseOrder ? <dl className={styles.evidenceGrid}><div><dt>PO number</dt><dd>{purchaseOrder.po_number || "—"}</dd></div><div><dt>Amount</dt><dd>{money(purchaseOrder.amount, purchaseOrder.currency)}</dd></div><div><dt>Status</dt><dd>{purchaseOrder.is_open ? "Open" : "Closed"}</dd></div><div><dt>Issued</dt><dd>{purchaseOrder.issued_date || "—"}</dd></div></dl> : <p>Loading purchase order…</p>}<p className={styles.apiNote}>The available PO detail response is header-only; it does not expose PO lines for a direct line-by-line comparison.</p></div>}
               {status?.goods_receipt_id && <div className={styles.evidenceBlock}><h3>Selected goods receipt</h3>{receiptError ? <p role="status">Receipt evidence could not be loaded.</p> : selectedReceipt ? <><p>{selectedReceipt.receipt_number || selectedReceipt.id} · {selectedReceipt.status || "Status unavailable"} · {dateTime(selectedReceipt.received_at)}</p>{selectedReceipt.lines?.length ? <div className={styles.tableScroll}><table className={styles.dataTable}><thead><tr><th scope="col">Receipt line</th><th scope="col">Qty received</th><th scope="col">Qty accepted</th></tr></thead><tbody>{selectedReceipt.lines.map((line) => <tr key={line.id}><td>{line.description || line.sku || "—"}</td><td>{line.quantity_received}</td><td>{line.quantity_accepted ?? "—"}</td></tr>)}</tbody></table></div> : <p>No receipt line details were returned.</p>}</> : <p>Loading receipt evidence…</p>}</div>}
-              {!FINAL.has(apState) && <button type="button" className={styles.secondaryButton} onClick={() => setMatchingOpen((open) => !open)}>{matchingOpen ? "Close matching options" : "Review matching options"}</button>}
-              {matchingOpen && <div className={styles.matchEditor}><APMatchingPanel invoiceId={invoiceId} vendorId={invoiceDoc?.vendor_id} initialStatus={status} redirectTo={processingPath} onClose={() => setMatchingOpen(false)} onSaved={(next) => { setStatus(next); void apApi.getExceptions(invoiceId).then(setExceptions).catch(() => undefined); }} /></div>}
+              {statusAuthoritative && apState && !FINAL.has(apState) && <button type="button" className={styles.secondaryButton} onClick={() => setMatchingOpen((open) => !open)}>{matchingOpen ? "Close matching options" : "Review matching options"}</button>}
+              {matchingOpen && statusAuthoritative && <div className={styles.matchEditor}><APMatchingPanel invoiceId={invoiceId} vendorId={invoiceDoc?.vendor_id} initialStatus={status} redirectTo={processingPath} onClose={() => setMatchingOpen(false)} onSaved={(next) => { if (!isCurrentView()) return; queryClient.setQueryData(["ap-status", invoiceId, workspaceId], next); void refresh().catch(() => undefined); void apApi.getExceptions(invoiceId).then((items) => { if (isCurrentView()) setExceptions(safeList<APException>(items)); }).catch(() => undefined); }} /></div>}
             </article>
 
             <article className={styles.panel + (openExceptions.length ? " " + styles.exceptionPanel : "")}>
@@ -325,15 +316,15 @@ export default function APProcessingPage() {
 
             <ApprovalHistoryPanel history={approvalHistory.data} loading={approvalHistory.isLoading} failed={approvalHistory.isError} processingPath={processingPath} />
 
-            {(apState === "coding" || apState === "coding_exception") && <GLCodingPanel invoiceId={invoiceId} currency={invoiceDoc?.currency} apStatus={apState} glCodingStatus={status?.gl_coding_status ?? null} lineItems={lineItems} onCodingSaved={() => { void refresh().catch(() => setConnectionIssue(true)); }} />}
-            {readyToSubmit && <article className={styles.readyPanel}><div><h2>Ready for approval</h2><p>Matching and GL coding are complete. Submission sends this invoice for human approval; it does not initiate payment.</p></div><button type="button" className={styles.primaryButton} onClick={() => void submit()} disabled={submitting || !access.canManage || connectionIssue}>{submitting ? <Loader2 size={16} /> : <Send size={16} />}{submitting ? "Submitting…" : "Submit for approval"}</button></article>}
+            {statusAuthoritative && (apState === "coding" || apState === "coding_exception") && <GLCodingPanel invoiceId={invoiceId} currency={invoiceDoc?.currency} apStatus={apState} glCodingStatus={status?.gl_coding_status ?? null} lineItems={lineItems} onCodingSaved={() => { void refresh().catch(() => undefined); }} />}
+            {readyToSubmit && <article className={styles.readyPanel}><div><h2>Ready for approval</h2><p>Matching and GL coding are complete. Submission sends this invoice for human approval; it does not initiate payment.</p></div><button type="button" className={styles.primaryButton} onClick={() => void submit()} disabled={submitting || !access.canManage || !statusAuthoritative}>{submitting ? <Loader2 size={16} /> : <Send size={16} />}{submitting ? "Submitting…" : "Submit for approval"}</button></article>}
             {readyToSubmit && !access.isLoading && !access.canManage && <p className={styles.inlineNotice} role="status">Finance management permission is required to submit this invoice.</p>}
             {submission.isSuccess && <p className={styles.inlineNotice} role="status">Submission recorded. The invoice status above confirms its approval workflow; payment remains a separate step.</p>}
             {submission.isError && <p className={styles.inlineNotice} role="alert">Submission was not confirmed. Check the invoice status before retrying.</p>}
                         {apState === "awaiting_approval" && <ApprovalDecisionPanel
               items={approvalItems}
               selectedStep={selectedApprovalStep}
-              loading={pendingApprovals.isLoading || overdueApprovals.isLoading}
+              loading={!statusAuthoritative || pendingApprovals.isLoading || overdueApprovals.isLoading}
               failed={pendingApprovals.isError || overdueApprovals.isError}
               currentUserId={currentUserId}
               deciding={decideApproval.isPending}
@@ -344,14 +335,14 @@ export default function APProcessingPage() {
               onClaim={(stepId) => {
                 // Claiming is a workflow write on the same step, so it is bound too.
                 const verdict = approvalIdentities.get(stepId);
-                if (verdict && !verdict.bound) return;
+                if (!statusAuthoritative || !isCurrentView() || !verdict?.bound) return;
                 claimApproval.mutate(stepId);
               }}
               onDecide={async (item, decision, comment) => {
                 // Second guard at the mutation boundary: a step that is not bound to
                 // this invoice must never reach the workspace as a decision.
                 const verdict = approvalIdentities.get(item.step_id);
-                if (!verdict || !verdict.bound) throw new Error("This approval step is not bound to this invoice.");
+                if (!statusAuthoritative || !isCurrentView() || !verdict?.bound) throw new Error("This approval step is not bound to the current confirmed invoice.");
                 await decideApproval.mutateAsync({ stepId: item.step_id, documentId: invoiceId, decision, comment });
                 await refresh();
               }}

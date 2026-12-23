@@ -76,9 +76,14 @@ export function useAPStatus(documentId: string | null) {
     queryFn: () => apApi.getStatus(documentId!),
     enabled: enabled && !!documentId,
     staleTime: 2_000,
+    refetchOnMount: "always",
+    refetchIntervalInBackground: false,
+    retry: 1,
     refetchInterval: (q) => {
       const status = q.state.data?.ap_status;
-      return status && !["approved", "rejected", "payment_ready", "paid", "reconciled"].includes(status) ? 3000 : false;
+      if (q.state.status === "error") return 5000;
+      if (!status || ["awaiting_approval", "approved", "rejected", "payment_ready", "paid", "reconciled"].includes(status)) return false;
+      return ["match_exception", "coding_exception", "on_hold"].includes(status) ? 7000 : 3500;
     },
   });
 }
