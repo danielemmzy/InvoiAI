@@ -42,10 +42,10 @@ const previewOpen = async (page) => {
 
 /** What the preview area is actually showing, and where its authorised link points. */
 const previewDetail = async (page) => {
-  const status = await page.locator("[data-preview-status]").first().getAttribute("data-preview-status").catch(() => null);
+  const status = await page.locator("[data-preview-status]").first().getAttribute("data-preview-status", { timeout: 800 }).catch(() => null);
   const link = page.locator('a:has-text("Open invoice PDF"), a:has-text("Open the invoice document")').first();
-  const href = await link.getAttribute("href").catch(() => null);
-  const src = await page.locator(".hc-source iframe, .hc-source img").first().getAttribute("src").catch(() => null);
+  const href = await link.getAttribute("href", { timeout: 800 }).catch(() => null);
+  const src = await page.locator(".hc-source iframe, .hc-source img").first().getAttribute("src", { timeout: 800 }).catch(() => null);
   const url = href ?? src ?? null;
   return {
     app_surface: "existing document viewer / authorised-file fallback",

@@ -1,5 +1,9 @@
 # Batch 3 — correction checkpoint and candidate handoff
 
+> **Superseded by `BATCH3_SUCCESSOR_HANDOFF.md`.** This document describes `58bc6ab`, the intermediate
+> candidate. The corrected successor (financial-correctness gate + build-bound evidence) is
+> `1524384` + `56f05b7`; integrate that one. This file is kept for history.
+
 **Issued by:** FreePi 2 · **For:** Lead Architect, Kevin-Developer (independent review), FreePi 1 (final integration)
 
 | | |

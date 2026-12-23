@@ -147,36 +147,43 @@ async function shoot({ slug, group, viewport, route, fixture, referenceIds, over
     if (expect) {
       const deadline = Date.now() + 15000;
       while (Date.now() < deadline) {
-        const ms = await page.locator(scope ?? "body").first().innerText().catch(() => "");
+        // `page.evaluate`, not `locator.innerText()`: the actionability wait made the read
+        // block until a hanging request resolved, so the "loading" frame photographed the
+        // failure state instead.
+        const ms = await page.evaluate((sel) => document.querySelector(sel)?.innerText ?? "", scope ?? "body").catch(() => "");
         if (expect.test(ms)) break;
         await page.waitForTimeout(350);
       }
     }
     await page.waitForTimeout(500);
-    const body = await page.locator(scope ?? "body").first().innerText().catch(() => "");
+    const body = await page.evaluate((sel) => document.querySelector(sel)?.innerText ?? "", scope ?? "body").catch(() => "");
     if (expect) record.state_confirmed = expect.test(body);
     if (reject) record.normal_state_leaked = reject.test(body);
     if (detail) record.detail = await detail(page).catch((error) => ({ error: String(error).slice(0, 200) }));
     if (scrollTo) {
       const target = page.locator(scrollTo).first();
       record.scrolled_to = await target.isVisible().catch(() => false);
-      if (record.scrolled_to) await target.scrollIntoViewIfNeeded().catch(() => {});
+      if (record.scrolled_to) await target.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {});
       await page.waitForTimeout(350);
     }
     record.canonical_shell = (await page.locator('aside[aria-label="Primary navigation"]').count()) > 0;
     record.legacy_shell = (await page.locator("aside.sidebar, .dash-sidebar").count()) > 0;
-    record.rail_px = await page.locator('aside[aria-label="Primary navigation"]').first()
-      .evaluate((el) => Math.round(el.getBoundingClientRect().width)).catch(() => null);
-    record.header_px = await page.locator("header.sk-topbar").first()
-      .evaluate((el) => Math.round(el.getBoundingClientRect().height)).catch(() => null);
-    record.h1 = (await page.locator("h1").first().textContent().catch(() => null))?.trim() ?? null;
+    record.rail_px = await page.evaluate(() => {
+      const el = document.querySelector('aside[aria-label="Primary navigation"]');
+      return el ? Math.round(el.getBoundingClientRect().width) : null;
+    }).catch(() => null);
+    record.header_px = await page.evaluate(() => {
+      const el = document.querySelector("header.sk-topbar");
+      return el ? Math.round(el.getBoundingClientRect().height) : null;
+    }).catch(() => null);
+    record.h1 = await page.evaluate(() => document.querySelector("h1")?.textContent?.trim() ?? null).catch(() => null);
     record.overflow_px = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     );
     if (probe) {
       const subject = page.locator(probe).first();
       record.open = await subject.isVisible().catch(() => false);
-      if (record.open) await subject.scrollIntoViewIfNeeded().catch(() => {});
+      if (record.open) await subject.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {});
       await page.waitForTimeout(300);
     }
     const target = path.join(outDir, file);

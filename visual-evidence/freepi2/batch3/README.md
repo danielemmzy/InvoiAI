@@ -2,7 +2,9 @@
 
 **Owner:** FreePi 2 · **Branch:** `feat/batch3-procurement-docs-freepi2` · **Worktree:** `/tmp/freepi2-batch3`
 **Base (Batch 2 successor):** `7dab8bd` implementation / `5634128` published
-**Batch 3 implementation:** `ea20cf6` (B2-C01…C04) → `b73b59c` (Package C mobile credits)
+**Batch 3 predecessor:** `ea20cf6` → `b73b59c` → `58bc6ab`
+**Successor (this package):** `1524384` (financial-correctness corrections + evidence runner) → `56f05b7` (evidence-runner fixture fixes)
+**Production build identity:** `MmbXUWvPPk2fZ9Vkw9dc6`
 
 This index is the entry point for independent review. Every claim below names the file
 that supports it.
@@ -13,46 +15,45 @@ that supports it.
 
 | What | Path | Tracked |
 | --- | --- | --- |
-| Batch 2 correction frames (B2-C04) | `visual-evidence/freepi2/batch2/evidence/frames/*.png` | yes (1.6 MB total) |
-| Frame manifest (hashes, build id, fixture identity, viewport, DPR, browser, OS) | `visual-evidence/freepi2/batch2/evidence/batch2-rebound-manifest.json` | yes |
-| Rebind capture script | `visual-evidence/freepi2/batch2/capture-batch2-rebind.mjs` | yes |
-| RED evidence for B2-C01…C03 | `visual-evidence/freepi2/batch2/batch3-red-evidence.sh` | yes |
+| Build-bound frame set (routes · states · interaction · rebound) | `visual-evidence/freepi2/batch3/evidence/frames/*.png` | yes |
+| Frame manifest (SHA, BUILD_ID, fixture SHA, viewport/DPR, browser, OS, PNG hash) | `visual-evidence/freepi2/batch3/evidence/manifest.json` | yes |
+| Capture runner / job list | `visual-evidence/freepi2/batch3/capture-batch3-evidence.mjs`, `capture-batch3-jobs.mjs` | yes |
+| Reconciled screen + interaction-state matrix | `visual-evidence/freepi2/batch3/screen-matrix.md` (built by `build-matrix.mjs`) | yes |
+| RED evidence against the predecessor (`58bc6ab`) | `visual-evidence/freepi2/batch3/successor-red-evidence.sh` | yes |
+| Successor handoff (integration contract) | `visual-evidence/freepi2/batch3/BATCH3_SUCCESSOR_HANDOFF.md` | yes |
+| Batch 2 correction frames (B2-C04, bound to `ea20cf6`) | `visual-evidence/freepi2/batch2/evidence/frames/*.png` | yes |
 | Batch 2 pass 7 handoff | `visual-evidence/freepi2/batch2/BATCH2_PASS7_HANDOFF.md` | yes |
-| Batch 3 verification + registers | `visual-evidence/freepi2/batch3/` | yes |
-
-Hash check at the time of writing: 5/5 committed PNGs match the manifest SHA-256.
 
 ## 2. Bounded Batch 2 corrections (closed in `ea20cf6`)
 
 | ID | Correction | Green evidence | Red evidence |
 | --- | --- | --- | --- |
-| B2-C01 | Reconciliation authority: fence before each read, recheck after every await, no stale result applied or reported, marker preserved, remaining reconciliations stopped | `src/lib/batchHandoff.test.ts` — "reconciliation authority" block (5 cases): switch before / during / after a failing read, multi-document switch, reload + return | `batch3-red-evidence.sh` → `RED B2-C01` |
-| B2-C02 | Malformed persisted markers: any untrustworthy payload (invalid JSON, non-array, primitive/null member, missing id, invalid `startedAt`) is unreadable; mixed payloads are not "shorter healthy" lists; zero prepares while untrusted; stored payload untouched | `batchHandoff.test.ts` — 12 payload shapes + valid payload + zero-prepare case | `RED B2-C02` |
-| B2-C03 | Malformed nested approval history: a non-list `steps` / `history` counts as a gap (`malformedCollections`) instead of an empty list; independent classification per container; mixed valid/malformed renders the valid part and states the gap | `src/lib/approvalHistory.test.ts` (7 cases) | `RED B2-C03` |
-| B2-C04 | Evidence identity and accessibility: frames re-captured into a tracked folder and bound to clean SHA, BUILD_ID, route, fixture SHA-256, viewport/DPR, locale/timezone, browser, OS, script SHA-256 and PNG SHA-256 | `evidence/batch2-rebound-manifest.json` | n/a (evidence, not source) |
+| B2-C01 | Reconciliation authority fenced before and after every await; no stale result applied or reported; marker preserved | `src/lib/batchHandoff.test.ts` reconciliation block (5) | `batch2/batch3-red-evidence.sh` → `RED B2-C01` |
+| B2-C02 | Malformed persisted markers: untrustworthy payload = unreadable; zero prepares while untrusted; payload untouched | `batchHandoff.test.ts` (12 shapes + run) | `RED B2-C02` |
+| B2-C03 | Malformed nested approval history: non-list `steps`/`history` is a counted gap | `approvalHistory.test.ts` | `RED B2-C03` |
+| B2-C04 | Evidence identity and accessibility (frames tracked, hashed, bound) | `batch2/evidence/batch2-rebound-manifest.json` | n/a |
 
-## 3. Batch 3 implementation so far
+## 3. Batch 3 implementation
 
 | Package | Change | Evidence |
 | --- | --- | --- |
-| C — Supplier credits | **Mobile supplier credit management** on the narrow profile: per-currency credit list, apply / cancel / record through the canonical dialogs, permission gating, honest loading and failure states, no cross-currency total, long-value robustness | `tests/e2e/supplier-credits-mobile.spec.ts` 9/9 |
+| C — Supplier credits | Mobile supplier credit management (per-currency list, apply / cancel / record through canonical dialogs, permission gating, honest loading and failure states, no cross-currency total) | `tests/e2e/supplier-credits-mobile.spec.ts` 9/9; frames `mobile-credit-create-dialog` etc. |
+| Successor — financial gate | Unknown currency never USD; missing/malformed amounts never zero; valid zero stays zero; incomplete totals marked; malformed decision never Pending; empty-string marker storage unreadable → zero prepares | see `BATCH3_SUCCESSOR_HANDOFF.md` §1.1 and `successor-red-evidence.sh` |
+| Successor — evidence | Build-bound, tracked, hash-verifiable frame set + reconciled `screen-matrix.md` | `evidence/manifest.json`, `screen-matrix.md` |
 
-## 4. Gate results at `b73b59c`
+## 4. Gate results at the successor
 
 | Gate | Result |
 | --- | --- |
 | `npx tsc --noEmit` | exit 0 |
-| `npx eslint .` | exit 0 — 0 errors, 41 warnings (unchanged from Batch 2) |
-| `npm test` | **192/192** (Batch 2: 182; +10) |
-| `npm run build` | exit 0, BUILD_ID `4mXTy9NgjX7l5RCERnrN2` (at `ea20cf6`) |
-| `hermes-batch-diagnostics` + `upload-to-approval` + `statement-reconciliation` | **27/27** |
-| `supplier-credits-mobile` (new) | **9/9** |
-| Batch 2 correction frames | 5/5 confirmed, 0 px overflow, canonical shell present |
+| `npx eslint .` | exit 0 — 0 errors, 41 warnings (unchanged) |
+| `npm test` | **207/207** |
+| `npm run build` | exit 0, BUILD_ID `MmbXUWvPPk2fZ9Vkw9dc6` |
+| Playwright main lane (production build) | **214/214** |
+| Evidence frames | see `evidence/manifest.json` (`frame_count`, `failed_count`) |
+| Screen matrix | `screen-matrix.md` (regenerate with `build-matrix.mjs`) |
 
-## 5. What is still open
+## 5. What is still open (external only)
 
-See `registers/dependency-register.md` (D1…D9) and `registers/design-gaps.md`.
-The four remaining bounded requirements are closed; the wider Batch 3 package inventory is
-reconciled in `screen-matrix.md`, where each approved reference title records whether it is
-implemented, captured, blocked by a missing native export, blocked by a missing approved
-design, or blocked by an unsupported backend contract.
+See `registers/dependency-register.md` (D1…D9) and `registers/design-gaps.md` (G1…G5).
+Nothing dependency-ready remains open in FreePi 2's owned scope.
