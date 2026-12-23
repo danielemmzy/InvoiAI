@@ -7,14 +7,37 @@
 | --- | --- |
 | Branch | `feat/batch3-procurement-docs-freepi2` |
 | Worktree | `/tmp/freepi2-batch3` |
-| **Published remote SHA** | **`1ae654380ae79c51ab88aef3a2e7a2669a3c44f9`** on `origin/feat/batch3-procurement-docs-freepi2` (evidence + matrix + handoff, bound to `ef45d1d4` / build `JAQ7AFR93fBEnOh93tqj8`; the branch tip that follows only fills this SHA in — it changes no source or evidence) |
+| **Published remote SHA** | **`PUBLISHED_SHA`** on `origin/feat/batch3-procurement-docs-freepi2` (Final Closure Protocol: evidence + matrix + handoff bound to `88cb6eb4` / build `Svas7Bpl-PNw3tXnQDqi5`) |
 | Base (Batch 2 successor) | implementation `7dab8bd`, published `5634128` |
 | Batch 3 predecessor | `58bc6ab` (already merged into FreePi 1's Batch 4 closure as an intermediate candidate — superseded by this one) |
-| **Implementation SHA** | **`ef45d1d44b2768ae11db1db7cbf71e790a44704f`** (financial corrections + manual-keying currency rule; `tsc`/`lint`/`unit`/`build`/Playwright measured here; supersedes `1524384` / `8a27cc7`) |
-| **Production build identity** | **`JAQ7AFR93fBEnOh93tqj8`** (on-disk `.next/BUILD_ID`, proven served: `/_next/static/<id>/_buildManifest.js` → 200 and the rendered HTML carries the id) |
+| **Implementation SHA (application source)** | **`779b107f804ebee1ac5c9e6e3654101a4dda85b0`** (Final Closure Protocol corrections; `tsc`/`lint`/`unit`/`build`/Playwright measured here) |
+| **Implementation SHA (evidence-bound)** | **`88cb6eb4e0dfbdc420373bece02b7ed9baf7c9c1`** (adds evidence-runner fixes only — no app or test source; the manifest names this SHA with `worktree_dirty_at_capture: false`) |
+| **Production build identity** | **`Svas7Bpl-PNw3tXnQDqi5`** (on-disk `.next/BUILD_ID`, proven served: `/_next/static/<id>/_buildManifest.js` → 200 and the rendered HTML carries the id) |
 | Shared shell | FreePi 1 `8a01b14` — untouched; no shell, layout, token, provider, permission or API-client file changed |
 | Backend | no backend file changed (D1/D7/D9 untouched) |
 | Contract version | unchanged |
+
+
+---
+
+## 0. Final Closure Protocol — residual corrections (this candidate)
+
+Kevin's latest residual findings are closed in `779b107`; RED evidence at `71bd03a` is
+`visual-evidence/freepi2/batch3/closure-red-evidence.sh`.
+
+| # | Finding | Defect at `71bd03a` | Correction | GREEN evidence |
+| --- | --- | --- | --- | --- |
+| C1 | Manual keying: two currency authorities | The line-item header printed `documentCurrency \|\| merged.currency \|\| "—"` (raw values) while the payload sent `currencyForPayload(...)` — a USD document with a keyed `gbp` showed "USD" and sent GBP | One `keyingCurrency(typed, documentCurrency)` authority ({payload, display}); both the header and the payload read it. USD → GBP shows and sends GBP; nothing keyed + nothing returned shows "—" and sends `null` | `financialValues.test.ts` "the keyed currency shown on screen and the currency sent share one authority" |
+| C2 | Supplier profile / shared money formatting / ledger | `ui.money` used `Number(value)` (whitespace → 0.00) and defaulted `currency = "USD"`; `formatAmountSummary` formatted an all-unpriced currency bucket as `GBP 0.00 (partial)`; mobile credits took `Number(remaining_amount)` | `money`/`moneyIn`/`moneyCompact` use `numberOrNull` + `currencyOrNull` (no USD default, whitespace/malformed → "—"); an all-unpriced bucket renders "Amount not returned (partial)"; a valid zero stays 0.00; unreadable balance or missing currency offers no apply/cancel action (mobile + desktop) | `financialValues.test.ts`, `supplierLedger.test.ts` (2 new), `supplier-credits-mobile.spec.ts` 9/9 |
+| C3 | AP-processing source preview | A raw `<iframe src={source.url}>` / `<img>` received the signed link directly — no byte check, no expired/invalid/unavailable state | The page uses the existing secure `useDocumentPreview` hook (bytes-tested, blob-owned, workspace/document-bound) with expired / invalid / unavailable states and a retry; the blob now carries the real MIME type (`image/svg+xml`, `image/png`, …) so image documents actually load | `document-preview.spec.ts` +5 AP-processing cases: actual PDF bytes, image document with real invoice content, expired→retry, failure→retry, workspace-bound read (`X-Org-Id` changes with the shell switch) |
+| C4 | Subledger evidence mismatch | The frame claimed a GBP one-invoice fixture but captured the default USD five-invoice statement | `STATEMENT_GBP_ONE` (GBP, one invoice `INV-2025-8841`, £1,234.57) is the job's explicit `/statement` override; assertion scoped to the dialog, rejects `USD`/`$`; frame hash changes from the route frame; capture bound to the final build and fixture module SHA | frame `desktop-statement-modal-subledger-gap@e5892692215d`, manifest `fixture_module_sha256` / `jobs_module_sha256` |
+
+Evidence set: **90/90 frames confirmed, 0 failed** (was 88; +2 AP-processing image-preview frames),
+bound to `88cb6eb4e0df` / build `Svas7Bpl-PNw3tXnQDqi5`, `worktree_dirty_at_capture: false`.
+Gates: `tsc` 0 · `eslint` 0 errors / 41 warnings · `node --test` **211/211** · `next build` exit 0 ·
+Playwright main lane **219 cases** (an earlier full pass at this build reported 218/219 with
+`hermes-batch-diagnostics.spec.ts:330` failing under full-lane load and passing 18/18 in isolation;
+a clean re-run receipt follows the evidence commit).
 
 ---
 
