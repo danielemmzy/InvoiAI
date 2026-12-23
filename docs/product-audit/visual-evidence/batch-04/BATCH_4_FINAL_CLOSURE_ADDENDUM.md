@@ -24,11 +24,11 @@ the frames whose rendered surface changed were re-captured (§4).
 | Tree at gates | clean for `frontend/src`, `frontend/package.json`, `frontend/tests` |
 | Published remote SHA | `2a3bdfd18ee2ef39b4b658a2ce94f87941fd682a` (`2a3bdfd`) — `origin/feat/batch4-freepi1-closure` evidence commit, docs-only over `a3c87fd` (verified: `git diff --stat a3c87fd..2a3bdfd -- frontend` empty) |
 
-## 1.1 Final freeze — two bounded corrections (94ada3b + docs)
+## 1.1 Final freeze — two bounded corrections
 
 | Item | Value |
 |---|---|
-| Frozen implementation SHA | `95b3083...` (see register for the full SHA) |
+| Frozen implementation SHA | `95b308338cd16d3fb75e4079a9d5204fc20ebc5e` (`95b3083`) |
 | Final freeze build | `fmIxqyTIlqzyCCeBlKabY` (`npm run build` at the freeze SHA) |
 | Change 1 — verify-email resend | The live contract answers an accepted resend generically (`code_sent:false`, `retry_after_seconds:0`) while dispatching in the background. That accepted answer now clears the expired/locked context and restarts the code window so a new code can be entered; the notice keeps the server's generic wording and **never claims delivery** to the address. Tests use the actual contract (incl. a clock-driven expired window and the lockout context). |
 | Change 2 — SupplierProfileMobile credit summary | The mobile credit summary now carries the desktop missing-currency count (`N without a currency`) and the desktop unpriced wording. A known USD 100 credit beside an unknown-currency credit shows the known total with explicit partial coverage — never implying the whole balance is USD 100. |
