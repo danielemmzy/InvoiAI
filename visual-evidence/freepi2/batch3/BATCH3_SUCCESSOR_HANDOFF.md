@@ -35,9 +35,9 @@ Kevin's latest residual findings are closed in `779b107`; RED evidence at `71bd0
 Evidence set: **90/90 frames confirmed, 0 failed** (was 88; +2 AP-processing image-preview frames),
 bound to `88cb6eb4e0df` / build `Svas7Bpl-PNw3tXnQDqi5`, `worktree_dirty_at_capture: false`.
 Gates: `tsc` 0 · `eslint` 0 errors / 41 warnings · `node --test` **211/211** · `next build` exit 0 ·
-Playwright main lane **219 cases** (an earlier full pass at this build reported 218/219 with
-`hermes-batch-diagnostics.spec.ts:330` failing under full-lane load and passing 18/18 in isolation;
-a clean re-run receipt follows the evidence commit).
+Playwright main lane **219/219 passed** at `779b107` / build `Svas7Bpl-PNw3tXnQDqi5` (10.7 min,
+single clean run; an earlier pass under load reported 218/219 with `hermes-batch-diagnostics:330`,
+which passed 18/18 in isolation before this clean re-run).
 
 ---
 
