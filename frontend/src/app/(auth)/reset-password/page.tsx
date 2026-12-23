@@ -21,7 +21,7 @@
 // ============================================================
 import Link from "next/link";
 import "@/app/stitch-features.css";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { authApi } from "@/api/auth";
 import {
   AuthBanner,
@@ -68,11 +68,18 @@ export default function ResetPasswordPage() {
   const [fieldErrors, setFieldErrors] = useState<PasswordFieldErrors>({});
   const [showRules, setShowRules] = useState(false);
 
-  useEffect(() => {
-    if (recoveryToken) {
+  /*
+   * The fragment is deliberately left in place while the flow is live: it is the
+   * only copy of the one-shot credential, and stripping it at mount made a
+   * mid-flow reload report "Invalid reset link" for a link that was still valid.
+   * It is removed when the flow reaches a terminal outcome (below) and on
+   * unmount, and it never reaches storage, a log or the server.
+   */
+  const stripRecoveryFragment = useCallback(() => {
+    if (typeof window !== "undefined" && window.location.hash) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, [recoveryToken]);
+  }, []);
 
   /* The recovery token is a one-shot credential: drop it from memory as soon as
      the flow reaches a terminal outcome or the user leaves the screen. */
@@ -80,11 +87,12 @@ export default function ResetPasswordPage() {
     const terminal = done || failure === "invalid" || failure === "expired" || failure === "revocation";
     if (terminal) {
       recoveryTokenSnapshot = null;
+      stripRecoveryFragment();
     }
     return () => {
       recoveryTokenSnapshot = null;
     };
-  }, [done, failure]);
+  }, [done, failure, stripRecoveryFragment]);
 
 
   async function submit(event: React.FormEvent) {

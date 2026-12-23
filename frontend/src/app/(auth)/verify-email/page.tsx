@@ -41,9 +41,9 @@ import {
 } from "@/lib/otp";
 
 const OTP_TTL_SECONDS = 10 * 60;
-/* The approved frames draw "Resend code" enabled; the server owns the rate
-   limit and returns retry_after_seconds, which drives the countdown below. */
-const RESEND_COOLDOWN_FALLBACK_SECONDS = 60;
+/* The approved frames draw "Resend code" enabled and the server owns the rate
+   limit: only a cooldown it actually returns (`retry_after_seconds > 0`) may
+   disable the control. Nothing here invents a lock. */
 
 const EMPTY_DIGITS = Array.from({ length: OTP_LENGTH }, () => "");
 
@@ -185,10 +185,11 @@ function VerifyEmailContent() {
 
     try {
       const response = await authApi.resendOtp(normalizedEmail);
-      const retryAfter = response.retry_after_seconds ?? RESEND_COOLDOWN_FALLBACK_SECONDS;
+      /* `null` means "no cooldown" in the contract, not "use a default". */
+      const retryAfter = Math.max(0, Number(response.retry_after_seconds ?? 0) || 0);
       const now = currentTimeMs();
 
-      startCooldown(now, retryAfter);
+      if (retryAfter > 0) startCooldown(now, retryAfter);
 
       /*
        * The backend answers every resend with the same generic message whether
@@ -196,18 +197,16 @@ function VerifyEmailContent() {
        * verification_service.GENERIC_RESEND_MESSAGE). The UI must never claim a
        * delivery to a specific address, so the server's own message is shown.
        */
-      const retryCountdown = Math.max(cooldownLeft, retryAfter);
-
       if (response.code_sent) {
         restartCodeWindow(now);
         setDigits(EMPTY_DIGITS);
         setNotice({ tone: "success", text: response.message });
         focusBox(0);
-      } else if (retryCountdown > 0) {
+      } else if (retryAfter > 0) {
         setNotice({
           tone: "warning",
           icon: "schedule",
-          text: `${response.message} You can request another code in ${formatOtpCountdown(retryCountdown)}.`,
+          text: `${response.message} You can request another code in ${formatOtpCountdown(retryAfter)}.`,
         });
       } else {
         setNotice({ tone: "info", text: response.message });
