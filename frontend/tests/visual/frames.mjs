@@ -316,13 +316,18 @@ export const frames = [
   {
     slug: "reports-insights",
     family: "AP Reports",
-    state: "AP insights",
+    // B4-VIS-04: the only approved desktop export for this family is the loading
+    // generation (`8d1daa52…`, native 2560x2104 = 1280x1052 CSS). No approved
+    // ready-state desktop frame exists. The viewport is the export's own CSS height
+    // so the capture is dimensionally comparable; the identical percentage is a
+    // state/reference-generation gap, not an implementation defect.
+    state: "AP insights — ready state (no approved ready-state reference; compared to the loading export)",
     reference: "8d1daa52c6d046a1b51e16851bbabab4",
     referenceImage: "8d1daa52c6d046a1b51e16851bbabab4.png",
     route: "/dashboard/insights",
     authed: true,
     scale: 2,
-    viewport: { width: 1280, height: 1200 },
+    viewport: { width: 1280, height: 1052 },
     permissions: ["ap:approve", "ap:pay"],
     fixtures: "reports",
     geometry: [],

@@ -52,6 +52,49 @@ test.describe("B4-AUTH-01 email verification resend", () => {
     expect(resendCalls).toBe(2);
   });
 
+  test("a resend shows progress while pending, reports a failed request and stays retryable", async ({ page }) => {
+    let resendCalls = 0;
+    let releaseFirst: (() => void) | undefined;
+
+    await page.route("**/api/bff/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      const send = (status: number, body: unknown) =>
+        route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+
+      if (path.endsWith("/auth/resend-otp")) {
+        resendCalls += 1;
+        if (resendCalls === 1) {
+          await new Promise<void>((resolve) => {
+            releaseFirst = resolve;
+          });
+          return send(503, { detail: "Mail service unavailable. Please try again." });
+        }
+        return send(200, { message: GENERIC, retry_after_seconds: null, code_sent: false });
+      }
+      return send(200, {});
+    });
+
+    await page.goto("/verify-email?email=controller%40acme-corp.com");
+    await page.getByRole("button", { name: /Resend code/i }).click();
+
+    // In-flight: the control is replaced by a progress state, not a second trigger.
+    await expect(page.getByText(/Sending new code/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Resend code/i })).toHaveCount(0);
+
+    releaseFirst?.();
+
+    // The failure is reported by the server's message and the control comes back
+    // with no invented cooldown, so a retry is safe and sends exactly one request.
+    await expect(page.getByText(/Mail service unavailable/i)).toBeVisible();
+    await expect(page.getByText(/You can request another code in/i)).toHaveCount(0);
+    const retry = page.getByRole("button", { name: /Resend code/i });
+    await expect(retry).toBeEnabled();
+    await retry.click();
+
+    await expect(page.getByText(GENERIC)).toBeVisible();
+    await expect.poll(() => resendCalls).toBe(2);
+  });
+
   test("a rate-limited answer reports the server cooldown", async ({ page }) => {
     await page.route("**/api/bff/**", async (route) => {
       const path = new URL(route.request().url()).pathname;
@@ -105,6 +148,65 @@ test.describe("B4-AUTH-02 password reset recovery", () => {
     await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
     expect(posts).toBe(1);
     // The one-shot credential must not remain in the address bar.
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("a failed reset request is retryable and the retry succeeds once", async ({ page }) => {
+    let posts = 0;
+    await page.route("**/api/bff/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/auth/reset-password") && route.request().method() === "POST") {
+        posts += 1;
+        if (posts === 1) {
+          return route.fulfill({
+            status: 500,
+            contentType: "application/json",
+            body: JSON.stringify({ detail: "Database unavailable. Please try again." }),
+          });
+        }
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ message: "Password updated successfully." }) });
+      }
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({}) });
+    });
+
+    await page.goto("/reset-password#access_token=recovery-token-for-test");
+    await page.locator("#new-password").fill("EnterpriseAP#2025");
+    await page.locator("#confirm-password").fill("EnterpriseAP#2025");
+    await page.getByRole("button", { name: /Reset password/i }).click();
+
+    // A server failure keeps the form and the recovery token usable for a retry,
+    // and the failed request state labels the action Retry rather than Reset.
+    await expect(page.getByText(/Unable to reset password/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Set new password" })).toBeVisible();
+
+    await page.getByRole("button", { name: /^Retry$/ }).click();
+    await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
+    await expect.poll(() => posts).toBe(2);
+    expect(new URL(page.url()).hash).toBe("");
+  });
+
+  test("an expired reset link is terminal, strips the token and offers no blind retry", async ({ page }) => {
+    await page.route("**/api/bff/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/auth/reset-password") && route.request().method() === "POST") {
+        return route.fulfill({
+          status: 401,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: "Token expired" }),
+        });
+      }
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({}) });
+    });
+
+    await page.goto("/reset-password#access_token=recovery-token-for-test");
+    await page.locator("#new-password").fill("EnterpriseAP#2025");
+    await page.locator("#confirm-password").fill("EnterpriseAP#2025");
+    await page.getByRole("button", { name: /Reset password/i }).click();
+
+    await expect(page.getByRole("heading", { name: /Reset link expired/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Retry$/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Request new reset link/i })).toBeVisible();
+    // The one-shot credential is gone from the address bar at the terminal state.
     expect(new URL(page.url()).hash).toBe("");
   });
 
