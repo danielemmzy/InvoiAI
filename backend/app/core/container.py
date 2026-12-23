@@ -336,6 +336,13 @@ class Container:
         return OrganizationService()
 
     @cached_property
+    def usage_service(self):
+        return UsageService(
+            usage_repository=UsageRepository(),
+            organization_repository=OrganizationRepository(),
+        )
+
+    @cached_property
     def vendor_service(self):
         return VendorService(repository=self.vendor_repository)
 
