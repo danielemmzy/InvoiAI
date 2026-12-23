@@ -58,8 +58,15 @@ const previewDetail = async (page) => {
 };
 
 /** Proves the AP-processing preview holds the real invoice image, not a placeholder. */
-const appPreviewImageDetail = async (page) =>
-  page.evaluate(async () => {
+const appPreviewImageDetail = async (page) => {
+  await page.waitForSelector('img[data-preview-kind="image"]', { timeout: 15000 }).catch(() => {});
+  await page
+    .waitForFunction(() => {
+      const img = document.querySelector('img[data-preview-kind="image"]');
+      return Boolean(img && img.complete && img.naturalWidth > 0);
+    }, { timeout: 12000 })
+    .catch(() => {});
+  return page.evaluate(async () => {
     const img = document.querySelector('img[data-preview-kind="image"]');
     if (!img) return { preview_kind: null };
     const text = await (await fetch(img.src)).text();
@@ -71,6 +78,7 @@ const appPreviewImageDetail = async (page) =>
         text.includes("INV-2025-8841") && text.includes("Apex Industrial Supply Co.") && text.includes("USD 18,450.00"),
     };
   });
+};
 
 /**
  * The states that are decided, not merely rendered (21 frames). A state frame that renders the
@@ -361,6 +369,7 @@ export const REBOUND = [
     route: "/dashboard/vendors?state=statement",
     overrides: [{ path: "/statement", body: STATEMENT_GBP_ONE }],
     fixture: "GBP statement with one recent invoice (INV-2025-8841, £1,234.57)",
+    scope: '[role="dialog"]',
     expect: /£1,234\.57[\s\S]*Not returned by this contract|Not returned by this contract[\s\S]*£1,234\.57/,
     reject: /\bUSD\b|\$1,234\.57|\$0\.00/,
   },
