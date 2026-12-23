@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { currencyOrNull, numberOrNull } from "./financialValues.ts";
+import { currencyForPayload, currencyOrNull, numberOrNull } from "./financialValues.ts";
 
 test("a missing or malformed amount is null, never zero", () => {
   for (const value of [null, undefined, "", "  ", "abc", "12abc", "1,000", Number.NaN, Number.POSITIVE_INFINITY, true, false, {}, [], "0x10"]) {
@@ -37,4 +37,13 @@ test("the first returned currency is taken, upper-cased and trimmed", () => {
   assert.equal(currencyOrNull(null, "", "gbp", "usd"), "GBP");
   assert.equal(currencyOrNull(" eur "), "EUR");
   assert.equal(JSON.stringify(currencyOrNull(undefined, null)).includes("USD"), false);
+});
+
+test("an outgoing document correction carries the keyed or returned currency, or null — never USD", () => {
+  assert.equal(currencyForPayload("gbp", "usd"), "GBP", "the keyed code wins");
+  assert.equal(currencyForPayload("", "eur"), "EUR", "the document's own code is used when nothing was keyed");
+  assert.equal(currencyForPayload("  ", ""), null, "no keyed and no returned code is null, not USD");
+  assert.equal(currencyForPayload("12", "dollars"), null, "malformed values are not a currency");
+  assert.equal(currencyForPayload(undefined, undefined), null);
+  assert.equal(JSON.stringify(currencyForPayload(null, null)).includes("USD"), false);
 });
