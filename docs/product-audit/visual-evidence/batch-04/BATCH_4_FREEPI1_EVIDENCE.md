@@ -176,7 +176,7 @@ intercepts):
 | expired reset link is terminal, strips the token and offers no blind retry | expired credential, terminal state | pass (added in `a0c55e3`) |
 | failed session revocation offers no blind retry | safe retry behaviour | pass |
 
-RED/GREEN record: `auth-recovery-red-run.log` in this folder records the previous-source run of
+RED/GREEN record: `auth-recovery-red-run.txt` in this folder records the previous-source run of
 the five original cases — **2 failed, 3 passed**, the two failures being exactly the two defects
 (`Resend code` disabled behind the invented cooldown; reload reporting no `Set new password`). The
 commit message of `99d2f65` says "3 failing"; the recorded log is the authority and says 2.
@@ -203,7 +203,11 @@ two **evidence-script/handoff-only** commits after `56f05b7` (`e41d520`, `8a27cc
 scripts, handoff and registers; no application source, test, shared token, shell or API-client
 file). They are unpublished and change nothing in the candidate, so the integrated implementation
 stays the corrected successor `1524384` (merge `17837b5`); their own evidence set remains their
-separate publication.
+separate publication. After our publication FreePi 2 published that evidence set on the remote
+branch (`5cccc16`, `56bfefc`; remote head `56bfefc`): `git diff 56f05b7..56bfefc -- frontend/src
+frontend/package.json frontend/tests` is empty — every one of those 98 files is under
+`visual-evidence/freepi2/batch3/**` — so the published successor's application and test tree is
+exactly what is integrated here.
 
 **Conflict resolution.** The only conflict was `frontend/package.json`. Neither side was deleted:
 the `test` script keeps the **union** of both engineers' unit suites — 42 files, 278 tests
@@ -264,7 +268,7 @@ Frozen source `a0c55e3`, production build `Rjw2LSGuWVrpKt3RZ5Sgz`, served on `12
 | Lint | `npx eslint .` | exit 0 — 0 errors, 46 pre-existing warnings (unchanged from the a1d6030 baseline; none in the changed test files) |
 | Unit tests (union of both engineers) | `npm test` (node --test, 42 files) | **278 pass, 0 fail, 0 skipped, 0 todo** |
 | Production build | `rm -rf .next && npm run build` | exit 0 (`BUILD_ID` `Rjw2LSGuWVrpKt3RZ5Sgz`) |
-| Browser regression (fixture-backed) | `PW_BASE_URL=http://127.0.0.1:3167 npx playwright test --trace=off --workers=1 --reporter=line` | **246 passed, 0 failed, 0 skipped** (13.3 m; 31 spec files) against build `Rjw2LSGuWVrpKt3RZ5Sgz`. Logs: `combined-playwright-run.log`, `gate-summary.txt` |
+| Browser regression (fixture-backed) | `PW_BASE_URL=http://127.0.0.1:3167 npx playwright test --trace=off --workers=1 --reporter=line` | **246 passed, 0 failed, 0 skipped** (13.3 m; 31 spec files) against build `Rjw2LSGuWVrpKt3RZ5Sgz`. Records: `combined-playwright-run.txt`, `gate-summary.txt` |
 | Frame comparison receipts | 58 receipts from `frame-compare.mjs` | 58/58 bound, 58/58 comparable, 0 exact (§3) |
 | Mobile structural capture | `node tests/visual/capture-batch3-mobile.mjs http://127.0.0.1:3167` | exit 0 — 10 routes at 390×844 @2×, manifest re-bound to `a0c55e3` / `Rjw2LSGuWVrpKt3RZ5Sgz`, 0 horizontal overflow, 0 page errors |
 
@@ -292,6 +296,7 @@ before the post-terminal effect stripped the fragment; the case passed 5/5 in is
 implementation was correct and unchanged; `5d745ae` hardened the assertion to poll (test only).
 Re-run of the full lane at `5d745ae` against the same build: **246 passed, 0 failed, 0 skipped**;
 the affected spec passed 16/16 under `--repeat-each=2`. No test is skipped or unexecuted.
+The first-run failure block and summary are kept as `first-full-lane-run-summary.txt`.
 
 **What this is not.** Every browser test and every capture is fixture-backed (deterministic
 `/api/bff/**` intercepts). Nothing here is authenticated staging or live-API acceptance; `D5`/`D9`
@@ -321,8 +326,8 @@ and `.next/BUILD_ID` is still `Rjw2LSGuWVrpKt3RZ5Sgz` (no rebuild was needed or 
 `a0c55e3`). The 58 receipts and the mobile manifest therefore describe the exact application code
 and build served for the final browser run.
 
-Independently accessible artifacts: all screenshots, receipts, `metrics.json`/`metrics.md` and the
-red-run log are tracked in this repository under `docs/product-audit/visual-evidence/` (no
+Independently accessible artifacts: all screenshots, receipts, `metrics.json`/`metrics.md`, the red-run record and
+the Playwright run records are tracked in this repository under `docs/product-audit/visual-evidence/` (no
 git-ignored paths, no temporary-file-only evidence).
 
 ## 10. Preserved outstanding acceptance gates
@@ -350,7 +355,7 @@ accent `#234edc`, `--auth-*` block). No other agent's worktree was modified.
 ## 12. Publication and independent review request
 
 - Published branch: `origin/feat/batch4-freepi1-closure` — evidence commit `892b06e338f1e4be7c0ee4dc17d51cdc7ca4762f` (`892b06e`), docs-only over `a0c55e3`/`5d745ae`; this record is the following docs-only commit on the same branch.
-- FreePi 2 remote branch re-checked before publication: `origin/feat/batch3-procurement-docs-freepi2` still at `58bc6ab`; unpublished local head `8a27cc7` contains only evidence-runner/handoff commits after the integrated implementation `1524384`, with no application/test/shared-file change.
+- FreePi 2 remote branch re-checked at publication: `origin/feat/batch3-procurement-docs-freepi2` now at `56bfefc` (evidence publication `5cccc16` + SHA record); diff against the integrated `56f05b7` is empty for `frontend/src`, `frontend/package.json` and `frontend/tests`, so the published successor implementation equals the integrated one.
 - Worktree status at publication: clean (evidence committed; `git status --porcelain` empty).
 - **Requested:** independent review by Kevin-Developer of this candidate — the visual receipts
   (§3), B4-VIS-04 disposition (§4), the auth corrections and coverage (§5), the FreePi 2 successor

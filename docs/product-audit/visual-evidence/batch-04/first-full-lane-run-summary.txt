@@ -1,0 +1,64 @@
+# First full-lane Playwright run at a0c55e3 (before the test-only poll hardening 5d745ae)
+# command: PW_BASE_URL=http://127.0.0.1:3167 npx playwright test --trace=off --workers=1 --reporter=line
+# result: 245 passed, 1 failed, 0 skipped (13.1m)
+
+
+Running 246 tests using 1 worker
+
+[1/246] tests/e2e/ap-action-permissions.spec.ts:77:1 › a reader without finance management permission cannot act on an exception
+[2/246] tests/e2e/ap-action-permissions.spec.ts:86:1 › waiving requires a fresh financial MFA check even for an approver
+[3/246] tests/e2e/ap-action-permissions.spec.ts:94:1 › an ineligible exception type is never waivable
+[4/246] tests/e2e/ap-action-permissions.spec.ts:106:1 › an eligible waiver sends the trimmed reason and reports the server outcome
+[5/246] tests/e2e/ap-currency-authority.spec.ts:117:3 › AP dashboard currency authority › summary USD never labels aging EUR
+[6/246] tests/e2e/ap-currency-authority.spec.ts:132:3 › AP dashboard currency authority › summary EUR and aging GBP stay separate
+[7/246] tests/e2e/ap-currency-authority.spec.ts:144:3 › AP dashboard currency authority › a missing aging currency is reported as unavailable, not borrowed from the summary
+[8/246] tests/e2e/ap-currency-authority.spec.ts:155:3 › AP dashboard currency authority › a missing summary currency is labelled, never guessed as USD
+[9/246] tests/e2e/ap-currency-authority.spec.ts:162:3 › AP dashboard currency authority › duplicate aging buckets reject the snapshot instead of double-counting
+[10/246] tests/e2e/ap-currency-authority.spec.ts:172:3 › AP dashboard currency authority › missing aging bucket is unavailable, not confirmed zero
+[11/246] tests/e2e/ap-currency-authority.spec.ts:181:3 › AP dashboard currency authority › malformed aging amount is rejected
+[12/246] tests/e2e/ap-currency-authority.spec.ts:190:3 › AP dashboard currency authority › a genuine zero balance renders as zero
+[13/246] tests/e2e/ap-currency-authority.spec.ts:197:3 › AP dashboard currency authority › failed summary leaves successful aging available and independent
+[14/246] tests/e2e/ap-currency-authority.spec.ts:205:3 › AP dashboard currency authority › failed aging leaves successful summary available and independent
+[15/246] tests/e2e/ap-currency-authority.spec.ts:214:3 › Approval identity safeguards › a conflicting approval step is never actionable for the current document
+[16/246] tests/e2e/ap-currency-authority.spec.ts:238:3 › Approval identity safeguards › a matching approval step is actionable with coherent identity
+[17/246] tests/e2e/ap-route-views.spec.ts:77:3 › Accounts Payable route views › ?view=overview renders AP Overview with authoritative figures
+[18/246] tests/e2e/ap-route-views.spec.ts:98:3 › Accounts Payable route views › the bare route keeps opening the Invoices register
+[19/246] tests/e2e/ap-route-views.spec.ts:107:3 › Accounts Payable route views › the Review overdue deep link applies the overdue status filter to the query
+[20/246] tests/e2e/ap-route-views.spec.ts:119:3 › Accounts Payable route views › overview and invoices are one route, and back returns to the previous view
+[21/246] tests/e2e/approval-identity.spec.ts:133:1 › a step bound to this invoice is actionable and its decision names this document
+[22/246] tests/e2e/approval-identity.spec.ts:149:1 › an approval belonging to another invoice is shown but cannot be decided here
+[23/246] tests/e2e/approval-identity.spec.ts:169:1 › a same-id step whose figures disagree is blocked with an honest reason
+[24/246] tests/e2e/approval-identity.spec.ts:186:1 › a currency conflict is blocked even when the amount ignores it
+[25/246] tests/e2e/approval-identity.spec.ts:201:1 › the header never claims more decidable steps than the panel offers
+[26/246] tests/e2e/approvals-authority.spec.ts:112:1 › a failed approval read shows no confirmed urgency or risk counts
+[27/246] tests/e2e/approvals-authority.spec.ts:126:1 › a malformed approval payload shows no confirmed urgency or risk counts
+[28/246] tests/e2e/approvals-authority.spec.ts:138:1 › a healthy read reports real counts with duplicate steps collapsed
+[29/246] tests/e2e/approvals-authority.spec.ts:159:1 › a sparse summary does not crash Insights and reports no invented totals
+[30/246] tests/e2e/b4-auth-recovery.spec.ts:18:3 › B4-AUTH-01 email verification resend › a resend answer without a cooldown keeps the control available
+[31/246] tests/e2e/b4-auth-recovery.spec.ts:55:3 › B4-AUTH-01 email verification resend › a resend shows progress while pending, reports a failed request and stays retryable
+[32/246] tests/e2e/b4-auth-recovery.spec.ts:98:3 › B4-AUTH-01 email verification resend › a rate-limited answer reports the server cooldown
+[33/246] tests/e2e/b4-auth-recovery.spec.ts:118:3 › B4-AUTH-02 password reset recovery › the recovery token survives the mount and a reload
+[34/246] tests/e2e/b4-auth-recovery.spec.ts:132:3 › B4-AUTH-02 password reset recovery › a confirmed reset strips the token and shows the success card
+[35/246] tests/e2e/b4-auth-recovery.spec.ts:154:3 › B4-AUTH-02 password reset recovery › a failed reset request is retryable and the retry succeeds once
+  1) tests/e2e/b4-auth-recovery.spec.ts:154:3 › B4-AUTH-02 password reset recovery › a failed reset request is retryable and the retry succeeds once 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "#access_token=recovery-token-for-test"
+
+      183 |     await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
+      184 |     await expect.poll(() => posts).toBe(2);
+    > 185 |     expect(new URL(page.url()).hash).toBe("");
+          |                                      ^
+      186 |   });
+      187 |
+      188 |   test("an expired reset link is terminal, strips the token and offers no blind retry", async ({ page }) => {
+        at /home/developer/invoiai-batch4-freepi1/frontend/tests/e2e/b4-auth-recovery.spec.ts:185:38
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/b4-auth-recovery-B4-AUTH-0-c0e59-and-the-retry-succeeds-once/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/b4-auth-recovery-B4-AUTH-0-c0e59-and-the-retry-succeeds-once/error-context.md
+

@@ -1,0 +1,89 @@
+
+Running 5 tests using 1 worker
+
+  ✘  1 tests/e2e/b4-auth-recovery.spec.ts:18:3 › B4-AUTH-01 email verification resend › a resend answer without a cooldown keeps the control available (15.9s)
+  ✓  2 tests/e2e/b4-auth-recovery.spec.ts:55:3 › B4-AUTH-01 email verification resend › a rate-limited answer reports the server cooldown (3.9s)
+  ✘  3 tests/e2e/b4-auth-recovery.spec.ts:75:3 › B4-AUTH-02 password reset recovery › the recovery token survives the mount and a reload (18.6s)
+  ✓  4 tests/e2e/b4-auth-recovery.spec.ts:89:3 › B4-AUTH-02 password reset recovery › a confirmed reset strips the token and shows the success card (6.1s)
+  ✓  5 tests/e2e/b4-auth-recovery.spec.ts:111:3 › B4-AUTH-02 password reset recovery › a failed session revocation offers no blind retry (4.0s)
+
+
+  1) tests/e2e/b4-auth-recovery.spec.ts:18:3 › B4-AUTH-01 email verification resend › a resend answer without a cooldown keeps the control available 
+
+    Error: expect(locator).toBeEnabled() failed
+
+    Locator: getByRole('button', { name: /Resend code/i })
+    Expected: enabled
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeEnabled" getByRole('button', { name: /Resend code/i }) with timeout 5000ms
+      - waiting for getByRole('button', { name: /Resend code/i })
+
+
+      43 |
+      44 |     // The server imposed no cooldown, so the control must stay usable.
+    > 45 |     await expect(page.getByRole("button", { name: /Resend code/i })).toBeEnabled();
+         |                                                                      ^
+      46 |     // And no invented countdown text anywhere on the page.
+      47 |     await expect(page.getByText(/You can request another code in/i)).toHaveCount(0);
+      48 |
+        at /home/developer/invoiai-batch4-freepi1/frontend/tests/e2e/b4-auth-recovery.spec.ts:45:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/b4-auth-recovery-B4-AUTH-0-c2afe-keeps-the-control-available/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/b4-auth-recovery-B4-AUTH-0-c2afe-keeps-the-control-available/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/b4-auth-recovery-B4-AUTH-0-c2afe-keeps-the-control-available/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/b4-auth-recovery-B4-AUTH-0-c2afe-keeps-the-control-available/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/e2e/b4-auth-recovery.spec.ts:75:3 › B4-AUTH-02 password reset recovery › the recovery token survives the mount and a reload 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Set new password' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Set new password' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Set new password' })
+
+
+      83 |     // Mid-flow reload: the link is still valid, so the form must still be usable.
+      84 |     await page.reload();
+    > 85 |     await expect(page.getByRole("heading", { name: "Set new password" })).toBeVisible();
+         |                                                                           ^
+      86 |     await expect(page.getByRole("heading", { name: "Invalid reset link" })).toHaveCount(0);
+      87 |   });
+      88 |
+        at /home/developer/invoiai-batch4-freepi1/frontend/tests/e2e/b4-auth-recovery.spec.ts:85:75
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/b4-auth-recovery-B4-AUTH-0-222c5-ives-the-mount-and-a-reload/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/b4-auth-recovery-B4-AUTH-0-222c5-ives-the-mount-and-a-reload/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/b4-auth-recovery-B4-AUTH-0-222c5-ives-the-mount-and-a-reload/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/b4-auth-recovery-B4-AUTH-0-222c5-ives-the-mount-and-a-reload/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/e2e/b4-auth-recovery.spec.ts:18:3 › B4-AUTH-01 email verification resend › a resend answer without a cooldown keeps the control available 
+    tests/e2e/b4-auth-recovery.spec.ts:75:3 › B4-AUTH-02 password reset recovery › the recovery token survives the mount and a reload 
+  3 passed (1.4m)
+RED_EXIT=1
