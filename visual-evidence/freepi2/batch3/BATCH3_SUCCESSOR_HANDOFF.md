@@ -7,7 +7,7 @@
 | --- | --- |
 | Branch | `feat/batch3-procurement-docs-freepi2` |
 | Worktree | `/tmp/freepi2-batch3` |
-| **Published remote SHA** | **PUBLISHED_SHA** on `origin/feat/batch3-procurement-docs-freepi2` |
+| **Published remote SHA** | **`5cccc160ff05da7bf30b9ed8633e45355d23935f`** on `origin/feat/batch3-procurement-docs-freepi2` (evidence + matrix + this handoff; the tip commit that follows only fills this SHA in) |
 | Base (Batch 2 successor) | implementation `7dab8bd`, published `5634128` |
 | Batch 3 predecessor | `58bc6ab` (already merged into FreePi 1's Batch 4 closure as an intermediate candidate — superseded by this one) |
 | **Implementation SHA (application source)** | **`15243849edf725b77074e4123bcf0ea502714aa8`** (financial corrections; `tsc`/`lint`/`unit`/`build`/Playwright measured here) |
@@ -125,7 +125,12 @@ Because the frames are tracked, each one is independently fetchable from the pub
 
 ```
 https://raw.githubusercontent.com/danielemmzy/InvoiAI/feat/batch3-procurement-docs-freepi2/visual-evidence/freepi2/batch3/evidence/frames/desktop-po-hub-incomplete-totals.png
+https://raw.githubusercontent.com/danielemmzy/InvoiAI/feat/batch3-procurement-docs-freepi2/visual-evidence/freepi2/batch3/evidence/manifest.json
 ```
+
+Verified at publication: the PNG URL answered `HTTP 200`, `image/png`, 430,895 bytes; the manifest
+answered `HTTP 200`. Pinning to the evidence commit instead of the branch name works the same way:
+`…/InvoiAI/5cccc160ff05da7bf30b9ed8633e45355d23935f/visual-evidence/…`.
 
 The reconciliation of every approved reference row to its frame(s) and spec(s) is
 `visual-evidence/freepi2/batch3/screen-matrix.md`.
