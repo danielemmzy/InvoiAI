@@ -138,7 +138,17 @@ The preview verification runs against the local production build (`next start` o
 preview test set (AP processing secure preview: PDF/SVG bytes, expired link retry, failed read
 retry, workspace-bound read, no raw signed URL in a viewer element) is present in
 `frontend/tests/e2e/document-preview.spec.ts` after integrating `779b107`, and passes in the
-combined lane (§3). No production deployment, no migration, no live financial mutation was made.
+combined lane (§3).
+
+The authorized private preview verification coordinated with OpenCode ran against the external
+private preview `https://preview.invoiai.online` (preview build `eERQINjfR35BHNy01FRtG`, 390×844
+mobile Chromium) and its recorded receipt is `BROWSER_WORKFLOW_PASS` with 23 checks true:
+real MFA challenge/verify, workspace loaded without a URL token, AP progress retained across the
+Exceptions round trip (100 % / "match exception" never dropped or hidden, no loading placeholder on
+return, status refresh 200), `noMutationsDuringNavigation: true`, `noProcessingRestartRequest: true`
+and zero page errors (`mutations: 0`, `processingRestarts: 0`, 18 transition requests). That preview
+environment is owned separately; this pass made no production deployment, no migration and no live
+financial mutation.
 
 ## 7. Publication and review
 
