@@ -403,10 +403,11 @@ test("an unreadable marker store dispatches nothing at all", async () => {
   assert.deepEqual(result.outcomes, {});
 });
 
-test("a workspace switch stops every remaining dispatch", async () => {
-  const { store } = memoryStore();
+test("a workspace switch stops every remaining dispatch and applies no stale result", async () => {
+  const { store, state } = memoryStore();
   let prepared = 0;
   let current = true;
+  const reported: string[] = [];
   const result = await runHandoff(["doc-1", "doc-2", "doc-3"], {
     workspaceId: "ws-1",
     store,
@@ -418,13 +419,17 @@ test("a workspace switch stops every remaining dispatch", async () => {
     },
     readStatus: async () => ({ ap_enabled: true, ap_status: "received" }),
     isWorkspaceCurrent: () => current,
+    onOutcome: (id) => reported.push(id),
     now: () => 1_000,
   });
   assert.equal(prepared, 1, "exactly one dispatch across a workspace switch");
   assert.equal(result.crossWorkspace, true);
   assert.deepEqual(result.stoppedByWorkspaceSwitch, ["doc-2", "doc-3"]);
-  // The surface was never told anything about the new workspace's screen.
-  assert.deepEqual(result.outcomes, { "doc-1": "confirmed" });
+  // No answer from the workspace we left is applied or reported.
+  assert.deepEqual(result.outcomes, {});
+  assert.deepEqual(reported, []);
+  // The originating workspace's marker is preserved for that workspace to resolve.
+  assert.deepEqual(state.records.map((r) => r.documentId), ["doc-1"]);
 });
 
 test("a workspace switch before the first dispatch sends nothing", async () => {
@@ -520,4 +525,219 @@ test("a surface seeded from the markers starts with every held document", () => 
   // No workspace, no markers: a held attempt never crosses tenants.
   assert.deepEqual(store.read("ws-2"), []);
   assert.equal(typeof pendingOutcomes("ws-2"), "object");
+});
+
+/* ── B2-C01: reconciliation authority ────────────────────────────────────────
+ * A reconciliation read is fenced before it starts and again when its answer arrives.
+ * A workspace switch during the read must not apply the stale result, must not clear
+ * the originating workspace's marker, and must stop the remaining reconciliations.
+ */
+
+test("a switch before reconciliation sends nothing and reports nothing", async () => {
+  const { store, state } = memoryStore([{ documentId: "doc-1", startedAt: 100 }]);
+  let reads = 0;
+  const reported: string[] = [];
+  const result = await reconcilePendingHandoffs({
+    workspaceId: "ws-1",
+    store,
+    readStatus: async () => {
+      reads += 1;
+      return { ap_enabled: true, ap_status: "received" };
+    },
+    isWorkspaceCurrent: () => false,
+    onOutcome: (id) => reported.push(id),
+    now: () => 1_000,
+  });
+  assert.equal(reads, 0, "no reconciliation read is initiated without authority");
+  assert.equal(result.crossWorkspace, true);
+  assert.deepEqual(result.stoppedByWorkspaceSwitch, ["doc-1"]);
+  assert.deepEqual(result.outcomes, {});
+  assert.deepEqual(reported, []);
+  assert.deepEqual(state.records.map((r) => r.documentId), ["doc-1"]);
+});
+
+test("a switch during reconciliation discards the stale answer and keeps the marker", async () => {
+  const { store, state } = memoryStore([{ documentId: "doc-1", startedAt: 100 }]);
+  let current = true;
+  const reported: string[] = [];
+  const result = await reconcilePendingHandoffs({
+    workspaceId: "ws-1",
+    store,
+    readStatus: async () => {
+      // The user changes workspace while the status read is outstanding.
+      current = false;
+      // A stale *successful* response: the AP workflow owns the document.
+      return { ap_enabled: true, ap_status: "received" };
+    },
+    isWorkspaceCurrent: () => current,
+    onOutcome: (id) => reported.push(id),
+    now: () => 1_000,
+  });
+  assert.equal(result.crossWorkspace, true);
+  assert.deepEqual(result.outcomes, {}, "a stale successful response is not applied");
+  assert.deepEqual(reported, [], "the current workspace's surface is not told about it");
+  // The originating workspace's marker survives: it is only cleared by an answer that
+  // arrives while that workspace is still current.
+  assert.deepEqual(state.records.map((r) => r.documentId), ["doc-1"]);
+});
+
+test("a switch after a failing reconciliation read discards the failure too", async () => {
+  const { store, state } = memoryStore([{ documentId: "doc-1", startedAt: 100 }]);
+  let current = true;
+  const result = await reconcilePendingHandoffs({
+    workspaceId: "ws-1",
+    store,
+    readStatus: async () => {
+      current = false;
+      throw new Error("status read failed after the switch");
+    },
+    isWorkspaceCurrent: () => current,
+    now: () => 1_000,
+  });
+  assert.equal(result.crossWorkspace, true);
+  assert.deepEqual(result.outcomes, {});
+  assert.equal(result.storageReliable, true, "a stale failure is not an outcome about this workspace");
+  assert.deepEqual(state.records.map((r) => r.documentId), ["doc-1"]);
+});
+
+test("multiple documents: a switch during the sequence stops the rest", async () => {
+  const { store, state } = memoryStore([
+    { documentId: "doc-1", startedAt: 100 },
+    { documentId: "doc-2", startedAt: 200 },
+    { documentId: "doc-3", startedAt: 300 },
+  ]);
+  let current = true;
+  let reads = 0;
+  const result = await reconcilePendingHandoffs({
+    workspaceId: "ws-1",
+    store,
+    readStatus: async () => {
+      reads += 1;
+      // doc-1's read answers while the workspace is still current…
+      if (reads === 1) return { ap_enabled: true, ap_status: "received" };
+      // …doc-2's read races a switch.
+      current = false;
+      return { ap_enabled: true, ap_status: "received" };
+    },
+    isWorkspaceCurrent: () => current,
+    now: () => 1_000,
+  });
+  assert.equal(reads, 2, "the third document is never read after the switch");
+  assert.deepEqual(result.outcomes, { "doc-1": "confirmed" });
+  assert.deepEqual(result.stoppedByWorkspaceSwitch, ["doc-2", "doc-3"]);
+  // doc-1 was cleared while authority held; doc-2 and doc-3 keep their markers.
+  assert.deepEqual(state.records.map((r) => r.documentId).sort(), ["doc-2", "doc-3"]);
+});
+
+test("a reload after an unresolved reconciliation still holds the marker, and returning resolves it", async () => {
+  const { store, state } = memoryStore([{ documentId: "doc-1", startedAt: 100 }]);
+  // First visit: the read proves nothing → still unresolved.
+  const first = await reconcilePendingHandoffs({
+    workspaceId: "ws-1",
+    store,
+    readStatus: async () => ({ ap_enabled: null, ap_status: null }),
+    now: () => 2_000,
+  });
+  assert.equal(first.outcomes["doc-1"], "uncertain");
+  assert.deepEqual(state.records.map((r) => r.documentId), ["doc-1"]);
+  // Reload: the marker is read from storage again and still blocks a dispatch.
+  let prepared = 0;
+  const afterReload = await runHandoff(["doc-1"], {
+    workspaceId: "ws-1",
+    store,
+    prepare: async () => {
+      prepared += 1;
+      return { ready: true };
+    },
+    readStatus: async () => ({ ap_enabled: true, ap_status: "received" }),
+    now: () => 3_000,
+  });
+  assert.equal(prepared, 0);
+  assert.deepEqual(afterReload.heldByPendingMarker, ["doc-1"]);
+  // Returning to the workspace with authority and an authoritative answer resolves it.
+  const back = await reconcilePendingHandoffs({
+    workspaceId: "ws-1",
+    store,
+    readStatus: async () => ({ ap_enabled: true, ap_status: "received" }),
+    now: () => 4_000,
+  });
+  assert.equal(back.outcomes["doc-1"], "confirmed");
+  assert.deepEqual(state.records, []);
+});
+
+/* ── B2-C02: malformed members inside a stored payload ───────────────────────
+ * A payload is entirely readable or unreadable. Nothing is dispatched while the store
+ * cannot be trusted, and a corrupt member is never quietly dropped.
+ */
+
+test("a malformed member makes the whole stored payload unreadable", async () => {
+  const session = await import("./batchHandoff.ts");
+  const workspaces = "ws-c02";
+
+  for (const payload of [
+    "not json",
+    JSON.stringify({ documentId: "doc-1" }),
+    JSON.stringify([null]),
+    JSON.stringify(["doc-1"]),
+    JSON.stringify([42]),
+    JSON.stringify([{ startedAt: 1 }]),
+    JSON.stringify([{ documentId: "", startedAt: 1 }]),
+    JSON.stringify([{ documentId: "doc-1" }]),
+    JSON.stringify([{ documentId: "doc-1", startedAt: "soon" }]),
+    JSON.stringify([{ documentId: "doc-1", startedAt: -5 }]),
+    JSON.stringify([{ documentId: "doc-1", startedAt: 1, extra: "x" }, null]),
+    JSON.stringify([{ documentId: "doc-1", startedAt: 1 }, { documentId: "doc-2" }]),
+  ]) {
+    const box = new Map([[`invoiai.handoff.pending:${workspaces}`, payload]]);
+    (globalThis as unknown as { window: unknown }).window = {
+      sessionStorage: {
+        getItem: (key: string) => (box.has(key) ? box.get(key) : null),
+        setItem: (key: string, value: string) => void box.set(key, value),
+        removeItem: (key: string) => void box.delete(key),
+      },
+    };
+    const read = session.sessionHandoffStore.read(workspaces);
+    assert.equal(read, null, `payload ${payload} must be unreadable, not a shorter list`);
+    // Merge and resolve refuse to overwrite a payload they could not read.
+    assert.equal(session.recordPendingHandoff(workspaces, "doc-9", 5, session.sessionHandoffStore), false);
+    assert.equal(session.resolvePendingHandoff(workspaces, "doc-1", session.sessionHandoffStore), false);
+    assert.equal(box.get(`invoiai.handoff.pending:${workspaces}`), payload, "the stored payload is untouched");
+  }
+});
+
+test("a wholly valid payload still reads, and an empty one means nothing is pending", async () => {
+  const session = await import("./batchHandoff.ts");
+  const workspaces = "ws-c02-valid";
+  const box = new Map<string, string>();
+  (globalThis as unknown as { window: unknown }).window = {
+    sessionStorage: {
+      getItem: (key: string) => (box.has(key) ? box.get(key) : null),
+      setItem: (key: string, value: string) => void box.set(key, value),
+      removeItem: (key: string) => void box.delete(key),
+    },
+  };
+  assert.deepEqual(session.sessionHandoffStore.read(workspaces), []);
+  box.set(`invoiai.handoff.pending:${workspaces}`, JSON.stringify([{ documentId: "doc-1", startedAt: 10 }]));
+  assert.deepEqual(session.sessionHandoffStore.read(workspaces), [{ documentId: "doc-1", startedAt: 10 }]);
+  box.set(`invoiai.handoff.pending:${workspaces}`, "[]");
+  assert.deepEqual(session.sessionHandoffStore.read(workspaces), []);
+});
+
+test("a corrupt stored payload dispatches zero prepares", async () => {
+  const { store } = memoryStore([{ documentId: "doc-1", startedAt: 500 }], { unreadable: true });
+  let prepared = 0;
+  const result = await runHandoff(["doc-1", "doc-2"], {
+    workspaceId: "ws-1",
+    store,
+    prepare: async () => {
+      prepared += 1;
+      return { ready: true };
+    },
+    readStatus: async () => ({ ap_enabled: true, ap_status: "received" }),
+    now: () => 1_000,
+  });
+  assert.equal(prepared, 0, "no hand-off mutation while the marker store cannot be trusted");
+  assert.equal(result.storageReliable, false);
+  assert.deepEqual(result.notDispatched.sort(), ["doc-1", "doc-2"]);
+  assert.deepEqual(result.outcomes, {});
 });

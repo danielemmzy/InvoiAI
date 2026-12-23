@@ -5,7 +5,7 @@
 
 | | |
 | --- | --- |
-| Implementation SHA | **to be filled by the commit** (on top of `a1f56ff`) |
+| Implementation SHA | **`7dab8bd`** (on top of `f3f7ba9` / `a1f56ff`) |
 | Branch | `feat/batch2-supplier-procurement-docs` |
 | Previous candidate ancestry | `f3f7ba9` → `a1f56ff` → this pass |
 | Shared shell | FreePi 1 `8a01b14` — untouched |

@@ -50,6 +50,15 @@ export interface SafeApprovalHistory {
   droppedSteps: number;
   /** Decision events that could not be read. */
   droppedEvents: number;
+  /**
+   * Nested `steps` / `history` collections that were not lists at all.
+   *
+   * Kevin's finding: `if (!Array.isArray(raw)) return []` turned a malformed collection
+   * (a string, an object, a number, `null`) into an empty list with **no** gap counted, so
+   * a workflow whose steps could not be read looked like a workflow with no steps. A
+   * malformed collection is now a gap of its own.
+   */
+  malformedCollections: number;
   /** True when the payload was not a list of workflows, so nothing can be shown. */
   unreadable: boolean;
   /** True when something was dropped: the panel is showing a partial history. */
@@ -67,8 +76,9 @@ function text(value: unknown): string | null {
   return trimmed ? trimmed : null;
 }
 
-function readSteps(raw: unknown): { steps: SafeApprovalStep[]; dropped: number } {
-  if (!Array.isArray(raw)) return { steps: [], dropped: 0 };
+function readSteps(raw: unknown): { steps: SafeApprovalStep[]; dropped: number; malformed: number } {
+  // A missing or unreadable collection is a gap, never "no steps".
+  if (!Array.isArray(raw)) return { steps: [], dropped: 0, malformed: 1 };
   const steps: SafeApprovalStep[] = [];
   let dropped = 0;
   for (const entry of raw) {
@@ -91,11 +101,11 @@ function readSteps(raw: unknown): { steps: SafeApprovalStep[]; dropped: number }
       comment: text(step.comment),
     });
   }
-  return { steps, dropped };
+  return { steps, dropped, malformed: 0 };
 }
 
-function readEvents(raw: unknown): { events: SafeApprovalHistoryEvent[]; dropped: number } {
-  if (!Array.isArray(raw)) return { events: [], dropped: 0 };
+function readEvents(raw: unknown): { events: SafeApprovalHistoryEvent[]; dropped: number; malformed: number } {
+  if (!Array.isArray(raw)) return { events: [], dropped: 0, malformed: 1 };
   const events: SafeApprovalHistoryEvent[] = [];
   let dropped = 0;
   for (const entry of raw) {
@@ -115,7 +125,7 @@ function readEvents(raw: unknown): { events: SafeApprovalHistoryEvent[]; dropped
       created_at: text(event.created_at),
     });
   }
-  return { events, dropped };
+  return { events, dropped, malformed: 0 };
 }
 
 export function readApprovalHistory(raw: unknown): SafeApprovalHistory {
@@ -124,6 +134,7 @@ export function readApprovalHistory(raw: unknown): SafeApprovalHistory {
     droppedWorkflows: 0,
     droppedSteps: 0,
     droppedEvents: 0,
+    malformedCollections: 0,
     unreadable: false,
     partial: false,
   };
@@ -133,6 +144,7 @@ export function readApprovalHistory(raw: unknown): SafeApprovalHistory {
   let droppedWorkflows = 0;
   let droppedSteps = 0;
   let droppedEvents = 0;
+  let malformedCollections = 0;
 
   for (const entry of raw) {
     const timeline = record(entry);
@@ -150,6 +162,7 @@ export function readApprovalHistory(raw: unknown): SafeApprovalHistory {
     const events = readEvents(timeline.history);
     droppedSteps += steps.dropped;
     droppedEvents += events.dropped;
+    malformedCollections += steps.malformed + events.malformed;
     workflows.push({
       id,
       workflow_type: workflowType,
@@ -164,10 +177,11 @@ export function readApprovalHistory(raw: unknown): SafeApprovalHistory {
     droppedWorkflows,
     droppedSteps,
     droppedEvents,
+    malformedCollections,
     // A list whose every entry was unreadable tells the user nothing: that is unreadable,
     // not "no approval history".
     unreadable: raw.length > 0 && workflows.length === 0,
-    partial: droppedWorkflows > 0 || droppedSteps > 0 || droppedEvents > 0,
+    partial: droppedWorkflows > 0 || droppedSteps > 0 || droppedEvents > 0 || malformedCollections > 0,
   };
 }
 
@@ -177,6 +191,8 @@ export function approvalHistoryGapNote(history: SafeApprovalHistory): string | n
   if (history.droppedWorkflows) parts.push(`${history.droppedWorkflows} approval workflow${history.droppedWorkflows === 1 ? "" : "s"}`);
   if (history.droppedSteps) parts.push(`${history.droppedSteps} step${history.droppedSteps === 1 ? "" : "s"}`);
   if (history.droppedEvents) parts.push(`${history.droppedEvents} recorded event${history.droppedEvents === 1 ? "" : "s"}`);
+  if (history.malformedCollections) parts.push(`${history.malformedCollections} unreadable history section${history.malformedCollections === 1 ? "" : "s"}`);
   if (parts.length === 0) return null;
-  return `${parts.join(", ")} could not be read and ${parts.length === 1 && parts[0].includes("workflow") ? "is" : "are"} not shown.`;
+  const single = parts.length === 1;
+  return `${parts.join(", ")} could not be read and ${single && parts[0].includes("workflow") ? "is" : "are"} not shown.`;
 }

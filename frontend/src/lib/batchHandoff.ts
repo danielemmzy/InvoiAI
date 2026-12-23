@@ -307,31 +307,38 @@ function storage(): Storage | null {
 }
 
 /**
- * Normalises a stored payload. The current format is `[{documentId, startedAt}]`; the
- * earlier array-of-ids format is still understood, so an upgrade never silently drops
- * an unresolved attempt.
+ * Parses a stored payload, or answers `null` when it cannot be trusted.
+ *
+ * Kevin's finding: the previous parser **dropped** members it could not read and returned
+ * the rest, so a payload holding one good marker and one corrupt entry looked like a
+ * shorter, healthy list — and the corrupt entry's unresolved attempt silently disappeared,
+ * letting its document be handed off a second time. A stored pending marker is the only
+ * record that a hand-off may already have reached the server, so a payload is either
+ * entirely readable or it is unreadable:
+ *
+ *   - invalid JSON, a non-array payload → `null`
+ *   - a member that is not an object (including the legacy id string) → `null`
+ *   - a member without a non-empty string `documentId` → `null`
+ *   - a member whose `startedAt` is not a finite, non-negative number → `null`
+ *
+ * `[]` is the only value that means "nothing is pending".
  */
-function parseRecords(raw: string | null): PendingRecord[] {
+function parseRecords(raw: string | null): PendingRecord[] | null {
   if (!raw) return [];
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return [];
+    return null;
   }
-  if (!Array.isArray(parsed)) return [];
+  if (!Array.isArray(parsed)) return null;
   const records: PendingRecord[] = [];
   for (const entry of parsed) {
-    if (typeof entry === "string") records.push({ documentId: entry, startedAt: 0 });
-    else if (entry && typeof entry === "object") {
-      const record = entry as Partial<PendingRecord>;
-      if (typeof record.documentId === "string" && record.documentId) {
-        records.push({
-          documentId: record.documentId,
-          startedAt: typeof record.startedAt === "number" && Number.isFinite(record.startedAt) ? record.startedAt : 0,
-        });
-      }
-    }
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return null;
+    const record = entry as { documentId?: unknown; startedAt?: unknown };
+    if (typeof record.documentId !== "string" || !record.documentId.trim()) return null;
+    if (typeof record.startedAt !== "number" || !Number.isFinite(record.startedAt) || record.startedAt < 0) return null;
+    records.push({ documentId: record.documentId.trim(), startedAt: record.startedAt });
   }
   return records;
 }
@@ -344,13 +351,9 @@ export const sessionHandoffStore: HandoffStore = {
     // No storage object at all: nothing about this workspace's markers can be known.
     if (!box) return null;
     try {
-      const raw = box.getItem(PENDING_KEY_PREFIX + workspaceId);
-      if (raw === null) return [];
-      const parsed: unknown = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return null;
-      return parseRecords(raw);
+      return parseRecords(box.getItem(PENDING_KEY_PREFIX + workspaceId));
     } catch {
-      // A damaged payload is unreadable, not "no pending attempts".
+      // A blocked storage read is unreadable, not "no pending attempts".
       return null;
     }
   },
@@ -610,18 +613,24 @@ export async function runHandoff(
       outcome = classifyHandoffError(error);
     }
 
-    // The answer may belong to a workspace the user has left. Its marker is still this
-    // workspace's own record, so it is updated from the real answer; the surface is not.
-    const settled = await settleAttempt(outcome, marker, { readStatus: deps.readStatus }, explicitNothingQueued);
-    report(documentId, settled);
-    if (settled !== "uncertain") {
-      if (!resolvePendingHandoff(workspaceId, documentId, store)) storageReliable = false;
-    }
-
+    // The readback is reconciliation: it is fenced before it starts and again when its
+    // answer arrives. A response that lands after the user changed workspace is stale
+    // evidence about another tenant — it is not applied, and the marker of the workspace
+    // that dispatched it is preserved for that workspace to resolve later.
     if (!current()) {
       crossWorkspace = true;
       stoppedByWorkspaceSwitch.push(...queue.slice(index + 1));
       break;
+    }
+    const settled = await settleAttempt(outcome, marker, { readStatus: deps.readStatus }, explicitNothingQueued);
+    if (!current()) {
+      crossWorkspace = true;
+      stoppedByWorkspaceSwitch.push(...queue.slice(index + 1));
+      break;
+    }
+    report(documentId, settled);
+    if (settled !== "uncertain") {
+      if (!resolvePendingHandoff(workspaceId, documentId, store)) storageReliable = false;
     }
   }
 
@@ -649,24 +658,41 @@ export async function reconcilePendingHandoffs(
     return { outcomes, storageReliable: false, notDispatched: [], heldByPendingMarker: [], stoppedByWorkspaceSwitch: [], crossWorkspace };
   }
   const filter = deps.documentIds ? new Set(uniqueIds(deps.documentIds)) : null;
+  const considered = records.filter((record) => !filter || filter.has(record.documentId));
+  const stopped: string[] = [];
 
-  for (const record of records) {
-    if (filter && !filter.has(record.documentId)) continue;
+  for (let index = 0; index < considered.length; index += 1) {
+    const record = considered[index];
+    // 1. Fence the workspace before every reconciliation read.
     if (!current()) {
       crossWorkspace = true;
+      stopped.push(...considered.slice(index).map((entry) => entry.documentId));
       break;
     }
     // A marker is only cleared by an authoritative answer: the AP workflow owning the
     // document, or a definitive refusal. A negative readback after any amount of elapsed
     // time leaves it unresolved.
     const settled = await settleAttempt("uncertain", record, { readStatus: deps.readStatus });
+    // 2. Fence again when the answer arrives. A stale response is not applied to the
+    //    active workspace and does not clear the originating workspace's marker.
+    if (!current()) {
+      crossWorkspace = true;
+      stopped.push(...considered.slice(index).map((entry) => entry.documentId));
+      break;
+    }
     outcomes[record.documentId] = settled;
     if (settled !== "uncertain") {
       if (!resolvePendingHandoff(workspaceId, record.documentId, store)) storageReliable = false;
     }
-    if (current()) deps.onOutcome?.(record.documentId, settled);
-    else crossWorkspace = true;
+    deps.onOutcome?.(record.documentId, settled);
   }
 
-  return { outcomes, storageReliable, notDispatched: [], heldByPendingMarker: [], stoppedByWorkspaceSwitch: [], crossWorkspace };
+  return {
+    outcomes,
+    storageReliable,
+    notDispatched: [],
+    heldByPendingMarker: [],
+    stoppedByWorkspaceSwitch: stopped,
+    crossWorkspace,
+  };
 }

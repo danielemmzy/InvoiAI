@@ -117,7 +117,9 @@ async function openVendorDetail(page: import("@playwright/test").Page, options: 
   // fires before hydration — the heading then never appears inside the timeout.
   await page.goto(`/dashboard/vendors/${vendorId}`, { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { name: "Synthetic Supplier Ltd" })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("CN-204")).toBeVisible();
+  // The desktop composition renders the credits table; the narrow composition (always in
+  // the DOM, hidden at md+) carries the same credit in its own list, so scope to the cell.
+  await expect(page.getByRole("cell", { name: "CN-204", exact: true })).toBeVisible();
 }
 
 test("B13: apply a vendor credit through an invoice selection dialog", async ({ page }) => {
