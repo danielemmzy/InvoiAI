@@ -31,7 +31,8 @@ const rows = [];
 for (const line of oldMatrix.split("\n")) {
   const m = line.match(/^\| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| `([0-9a-f]{8})` \|$/);
   if (!m) continue;
-  rows.push({ title: m[1].trim(), owner: m[2].trim(), route: m[3].trim(), refId: m[5] });
+  const clean = (value) => value.trim().replace(/^`|`$/g, "");
+  rows.push({ title: clean(m[1]), owner: clean(m[2]), route: clean(m[3]), refId: m[5] });
 }
 
 const sha = (slug) => {

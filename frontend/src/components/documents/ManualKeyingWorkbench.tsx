@@ -21,7 +21,7 @@ import { useDocumentIntelligence } from "@/hooks/useDocuments";
 import { canRenderPdfInline, useDocumentPreview } from "@/hooks/useDocumentPreview";
 import { useAppStore } from "@/store/useAppStore";
 import { MaterialIcon } from "@/components/documents/MaterialIcon";
-import { numberOrNull } from "@/lib/financialValues";
+import { currencyForPayload, numberOrNull } from "@/lib/financialValues";
 import "@/components/documents/intake-ops.css";
 
 type Line = { description: string; quantity: string; unit_price: string; amount: string };
@@ -36,7 +36,9 @@ export default function ManualKeyingWorkbench({ documentId }: { documentId: stri
   const data = query.data;
   const document = data?.document;
   const source = data?.source_document;
-  const currency = document?.currency || "USD";
+  // Financial correctness gate: an unknown currency is never USD. The document's own code is used
+  // when there is one; the field decides when the user keys it; otherwise the payload carries null.
+  const documentCurrency = typeof document?.currency === "string" ? document.currency.trim().toUpperCase() : "";
 
   const [values, setValues] = useState<Record<string, string>>({});
   const [lines, setLines] = useState<Line[]>([]);
@@ -97,6 +99,8 @@ export default function ManualKeyingWorkbench({ documentId }: { documentId: stri
     if (!merged.document_number.trim()) next.document_number = "Invoice number is required.";
     if (!merged.total_amount.trim()) next.total_amount = "Total amount is required for financial posting.";
     if (merged.total_amount && Number.isNaN(Number(merged.total_amount))) next.total_amount = "Total amount must be a number.";
+    if (!merged.currency.trim()) next.currency = "Currency is required before dispatch.";
+    else if (!/^[A-Za-z]{3}$/.test(merged.currency.trim())) next.currency = "Use a three-letter ISO currency code.";
     if (!attested) next.attestation = "Confirm the attestation before dispatching to the work queue.";
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -118,7 +122,7 @@ export default function ManualKeyingWorkbench({ documentId }: { documentId: stri
         document_number: merged.document_number || null,
         document_date: merged.document_date || null,
         due_date: merged.due_date || null,
-        currency: merged.currency || currency,
+        currency: currencyForPayload(merged.currency, documentCurrency),
         subtotal: merged.subtotal === "" ? null : merged.subtotal,
         tax_amount: merged.tax_amount === "" ? null : merged.tax_amount,
         total_amount: merged.total_amount === "" ? null : merged.total_amount,
@@ -231,7 +235,7 @@ export default function ManualKeyingWorkbench({ documentId }: { documentId: stri
               <label className="ix-field"><span className="ix-label">Supplier Tax ID / VAT</span><input className="ix-input ix-mono" value={merged.vat_number} onChange={(event) => setValue("vat_number", event.target.value)} /></label>
               <label className="ix-field"><span className="ix-label">Invoice Issue Date</span><input className="ix-input" type="date" value={merged.document_date} onChange={(event) => setValue("document_date", event.target.value)} /></label>
               <label className="ix-field"><span className="ix-label">Payment Due Date</span><input className="ix-input" type="date" value={merged.due_date} onChange={(event) => setValue("due_date", event.target.value)} /></label>
-              <label className="ix-field"><span className="ix-label">Currency</span><input className="ix-input ix-mono" value={merged.currency} maxLength={3} onChange={(event) => setValue("currency", event.target.value.toUpperCase())} /></label>
+              <label className="ix-field"><span className="ix-label">Currency <span className="ix-label-req">*</span></span><input className="ix-input ix-mono" value={merged.currency} maxLength={3} onChange={(event) => setValue("currency", event.target.value.toUpperCase())} aria-invalid={Boolean(errors.currency)} />{errors.currency && <span className="ix-hint" style={{ color: "var(--ix-error-text)" }}>{errors.currency}</span>}</label>
             </div>
           </section>
 
@@ -239,7 +243,7 @@ export default function ManualKeyingWorkbench({ documentId }: { documentId: stri
             <div className="ix-section-head"><h2>Line Items &amp; GL Coding</h2><button type="button" className="ix-btn ix-btn--white" style={{ minHeight: 36 }} onClick={addLine}><MaterialIcon name="add_circle" size={16} />Add Line Item</button></div>
             <div className="ix-itable-wrap">
               <table className="ix-itable">
-                <thead><tr><th>Description</th><th>Qty</th><th>Unit Rate ({currency})</th><th>Amount ({currency})</th><th /></tr></thead>
+                <thead><tr><th>Description</th><th>Qty</th><th>Unit Rate ({documentCurrency || merged.currency || "—"})</th><th>Amount ({documentCurrency || merged.currency || "—"})</th><th /></tr></thead>
                 <tbody>
                   {lineItems.length === 0 && <tr><td colSpan={5} style={{ height: 64, textAlign: "center", color: "var(--ix-muted)" }}>No line item captured. Add the lines printed on the voucher.</td></tr>}
                   {lineItems.map((line, index) => <tr key={index}>

@@ -30,6 +30,21 @@ export function numberOrNull(value: unknown): number | null {
 }
 
 /**
+ * The currency an outgoing document correction should carry.
+ *
+ * A value the user keyed wins when it is a three-letter code; otherwise the document's own
+ * value is used when the workspace returned one; otherwise `null` — an unknown currency is
+ * never replaced by a default in a payload.
+ */
+export function currencyForPayload(typed: unknown, documentCurrency: unknown): string | null {
+  const typedCode = typeof typed === "string" ? typed.trim().toUpperCase() : "";
+  if (/^[A-Z]{3}$/.test(typedCode)) return typedCode;
+  const existing = typeof documentCurrency === "string" ? documentCurrency.trim().toUpperCase() : "";
+  if (/^[A-Z]{3}$/.test(existing)) return existing;
+  return null;
+}
+
+/**
  * The first currency code that was actually returned, upper-cased, or `null`.
  *
  * A blank string, whitespace, a non-string or a list with no codes yields `null` — never a
