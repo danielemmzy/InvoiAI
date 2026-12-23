@@ -1,0 +1,271 @@
+# Final closure combined Playwright lane (fixture-backed)
+# candidate: a3c87fd (Kevin 88bba0bc + FreePi 2 ef45d1d4/779b107 + FreePi 1 31ad262); BUILD_ID Ltm6Y4ZTieKwepG-7gU99
+# command: PW_BASE_URL=http://127.0.0.1:3167 npx playwright test --trace=off --workers=1 --reporter=line
+
+
+Running 262 tests using 1 worker
+
+[1/262] tests/e2e/ap-action-permissions.spec.ts:77:1 › a reader without finance management permission cannot act on an exception
+[2/262] tests/e2e/ap-action-permissions.spec.ts:86:1 › waiving requires a fresh financial MFA check even for an approver
+[3/262] tests/e2e/ap-action-permissions.spec.ts:94:1 › an ineligible exception type is never waivable
+[4/262] tests/e2e/ap-action-permissions.spec.ts:106:1 › an eligible waiver sends the trimmed reason and reports the server outcome
+[5/262] tests/e2e/ap-currency-authority.spec.ts:120:3 › AP dashboard currency authority › summary USD never labels aging EUR
+[6/262] tests/e2e/ap-currency-authority.spec.ts:135:3 › AP dashboard currency authority › summary EUR and aging GBP stay separate
+[7/262] tests/e2e/ap-currency-authority.spec.ts:147:3 › AP dashboard currency authority › a missing aging currency is reported as unavailable, not borrowed from the summary
+[8/262] tests/e2e/ap-currency-authority.spec.ts:158:3 › AP dashboard currency authority › a missing summary currency is labelled, never guessed as USD
+[9/262] tests/e2e/ap-currency-authority.spec.ts:165:3 › AP dashboard currency authority › duplicate aging buckets reject the snapshot instead of double-counting
+[10/262] tests/e2e/ap-currency-authority.spec.ts:175:3 › AP dashboard currency authority › missing aging bucket is unavailable, not confirmed zero
+[11/262] tests/e2e/ap-currency-authority.spec.ts:184:3 › AP dashboard currency authority › malformed aging amount is rejected
+[12/262] tests/e2e/ap-currency-authority.spec.ts:193:3 › AP dashboard currency authority › a genuine zero balance renders as zero
+[13/262] tests/e2e/ap-currency-authority.spec.ts:200:3 › AP dashboard currency authority › failed summary leaves successful aging available and independent
+[14/262] tests/e2e/ap-currency-authority.spec.ts:208:3 › AP dashboard currency authority › failed aging leaves successful summary available and independent
+[15/262] tests/e2e/ap-currency-authority.spec.ts:217:3 › Approval identity safeguards › a conflicting approval step is never actionable for the current document
+[16/262] tests/e2e/ap-currency-authority.spec.ts:241:3 › Approval identity safeguards › a matching approval step is actionable with coherent identity
+[17/262] tests/e2e/ap-currency-authority.spec.ts:260:3 › AP reports currency labels follow the returned amounts › aging labels its figures with the aging payload currency, not the requested one
+[18/262] tests/e2e/ap-currency-authority.spec.ts:274:3 › AP reports currency labels follow the returned amounts › aging never borrows the summary currency when the aging answer reports none
+[19/262] tests/e2e/ap-currency-authority.spec.ts:285:3 › AP reports currency labels follow the returned amounts › the insights vendor list is labelled with the vendors' returned currency, not the summary's
+[20/262] tests/e2e/ap-currency-authority.spec.ts:307:3 › AP reports currency labels follow the returned amounts › a mixed-currency vendor list is labelled as multiple currencies
+[21/262] tests/e2e/ap-route-views.spec.ts:77:3 › Accounts Payable route views › ?view=overview renders AP Overview with authoritative figures
+[22/262] tests/e2e/ap-route-views.spec.ts:98:3 › Accounts Payable route views › the bare route keeps opening the Invoices register
+[23/262] tests/e2e/ap-route-views.spec.ts:107:3 › Accounts Payable route views › the Review overdue deep link applies the overdue status filter to the query
+[24/262] tests/e2e/ap-route-views.spec.ts:119:3 › Accounts Payable route views › overview and invoices are one route, and back returns to the previous view
+[25/262] tests/e2e/approval-identity.spec.ts:133:1 › a step bound to this invoice is actionable and its decision names this document
+[26/262] tests/e2e/approval-identity.spec.ts:149:1 › an approval belonging to another invoice is shown but cannot be decided here
+[27/262] tests/e2e/approval-identity.spec.ts:169:1 › a same-id step whose figures disagree is blocked with an honest reason
+[28/262] tests/e2e/approval-identity.spec.ts:186:1 › a currency conflict is blocked even when the amount ignores it
+[29/262] tests/e2e/approval-identity.spec.ts:201:1 › the header never claims more decidable steps than the panel offers
+[30/262] tests/e2e/approvals-authority.spec.ts:112:1 › a failed approval read shows no confirmed urgency or risk counts
+[31/262] tests/e2e/approvals-authority.spec.ts:126:1 › a malformed approval payload shows no confirmed urgency or risk counts
+[32/262] tests/e2e/approvals-authority.spec.ts:138:1 › a healthy read reports real counts with duplicate steps collapsed
+[33/262] tests/e2e/approvals-authority.spec.ts:159:1 › a sparse summary does not crash Insights and reports no invented totals
+[34/262] tests/e2e/b4-auth-recovery.spec.ts:18:3 › B4-AUTH-01 email verification resend › a resend answer without a cooldown keeps the control available
+[35/262] tests/e2e/b4-auth-recovery.spec.ts:55:3 › B4-AUTH-01 email verification resend › a resend shows progress while pending, reports a failed request and stays retryable
+[36/262] tests/e2e/b4-auth-recovery.spec.ts:98:3 › B4-AUTH-01 email verification resend › a rate-limited answer reports the server cooldown
+[37/262] tests/e2e/b4-auth-recovery.spec.ts:118:3 › B4-AUTH-02 password reset recovery › the recovery token survives the mount and a reload
+[38/262] tests/e2e/b4-auth-recovery.spec.ts:132:3 › B4-AUTH-02 password reset recovery › a confirmed reset strips the token and shows the success card
+[39/262] tests/e2e/b4-auth-recovery.spec.ts:156:3 › B4-AUTH-02 password reset recovery › a failed reset request is retryable and the retry succeeds once
+[40/262] tests/e2e/b4-auth-recovery.spec.ts:192:3 › B4-AUTH-02 password reset recovery › an expired reset link is terminal, strips the token and offers no blind retry
+[41/262] tests/e2e/b4-auth-recovery.spec.ts:219:3 › B4-AUTH-02 password reset recovery › a failed session revocation offers no blind retry
+[42/262] tests/e2e/b4-auth-recovery.spec.ts:246:3 › B4-AUTH-03 email verification resend recovery › a resend recovers an expired verification context and names the submitted address
+[43/262] tests/e2e/b4-auth-recovery.spec.ts:282:3 › B4-AUTH-03 email verification resend recovery › a resend answer that sent nothing never claims delivery to the address
+[44/262] tests/e2e/b4-auth-recovery.spec.ts:301:3 › B4-AUTH-03 email verification resend recovery › a resend answer is bound to the address that was submitted
+[45/262] tests/e2e/b4-auth-recovery.spec.ts:336:3 › B4-AUTH-04 password reset ambiguous completion › an ambiguous failure is never replayed automatically and strips the token
+[46/262] tests/e2e/b4-auth-recovery.spec.ts:361:3 › B4-AUTH-04 password reset ambiguous completion › a network failure is ambiguous too: no automatic replay
+[47/262] tests/e2e/b4-auth-recovery.spec.ts:386:3 › B4-AUTH-05 MFA code field on iPhone › the authenticator code input is styled, full-width and never clipped, and MFA stays enforced
+[48/262] tests/e2e/cross-route-journey.spec.ts:112:1 › desktop journey keeps one shell, the right active menu and working back links
+[49/262] tests/e2e/cross-route-journey.spec.ts:196:1 › a single shell mount does not duplicate the shared subscriptions
+[50/262] tests/e2e/cross-route-journey.spec.ts:222:1 › the mobile journey uses the one mobile composition end to end
+[51/262] tests/e2e/document-preview.spec.ts:186:1 › the synthetic PDF fixture is a real invoice with the fixture's identity
+[52/262] tests/e2e/document-preview.spec.ts:200:1 › the mobile invoice review renders the actual invoice PDF
+[53/262] tests/e2e/document-preview.spec.ts:214:1 › the mobile manual keying composition renders the same invoice
+[54/262] tests/e2e/document-preview.spec.ts:223:1 › the desktop preview still renders the invoice
+[55/262] tests/e2e/document-preview.spec.ts:231:1 › a JSON answer is refused as preview content, never rendered
+[56/262] tests/e2e/document-preview.spec.ts:246:1 › an HTML answer is refused as preview content
+[57/262] tests/e2e/document-preview.spec.ts:254:1 › an empty body is refused, not shown as a blank document
+[58/262] tests/e2e/document-preview.spec.ts:262:1 › a failed preview read presents an honest error with a retry
+[59/262] tests/e2e/document-preview.spec.ts:271:1 › an expired signed link asks for a new authorized preview
+[60/262] tests/e2e/document-preview.spec.ts:278:1 › the preview is bound to the document on screen, not to a previous one
+[61/262] tests/e2e/document-preview.spec.ts:296:1 › manual keying keeps working with the preview present
+[62/262] tests/e2e/document-preview.spec.ts:417:1 › the two synthetic invoices are distinguishable documents
+[63/262] tests/e2e/document-preview.spec.ts:430:1 › a delayed answer carrying document A's PDF never replaces document B's preview
+[64/262] tests/e2e/document-preview.spec.ts:472:1 › each document renders its own invoice, never the other's
+[65/262] tests/e2e/document-preview.spec.ts:533:1 › AP processing renders the actual invoice through the secure preview
+[66/262] tests/e2e/document-preview.spec.ts:545:1 › AP processing renders an image source document with its real content
+[67/262] tests/e2e/document-preview.spec.ts:566:1 › AP processing recovers from an expired preview link with a retry
+[68/262] tests/e2e/document-preview.spec.ts:578:1 › AP processing recovers from a failed preview read with a retry
+[69/262] tests/e2e/document-preview.spec.ts:588:1 › AP processing preview is read for the active workspace, not a previous one
+[70/262] tests/e2e/hermes-batch-diagnostics.spec.ts:122:1 › renders the batch KPIs from the published document read
+[71/262] tests/e2e/hermes-batch-diagnostics.spec.ts:141:1 › shows the unresolved-failure banner only for a halted document
+[72/262] tests/e2e/hermes-batch-diagnostics.spec.ts:152:1 › states the healthy batch without claiming a failure
+[73/262] tests/e2e/hermes-batch-diagnostics.spec.ts:163:1 › re-queues extraction through the published retry endpoint
+[74/262] tests/e2e/hermes-batch-diagnostics.spec.ts:173:1 › hands only extracted documents to AP matching
+[75/262] tests/e2e/hermes-batch-diagnostics.spec.ts:185:1 › batch without an id selection explains itself instead of inventing a batch
+[76/262] tests/e2e/hermes-batch-diagnostics.spec.ts:192:1 › mobile diagnostics remain usable without horizontal page overflow
+[77/262] tests/e2e/hermes-batch-diagnostics.spec.ts:203:1 › a failed status read is never presented as an OCR failure
+[78/262] tests/e2e/hermes-batch-diagnostics.spec.ts:219:1 › retry re-queues the failed document even when a healthy document is focused
+[79/262] tests/e2e/hermes-batch-diagnostics.spec.ts:229:1 › a re-run never replays a confirmed hand-off and holds back an unconfirmed one
+[80/262] tests/e2e/hermes-batch-diagnostics.spec.ts:251:1 › a refused hand-off stays retryable without replaying confirmed successes
+[81/262] tests/e2e/hermes-batch-diagnostics.spec.ts:264:1 › an unconfirmed hand-off is resolved by the authoritative status readback, not by a replay
+[82/262] tests/e2e/hermes-batch-diagnostics.spec.ts:280:1 › a 202 that queued nothing, with a read showing no AP record, is reported as not admitted
+[83/262] tests/e2e/hermes-batch-diagnostics.spec.ts:308:1 › a queued AP extraction is accepted, reported as queued and never replayed
+[84/262] tests/e2e/hermes-batch-diagnostics.spec.ts:330:1 › a lost prepare answer is confirmed only when the read shows the AP workflow owns the document
+[85/262] tests/e2e/hermes-batch-diagnostics.spec.ts:352:1 › an unavailable readback leaves a lost hand-off held, never confirmed and never replayed
+[86/262] tests/e2e/hermes-batch-diagnostics.spec.ts:368:1 › a hand-off attempt is recorded before its request leaves the browser
+[87/262] tests/e2e/hermes-batch-diagnostics.spec.ts:404:1 › an unresolved marker refuses a second hand-off, and a negative readback never clears it
+[88/262] tests/e2e/hermes-capture.spec.ts:67:1 › capture workbench renders the approved field hierarchy and persists a correction
+[89/262] tests/e2e/hermes-capture.spec.ts:82:1 › capture correction rejects invalid amounts without submitting
+[90/262] tests/e2e/hermes-capture.spec.ts:93:1 › capture conflict preserves draft and does not report successful persistence
+[91/262] tests/e2e/hermes-capture.spec.ts:105:1 › capture does not claim persistence when a successful response is not confirmed by the document readback
+[92/262] tests/e2e/hermes-capture.spec.ts:116:1 › capture processing polls until extracted values are available
+[93/262] tests/e2e/hermes-capture.spec.ts:126:3 › capture 404 is not misrepresented as an empty document
+[94/262] tests/e2e/hermes-capture.spec.ts:126:3 › capture 503 is not misrepresented as an empty document
+[95/262] tests/e2e/hermes-capture.spec.ts:126:3 › capture 403 is not misrepresented as an empty document
+[96/262] tests/e2e/hermes-capture.spec.ts:141:1 › intake acceptance is not financial approval and unlocks only an AP navigation
+[97/262] tests/e2e/hermes-capture.spec.ts:152:1 › suspected duplicate blocks AP handoff
+[98/262] tests/e2e/hermes-capture.spec.ts:160:1 › missing required fields cannot be handed off to AP
+[99/262] tests/e2e/hermes-capture.spec.ts:169:1 › mobile capture correction remains usable without horizontal page overflow
+[100/262] tests/e2e/hermes-capture.spec.ts:180:1 › mobile intake review remains reachable from the document status row
+[101/262] tests/e2e/hermes-capture.spec.ts:192:1 › expired document links offer an authorized refresh instead of continuing to expose a stale preview
+[102/262] tests/e2e/hermes-capture.spec.ts:214:1 › connected intake uploads with idempotency and opens the processing document
+[103/262] tests/e2e/hermes-history.spec.ts:38:1 › invoice history uses the approved register and restores results when search is cleared
+[104/262] tests/e2e/hermes-history.spec.ts:52:1 › invoice history sends status and date filters to the server and resets pagination
+[105/262] tests/e2e/hermes-history.spec.ts:69:1 › invoice history permission denial is not an empty register
+[106/262] tests/e2e/hermes-history.spec.ts:76:1 › invoice history retries a failed read without fabricating records
+[107/262] tests/e2e/hermes-history.spec.ts:85:1 › invoice history distinguishes an empty workspace from filtered results
+[108/262] tests/e2e/intake-review.spec.ts:88:1 › B07/B08: intake acceptance is separate from AP financial approval
+[109/262] tests/e2e/intake-review.spec.ts:101:1 › B08: repeated intake acceptance clicks submit once
+[110/262] tests/e2e/local-safety.spec.ts:3:1 › B02: unauthenticated protected navigation returns to login
+[111/262] tests/e2e/local-safety.spec.ts:10:1 › B02: invalid login input is rejected before an API request
+[112/262] tests/e2e/local-safety.spec.ts:27:1 › B20: login controls are reachable by keyboard
+[113/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard keeps the canonical mobile chrome at 390px
+[114/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/work-queue keeps the canonical mobile chrome at 390px
+[115/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/ap keeps the canonical mobile chrome at 390px
+[116/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/ap/exceptions keeps the canonical mobile chrome at 390px
+[117/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/ap/aging keeps the canonical mobile chrome at 390px
+[118/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/ap/payments keeps the canonical mobile chrome at 390px
+[119/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/ap/reconciliation keeps the canonical mobile chrome at 390px
+[120/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/approvals keeps the canonical mobile chrome at 390px
+[121/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/billing keeps the canonical mobile chrome at 390px
+[122/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/history keeps the canonical mobile chrome at 390px
+[123/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/insights keeps the canonical mobile chrome at 390px
+[124/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/upload keeps the canonical mobile chrome at 390px
+[125/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/upload/batch keeps the canonical mobile chrome at 390px
+[126/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/upload/batch/diagnostics keeps the canonical mobile chrome at 390px
+[127/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/upload/exceptions keeps the canonical mobile chrome at 390px
+[128/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/document/doc-mobile keeps the canonical mobile chrome at 390px
+[129/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/document/doc-mobile/manual keeps the canonical mobile chrome at 390px
+[130/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/document/doc-mobile/ap-processing keeps the canonical mobile chrome at 390px
+[131/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/vendors keeps the canonical mobile chrome at 390px
+[132/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/vendors/v-overview keeps the canonical mobile chrome at 390px
+[133/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/purchase-orders keeps the canonical mobile chrome at 390px
+[134/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/purchase-orders/po-99412?state=populated keeps the canonical mobile chrome at 390px
+[135/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/settings keeps the canonical mobile chrome at 390px
+[136/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/settings/accounting keeps the canonical mobile chrome at 390px
+[137/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/settings/ap-rules keeps the canonical mobile chrome at 390px
+[138/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/settings/intake keeps the canonical mobile chrome at 390px
+[139/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/settings/organization-access keeps the canonical mobile chrome at 390px
+[140/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/personal keeps the canonical mobile chrome at 390px
+[141/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/personal/income keeps the canonical mobile chrome at 390px
+[142/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/personal/expenses keeps the canonical mobile chrome at 390px
+[143/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/personal/budget keeps the canonical mobile chrome at 390px
+[144/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/personal/bills keeps the canonical mobile chrome at 390px
+[145/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/personal/goals keeps the canonical mobile chrome at 390px
+[146/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/personal/accounts keeps the canonical mobile chrome at 390px
+[147/262] tests/e2e/mobile-shell.spec.ts:112:3 › /dashboard/personal/import keeps the canonical mobile chrome at 390px
+[148/262] tests/e2e/mobile-shell.spec.ts:112:3 › /integrations keeps the canonical mobile chrome at 390px
+[149/262] tests/e2e/payload-shape-resilience.spec.ts:71:1 › B2-ROBUST history: wrong-typed invoice envelope is unreadable, never a silent empty register
+[150/262] tests/e2e/payload-shape-resilience.spec.ts:87:1 › B2-ROBUST history: a null invoice answer is unreadable, never an empty register
+[151/262] tests/e2e/payload-shape-resilience.spec.ts:100:1 › B2-ROBUST history: a real empty register still says so
+[152/262] tests/e2e/payload-shape-resilience.spec.ts:114:1 › B2-ROBUST upload: a plan catalog of nulls keeps the intake hub usable
+[153/262] tests/e2e/po-hub-freshness.spec.ts:156:1 › a confirmed goods receipt refreshes hub aggregates without a page reload
+[154/262] tests/e2e/po-hub-freshness.spec.ts:189:1 › a failed goods receipt never produces a fabricated financial update
+[155/262] tests/e2e/po-hub-freshness.spec.ts:207:1 › switching workspace never shows the previous workspace's purchase orders
+[156/262] tests/e2e/po-hub-freshness.spec.ts:237:1 › a receipt recorded on the PO detail page leaves the Hub aggregates fresh (no Hub-local refetch)
+[157/262] tests/e2e/po-hub-freshness.spec.ts:271:1 › a delayed second page of workspace A can never land in workspace B
+[158/262] tests/e2e/po-hub-totals.spec.ts:67:1 › PO hub totals cover every page instead of only the first 200 rows
+[159/262] tests/e2e/po-hub-totals.spec.ts:79:1 › PO hub labels a partial load honestly and never sums across currencies
+[160/262] tests/e2e/po-receipt-integrity.spec.ts:219:1 › a voided receipt stays visible but never counts as received quantity
+[161/262] tests/e2e/po-receipt-integrity.spec.ts:243:1 › a lost answer is unresolved, not failed, and is never re-sent blindly
+[162/262] tests/e2e/po-receipt-integrity.spec.ts:274:1 › an empty readback does not unlock a replay while the attempt is still settling
+[163/262] tests/e2e/po-receipt-integrity.spec.ts:296:1 › a failed receipt read is an error, never an empty receipt register
+[164/262] tests/e2e/po-receipt-integrity.spec.ts:308:1 › the no-receipts layout advertises no controls it does not implement
+[165/262] tests/e2e/po-receipt-integrity.spec.ts:335:1 › a role without receipt permission is told why the action is unavailable
+[166/262] tests/e2e/po-receipt-integrity.spec.ts:361:1 › a reload keeps the unresolved attempt and never replays it
+[167/262] tests/e2e/po-receipt-integrity.spec.ts:398:1 › a browser that cannot store the attempt refuses to send the receipt
+[168/262] tests/e2e/po-receipt-integrity.spec.ts:428:1 › mobile keeps the audit reachable and holds recording while an attempt is unresolved
+[169/262] tests/e2e/po-receipt-replay.spec.ts:253:1 › a lost answer sends nothing further and never offers a second mutation
+[170/262] tests/e2e/po-receipt-replay.spec.ts:272:1 › an attempt minutes old with an empty readback still cannot be re-submitted
+[171/262] tests/e2e/po-receipt-replay.spec.ts:293:1 › a lost answer that was admitted is reconciled from the read, never re-sent
+[172/262] tests/e2e/po-receipt-replay.spec.ts:307:1 › a 2xx answer whose receipt is not readable is unresolved, not success
+[173/262] tests/e2e/po-receipt-replay.spec.ts:322:1 › a receipt header without its lines is unresolved, not a recorded delivery
+[174/262] tests/e2e/po-receipt-replay.spec.ts:334:1 › a failed readback leaves the attempt unresolved and never re-sends
+[175/262] tests/e2e/po-receipt-replay.spec.ts:357:1 › a refused storage write refuses the dispatch
+[176/262] tests/e2e/po-receipt-replay.spec.ts:374:1 › a reload during an unresolved attempt keeps it and sends nothing
+[177/262] tests/e2e/po-receipt-replay.spec.ts:390:1 › closing and reopening the form does not create a second identity or mutation
+[178/262] tests/e2e/po-receipt-replay.spec.ts:405:1 › repeated clicks send one request
+[179/262] tests/e2e/po-receipt-replay.spec.ts:417:1 › a workspace switch does not adopt another workspace's attempt
+[180/262] tests/e2e/po-receipt-replay.spec.ts:442:1 › a first receipt on an order with no attempt is still allowed
+[181/262] tests/e2e/po-receipt-replay.spec.ts:460:1 › a receipt for another purchase order never resolves the attempt
+[182/262] tests/e2e/po-receipt-replay.spec.ts:473:1 › a receipt belonging to another workspace never resolves the attempt
+[183/262] tests/e2e/po-receipt-replay.spec.ts:486:1 › a receipt without the submission identity never resolves the attempt
+[184/262] tests/e2e/po-receipt-replay.spec.ts:499:1 › a malformed stored quantity never resolves the attempt
+[185/262] tests/e2e/po-receipt-replay.spec.ts:512:1 › a stored receipt that splits one line into two never resolves the attempt
+[186/262] tests/e2e/po-receipt-replay.spec.ts:525:1 › a stored receipt with more units than submitted never resolves the attempt
+[187/262] tests/e2e/po-receipt-replay.spec.ts:538:1 › editing the form while the attempt is unresolved does not change what reconciles it
+[188/262] tests/e2e/reconciliation-inbox.spec.ts:72:1 › the reconciliation inbox renders evidence, coverage warnings and no resolution control
+[189/262] tests/e2e/reconciliation-inbox.spec.ts:103:1 › an unavailable lane is reported as unavailable rather than empty
+[190/262] tests/e2e/reconciliation-inbox.spec.ts:132:1 › a failed read is an error state, never an empty successful inbox
+[191/262] tests/e2e/settings-states.spec.ts:116:3 › organization access states › a denied read is a permission state with no enabled controls
+[192/262] tests/e2e/settings-states.spec.ts:134:3 › organization access states › a failed read offers a retry that recovers
+[193/262] tests/e2e/settings-states.spec.ts:156:3 › organization access states › an empty team renders its own empty state
+[194/262] tests/e2e/settings-states.spec.ts:170:3 › organization access states › a full seat allocation blocks inviting with a stated reason
+[195/262] tests/e2e/settings-states.spec.ts:190:3 › organization settings states › a denied settings read explains the permission and offers no save
+[196/262] tests/e2e/settings-states.spec.ts:208:3 › organization settings states › invalid SSO JSON is reported inline and the last valid value is kept
+[197/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/work-queue renders inside the one canonical shell with Work Queue current
+[198/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/ap renders inside the one canonical shell with Invoices current
+[199/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/ap/exceptions renders inside the one canonical shell with Exceptions current
+[200/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/approvals renders inside the one canonical shell with Approvals current
+[201/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/vendors renders inside the one canonical shell with Suppliers current
+[202/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/vendors/v-1 renders inside the one canonical shell with Suppliers current
+[203/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/purchase-orders renders inside the one canonical shell with Purchase Orders & Receipts current
+[204/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/purchase-orders/po-1 renders inside the one canonical shell with Purchase Orders & Receipts current
+[205/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/upload renders inside the one canonical shell with Document Intake current
+[206/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/history renders inside the one canonical shell with Documents current
+[207/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/insights renders inside the one canonical shell with Reports current
+[208/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/settings renders inside the one canonical shell with Settings current
+[209/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/settings/organization-access renders inside the one canonical shell with Team current
+[210/262] tests/e2e/shell-consistency.spec.ts:139:3 › /dashboard/billing renders inside the one canonical shell with Billing & Usage current
+[211/262] tests/e2e/shell-consistency.spec.ts:139:3 › /integrations renders inside the one canonical shell with Integrations current
+[212/262] tests/e2e/shell-consistency.spec.ts:155:1 › the shell does not remount across a cross-module journey
+[213/262] tests/e2e/shell-consistency.spec.ts:186:1 › workspace switching is a real, isolated action inside the shell
+[214/262] tests/e2e/shell-consistency.spec.ts:218:1 › mobile chrome is the same shell: header, drawer and bottom navigation
+[215/262] tests/e2e/shell-consistency.spec.ts:256:1 › a personal workspace keeps the same shell with personal destinations
+[216/262] tests/e2e/shell-resilience.spec.ts:64:1 › an unreadable reconciliation answer is a failure state, never an empty inbox
+[217/262] tests/e2e/shell-resilience.spec.ts:88:1 › a document answer without a document is reported as unreadable
+[218/262] tests/e2e/shell-resilience.spec.ts:104:1 › an unexpected render error keeps the shell and offers recovery
+[219/262] tests/e2e/statement-reconciliation.spec.ts:62:1 › a statement that returns no currency or figures shows them as unavailable, never as USD 0.00
+[220/262] tests/e2e/statement-reconciliation.spec.ts:96:1 › the statement amount is shown once and the subledger column never repeats it
+[221/262] tests/e2e/supplier-credits-mobile.spec.ts:137:1 › the mobile profile shows credits with each currency preserved and no combined total
+[222/262] tests/e2e/supplier-credits-mobile.spec.ts:162:1 › a mobile credit can be applied through the canonical dialog, once
+[223/262] tests/e2e/supplier-credits-mobile.spec.ts:183:1 › a mobile credit cancellation requires a reason before sending
+[224/262] tests/e2e/supplier-credits-mobile.spec.ts:199:1 › a partly applied credit offers apply but not cancel
+[225/262] tests/e2e/supplier-credits-mobile.spec.ts:209:1 › recording a credit opens the canonical create dialog from the mobile profile
+[226/262] tests/e2e/supplier-credits-mobile.spec.ts:218:1 › without finance manage permission the mobile credit actions are disabled
+[227/262] tests/e2e/supplier-credits-mobile.spec.ts:227:1 › a credits read that fails is an error, never an empty credit list
+[228/262] tests/e2e/supplier-credits-mobile.spec.ts:238:1 › a supplier with no credits says so without inventing a balance
+[229/262] tests/e2e/supplier-credits-mobile.spec.ts:248:1 › long credit references and reasons do not break the narrow layout
+[230/262] tests/e2e/supplier-modal-focus.spec.ts:98:1 › supplier modal moves focus inside, traps Tab and restores focus to the opener
+[231/262] tests/e2e/supplier-modal-focus.spec.ts:131:1 › supplier statement drawer locks background scroll and restores it on close
+[232/262] tests/e2e/upload-to-approval.spec.ts:127:3 › Upload-to-Approval journey › one document is uploaded, reviewed, corrected, matched, coded and submitted
+[233/262] tests/e2e/upload-to-approval.spec.ts:160:3 › Upload-to-Approval journey › submission is unreachable until matching and coding are both finished
+[234/262] tests/e2e/upload-to-approval.spec.ts:177:3 › Upload-to-Approval journey › a refused submission is reported as unconfirmed and never shown as success
+[235/262] tests/e2e/upload-to-approval.spec.ts:196:3 › Upload-to-Approval journey › a status read that fails is never turned into a submittable invoice
+[236/262] tests/e2e/upload-to-approval.spec.ts:212:3 › Upload-to-Approval journey › a sparse approval-history row is reported, not allowed to crash the route
+[237/262] tests/e2e/upload-to-approval.spec.ts:228:3 › Upload-to-Approval journey › a malformed nested approval history is reported as partial, not crashed
+[238/262] tests/e2e/upload-to-approval.spec.ts:271:3 › Upload-to-Approval journey › the same journey runs in the mobile composition without overflow
+[239/262] tests/e2e/upload-to-approval.spec.ts:289:1 › returning from Exceptions preserves confirmed AP progress without dispatching again
+[240/262] tests/e2e/url-state-races.spec.ts:165:3 › URL-state races › a debounced search does not revert a lane change that is still pending
+[241/262] tests/e2e/url-state-races.spec.ts:182:3 › URL-state races › rapid lane switching ends on the last lane the user chose
+[242/262] tests/e2e/url-state-races.spec.ts:193:3 › URL-state races › back and forward walk the lanes the user visited
+[243/262] tests/e2e/url-state-races.spec.ts:208:3 › URL-state races › an external deep link replaces the lane and the search field follows it
+[244/262] tests/e2e/url-state-races.spec.ts:224:3 › URL-state races › the register status filter is URL state and the overdue dataset is requested and shown
+[245/262] tests/e2e/url-state-races.spec.ts:240:3 › URL-state races › a second filter change does not drop the URL-backed status
+[246/262] tests/e2e/url-state-races.spec.ts:252:3 › URL-state races › the register deep link survives a reload and back/forward
+[247/262] tests/e2e/vendor-credits.spec.ts:125:1 › B13: apply a vendor credit through an invoice selection dialog
+[248/262] tests/e2e/vendor-credits.spec.ts:153:1 › B13: API rejects an ineligible bill without closing the dialog or showing success
+[249/262] tests/e2e/vendor-credits.spec.ts:171:1 › B13: cancellation requires a reason before sending the mutation
+[250/262] tests/e2e/work-queue-stitch.spec.ts:109:3 › Work Queue reference screen › desktop renders the queue with authoritative counts
+[251/262] tests/e2e/work-queue-stitch.spec.ts:131:3 › Work Queue reference screen › financial status mapping keeps paid separate from ready-for-payment
+[252/262] tests/e2e/work-queue-stitch.spec.ts:141:3 › Work Queue reference screen › deep links select the tab and seed the search
+[253/262] tests/e2e/work-queue-stitch.spec.ts:156:3 › Work Queue reference screen › the active tab and search stay in the URL across a refresh
+[254/262] tests/e2e/work-queue-stitch.spec.ts:179:3 › Work Queue reference screen › the URL stays authoritative across back, forward and external links
+[255/262] tests/e2e/work-queue-stitch.spec.ts:207:3 › Work Queue reference screen › export downloads the rows currently in view
+[256/262] tests/e2e/work-queue-stitch.spec.ts:224:3 › Work Queue reference screen › choose columns hides a table column
+[257/262] tests/e2e/work-queue-stitch.spec.ts:234:3 › Work Queue reference screen › approvals stay closed when the permission check fails
+[258/262] tests/e2e/work-queue-stitch.spec.ts:242:3 › Work Queue reference screen › pending approvals split into mutually exclusive due-date buckets
+[259/262] tests/e2e/work-queue-stitch.spec.ts:272:3 › Work Queue reference screen › mobile tabs render their own datasets
+[260/262] tests/e2e/work-queue-stitch.spec.ts:285:3 › Work Queue reference screen › mobile filter sheet applies a status filter
+[261/262] tests/e2e/work-queue-stitch.spec.ts:297:3 › Work Queue reference screen › mobile cards carry the AP stage badge from ap_status
+[262/262] tests/e2e/workspace-isolation.spec.ts:161:1 › a held second A page never crosses a workspace switch
+  262 passed (13.9m)
+PW_EXIT:0

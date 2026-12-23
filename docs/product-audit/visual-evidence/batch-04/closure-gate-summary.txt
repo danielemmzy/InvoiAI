@@ -1,0 +1,27 @@
+=== npx tsc --noEmit
+TSC_EXIT:0
+
+=== npx eslint .
+
+✖ 46 problems (0 errors, 46 warnings)
+
+
+=== npm test
+  ...
+1..284
+# tests 284
+# suites 0
+# pass 284
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8212.758537
+
+=== build id
+Ltm6Y4ZTieKwepG-7gU99
+=== git HEAD
+a3c87fd6d8cb2a9389ae87d93b32f52d6def77aa
+
+=== frames recaptured at this candidate
+reports-insights 44.716 / b3-verify-resend-success 90.999 / b3-reset-request-failed 90.219

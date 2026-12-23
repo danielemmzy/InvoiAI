@@ -4,13 +4,13 @@
   "state": "AP insights — ready state (no approved ready-state reference; compared to the loading export)",
   "route": "/dashboard/insights",
   "batch": "batch-03",
-  "generated_at": "2026-12-23T10:43:29.986Z",
+  "generated_at": "2026-12-23T16:59:56.210Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "sha": "a3c87fd6d8cb2a9389ae87d93b32f52d6def77aa",
     "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
+    "build_id": "Ltm6Y4ZTieKwepG-7gU99"
   },
   "reference": {
     "screen_id": "8d1daa52c6d046a1b51e16851bbabab4",
@@ -20,7 +20,7 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/reports-insights/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "b0df6ee4b1403a0e1ed18db3ff2c685f3ddbd239c86bcd0abfc6f64376c085e6",
+  "application_capture_sha256": "5de62dff372bf5402b33fbe127d24206b5f4a381c2cae0ee7837013df61c93f7",
   "capture": {
     "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1052",
@@ -52,8 +52,8 @@
       "width": 2560,
       "height": 2104
     },
-    "mean_absolute_channel_difference": 0.607,
-    "differ_percentage": 13.489
+    "mean_absolute_channel_difference": 0.599,
+    "differ_percentage": 13.487
   },
   "metrics": {
     "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
@@ -69,14 +69,14 @@
       "height": false
     },
     "compared_pixel_count": 5386240,
-    "identical_pixel_count": 2408457,
-    "identical_percentage": 44.715,
-    "differing_pixel_count": 2977783,
-    "differing_percentage": 55.285,
+    "identical_pixel_count": 2408521,
+    "identical_percentage": 44.716,
+    "differing_pixel_count": 2977719,
+    "differing_percentage": 55.284,
     "mean_absolute_channel_difference": 46.916,
-    "pixels_over_threshold_8": 1995002,
-    "pixels_over_threshold_16": 1495481,
-    "pixels_over_threshold_32": 1298000,
+    "pixels_over_threshold_8": 1995048,
+    "pixels_over_threshold_16": 1495593,
+    "pixels_over_threshold_32": 1297990,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [

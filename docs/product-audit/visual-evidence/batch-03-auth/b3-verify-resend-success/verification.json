@@ -4,13 +4,13 @@
   "state": "Email verification — resend successful",
   "route": "/verify-email?email=elena.vance%40acmecorp.com",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-23T10:52:32.344Z",
+  "generated_at": "2026-12-23T17:00:28.350Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "sha": "a3c87fd6d8cb2a9389ae87d93b32f52d6def77aa",
     "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
+    "build_id": "Ltm6Y4ZTieKwepG-7gU99"
   },
   "reference": {
     "screen_id": "6b30629e40e64afd88b11ce1caaa7dda",
@@ -20,7 +20,7 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-verify-resend-success/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "5fcf96d4c968734324fa2d99822091f5c33dbb5bf38544e17e5089bd24428132",
+  "application_capture_sha256": "a21ee134f7197b3fc587f3e60519f4c17051fd8fece9457f07c2dd5cc5527a68",
   "capture": {
     "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
@@ -69,41 +69,41 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 4807708,
-    "identical_percentage": 91.7,
-    "differing_pixel_count": 435172,
-    "differing_percentage": 8.3,
-    "mean_absolute_channel_difference": 2.728,
-    "pixels_over_threshold_8": 343802,
-    "pixels_over_threshold_16": 187253,
-    "pixels_over_threshold_32": 107076,
+    "identical_pixel_count": 4770987,
+    "identical_percentage": 90.999,
+    "differing_pixel_count": 471893,
+    "differing_percentage": 9.001,
+    "mean_absolute_channel_difference": 3.427,
+    "pixels_over_threshold_8": 380613,
+    "pixels_over_threshold_16": 206516,
+    "pixels_over_threshold_32": 139969,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
       {
+        "y_from": 1197,
+        "y_to": 1368,
+        "mean_max_channel_difference": 19.44
+      },
+      {
         "y_from": 855,
         "y_to": 1026,
-        "mean_max_channel_difference": 10.85
+        "mean_max_channel_difference": 11.31
       },
       {
         "y_from": 684,
         "y_to": 855,
-        "mean_max_channel_difference": 8.59
-      },
-      {
-        "y_from": 1197,
-        "y_to": 1368,
-        "mean_max_channel_difference": 7.39
-      },
-      {
-        "y_from": 342,
-        "y_to": 513,
-        "mean_max_channel_difference": 3.78
+        "mean_max_channel_difference": 8.73
       },
       {
         "y_from": 1026,
         "y_to": 1197,
-        "mean_max_channel_difference": 3.72
+        "mean_max_channel_difference": 4.8
+      },
+      {
+        "y_from": 342,
+        "y_to": 513,
+        "mean_max_channel_difference": 4.18
       }
     ],
     "metric_definitions": {
@@ -150,9 +150,9 @@
         "name": "card",
         "found": true,
         "x": 416,
-        "y": 259,
+        "y": 250,
         "width": 448,
-        "height": 498,
+        "height": 516,
         "padding": "32px",
         "background": "rgb(255, 255, 255)",
         "fontSize": "16px",
@@ -163,7 +163,7 @@
         "name": "title",
         "found": true,
         "x": 544.03,
-        "y": 364,
+        "y": 355,
         "width": 191.92,
         "height": 32,
         "padding": "0px",
@@ -182,7 +182,7 @@
         "name": "title",
         "matched": true,
         "dx": 101.03,
-        "dy": 62.75,
+        "dy": 53.75,
         "dwidth": -202.08,
         "dheight": 0,
         "padding": {

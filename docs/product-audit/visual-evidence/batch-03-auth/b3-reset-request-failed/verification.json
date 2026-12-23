@@ -4,13 +4,13 @@
   "state": "Password reset — request failed",
   "route": "/reset-password#access_token=batch3-recovery-token",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-23T10:49:46.176Z",
+  "generated_at": "2026-12-23T17:00:39.894Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "sha": "a3c87fd6d8cb2a9389ae87d93b32f52d6def77aa",
     "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
+    "build_id": "Ltm6Y4ZTieKwepG-7gU99"
   },
   "reference": {
     "screen_id": "6aebdefe268447dd95354dbd73e66ea3",
@@ -20,7 +20,7 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-reset-request-failed/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "870e6bf964e6f8ed6105a58771f4db29bf00dfb4fd963d49af79b60a568f6ff7",
+  "application_capture_sha256": "43a37c1cfe75fe1009340b1984004ada3c087e8aa1a0fa1b352fdab0b790d13a",
   "capture": {
     "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
@@ -69,14 +69,14 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 4730059,
+    "identical_pixel_count": 4730052,
     "identical_percentage": 90.219,
-    "differing_pixel_count": 512821,
+    "differing_pixel_count": 512828,
     "differing_percentage": 9.781,
     "mean_absolute_channel_difference": 4.864,
-    "pixels_over_threshold_8": 422964,
-    "pixels_over_threshold_16": 199017,
-    "pixels_over_threshold_32": 188977,
+    "pixels_over_threshold_8": 422979,
+    "pixels_over_threshold_16": 199033,
+    "pixels_over_threshold_32": 188974,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
