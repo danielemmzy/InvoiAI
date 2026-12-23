@@ -10,9 +10,8 @@
 | **Published remote SHA** | **`5cccc160ff05da7bf30b9ed8633e45355d23935f`** on `origin/feat/batch3-procurement-docs-freepi2` (evidence + matrix + this handoff; the tip commit that follows only fills this SHA in) |
 | Base (Batch 2 successor) | implementation `7dab8bd`, published `5634128` |
 | Batch 3 predecessor | `58bc6ab` (already merged into FreePi 1's Batch 4 closure as an intermediate candidate — superseded by this one) |
-| **Implementation SHA (application source)** | **`15243849edf725b77074e4123bcf0ea502714aa8`** (financial corrections; `tsc`/`lint`/`unit`/`build`/Playwright measured here) |
-| **Implementation SHA (evidence-bound successor)** | **`8a27cc7bcedee2333bf20da70c1ac89d9f43e0d6`** (`56f05b7`, `8a27cc7` change evidence scripts/docs only — no app or test source; the manifest names this SHA and records `worktree_dirty_at_capture: false`) |
-| **Production build identity** | **`MmbXUWvPPk2fZ9Vkw9dc6`** (on-disk `.next/BUILD_ID`, proven served: `/_next/static/<id>/_buildManifest.js` → 200 and the rendered HTML carries the id) |
+| **Implementation SHA** | **`ef45d1d44b2768ae11db1db7cbf71e790a44704f`** (financial corrections + manual-keying currency rule; `tsc`/`lint`/`unit`/`build`/Playwright measured here; supersedes `1524384` / `8a27cc7`) |
+| **Production build identity** | **`JAQ7AFR93fBEnOh93tqj8`** (on-disk `.next/BUILD_ID`, proven served: `/_next/static/<id>/_buildManifest.js` → 200 and the rendered HTML carries the id) |
 | Shared shell | FreePi 1 `8a01b14` — untouched; no shell, layout, token, provider, permission or API-client file changed |
 | Backend | no backend file changed (D1/D7/D9 untouched) |
 | Contract version | unchanged |
@@ -29,7 +28,7 @@ case. The table names the module and the test.
 
 | Gate requirement | Defect at `58bc6ab` | Correction | GREEN evidence |
 | --- | --- | --- | --- |
-| **Unknown currency never becomes USD** | `purchaseOrderTotals`: `(order.currency \|\| "USD")` labelled a currency-less PO as USD; supplier directory / profile / blocked drawer / document history row / credit dialogs all defaulted `\|\| "USD"`; the capture editor was handed `String(currency \|\| "USD")` | shared `currencyOrNull` + `moneyIn` (`src/lib/financialValues.ts`, re-exported from `supplier-procurement/ui`): an unknown currency renders the grouped amount with **"(currency not returned)"** and no symbol; a credit with no currency cannot be created or applied | `financialValues.test.ts` (5), `purchaseOrderTotals.test.ts` "no currency never becomes USD", `supplierLedger.test.ts` |
+| **Unknown currency never becomes USD** | `purchaseOrderTotals`: `(order.currency \|\| "USD")` labelled a currency-less PO as USD; supplier directory / profile / blocked drawer / document history row / credit dialogs all defaulted `\|\| "USD"`; the capture editor was handed `String(currency \|\| "USD")` | shared `currencyOrNull` + `moneyIn` (`src/lib/financialValues.ts`, re-exported from `supplier-procurement/ui`): an unknown currency renders the grouped amount with **"(currency not returned)"** and no symbol; a credit with no currency cannot be created or applied | `financialValues.test.ts` (6), `purchaseOrderTotals.test.ts` "no currency never becomes USD", `supplierLedger.test.ts` |
 | **Missing / malformed amounts never become zero** | `purchaseOrderTotals`: `Number(order.amount \|\| 0)` counted a missing amount as 0 and a malformed one turned the total into NaN; `computePoMetrics`, overdue / at-risk / voucher totals, and the **outgoing** `lines` payloads in `ManualKeyingWorkbench` and `DocumentCaptureEditor` coerced `\|\| 0` | totals count `unpricedRows`, exclude them and report `incomplete`; PO metrics return `null`; outgoing line values are `numberOrNull(...)` → `null` (never 0); aggregates name the rows they left out | `purchaseOrderTotals.test.ts` (5 new), `financialValues.test.ts` |
 | **A valid zero remains a valid zero** | — (regression guard) | `numberOrNull(0) === 0`, `numberOrNull("0") === 0`; a 0-amount PO is priced, not unpriced | `financialValues.test.ts`, `purchaseOrderTotals.test.ts` "genuine zero" |
 | **Different currencies remain separated** | — (preserved) | per-currency buckets unchanged; PO magnitudes never summed across currencies | `purchaseOrderTotals.test.ts` |
@@ -54,7 +53,7 @@ case. The table names the module and the test.
 | Apply a credit twice from the same dialog | **1** |
 
 The full `batchHandoff.test.ts` (37), `receiptAttemptStore.test.ts` (10), `goodsReceipts.test.ts`
-(24), `supplierLedger.test.ts` (10) and `financialValues.test.ts` (5) suites run green.
+(24), `supplierLedger.test.ts` (10) and `financialValues.test.ts` (6) suites run green.
 
 ### 1.2 Evidence defects corrected
 
@@ -80,16 +79,15 @@ states are re-bound to this build in the Batch 3 set as well.
 | --- | --- | --- |
 | TypeScript | `cd frontend && npx tsc --noEmit` | exit 0 |
 | ESLint | `cd frontend && npx eslint .` | exit 0 — **0 errors, 41 warnings** (unchanged) |
-| Unit tests | `cd frontend && npm test` | **207/207** (`58bc6ab`: 192; +15) |
-| Production build | `cd frontend && rm -rf .next && npm run build` | exit 0 · `BUILD_ID MmbXUWvPPk2fZ9Vkw9dc6` |
+| Unit tests | `cd frontend && npm test` | **208/208** (`58bc6ab`: 192; +16) |
+| Production build | `cd frontend && rm -rf .next && npm run build` | exit 0 · `BUILD_ID JAQ7AFR93fBEnOh93tqj8` |
 | Playwright main lane (production build) | `PW_BASE_URL=http://127.0.0.1:3131 npx playwright test --trace=off --workers=1` | **214/214** |
 | RED evidence | `bash visual-evidence/freepi2/batch3/successor-red-evidence.sh` | 9 RED lines — reproduces every predecessor defect |
 | Evidence frames | `node visual-evidence/freepi2/batch3/capture-batch3-evidence.mjs 3131` | **88/88 confirmed, 0 failed** — 32 route · 38 state · 18 dialogs; 52 desktop / 36 mobile; `worktree_dirty_at_capture: false` |
 | Screen matrix | `node visual-evidence/freepi2/batch3/build-matrix.mjs` | 96 rows: **91 implemented and verified (fixture-backed)**, 5 shared boundary (FreePi 1 queue); 0 rows with an evidence gap |
 
-The Playwright lane was run against the production build of `1524384` (BUILD_ID
-`MmbXUWvPPk2fZ9Vkw9dc6`); every later commit changed only evidence scripts and documentation.
-The frame manifest is bound to `8a27cc7b…`, which contains the same application source.
+The Playwright lane was run against the production build of `ef45d1d4` (BUILD_ID
+`JAQ7AFR93fBEnOh93tqj8`). The frame manifest is bound to the same commit.
 
 ---
 
@@ -98,8 +96,8 @@ The frame manifest is bound to `8a27cc7b…`, which contains the same applicatio
 Root: **`visual-evidence/freepi2/batch3/evidence/`**
 
 - `manifest.json` — the full binding for every frame (schema `freepi2-batch3-evidence/1`):
-  `implementation_sha 8a27cc7b…`, `worktree_dirty_at_capture false`, `production_build_id
-  MmbXUWvPPk2fZ9Vkw9dc6`, `served_build_id_verified true`, fixture SHA-256, jobs-module SHA-256,
+  `implementation_sha ef45d1d4…`, `worktree_dirty_at_capture false`, `production_build_id
+  JAQ7AFR93fBEnOh93tqj8`, `served_build_id_verified true`, fixture SHA-256, jobs-module SHA-256,
   capture-script SHA-256, node/OS/Chromium, locale/timezone/reduced-motion, `frame_count 88`,
   `failed_count 0`; each frame carries route, fixture, reference ids, viewport, DPR, `state_confirmed`,
   `normal_state_leaked`, canonical-shell/rail/header, `overflow_px` (0 on every frame), `sha256`,
@@ -199,7 +197,7 @@ The reconciliation of every approved reference row to its frame(s) and spec(s) i
 | M | `frontend/src/app/dashboard/document/[id]/ap-processing/page.tsx` ("Decision not readable") |
 | M | `frontend/src/app/dashboard/document/[id]/page.tsx` (currency prop no longer defaults to USD) |
 | M | `frontend/src/components/documents/DocumentCaptureEditor.tsx` (outgoing line values `null`, never 0) |
-| M | `frontend/src/components/documents/ManualKeyingWorkbench.tsx` (outgoing line values `null`, never 0) |
+| M | `frontend/src/components/documents/ManualKeyingWorkbench.tsx` (outgoing line values `null`; currency via `currencyForPayload`, never USD; currency required before commit) |
 | M | `frontend/src/components/documents/DocumentHistoryRow.tsx` (unknown currency not USD) |
 | M | `frontend/src/components/documents/DocumentWorkbench.tsx` (display fallback without `undefined`) |
 | M | `frontend/src/components/supplier-procurement/ui.tsx` (`moneyIn`, `currencyOrNull`, `readableAmount`) |
