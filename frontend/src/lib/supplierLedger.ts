@@ -108,7 +108,12 @@ export function formatAmountSummary(
   if (summary.count === 0) return empty;
   if (summary.totals.length === 0) return unknown;
   return summary.totals
-    .map((entry) => `${format(entry.total, entry.currency)}${entry.unpriced ? " (partial)" : ""}`)
+    .map((entry) => {
+      // A currency whose every row had no readable amount has no total: formatting the empty
+      // bucket's zero would turn "not returned" into a confident 0.00.
+      const base = entry.counted === 0 ? unknown : format(entry.total, entry.currency);
+      return `${base}${entry.unpriced ? " (partial)" : ""}`;
+    })
     .join(" + ");
 }
 

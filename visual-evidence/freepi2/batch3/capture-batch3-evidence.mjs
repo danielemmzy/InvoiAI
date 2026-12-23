@@ -87,7 +87,7 @@ async function signIn(context) {
 const records = [];
 let browserVersion = null;
 
-async function shoot({ slug, group, viewport, route, fixture, referenceIds, overrides, handler = {}, open, expect, reject, probe, minHeight, scope, scrollTo, detail, waitUntil = "networkidle" }) {
+async function shoot({ slug, group, viewport, route, fixture, referenceIds, overrides, handler = {}, open, expect, reject, probe, minHeight, scope, scrollTo, detail, detailCheck, waitUntil = "networkidle" }) {
   const browser = await chromium.launch();
   browserVersion = `Chromium ${browser.version()}`;
   const context = await browser.newContext({
@@ -160,6 +160,11 @@ async function shoot({ slug, group, viewport, route, fixture, referenceIds, over
     if (expect) record.state_confirmed = expect.test(body);
     if (reject) record.normal_state_leaked = reject.test(body);
     if (detail) record.detail = await detail(page).catch((error) => ({ error: String(error).slice(0, 200) }));
+    if (detailCheck) {
+      const extra = Boolean(detailCheck(record.detail));
+      record.detail_check = extra;
+      record.state_confirmed = record.state_confirmed === null ? extra : record.state_confirmed && extra;
+    }
     if (scrollTo) {
       const target = page.locator(scrollTo).first();
       record.scrolled_to = await target.isVisible().catch(() => false);
@@ -227,6 +232,7 @@ for (const job of STATES) {
       reject: job.reject,
       scrollTo: job.scrollTo,
       detail: job.detail,
+      detailCheck: job.detailCheck,
       waitUntil: job.waitUntil,
     });
   }

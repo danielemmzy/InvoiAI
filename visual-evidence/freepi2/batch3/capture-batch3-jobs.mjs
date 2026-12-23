@@ -57,6 +57,21 @@ const previewDetail = async (page) => {
   };
 };
 
+/** Proves the AP-processing preview holds the real invoice image, not a placeholder. */
+const appPreviewImageDetail = async (page) =>
+  page.evaluate(async () => {
+    const img = document.querySelector('img[data-preview-kind="image"]');
+    if (!img) return { preview_kind: null };
+    const text = await (await fetch(img.src)).text();
+    return {
+      preview_kind: img.getAttribute("data-preview-kind"),
+      src_scheme: String(img.src).slice(0, 5),
+      natural_width: img.naturalWidth,
+      svg_has_invoice:
+        text.includes("INV-2025-8841") && text.includes("Apex Industrial Supply Co.") && text.includes("USD 18,450.00"),
+    };
+  });
+
 /**
  * The states that are decided, not merely rendered (21 frames). A state frame that renders the
  * normal screen is a failure here, not a pass.
@@ -144,6 +159,18 @@ export const STATES = [
     both: true,
     scrollTo: ".ix-scan, [data-preview-status]",
     detail: previewDetail,
+  },
+  {
+    slug: "ap-processing-source-preview-image",
+    route: "/dashboard/document/doc-1/ap-processing",
+    fixture: "the same invoice served as an SVG image document (headless Chromium has no PDF rasteriser)",
+    handler: { imageDocument: true },
+    expect: /Accounts payable/i,
+    reject: /Preview is not a document|Document preview unavailable/i,
+    both: true,
+    scrollTo: '[data-preview-kind="image"]',
+    detail: appPreviewImageDetail,
+    detailCheck: (d) => Boolean(d && d.preview_kind === "image" && d.src_scheme === "blob" && d.natural_width > 0 && d.svg_has_invoice),
   },
 ];
 
@@ -235,6 +262,46 @@ export const STATEMENT_NO_FIGURES = {
   recent_invoices: [],
 };
 
+/**
+ * A GBP statement with one recent invoice.
+ *
+ * The default harness statement is USD with five invoices; the subledger frame must show this
+ * GBP one-invoice statement so the frame and its stated fixture cannot disagree.
+ */
+export const STATEMENT_GBP_ONE = {
+  vendor_id: "v-apex",
+  vendor_name: "Apex Industrial Supply Co.",
+  currency: "GBP",
+  credit_limit: 50000,
+  total_purchases: 24690.5,
+  total_payments: 23456.93,
+  total_balance: 1234.57,
+  open_invoices: 1,
+  avg_overdue_days: 0,
+  risk_score: 12,
+  risk_level: "low",
+  fraud_flags: 0,
+  trend: [],
+  balance_by_status: [{ status: "open", amount: 1234.57 }],
+  recent_invoices: [
+    {
+      id: "inv-gbp-1",
+      vendor_id: "v-apex",
+      vendor_name: "Apex Industrial Supply Co.",
+      invoice_number: "INV-2025-8841",
+      amount: 1234.57,
+      currency: "GBP",
+      status: "open",
+      ap_status: "matched",
+      priority: "medium",
+      tags: [],
+      issue_date: "2026-10-12",
+      due_date: "2026-11-11",
+      document_id: "d-gbp-1",
+    },
+  ],
+};
+
 /** Approval history with one readable workflow and one malformed one. */
 export const MALFORMED_HISTORY = [
   {
@@ -292,11 +359,12 @@ export const REBOUND = [
   {
     slug: "statement-modal-subledger-gap",
     route: "/dashboard/vendors?state=statement",
-    overrides: [],
-    fixture: "harness statement fixture (GBP, one recent invoice)",
-    expect: /Not returned by this contract/i,
-    reject: /£1,234\.57[\s\S]*£1,234\.57/,
+    overrides: [{ path: "/statement", body: STATEMENT_GBP_ONE }],
+    fixture: "GBP statement with one recent invoice (INV-2025-8841, £1,234.57)",
+    expect: /£1,234\.57[\s\S]*Not returned by this contract|Not returned by this contract[\s\S]*£1,234\.57/,
+    reject: /\bUSD\b|\$1,234\.57|\$0\.00/,
   },
+
   {
     slug: "ap-processing-approval-history-partial",
     route: "/dashboard/document/doc-1/ap-processing",

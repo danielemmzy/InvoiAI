@@ -106,3 +106,36 @@ test("a statement figure with no currency never invents one", () => {
   // The real currency is preserved when the workspace returns one.
   assert.deepEqual(statementAmount("18450", "eur"), { state: "amount", currency: "EUR", text: "€18,450.00" });
 });
+
+test("whitespace or malformed amounts never display as zero, and a real zero stays zero", () => {
+  const rows = [
+    { id: "c1", remaining_amount: "   ", currency: "GBP" },
+    { id: "c2", remaining_amount: "not-a-number", currency: "GBP" },
+  ];
+  const summary = summariseAmounts(rows, (c) => c.remaining_amount, (c) => c.currency);
+  assert.equal(summary.totals[0].counted, 0);
+  assert.equal(summary.totals[0].unpriced, 2);
+  const text = formatAmountSummary(summary, money);
+  assert.equal(text, "Amount not returned (partial)");
+  assert.equal(text.includes("0.00"), false);
+
+  const mixed = summariseAmounts(
+    [{ remaining_amount: 100, currency: "GBP" }, { remaining_amount: "  ", currency: "GBP" }],
+    (c) => c.remaining_amount,
+    (c) => c.currency,
+  );
+  assert.equal(formatAmountSummary(mixed, money), "GBP 100.00 (partial)");
+
+  const realZero = summariseAmounts([{ remaining_amount: 0, currency: "GBP" }], (c) => c.remaining_amount, (c) => c.currency);
+  assert.equal(formatAmountSummary(realZero, money), "GBP 0.00");
+  assert.equal(realZero.unpriced, 0);
+});
+
+test("a summary with no currency never invents USD", () => {
+  const summary = summariseAmounts([{ remaining_amount: 500, currency: "  " }, { remaining_amount: 250, currency: null }], (c) => c.remaining_amount, (c) => c.currency);
+  assert.equal(summary.unknownCurrency, 2);
+  const text = formatAmountSummary(summary, money);
+  assert.equal(text, "Amount not returned");
+  assert.equal(JSON.stringify(summary).includes("USD"), false);
+  assert.equal(text.includes("USD"), false);
+});

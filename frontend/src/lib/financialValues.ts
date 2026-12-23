@@ -45,6 +45,19 @@ export function currencyForPayload(typed: unknown, documentCurrency: unknown): s
 }
 
 /**
+ * One authority for the currency of a keyed document correction.
+ *
+ * The figure shown on the line-item table and the currency sent in the outgoing payload must
+ * be the same validated value — a raw keyed string in one and a resolved code in the other is
+ * how the screen says GBP while the request carries something else. `display` is `"—"` when
+ * there is no valid currency, never a default.
+ */
+export function keyingCurrency(typed: unknown, documentCurrency: unknown): { payload: string | null; display: string } {
+  const payload = currencyForPayload(typed, documentCurrency);
+  return { payload, display: payload ?? "—" };
+}
+
+/**
  * The first currency code that was actually returned, upper-cased, or `null`.
  *
  * A blank string, whitespace, a non-string or a list with no codes yields `null` — never a

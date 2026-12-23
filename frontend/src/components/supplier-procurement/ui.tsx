@@ -38,14 +38,24 @@ export function figure(value: number | string | null | undefined, readable = tru
   return String(value);
 }
 
-export function money(value: number | string | null | undefined, currency = "USD", fallback = "—") {
-  if (value === null || value === undefined || value === "") return fallback;
-  const n = Number(value);
-  if (!Number.isFinite(n)) return fallback;
+/**
+ * Money in a currency the caller supplies. There is no default currency: an unknown currency is
+ * never rendered as USD, and a whitespace or malformed amount is never rendered as zero.
+ *
+ * Delegates the two decisions to `financialValues` (`numberOrNull`, `currencyOrNull`) so the
+ * display and the financial payloads cannot disagree.
+ */
+export function money(value: number | string | null | undefined, currency: string | null | undefined, fallback = "—") {
+  const n = numberOrNull(value);
+  if (n === null) return fallback;
+  const code = currencyOrNull(currency);
+  if (!code) {
+    return `${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (currency not returned)`;
+  }
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: currency || "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
   } catch {
-    return `${currency || "USD"} ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `${code} ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 }
 
@@ -71,22 +81,18 @@ export function moneyIn(
   currency: string | null | undefined,
   fallback = "—",
 ): string {
-  const code = currencyOrNull(currency);
-  if (code) return money(value, code, fallback);
-  if (value === null || value === undefined || value === "") return fallback;
-  const n = Number(value);
-  if (!Number.isFinite(n)) return fallback;
-  return `${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (currency not returned)`;
+  return money(value, currency, fallback);
 }
 
-export function moneyCompact(value: number | string | null | undefined, currency = "USD") {
-  if (value === null || value === undefined || value === "") return "—";
-  const n = Number(value);
-  if (!Number.isFinite(n)) return "—";
+export function moneyCompact(value: number | string | null | undefined, currency: string | null | undefined) {
+  const n = numberOrNull(value);
+  if (n === null) return "—";
+  const code = currencyOrNull(currency);
+  if (!code) return money(value, currency);
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: currency || "USD", notation: "compact", maximumFractionDigits: 0 }).format(n);
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: code, notation: "compact", maximumFractionDigits: 0 }).format(n);
   } catch {
-    return money(n, currency);
+    return money(value, code);
   }
 }
 

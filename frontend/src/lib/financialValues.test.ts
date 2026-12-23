@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { currencyForPayload, currencyOrNull, numberOrNull } from "./financialValues.ts";
+import { currencyForPayload, currencyOrNull, keyingCurrency, numberOrNull } from "./financialValues.ts";
 
 test("a missing or malformed amount is null, never zero", () => {
   for (const value of [null, undefined, "", "  ", "abc", "12abc", "1,000", Number.NaN, Number.POSITIVE_INFINITY, true, false, {}, [], "0x10"]) {
@@ -46,4 +46,20 @@ test("an outgoing document correction carries the keyed or returned currency, or
   assert.equal(currencyForPayload("12", "dollars"), null, "malformed values are not a currency");
   assert.equal(currencyForPayload(undefined, undefined), null);
   assert.equal(JSON.stringify(currencyForPayload(null, null)).includes("USD"), false);
+});
+
+test("the keyed currency shown on screen and the currency sent share one authority", () => {
+  // USD document, user keys GBP: both the displayed unit and the outgoing payload are GBP.
+  assert.deepEqual(keyingCurrency("gbp", "usd"), { payload: "GBP", display: "GBP" });
+  // Nothing keyed, nothing returned: no display default and no payload default (never USD).
+  assert.deepEqual(keyingCurrency("", ""), { payload: null, display: "—" });
+  assert.deepEqual(keyingCurrency("   ", undefined), { payload: null, display: "—" });
+  // A malformed keyed value is not a currency: the document's own code (if valid) wins.
+  assert.deepEqual(keyingCurrency("US", "gbp"), { payload: "GBP", display: "GBP" });
+  // A malformed keyed value with no document currency stays absent.
+  assert.deepEqual(keyingCurrency("12", null), { payload: null, display: "—" });
+  // The displayed value is exactly the payload, never a raw unvalidated string.
+  const keyed = keyingCurrency(" eur ", "usd");
+  assert.equal(keyed.display, keyed.payload);
+  assert.equal(JSON.stringify(keyingCurrency("", "")).includes("USD"), false);
 });
