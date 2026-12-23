@@ -9,6 +9,7 @@ import type { AgingBucket, AgingRow, APDashboardFilters } from "@/api/ap";
 import PageHeading from "@/components/stitch/PageHeading";
 import { countLabel, CURRENCY_NOT_REPORTED, dayLabel, money as formatMoney } from "@/lib/money";
 import { finiteNumber, recordArray } from "@/lib/response-validation";
+import { validateAgingPayload } from "@/lib/apDashboardData";
 // The payments family already ships the verified dialog surface (focus trap,
 // Escape, focus restore, scroll lock). Reused here rather than reimplemented.
 // shortcut: it still lives under `components/stitch/payments`; extract to
@@ -109,9 +110,12 @@ export default function AgingStitch() {
     }
     return total;
   };
-  // No guessed currency: when neither the request nor the service reports one,
-  // the figures render as "currency not reported".
-  const currency = requestFilters.reporting_currency || (currencyOptions.data as { currency?: string } | undefined)?.currency || null;
+  // The aging answer is the only authority for its own figures: a requested
+  // reporting currency or the summary's currency never labels aging amounts.
+  // When the aging payload does not report one, the figures render as
+  // "currency not reported".
+  const agingReported = aging.data === undefined ? null : validateAgingPayload(aging.data).currency;
+  const currency = agingReported;
   const currencyLabel = currency ?? CURRENCY_NOT_REPORTED;
   const pct = (amount: number | null | undefined) =>
     amount === null || amount === undefined || !Number.isFinite(amount) || totalOutstanding <= 0
@@ -272,7 +276,7 @@ export default function AgingStitch() {
               />
               <div className="flex flex-wrap items-center gap-2">
                 <span className="bg-surface-container text-primary font-label-sm text-label-sm px-2.5 py-1 rounded-full flex items-center gap-1"><Icon name="info" className="text-[14px]" /> Live API data</span>
-                <span className="bg-success-bg text-success-text font-label-sm text-label-sm px-2.5 py-1 rounded-full flex items-center gap-1"><Icon name="sync" className="text-[14px]" /> Reporting currency {currencyLabel}</span>
+                <span data-anchor="aging-reporting-currency" className="bg-success-bg text-success-text font-label-sm text-label-sm px-2.5 py-1 rounded-full flex items-center gap-1"><Icon name="sync" className="text-[14px]" /> Reporting currency {currencyLabel}</span>
               </div>
             </div>
 

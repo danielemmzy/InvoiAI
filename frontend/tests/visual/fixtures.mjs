@@ -186,7 +186,9 @@ export function bffRoutes(options = {}) {
         return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ detail: "This reset link is invalid or has already been used." }) });
       }
       if (state === "error") {
-        return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Password reset is temporarily unavailable." }) });
+        // The approved Request Failed frame (`6aebdefe`) is a definitive refusal:
+        // the server answered and rejected the request, so a retry is safe.
+        return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ detail: "Unable to reset password. Please check your connection and try again." }) });
       }
       return send({ message: "Password updated successfully." });
     }

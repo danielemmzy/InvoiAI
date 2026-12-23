@@ -512,9 +512,13 @@ function VerificationForm({
   submitLabel: string;
 }) {
   return (
-    <form onSubmit={onSubmit}>
-      <div className="sfa-field">
-        <label htmlFor="authenticator-code">Six-digit authenticator code</label>
+    <form onSubmit={onSubmit} className="flex flex-col gap-space-md">
+      <div className="flex flex-col gap-1">
+        <label htmlFor="authenticator-code" className="font-title-sm text-title-sm text-on-surface">
+          Six-digit authenticator code
+        </label>
+        {/* 16px keeps iOS Safari from zooming the page on focus; the mono digits are
+            spaced so a six-digit code stays legible inside the 44px field on a phone. */}
         <input
           id="authenticator-code"
           type="text"
@@ -525,9 +529,10 @@ function VerificationForm({
           required
           minLength={6}
           maxLength={6}
+          className={`${textInput} font-mono text-[16px] leading-[20px] tracking-[0.3em]`}
         />
       </div>
-      <button type="submit" className="sfa-submit" disabled={busy || code.length !== 6}>
+      <button type="submit" className={primaryButton} disabled={busy || code.length !== 6}>
         {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ShieldCheck size={16} aria-hidden="true" />}
         {submitLabel}
       </button>

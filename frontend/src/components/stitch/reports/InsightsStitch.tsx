@@ -126,6 +126,14 @@ export default function InsightsStitch() {
         ? `Until ${shortDate(filters.date_to)}`
         : "All time";
   const mobileCurrency = reportedCurrency(mobileSummaryValue?.currency);
+  // The vendor balances carry their own returned currency; a chip labelled with
+  // the summary's currency would mislabel them whenever the two differ.
+  const vendorCurrencies = (vendorRows ?? []).map((v) => reportedCurrency(v.currency));
+  const vendorCurrencyLabel = vendorCurrencies.length === 0
+    ? "not reported"
+    : vendorCurrencies.every((code) => code === vendorCurrencies[0])
+      ? (vendorCurrencies[0] ?? "not reported")
+      : "Multiple currencies";
   const mobileMonths = (mobileMonthRows ?? []).filter((m) => m.billed !== 0 || m.paid !== 0);
   const approvalAuthority = approvals.data === undefined
     ? { available: false as const, reason: "loading" }
@@ -509,7 +517,7 @@ export default function InsightsStitch() {
                           <div className="lg:col-span-5 bg-surface-white border border-border-subtle rounded-2xl p-6 shadow-sm flex flex-col gap-5">
                             <div className="flex items-center justify-between">
                               <div className="flex flex-col gap-1"><h3 className="font-title-md text-title-md text-on-surface">Top vendors by balance</h3><p className="font-body-sm text-body-sm text-text-secondary">Largest open supplier balances in scope</p></div>
-                              <span className="px-2.5 h-6 inline-flex items-center rounded-full bg-surface-container-low font-label-sm text-label-sm text-text-secondary">{currency ?? "not reported"}</span>
+                              <span data-anchor="insights-vendor-currency" className="px-2.5 h-6 inline-flex items-center rounded-full bg-surface-container-low font-label-sm text-label-sm text-text-secondary">{vendorCurrencyLabel}</span>
                             </div>
                             <div className="flex flex-col divide-y divide-border-subtle">
                               {(vendorRows ?? []).map((v) => (

@@ -50,10 +50,15 @@ export function passwordFieldErrors(password: string, confirm: string): Password
 
 /**
  * Classify a failed reset call into the approved outcome state.
+ *
  * The backend has no structured error code here, so the status and message are
- * the only authority; anything unrecognised stays a retryable request failure.
+ * the only authority. The one-shot recovery token cannot be replayed safely
+ * after an ambiguous answer: a 4xx refusal means the server rejected the request
+ * and nothing changed (a corrected retry is safe), while no answer, a timeout or
+ * a 5xx may already have applied the new password (`uncertain` — terminal, no
+ * blind retry).
  */
-export type ResetFailureState = "expired" | "invalid" | "password" | "revocation" | "retry";
+export type ResetFailureState = "expired" | "invalid" | "password" | "revocation" | "retry" | "uncertain";
 
 export function resetFailureState(status: number | undefined, message: string): ResetFailureState {
   const text = message.toLowerCase();
@@ -64,7 +69,14 @@ export function resetFailureState(status: number | undefined, message: string): 
     return /expir/.test(text) ? "expired" : "invalid";
   }
   if (/at least 8 characters/.test(text)) return "password";
-  if (/expired/.test(text)) return "expired";
-  if (/invalid|already been used|request a new link/.test(text)) return "invalid";
-  return "retry";
+  // A definitive refusal answered by the server: the request was rejected and the
+  // password did not change, so a corrected retry is safe. A request timeout is
+  // not definitive — the server may still have applied it.
+  const definitiveRefusal = status !== undefined && status >= 400 && status < 500 && status !== 408;
+  if (definitiveRefusal) {
+    if (/expired/.test(text)) return "expired";
+    if (/invalid|already been used|request a new link/.test(text)) return "invalid";
+    return "retry";
+  }
+  return "uncertain";
 }

@@ -79,6 +79,12 @@ function VerifyEmailContent() {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const expiresAtRef = useRef(0);
   const cooldownUntilRef = useRef(0);
+  /* The resend answer belongs to the address that was submitted; a response that
+     lands after the field has changed must not be shown as its result. */
+  const emailRef = useRef(email);
+  useEffect(() => {
+    emailRef.current = email;
+  }, [email]);
 
   const code = digits.join("");
   const complete = isCompleteOtp(code);
@@ -174,9 +180,9 @@ function VerifyEmailContent() {
   }
 
   async function handleResendCode(): Promise<void> {
-    const normalizedEmail = email.trim().toLowerCase();
+    const submittedEmail = email.trim().toLowerCase();
 
-    if (!normalizedEmail) {
+    if (!submittedEmail) {
       setNotice({ tone: "error", text: "Enter the email address you used to sign up." });
       return;
     }
@@ -184,23 +190,25 @@ function VerifyEmailContent() {
     setResendBusy(true);
 
     try {
-      const response = await authApi.resendOtp(normalizedEmail);
+      const response = await authApi.resendOtp(submittedEmail);
+
+      /* The answer is bound to the address that was submitted. If the field has
+         changed while the request was in flight, this result describes another
+         address and must not be presented as the answer for the current one. */
+      if (emailRef.current.trim().toLowerCase() !== submittedEmail) return;
+
       /* `null` means "no cooldown" in the contract, not "use a default". */
       const retryAfter = Math.max(0, Number(response.retry_after_seconds ?? 0) || 0);
       const now = currentTimeMs();
+      const sent = response.code_sent === true;
 
-      if (retryAfter > 0) startCooldown(now, retryAfter);
-
-      /*
-       * The backend answers every resend with the same generic message whether
-       * or not an account is waiting (anti-enumeration contract:
-       * verification_service.GENERIC_RESEND_MESSAGE). The UI must never claim a
-       * delivery to a specific address, so the server's own message is shown.
-       */
-      if (response.code_sent) {
+      if (sent) {
+        /* A real code was issued: recover any expired/locked context so the new
+           code can be entered, and name the address the server confirmed. */
+        setLockedOut(false);
         restartCodeWindow(now);
         setDigits(EMPTY_DIGITS);
-        setNotice({ tone: "success", text: response.message });
+        setNotice({ tone: "success", text: `A new verification code has been sent to ${submittedEmail}.` });
         focusBox(0);
       } else if (retryAfter > 0) {
         setNotice({
@@ -209,9 +217,19 @@ function VerifyEmailContent() {
           text: `${response.message} You can request another code in ${formatOtpCountdown(retryAfter)}.`,
         });
       } else {
-        setNotice({ tone: "info", text: response.message });
+        /* Nothing was sent: keep the server's generic anti-enumeration wording
+           and never claim a delivery to the address. */
+        setNotice({
+          tone: "info",
+          text: typeof response.message === "string" && response.message.trim()
+            ? response.message
+            : "We couldn't confirm that a new code was sent. Check your inbox before requesting another.",
+        });
       }
+
+      if (retryAfter > 0) startCooldown(now, retryAfter);
     } catch (error) {
+      if (emailRef.current.trim().toLowerCase() !== submittedEmail) return;
       setNotice({
         tone: "error",
         text: getErrorMessage(error, "We couldn't send a new code. Please try again."),
@@ -415,7 +433,10 @@ function VerifyEmailContent() {
               name="email"
               autoComplete="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setNotice(null);
+              }}
               placeholder="you@company.com"
               aria-describedby="verify-email-hint"
               className="sfa-input"

@@ -50,6 +50,8 @@ async function seed(
     documentStatus?: unknown;
     documentIntelligence?: unknown;
     approvalHistory?: unknown;
+    topVendorsBody?: unknown;
+    insightsBody?: unknown;
   } = {},
 ) {
   await page.route("**/api/bff/**", async (route) => {
@@ -67,7 +69,8 @@ async function seed(
       return send(options.agingBody ?? { buckets: buckets(), rows: [], currency: "USD" });
     }
     if (p.endsWith("/ap/dashboard/invoices")) return send({ items: [], total: 0, limit: 50, offset: 0 });
-    if (p.endsWith("/ap/dashboard/top-vendors")) return send([]);
+    if (p.endsWith("/ap/dashboard/top-vendors")) return send(options.topVendorsBody ?? []);
+    if (p.endsWith("/insights")) return send(options.insightsBody ?? []);
     if (p.endsWith("/ap/exceptions/queue")) return send({ items: [], page: { limit: 8, total: 0, next_cursor: null, has_more: false } });
     if (p.endsWith("/ap/action-access")) return send({ permissions: ["finance:view", "finance:manage", "approvals:approve", "payments:authorize"] });
     if (p.endsWith("/approvals/overdue")) return send([]);
@@ -250,5 +253,74 @@ test.describe("Approval identity safeguards", () => {
     await page.getByRole("button", { name: /^Approve$/ }).click();
     await expect(page.getByText("Confirm approval for this invoice?")).toBeVisible();
     await expect(page.getByText("West Coast Freight")).toHaveCount(0);
+  });
+});
+
+test.describe("AP reports currency labels follow the returned amounts", () => {
+  test("aging labels its figures with the aging payload currency, not the requested one", async ({ page }) => {
+    await seed(page, {
+      // The workspace and the summary report USD; the aging answer reports EUR.
+      summaryBody: summary("USD"),
+      agingBody: { buckets: buckets(), rows: [], currency: "EUR" },
+    });
+    await page.goto("/dashboard/ap/aging");
+    await expect(page.locator('[data-anchor="aging-reporting-currency"]')).toContainText("Reporting currency EUR");
+    await expect(page.getByText(/Reporting currency\s+USD/i)).toHaveCount(0);
+    // The figures and the label agree: 100 + 20 + 5 EUR.
+    await expect(page.getByText("€125.00").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText(/US\$125\.00/)).toHaveCount(0);
+  });
+
+  test("aging never borrows the summary currency when the aging answer reports none", async ({ page }) => {
+    await seed(page, {
+      summaryBody: summary("USD"),
+      agingBody: { buckets: buckets(), rows: [] },
+    });
+    await page.goto("/dashboard/ap/aging");
+    await expect(page.locator('[data-anchor="aging-reporting-currency"]')).toContainText("Reporting currency currency not reported");
+    await expect(page.getByText(/Reporting currency\s+USD/i)).toHaveCount(0);
+    await expect(page.getByText(/125\.00 \(currency not reported\)/).filter({ visible: true }).first()).toBeVisible();
+  });
+
+  test("the insights vendor list is labelled with the vendors' returned currency, not the summary's", async ({ page }) => {
+    await seed(page, {
+      summaryBody: summary("USD"),
+      topVendorsBody: [
+        { vendor_id: "v-1", vendor_name: "Acme Components GmbH", current_balance: 122500, overdue_balance: 41200, currency: "EUR", risk_score: 30, risk_level: "low" },
+        { vendor_id: "v-2", vendor_name: "Nordic Freight Solutions", current_balance: 0, overdue_balance: 88900, currency: "EUR", risk_score: 20, risk_level: "low" },
+      ],
+      insightsBody: [{
+        id: "ins-1", insight_type: "payment_risk", severity: "high",
+        title: "Three vouchers are approaching their discount deadline",
+        description: "Settlement before the discount date avoids 2 % late-interest exposure.",
+        data: { voucher_count: 3 }, affected_resource_type: "payment_instruction", affected_resource_id: "doc-pay-1",
+        recommended_action: "Review the payment instruction queue before the discount date.",
+        is_read: false, is_dismissed: false, expires_at: null,
+      }],
+    });
+    await page.goto("/dashboard/insights");
+    await expect(page.locator('[data-anchor="insights-vendor-currency"]')).toHaveText("EUR");
+    // The summary header keeps the summary's own reported currency.
+    await expect(page.getByText(/Currency:\s*USD/).first()).toBeVisible();
+  });
+
+  test("a mixed-currency vendor list is labelled as multiple currencies", async ({ page }) => {
+    await seed(page, {
+      summaryBody: summary("USD"),
+      topVendorsBody: [
+        { vendor_id: "v-1", vendor_name: "Acme Components GmbH", current_balance: 122500, overdue_balance: 41200, currency: "EUR", risk_score: 30, risk_level: "low" },
+        { vendor_id: "v-2", vendor_name: "Nordic Freight Solutions", current_balance: 500, overdue_balance: 100, currency: "GBP", risk_score: 20, risk_level: "low" },
+      ],
+      insightsBody: [{
+        id: "ins-1", insight_type: "payment_risk", severity: "high",
+        title: "Three vouchers are approaching their discount deadline",
+        description: "Settlement before the discount date avoids 2 % late-interest exposure.",
+        data: { voucher_count: 3 }, affected_resource_type: "payment_instruction", affected_resource_id: "doc-pay-1",
+        recommended_action: "Review the payment instruction queue before the discount date.",
+        is_read: false, is_dismissed: false, expires_at: null,
+      }],
+    });
+    await page.goto("/dashboard/insights");
+    await expect(page.locator('[data-anchor="insights-vendor-currency"]')).toHaveText("Multiple currencies");
   });
 });

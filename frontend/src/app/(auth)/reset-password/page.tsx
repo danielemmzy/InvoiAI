@@ -64,7 +64,7 @@ export default function ResetPasswordPage() {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [failure, setFailure] = useState<"retry" | "expired" | "invalid" | "revocation" | null>(null);
+  const [failure, setFailure] = useState<"retry" | "expired" | "invalid" | "revocation" | "uncertain" | null>(null);
   const [fieldErrors, setFieldErrors] = useState<PasswordFieldErrors>({});
   const [showRules, setShowRules] = useState(false);
 
@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
   /* The recovery token is a one-shot credential: drop it from memory as soon as
      the flow reaches a terminal outcome or the user leaves the screen. */
   useEffect(() => {
-    const terminal = done || failure === "invalid" || failure === "expired" || failure === "revocation";
+    const terminal = done || failure === "invalid" || failure === "expired" || failure === "revocation" || failure === "uncertain";
     if (terminal) {
       recoveryTokenSnapshot = null;
       stripRecoveryFragment();
@@ -123,10 +123,10 @@ export default function ResetPasswordPage() {
       const state = resetFailureState(status, message);
       if (state === "password") {
         setFieldErrors({ password: message });
-      } else if (state === "expired" || state === "invalid" || state === "revocation") {
-        setFailure(state);
       } else {
-        setFailure("retry");
+        /* "retry" is a definitive server refusal (safe to resubmit); "uncertain"
+           means the change may have been applied and the token must not be replayed. */
+        setFailure(state);
       }
     } finally {
       setBusy(false);
@@ -202,6 +202,30 @@ export default function ResetPasswordPage() {
         </AuthLinkButton>
         <AuthLinkButton href="/support" variant="secondary" icon="support_agent">
           Contact support
+        </AuthLinkButton>
+      </AuthStateCard>
+    );
+  }
+
+  // ── reset outcome unknown: never replay the one-shot token ──
+  if (failure === "uncertain") {
+    return (
+      <AuthStateCard
+        tone="warning"
+        icon="help"
+        title="Reset could not be confirmed"
+        description="We could not confirm whether your password was changed. For your security this link will not be retried automatically. Try signing in with your new password, or request a new reset link."
+        footer={
+          <p>
+            Need help? Contact <a href="/support">Enterprise Support</a>
+          </p>
+        }
+      >
+        <AuthLinkButton href="/login" variant="primary" icon="arrow_forward">
+          Try signing in
+        </AuthLinkButton>
+        <AuthLinkButton href="/forgot-password" variant="secondary" icon="refresh">
+          Request new reset link
         </AuthLinkButton>
       </AuthStateCard>
     );

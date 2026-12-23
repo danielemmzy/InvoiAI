@@ -52,13 +52,23 @@ test("resetFailureState maps status and message to the approved outcome", () => 
   assert.equal(resetFailureState(403, "Not allowed"), "invalid");
   assert.equal(resetFailureState(400, "Password must be at least 8 characters"), "password");
   assert.equal(resetFailureState(400, "This reset link is invalid or has already been used."), "invalid");
-  assert.equal(resetFailureState(503, "Service unavailable"), "retry");
-  assert.equal(resetFailureState(undefined, "Network Error"), "retry");
+});
+
+test("a definitive 4xx refusal is safe to retry; an ambiguous failure is not", () => {
+  // The server answered and refused the request: nothing was applied, so a corrected
+  // retry with the same one-shot token is safe.
+  assert.equal(resetFailureState(400, "Unable to reset password. Please check your connection and try again."), "retry");
+  assert.equal(resetFailureState(429, "Too many requests"), "retry");
+  // No answer, a timeout or a 5xx may have applied the change: never a blind replay.
+  assert.equal(resetFailureState(503, "Service unavailable"), "uncertain");
+  assert.equal(resetFailureState(500, "Internal server error"), "uncertain");
+  assert.equal(resetFailureState(408, "Request timeout"), "uncertain");
+  assert.equal(resetFailureState(undefined, "Network Error"), "uncertain");
 });
 
 test("a completed change with failed session revocation is not a retryable reset", () => {
   const message = "Your password changed, but we could not revoke existing sessions. Please contact support.";
   assert.equal(resetFailureState(503, message), "revocation");
-  // A plain 503 stays retryable: the change itself did not complete.
-  assert.equal(resetFailureState(503, "Unable to reset password. Please check your connection."), "retry");
+  // A plain 503 is an ambiguous completion, not a safe retry.
+  assert.equal(resetFailureState(503, "Unable to reset password. Please check your connection."), "uncertain");
 });
