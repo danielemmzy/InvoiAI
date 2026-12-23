@@ -41,7 +41,7 @@ import {
   PurchaseOrderLoadingState,
   PurchaseOrderNotFoundState,
 } from "./PurchaseOrderStates";
-import { Icon, errorStatus, fmtDateTime, isDenied, money } from "./ui";
+import { Icon, errorStatus, fmtDateTime, isDenied, moneyIn } from "./ui";
 
 /**
  * Purchase order detail + receipt evidence, per the approved Batch 1 frames:
@@ -181,9 +181,10 @@ function PurchaseOrderDetailInner() {
     || (typeof (orderData.metadata as Record<string, unknown> | null)?.vendor_name === "string" ? String((orderData.metadata as Record<string, unknown>).vendor_name) : null)
     || "Supplier";
   const isClosed = !orderData.is_open || ["closed", "cancelled", "void"].includes(String(orderData.status || "").toLowerCase());
-  const status = poStatusMeta(isClosed, orderData.status, metrics.receivedPct);
+  // An unreadable amount or matched figure is shown as its own state, never as 0.
+  const status = poStatusMeta(isClosed, orderData.status, metrics.receivedPct ?? 0);
   const remainingUnits = Math.max(0, metrics.unitsOrdered - metrics.unitsReceived);
-  const orderValue = `${money(metrics.amount, orderData.currency)} ${orderData.currency}`;
+  const orderValue = moneyIn(metrics.amount, orderData.currency);
 
   function handleExport() {
     try {
@@ -504,7 +505,7 @@ function EvidenceBody({
         />
         <PoActivityRow
           title="Accepted quantity"
-          subtitle={`${acceptedQty} of ${orderedTotal} units${voided || value === null ? "" : ` · ${money(value, "")}`.trim()}`}
+          subtitle={`${acceptedQty} of ${orderedTotal} units${voided || value === null ? "" : ` · ${moneyIn(value, undefined)}`.trim()}`}
           trailing={<PoStatusPill label={voided ? "Excluded" : receivedQty >= orderedTotal ? "Complete" : "Partial"} tone={voided ? "danger" : receivedQty >= orderedTotal ? "success" : "warning"} />}
         />
         <PoActivityRow

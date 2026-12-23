@@ -5,7 +5,7 @@ import { useQueries } from "@tanstack/react-query";
 import { apApi, type APException } from "@/api/ap";
 import type { HistoryItem } from "@/types";
 import { useLinkedDocuments } from "@/hooks/useDocuments";
-import { Icon, errorDetail, money, titleCase } from "./ui";
+import { Icon, currencyOrNull, errorDetail, moneyIn, readableAmount, titleCase } from "./ui";
 
 interface SupplierRisk {
   score?: number | null;
@@ -109,7 +109,7 @@ export function LinkedInvoicesCard({
             const exceptionLoading = exceptionQueries[index]?.isLoading;
             const exceptionError = exceptionQueries[index]?.isError;
             const statusError = statusQueries[index]?.isError;
-            const amount = Number(doc.total_amount || 0);
+            const amount = readableAmount(doc.total_amount);
             const apStatus = status?.ap_status || (doc.document_type === "invoice" ? doc.status : doc.status);
             const matchStatus = status?.match_status;
             return (
@@ -125,7 +125,7 @@ export function LinkedInvoicesCard({
                     <p className="sp-body-sm text-[#5D6886] truncate">{doc.vendor_name || "Vendor not assigned"}{doc.file_name && doc.document_number ? ` · ${doc.file_name}` : ""}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="sp-financial-md text-[#151A32] tabular-nums">{amount ? money(amount, doc.currency || currency) : "—"}</div>
+                    <div className="sp-financial-md text-[#151A32] tabular-nums">{amount === null ? "—" : moneyIn(amount, currencyOrNull(doc.currency, currency))}</div>
                     <div className="sp-body-sm text-[#5D6886]">{doc.currency || currency}</div>
                   </div>
                 </div>

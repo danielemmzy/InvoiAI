@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCreateVendor, useUnblockVendor, useVendorStatement } from "@/hooks/useAP";
 import type { VendorDetail, VendorListRow } from "@/api/ap";
 import { ledgerAmount, ledgerCurrency, statementAmount } from "@/lib/supplierLedger";
-import { Icon, errorDetail, fmtDate, fmtDateTime, money, titleCase } from "./ui";
+import { Icon, currencyOrNull, errorDetail, fmtDate, fmtDateTime, moneyIn, readableAmount, titleCase } from "./ui";
 import { ModalFrame } from "./SupplierModals";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 
@@ -296,13 +296,21 @@ export function BlockedVendorDrawer({ row, detail, onClose, onStatement, onReque
   const isBlocked = Boolean(vendor?.is_blocked ?? row.is_blocked);
   const hold = Boolean(vendor?.payment_hold ?? row.payment_hold);
   const reason = vendor?.blocked_reason || vendor?.payment_hold_reason || row.blocked_reason || (isBlocked ? "Supplier is blocked for AP payments." : hold ? "Payment hold active." : "No compliance hold on record.");
-  const currency = statement.data?.currency || row.currency || vendor?.typical_currency || "USD";
+  // An unknown currency is never USD: the drawer states the currency is not returned.
+  const currency = currencyOrNull(statement.data?.currency, row.currency, vendor?.typical_currency);
+  const currencyLabel = currency ?? "Currency not returned";
   const recent = statement.data?.recent_invoices ?? [];
   const openInvoices = recent.filter((inv) => !["paid", "reconciled", "void", "cancelled", "rejected"].includes(String(inv.status || "").toLowerCase()));
   const voucherRows = openInvoices.length ? openInvoices : recent;
-  const voucherTotal = voucherRows.reduce((sum, inv) => sum + Number(inv.amount || 0), 0);
-  const displayedTotal = statement.data?.total_balance !== undefined && voucherRows.length === openInvoices.length
-    ? Number(statement.data.total_balance)
+  // Only readable amounts are totalled; a voucher with no amount never counts as zero.
+  const voucherAmounts = voucherRows
+    .map((inv) => readableAmount(inv.amount))
+    .filter((value): value is number => value !== null);
+  const voucherTotal = voucherAmounts.reduce((sum, value) => sum + value, 0);
+  const vouchersUnpriced = voucherRows.length - voucherAmounts.length;
+  const statementBalance = readableAmount(statement.data?.total_balance);
+  const displayedTotal = statementBalance !== null && voucherRows.length === openInvoices.length
+    ? statementBalance
     : voucherTotal;
   const code = `#${row.id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase()}`;
 
@@ -324,7 +332,7 @@ export function BlockedVendorDrawer({ row, detail, onClose, onStatement, onReque
           <span className="sp-label-sm text-[#5D6886] uppercase tracking-wider font-semibold">Vouchers Under Hold ({voucherRows.length})</span>
           {isBlocked || hold ? <span className="bg-[#FDF1F2] text-[#B4232F] sp-label-sm text-[11px] font-bold px-2 py-0.5 rounded-full">Disbursements Frozen</span> : null}
         </div>
-        <span className="sp-financial-md text-[#B4232F] font-bold tabular-nums">Total: {money(displayedTotal, currency)}</span>
+        <span className="sp-financial-md text-[#B4232F] font-bold tabular-nums">Total: {moneyIn(displayedTotal, currency)}{vouchersUnpriced ? ` · ${vouchersUnpriced} without a readable amount` : ""}</span>
       </div>
       {statement.isLoading ? (
         <p className="p-4 sp-body-sm text-[#5D6886]" role="status">Loading vendor statement…</p>
@@ -351,7 +359,7 @@ export function BlockedVendorDrawer({ row, detail, onClose, onStatement, onReque
                   <div className="sp-title-sm text-[13px] font-semibold text-[#151A32] font-mono">{inv.invoice_number || inv.document_id?.slice(0, 10) || "—"}</div>
                   <span className="text-[11px] text-[#5D6886] block">{inv.issue_date ? `Issued ${fmtDate(inv.issue_date)}` : "Statement line"}</span>
                 </td>
-                <td className="p-2.5 align-top text-right sp-financial-md text-[#B4232F] font-bold whitespace-nowrap tabular-nums">{money(Number(inv.amount || 0), inv.currency || currency)}</td>
+                <td className="p-2.5 align-top text-right sp-financial-md text-[#B4232F] font-bold whitespace-nowrap tabular-nums">{moneyIn(inv.amount, currencyOrNull(inv.currency, currency))}</td>
                 <td className="p-2.5 align-top">
                   <span className={`inline-flex items-center gap-1 sp-label-sm text-[11px] px-1.5 py-0.5 rounded font-medium ${String(inv.status || "").toLowerCase() === "overdue" ? "text-[#B4232F] bg-[#FDF1F2]" : "text-[#8A5A00] bg-[#FFF8E8]"}`}>
                     {titleCase(inv.status || "open")}
@@ -375,7 +383,7 @@ export function BlockedVendorDrawer({ row, detail, onClose, onStatement, onReque
       <div className="p-3 bg-white border border-[#DCE3F7] rounded-lg flex flex-col gap-2">
         <div className="flex items-center justify-between sp-body-sm">
           <div className="flex items-center gap-2"><Icon name="account_balance" size={20} className="text-[#0040DB]" /><span className="sp-title-sm text-[#151A32]">{vendor?.bank_name || "Bank details not provided"}</span></div>
-          <span className="sp-label-sm text-[#5D6886]">{[vendor?.bank_country, vendor?.typical_currency || row.currency].filter(Boolean).join(" ") || currency}</span>
+          <span className="sp-label-sm text-[#5D6886]">{[vendor?.bank_country, currencyOrNull(vendor?.typical_currency, row.currency)].filter(Boolean).join(" ") || currencyLabel}</span>
         </div>
         <div className="bg-[#F3F2FF] p-2 rounded font-mono sp-financial-md text-[13px] text-[#151A32] flex items-center justify-between gap-2">
           <span>{vendor?.bank_name ? "Bank account on file" : "No bank account on file"}</span>
@@ -478,7 +486,7 @@ export function BlockedVendorDrawer({ row, detail, onClose, onStatement, onReque
             <div className="p-4 border border-[#DCE3F7] rounded-xl bg-white space-y-2 sp-body-sm">
               <div className="flex justify-between"><span className="text-[#5D6886]">Bank institution</span><span className="text-[#151A32] font-medium">{vendor?.bank_name || "Not provided"}</span></div>
               <div className="flex justify-between"><span className="text-[#5D6886]">Bank country</span><span className="text-[#151A32] font-medium">{vendor?.bank_country || "Not provided"}</span></div>
-              <div className="flex justify-between"><span className="text-[#5D6886]">Settlement currency</span><span className="text-[#151A32] font-medium">{vendor?.typical_currency || currency}</span></div>
+              <div className="flex justify-between"><span className="text-[#5D6886]">Settlement currency</span><span className="text-[#151A32] font-medium">{currencyOrNull(vendor?.typical_currency, currency) ?? "Not returned"}</span></div>
               <div className="flex justify-between"><span className="text-[#5D6886]">Verified tax ID</span><span className="text-[#151A32] font-medium">{vendor?.is_verified ? "Recorded as verified" : "Not verified"}</span></div>
             </div>
           </>

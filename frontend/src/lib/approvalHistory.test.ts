@@ -152,3 +152,55 @@ test("mixed valid and malformed nested records: valid ones render, gaps are coun
   assert.equal(approvalHistoryGapNote(safe), "2 steps, 1 recorded event, 1 unreadable history section could not be read and are not shown.");
 });
 
+
+test("a recorded decision that cannot be read is never reported as Pending", () => {
+  // Financial correctness (Batch 3 gate): `text(step.decision)` turned a number, an object
+  // or a whitespace-only string into `null`, and the AP-processing panel rendered every
+  // `null` decision as "Pending" — a confirmed open decision for a value nobody could read.
+  for (const decision of [42, { code: "approved" }, ["approved"], true, "   "]) {
+    const safe = readApprovalHistory([
+      {
+        ...workflow(),
+        steps: [{ id: "step-1", step_name: "AP approval", approver_role: "finance_manager", decision, claimed_by: null }],
+      },
+    ]);
+    const step = safe.workflows[0].steps[0];
+    assert.equal(step.decision, null, `${JSON.stringify(decision)} is not a readable decision`);
+    assert.equal(step.decision_unreadable, true, `${JSON.stringify(decision)} must be flagged unreadable`);
+    assert.equal(safe.malformedDecisions, 1);
+    assert.equal(safe.partial, true);
+    assert.match(String(approvalHistoryGapNote(safe)), /1 recorded decision/i);
+  }
+});
+
+test("a step with no decision at all stays a genuinely open decision", () => {
+  // Only a present-but-unreadable value is flagged. An absent, null or empty decision is the
+  // real "nothing decided yet" case the surface is allowed to call Pending.
+  for (const decision of [undefined, null, ""]) {
+    const safe = readApprovalHistory([
+      {
+        ...workflow(),
+        steps: [{ id: "step-1", step_name: "AP approval", approver_role: "finance_manager", decision, claimed_by: null }],
+      },
+    ]);
+    const step = safe.workflows[0].steps[0];
+    assert.equal(step.decision_unreadable, false, `${JSON.stringify(decision)} is not a decision value`);
+    assert.equal(safe.malformedDecisions, 0);
+    assert.equal(safe.partial, false);
+    assert.equal(approvalHistoryGapNote(safe), null);
+  }
+});
+
+test("a readable decision is still rendered as itself and is not counted as a gap", () => {
+  const safe = readApprovalHistory([
+    {
+      ...workflow(),
+      steps: [{ id: "step-1", step_name: "AP approval", approver_role: "finance_manager", decision: "approved", decided_at: "2026-11-02T09:00:00Z" }],
+    },
+  ]);
+  const step = safe.workflows[0].steps[0];
+  assert.equal(step.decision, "approved");
+  assert.equal(step.decision_unreadable, false);
+  assert.equal(safe.malformedDecisions, 0);
+  assert.equal(safe.partial, false);
+});

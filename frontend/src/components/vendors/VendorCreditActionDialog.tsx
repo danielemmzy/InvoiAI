@@ -52,17 +52,21 @@ function ApplyCreditDialog({ vendorId, credit, onClose }: { vendorId: string; cr
     sort_order: "asc",
   });
   const apply = useApplyVendorCredit(vendorId);
-  const remainingAmount = Number(credit.remaining_amount);
-  const selectableInvoices = (invoices.data?.items ?? []).filter(isEligibleCreditInvoice);
+  const remainingAmount = readableAmount(credit.remaining_amount);
+  // A credit in an unknown currency cannot be matched to an invoice: the invoice list would be
+  // every currency at once and the applying amount would carry no unit. Refuse instead.
+  const creditCurrency = currencyCode(credit.currency);
+  const selectableInvoices = creditCurrency ? (invoices.data?.items ?? []).filter(isEligibleCreditInvoice) : [];
   const amount = Number(amountText);
-  const amountIsValid = Number.isFinite(amount) && amount > 0 && amount <= remainingAmount;
+  const amountIsValid =
+    remainingAmount !== null && Number.isFinite(amount) && amount > 0 && amount <= remainingAmount;
   const selectedInvoice = selectableInvoices.find((invoice) => invoice.document_id === documentId);
   const canGoBack = offset > 0;
   const canGoForward = Boolean(invoices.data && offset + invoices.data.limit < invoices.data.total);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedInvoice || !amountIsValid || apply.isPending || submitted.current) return;
+    if (!creditCurrency || !selectedInvoice || !amountIsValid || apply.isPending || submitted.current) return;
     submitted.current = true;
     apply.mutate(
       { creditId: credit.id, document_id: selectedInvoice.document_id, amount },
@@ -79,7 +83,7 @@ function ApplyCreditDialog({ vendorId, credit, onClose }: { vendorId: string; cr
             <div>
               <Dialog.Title className={styles.title}>Apply vendor credit</Dialog.Title>
               <Dialog.Description className={styles.description}>
-                {credit.credit_number || "Credit note"} • Available Balance: <strong>{formatMoney(remainingAmount, credit.currency)} {credit.currency}</strong>
+                {credit.credit_number || "Credit note"} • Available Balance: <strong>{formatAmount(remainingAmount, credit.currency)}</strong>
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -110,7 +114,7 @@ function ApplyCreditDialog({ vendorId, credit, onClose }: { vendorId: string; cr
                   <option value="">Select an invoice</option>
                   {selectableInvoices.map((invoice) => (
                     <option key={invoice.document_id} value={invoice.document_id}>
-                      {invoice.invoice_number || "Invoice"} — {formatMoney(invoice.amount, invoice.currency)} {invoice.currency} ({invoice.ap_status ? invoice.ap_status.replaceAll("_", " ") : invoice.status.replaceAll("_", " ")})
+                      {invoice.invoice_number || "Invoice"} — {formatAmount(invoice.amount, invoice.currency)} ({invoice.ap_status ? invoice.ap_status.replaceAll("_", " ") : invoice.status.replaceAll("_", " ")})
                     </option>
                   ))}
                 </select>
@@ -118,6 +122,8 @@ function ApplyCreditDialog({ vendorId, credit, onClose }: { vendorId: string; cr
             </div>
 
             {invoices.isLoading ? <p className={styles.state} role="status">Loading invoices…</p> : null}
+            {!creditCurrency ? <p className={styles.error} role="alert">This credit did not return a currency, so it cannot be applied to an invoice here.</p> : null}
+            {creditCurrency && remainingAmount === null ? <p className={styles.error} role="alert">This credit’s remaining balance could not be read, so no amount can be applied.</p> : null}
             {invoices.isError ? (
               <div className={styles.error} role="alert">
                 <span>{getErrorMessage(invoices.error, "Could not load invoices.")}</span>
@@ -147,23 +153,23 @@ function ApplyCreditDialog({ vendorId, credit, onClose }: { vendorId: string; cr
                   inputMode="decimal"
                   aria-label={`Amount to apply (${credit.currency})`}
                   min="0.01"
-                  max={Number.isFinite(remainingAmount) ? remainingAmount : undefined}
+                  max={remainingAmount !== null ? remainingAmount : undefined}
                   step="0.01"
                   required
                   value={amountText}
                   onChange={(event) => setAmountText(event.target.value)}
                 />
-                <span className={styles.currencyBadge}>{credit.currency}</span>
+                <span className={styles.currencyBadge}>{creditCurrency || "Currency not returned"}</span>
               </div>
             </label>
-            <p className={styles.maxHint}>Max applicable: {formatMoney(remainingAmount, credit.currency)}</p>
+            <p className={styles.maxHint}>Max applicable: {formatAmount(remainingAmount, credit.currency)}</p>
             <p className={styles.note}>The server checks the bill’s current balance and eligibility before applying the credit.</p>
             {apply.isError ? <p className={styles.error} role="alert">{getErrorMessage(apply.error, "Could not apply this credit.")}</p> : null}
             <footer className={styles.footer}>
               <Dialog.Close asChild>
                 <button type="button" className={styles.secondaryButton} disabled={apply.isPending}>Cancel</button>
               </Dialog.Close>
-              <button type="submit" className={styles.primaryButton} disabled={!selectedInvoice || !amountIsValid || apply.isPending || invoices.isLoading}>
+              <button type="submit" className={styles.primaryButton} disabled={!creditCurrency || !selectedInvoice || !amountIsValid || apply.isPending || invoices.isLoading}>
                 {apply.isPending ? "Applying…" : "Apply credit"}
               </button>
             </footer>
@@ -179,10 +185,12 @@ function CancelCreditDialog({ vendorId, credit, onClose }: { vendorId: string; c
   const submitted = useRef(false);
   const cancel = useCancelVendorCredit(vendorId);
   const trimmedReason = reason.trim();
+  const remaining = readableAmount(credit.remaining_amount);
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (trimmedReason.length < 3 || cancel.isPending || submitted.current) return;
+    // A cancellation voids the whole remaining balance; that amount must have been readable.
+    if (remaining === null || trimmedReason.length < 3 || cancel.isPending || submitted.current) return;
     submitted.current = true;
     cancel.mutate({ creditId: credit.id, reason: trimmedReason }, { onSuccess: onClose, onError: () => { submitted.current = false; } });
   }
@@ -196,7 +204,7 @@ function CancelCreditDialog({ vendorId, credit, onClose }: { vendorId: string; c
             <div>
               <Dialog.Title className={styles.title}>Cancel vendor credit</Dialog.Title>
               <Dialog.Description className={styles.description}>
-                {credit.credit_number || "Credit note"} • Remaining Balance: <strong>{formatMoney(Number(credit.remaining_amount), credit.currency)} {credit.currency}</strong>
+                {credit.credit_number || "Credit note"} • Remaining Balance: <strong>{remaining === null ? "amount not returned" : formatAmount(remaining, credit.currency)}</strong>
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -209,7 +217,7 @@ function CancelCreditDialog({ vendorId, credit, onClose }: { vendorId: string; c
           <form onSubmit={submit} className={styles.form}>
             <div className={styles.warningBanner} role="note">
               <span className={styles.warningIcon} aria-hidden="true">!</span>
-              <p>Cancelling this credit will void the remaining {formatMoney(Number(credit.remaining_amount), credit.currency)} {credit.currency} balance and record an audited event. This action cannot be undone.</p>
+              <p>Cancelling this credit will void the remaining {remaining === null ? "balance, which could not be read" : formatAmount(remaining, credit.currency)} balance and record an audited event. This action cannot be undone.</p>
             </div>
             <label className={styles.field}>
               <span aria-hidden="true">Cancellation Reason <span className={styles.required}>*</span></span>
@@ -221,7 +229,7 @@ function CancelCreditDialog({ vendorId, credit, onClose }: { vendorId: string; c
               <Dialog.Close asChild>
                 <button type="button" className={styles.secondaryButton} disabled={cancel.isPending}>Keep Credit</button>
               </Dialog.Close>
-              <button type="submit" className={styles.dangerButton} disabled={trimmedReason.length < 3 || cancel.isPending}>
+              <button type="submit" className={styles.dangerButton} disabled={remaining === null || trimmedReason.length < 3 || cancel.isPending}>
                 {cancel.isPending ? "Cancelling…" : "Cancel credit"}
               </button>
             </footer>
@@ -237,10 +245,30 @@ function isEligibleCreditInvoice(invoice: APInvoiceRow) {
   return !INACTIVE_CREDIT_INVOICE_STATUSES.has((invoice.ap_status ?? "").toLowerCase());
 }
 
-function formatMoney(amount: number, currency: string) {
+/** A three-letter currency the workspace returned, or "". Never a default. */
+function currencyCode(value: unknown): string {
+  return typeof value === "string" ? value.trim().toUpperCase() : "";
+}
+
+/** A readable amount, or null. A missing or malformed value is unknown, never zero. */
+function readableAmount(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = typeof value === "number" ? value : Number(String(value).trim());
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
+ * Formats an amount in the currency that was returned. An unknown currency is shown without a
+ * symbol and labelled; an unreadable amount is stated as such instead of printing NaN or 0.
+ */
+function formatAmount(amount: unknown, currency: unknown): string {
+  const value = readableAmount(amount);
+  if (value === null) return "amount not returned";
+  const code = currencyCode(currency);
+  if (!code) return `${value.toLocaleString()} (currency not returned)`;
   try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: code }).format(value);
   } catch {
-    return `${currency} ${amount.toLocaleString()}`;
+    return `${code} ${value.toLocaleString()}`;
   }
 }

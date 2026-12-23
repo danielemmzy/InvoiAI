@@ -16,7 +16,7 @@ import {
   PoStatusPill,
   ReceiptStatusPill,
 } from "./PoApprovedViews";
-import { Icon, fmtDate, money } from "./ui";
+import { Icon, fmtDate, moneyIn } from "./ui";
 
 /**
  * Mobile composition of the approved Batch 1 frames (pages 36, 38, 42).
@@ -125,7 +125,7 @@ export function PurchaseOrderMobile({
       <PoActivityCard title="Record and activity">
         <PoActivityRow
           title={order.po_number}
-          subtitle={`${vendorName} · ${money(Number(order.amount), order.currency)} ${order.currency}`}
+          subtitle={`${vendorName} · ${moneyIn(order.amount, order.currency)}`}
           trailing={<PoStatusPill label={status} tone={status === "Received" ? "success" : status === "Closed" ? "neutral" : "warning"} />}
         />
         <PoActivityRow

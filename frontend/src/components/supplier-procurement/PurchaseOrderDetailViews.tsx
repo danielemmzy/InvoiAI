@@ -4,7 +4,8 @@ import type { MatchingReceipt } from "@/api/ap";
 import type { PurchaseOrderDetail } from "@/api/purchase-orders";
 import type { ReceiptLineDraft } from "./GoodsReceiptForm";
 import { receiptUnits } from "@/lib/goodsReceipts";
-import { money } from "./ui";
+import { moneyIn } from "./ui";
+import { numberOrNull } from "@/lib/financialValues";
 
 /**
  * Purchase-order line quantities and the derived received figures.
@@ -15,44 +16,62 @@ import { money } from "./ui";
  */
 
 export interface PoMetrics {
-  amount: number;
+  /** The order amount, or null when the workspace returned no readable one (never zero). */
+  amount: number | null;
   receivedValue: number;
-  remaining: number;
-  receivedPct: number;
+  /** False when a received line had no readable unit price, so `receivedValue` is a floor. */
+  receivedPriced: boolean;
+  remaining: number | null;
+  receivedPct: number | null;
   unitsOrdered: number;
   unitsReceived: number;
-  billed: number;
+  /** The matched/billed amount, or null when it was not returned. */
+  billed: number | null;
 }
 
 export function computePoMetrics(order: PurchaseOrderDetail, lines: ReceiptLineDraft[], receipts: MatchingReceipt[]): PoMetrics {
-  const amount = Number(order.amount || 0);
+  // Financial correctness gate: `Number(x || 0)` turned a missing amount or price into 0 and
+  // understated every derived figure. Unreadable values stay null and are excluded.
+  const amount = numberOrNull(order.amount);
+  const billed = numberOrNull(order.matched_amount);
   let receivedValue = 0;
+  let receivedPriced = true;
   let unitsOrdered = 0;
   let unitsReceived = 0;
   lines.forEach((l) => {
-    unitsOrdered += l.quantityOrdered;
-    const r = Number(l.quantityReceived || 0);
+    unitsOrdered += numberOrNull(l.quantityOrdered) ?? 0;
+    const r = numberOrNull(l.quantityReceived) ?? 0;
     unitsReceived += r;
-    receivedValue += r * Number(l.unitPrice || 0);
+    const price = numberOrNull(l.unitPrice);
+    if (price === null) {
+      if (r > 0) receivedPriced = false;
+    } else {
+      receivedValue += r * price;
+    }
   });
   if (receivedValue === 0 && receipts.length) {
     // `receiptUnits` returns zero for a voided receipt: retired evidence never
     // moves a received-value figure.
     const receiptQty = receipts.reduce((sum, r) => sum + receiptUnits(r), 0);
-    const linePrice = lines.find((l) => l.unitPrice > 0)?.unitPrice ?? 0;
-    receivedValue = receiptQty * linePrice;
+    const linePrice = lines.map((l) => numberOrNull(l.unitPrice)).find((p): p is number => p !== null && p > 0) ?? null;
+    if (linePrice === null) {
+      if (receiptQty > 0) receivedPriced = false;
+    } else {
+      receivedValue = receiptQty * linePrice;
+    }
   }
-  if (receivedValue === 0 && Number(order.matched_amount || 0) > 0) receivedValue = Number(order.matched_amount);
-  const remaining = Math.max(0, amount - receivedValue);
-  const receivedPct = amount > 0 ? Math.min(100, (receivedValue / amount) * 100) : 0;
+  if (receivedValue === 0 && billed !== null && billed > 0) receivedValue = billed;
+  const remaining = amount === null || !receivedPriced ? null : Math.max(0, amount - receivedValue);
+  const receivedPct = amount === null || amount <= 0 ? null : Math.min(100, (receivedValue / amount) * 100);
   return {
     amount,
     receivedValue,
+    receivedPriced,
     remaining,
     receivedPct,
     unitsOrdered,
     unitsReceived,
-    billed: Number(order.matched_amount || 0),
+    billed,
   };
 }
 
@@ -93,7 +112,7 @@ export function PoLineItemsTable({ order, lines, title = "Order lines" }: {
                   <td className="px-3 py-3 text-right tabular-nums">{line.quantityOrdered || "—"}</td>
                   <td className={`px-3 py-3 text-right tabular-nums ${receivedTone}`}>{line.quantityReceived}</td>
                   <td className="px-3 py-3 text-right tabular-nums">{Math.max(0, remaining)}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-[#151A32]">{money(total, order.currency)}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-[#151A32]">{moneyIn(total, order.currency)}</td>
                 </tr>
               );
             })}

@@ -463,7 +463,7 @@ function ApprovalHistoryPanel({ history, loading, failed, processingPath }: { hi
         <ol>{workflow.steps.map((step) => <li key={step.id}>
           <strong>{step.step_name}</strong>
           <span>{step.approver_role ?? "Role not returned"}{step.approver_group_id ? " · group assigned" : step.approver_id ? ` · approver ${step.approver_id.slice(0, 8)}` : " · unassigned"}</span>
-          <span>{step.decision ? `${step.decision.replaceAll("_", " ")}${step.decided_at ? ` · ${dateTime(step.decided_at)}` : ""}` : step.claimed_by ? "Claimed" : "Pending"}</span>
+          <span data-approval-step-decision={step.decision ? "recorded" : step.decision_unreadable ? "unreadable" : step.claimed_by ? "claimed" : "open"}>{step.decision ? `${step.decision.replaceAll("_", " ")}${step.decided_at ? ` · ${dateTime(step.decided_at)}` : ""}` : step.decision_unreadable ? "Decision not readable" : step.claimed_by ? "Claimed" : "Pending"}</span>
           {step.comment && <p>{step.comment}</p>}
         </li>)}</ol>
         {workflow.history.length > 0 && <div className={styles.auditEvents}><h3>Recorded decision events</h3>{workflow.history.map((event) => <div key={event.id}>

@@ -1,0 +1,44 @@
+/**
+ * Financial value normalisation shared by the customer surfaces.
+ *
+ * The Batch 3 financial-correctness gate names two rules that were broken in different
+ * places in the same way:
+ *
+ *   - a missing or malformed amount must never become zero (`Number(x || 0)`, `x || 0` in an
+ *     outgoing payload);
+ *   - an unknown currency must never become USD (`code || "USD"`).
+ *
+ * Both are about *not* inventing a financial fact. This module is the one place that decides
+ * "is this a value?" — everything else keeps its own display decision.
+ */
+
+/**
+ * A finite number, or `null`.
+ *
+ * `null`, `undefined`, `""`, whitespace, non-numeric text, `NaN`, `Infinity`, booleans,
+ * objects and arrays are all "not a value". A genuine `0` (number or `"0"`) stays `0`.
+ */
+export function numberOrNull(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!/^[+-]?\d+(\.\d+)?$/.test(trimmed)) return null;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+/**
+ * The first currency code that was actually returned, upper-cased, or `null`.
+ *
+ * A blank string, whitespace, a non-string or a list with no codes yields `null` — never a
+ * default currency. Callers render the absence instead of a symbol.
+ */
+export function currencyOrNull(...codes: unknown[]): string | null {
+  for (const code of codes) {
+    const text = typeof code === "string" ? code.trim().toUpperCase() : "";
+    if (text) return text;
+  }
+  return null;
+}

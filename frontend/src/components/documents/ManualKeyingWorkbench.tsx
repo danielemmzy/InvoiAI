@@ -21,6 +21,7 @@ import { useDocumentIntelligence } from "@/hooks/useDocuments";
 import { canRenderPdfInline, useDocumentPreview } from "@/hooks/useDocumentPreview";
 import { useAppStore } from "@/store/useAppStore";
 import { MaterialIcon } from "@/components/documents/MaterialIcon";
+import { numberOrNull } from "@/lib/financialValues";
 import "@/components/documents/intake-ops.css";
 
 type Line = { description: string; quantity: string; unit_price: string; amount: string };
@@ -122,11 +123,13 @@ export default function ManualKeyingWorkbench({ documentId }: { documentId: stri
         tax_amount: merged.tax_amount === "" ? null : merged.tax_amount,
         total_amount: merged.total_amount === "" ? null : merged.total_amount,
         overrides,
+        // Financial correctness gate: a line value that was not keyed or not readable is sent
+        // as null, never as 0. A genuine "0" is sent as 0.
         lines: lineItems.map((line) => ({
           description: line.description || "",
-          quantity: line.quantity || 0,
-          unit_price: line.unit_price || 0,
-          amount: line.amount || 0,
+          quantity: numberOrNull(line.quantity),
+          unit_price: numberOrNull(line.unit_price),
+          amount: numberOrNull(line.amount),
         })),
       });
       await cache.invalidateQueries({ queryKey: ["document-intelligence", workspaceId, documentId] });

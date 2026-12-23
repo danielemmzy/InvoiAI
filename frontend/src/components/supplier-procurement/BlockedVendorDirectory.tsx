@@ -7,7 +7,7 @@ import type { VendorDetail, VendorListRow } from "@/api/ap";
 import { useAPSummary, useVendorDetail, useVendorsList } from "@/hooks/useAP";
 import { VendorDocumentRequestsDrawer } from "./VendorDrawers";
 import { AddSupplierMasterModal, BlockedVendorDrawer, StatementReconciliationModal } from "./SupplierDirectoryModals";
-import { Icon, errorDetail, money } from "./ui";
+import { Icon, currencyOrNull, errorDetail, moneyIn, readableAmount } from "./ui";
 
 type HoldFilter = "all" | "hold" | "preferred" | "pending";
 
@@ -61,8 +61,14 @@ export function BlockedVendorDirectory() {
   const preferredCount = rows.filter((row) => row.is_preferred).length;
   const verifiedCount = rows.filter((row) => Boolean(row.is_verified || row.tax_id)).length;
   const verifiedPct = rows.length ? Math.round((verifiedCount / rows.length) * 1000) / 10 : 0;
-  const atRiskTotal = holdRows.reduce((sum, row) => sum + Number(row.open_balance || 0), 0);
-  const currency = rows[0]?.currency || rows[0]?.typical_currency || summary.data?.currency || "USD";
+  // A missing balance is not a zero balance: only readable amounts are totalled, and the
+  // rest are named in the label instead of quietly shrinking the figure.
+  const atRiskAmounts = holdRows
+    .map((row) => readableAmount(row.open_balance))
+    .filter((value): value is number => value !== null);
+  const atRiskTotal = atRiskAmounts.reduce((sum, value) => sum + value, 0);
+  const atRiskUnpriced = holdRows.length - atRiskAmounts.length;
+  const currency = currencyOrNull(rows[0]?.currency, rows[0]?.typical_currency, summary.data?.currency);
   const totalVendors = summary.data?.total_vendors ?? rows.length;
 
   function closeState() {
@@ -156,7 +162,7 @@ export function BlockedVendorDirectory() {
                   <span className="sp-financial-lg text-[#B4232F] tabular-nums">{holdRows.length}</span>
                   <span className="inline-flex items-center gap-1.5 sp-label-sm text-[#B4232F] bg-[#FDF1F2] px-2 py-0.5 rounded-full font-semibold"><span className="w-2 h-2 rounded-full bg-[#B4232F]" />Active AP Block</span>
                 </div>
-                <span className="sp-body-sm text-[#B4232F] mt-1 font-medium">{money(atRiskTotal, currency)} at-risk commitments</span>
+                <span className="sp-body-sm text-[#B4232F] mt-1 font-medium">{moneyIn(atRiskTotal, currency)} at-risk commitments{atRiskUnpriced ? ` · ${atRiskUnpriced} without a readable balance` : ""}</span>
               </div>
               <div className="bg-white p-4 rounded-xl shadow-sm flex flex-col justify-between">
                 <div className="flex items-center justify-between">
@@ -274,11 +280,11 @@ export function BlockedVendorDirectory() {
                             )}
                           </td>
                           <td className={`px-4 py-2 sp-financial-md ${blocked && selected ? "text-[#B4232F] line-through opacity-70" : "text-[#5D6886]"}`}>{row.tax_id || "—"}</td>
-                          <td className="px-4 py-2 text-right sp-financial-md text-[#151A32] tabular-nums">{money(Number(row.total_spend || 0), row.currency || row.typical_currency || currency)}</td>
+                          <td className="px-4 py-2 text-right sp-financial-md text-[#151A32] tabular-nums">{moneyIn(row.total_spend, currencyOrNull(row.currency, row.typical_currency, currency))}</td>
                           <td className="px-4 py-2 text-right">
                             {blocked || row.open_balance ? (
                               <>
-                                <span className={`sp-financial-md font-bold tabular-nums ${blocked ? "text-[#B4232F]" : "text-[#8A5A00]"}`}>{money(Number(row.open_balance || 0), row.currency || row.typical_currency || currency)}</span>
+                                <span className={`sp-financial-md font-bold tabular-nums ${blocked ? "text-[#B4232F]" : "text-[#8A5A00]"}`}>{moneyIn(row.open_balance, currencyOrNull(row.currency, row.typical_currency, currency))}</span>
                                 <span className={`block sp-body-sm ${blocked ? "text-[#B4232F]/80" : "text-[#5D6886]"}`}>{row.invoice_count ?? 0} open invoice{(row.invoice_count ?? 0) === 1 ? "" : "s"}</span>
                               </>
                             ) : <span className="sp-financial-md text-[#5D6886]">—</span>}

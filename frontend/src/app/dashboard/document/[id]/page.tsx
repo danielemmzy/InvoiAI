@@ -573,7 +573,7 @@ function LegacyDocumentPage() {
           sourceUrl={sourceUrl}
           sourceMimeType={sourceMimeType}
           documentType={processing?.document_type}
-          currency={String(currency || "USD")}
+          currency={typeof currency === "string" && currency.trim() ? currency : undefined}
           onCancel={() => setEditingCapture(false)}
           onSaved={async () => { setEditingCapture(false); await intelligence.refetch(); }}
         />

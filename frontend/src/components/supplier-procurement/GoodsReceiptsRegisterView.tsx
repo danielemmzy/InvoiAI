@@ -7,7 +7,7 @@ import type { MatchingReceipt } from "@/api/ap";
 import { apApi } from "@/api/ap";
 import type { PurchaseOrderRow } from "@/api/purchase-orders";
 import { receiptUnits, receiptValue, summariseReceiptValues } from "@/lib/goodsReceipts";
-import { Icon, UNKNOWN_FIGURE, figure, fmtDate, fmtDateTime, money, titleCase } from "./ui";
+import { Icon, UNKNOWN_FIGURE, figure, fmtDate, fmtDateTime, money, moneyIn, titleCase } from "./ui";
 
 interface RegisterReceipt extends MatchingReceipt {
   poId: string;
@@ -285,7 +285,7 @@ export function GoodsReceiptsRegisterView({
                       <td className="px-4 py-3 text-[#151A32] font-medium">{receipt.vendorName}</td>
                       <td className="px-4 py-3 text-[#5D6886]">{fmtDateTime(receipt.received_at || null)}</td>
                       <td className="px-4 py-3 text-[#151A32]">{extractWarehouse(receipt.notes)}</td>
-                      <td className="px-4 py-3 text-right sp-financial-md text-[#151A32] tabular-nums">{value === null ? <span title="The workspace did not return a unit price for every line on this receipt.">Not priced</span> : value > 0 ? money(value, receipt.currency) : "—"}</td>
+                      <td className="px-4 py-3 text-right sp-financial-md text-[#151A32] tabular-nums">{value === null ? <span title="The workspace did not return a unit price for every line on this receipt.">Not priced</span> : value > 0 ? moneyIn(value, receipt.currency) : "—"}</td>
                       <td className="px-4 py-3">
                         {verified ? (
                           <span className="inline-flex items-center gap-1 sp-label-sm text-[#0F6B4A] bg-[#EFFAF4] px-2.5 py-0.5 rounded-full font-semibold"><Icon name="check_circle" size={13} />Verified</span>
@@ -341,7 +341,7 @@ export function GoodsReceiptsRegisterView({
                         <tr key={line.id}>
                           <td className="px-3 py-2.5"><div className="font-medium text-[#151A32]">{line.description || "Unlabeled line"}</div><div className="sp-label-sm text-[#5D6886]">{line.sku || "No SKU"}</div></td>
                           <td className="px-3 py-2.5 text-right sp-financial-md tabular-nums">{line.quantity_received}</td>
-                          <td className="px-3 py-2.5 text-right sp-financial-md tabular-nums">{line.unit_price === null || line.unit_price === undefined || line.unit_price === "" ? "Not priced" : money(Number(line.unit_price), selected.currency)}</td>
+                          <td className="px-3 py-2.5 text-right sp-financial-md tabular-nums">{line.unit_price === null || line.unit_price === undefined || line.unit_price === "" ? "Not priced" : moneyIn(line.unit_price, selected.currency)}</td>
                         </tr>
                       ))}
                       {!selected.lines?.length && <tr><td colSpan={3} className="px-3 py-5 text-center sp-body-sm text-[#5D6886]">No lines returned for this receipt.</td></tr>}
@@ -349,7 +349,7 @@ export function GoodsReceiptsRegisterView({
                   </table>
                 </div>
               </div>
-              <p className="sp-body-sm text-[#5D6886]">Total received units: {receiptUnits(selected)} · Total value: {(() => { const v = receiptValue(selected); return v === null ? "Not priced by the workspace" : v > 0 ? money(v, selected.currency) : "—"; })()}</p>
+              <p className="sp-body-sm text-[#5D6886]">Total received units: {receiptUnits(selected)} · Total value: {(() => { const v = receiptValue(selected); return v === null ? "Not priced by the workspace" : v > 0 ? moneyIn(v, selected.currency) : "—"; })()}</p>
             </div>
             <div className="px-6 py-4 border-t border-[#DCE3F7] flex items-center justify-between gap-2">
               <button type="button" onClick={() => setSelected(null)} className="min-h-[42px] px-4 rounded-lg border border-[#DCE3F7] bg-white sp-label-md text-[#151A32]">Close</button>
