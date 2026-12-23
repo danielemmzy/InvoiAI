@@ -4,13 +4,13 @@
   "state": "Email verification — expired code",
   "route": "/verify-email?email=elena.vance%40acmecorp.com",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-22T21:16:09.031Z",
+  "generated_at": "2026-12-23T10:51:24.043Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "07dc82ce1ba84e219d69add1e5d4058e",
@@ -20,9 +20,9 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-verify-expired-code/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "9903246a379ea0d7f4f2a11ab20592ae58536baf0ee2b88ae69f2f6a1ef4314a",
+  "application_capture_sha256": "32dffb82573d48b1e6d5fae2a65361ffeb262091b57f41dfc20497d036d5cfe3",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -69,14 +69,14 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 4779326,
+    "identical_pixel_count": 4779328,
     "identical_percentage": 91.158,
-    "differing_pixel_count": 463554,
+    "differing_pixel_count": 463552,
     "differing_percentage": 8.842,
     "mean_absolute_channel_difference": 3.222,
-    "pixels_over_threshold_8": 295163,
-    "pixels_over_threshold_16": 281309,
-    "pixels_over_threshold_32": 127700,
+    "pixels_over_threshold_8": 295162,
+    "pixels_over_threshold_16": 281305,
+    "pixels_over_threshold_32": 127688,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [

@@ -1,16 +1,16 @@
 {
   "slug": "reports-insights",
   "family": "AP Reports",
-  "state": "AP insights",
+  "state": "AP insights — ready state (no approved ready-state reference; compared to the loading export)",
   "route": "/dashboard/insights",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:24:24.453Z",
+  "generated_at": "2026-12-23T10:43:29.986Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "8d1daa52c6d046a1b51e16851bbabab4",
@@ -20,10 +20,10 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/reports-insights/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "00b7c710bf6d812516d308ac320c1f77f3e7ded3a2eb645c967fa01d85a9f4af",
+  "application_capture_sha256": "b0df6ee4b1403a0e1ed18db3ff2c685f3ddbd239c86bcd0abfc6f64376c085e6",
   "capture": {
-    "base": "http://127.0.0.1:3172",
-    "viewport_css": "1280x1200",
+    "base": "http://127.0.0.1:3167",
+    "viewport_css": "1280x1052",
     "device_scale_factor": 2,
     "locale": "en-GB",
     "timezone": "Europe/London",
@@ -37,7 +37,7 @@
     },
     "application_image_dimensions": {
       "width": 2560,
-      "height": 2400
+      "height": 2104
     }
   },
   "reference_render_diagnostic": {
@@ -50,35 +50,35 @@
     "html_render": {
       "file": "8d1daa52c6d046a1b51e16851bbabab4.html",
       "width": 2560,
-      "height": 2400
+      "height": 2104
     },
-    "mean_absolute_channel_difference": 0.591,
-    "differ_percentage": 13.551
+    "mean_absolute_channel_difference": 0.607,
+    "differ_percentage": 13.489
   },
   "metrics": {
     "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",
     "identity_requirement": "100% identical decoded pixels, zero differing pixels, zero unmatched pixels",
     "exact_identity_met": false,
-    "comparable": false,
+    "comparable": true,
     "reference_width": 2560,
     "reference_height": 2104,
     "application_width": 2560,
-    "application_height": 2400,
+    "application_height": 2104,
     "dimension_mismatch": {
       "width": false,
-      "height": true
+      "height": false
     },
     "compared_pixel_count": 5386240,
-    "identical_pixel_count": 2408411,
-    "identical_percentage": 44.714,
-    "differing_pixel_count": 2977829,
-    "differing_percentage": 55.286,
-    "mean_absolute_channel_difference": 46.998,
-    "pixels_over_threshold_8": 1995060,
-    "pixels_over_threshold_16": 1495552,
-    "pixels_over_threshold_32": 1298093,
+    "identical_pixel_count": 2408457,
+    "identical_percentage": 44.715,
+    "differing_pixel_count": 2977783,
+    "differing_percentage": 55.285,
+    "mean_absolute_channel_difference": 46.916,
+    "pixels_over_threshold_8": 1995002,
+    "pixels_over_threshold_16": 1495481,
+    "pixels_over_threshold_32": 1298000,
     "unmatched_reference_pixels": 0,
-    "unmatched_application_pixels": 757760,
+    "unmatched_application_pixels": 0,
     "worst_bands": [
       {
         "y_from": 175,
@@ -122,9 +122,9 @@
   "page": {
     "url": "/dashboard/insights",
     "doc_width": 1280,
-    "doc_height": 1312,
+    "doc_height": 1269,
     "viewport_width": 1280,
-    "viewport_height": 1200,
+    "viewport_height": 1052,
     "has_horizontal_overflow": false,
     "heading": "AP Insights",
     "shell_count": 1,

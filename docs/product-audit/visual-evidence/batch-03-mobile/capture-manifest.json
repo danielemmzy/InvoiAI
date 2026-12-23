@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-22T21:27:09.235Z",
-  "source_sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-  "build_id": "Kw9JPABtNDEjLNCCjmxp_",
-  "base": "http://127.0.0.1:3172",
+  "generated_at": "2026-12-23T10:54:48.105Z",
+  "source_sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+  "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz",
+  "base": "http://127.0.0.1:3167",
   "viewport": "390x844",
   "dpr": 2,
   "note": "Structural captures only. No approved mobile frames exist for these families, so no pixel conformance is claimed or measurable.",

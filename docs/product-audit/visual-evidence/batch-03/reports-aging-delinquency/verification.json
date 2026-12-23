@@ -4,13 +4,13 @@
   "state": "Delinquency risk & overdue stratification deep-dive",
   "route": "/dashboard/ap/aging",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:25:06.562Z",
+  "generated_at": "2026-12-23T10:42:55.622Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "c65d9856db39405da64ea04e3846ac79",
@@ -20,9 +20,9 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/reports-aging-delinquency/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "8041dd540845a1b98cb73eacfb53b99e4a070870e278638663039f60896a2671",
+  "application_capture_sha256": "f7b3b25e548a72e3c7c7727d42ae635ee0ab736b990f3e737fc9bfb21fd9dd1f",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x2088",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -74,9 +74,9 @@
     "differing_pixel_count": 8243784,
     "differing_percentage": 77.113,
     "mean_absolute_channel_difference": 49.546,
-    "pixels_over_threshold_8": 3475037,
-    "pixels_over_threshold_16": 3014443,
-    "pixels_over_threshold_32": 2623055,
+    "pixels_over_threshold_8": 3475048,
+    "pixels_over_threshold_16": 3014451,
+    "pixels_over_threshold_32": 2623058,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [

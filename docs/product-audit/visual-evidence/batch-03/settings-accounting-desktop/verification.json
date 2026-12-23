@@ -4,13 +4,13 @@
   "state": "General settings — chart of accounts",
   "route": "/dashboard/settings/accounting",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:19:46.167Z",
+  "generated_at": "2026-12-23T10:45:18.889Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "291d30c7ec0d40c1b99ea7fa32ef895a",
@@ -22,7 +22,7 @@
   },
   "application_capture_sha256": "109e2cb6f5898e93068e5d6f90ba7668dc6c9fd60eda5ca9841f94f3b00a22ed",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",

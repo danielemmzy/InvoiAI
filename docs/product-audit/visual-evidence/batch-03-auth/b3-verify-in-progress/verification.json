@@ -4,13 +4,13 @@
   "state": "Email verification — verification in progress",
   "route": "/verify-email?email=elena.vance%40acmecorp.com",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-22T21:15:58.592Z",
+  "generated_at": "2026-12-23T10:51:47.341Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "a28548d321354da0bc1ac6780856e430",
@@ -20,9 +20,9 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-verify-in-progress/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "c05b4593f94510572f69840520e332fcd92ea5ebe0d01541e5325c390285924f",
+  "application_capture_sha256": "a2eb24feb87d22dc59314b2aa66e4949828b326d30c4e77b9d529a717c58da50",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -52,7 +52,7 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 0.334,
+    "mean_absolute_channel_difference": 0.333,
     "differ_percentage": 1.817
   },
   "metrics": {
@@ -73,10 +73,10 @@
     "identical_percentage": 92.891,
     "differing_pixel_count": 372740,
     "differing_percentage": 7.109,
-    "mean_absolute_channel_difference": 3.141,
+    "mean_absolute_channel_difference": 3.14,
     "pixels_over_threshold_8": 254897,
-    "pixels_over_threshold_16": 193044,
-    "pixels_over_threshold_32": 133066,
+    "pixels_over_threshold_16": 192980,
+    "pixels_over_threshold_32": 133006,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
@@ -88,7 +88,7 @@
       {
         "y_from": 1026,
         "y_to": 1197,
-        "mean_max_channel_difference": 7.83
+        "mean_max_channel_difference": 7.82
       },
       {
         "y_from": 855,

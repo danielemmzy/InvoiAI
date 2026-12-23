@@ -1,0 +1,27 @@
+=== npx tsc --noEmit
+TSC_EXIT:0
+
+=== npx eslint .
+
+✖ 46 problems (0 errors, 46 warnings)
+
+ESLINT_EXIT:0
+
+=== npm test
+  duration_ms: 0.464585
+  type: 'test'
+  ...
+1..278
+# tests 278
+# suites 0
+# pass 278
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3582.254827
+
+=== build id
+Rjw2LSGuWVrpKt3RZ5Sgz
+=== playwright
+Total: 246 tests in 31 files

@@ -4,13 +4,13 @@
   "state": "Email verification — successful",
   "route": "/verify-email?email=elena.vance%40acmecorp.com",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-22T21:16:41.644Z",
+  "generated_at": "2026-12-23T10:52:43.926Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "083a96a1bd014f6f9251574d014f2168",
@@ -22,7 +22,7 @@
   },
   "application_capture_sha256": "952d823a099224babf7534ec4b938b59c17a4c054a40dd6560825dae11b9dbf8",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",

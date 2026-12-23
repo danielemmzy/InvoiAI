@@ -4,13 +4,13 @@
   "state": "Sync in progress and live logs",
   "route": "/integrations",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:23:58.964Z",
+  "generated_at": "2026-12-23T10:42:28.948Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "f751d97c776241e2b76b916134090026",
@@ -22,7 +22,7 @@
   },
   "application_capture_sha256": "5dfb498458c063129c451ac3665ab098c6c184750fe9c6e4eec2ed92976d9516",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1260",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -52,8 +52,8 @@
       "width": 2560,
       "height": 2520
     },
-    "mean_absolute_channel_difference": 9.155,
-    "differ_percentage": 31.952
+    "mean_absolute_channel_difference": 9.182,
+    "differ_percentage": 31.944
   },
   "metrics": {
     "scope": "full viewport frame; application pixels compared one-to-one against the exported native reference PNG at native dimensions. Neither image is resized, stretched, cropped, masked or interpolated; there is no tolerance band and no perceptual metric is used for the identity result",

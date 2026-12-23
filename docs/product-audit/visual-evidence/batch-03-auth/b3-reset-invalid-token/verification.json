@@ -4,13 +4,13 @@
   "state": "Password reset — invalid token",
   "route": "/reset-password",
   "batch": "batch-03-auth",
-  "generated_at": "2026-12-22T21:15:25.109Z",
+  "generated_at": "2026-12-23T10:49:29.531Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "a68834fda35c4ba588255e7e4db42cf7",
@@ -20,9 +20,9 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03-auth/b3-reset-invalid-token/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "943bac27fb4f207adebd0fbfb449b70460b236b73edfe36b57e06fce022dd72c",
+  "application_capture_sha256": "ccaa30ed05041085deaa03dc449e9a38ca0a3a94e4a1dc0ffcbf00abaead4027",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -69,14 +69,14 @@
       "height": false
     },
     "compared_pixel_count": 5242880,
-    "identical_pixel_count": 5157797,
+    "identical_pixel_count": 5157801,
     "identical_percentage": 98.377,
-    "differing_pixel_count": 85083,
+    "differing_pixel_count": 85079,
     "differing_percentage": 1.623,
     "mean_absolute_channel_difference": 1.065,
-    "pixels_over_threshold_8": 65209,
-    "pixels_over_threshold_16": 56402,
-    "pixels_over_threshold_32": 49166,
+    "pixels_over_threshold_8": 65208,
+    "pixels_over_threshold_16": 56391,
+    "pixels_over_threshold_32": 49171,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [

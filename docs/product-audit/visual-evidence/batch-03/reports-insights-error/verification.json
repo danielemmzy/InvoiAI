@@ -4,13 +4,13 @@
   "state": "AP insights — load failure & retry",
   "route": "/dashboard/insights",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:26:32.236Z",
+  "generated_at": "2026-12-23T10:43:52.627Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "b558f0b05c23425888fdcca279f3ede2",
@@ -22,7 +22,7 @@
   },
   "application_capture_sha256": "b7452b7fad68282d553f055ae864b709c96cc3c6c5585dba11daf4005b582c18",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",

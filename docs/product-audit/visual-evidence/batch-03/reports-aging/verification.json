@@ -4,13 +4,13 @@
   "state": "AP reports & aging insights",
   "route": "/dashboard/ap/aging",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:24:13.857Z",
+  "generated_at": "2026-12-23T10:42:41.706Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "ac91982621e9406398fd80842be7feb3",
@@ -20,9 +20,9 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/reports-aging/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "d3d6234379cb56b424de68a9fb5fe5919ad0b7d8ed3c261654085cfd83ed1310",
+  "application_capture_sha256": "a3ed65d017dfdc83026672021781d0e3a749afd4685b99d228797572892e255c",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1951",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -74,9 +74,9 @@
     "differing_pixel_count": 6529486,
     "differing_percentage": 65.366,
     "mean_absolute_channel_difference": 52.534,
-    "pixels_over_threshold_8": 4446456,
-    "pixels_over_threshold_16": 3089283,
-    "pixels_over_threshold_32": 2647592,
+    "pixels_over_threshold_8": 4446476,
+    "pixels_over_threshold_16": 3089301,
+    "pixels_over_threshold_32": 2647609,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [

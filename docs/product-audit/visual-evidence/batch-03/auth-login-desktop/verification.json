@@ -4,13 +4,13 @@
   "state": "Login — split brand view",
   "route": "/login",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:18:10.771Z",
+  "generated_at": "2026-12-23T10:39:38.330Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "52fe220c75d343ff92c66ab19d13d952",
@@ -22,7 +22,7 @@
   },
   "application_capture_sha256": "10852ef6c68ddf1797b32d3ea0a248d3929d2c0c4174128ec71ece6f6f590e34",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -52,7 +52,7 @@
       "width": 2560,
       "height": 2048
     },
-    "mean_absolute_channel_difference": 0.128,
+    "mean_absolute_channel_difference": 0.13,
     "differ_percentage": 0.601
   },
   "metrics": {

@@ -4,13 +4,13 @@
   "state": "General settings — team & access summary",
   "route": "/dashboard/settings/organization?section=team",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:19:36.835Z",
+  "generated_at": "2026-12-23T10:45:59.177Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "9cf189f4c0ab41b39d08da1cfaa32fec",
@@ -22,7 +22,7 @@
   },
   "application_capture_sha256": "ba18bf52d7d6b30b027951dff821add795c8223e0926357df1f3bc9b13484b4f",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",

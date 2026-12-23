@@ -147,3 +147,9 @@ PostHog and Admin PostHog are out of scope and unchanged.
 | B1-NATIVE-01 | Exact pixel authority | all Batch 2 frames | **BLOCKED** — no owner-approved native PNGs |
 | B2-CONTRACT-01 | Contract | Workspace overview monthly intake | **BLOCKED** — point-in-time summary only |
 | B1-TEST-01 | Verification | authenticated journeys | **BLOCKED** — no authorised staging |
+
+## Batch 4 closure update (`a0c55e3`)
+
+| Gap id | Area | Screen | Route | Classification | Status / smallest action |
+|---|---|---|---|---|---|
+| B4-VIS-04 | AP Reports | AP Insights — ready state | `/dashboard/insights` | **A** (no approved design) + **F** (the loading export was paired with the ready state) | **Owner dependency — Product Owner.** `stitch-manifest.json` holds only loading (`8d1daa52…`), empty (`7ffb2d1f…`), load failure (`b558f0b0…`) and mobile (`3c074485…`) exports; there is no approved desktop ready-state frame. The frame-geometry defect behind the 2560×2400 vs 2560×2104 dimension mismatch is fixed in `a0c55e3` (capture at the export's own CSS height 1280×1052, matching `reports-insights-loading`); `reports-insights` is now dimension-comparable (44.715 %, 0 unmatched px) and classified a state/reference gap, not an implementation defect. Supply the ready-state desktop frame. |

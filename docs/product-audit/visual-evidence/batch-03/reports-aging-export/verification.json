@@ -4,13 +4,13 @@
   "state": "Export aging report & audit snapshot dialog",
   "route": "/dashboard/ap/aging",
   "batch": "batch-03",
-  "generated_at": "2026-12-22T21:24:50.156Z",
+  "generated_at": "2026-12-23T10:43:09.742Z",
   "harness_version": "frame-compare/3 — native PNG target, no tolerance, full-height capture",
   "source_identity": {
-    "sha": "b43cbf62537474619d1c9087e6a99679ce43cb5e",
-    "branch": "feat/batch3-freepi1-auth-account",
+    "sha": "a0c55e3b4daa4c5bca5b8d00dbd171470dc4bcde",
+    "branch": "feat/batch4-freepi1-closure",
     "dirty": false,
-    "build_id": "Kw9JPABtNDEjLNCCjmxp_"
+    "build_id": "Rjw2LSGuWVrpKt3RZ5Sgz"
   },
   "reference": {
     "screen_id": "8e839bd93e744e3cb5eb1c87566defb9",
@@ -20,9 +20,9 @@
     "image_copied_unchanged_to": "docs/product-audit/visual-evidence/batch-03/reports-aging-export/01-native-reference.png",
     "measured_against": "the exported native PNG, decoded and compared one-to-one"
   },
-  "application_capture_sha256": "17ca7e1daf6f954235261f86411d7f2d68f831a5dab397db91543ea8ef11741e",
+  "application_capture_sha256": "66cac65275569d1adc0089b9c7259c0dc72d565f08835322ea62e04dd2da5bd2",
   "capture": {
-    "base": "http://127.0.0.1:3172",
+    "base": "http://127.0.0.1:3167",
     "viewport_css": "1280x1024",
     "device_scale_factor": 2,
     "locale": "en-GB",
@@ -73,10 +73,10 @@
     "identical_percentage": 13.558,
     "differing_pixel_count": 4532073,
     "differing_percentage": 86.442,
-    "mean_absolute_channel_difference": 48.457,
+    "mean_absolute_channel_difference": 48.458,
     "pixels_over_threshold_8": 4267392,
-    "pixels_over_threshold_16": 3055833,
-    "pixels_over_threshold_32": 1998413,
+    "pixels_over_threshold_16": 3055843,
+    "pixels_over_threshold_32": 1998432,
     "unmatched_reference_pixels": 0,
     "unmatched_application_pixels": 0,
     "worst_bands": [
