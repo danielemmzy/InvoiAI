@@ -7,7 +7,7 @@
 | --- | --- |
 | Branch | `feat/batch3-procurement-docs-freepi2` |
 | Worktree | `/tmp/freepi2-batch3` |
-| **Published remote SHA** | **`PUBLISHED_SHA`** on `origin/feat/batch3-procurement-docs-freepi2` (Final Closure Protocol: evidence + matrix + handoff bound to `88cb6eb4` / build `Svas7Bpl-PNw3tXnQDqi5`) |
+| **Published remote SHA** | **`f4b646fad9d57aa468cd961b10e556e52e7b5bd3`** on `origin/feat/batch3-procurement-docs-freepi2` (Final Closure Protocol: evidence + matrix + handoff bound to `88cb6eb4` / build `Svas7Bpl-PNw3tXnQDqi5`) |
 | Base (Batch 2 successor) | implementation `7dab8bd`, published `5634128` |
 | Batch 3 predecessor | `58bc6ab` (already merged into FreePi 1's Batch 4 closure as an intermediate candidate — superseded by this one) |
 | **Implementation SHA (application source)** | **`779b107f804ebee1ac5c9e6e3654101a4dda85b0`** (Final Closure Protocol corrections; `tsc`/`lint`/`unit`/`build`/Playwright measured here) |
