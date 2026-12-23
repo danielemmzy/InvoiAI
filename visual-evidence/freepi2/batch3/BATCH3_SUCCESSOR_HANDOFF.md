@@ -7,10 +7,12 @@
 | --- | --- |
 | Branch | `feat/batch3-procurement-docs-freepi2` |
 | Worktree | `/tmp/freepi2-batch3` |
+| **Published remote SHA** | **PUBLISHED_SHA** on `origin/feat/batch3-procurement-docs-freepi2` |
 | Base (Batch 2 successor) | implementation `7dab8bd`, published `5634128` |
 | Batch 3 predecessor | `58bc6ab` (already merged into FreePi 1's Batch 4 closure as an intermediate candidate — superseded by this one) |
-| **Implementation SHA** | **`56f05b7`** (`1524384` = financial corrections + evidence runner; `56f05b7` = evidence runner fixture fixes) |
-| **Production build identity** | **`MmbXUWvPPk2fZ9Vkw9dc6`** (on-disk `.next/BUILD_ID`, proven present in the HTML the server rendered — see §3) |
+| **Implementation SHA (application source)** | **`15243849edf725b77074e4123bcf0ea502714aa8`** (financial corrections; `tsc`/`lint`/`unit`/`build`/Playwright measured here) |
+| **Implementation SHA (evidence-bound successor)** | **`8a27cc7bcedee2333bf20da70c1ac89d9f43e0d6`** (`56f05b7`, `8a27cc7` change evidence scripts/docs only — no app or test source; the manifest names this SHA and records `worktree_dirty_at_capture: false`) |
+| **Production build identity** | **`MmbXUWvPPk2fZ9Vkw9dc6`** (on-disk `.next/BUILD_ID`, proven served: `/_next/static/<id>/_buildManifest.js` → 200 and the rendered HTML carries the id) |
 | Shared shell | FreePi 1 `8a01b14` — untouched; no shell, layout, token, provider, permission or API-client file changed |
 | Backend | no backend file changed (D1/D7/D9 untouched) |
 | Contract version | unchanged |
@@ -81,12 +83,13 @@ states are re-bound to this build in the Batch 3 set as well.
 | Unit tests | `cd frontend && npm test` | **207/207** (`58bc6ab`: 192; +15) |
 | Production build | `cd frontend && rm -rf .next && npm run build` | exit 0 · `BUILD_ID MmbXUWvPPk2fZ9Vkw9dc6` |
 | Playwright main lane (production build) | `PW_BASE_URL=http://127.0.0.1:3131 npx playwright test --trace=off --workers=1` | **214/214** |
-| RED evidence | `bash visual-evidence/freepi2/batch3/successor-red-evidence.sh` | reproduces every predecessor defect |
-| Evidence frames | `node visual-evidence/freepi2/batch3/capture-batch3-evidence.mjs 3131` | **FRAMES_SUMMARY** |
-| Screen matrix | `node visual-evidence/freepi2/batch3/build-matrix.mjs` | 96 rows reconciled; `SCREEN_MATRIX_SUMMARY` |
+| RED evidence | `bash visual-evidence/freepi2/batch3/successor-red-evidence.sh` | 9 RED lines — reproduces every predecessor defect |
+| Evidence frames | `node visual-evidence/freepi2/batch3/capture-batch3-evidence.mjs 3131` | **88/88 confirmed, 0 failed** — 32 route · 38 state · 18 dialogs; 52 desktop / 36 mobile; `worktree_dirty_at_capture: false` |
+| Screen matrix | `node visual-evidence/freepi2/batch3/build-matrix.mjs` | 96 rows: **91 implemented and verified (fixture-backed)**, 5 shared boundary (FreePi 1 queue); 0 rows with an evidence gap |
 
-The Playwright lane was run against the production build of the final implementation source; the
-only commits after it changed evidence scripts and documentation.
+The Playwright lane was run against the production build of `1524384` (BUILD_ID
+`MmbXUWvPPk2fZ9Vkw9dc6`); every later commit changed only evidence scripts and documentation.
+The frame manifest is bound to `8a27cc7b…`, which contains the same application source.
 
 ---
 
@@ -94,9 +97,29 @@ only commits after it changed evidence scripts and documentation.
 
 Root: **`visual-evidence/freepi2/batch3/evidence/`**
 
-- `manifest.json` — the full binding for every frame (schema `freepi2-batch3-evidence/1`).
+- `manifest.json` — the full binding for every frame (schema `freepi2-batch3-evidence/1`):
+  `implementation_sha 8a27cc7b…`, `worktree_dirty_at_capture false`, `production_build_id
+  MmbXUWvPPk2fZ9Vkw9dc6`, `served_build_id_verified true`, fixture SHA-256, jobs-module SHA-256,
+  capture-script SHA-256, node/OS/Chromium, locale/timezone/reduced-motion, `frame_count 88`,
+  `failed_count 0`; each frame carries route, fixture, reference ids, viewport, DPR, `state_confirmed`,
+  `normal_state_leaked`, canonical-shell/rail/header, `overflow_px` (0 on every frame), `sha256`,
+  `bytes` and, for the preview frames, what the preview area actually holds.
 - `frames/<group>-<slug>.png` — **tracked** PNGs (`git ls-files` lists them), 1440×900 @2× desktop
-  and 390×844 @2× mobile.
+  and 390×844 @2× mobile. 52 desktop + 36 mobile.
+
+**Four frame pairs legitimately share a hash** and are not defects: the statement modal opens on
+`?state=statement` (route frame = modal frame); the record-receipt modal is the `?state=form` route
+expression (URL-state frame = action frame); and at 1440 px the document workbench / manual-keying
+preview is already on the route (the desktop preview frame = route frame — the mobile sheet frames
+differ). The loading and failure PO-detail frames now have distinct hashes (`e810b5538602` vs
+`ac463bd89e81`).
+
+**Document preview:** the frames show the app's existing viewer path — the authorised source is read
+through the signed document-file route and handed to the viewer as a blob the app owns
+(`url_scheme: blob`, `is_data_uri_placeholder: false`). Headless Chromium has no inline PDF viewer, so
+the app offers its supported fallback ("Open invoice PDF") rather than a blank frame. No decorative
+placeholder is substituted and no signed-document authorisation is bypassed (`document-preview.spec.ts`
+asserts the request path and the per-document bytes).
 
 Because the frames are tracked, each one is independently fetchable from the published branch, e.g.
 
@@ -155,6 +178,51 @@ The reconciliation of every approved reference row to its frame(s) and spec(s) i
    what the preview frame shows.
 
 ---
+
+## 4.1 Changed-file register (`58bc6ab..1524384`, application source + tests)
+
+| Status | File |
+| --- | --- |
+| A | `frontend/src/lib/financialValues.ts` (new: `numberOrNull`, `currencyOrNull`) |
+| A | `frontend/src/lib/financialValues.test.ts` (new, 5 cases) |
+| M | `frontend/src/lib/approvalHistory.ts` (+ `decision_unreadable`, `malformedDecisions`) |
+| M | `frontend/src/lib/approvalHistory.test.ts` (+3 cases) |
+| M | `frontend/src/lib/batchHandoff.ts` (empty-string payload is corrupt) |
+| M | `frontend/src/lib/batchHandoff.test.ts` (+2 cases) |
+| M | `frontend/src/lib/purchaseOrderTotals.ts` (`currency: null`, `unpricedRows`, `unknownCurrencyRows`, `matchedIncomplete`, `incomplete`, `poCompletenessLabel`) |
+| M | `frontend/src/lib/purchaseOrderTotals.test.ts` (+5 cases) |
+| M | `frontend/src/app/dashboard/document/[id]/ap-processing/page.tsx` ("Decision not readable") |
+| M | `frontend/src/app/dashboard/document/[id]/page.tsx` (currency prop no longer defaults to USD) |
+| M | `frontend/src/components/documents/DocumentCaptureEditor.tsx` (outgoing line values `null`, never 0) |
+| M | `frontend/src/components/documents/ManualKeyingWorkbench.tsx` (outgoing line values `null`, never 0) |
+| M | `frontend/src/components/documents/DocumentHistoryRow.tsx` (unknown currency not USD) |
+| M | `frontend/src/components/documents/DocumentWorkbench.tsx` (display fallback without `undefined`) |
+| M | `frontend/src/components/supplier-procurement/ui.tsx` (`moneyIn`, `currencyOrNull`, `readableAmount`) |
+| M | `frontend/src/components/supplier-procurement/PurchaseOrderHubPage.tsx` |
+| M | `frontend/src/components/supplier-procurement/PurchaseOrderDetailPage.tsx` |
+| M | `frontend/src/components/supplier-procurement/PurchaseOrderDetailViews.tsx` |
+| M | `frontend/src/components/supplier-procurement/PurchaseOrderMobile.tsx` |
+| M | `frontend/src/components/supplier-procurement/GoodsReceiptForm.tsx` |
+| M | `frontend/src/components/supplier-procurement/GoodsReceiptsRegisterView.tsx` |
+| M | `frontend/src/components/supplier-procurement/LinkedInvoicesCard.tsx` |
+| M | `frontend/src/components/supplier-procurement/SupplierDirectoryPage.tsx` |
+| M | `frontend/src/components/supplier-procurement/SupplierDirectoryModals.tsx` |
+| M | `frontend/src/components/supplier-procurement/SupplierProfilePage.tsx` |
+| M | `frontend/src/components/supplier-procurement/SupplierProfileSections.tsx` |
+| M | `frontend/src/components/supplier-procurement/SupplierProfileMobile.tsx` |
+| M | `frontend/src/components/supplier-procurement/BlockedVendorDirectory.tsx` |
+| M | `frontend/src/components/supplier-procurement/VendorDrawers.tsx` |
+| M | `frontend/src/components/vendors/VendorCreditActionDialog.tsx` |
+| M | `frontend/tests/e2e/upload-to-approval.spec.ts` (unreadable decision assertions) |
+| M | `frontend/package.json` (test list + `financialValues.test.ts`) |
+| A | `visual-evidence/freepi2/batch3/capture-batch3-evidence.mjs` |
+| A | `visual-evidence/freepi2/batch3/capture-batch3-jobs.mjs` |
+| A | `visual-evidence/freepi2/batch3/build-matrix.mjs` |
+| A | `visual-evidence/freepi2/batch3/successor-red-evidence.sh` |
+| A | `visual-evidence/freepi2/batch3/evidence/frames/*.png` (88 frames, tracked) + `evidence/manifest.json` |
+| M | `visual-evidence/freepi2/batch3/{screen-matrix.md,README.md,BATCH3_HANDOFF.md}` · `registers/*` · `docs/product-audit/SHARED_FRONTEND_OWNERSHIP_REGISTER.md` · `CONTINUATION_CHECKPOINT.md` |
+
+No backend file, no shared shell/token/provider/permission/API-client file changed.
 
 ## 5. Classification
 

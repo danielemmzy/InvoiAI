@@ -1,216 +1,320 @@
-# Batch 3 — approved reference screen matrix (FreePi 2 ownership)
+# FreePi 2 — reconciled reference screen and interaction-state matrix (Batch 3 successor)
 
-Generated from `docs/product-audit/visual-evidence/stitch-manifest.json` (280 objects,
-38 canonical titles). Title text and ids are the manifest's own.
+Generated from `visual-evidence/freepi2/batch3/evidence/manifest.json` (implementation `8a27cc7bcede`, build `MmbXUWvPPk2fZ9Vkw9dc6`, 88 bound frames, 0 failed), the 96 approved reference rows of the Batch 3 matrix, and the Playwright suite. Rebuild with `node visual-evidence/freepi2/batch3/build-matrix.mjs`.
 
-**Status vocabulary** (per the Batch 3 brief):
-- `implemented` — the approved state exists in the route named; fixture-verified by a Playwright case.
-- `implemented · evidence pending` — exists, but the frame is not yet captured in this batch.
-- `blocked: native export` / `blocked: missing design` / `blocked: unsupported contract` — see registers.
+## Categories (the closure vocabulary)
 
-**Common blocker for every row:** the owner-approved native PNG set (D2) is not
-available for this release, so exact native pixel comparison is BLOCKED for all
-frames; structural conformance (D3) is pending independent verification. Nothing in
-this matrix claims pixel identity.
+| Category | Meaning | Rows |
+| --- | --- | ---: |
+| 1 · Implemented and verified (fixture-backed) | Code exists in the named route; a bound frame and/or a named Playwright case proves the state in the fixture harness. | 91 |
+| Shared boundary — owned elsewhere / document exceptions only | Route shared with FreePi 1's queue; FreePi 2 owns the document-exception parts only. | 5 |
 
-| Reference title | Owner | Route | Status | Reference id |
-| --- | --- | --- | --- | --- |
-| 03_Document_Intelligence_Correction — Correction Save Failed | FreePi 2 | `/dashboard/document/[id]` | implemented | `69ddf201` |
-| 03_Document_Intelligence_Correction — Correction Save Successful | FreePi 2 | `/dashboard/document/[id]` | implemented | `4cc5551b` |
-| 03_Document_Intelligence_Correction — Document Not Found | FreePi 2 | `/dashboard/document/[id]` | implemented | `1e6f5d98` |
-| 03_Document_Intelligence_Correction — Document Preview Link Expired | FreePi 2 | `/dashboard/document/[id]` | implemented | `2b7d8325` |
-| 03_Document_Intelligence_Correction — Document Preview Unavailable | FreePi 2 | `/dashboard/document/[id]` | implemented | `9a8c4916` |
-| 03_Document_Intelligence_Correction — Document Retrieval Failed | FreePi 2 | `/dashboard/document/[id]` | implemented | `ed9d3925` |
-| 03_Document_Intelligence_Correction — Document Uploaded (Processing) | FreePi 2 | `/dashboard/document/[id]` | implemented | `58e5ade3` |
-| 03_Document_Intelligence_Correction — Duplicate Document Detected | FreePi 2 | `/dashboard/document/[id]` | implemented | `e14f96eb` |
-| 03_Document_Intelligence_Correction — Extraction in Progress | FreePi 2 | `/dashboard/document/[id]` | implemented | `2d5c6df5` |
-| 03_Document_Intelligence_Correction — Incomplete Required Fields | FreePi 2 | `/dashboard/document/[id]` | implemented | `4582eb67` |
-| 03_Document_Intelligence_Correction — Individual Field Being Edited | FreePi 2 | `/dashboard/document/[id]` | implemented | `9d7ea735` |
-| 03_Document_Intelligence_Correction — Low-Confidence Fields | FreePi 2 | `/dashboard/document/[id]` | implemented | `1582fc70` |
-| 03_Document_Intelligence_Correction — Manual Correction Mode | FreePi 2 | `/dashboard/document/[id]` | implemented | `0b385b15` |
-| 03_Document_Intelligence_Correction — Populated Extraction Results | FreePi 2 | `/dashboard/document/[id]` | implemented | `06086f00` |
-| 03_Document_Intelligence_Correction — Ready for AP Handoff | FreePi 2 | `/dashboard/document/[id]` | implemented | `fa747d2c` |
-| 03_Document_Intelligence_Correction — Saving Corrections in Progress | FreePi 2 | `/dashboard/document/[id]` | implemented | `48e54de1` |
-| 03_Document_Intelligence_Correction — Validation Errors After Correction | FreePi 2 | `/dashboard/document/[id]` | implemented | `c406c655` |
-| 04_AP_Exception_Investigation — Exception Already Resolved | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | shared boundary | `53908113` |
-| 04_AP_Exception_Investigation — Exception Detail with Evidence | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | shared boundary | `d04e573a` |
-| 04_AP_Exception_Investigation — Exception Investigation Queue | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | shared boundary | `5ee51e2b` |
-| 04_AP_Exception_Investigation — Exception Successfully Resolved | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | shared boundary | `ce3aa47a` |
-| 04_AP_Exception_Investigation — Stale Exception State | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | shared boundary | `5c6b9564` |
-| 05_Supplier_Profile — Incomplete Supplier Details | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `c3c89fd9` |
-| 05_Supplier_Profile — Incomplete Supplier Details | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `52722220` |
-| 05_Supplier_Profile — Incomplete Supplier Details | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `4f10193f` |
-| 05_Supplier_Profile — Load Failure | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `c332a47c` |
-| 05_Supplier_Profile — Load Failure | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `c895c1b0` |
-| 05_Supplier_Profile — Load Failure | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `866f240d` |
-| 05_Supplier_Profile — Loading | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `8289c15c` |
-| 05_Supplier_Profile — Loading | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `f7772507` |
-| 05_Supplier_Profile — Loading | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `97792e17` |
-| 05_Supplier_Profile — No Invoice History | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `01159baa` |
-| 05_Supplier_Profile — No Invoice History | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `1d75452a` |
-| 05_Supplier_Profile — No Invoice History | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `181e456d` |
-| 05_Supplier_Profile — Optional Information Unavailable | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `ae3e1cab` |
-| 05_Supplier_Profile — Optional Information Unavailable | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `304f0f28` |
-| 05_Supplier_Profile — Optional Information Unavailable | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `99d67f1e` |
-| 05_Supplier_Profile — Overview Tab | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `55a771d5` |
-| 05_Supplier_Profile — Overview Tab | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `960a3426` |
-| 05_Supplier_Profile — Overview Tab | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `1ae09f97` |
-| 05_Supplier_Profile — Permission Denied | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `561d6965` |
-| 05_Supplier_Profile — Permission Denied | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `0573a670` |
-| 05_Supplier_Profile — Permission Denied | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `f7fb65b3` |
-| 05_Supplier_Profile — Populated | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `06b7ea03` |
-| 05_Supplier_Profile — Populated | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `41f854d7` |
-| 05_Supplier_Profile — Populated | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `3fb3bbd3` |
-| 05_Supplier_Profile — Related Invoice History | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `4eb9a115` |
-| 05_Supplier_Profile — Related Invoice History | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `059df93a` |
-| 05_Supplier_Profile — Related Invoice History | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `a6f9ba40` |
-| 05_Supplier_Profile — Supplier Not Found | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `cba80974` |
-| 05_Supplier_Profile — Supplier Not Found | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `d006ead3` |
-| 05_Supplier_Profile — Supplier Not Found | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `12b78b38` |
-| 06_Purchase_Order_Detail — Closed or Unavailable Purchase Order | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `e96bba41` |
-| 06_Purchase_Order_Detail — Closed or Unavailable Purchase Order | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `50db2eb1` |
-| 06_Purchase_Order_Detail — Goods Receipt Submission Failed | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `2f577225` |
-| 06_Purchase_Order_Detail — Goods Receipt Submission Failed | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `60895c3c` |
-| 06_Purchase_Order_Detail — Goods Receipt Successfully Recorded | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `ea844e05` |
-| 06_Purchase_Order_Detail — Goods Receipt Successfully Recorded | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `8ae3f0b6` |
-| 06_Purchase_Order_Detail — Linked Goods Receipts | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `62a97435` |
-| 06_Purchase_Order_Detail — Linked Goods Receipts | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `72522075` |
-| 06_Purchase_Order_Detail — No Receipts Recorded | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `593b028a` |
-| 06_Purchase_Order_Detail — No Receipts Recorded | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `b0dec6f2` |
-| 06_Purchase_Order_Detail — Overview | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `b4175d42` |
-| 06_Purchase_Order_Detail — Overview | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `0c9203e2` |
-| 06_Purchase_Order_Detail — Permission Denied | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `4470b8f5` |
-| 06_Purchase_Order_Detail — Permission Denied | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `d31abacc` |
-| 06_Purchase_Order_Detail — Populated | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `ce8e25f1` |
-| 06_Purchase_Order_Detail — Populated | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `11430929` |
-| 06_Purchase_Order_Detail — Purchase Order Loading | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `246be93b` |
-| 06_Purchase_Order_Detail — Purchase Order Loading | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `cdf69cfc` |
-| 06_Purchase_Order_Detail — Purchase Order Not Found | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `8388bf5e` |
-| 06_Purchase_Order_Detail — Purchase Order Not Found | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `b5ad7ca4` |
-| 06_Purchase_Order_Detail — Receipt Evidence | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `fbc7d014` |
-| 06_Purchase_Order_Detail — Receipt Evidence | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `8bd209d3` |
-| 06_Purchase_Order_Detail — Record Goods Receipt Form | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `1c135444` |
-| 06_Purchase_Order_Detail — Record Goods Receipt Form | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `30ff2b65` |
-| 06_Purchase_Order_Detail — Record Goods Receipt Submission in Progress | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `6788ca90` |
-| 06_Purchase_Order_Detail — Record Goods Receipt Submission in Progress | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `f24b507d` |
-| 06_Purchase_Order_Detail — Record Goods Receipt Validation Errors | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `3dda9a5c` |
-| 06_Purchase_Order_Detail — Record Goods Receipt Validation Errors | FreePi 2 | `/dashboard/purchase-orders/[id]` | implemented | `c50df76a` |
-| Invoice Intake - Manual Key-From-Image Extraction Workbench | FreePi 2 | `/dashboard/document/[id]/manual` | implemented | `9820ddc5` |
-| Invoice Intake - Manual Key-From-Image Extraction Workbench | FreePi 2 | `/dashboard/document/[id]/manual` | implemented | `e4bf45b7` |
-| Mobile Invoice Upload & Intake | Hermes (preserved) | `/dashboard/upload` | implemented | `bb37b577` |
-| Purchase Orders & Receipts Evidence | FreePi 2 | `/dashboard/purchase-orders` | implemented | `250d52fd` |
-| Purchase Orders & Receipts Evidence | FreePi 2 | `/dashboard/purchase-orders` | implemented | `94ceef3a` |
-| Purchase Orders - Goods Receipts Register (GRNs) | FreePi 2 | `/dashboard/purchase-orders?view=receipts` | implemented | `84057dc0` |
-| Purchase Orders - Matching Variance Rules & Tolerances | FreePi 2 | `/dashboard/purchase-orders?view=variance` | implemented | `f777a254` |
-| Purchase Orders - Record Goods Receipt Modal | FreePi 2 | `/dashboard/purchase-orders/[id]?form=1` | implemented | `5c46468b` |
-| Suppliers Directory | FreePi 2 | `/dashboard/vendors` | implemented | `0ecc49c7` |
-| Suppliers Directory - Add Supplier Master Modal | FreePi 2 | `/dashboard/vendors?state=add-supplier` | implemented | `74d7257e` |
-| Suppliers Directory - Blocked & Compliance Held Vendor Profile Drawer | FreePi 2 | `/dashboard/vendors?state=blocked` | implemented | `fbfbc843` |
-| Suppliers Directory - Statement Reconciliation & Ledger Matching | FreePi 2 | `/dashboard/vendors?state=statement` | implemented | `354f5473` |
-| Vendor Detail - Apply Supplier Credit Modal | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `1648adfc` |
-| Vendor Detail - Cancel Supplier Credit Modal | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `6e14ca96` |
-| Vendor Detail - Credit Events & History Drawer | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `a91e9b46` |
-| Vendor Detail - Vendor Document Requests Drawer | FreePi 2 | `/dashboard/vendors/[vendorId]` | implemented | `25725119` |
+Every row below is additionally subject to two *external* blockers that this matrix cannot close:
 
-**Rows in FreePi 2 ownership or shared boundary:** 96
+- **D2 — missing approved native reference export.** No owner-approved native PNG exists for this release, so exact native pixel identity is not claimed for any row. Structural/perceptual/functional evidence is classified separately in the manifest (each frame records its own state assertion, shell, overflow and hash).
+- **D5 — authenticated infrastructure.** Every verification here is fixture-backed (`/api/bff` intercepted). No authenticated staging run is claimed.
 
-**Reference families outside this lane** (FreePi 1, Hermes, Freebuff, or non-screen assets) — counted, not claimed:
+## 03_Document_Intelligence_Correction
 
-- 01_AP_Control_Center (9)
-- 02_Invoice_History (14)
-- 07_Password_Reset (9)
-- 08_Email_Verification (11)
-- 09_General_Settings (22)
-- 10_Billing_and_Usage (22)
-- AP Insights - Empty & Dismissed State (1)
-- AP Insights - Load Failure & Retry State (1)
-- AP Insights - Loading & Generating Insights (1)
-- AP Reports & Aging Insights (1)
-- AP Reports - Delinquency Risk & Overdue Stratification Deep-Dive (1)
-- AP Reports - Empty Filtered Zero-State & Recovery (1)
-- AP Reports - Export Aging Report & Audit Snapshot (1)
-- AP Rules & Settings - Edit Tier Threshold Modal (1)
-- AP Rules & Settings - Matching Variance Tolerances (1)
-- AP Rules & Settings - Test GL Rule Simulator Drawer (1)
-- AP Rules, Limits & Settings (1)
-- Accounting Integrations & ERP Sync Hub (1)
-- Accounting Integrations - Connect Provider Modal (1)
-- Accounting Integrations - Sync Error & Bill Recovery (1)
-- Accounting Integrations - Sync In Progress & Live Logs (1)
-- Chart of Accounts - Add Manual Override Modal (1)
-- Chart of Accounts - ERP Sync & Conflict Resolution Modal (1)
-- Chart of Accounts - Unresolved Coding Flags Drawer (1)
-- Chart of Accounts Catalog & GL Settings (1)
-- DESIGN.md (1)
-- Enterprise Authentication (1)
-- Enterprise Authentication & Workspace Onboarding (1)
-- Enterprise Authentication - MFA Expired & Retry (1)
-- Enterprise Authentication - MFA Hardware Security Key (FIDO2) (1)
-- Enterprise Authentication - MFA Invalid Code Error (1)
-- Enterprise Authentication - MFA Locked & Rate Limited (1)
-- Enterprise Authentication - MFA Verification (1)
-- INVOIAI_STITCH_MASTER_BRIEF.md (1)
-- InvoIAI Finance Dashboard Collection-1.png (1)
-- InvoiAI AP Operational System - Route Map & Walkthrough Guide (1)
-- InvoiAI Route Map - Compact Graph Architecture View (1)
-- InvoiAI Route Map - Node Inspection & API Telemetry Drawer (1)
-- InvoiAI Route Map - Reconciliation Sub-Journey Filtered View (1)
-- InvoiAI Standard Login (Split Brand View) (1)
-- InvoiAI Standard Login - Enterprise SSO Gateway (1)
-- InvoiAI Standard Login - Forgot Password Request (1)
-- InvoiAI Standard Login - Invalid Credentials Error (1)
-- InvoiAI Standard Sign Up (Split Brand View) (1)
-- Invoice Detail & AP Processing (1)
-- Invoice Detail & AP Processing - Simplified (1)
-- Invoice Detail - Approved & ERP Synchronized (1)
-- Invoice Detail - Line Items & GL Coding Distribution (1)
-- Invoice Detail - Reassign & Delegation Drawer (1)
-- Invoice Detail - Rejection & Vendor Dispute Workflow (1)
-- Invoice Detail - Tier 2 Approval & Audit Trail (1)
-- Invoice Detail - Waive Match Exception Modal (1)
-- Invoice Intake - Active Batch Upload & OCR Ingestion (1)
-- Invoice Intake - Active Batch Upload & OCR Ingestion Drawer (1)
-- Invoice Intake - Add Whitelisted Domain Modal (1)
-- Invoice Intake - Batch Ingestion OCR Extraction Failure & Parser Exception (1)
-- Invoice Intake - Batch Ingestion Paused & Worker Snapshot Drawer (1)
-- Invoice Intake - Completed Batch Ingestion Summary & Hand-off Drawer (1)
-- Invoice Intake - Duplicate Conflict Resolution Drawer (1)
-- Invoice Intake - Forwarding & Security Settings Modal (1)
-- Invoice Intake - Ingestion Quarantine & Dead-Letter Queue (DLQ) (1)
-- Invoice Intake - Ingestion Rate Limit & Worker Congestion Drawer (1)
-- Invoice Intake - OCR Preprocessing & De-skew Repair Modal (1)
-- Invoice Intake - Quarantine & Ingestion Exceptions Log (1)
-- Invoice Intake - Rotate Email Address Confirmation (1)
-- Invoice Intake - Strict Domain Allowlist & SPF Security (1)
-- Invoice Upload & Intake Hub (1)
-- Mobile AP Aging (2)
-- Mobile AP Exception Triage (1)
-- Mobile AP Insights (1)
-- Mobile Approval Decision (1)
-- Mobile Document Intelligence (1)
-- Mobile Invoice Detail (1)
-- Mobile Purchase Order (1)
-- Mobile Supplier Profile (1)
-- Mobile Work Queue (5)
-- Payment Instructions & Manual Status Handoff (1)
-- Payment Instructions - Banking Exceptions & Blocked Beneficiaries (1)
-- Payment Instructions - Generated Batches Management (1)
-- Payment Instructions - Import Remittance CSV Modal (1)
-- Payment Instructions - Record Banking Status Handoff (1)
-- Payment Instructions - SEPA Batch Sanctions Exception (1)
-- Payment Instructions - SEPA XML Compiling & In-Progress (1)
-- Payment Instructions - SEPA XML Export & Batch Modal (1)
-- Screenshot (273).png (1)
-- Screenshot (274).png (1)
-- Team & Approval Groups Settings (1)
-- Team Settings - Approval Pools & Tier Authority (1)
-- Team Settings - Invite Member & SoD Guardrails Modal (1)
-- Team Settings - Out-of-Office Delegation Drawer (1)
-- Work Queue - Approvals (1)
-- Work Queue - Approvals History Modal (1)
-- Work Queue - Approvals Overdue & Escalation Queue (1)
-- Work Queue - Approvals Zero-State & History (1)
-- Work Queue - Claim Group Approval Modal (1)
-- Work Queue - Exceptions (1)
-- Work Queue - Invoices (1)
-- Workspace & Subsidiary Switcher (1)
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 03_Document_Intelligence_Correction — Correction Save Failed | `69ddf201` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Correction Save Successful | `4cc5551b` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Document Not Found | `1e6f5d98` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Document Preview Link Expired | `2b7d8325` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Document Preview Unavailable | `9a8c4916` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Document Retrieval Failed | `ed9d3925` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Document Uploaded (Processing) | `58e5ade3` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Duplicate Document Detected | `e14f96eb` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Extraction in Progress | `2d5c6df5` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Incomplete Required Fields | `4582eb67` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Individual Field Being Edited | `9d7ea735` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Low-Confidence Fields | `1582fc70` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Manual Correction Mode | `0b385b15` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Populated Extraction Results | `06086f00` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Ready for AP Handoff | `fa747d2c` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Saving Corrections in Progress | `48e54de1` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| 03_Document_Intelligence_Correction — Validation Errors After Correction | `c406c655` | FreePi 2 | `/dashboard/document/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-document-workbench@a43628101762, mobile-document-workbench@a8ddca4d96cd, desktop-document-review-source-preview@6a66d9dd8020, mobile-document-review-source-preview@6329d7a5d803 | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+
+## 04_AP_Exception_Investigation
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 04_AP_Exception_Investigation — Exception Already Resolved | `53908113` | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | Shared boundary — owned elsewhere / document exceptions only | — | ap-action-permissions, mobile-shell, shell-consistency |
+| 04_AP_Exception_Investigation — Exception Detail with Evidence | `d04e573a` | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | Shared boundary — owned elsewhere / document exceptions only | — | ap-action-permissions, mobile-shell, shell-consistency |
+| 04_AP_Exception_Investigation — Exception Investigation Queue | `5ee51e2b` | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | Shared boundary — owned elsewhere / document exceptions only | — | ap-action-permissions, mobile-shell, shell-consistency |
+| 04_AP_Exception_Investigation — Exception Successfully Resolved | `ce3aa47a` | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | Shared boundary — owned elsewhere / document exceptions only | — | ap-action-permissions, mobile-shell, shell-consistency |
+| 04_AP_Exception_Investigation — Stale Exception State | `5c6b9564` | shared (FreePi 1 queue, FreePi 2 document exceptions) | `/dashboard/ap/exceptions` | Shared boundary — owned elsewhere / document exceptions only | — | ap-action-permissions, mobile-shell, shell-consistency |
+
+## 05_Supplier_Profile
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 05_Supplier_Profile — Incomplete Supplier Details | `c3c89fd9` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Incomplete Supplier Details | `52722220` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Incomplete Supplier Details | `4f10193f` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Load Failure | `c332a47c` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Load Failure | `c895c1b0` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Load Failure | `866f240d` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Loading | `8289c15c` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Loading | `f7772507` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Loading | `97792e17` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — No Invoice History | `01159baa` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — No Invoice History | `1d75452a` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — No Invoice History | `181e456d` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Optional Information Unavailable | `ae3e1cab` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Optional Information Unavailable | `304f0f28` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Optional Information Unavailable | `99d67f1e` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Overview Tab | `55a771d5` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Overview Tab | `960a3426` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Overview Tab | `1ae09f97` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Permission Denied | `561d6965` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Permission Denied | `0573a670` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Permission Denied | `f7fb65b3` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Populated | `06b7ea03` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Populated | `41f854d7` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Populated | `3fb3bbd3` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Related Invoice History | `4eb9a115` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Related Invoice History | `059df93a` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Related Invoice History | `a6f9ba40` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Supplier Not Found | `cba80974` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Supplier Not Found | `d006ead3` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+| 05_Supplier_Profile — Supplier Not Found | `12b78b38` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+
+## 06_Purchase_Order_Detail
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 06_Purchase_Order_Detail — Closed or Unavailable Purchase Order | `e96bba41` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Closed or Unavailable Purchase Order | `50db2eb1` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Goods Receipt Submission Failed | `2f577225` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Goods Receipt Submission Failed | `60895c3c` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Goods Receipt Successfully Recorded | `ea844e05` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Goods Receipt Successfully Recorded | `8ae3f0b6` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Linked Goods Receipts | `62a97435` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Linked Goods Receipts | `72522075` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — No Receipts Recorded | `593b028a` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — No Receipts Recorded | `b0dec6f2` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Overview | `b4175d42` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Overview | `0c9203e2` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Permission Denied | `4470b8f5` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Permission Denied | `d31abacc` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Populated | `ce8e25f1` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Populated | `11430929` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Purchase Order Loading | `246be93b` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Purchase Order Loading | `cdf69cfc` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Purchase Order Not Found | `8388bf5e` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Purchase Order Not Found | `b5ad7ca4` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Receipt Evidence | `fbc7d014` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Receipt Evidence | `8bd209d3` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Record Goods Receipt Form | `1c135444` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Record Goods Receipt Form | `30ff2b65` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Record Goods Receipt Submission in Progress | `6788ca90` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Record Goods Receipt Submission in Progress | `f24b507d` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Record Goods Receipt Validation Errors | `3dda9a5c` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| 06_Purchase_Order_Detail — Record Goods Receipt Validation Errors | `c50df76a` | FreePi 2 | `/dashboard/purchase-orders/[id]` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+
+## Invoice Intake - Manual Key-From-Image Extraction Workbench
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Invoice Intake - Manual Key-From-Image Extraction Workbench | `9820ddc5` | FreePi 2 | `/dashboard/document/[id]/manual` | 1 · Implemented and verified (fixture-backed) | desktop-document-manual-keying@0d6a009de779, mobile-document-manual-keying@d7fb0371c6eb, desktop-document-manual-keying-preview@0d6a009de779, mobile-document-manual-keying-preview@91ecd8001ded | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+| Invoice Intake - Manual Key-From-Image Extraction Workbench | `e4bf45b7` | FreePi 2 | `/dashboard/document/[id]/manual` | 1 · Implemented and verified (fixture-backed) | desktop-document-manual-keying@0d6a009de779, mobile-document-manual-keying@d7fb0371c6eb, desktop-document-manual-keying-preview@0d6a009de779, mobile-document-manual-keying-preview@91ecd8001ded | approval-identity, cross-route-journey, document-preview, hermes-capture, intake-review, mobile-shell, shell-resilience, upload-to-approval |
+
+## Mobile Invoice Upload & Intake
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mobile Invoice Upload & Intake | `bb37b577` | Hermes (preserved) | `/dashboard/upload` | 1 · Implemented and verified (fixture-backed) | desktop-document-intake@a33896bf51b8, mobile-document-intake@505a86a00b6a, desktop-intake-exceptions@7a88bdc58d97, mobile-intake-exceptions@e5c60c7df23a +1 more | cross-route-journey, hermes-batch-diagnostics, hermes-capture, hermes-history, mobile-shell, payload-shape-resilience, shell-consistency, upload-to-approval |
+
+## Purchase Orders & Receipts Evidence
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Purchase Orders & Receipts Evidence | `250d52fd` | FreePi 2 | `/dashboard/purchase-orders` | 1 · Implemented and verified (fixture-backed) | desktop-po-hub@6d12dc5c18e0, mobile-po-hub@ea31a3fb254c, desktop-po-hub-unreadable@ce042fcbb91a, mobile-po-hub-unreadable@d8f388ac5e1d +2 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+| Purchase Orders & Receipts Evidence | `94ceef3a` | FreePi 2 | `/dashboard/purchase-orders` | 1 · Implemented and verified (fixture-backed) | desktop-po-hub@6d12dc5c18e0, mobile-po-hub@ea31a3fb254c, desktop-po-hub-unreadable@ce042fcbb91a, mobile-po-hub-unreadable@d8f388ac5e1d +2 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+
+## Purchase Orders - Goods Receipts Register (GRNs)
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Purchase Orders - Goods Receipts Register (GRNs) | `84057dc0` | FreePi 2 | `/dashboard/purchase-orders?view=receipts` | 1 · Implemented and verified (fixture-backed) | desktop-goods-receipt-register@91049c6e522f, mobile-goods-receipt-register@4e866a324494, desktop-goods-receipt-register-unreadable@6c289ff17bfc, mobile-goods-receipt-register-unreadable@29227146f1b8 | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+
+## Purchase Orders - Matching Variance Rules & Tolerances
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Purchase Orders - Matching Variance Rules & Tolerances | `f777a254` | FreePi 2 | `/dashboard/purchase-orders?view=variance` | 1 · Implemented and verified (fixture-backed) | desktop-matching-variance@69fc30c2fe3e, mobile-matching-variance@8cecd61ce476 | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+
+## Purchase Orders - Record Goods Receipt Modal
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Purchase Orders - Record Goods Receipt Modal | `5c46468b` | FreePi 2 | `/dashboard/purchase-orders/[id]?form=1` | 1 · Implemented and verified (fixture-backed) | desktop-po-detail@8ff9bb72cad0, mobile-po-detail@ae4d7c9ca8c1, desktop-po-detail-unreadable@ac463bd89e81, desktop-goods-receipt-submission-failed@689f14b936cf +14 more | cross-route-journey, mobile-shell, po-hub-freshness, po-hub-totals, po-receipt-integrity, po-receipt-replay, shell-consistency, workspace-isolation |
+
+## Suppliers Directory
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Suppliers Directory | `0ecc49c7` | FreePi 2 | `/dashboard/vendors` | 1 · Implemented and verified (fixture-backed) | desktop-suppliers-directory@12ca10782e80, mobile-suppliers-directory@8bed80e1ea2c, desktop-supplier-directory-unreadable@0e4a3940fd83, mobile-supplier-directory-unreadable@c2bb3c892abf +2 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+
+## Suppliers Directory - Add Supplier Master Modal
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Suppliers Directory - Add Supplier Master Modal | `74d7257e` | FreePi 2 | `/dashboard/vendors?state=add-supplier` | 1 · Implemented and verified (fixture-backed) | desktop-add-supplier-modal@432ad8d338b7, mobile-add-supplier-modal@38a850dcc43c | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+
+## Suppliers Directory - Blocked & Compliance Held Vendor Profile Drawer
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Suppliers Directory - Blocked & Compliance Held Vendor Profile Drawer | `fbfbc843` | FreePi 2 | `/dashboard/vendors?state=blocked` | 1 · Implemented and verified (fixture-backed) | desktop-blocked-vendor-drawer@5c0505ad2345, mobile-blocked-vendor-drawer@6746b822dcfd | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+
+## Suppliers Directory - Statement Reconciliation & Ledger Matching
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Suppliers Directory - Statement Reconciliation & Ledger Matching | `354f5473` | FreePi 2 | `/dashboard/vendors?state=statement` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-statement-reconciliation@ede625e76861, mobile-supplier-statement-reconciliation@61109ff74d87, desktop-statement-modal-no-currency@707762bc20bf, mobile-statement-modal-no-currency@6af96643e35b +1 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+
+## Vendor Detail - Apply Supplier Credit Modal
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vendor Detail - Apply Supplier Credit Modal | `1648adfc` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+
+## Vendor Detail - Cancel Supplier Credit Modal
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vendor Detail - Cancel Supplier Credit Modal | `6e14ca96` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+
+## Vendor Detail - Credit Events & History Drawer
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vendor Detail - Credit Events & History Drawer | `a91e9b46` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+
+## Vendor Detail - Vendor Document Requests Drawer
+
+| Reference title | Ref id | Owner | Route | Category | Bound frame(s) @sha256 | Spec(s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vendor Detail - Vendor Document Requests Drawer | `25725119` | FreePi 2 | `/dashboard/vendors/[vendorId]` | 1 · Implemented and verified (fixture-backed) | desktop-supplier-profile@41edcac3dada, mobile-supplier-profile@04136fbb68ef, desktop-supplier-profile-not-found@8b3d35d2d1d7, desktop-supplier-profile-denied@e7e883c0fe03 +13 more | cross-route-journey, mobile-shell, shell-consistency, statement-reconciliation, supplier-credits-mobile, supplier-modal-focus, vendor-credits |
+
+## Interaction-state matrix (dialogs and drawers reached by a user action)
+
+| Surface | Composition | Route | Opened | Marker confirmed | Frame @sha256 | Overflow |
+| --- | --- | --- | --- | --- | --- | --- |
+| supplier-inspection-panel | desktop | `/dashboard/vendors` | yes | yes | desktop-supplier-inspection-panel@8cd91ef91537 | 0px |
+| supplier-inspection-panel | mobile | `/dashboard/vendors` | yes | yes | mobile-supplier-inspection-panel@bfbba15ffcdd | 0px |
+| blocked-vendor-drawer | desktop | `/dashboard/vendors` | yes | yes | desktop-blocked-vendor-drawer@5c0505ad2345 | 0px |
+| blocked-vendor-drawer | mobile | `/dashboard/vendors` | yes | yes | mobile-blocked-vendor-drawer@6746b822dcfd | 0px |
+| document-request-drawer | desktop | `/dashboard/vendors/v-apex?state=documents` | n/a | yes | desktop-document-request-drawer@f6875ff72f7e | 0px |
+| document-request-drawer | mobile | `/dashboard/vendors/v-apex?state=documents` | n/a | yes | mobile-document-request-drawer@ac386c94222e | 0px |
+| credit-create-dialog | desktop | `/dashboard/vendors/v-apex` | yes | yes | desktop-credit-create-dialog@6fa95ddfc7f9 | 0px |
+| credit-create-dialog | mobile | `/dashboard/vendors/v-apex` | yes | yes | mobile-credit-create-dialog@c95a2372bc35 | 0px |
+| credit-apply-dialog | desktop | `/dashboard/vendors/v-apex?state=apply-credit` | n/a | yes | desktop-credit-apply-dialog@a0a6466d3cb5 | 0px |
+| credit-apply-dialog | mobile | `/dashboard/vendors/v-apex?state=apply-credit` | n/a | yes | mobile-credit-apply-dialog@95ec57d4ec01 | 0px |
+| credit-cancel-dialog | desktop | `/dashboard/vendors/v-apex?state=cancel-credit` | n/a | yes | desktop-credit-cancel-dialog@89e69f3e4d12 | 0px |
+| credit-cancel-dialog | mobile | `/dashboard/vendors/v-apex?state=cancel-credit` | n/a | yes | mobile-credit-cancel-dialog@6d3f9f57234f | 0px |
+| credit-events-drawer | desktop | `/dashboard/vendors/v-apex?state=credit-events` | n/a | yes | desktop-credit-events-drawer@f116a8e22db6 | 0px |
+| credit-events-drawer | mobile | `/dashboard/vendors/v-apex?state=credit-events` | n/a | yes | mobile-credit-events-drawer@012785d969af | 0px |
+| record-goods-receipt-modal | desktop | `/dashboard/purchase-orders/po-99412?state=populated` | n/a | yes | desktop-record-goods-receipt-modal@50112e328a5a | 0px |
+| record-goods-receipt-modal | mobile | `/dashboard/purchase-orders/po-99412?state=populated` | n/a | yes | mobile-record-goods-receipt-modal@b82d59298494 | 0px |
+| po-audit-dialog | desktop | `/dashboard/purchase-orders/po-99412?state=populated` | yes | yes | desktop-po-audit-dialog@d733616e41bf | 0px |
+| po-audit-dialog | mobile | `/dashboard/purchase-orders/po-99412?state=populated` | yes | yes | mobile-po-audit-dialog@8333eba6a3af | 0px |
+
+## State matrix (decided states, not merely rendered screens)
+
+| State | Composition | Route | Fixture | Assertion held | Normal state leaked | Canonical shell | Frame @sha256 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| supplier-directory-unreadable | desktop | `/dashboard/vendors` | handler {"failPaths":[{"path":"/vendors","method":"GET"}]} | yes | no | yes | desktop-supplier-directory-unreadable@0e4a3940fd83 |
+| supplier-directory-unreadable | mobile | `/dashboard/vendors` | handler {"failPaths":[{"path":"/vendors","method":"GET"}]} | yes | no | yes | mobile-supplier-directory-unreadable@c2bb3c892abf |
+| po-hub-unreadable | desktop | `/dashboard/purchase-orders` | handler {"failPaths":[{"path":"/purchase-orders","method":"GET"}]} | yes | no | yes | desktop-po-hub-unreadable@ce042fcbb91a |
+| po-hub-unreadable | mobile | `/dashboard/purchase-orders` | handler {"failPaths":[{"path":"/purchase-orders","method":"GET"}]} | yes | no | yes | mobile-po-hub-unreadable@d8f388ac5e1d |
+| goods-receipt-register-unreadable | desktop | `/dashboard/purchase-orders?view=receipts` | handler {"failPaths":[{"path":"/ap/matching/receipts/","method":"GET"}]} | yes | no | yes | desktop-goods-receipt-register-unreadable@6c289ff17bfc |
+| goods-receipt-register-unreadable | mobile | `/dashboard/purchase-orders?view=receipts` | handler {"failPaths":[{"path":"/ap/matching/receipts/","method":"GET"}]} | yes | no | yes | mobile-goods-receipt-register-unreadable@29227146f1b8 |
+| po-detail-permission-denied | desktop | `/dashboard/purchase-orders/denied` | handler {} | yes | no | yes | desktop-po-detail-permission-denied@416e6658a99f |
+| po-detail-permission-denied | mobile | `/dashboard/purchase-orders/denied` | handler {} | yes | no | yes | mobile-po-detail-permission-denied@93ba44b23005 |
+| po-detail-unreadable | desktop | `/dashboard/purchase-orders/failure` | handler {} | yes | no | yes | desktop-po-detail-unreadable@ac463bd89e81 |
+| supplier-profile-not-found | desktop | `/dashboard/vendors/missing` | handler {} | yes | no | yes | desktop-supplier-profile-not-found@8b3d35d2d1d7 |
+| supplier-profile-denied | desktop | `/dashboard/vendors/denied` | handler {} | yes | no | yes | desktop-supplier-profile-denied@e7e883c0fe03 |
+| documents-history-unreadable | desktop | `/dashboard/history` | handler {"failPaths":[{"path":"/ap/dashboard/invoices","method":"GET"}]} | yes | no | yes | desktop-documents-history-unreadable@14f1a54c534f |
+| document-intake-plan-limits-unreadable | desktop | `/dashboard/upload` | handler {"failPaths":[{"path":"/billing/plans","method":"GET"}]} | yes | no | yes | desktop-document-intake-plan-limits-unreadable@b13ea657b585 |
+| document-ap-processing-status-unreadable | desktop | `/dashboard/document/doc-1/ap-processing` | handler {"failPaths":[{"path":"/ap/documents/","method":"GET"}]} | yes | no | yes | desktop-document-ap-processing-status-unreadable@6762f760831f |
+| goods-receipt-submission-failed | desktop | `/dashboard/purchase-orders/po-99412?state=populated` | handler {"variant":"receipt-fail"} | yes | no | yes | desktop-goods-receipt-submission-failed@689f14b936cf |
+| goods-receipt-unresolved-held | desktop | `/dashboard/purchase-orders/po-99412?state=populated` | handler {"variant":"receipt-uncertain"} | yes | no | yes | desktop-goods-receipt-unresolved-held@4003e0b619f9 |
+| goods-receipt-unresolved-held | mobile | `/dashboard/purchase-orders/po-99412?state=populated` | handler {"variant":"receipt-uncertain"} | yes | no | yes | mobile-goods-receipt-unresolved-held@e49eb52c74f7 |
+| document-review-source-preview | desktop | `/dashboard/document/doc-1` | synthetic invoice PDF served from the authorised document-file route | yes | no | yes | desktop-document-review-source-preview@6a66d9dd8020 |
+| document-review-source-preview | mobile | `/dashboard/document/doc-1` | synthetic invoice PDF served from the authorised document-file route | yes | no | yes | mobile-document-review-source-preview@6329d7a5d803 |
+| document-manual-keying-preview | desktop | `/dashboard/document/doc-1/manual` | synthetic invoice PDF served from the authorised document-file route | yes | no | yes | desktop-document-manual-keying-preview@0d6a009de779 |
+| document-manual-keying-preview | mobile | `/dashboard/document/doc-1/manual` | synthetic invoice PDF served from the authorised document-file route | yes | no | yes | mobile-document-manual-keying-preview@91ecd8001ded |
+| po-detail-loading | desktop | `/dashboard/purchase-orders/po-99412` | purchase order detail read held open (loading state) | yes | no | yes | desktop-po-detail-loading@e810b5538602 |
+| po-detail-not-found | desktop | `/dashboard/purchase-orders/missing` | purchase order id that the workspace does not hold | yes | no | yes | desktop-po-detail-not-found@a2e32bd3d93b |
+| po-detail-closed | desktop | `/dashboard/purchase-orders/po-99301?state=populated` | closed purchase order (po-99301, is_open=false) | yes | no | yes | desktop-po-detail-closed@14c64973fa2d |
+| po-detail-no-receipts | desktop | `/dashboard/purchase-orders/po-99415?state=populated` | purchase order po-99415 with an empty receipts read | yes | no | yes | desktop-po-detail-no-receipts@540db2d03f67 |
+| po-detail-receipt-evidence | desktop | `/dashboard/purchase-orders/po-99412?state=populated&evidence=grn-4410` | confirmed goods receipt GRN-4410 with its lines | yes | no | yes | desktop-po-detail-receipt-evidence@d0b84713ccc9 |
+| po-detail-record-form | desktop | `/dashboard/purchase-orders/po-99412?state=form` | record goods receipt form opened from the URL state | yes | no | yes | desktop-po-detail-record-form@50112e328a5a |
+| po-detail-validation-errors | desktop | `/dashboard/purchase-orders/po-99412?state=populated` | record form with a quantity above the remaining ordered units | yes | no | yes | desktop-po-detail-validation-errors@5aeaa8f28684 |
+| po-detail-submitting | desktop | `/dashboard/purchase-orders/po-99412?state=populated` | goods receipt write held open (submission in progress) | yes | no | yes | desktop-po-detail-submitting@7d3fff218a05 |
+| statement-modal-no-currency | desktop | `/dashboard/vendors?state=statement` | statement with null currency and null totals | yes | no | yes | desktop-statement-modal-no-currency@707762bc20bf |
+| statement-modal-no-currency | mobile | `/dashboard/vendors?state=statement` | statement with null currency and null totals | yes | no | yes | mobile-statement-modal-no-currency@6af96643e35b |
+| statement-modal-subledger-gap | desktop | `/dashboard/vendors?state=statement` | harness statement fixture (GBP, one recent invoice) | yes | no | yes | desktop-statement-modal-subledger-gap@ede625e76861 |
+| ap-processing-approval-history-partial | desktop | `/dashboard/document/doc-1/ap-processing` | approval history with one readable and one malformed workflow | yes | no | yes | desktop-ap-processing-approval-history-partial@4f67491f03e0 |
+| ap-processing-approval-history-partial | mobile | `/dashboard/document/doc-1/ap-processing` | approval history with one readable and one malformed workflow | yes | no | yes | mobile-ap-processing-approval-history-partial@a5ea440f4ad1 |
+| ap-processing-decision-unreadable | desktop | `/dashboard/document/doc-1/ap-processing` | approval step whose decision value is a number, not text | yes | no | yes | desktop-ap-processing-decision-unreadable@b67190008161 |
+| ap-processing-decision-unreadable | mobile | `/dashboard/document/doc-1/ap-processing` | approval step whose decision value is a number, not text | yes | no | yes | mobile-ap-processing-decision-unreadable@4b09ae843ede |
+| po-hub-incomplete-totals | desktop | `/dashboard/purchase-orders` | purchase orders with one unreadable amount and one missing currency | yes | no | yes | desktop-po-hub-incomplete-totals@5c31d742e533 |
+| po-hub-incomplete-totals | mobile | `/dashboard/purchase-orders` | purchase orders with one unreadable amount and one missing currency | yes | no | yes | mobile-po-hub-incomplete-totals@29bef0adbde5 |
+
+## Route frames
+
+| Route | Composition | Frame @sha256 | Canonical shell | Rail px | Header px | Overflow |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| `/dashboard/vendors` | desktop | desktop-suppliers-directory@12ca10782e80 | yes | 230 | 65 | 0px |
+| `/dashboard/vendors` | mobile | mobile-suppliers-directory@8bed80e1ea2c | yes | 0 | 0 | 0px |
+| `/dashboard/vendors/v-overview` | desktop | desktop-supplier-profile@41edcac3dada | yes | 230 | 65 | 0px |
+| `/dashboard/vendors/v-overview` | mobile | mobile-supplier-profile@04136fbb68ef | yes | 0 | 0 | 0px |
+| `/dashboard/vendors?state=statement&vendor=v-apex` | desktop | desktop-supplier-statement-reconciliation@ede625e76861 | yes | 230 | 65 | 0px |
+| `/dashboard/vendors?state=statement&vendor=v-apex` | mobile | mobile-supplier-statement-reconciliation@61109ff74d87 | yes | 0 | 0 | 0px |
+| `/dashboard/vendors?state=add-supplier` | desktop | desktop-add-supplier-modal@432ad8d338b7 | yes | 230 | 65 | 0px |
+| `/dashboard/vendors?state=add-supplier` | mobile | mobile-add-supplier-modal@38a850dcc43c | yes | 0 | 0 | 0px |
+| `/dashboard/purchase-orders` | desktop | desktop-po-hub@6d12dc5c18e0 | yes | 230 | 65 | 0px |
+| `/dashboard/purchase-orders` | mobile | mobile-po-hub@ea31a3fb254c | yes | 0 | 0 | 0px |
+| `/dashboard/purchase-orders/po-99412?state=populated` | desktop | desktop-po-detail@8ff9bb72cad0 | yes | 230 | 65 | 0px |
+| `/dashboard/purchase-orders/po-99412?state=populated` | mobile | mobile-po-detail@ae4d7c9ca8c1 | yes | 0 | 0 | 0px |
+| `/dashboard/purchase-orders?view=receipts` | desktop | desktop-goods-receipt-register@91049c6e522f | yes | 230 | 65 | 0px |
+| `/dashboard/purchase-orders?view=receipts` | mobile | mobile-goods-receipt-register@4e866a324494 | yes | 0 | 0 | 0px |
+| `/dashboard/purchase-orders?view=variance` | desktop | desktop-matching-variance@69fc30c2fe3e | yes | 230 | 65 | 0px |
+| `/dashboard/purchase-orders?view=variance` | mobile | mobile-matching-variance@8cecd61ce476 | yes | 0 | 0 | 0px |
+| `/dashboard/upload` | desktop | desktop-document-intake@a33896bf51b8 | yes | 230 | 65 | 0px |
+| `/dashboard/upload` | mobile | mobile-document-intake@505a86a00b6a | yes | 0 | 0 | 0px |
+| `/dashboard/history` | desktop | desktop-documents-history@9f8a8905892c | yes | 230 | 65 | 0px |
+| `/dashboard/history` | mobile | mobile-documents-history@07b6eb58355d | yes | 0 | 0 | 0px |
+| `/dashboard/upload/batch?ids=d-linked-1` | desktop | desktop-batch-upload@bb674ad97c51 | yes | 230 | 65 | 0px |
+| `/dashboard/upload/batch?ids=d-linked-1` | mobile | mobile-batch-upload@caffe0d9cd2b | yes | 0 | 0 | 0px |
+| `/dashboard/upload/batch/diagnostics?ids=d-linked-1` | desktop | desktop-batch-diagnostics@344afa43710b | yes | 230 | 65 | 0px |
+| `/dashboard/upload/batch/diagnostics?ids=d-linked-1` | mobile | mobile-batch-diagnostics@56e2bf8cfd8b | yes | 0 | 0 | 0px |
+| `/dashboard/upload/exceptions` | desktop | desktop-intake-exceptions@7a88bdc58d97 | yes | 230 | 65 | 0px |
+| `/dashboard/upload/exceptions` | mobile | mobile-intake-exceptions@e5c60c7df23a | yes | 0 | 0 | 0px |
+| `/dashboard/document/doc-1` | desktop | desktop-document-workbench@a43628101762 | yes | 230 | 65 | 0px |
+| `/dashboard/document/doc-1` | mobile | mobile-document-workbench@a8ddca4d96cd | yes | 0 | 0 | 0px |
+| `/dashboard/document/doc-1/manual` | desktop | desktop-document-manual-keying@0d6a009de779 | yes | 230 | 65 | 0px |
+| `/dashboard/document/doc-1/manual` | mobile | mobile-document-manual-keying@d7fb0371c6eb | yes | 0 | 0 | 0px |
+| `/dashboard/document/doc-1/ap-processing` | desktop | desktop-document-ap-processing@1a80207e1489 | yes | 230 | 65 | 0px |
+| `/dashboard/document/doc-1/ap-processing` | mobile | mobile-document-ap-processing@c8ee442082f2 | yes | 0 | 0 | 0px |
+
+## Remaining external dependencies (unchanged in substance)
+
+| ID | Dependency | Classification |
+| --- | --- | --- |
+| D1 | Goods-receipt write path atomicity (`record_goods_receipt` bypassed by `POST /goods-receipts`) | **HOLD preserved** — backend lane |
+| D2 | Owner-approved native PNG set | **Missing native reference export** — blocks exact pixel acceptance for every row |
+| D3 | Approved structural reference set with versions | **Missing approved design/reference** — structural verdict pending independent review |
+| D4 | MD-07 narrow credit-creation composition | **Missing approved design** (G5) |
+| D5 | Authenticated non-production staging | **Blocked by authenticated infrastructure** |
+| D6 | Combined approval fixture identity | Contract published; FreePi 1 harness dependency |
+| D7 | Per-attempt receipt status read (`GET` by `external_id`) | **Blocked by backend contract** (DEP-09) |
+| D8 | Server-side document raster | **Blocked by backend contract** |
+| D9 | Vendor statement service mounted verification | **Blocked by authenticated infrastructure** (frozen preview backend) |
+
+Design gaps with no approved design (not implemented, not claimed): G1 supplier PO history, G2 supplier GRN history, G3 supplier activity timeline, G4 directory column sorting, G5 narrow credit-creation composition. Backend-contract gaps: DEP-01…DEP-09. See `registers/design-gaps.md` and `registers/dependency-register.md`.
