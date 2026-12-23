@@ -22,7 +22,7 @@ the frames whose rendered surface changed were re-captured (§4).
 | Production build | `npm run build` at `a3c87fd` — `BUILD_ID` `Ltm6Y4ZTieKwepG-7gU99` |
 | Served application | that build, `next start -H 127.0.0.1 -p 3167` |
 | Tree at gates | clean for `frontend/src`, `frontend/package.json`, `frontend/tests` |
-| Published remote SHA | see §7 (recorded in the shared register) |
+| Published remote SHA | `2a3bdfd18ee2ef39b4b658a2ce94f87941fd682a` (`2a3bdfd`) — `origin/feat/batch4-freepi1-closure` evidence commit, docs-only over `a3c87fd` (verified: `git diff --stat a3c87fd..2a3bdfd -- frontend` empty) |
 
 ## 2. Integrated corrections
 
@@ -142,8 +142,7 @@ combined lane (§3). No production deployment, no migration, no live financial m
 
 ## 7. Publication and review
 
-- Published remote: `origin/feat/batch4-freepi1-closure` — final candidate commit recorded in the
-  shared register (`docs/product-audit/SHARED_FRONTEND_OWNERSHIP_REGISTER.md`, 2026-12-23 entry).
+- Published remote: `origin/feat/batch4-freepi1-closure` — implementation `a3c87fd6d8cb2a9389ae87d93b32f52d6def77aa`, evidence commit `2a3bdfd18ee2ef39b4b658a2ce94f87941fd682a` (docs-only over `a3c87fd`); later docs-only commits on the same branch record this SHA and touch no code.
 - Clean worktree at publication.
 - **Requested:** final independent review by Kevin-Developer of this candidate: Kevin's AP
   navigation fix, the three authentication corrections, the Insights/Aging currency labels, the
