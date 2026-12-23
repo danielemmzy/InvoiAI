@@ -41,7 +41,9 @@ const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 const fileSha = (file) => sha256(fs.readFileSync(file));
 
 const IMPL_SHA = execSync("git rev-parse HEAD", { cwd: REPO }).toString().trim();
-const IMPL_DIRTY = execSync("git status --porcelain", { cwd: REPO }).toString().trim().length > 0;
+// Tracked changes only: the evidence folder itself is the one untracked path at capture time.
+const IMPL_DIRTY = execSync("git status --porcelain --untracked-files=no", { cwd: REPO }).toString().trim().length > 0;
+const UNTRACKED_AT_CAPTURE = execSync("git status --porcelain", { cwd: REPO }).toString().split("\n").filter((l) => l.startsWith("??")).map((l) => l.slice(3));
 const ON_DISK_BUILD_ID = fs.readFileSync(path.join(REPO, "frontend/.next/BUILD_ID"), "utf8").trim();
 const FIXTURES_SHA = fileSha(path.join(REPO, "visual-evidence/freepi2/harness/fixtures.mjs"));
 const SCRIPT_SHA = fileSha(new URL(import.meta.url).pathname);
@@ -85,7 +87,7 @@ async function signIn(context) {
 const records = [];
 let browserVersion = null;
 
-async function shoot({ slug, group, viewport, route, fixture, referenceIds, overrides, handler = {}, open, expect, reject, probe, minHeight }) {
+async function shoot({ slug, group, viewport, route, fixture, referenceIds, overrides, handler = {}, open, expect, reject, probe, minHeight, scope }) {
   const browser = await chromium.launch();
   browserVersion = `Chromium ${browser.version()}`;
   const context = await browser.newContext({
@@ -131,16 +133,27 @@ async function shoot({ slug, group, viewport, route, fixture, referenceIds, over
   try {
     await page.goto(`${BASE}${route}`, { waitUntil: "networkidle", timeout: 45000 }).catch(() => {});
     await page.addStyleTag({ content: NO_MOTION }).catch(() => {});
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(900);
     if (minHeight) {
       await page.setViewportSize({ width: viewport.width, height: minHeight });
       await page.waitForTimeout(300);
     }
     if (open) {
       await open(page).catch(() => {});
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(700);
     }
-    const body = await page.locator("body").innerText();
+    // A state is decided asynchronously (a 5xx retry, a readback): poll for the claimed state
+    // instead of photographing whichever transient the clock happened to land on.
+    if (expect) {
+      const deadline = Date.now() + 15000;
+      while (Date.now() < deadline) {
+        const ms = await page.locator(scope ?? "body").first().innerText().catch(() => "");
+        if (expect.test(ms)) break;
+        await page.waitForTimeout(350);
+      }
+    }
+    await page.waitForTimeout(500);
+    const body = await page.locator(scope ?? "body").first().innerText().catch(() => "");
     if (expect) record.state_confirmed = expect.test(body);
     if (reject) record.normal_state_leaked = reject.test(body);
     record.canonical_shell = (await page.locator('aside[aria-label="Primary navigation"]').count()) > 0;
@@ -244,6 +257,7 @@ for (const job of REBOUND) {
       overrides: job.overrides,
       expect: job.expect,
       reject: job.reject,
+      scope: job.scope,
       probe: job.scope,
     });
   }
@@ -255,6 +269,7 @@ const manifest = {
   captured_at: new Date().toISOString(),
   implementation_sha: IMPL_SHA,
   worktree_dirty_at_capture: IMPL_DIRTY,
+  untracked_at_capture: UNTRACKED_AT_CAPTURE,
   production_build_id: ON_DISK_BUILD_ID,
   served_build_id_verified: true,
   served_build_probe: `GET /dashboard/vendors HTML contains ${ON_DISK_BUILD_ID}; /_next/static/${ON_DISK_BUILD_ID}/_buildManifest.js → 200`,

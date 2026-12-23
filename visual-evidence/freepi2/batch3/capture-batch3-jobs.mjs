@@ -319,15 +319,15 @@ export const PO_STATES = [
   },
   {
     slug: "po-detail-closed",
-    route: "/dashboard/purchase-orders/po-2026-6624?state=populated",
-    fixture: "closed / fully matched purchase order",
-    expect: /Closed|Matched/i,
+    route: "/dashboard/purchase-orders/po-99301?state=populated",
+    fixture: "closed purchase order (po-99301, is_open=false)",
+    expect: /Closed order|CLOSED/i,
   },
   {
     slug: "po-detail-no-receipts",
     route: "/dashboard/purchase-orders/po-99415?state=populated",
-    fixture: "purchase order with no goods receipts",
-    expect: /No receipts|No goods receipts/i,
+    fixture: "purchase order po-99415 with an empty receipts read",
+    expect: /0 recorded receipts/i,
   },
   {
     slug: "po-detail-receipt-evidence",
@@ -344,13 +344,15 @@ export const PO_STATES = [
   {
     slug: "po-detail-validation-errors",
     route: "/dashboard/purchase-orders/po-99412?state=populated",
-    fixture: "record form submitted with no quantity",
-    expect: /Enter a quantity for at least one line/i,
+    fixture: "record form with a quantity above the remaining ordered units",
+    expect: /cannot exceed the remaining/i,
     open: async (page) => {
       await page.getByRole("button", { name: /Record receipt/i }).first().click();
       await page.waitForTimeout(700);
+      // The form pre-fills remaining quantities, so the invalid case is an over-receipt.
+      await page.getByLabel("Quantity received").first().fill("999999");
       await page.getByRole("button", { name: /^Record receipt$/ }).last().click();
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(1000);
     },
   },
   {
