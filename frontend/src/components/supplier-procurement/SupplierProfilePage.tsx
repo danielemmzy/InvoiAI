@@ -19,6 +19,7 @@ import {
   type SupplierProfileModel,
 } from "./SupplierProfileSections";
 import { SupplierProfileMobile } from "./SupplierProfileMobile";
+import { currencyOrNull } from "./ui";
 import { invoiceListCoverage } from "@/lib/supplierLedger";
 import { Icon, errorDetail, errorStatus, metaString } from "./ui";
 
@@ -132,7 +133,15 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
   const recent = data.recent_invoices ?? [];
   const metadata = vendor?.metadata ?? {};
   const vendorName = vendor?.name || data.vendor_name || "Supplier";
-  const currency = data.currency || vendor?.typical_currency || "USD";
+  // Financial correctness gate: an unknown currency is never USD. A credit cannot be created
+  // without it either, because the outgoing record carries the currency.
+  const currency = currencyOrNull(data.currency, vendor?.typical_currency);
+  const canCreateCredit = canManage && Boolean(currency);
+  const creditBlockedReason = !canManage
+    ? "Requires finance manage permission"
+    : !currency
+      ? "The supplier's currency was not returned, so a credit cannot be recorded"
+      : undefined;
   const code = shortCode(vendorId, metadata);
   const addressLines = [
     vendor?.address_line1,
@@ -187,8 +196,10 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
     creditsError: creditsQuery.isError ? errorDetail(creditsQuery.error, "the credits read did not answer.") : null,
     invoicesNote: invoicesCoverage.note,
     canManage,
+    canCreateCredit,
+    manageBlockedReason: creditBlockedReason,
     onEdit: () => { if (canManage) setEditOpen(true); },
-    onRecordCredit: () => { if (canManage) setCreditCreateOpen(true); },
+    onRecordCredit: () => { if (canCreateCredit) setCreditCreateOpen(true); },
     onOpenCreditsEvents: (credit) => setEventsCredit(credit),
     onApplyCredit: (credit) => { if (canManage) setCreditAction({ kind: "apply", credit }); },
     onCancelCredit: (credit) => { if (canManage) setCreditAction({ kind: "cancel", credit }); },
@@ -244,7 +255,7 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
           onClick={(e) => e.stopPropagation()}
         >
           <button type="button" role="menuitem" disabled={!canManage} onClick={() => { setMenuOpen(false); setEditOpen(true); }} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="edit" size={18} /> Edit supplier</button>
-          <button type="button" role="menuitem" disabled={!canManage} onClick={() => { setMenuOpen(false); setCreditCreateOpen(true); }} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add_card" size={18} /> Record supplier credit</button>
+          <button type="button" role="menuitem" disabled={!canCreateCredit} title={creditBlockedReason} onClick={() => { setMenuOpen(false); setCreditCreateOpen(true); }} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add_card" size={18} /> Record supplier credit</button>
           <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setDocumentsOpen(true); }} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#151A32] hover:bg-[#F3F2FF] flex items-center gap-2.5"><Icon name="folder_open" size={18} /> Document requests</button>
           <Link role="menuitem" href={returnTo} onClick={() => setMenuOpen(false)} className="w-full px-3 min-h-[44px] rounded-lg sp-body-md text-[#5D6886] hover:bg-[#F3F2FF] flex items-center gap-2.5"><Icon name="arrow_back" size={18} /> Back to suppliers</Link>
           {isBlocked && <div className="px-3 py-2 sp-body-sm text-[#B4232F]">Blocked: {vendor?.blocked_reason || vendor?.payment_hold_reason || "payment hold active"}</div>}
@@ -252,7 +263,7 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
       )}
 
       {editOpen && canManage && <EditSupplierModal vendorId={vendorId} vendor={vendor} onClose={() => setEditOpen(false)} />}
-      {creditCreateOpen && canManage && <CreditCreateModal vendorId={vendorId} currency={currency} onClose={() => setCreditCreateOpen(false)} />}
+      {creditCreateOpen && canCreateCredit && currency && <CreditCreateModal vendorId={vendorId} currency={currency} onClose={() => setCreditCreateOpen(false)} />}
       {effectiveCreditAction && <VendorCreditActionDialog vendorId={vendorId} action={effectiveCreditAction} onClose={() => { setCreditAction(null); if (stateParam === "apply-credit" || stateParam === "cancel-credit") clearStateParam(); }} />}
       {effectiveEventsCredit && <CreditEventsDrawer credit={effectiveEventsCredit} onClose={() => { setEventsCredit(null); if (stateParam === "credit-events") clearStateParam(); }} />}
       {effectiveDocumentsOpen && <VendorDocumentRequestsDrawer vendorId={vendorId} vendorName={vendorName} onClose={() => { setDocumentsOpen(false); if (stateParam === "documents") clearStateParam(); }} />}

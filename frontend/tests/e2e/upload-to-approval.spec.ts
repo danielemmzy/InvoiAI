@@ -240,6 +240,8 @@ test.describe("Upload-to-Approval journey", () => {
             steps: [
               { id: "step-good", step_name: "AP approval", approver_role: "finance_manager", decision: null },
               { id: "step-broken" },
+              // A decision that was returned but is not text: the panel must not call it Pending.
+              { id: "step-numeric-decision", step_name: "Controller approval", approver_role: "controller", decision: 42 },
             ],
             history: [
               { id: "ev-good", action: "step_created", old_status: "pending", new_status: "open", created_at: "2026-11-01T10:00:00Z" },
@@ -255,7 +257,12 @@ test.describe("Upload-to-Approval journey", () => {
     // The readable workflow still renders; the unreadable parts are named, not hidden.
     await expect(page.getByText(/invoice approval/i).first()).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('[data-approval-history-gap="true"]')).toContainText(/could not be read/i);
-    await expect(page.getByText(/1 approval workflow, 1 step, 1 recorded event/i)).toBeVisible();
+    await expect(page.getByText(/1 approval workflow, 1 step, 1 recorded event, 1 recorded decision/i)).toBeVisible();
+    // Financial correctness: an unreadable recorded decision is never reported as Pending.
+    await expect(page.locator('[data-approval-step-decision="unreadable"]')).toHaveText(/Decision not readable/i);
+    await expect(page.locator('[data-approval-step-decision="unreadable"]')).not.toHaveText(/Pending/i);
+    // The genuinely open step is still allowed to say Pending.
+    await expect(page.locator('[data-approval-step-decision="open"]')).toHaveText(/Pending/i);
     // And the route itself never fell into the error boundary.
     await expect(page.getByRole("navigation", { name: /Invoice processing progress/i })).toBeVisible();
     await expect(page.getByText(/Approval history is unavailable for this user/i)).toHaveCount(0);

@@ -2,6 +2,9 @@
 
 import axios from "axios";
 import type { CSSProperties, ReactNode } from "react";
+import { currencyOrNull, numberOrNull } from "@/lib/financialValues";
+
+export { currencyOrNull };
 
 export function Icon({ name, size = 20, className = "", style, fill }: {
   name: string;
@@ -44,6 +47,36 @@ export function money(value: number | string | null | undefined, currency = "USD
   } catch {
     return `${currency || "USD"} ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
+}
+
+/**
+ * A finite amount from a workspace answer, or `null`.
+ *
+ * Missing, blank and non-numeric values are unknown, never zero. Delegates to the shared
+ * `financialValues` module so the rule lives in one tested place.
+ */
+export function readableAmount(value: unknown): number | null {
+  return numberOrNull(value);
+}
+
+/**
+ * Money in a currency that may be unknown.
+ *
+ * With a code this is `money`. Without one the amount is still shown (grouped, two decimals)
+ * and labelled "currency not returned" — no symbol, because the contract did not say which
+ * currency the figure is in.
+ */
+export function moneyIn(
+  value: number | string | null | undefined,
+  currency: string | null | undefined,
+  fallback = "—",
+): string {
+  const code = currencyOrNull(currency);
+  if (code) return money(value, code, fallback);
+  if (value === null || value === undefined || value === "") return fallback;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return `${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (currency not returned)`;
 }
 
 export function moneyCompact(value: number | string | null | undefined, currency = "USD") {

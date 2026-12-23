@@ -316,6 +316,7 @@ function storage(): Storage | null {
  * record that a hand-off may already have reached the server, so a payload is either
  * entirely readable or it is unreadable:
  *
+ *   - an empty or whitespace-only payload → `null` (a partial write, not "nothing pending")
  *   - invalid JSON, a non-array payload → `null`
  *   - a member that is not an object (including the legacy id string) → `null`
  *   - a member without a non-empty string `documentId` → `null`
@@ -324,7 +325,11 @@ function storage(): Storage | null {
  * `[]` is the only value that means "nothing is pending".
  */
 function parseRecords(raw: string | null): PendingRecord[] | null {
-  if (!raw) return [];
+  // An absent key is the only value that means "nothing is pending". A present but empty (or
+  // whitespace-only) payload is a partial or corrupt write: `if (!raw) return []` used to treat
+  // it as an empty healthy store, which let the document be dispatched again.
+  if (raw === null) return [];
+  if (raw.trim() === "") return null;
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);

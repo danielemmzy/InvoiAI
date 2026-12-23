@@ -30,6 +30,15 @@ export interface SafeApprovalStep {
   approver_group_id: string | null;
   claimed_by: string | null;
   decision: string | null;
+  /**
+   * The workspace carried a `decision` value that is not text, so the decision this step
+   * records could not be read.
+   *
+   * Kevin's finding: `text(step.decision)` turned a number or an object into `null`, and the
+   * panel rendered every `null` decision as **Pending**. An unreadable decision is not a
+   * confirmed open decision, so it is marked here and the surface says so instead.
+   */
+  decision_unreadable: boolean;
   decided_at: string | null;
   comment: string | null;
 }
@@ -50,6 +59,8 @@ export interface SafeApprovalHistory {
   droppedSteps: number;
   /** Decision events that could not be read. */
   droppedEvents: number;
+  /** Steps whose recorded decision was present but not readable. */
+  malformedDecisions: number;
   /**
    * Nested `steps` / `history` collections that were not lists at all.
    *
@@ -76,11 +87,12 @@ function text(value: unknown): string | null {
   return trimmed ? trimmed : null;
 }
 
-function readSteps(raw: unknown): { steps: SafeApprovalStep[]; dropped: number; malformed: number } {
+function readSteps(raw: unknown): { steps: SafeApprovalStep[]; dropped: number; malformed: number; malformedDecisions: number } {
   // A missing or unreadable collection is a gap, never "no steps".
-  if (!Array.isArray(raw)) return { steps: [], dropped: 0, malformed: 1 };
+  if (!Array.isArray(raw)) return { steps: [], dropped: 0, malformed: 1, malformedDecisions: 0 };
   const steps: SafeApprovalStep[] = [];
   let dropped = 0;
+  let malformedDecisions = 0;
   for (const entry of raw) {
     const step = record(entry);
     const id = text(step?.id);
@@ -89,6 +101,12 @@ function readSteps(raw: unknown): { steps: SafeApprovalStep[]; dropped: number; 
       dropped += 1;
       continue;
     }
+    const decision = text(step.decision);
+    // A decision that was returned but is not text cannot be read. It is told apart from a
+    // step with no decision at all (absent / null / empty), which is a genuinely open step.
+    const rawDecision = step.decision;
+    const decisionUnreadable = decision === null && rawDecision !== undefined && rawDecision !== null && rawDecision !== "";
+    if (decisionUnreadable) malformedDecisions += 1;
     steps.push({
       id,
       step_name: name,
@@ -96,12 +114,13 @@ function readSteps(raw: unknown): { steps: SafeApprovalStep[]; dropped: number; 
       approver_id: text(step.approver_id),
       approver_group_id: text(step.approver_group_id),
       claimed_by: text(step.claimed_by),
-      decision: text(step.decision),
+      decision,
+      decision_unreadable: decisionUnreadable,
       decided_at: text(step.decided_at),
       comment: text(step.comment),
     });
   }
-  return { steps, dropped, malformed: 0 };
+  return { steps, dropped, malformed: 0, malformedDecisions };
 }
 
 function readEvents(raw: unknown): { events: SafeApprovalHistoryEvent[]; dropped: number; malformed: number } {
@@ -135,6 +154,7 @@ export function readApprovalHistory(raw: unknown): SafeApprovalHistory {
     droppedSteps: 0,
     droppedEvents: 0,
     malformedCollections: 0,
+    malformedDecisions: 0,
     unreadable: false,
     partial: false,
   };
@@ -145,6 +165,7 @@ export function readApprovalHistory(raw: unknown): SafeApprovalHistory {
   let droppedSteps = 0;
   let droppedEvents = 0;
   let malformedCollections = 0;
+  let malformedDecisions = 0;
 
   for (const entry of raw) {
     const timeline = record(entry);
@@ -163,6 +184,7 @@ export function readApprovalHistory(raw: unknown): SafeApprovalHistory {
     droppedSteps += steps.dropped;
     droppedEvents += events.dropped;
     malformedCollections += steps.malformed + events.malformed;
+    malformedDecisions += steps.malformedDecisions;
     workflows.push({
       id,
       workflow_type: workflowType,
@@ -178,10 +200,16 @@ export function readApprovalHistory(raw: unknown): SafeApprovalHistory {
     droppedSteps,
     droppedEvents,
     malformedCollections,
+    malformedDecisions,
     // A list whose every entry was unreadable tells the user nothing: that is unreadable,
     // not "no approval history".
     unreadable: raw.length > 0 && workflows.length === 0,
-    partial: droppedWorkflows > 0 || droppedSteps > 0 || droppedEvents > 0 || malformedCollections > 0,
+    partial:
+      droppedWorkflows > 0 ||
+      droppedSteps > 0 ||
+      droppedEvents > 0 ||
+      malformedCollections > 0 ||
+      malformedDecisions > 0,
   };
 }
 
@@ -192,6 +220,7 @@ export function approvalHistoryGapNote(history: SafeApprovalHistory): string | n
   if (history.droppedSteps) parts.push(`${history.droppedSteps} step${history.droppedSteps === 1 ? "" : "s"}`);
   if (history.droppedEvents) parts.push(`${history.droppedEvents} recorded event${history.droppedEvents === 1 ? "" : "s"}`);
   if (history.malformedCollections) parts.push(`${history.malformedCollections} unreadable history section${history.malformedCollections === 1 ? "" : "s"}`);
+  if (history.malformedDecisions) parts.push(`${history.malformedDecisions} recorded decision${history.malformedDecisions === 1 ? "" : "s"}`);
   if (parts.length === 0) return null;
   const single = parts.length === 1;
   return `${parts.join(", ")} could not be read and ${single && parts[0].includes("workflow") ? "is" : "are"} not shown.`;

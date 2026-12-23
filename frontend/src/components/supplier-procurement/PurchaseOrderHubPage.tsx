@@ -10,8 +10,8 @@ import { GoodsReceiptsRegisterView } from "./GoodsReceiptsRegisterView";
 import { buildReceiptLines } from "./GoodsReceiptForm";
 import { MatchingVarianceView } from "./MatchingVarianceView";
 import { RecordGoodsReceiptModal } from "./RecordGoodsReceiptModal";
-import { Icon, UNKNOWN_FIGURE, errorDetail, figure, fmtDate, fmtDateTime, money, titleCase } from "./ui";
-import { aggregateScopeLabel, currencyScopeLabel, summarizePurchaseOrderTotals } from "@/lib/purchaseOrderTotals";
+import { Icon, UNKNOWN_FIGURE, errorDetail, figure, fmtDate, fmtDateTime, moneyIn, titleCase } from "./ui";
+import { aggregateScopeLabel, currencyScopeLabel, poCompletenessLabel, summarizePurchaseOrderTotals } from "@/lib/purchaseOrderTotals";
 
 type StatusFilter = "all" | "open" | "partial" | "matched" | "closed";
 
@@ -85,6 +85,9 @@ export function PurchaseOrderHubPage() {
   const aggregatesComplete = ordersQuery.data?.complete ?? true;
   const aggregateScope = aggregateScopeLabel(orders.length, totalCount, aggregatesComplete, ordersQuery.data?.rawRows ?? orders.length);
   const currencyScope = currencyScopeLabel(totals.otherCurrencies);
+  // A total that left rows out says so, and an unknown currency carries no symbol.
+  const completenessScope = poCompletenessLabel(totals);
+  const partialMatched = totals.matchedIncomplete ? " (partial)" : "";
   const displayedCount = filteredOrders.length;
 
   function changeView(next: "orders" | "receipts" | "variance") {
@@ -163,7 +166,7 @@ export function PurchaseOrderHubPage() {
                     {/* An unreadable register is not "0 active POs / $0.00 committed". */}
                     {ordersQuery.isError
                       ? "Purchase order totals unavailable"
-                      : <>{openOrders.length} Active POs • {money(committedValue, currency)} Committed Value</>}
+                      : <>{openOrders.length} Active POs • {moneyIn(committedValue, currency)} Committed Value</>}
                   </span>
                 </div>
                 <span className="sp-body-sm text-[#5D6886]">Real-time purchase order commitments, goods receipt milestones (GRN), and 3-way matching tolerances</span>
@@ -186,22 +189,22 @@ export function PurchaseOrderHubPage() {
             <div className="p-4 rounded-xl bg-white border border-[#DCE3F7] shadow-[0_1px_2px_rgba(16,21,45,0.04)]">
               <div className="flex items-center justify-between"><span className="sp-label-sm text-[#5D6886] uppercase tracking-wider">Committed PO Balance</span><div className="w-8 h-8 rounded-lg bg-[#F3F2FF] flex items-center justify-center text-[#315CF6]"><Icon name="account_balance_wallet" size={18} /></div></div>
               <div className="mt-3">
-                <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? money(committedValue, currency) : "—"}</div>
-                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#315CF6]">{figure(totalCount, Boolean(ordersQuery.data))} Total POs</span><span>{aggregateScope}{currencyScope}</span></div>
+                <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? moneyIn(committedValue, currency) : "—"}</div>
+                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#315CF6]">{figure(totalCount, Boolean(ordersQuery.data))} Total POs</span><span>{aggregateScope}{currencyScope}{completenessScope}</span></div>
               </div>
             </div>
             <div className="p-4 rounded-xl bg-white border border-[#DCE3F7] shadow-[0_1px_2px_rgba(16,21,45,0.04)]">
               <div className="flex items-center justify-between"><span className="sp-label-sm text-[#5D6886] uppercase tracking-wider">Matched to Invoices</span><div className="w-8 h-8 rounded-lg bg-[#EFFAF4] flex items-center justify-center text-[#0F6B4A]"><Icon name="receipt_long" size={18} /></div></div>
               <div className="mt-3">
-                <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? money(totalMatched, currency) : "—"}</div>
-                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#0F6B4A]">{ordersQuery.data ? `${billedPct.toFixed(1)}%` : UNKNOWN_FIGURE}</span><span>matched to approved invoices</span></div>
+                <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? moneyIn(totalMatched, currency) : "—"}</div>
+                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#0F6B4A]">{ordersQuery.data ? `${billedPct.toFixed(1)}%${partialMatched}` : UNKNOWN_FIGURE}</span><span>matched to approved invoices</span></div>
               </div>
             </div>
             <div className="p-4 rounded-xl bg-white border border-[#DCE3F7] shadow-[0_1px_2px_rgba(16,21,45,0.04)]">
               <div className="flex items-center justify-between"><span className="sp-label-sm text-[#5D6886] uppercase tracking-wider">Open Unbilled Commitments</span><div className="w-8 h-8 rounded-lg bg-[#FFF6E0] flex items-center justify-center text-[#8A5A00]"><Icon name="pending_actions" size={18} /></div></div>
               <div className="mt-3">
-                <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? money(unbilled, currency) : "—"}</div>
-                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#8A5A00]">{ordersQuery.data ? `${unbilledPct.toFixed(1)}%` : UNKNOWN_FIGURE}</span><span>awaiting invoice reconciliation</span></div>
+                <div className="sp-financial-lg text-[#151A32] tabular-nums">{ordersQuery.data ? moneyIn(unbilled, currency) : "—"}</div>
+                <div className="flex items-center gap-1.5 mt-1 sp-body-sm text-[#5D6886]"><span className="sp-title-sm text-[#8A5A00]">{ordersQuery.data ? `${unbilledPct.toFixed(1)}%${partialMatched}` : UNKNOWN_FIGURE}</span><span>awaiting invoice reconciliation</span></div>
               </div>
             </div>
           </div>
@@ -279,7 +282,7 @@ export function PurchaseOrderHubPage() {
                                   </div>
                                 </td>
                                 <td className="px-2.5 py-2.5"><div className="flex flex-col min-w-0"><span className="text-[12px] font-semibold text-[#151A32] truncate max-w-[145px]">{row.vendor_name || "Unassigned supplier"}</span><span className="text-[10px] text-[#5D6886] truncate max-w-[145px]">{fmtDate(row.issued_date)}{row.description ? ` · ${row.description}` : ""}</span></div></td>
-                                <td className="px-2 py-2.5 text-right sp-financial-md text-[#151A32] tabular-nums whitespace-nowrap">{money(Number(row.amount), row.currency)}</td>
+                                <td className="px-2 py-2.5 text-right sp-financial-md text-[#151A32] tabular-nums whitespace-nowrap">{moneyIn(row.amount, row.currency)}</td>
                                 <td className="px-2 py-2.5 min-w-[105px]">
                                   <div className="flex flex-col gap-1">
                                     <div className="flex items-center justify-between gap-1 text-[10px]">
@@ -336,7 +339,7 @@ export function PurchaseOrderHubPage() {
                           <p className="sp-body-sm text-[#5D6886] mt-0.5">{selectedRow.vendor_name || "Unassigned supplier"}{selectedRow.description ? ` · ${selectedRow.description}` : ""}</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <div className="sp-financial-lg text-[#151A32] tabular-nums">{money(Number(selectedRow.amount), selectedRow.currency)}</div>
+                          <div className="sp-financial-lg text-[#151A32] tabular-nums">{moneyIn(selectedRow.amount, selectedRow.currency)}</div>
                           <div className="sp-label-sm text-[#5D6886] uppercase">Committed Total</div>
                         </div>
                       </div>
@@ -365,15 +368,15 @@ export function PurchaseOrderHubPage() {
                                     <div className="min-w-0">
                                       <div className="sp-label-sm text-[#5D6886] uppercase">Line {idx + 1}</div>
                                       <div className="sp-title-sm text-[#151A32] truncate">{line.description}</div>
-                                      <div className="sp-body-sm text-[#5D6886]">{line.sku || "No SKU"} · {line.quantityOrdered} @ {money(line.unitPrice, selectedRow.currency)}</div>
+                                      <div className="sp-body-sm text-[#5D6886]">{line.sku || "No SKU"} · {line.quantityOrdered} @ {moneyIn(line.unitPrice, selectedRow.currency)}</div>
                                     </div>
-                                    <span className="sp-financial-md text-[#151A32] tabular-nums shrink-0">{money(line.lineTotal || line.quantityOrdered * line.unitPrice, selectedRow.currency)}</span>
+                                    <span className="sp-financial-md text-[#151A32] tabular-nums shrink-0">{moneyIn(line.lineTotal ?? line.quantityOrdered * line.unitPrice, selectedRow.currency)}</span>
                                   </div>
                                   <div className="flex items-center gap-1.5">
                                     <span className={`inline-flex items-center gap-1 sp-label-sm ${complete ? "text-[#0F6B4A]" : "text-[#8A5A00]"}`}>
                                       <Icon name={complete ? "check_circle" : "inventory_2"} size={13} />{line.quantityReceived}/{line.quantityOrdered} {complete ? "Received" : "Partially received"}
                                     </span>
-                                    <span className="sp-label-sm text-[#5D6886]">· {money(line.quantityReceived * line.unitPrice, selectedRow.currency)} received value</span>
+                                    <span className="sp-label-sm text-[#5D6886]">· {moneyIn(line.quantityReceived * line.unitPrice, selectedRow.currency)} received value</span>
                                   </div>
                                 </div>
                               );

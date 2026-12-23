@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { APInvoiceRow, VendorCredit, VendorDetail, VendorStatement } from "@/api/ap";
 import { formatAmountSummary, summariseAmounts } from "@/lib/supplierLedger";
-import { Icon, fmtDate, money, statusTone, titleCase } from "./ui";
+import { Icon, currencyOrNull, fmtDate, moneyIn, readableAmount, statusTone, titleCase } from "./ui";
 
 export interface SupplierProfileModel {
   vendorId: string;
   vendor?: VendorDetail;
   statement: VendorStatement;
   vendorName: string;
-  currency: string;
+  /** The currency the workspace returned, or null when it returned none (never a default). */
+  currency: string | null;
   code: string;
   initials: string;
   address: string;
@@ -36,6 +37,14 @@ export interface SupplierProfileModel {
   invoicesNote?: string | null;
   onEdit: () => void;
   canManage: boolean;
+  /**
+   * True only when a supplier credit may actually be created: the permission **and** the
+   * supplier's currency. Without a returned currency the outgoing record would carry an
+   * invented code, so the action is refused rather than defaulted.
+   */
+  canCreateCredit: boolean;
+  /** Why credit creation is unavailable, when it is. Used as the control's title. */
+  manageBlockedReason?: string;
   onRecordCredit: () => void;
   onOpenCreditsEvents: (credit: VendorCredit) => void;
   onApplyCredit: (credit: VendorCredit) => void;
@@ -159,7 +168,7 @@ export function SupplierOverviewLayout({ model, invoiceCount, openInvoicesCount 
             <span className="sp-label-sm text-[#5D6886] uppercase">Defaults</span>
           </div>
           <div className="flex flex-col gap-4">
-            <Row label="Default Currency" value={model.currency} financial />
+            <Row label="Default Currency" value={model.currency ?? "Not returned"} financial />
             <Row label="Payment Terms" value={model.terms} />
             <Row label="Created Date" value={fmtDate(vendor?.created_at)} last />
           </div>
@@ -200,7 +209,7 @@ export function SupplierOverviewLayout({ model, invoiceCount, openInvoicesCount 
       {(overdue.length > 0 || exceptions > 0) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-xl bg-white border border-[#DCE3F7]"><span className="sp-label-sm text-[#5D6886] uppercase">Open invoices</span><div className="sp-financial-lg text-[#151A32] tabular-nums mt-1">{openInvoicesCount ?? statement.open_invoices}</div></div>
-          <div className="p-4 rounded-xl bg-white border border-[#DCE3F7]"><span className="sp-label-sm text-[#5D6886] uppercase">Open balance</span><div className="sp-financial-lg text-[#151A32] tabular-nums mt-1">{money(statement.total_balance, model.currency)}</div></div>
+          <div className="p-4 rounded-xl bg-white border border-[#DCE3F7]"><span className="sp-label-sm text-[#5D6886] uppercase">Open balance</span><div className="sp-financial-lg text-[#151A32] tabular-nums mt-1">{moneyIn(statement.total_balance, model.currency)}</div></div>
         </div>
       )}
       <CreditsSection model={model} />
@@ -314,7 +323,7 @@ export function SupplierIncompleteLayout({ model, invoiceCount }: { model: Suppl
               </div>
               <Field label="Supplier Category" value={vendor?.category || vendor?.industry || "Not provided"} />
               <Field label="ERP Sync Status" value={model.erp ? `Synced with ${model.erp}` : "Not synced"} />
-              <Field label="Default Currency" value={`${model.currency} (${currencySymbol(model.currency)})`} />
+              <Field label="Default Currency" value={model.currency ? `${model.currency} (${currencySymbol(model.currency)})` : "Not returned"} />
             </div>
           </section>
           <section className="bg-white border border-[#DCE3F7] rounded-xl p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
@@ -350,8 +359,8 @@ export function SupplierIncompleteLayout({ model, invoiceCount }: { model: Suppl
           </section>
           <section className="bg-white border border-[#DCE3F7] rounded-xl p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col gap-4">
             <h2 className="sp-title-md text-[#151A32]">YTD Spend Summary</h2>
-            <Row label="Total Invoiced (YTD)" value={money(statement.total_purchases, model.currency)} financial />
-            <Row label="Open Invoices" value={`${statement.open_invoices} (${money(statement.total_balance, model.currency)})`} />
+            <Row label="Total Invoiced (YTD)" value={moneyIn(statement.total_purchases, model.currency)} financial />
+            <Row label="Open Invoices" value={`${statement.open_invoices} (${moneyIn(statement.total_balance, model.currency)})`} />
             <Row label="Payment Terms" value={model.terms} last />
             <div className="pt-2 border-t border-[#DCE3F7] sp-body-sm text-[#5D6886]">
               {invoiceCount} related invoice{invoiceCount === 1 ? "" : "s"} recorded.
@@ -424,8 +433,8 @@ export function SupplierOptionalLayout({ model, invoiceCount }: { model: Supplie
             </div>
           </div>
           <div className="grid grid-cols-3 gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#DCE3F7] lg:pl-6">
-            <div className="flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">YTD Spend</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{money(statement.total_purchases, model.currency)}</span></div>
-            <div className="flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">Open Payables</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{money(statement.total_balance, model.currency)}</span></div>
+            <div className="flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">YTD Spend</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{moneyIn(statement.total_purchases, model.currency)}</span></div>
+            <div className="flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">Open Payables</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{moneyIn(statement.total_balance, model.currency)}</span></div>
             <div className="flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">Active POs</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{vendor?.po_count ?? "—"}</span></div>
           </div>
         </div>
@@ -476,7 +485,10 @@ export function SupplierPopulatedLayout({ model, invoiceCount }: { model: Suppli
   const recent = statement.recent_invoices ?? [];
   const openBalance = statement.total_balance;
   const overdue = recent.filter((inv) => isOverdue(inv) && !isPaid(inv));
-  const overdueAmount = overdue.reduce((sum, inv) => sum + Number(inv.amount || 0), 0);
+  // Only readable invoice amounts are totalled; an unreadable one is named, never counted as 0.
+  const overdueAmounts = overdue.map((inv) => readableAmount(inv.amount)).filter((value): value is number => value !== null);
+  const overdueAmount = overdueAmounts.reduce((sum, value) => sum + value, 0);
+  const overdueUnpriced = overdue.length - overdueAmounts.length;
   return (
     <div className="max-w-7xl mx-auto flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -540,7 +552,7 @@ export function SupplierPopulatedLayout({ model, invoiceCount }: { model: Suppli
                   {recent.slice(0, 5).map((inv) => (
                     <tr key={inv.document_id || inv.id} className="h-12 hover:bg-[#F7F9FF] transition-colors">
                       <td className="px-6 sp-body-md font-medium text-[#151A32]">{inv.invoice_number || inv.document_id?.slice(0, 8)}</td>
-                      <td className="px-6 sp-financial-md text-[#151A32] text-right tabular-nums">{money(inv.amount, inv.currency || model.currency)}</td>
+                      <td className="px-6 sp-financial-md text-[#151A32] text-right tabular-nums">{moneyIn(inv.amount, currencyOrNull(inv.currency, model.currency))}</td>
                       <td className="px-6"><StatusPill tone={invoiceTone(inv)} icon={invoiceIcon(inv)}>{invoiceCategory(inv)}</StatusPill></td>
                       <td className="px-6 text-right"><Link href={`/dashboard/document/${encodeURIComponent(inv.document_id)}/ap-processing?returnTo=${encodeURIComponent(model.vendorPath)}`} className="inline-flex items-center gap-1 min-h-[44px] px-2 sp-title-sm text-[#0040DB] hover:underline"><span>Open Invoice</span><Icon name="arrow_forward" size={16} /></Link></td>
                     </tr>
@@ -556,9 +568,9 @@ export function SupplierPopulatedLayout({ model, invoiceCount }: { model: Suppli
           <section className="bg-white border border-[#DCE3F7] rounded-xl p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col gap-5">
             <h2 className="sp-title-md text-[#151A32]">AP Summary</h2>
             <div className="flex flex-col gap-4">
-              <div className="p-4 rounded-lg bg-[#F7F9FF] border border-[#DCE3F7] flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">Open Balance</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{money(openBalance, model.currency)}</span></div>
-              <div className="p-4 rounded-lg bg-[#F7F9FF] border border-[#DCE3F7] flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">YTD Spend</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{money(statement.total_purchases, model.currency)}</span></div>
-              <div className="p-4 rounded-lg bg-[#F7F9FF] border border-[#DCE3F7] flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">Overdue Invoices</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{overdue.length} ({money(overdueAmount, model.currency)})</span></div>
+              <div className="p-4 rounded-lg bg-[#F7F9FF] border border-[#DCE3F7] flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">Open Balance</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{moneyIn(openBalance, model.currency)}</span></div>
+              <div className="p-4 rounded-lg bg-[#F7F9FF] border border-[#DCE3F7] flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">YTD Spend</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{moneyIn(statement.total_purchases, model.currency)}</span></div>
+              <div className="p-4 rounded-lg bg-[#F7F9FF] border border-[#DCE3F7] flex flex-col gap-1"><span className="sp-label-sm text-[#5D6886] uppercase">Overdue Invoices</span><span className="sp-financial-lg text-[#151A32] tabular-nums">{overdue.length} ({moneyIn(overdueAmount, model.currency)}){overdueUnpriced ? ` · ${overdueUnpriced} without a readable amount` : ""}</span></div>
             </div>
           </section>
           {vendor?.notes && (
@@ -570,7 +582,7 @@ export function SupplierPopulatedLayout({ model, invoiceCount }: { model: Suppli
           <section className="bg-white border border-[#DCE3F7] rounded-xl p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] flex flex-col gap-3">
             <h2 className="sp-title-md text-[#151A32]">Supplier actions</h2>
             <button type="button" onClick={model.onOpenDocuments} className="min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md font-medium hover:bg-[#F3F2FF] inline-flex items-center gap-2"><Icon name="folder_open" size={18} /> Document requests</button>
-            <button type="button" onClick={model.onRecordCredit} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md font-medium hover:bg-[#F3F2FF] inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add" size={18} /> Record supplier credit</button>
+            <button type="button" onClick={model.onRecordCredit} disabled={!model.canCreateCredit} title={!model.canCreateCredit ? model.manageBlockedReason : undefined} className="min-h-[44px] px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md font-medium hover:bg-[#F3F2FF] inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add" size={18} /> Record supplier credit</button>
           </section>
         </aside>
       </div>
@@ -610,7 +622,7 @@ export function CreditsSection({ model }: { model: SupplierProfileModel }) {
           <h2 className="sp-title-md text-[#151A32]">Supplier Credits</h2>
           <span className="sp-body-sm text-[#5D6886]">Showing {credits.length} credit memo{credits.length === 1 ? "" : "s"}</span>
         </div>
-        <button type="button" onClick={model.onRecordCredit} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] px-3 rounded-lg border border-[#DCE3F7] sp-label-md text-[#151A32] hover:bg-[#F7F9FF] inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add" size={18} /> Record Credit</button>
+        <button type="button" onClick={model.onRecordCredit} disabled={!model.canCreateCredit} title={!model.canCreateCredit ? model.manageBlockedReason : undefined} className="min-h-[44px] px-3 rounded-lg border border-[#DCE3F7] sp-label-md text-[#151A32] hover:bg-[#F7F9FF] inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add" size={18} /> Record Credit</button>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -627,23 +639,25 @@ export function CreditsSection({ model }: { model: SupplierProfileModel }) {
           </thead>
           <tbody className="divide-y divide-[#DCE3F7] sp-body-md">
             {credits.map((credit) => {
-              const remaining = Number(credit.remaining_amount);
-              const original = Number(credit.amount);
-              const active = ["open", "partially_applied"].includes(credit.status) && remaining > 0;
+              // Unreadable amounts stay null: never displayed as 0 and never treated as a real
+              // zero balance (an apply against an unreadable balance is refused upstream).
+              const remaining = readableAmount(credit.remaining_amount);
+              const original = readableAmount(credit.amount);
+              const active = ["open", "partially_applied"].includes(credit.status) && remaining !== null && remaining > 0;
               return (
                 <tr key={credit.id} className="h-12 hover:bg-[#F7F9FF]">
                   <td className="px-6 font-medium text-[#0040DB] tabular-nums">{credit.credit_number || `CRD-${credit.id.slice(0, 8)}`}</td>
                   <td className="px-6 text-[#5D6886] tabular-nums">{fmtDate(credit.issued_at)}</td>
                   <td className="px-6 text-[#151A32]">{credit.reason || credit.notes || "—"}</td>
                   <td className="px-6"><StatusPill tone={credit.status === "open" || credit.status === "partially_applied" ? "success" : credit.status === "cancelled" ? "danger" : "neutral"}>{titleCase(credit.status)}</StatusPill></td>
-                  <td className="px-6 text-right sp-financial-md text-[#151A32] tabular-nums">{money(original, credit.currency)}</td>
-                  <td className="px-6 text-right sp-financial-md text-[#151A32] tabular-nums">{money(remaining, credit.currency)}</td>
+                  <td className="px-6 text-right sp-financial-md text-[#151A32] tabular-nums">{moneyIn(original, credit.currency)}</td>
+                  <td className="px-6 text-right sp-financial-md text-[#151A32] tabular-nums">{moneyIn(remaining, credit.currency)}</td>
                   <td className="px-6 text-right">
                     <div className="inline-flex items-center justify-end gap-1">
                       {active && (
                         <>
                           <button type="button" aria-label="Apply to bill" onClick={() => model.onApplyCredit(credit)} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] px-3 rounded-lg text-[#0040DB] font-medium sp-label-md hover:bg-[#DDE1FF]/40 disabled:opacity-50 disabled:cursor-not-allowed">Apply Credit</button>
-                          {remaining === original && <button type="button" onClick={() => model.onCancelCredit(credit)} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] px-3 rounded-lg text-[#B4232F] font-medium sp-label-md hover:bg-[#FDF1F2] disabled:opacity-50 disabled:cursor-not-allowed">Cancel</button>}
+                          {remaining !== null && original !== null && remaining === original && <button type="button" onClick={() => model.onCancelCredit(credit)} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="min-h-[44px] px-3 rounded-lg text-[#B4232F] font-medium sp-label-md hover:bg-[#FDF1F2] disabled:opacity-50 disabled:cursor-not-allowed">Cancel</button>}
                         </>
                       )}
                       <button type="button" aria-label={`View credit history ${credit.credit_number || credit.id}`} onClick={() => model.onOpenCreditsEvents(credit)} className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-[#5D6886] hover:bg-[#F3F2FF] hover:text-[#151A32]"><Icon name="history" size={20} /></button>
@@ -657,7 +671,7 @@ export function CreditsSection({ model }: { model: SupplierProfileModel }) {
       </div>
       {openCredits.length > 0 && (
         <div className="px-6 py-3 bg-[#F7F9FF] border-t border-[#DCE3F7] sp-body-sm text-[#5D6886]">
-          {openCredits.length} active credit memo{openCredits.length === 1 ? "" : "s"} · available {formatAmountSummary(openRemaining, (total, currency) => money(total, currency), { unknownLabel: "amount not returned" })}
+          {openCredits.length} active credit memo{openCredits.length === 1 ? "" : "s"} · available {formatAmountSummary(openRemaining, (total, currency) => moneyIn(total, currency), { unknownLabel: "amount not returned" })}
           {openRemaining.mixedCurrencies ? " · each currency is shown separately and is never added together" : ""}
           {openRemaining.unpriced ? ` · ${openRemaining.unpriced} credit memo${openRemaining.unpriced === 1 ? "" : "s"} without a returned balance` : ""}
           {openRemaining.unknownCurrency ? ` · ${openRemaining.unknownCurrency} without a currency` : ""}
@@ -711,15 +725,15 @@ export function SupplierHistoryLayout({ model, invoices, loading, error, onRetry
           </div>
           <div className="flex items-center gap-3">
             <Link href="/dashboard/upload" className="h-11 px-4 rounded-lg bg-white border border-[#DCE3F7] text-[#151A32] sp-label-md hover:bg-[#F3F2FF] inline-flex items-center gap-2"><Icon name="download" size={18} /> Upload Invoice</Link>
-            <button type="button" onClick={model.onRecordCredit} disabled={!model.canManage} title={!model.canManage ? "Requires finance manage permission" : undefined} className="h-11 px-4 rounded-lg bg-[#315CF6] text-white sp-label-md hover:bg-[#0040DB] inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add" size={18} /> New Invoice</button>
+            <button type="button" onClick={model.onRecordCredit} disabled={!model.canCreateCredit} title={!model.canCreateCredit ? model.manageBlockedReason : undefined} className="h-11 px-4 rounded-lg bg-[#315CF6] text-white sp-label-md hover:bg-[#0040DB] inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name="add" size={18} /> New Invoice</button>
           </div>
         </div>
       </div>
 
       <section aria-label="Supplier Financial Summary" className="grid grid-cols-4 gap-4">
-        <SummaryCard label="Total Spend (YTD)" value={money(statement.total_purchases, model.currency)} sub={`${invoices.length || recent.length} invoices processed`} />
-        <SummaryCard label="Open Balance" value={money(statement.total_balance, model.currency)} sub={`${statement.open_invoices} open invoices`} />
-        <SummaryCard label="Overdue Amount" value={formatAmountSummary(summariseAmounts(overdue, (i) => i.amount, (i) => i.currency), (total, currency) => money(total, currency), { unknownLabel: "Amount not returned" })} sub={`${overdue.length} invoice${overdue.length === 1 ? "" : "s"} past due`} tone="danger" />
+        <SummaryCard label="Total Spend (YTD)" value={moneyIn(statement.total_purchases, model.currency)} sub={`${invoices.length || recent.length} invoices processed`} />
+        <SummaryCard label="Open Balance" value={moneyIn(statement.total_balance, model.currency)} sub={`${statement.open_invoices} open invoices`} />
+        <SummaryCard label="Overdue Amount" value={formatAmountSummary(summariseAmounts(overdue, (i) => i.amount, (i) => i.currency), (total, currency) => moneyIn(total, currency), { unknownLabel: "Amount not returned" })} sub={`${overdue.length} invoice${overdue.length === 1 ? "" : "s"} past due`} tone="danger" />
         <SummaryCard label="Match Exceptions" value={String(exceptions.length)} sub="Requires PO/Receipt review" tone="warning" />
       </section>
 
@@ -778,7 +792,7 @@ export function SupplierHistoryLayout({ model, invoices, loading, error, onRetry
                     <td className={`px-4 sp-body-md tabular-nums ${invoiceCategory(inv) === "Overdue" ? "text-[#B4232F] font-medium" : "text-[#5D6886]"}`}>{inv.due_date || "—"}</td>
                     <td className="px-4"><StatusPill tone={invoiceTone(inv)} icon={invoiceIcon(inv)}>{invoiceCategory(inv)}</StatusPill></td>
                     <td className="px-4 sp-body-md text-[#151A32]">{titleCase(inv.ap_status || inv.status)}</td>
-                    <td className="px-4 text-right sp-financial-md text-[#151A32] tabular-nums">{money(inv.amount, inv.currency || model.currency)} {inv.currency || model.currency}</td>
+                    <td className="px-4 text-right sp-financial-md text-[#151A32] tabular-nums">{moneyIn(inv.amount, currencyOrNull(inv.currency, model.currency))} {currencyOrNull(inv.currency, model.currency) ?? "currency not returned"}</td>
                     <td className="px-4 text-right">
                       <div className="inline-flex items-center justify-end gap-1">
                         <Link href={`/dashboard/document/${encodeURIComponent(inv.document_id)}/ap-processing?returnTo=${encodeURIComponent(model.vendorPath)}`} className="inline-flex items-center gap-1 h-9 px-3 rounded-lg sp-label-md text-[#0040DB] hover:bg-[#DDE1FF]/50"><span>Open Invoice</span><Icon name="open_in_new" size={16} /></Link>
@@ -881,7 +895,7 @@ function RecentInvoicesTable({ model, invoices, invoiceCount, title }: { model: 
                 <td className="px-6 sp-body-md text-[#5D6886] tabular-nums">{fmtDate(inv.issue_date)}</td>
                 <td className="px-6 sp-body-md text-[#5D6886] tabular-nums">{fmtDate(inv.due_date)}</td>
                 <td className="px-6"><StatusPill tone={statusTone(inv.status) as "success" | "warning" | "danger" | "neutral"}>{titleCase(inv.status)}</StatusPill></td>
-                <td className="px-6 text-right sp-financial-md text-[#151A32] tabular-nums">{money(inv.amount, inv.currency || model.currency)}</td>
+                <td className="px-6 text-right sp-financial-md text-[#151A32] tabular-nums">{moneyIn(inv.amount, currencyOrNull(inv.currency, model.currency))}</td>
               </tr>
             ))}
             {!invoices.length && <tr><td colSpan={5} className="px-6 py-8 text-center sp-body-sm text-[#5D6886]">No recent invoices recorded ({invoiceCount} total).</td></tr>}
@@ -892,7 +906,8 @@ function RecentInvoicesTable({ model, invoices, invoiceCount, title }: { model: 
   );
 }
 
-function currencySymbol(code: string) {
+function currencySymbol(code: string | null) {
+  if (!code) return "—";
   try {
     return (0).toLocaleString("en-US", { style: "currency", currency: code }).replace(/[\d.,\s]/g, "") || code;
   } catch {

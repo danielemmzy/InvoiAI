@@ -15,9 +15,13 @@ function money(value: unknown, currency?: string | null): string {
   if (value == null || value === "") return "—";
   const n = Number(value);
   if (!Number.isFinite(n)) return String(value);
+  // Financial correctness gate: an unknown currency is never USD. Without a code the row shows
+  // the grouped figure alone, exactly as the statement/receipt surfaces do.
+  const code = typeof currency === "string" ? currency.trim().toUpperCase() : "";
+  if (!code) return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency: currency || "USD", maximumFractionDigits: 2 }).format(n);
-  } catch { return `${currency || ""} ${n.toLocaleString()}`.trim(); }
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: code, maximumFractionDigits: 2 }).format(n);
+  } catch { return `${code} ${n.toLocaleString()}`.trim(); }
 }
 
 function typeLabel(value?: string): string {

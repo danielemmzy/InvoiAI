@@ -5,6 +5,7 @@ import { Check, Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { documentsApi } from "@/api/documents";
 import { getErrorMessage } from "@/api/client";
+import { numberOrNull } from "@/lib/financialValues";
 
 type Option = { value: string; label: string; source: string; id?: string; code?: string };
 type Line = Record<string, unknown>;
@@ -161,8 +162,10 @@ export default function DocumentCaptureEditor({ documentId, documentData, lineIt
         gl_account_name: values.gl_account_name || undefined,
         purchase_order_id: values.purchase_order_id || undefined,
         overrides,
+        // Financial correctness gate: an unreadable or unkeyed line value is sent as null,
+        // never as 0 (a genuine "0" is sent as 0).
         lines: lines.map((line) => ({
-          description: line.description || "", quantity: line.quantity || 0, unit_price: line.unit_price || 0, amount: line.amount || 0,
+          description: line.description || "", quantity: numberOrNull(line.quantity), unit_price: numberOrNull(line.unit_price), amount: numberOrNull(line.amount),
           sku: line.sku || null, product_code: line.product_code || null, tax_rate: line.tax_rate ?? null, tax_amount: line.tax_amount ?? null,
           gl_account_id: line.gl_account_id || null, gl_account_code: line.gl_account_code || null, gl_account_name: line.gl_account_name || null,
         })),

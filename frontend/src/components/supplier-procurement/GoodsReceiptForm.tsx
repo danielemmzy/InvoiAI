@@ -15,7 +15,7 @@ import {
   type ReceiptReplayDecision,
 } from "@/lib/goodsReceipts";
 import { clearReceiptAttempt, recordReceiptAttempt, type PendingReceiptAttempt } from "@/lib/receiptAttemptStore";
-import { errorDetail, errorStatus, money } from "./ui";
+import { errorDetail, errorStatus, moneyIn } from "./ui";
 
 export type ReceiptOutcomeCheck = "idle" | "checking" | "absent" | "unavailable";
 
@@ -695,7 +695,7 @@ export function GoodsReceiptForm({
         className="relative w-full max-w-[620px] my-auto bg-white rounded-2xl shadow-[0_22px_48px_rgba(16,21,45,0.18)] overflow-hidden flex flex-col max-h-[calc(100vh-48px)]"
       >
         <div className="px-5 pt-4 flex items-start justify-between gap-3 shrink-0">
-          <span className="sp-body-sm text-[#5D6886] tabular-nums">{money(Number(order.amount), order.currency)} {order.currency}</span>
+          <span className="sp-body-sm text-[#5D6886] tabular-nums">{moneyIn(order.amount, order.currency)}</span>
           <button type="button" aria-label="Close dialog" onClick={onClose} disabled={submitting} className="w-9 h-9 -mt-1 -mr-1 rounded-lg flex items-center justify-center text-[#5D6886] hover:bg-[#F3F2FF] disabled:opacity-50">
             <span aria-hidden="true" className="sp-i" style={{ fontSize: 20 }}>close</span>
           </button>

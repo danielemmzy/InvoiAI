@@ -5,7 +5,7 @@ import { apDashboardApi } from "@/api/ap";
 import type { VendorCredit, VendorDocumentRequest } from "@/api/ap";
 import { useRequestVendorDocument, useVendorDocumentRequests, useVerifyBankChange } from "@/hooks/useAP";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
-import { Icon, errorDetail, fmtDate, fmtDateTime, money, titleCase } from "./ui";
+import { Icon, currencyOrNull, errorDetail, fmtDate, fmtDateTime, moneyIn, readableAmount, titleCase } from "./ui";
 
 function DrawerFrame({
   title,
@@ -98,13 +98,13 @@ export function CreditEventsDrawer({ credit, onClose }: { credit: VendorCredit; 
     return () => { alive = false; };
   }, [credit.id, credit.events]);
 
-  const original = Number(credit.amount);
-  const remaining = Number(credit.remaining_amount);
+  const original = readableAmount(credit.amount);
+  const remaining = readableAmount(credit.remaining_amount);
 
   return (
     <DrawerFrame
       title="Credit Events & History"
-      subtitle={`${credit.credit_number || "Credit note"} · Original: ${money(original, credit.currency)} ${credit.currency} · Remaining: ${money(remaining, credit.currency)} ${credit.currency}`}
+      subtitle={`${credit.credit_number || "Credit note"} · Original: ${moneyIn(original, currencyOrNull(credit.currency))} · Remaining: ${moneyIn(remaining, currencyOrNull(credit.currency))}`}
       onClose={onClose}
       badge="Server event log"
       width={480}
@@ -139,7 +139,7 @@ export function CreditEventsDrawer({ credit, onClose }: { credit: VendorCredit; 
                         {titleCase(event.event_type)}
                       </span>
                       {amount !== null && Number.isFinite(amount) && (
-                        <span className="sp-financial-md text-[#151A32] tabular-nums">{event.event_type.includes("applied") || event.event_type.includes("cancel") ? "-" : "+"}{money(Math.abs(amount), credit.currency)} {credit.currency}</span>
+                        <span className="sp-financial-md text-[#151A32] tabular-nums">{event.event_type.includes("applied") || event.event_type.includes("cancel") ? "-" : "+"}{moneyIn(Math.abs(amount), currencyOrNull(credit.currency))}</span>
                       )}
                     </div>
                     {docRef && (

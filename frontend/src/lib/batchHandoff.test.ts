@@ -741,3 +741,54 @@ test("a corrupt stored payload dispatches zero prepares", async () => {
   assert.deepEqual(result.notDispatched.sort(), ["doc-1", "doc-2"]);
   assert.deepEqual(result.outcomes, {});
 });
+
+test("an empty-string stored payload is corrupt storage, not 'nothing pending'", async () => {
+  // Financial correctness gate: `if (!raw) return []` treated a stored empty string the same
+  // as an absent key, so a corrupt/partial write looked like an empty healthy store and the
+  // document was dispatched again.
+  const session = await import("./batchHandoff.ts");
+  const workspaces = "ws-empty-string";
+  for (const payload of ["", "   ", "\n"]) {
+    const box = new Map([[`invoiai.handoff.pending:${workspaces}`, payload]]);
+    (globalThis as unknown as { window: unknown }).window = {
+      sessionStorage: {
+        getItem: (key: string) => (box.has(key) ? box.get(key) : null),
+        setItem: (key: string, value: string) => void box.set(key, value),
+        removeItem: (key: string) => void box.delete(key),
+      },
+    };
+    assert.equal(session.sessionHandoffStore.read(workspaces), null, `payload ${JSON.stringify(payload)} must be unreadable`);
+    assert.equal(session.recordPendingHandoff(workspaces, "doc-9", 5, session.sessionHandoffStore), false);
+    assert.equal(session.resolvePendingHandoff(workspaces, "doc-1", session.sessionHandoffStore), false);
+    assert.equal(box.get(`invoiai.handoff.pending:${workspaces}`), payload, "the stored payload is untouched");
+  }
+});
+
+test("empty-string storage dispatches zero prepares", async () => {
+  // Same rule through the run, with the real session store and a stored empty string.
+  const session = await import("./batchHandoff.ts");
+  const workspaces = "ws-empty-string-run";
+  const box = new Map([[`invoiai.handoff.pending:${workspaces}`, ""]]);
+  (globalThis as unknown as { window: unknown }).window = {
+    sessionStorage: {
+      getItem: (key: string) => (box.has(key) ? box.get(key) : null),
+      setItem: (key: string, value: string) => void box.set(key, value),
+      removeItem: (key: string) => void box.delete(key),
+    },
+  };
+  let prepared = 0;
+  const result = await runHandoff(["doc-1"], {
+    workspaceId: workspaces,
+    store: session.sessionHandoffStore,
+    prepare: async () => {
+      prepared += 1;
+      return { ready: true };
+    },
+    readStatus: async () => ({ ap_enabled: true, ap_status: "received" }),
+    now: () => 1_000,
+  });
+  assert.equal(prepared, 0, "no hand-off mutation while the marker store cannot be trusted");
+  assert.equal(result.storageReliable, false);
+  assert.deepEqual(result.notDispatched, ["doc-1"]);
+  assert.equal(box.get(`invoiai.handoff.pending:${workspaces}`), "", "the stored payload is untouched");
+});

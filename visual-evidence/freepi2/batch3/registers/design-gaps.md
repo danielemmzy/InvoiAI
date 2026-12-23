@@ -26,10 +26,16 @@ desktop, 390×844 @2× mobile). Exact native pixel comparison is therefore BLOCK
 of them; structural comparisons remain possible and are recorded in the Batch 2 handoffs
 (`BATCH2_PASS5_HANDOFF.md` §4, `BATCH2_PASS6_HANDOFF.md` §5).
 
-## 3. Approved design not yet captured in Batch 3
+## 3. Approved design and evidence coverage in the Batch 3 successor
 
-The Batch 2 frame set (30 route + 17 interaction + 21 state frames, bound to `90e9128`,
-plus the five rebinding frames at `ea20cf6`) covers the owned routes. Batch 3 added one
-new surface (`Package C` mobile credits) whose frames are captured by the new spec's
-assertions but **not yet photographed**; it is recorded here rather than claimed as
-captured evidence.
+The successor evidence set (`visual-evidence/freepi2/batch3/evidence/`) photographs the whole
+owned gallery again — 16 routes at desktop and mobile, the 21 decided states, the 10
+interaction surfaces at both compositions (including the Package C mobile credit surface,
+which is now captured rather than recorded as `not_in_composition`), the 8 PO-detail
+interaction states, and the 5 Batch 2 pass 7 frames re-bound to this build — every frame
+bound to the implementation SHA, the served `BUILD_ID`, the fixture SHA-256 and the PNG
+SHA-256. `screen-matrix.md` names the frame for each reference row.
+
+Still not capturable here (environment, not design): an inline PDF rasterisation because
+headless Chromium has no PDF viewer (D8) — the app's authorised-file fallback is what the
+preview frames show.

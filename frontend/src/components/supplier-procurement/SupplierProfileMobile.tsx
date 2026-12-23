@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { APInvoiceRow, VendorStatement } from "@/api/ap";
 import type { SupplierProfileModel } from "./SupplierProfileSections";
 import { formatAmountSummary, summariseAmounts } from "@/lib/supplierLedger";
-import { Icon, fmtDate, money, titleCase } from "./ui";
+import { Icon, currencyOrNull, fmtDate, moneyIn, titleCase } from "./ui";
 
 export function SupplierProfileMobile({ model, data, tab, tabHref, invoices, returnTo }: {
   model: SupplierProfileModel;
@@ -25,7 +25,7 @@ export function SupplierProfileMobile({ model, data, tab, tabHref, invoices, ret
           <h1 className="sp-title-md font-bold tracking-tight text-[#151A32]">Supplier</h1>
         </div>
         <div className="pr-2">
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F3F2FF] text-[#5D6886] sp-label-sm border border-[#DCE3F7]">{model.currency}</span>
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F3F2FF] text-[#5D6886] sp-label-sm border border-[#DCE3F7]">{model.currency ?? "Currency not returned"}</span>
         </div>
       </header>
 
@@ -57,10 +57,10 @@ export function SupplierProfileMobile({ model, data, tab, tabHref, invoices, ret
           <section className="px-4 py-4">
             <h3 className="sp-label-sm text-[#5D6886] uppercase mb-3">AP summary</h3>
             <dl className="space-y-3">
-              <MobileRow label="Currency" value={model.currency} />
-              <MobileRow label="Total purchases" value={money(data.total_purchases, model.currency)} />
-              <MobileRow label="Total payments" value={money(data.total_payments, model.currency)} />
-              <MobileRow label="Open balance" value={money(data.total_balance, model.currency)} />
+              <MobileRow label="Currency" value={model.currency ?? "Currency not returned"} />
+              <MobileRow label="Total purchases" value={moneyIn(data.total_purchases, model.currency)} />
+              <MobileRow label="Total payments" value={moneyIn(data.total_payments, model.currency)} />
+              <MobileRow label="Open balance" value={moneyIn(data.total_balance, model.currency)} />
               <MobileRow label="Open invoices" value={String(data.open_invoices)} />
               <MobileRow label="Average overdue days" value={String(data.avg_overdue_days)} />
             </dl>
@@ -88,7 +88,7 @@ export function SupplierProfileMobile({ model, data, tab, tabHref, invoices, ret
                 <Link key={inv.document_id || inv.id} href={`/dashboard/document/${encodeURIComponent(inv.document_id)}/ap-processing?returnTo=${encodeURIComponent(model.vendorPath)}`} className="block px-4 py-3 hover:bg-[#F7F9FF]">
                   <div className="flex items-center justify-between gap-3">
                     <span className="sp-title-sm text-[#151A32] tabular-nums">{inv.invoice_number || inv.document_id?.slice(0, 8)}</span>
-                    <span className="sp-title-sm text-[#151A32] tabular-nums">{money(inv.amount, inv.currency || model.currency)}</span>
+                    <span className="sp-title-sm text-[#151A32] tabular-nums">{moneyIn(inv.amount, currencyOrNull(inv.currency, model.currency))}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 mt-1">
                     <span className="sp-body-sm text-[#5D6886]">Due {fmtDate(inv.due_date)}</span>
@@ -183,11 +183,11 @@ function MobileCreditsSection({ model }: { model: SupplierProfileModel }) {
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="sp-body-sm text-[#5D6886]">Original</dt>
-                    <dd className="sp-title-sm text-[#151A32] tabular-nums">{money(credit.amount, credit.currency)}</dd>
+                    <dd className="sp-title-sm text-[#151A32] tabular-nums">{moneyIn(credit.amount, credit.currency)}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="sp-body-sm text-[#5D6886]">Available balance</dt>
-                    <dd className="sp-title-sm text-[#151A32] tabular-nums">{money(credit.remaining_amount, credit.currency)}</dd>
+                    <dd className="sp-title-sm text-[#151A32] tabular-nums">{moneyIn(credit.remaining_amount, credit.currency)}</dd>
                   </div>
                 </dl>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -233,7 +233,7 @@ function MobileCreditsSection({ model }: { model: SupplierProfileModel }) {
       {open.length > 0 && (
         <p className="mt-3 sp-body-sm text-[#5D6886]">
           {open.length} active credit memo{open.length === 1 ? "" : "s"} · available{" "}
-          {formatAmountSummary(openRemaining, (total, currency) => money(total, currency), { unknownLabel: "amount not returned" })}
+          {formatAmountSummary(openRemaining, (total, currency) => moneyIn(total, currency), { unknownLabel: "amount not returned" })}
           {openRemaining.mixedCurrencies ? " · each currency is shown separately and is never added together" : ""}
           {openRemaining.unpriced ? ` · ${openRemaining.unpriced} without a returned balance` : ""}
         </p>
@@ -242,8 +242,8 @@ function MobileCreditsSection({ model }: { model: SupplierProfileModel }) {
       <button
         type="button"
         onClick={model.onRecordCredit}
-        disabled={!model.canManage}
-        title={!model.canManage ? "Requires finance manage permission" : undefined}
+        disabled={!model.canCreateCredit}
+        title={!model.canCreateCredit ? model.manageBlockedReason : undefined}
         className="mt-3 w-full min-h-[44px] rounded-lg bg-[#315CF6] text-white sp-title-sm shadow-sm hover:bg-[#294BDC] inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Icon name="add" size={18} /> Record supplier credit

@@ -54,7 +54,7 @@ const fieldLabel = (key: Field) => fields.find(([field]) => field === key)?.[1] 
 function money(value: string, currency: string) {
   if (!value) return "";
   try { return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(Number(value)); }
-  catch { return `${value} ${currency}`.trim(); }
+  catch { return `${value} ${currency ?? ""}`.trim(); }
 }
 function httpStatus(error: unknown): number | undefined { return record(record(error).response).status as number | undefined; }
 function normalizedField(key: Field, value: string): string {

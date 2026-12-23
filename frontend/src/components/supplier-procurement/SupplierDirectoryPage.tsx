@@ -7,7 +7,7 @@ import type { VendorDetail, VendorListRow } from "@/api/ap";
 import { useAPSummary, useVendorsList, useVendorDetail } from "@/hooks/useAP";
 import { VendorDocumentRequestsDrawer } from "./VendorDrawers";
 import { AddSupplierMasterModal, BlockedVendorDrawer, StatementReconciliationModal } from "./SupplierDirectoryModals";
-import { Icon, UNKNOWN_FIGURE, errorDetail, figure, money, titleCase } from "./ui";
+import { Icon, UNKNOWN_FIGURE, currencyOrNull, errorDetail, figure, moneyIn, titleCase } from "./ui";
 import { BlockedVendorDirectory } from "./BlockedVendorDirectory";
 
 type Segment = "all" | "active" | "hold" | "preferred";
@@ -95,7 +95,8 @@ export function SupplierDirectoryPage() {
   const activeTotal = summary.data?.total_vendors ?? (rows.length ? rows.length : activeCount);
   const openBalance = summary.data?.open_amount;
   const openInvoices = summary.data?.open_invoices;
-  const reportingCurrency = summary.data?.currency || rows[0]?.currency || rows[0]?.typical_currency || "USD";
+  // Never USD by default: an unknown currency carries no symbol on any figure here.
+  const reportingCurrency = currencyOrNull(summary.data?.currency, rows[0]?.currency, rows[0]?.typical_currency);
 
   function exportCsv() {
     setExportError(null);
@@ -159,7 +160,7 @@ export function SupplierDirectoryPage() {
             />
             <MetricCard
               label="Total Open AP Balance"
-              value={openBalance === undefined ? "—" : money(openBalance, reportingCurrency)}
+              value={openBalance === undefined ? "—" : moneyIn(openBalance, reportingCurrency)}
               icon="payments"
               footerLeft={openInvoices !== undefined ? `Across ${openInvoices} open invoices` : "AP portfolio summary"}
               footerRight={summary.data ? titleCase(reportingCurrency) : "—"}
@@ -200,7 +201,7 @@ export function SupplierDirectoryPage() {
               <div className="relative">
                 <select aria-label="Filter suppliers by currency" className="h-11 pl-3 pr-8 bg-white border border-[#DCE3F7] text-[#151A32] rounded-lg sp-body-md appearance-none" value={currency} onChange={(e) => setCurrency(e.target.value)}>
                   <option value="">Currency: All</option>
-                  {(currencies.length ? currencies : [reportingCurrency]).map((code) => <option key={code} value={code}>Currency: {code}</option>)}
+                  {(currencies.length ? currencies : reportingCurrency ? [reportingCurrency] : []).map((code) => <option key={code} value={code}>Currency: {code}</option>)}
                 </select>
                 <Icon name="expand_more" size={18} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
               </div>
@@ -302,7 +303,7 @@ export function SupplierDirectoryPage() {
                                 )}
                               </td>
                               <td className="px-3 py-2.5 text-right">
-                                <div className="sp-financial-md text-[#151A32] font-semibold tabular-nums">{money(row.open_balance ?? row.total_spend, row.currency || row.typical_currency || reportingCurrency)}</div>
+                                <div className="sp-financial-md text-[#151A32] font-semibold tabular-nums">{moneyIn(row.open_balance ?? row.total_spend, currencyOrNull(row.currency, row.typical_currency, reportingCurrency))}</div>
                                 <span className="text-[#5D6886] text-[11px]">{row.invoice_count ?? 0} invoice{row.invoice_count === 1 ? "" : "s"}{row.open_balance === undefined ? " · total spend" : ""}</span>
                               </td>
                               <td className="px-3 py-2.5 text-center">
