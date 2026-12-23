@@ -10,6 +10,12 @@ export function canSubmitAP(status?: { ap_status?: string | null; gl_coding_stat
   return status?.ap_status === "coding" && ["approved", "auto_coded"].includes(status.gl_coding_status ?? "")
     && (!status.match_status || ["matched", "not_required"].includes(status.match_status));
 }
+/** A missing server response is not a new workflow at zero percent. */
+export function apWorkflowDisplay(status?: { ap_status?: unknown; processing_progress?: unknown } | null) {
+  const state = typeof status?.ap_status === "string" && status.ap_status.trim() ? status.ap_status : null;
+  const progress = status?.processing_progress;
+  return { state, progress: typeof progress === "number" && Number.isFinite(progress) && progress >= 0 && progress <= 100 ? progress : null };
+}
 export function canWaiveException(type: string, note: string, severity?: string) {
   return severity !== "critical" && ["price_mismatch", "quantity_mismatch", "amount_exceeds_po"].includes(type)
     && note.trim().length >= 10 && note.trim().length <= 1000 && (note.match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 5;

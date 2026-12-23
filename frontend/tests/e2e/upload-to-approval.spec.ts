@@ -285,3 +285,62 @@ test.describe("Upload-to-Approval journey", () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 });
+
+test("returning from Exceptions preserves confirmed AP progress without dispatching again", async ({ page }) => {
+  await seed(page);
+  const documentId = "doc-journey";
+  const statusPath = `/ap/documents/${documentId}/status`;
+  let reads = 0;
+  const writes: string[] = [];
+  let hold = false;
+  let fail = false;
+  let release: (() => void) | undefined;
+  const releaseHeldRead = () => release?.();
+  page.on("request", (request) => {
+    const pathname = new URL(request.url()).pathname;
+    if (request.method() === "POST" && /\/(prepare|run|process|retry)$/.test(pathname)) writes.push(pathname);
+  });
+  await page.route(`**${statusPath}`, async (route) => {
+    reads += 1;
+    if (hold) await new Promise<void>((resolve) => { release = resolve; });
+    if (fail) return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ detail: "Temporary status read failure" }) });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+      id: documentId, ap_enabled: true, ap_status: "match_exception",
+      processing_progress: 53, processing_step: "matching", processing_message: "Matching needs review",
+      updated_at: "2026-11-01T10:00:00Z",
+    }) });
+  });
+  await page.goto(`/dashboard/document/${documentId}/ap-processing`);
+  await expect(page.getByRole("progressbar", { name: "Invoice processing progress" })).toHaveAttribute("aria-valuenow", "53");
+  await page.getByRole("link", { name: "Open exception queue" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/ap\/exceptions/);
+  hold = true;
+  await page.goBack();
+  await expect(page).toHaveURL(/\/ap-processing/);
+  await expect(page.getByRole("progressbar", { name: "Invoice processing progress" })).toHaveAttribute("aria-valuenow", "53");
+  await expect(page.getByText("Refreshing saved workflow status…")).toBeVisible();
+  await expect.poll(() => reads).toBeGreaterThan(1);
+  hold = false;
+  releaseHeldRead();
+  await expect(page.getByText("Matching needs review").first()).toBeVisible();
+  // A second return with a failed status request keeps the last confirmed progress.
+  await page.getByRole("link", { name: "Open exception queue" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/ap\/exceptions/);
+  fail = true;
+  await page.goBack();
+  await expect(page.getByText(/Status refresh failed/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("progressbar", { name: "Invoice processing progress" })).toHaveAttribute("aria-valuenow", "53");
+
+  // A hard reload is allowed to lose the in-memory cache, never to invent a new workflow.
+  fail = false;
+  hold = true;
+  release = undefined;
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByText("Loading saved workflow…")).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Invoice processing progress" })).toHaveCount(0);
+  await expect.poll(() => Boolean(release)).toBe(true);
+  hold = false;
+  releaseHeldRead();
+  await expect(page.getByRole("progressbar", { name: "Invoice processing progress" })).toHaveAttribute("aria-valuenow", "53");
+  expect(writes).toEqual([]);
+});

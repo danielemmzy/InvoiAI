@@ -82,3 +82,13 @@ test("cache invalidation matches actual filtered AP keys only in the mutated wor
   assert.match(apActionError(503, "Failure"), /temporarily unavailable/);
 });
 
+
+test("unread AP progress never pretends to be a fresh zero percent workflow", async () => {
+  const { apWorkflowDisplay } = await import("./ap-actions.ts");
+  assert.deepEqual(apWorkflowDisplay(null), { state: null, progress: null });
+  assert.deepEqual(apWorkflowDisplay({ ap_status: "match_exception", processing_progress: 53 }), { state: "match_exception", progress: 53 });
+  assert.deepEqual(apWorkflowDisplay({ ap_status: "received", processing_progress: 0 }), { state: "received", progress: 0 });
+  assert.deepEqual(apWorkflowDisplay({ ap_status: "", processing_progress: null }), { state: null, progress: null });
+  assert.deepEqual(apWorkflowDisplay({ ap_status: "coding", processing_progress: Number.NaN }), { state: "coding", progress: null });
+  assert.deepEqual(apWorkflowDisplay({ ap_status: "coding", processing_progress: 101 }), { state: "coding", progress: null });
+});
