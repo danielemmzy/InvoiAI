@@ -34,8 +34,27 @@ const receiptOpen = async (page) => {
 };
 
 const previewOpen = async (page) => {
-  await page.getByRole("button", { name: /View source document/i }).first().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  // The narrow composition opens the source in a sheet; on desktop the preview canvas is
+  // already on the route. A missing button is not a failure — the assertion decides.
+  await page.getByRole("button", { name: /View source document/i }).first().click({ timeout: 1500 }).catch(() => {});
+  await page.waitForTimeout(2200);
+};
+
+/** What the preview area is actually showing, and where its authorised link points. */
+const previewDetail = async (page) => {
+  const status = await page.locator("[data-preview-status]").first().getAttribute("data-preview-status").catch(() => null);
+  const link = page.locator('a:has-text("Open invoice PDF"), a:has-text("Open the invoice document")').first();
+  const href = await link.getAttribute("href").catch(() => null);
+  const src = await page.locator(".hc-source iframe, .hc-source img").first().getAttribute("src").catch(() => null);
+  const url = href ?? src ?? null;
+  return {
+    app_surface: "existing document viewer / authorised-file fallback",
+    preview_status: status ?? (src ? "inline-viewer" : "unknown"),
+    preview_control: href ? "Open invoice PDF (link)" : src ? "inline viewer element" : "none",
+    authorised_source_url: Boolean(url && /\/documents\/|\/api\/bff\//.test(url)),
+    url_scheme: url ? String(url).split(":")[0].slice(0, 24) : null,
+    is_data_uri_placeholder: Boolean(url && String(url).startsWith("data:")),
+  };
 };
 
 /**
@@ -108,17 +127,23 @@ export const STATES = [
   {
     slug: "document-review-source-preview",
     route: "/dashboard/document/doc-1",
-    expect: /Open the invoice document|Open invoice PDF|INV-2025-8841/i,
+    fixture: "synthetic invoice PDF served from the authorised document-file route",
+    expect: /Open the invoice document|Open invoice PDF/i,
     reject: /Preview is not a document|\[\]/,
     both: true,
     open: previewOpen,
+    scrollTo: ".hc-preview-canvas, #preview-sheet [data-preview-status], [data-preview-status]",
+    detail: previewDetail,
   },
   {
     slug: "document-manual-keying-preview",
     route: "/dashboard/document/doc-1/manual",
+    fixture: "synthetic invoice PDF served from the authorised document-file route",
     expect: /Open the invoice document|Open invoice PDF|Authorized source document/i,
     reject: /Preview is not a document/,
     both: true,
+    scrollTo: ".ix-scan, [data-preview-status]",
+    detail: previewDetail,
   },
 ];
 
@@ -280,6 +305,7 @@ export const REBOUND = [
     expect: /could not be read and are not shown|could not be read and is not shown/i,
     reject: /Approval history is unavailable for this user/i,
     both: true,
+    scrollTo: '[data-approval-history-gap="true"]',
   },
   {
     slug: "ap-processing-decision-unreadable",
@@ -289,6 +315,7 @@ export const REBOUND = [
     expect: /Decision not readable/i,
     reject: /Approval history is unavailable for this user/i,
     both: true,
+    scrollTo: '[data-approval-history-gap="true"]',
   },
   {
     slug: "po-hub-incomplete-totals",
@@ -308,8 +335,10 @@ export const PO_STATES = [
     route: "/dashboard/purchase-orders/po-99412",
     handler: { hang: ["/purchase-orders/po-99412"] },
     fixture: "purchase order detail read held open (loading state)",
-    expect: /Loading|Purchase Orders & Receipts/i,
-    waitMs: 1800,
+    // `networkidle` would wait out the 15s hang and land on the failure state, so the
+    // loading frame is taken on `domcontentloaded` and asserts the loading copy itself.
+    waitUntil: "domcontentloaded",
+    expect: /Loading purchase order details/i,
   },
   {
     slug: "po-detail-not-found",

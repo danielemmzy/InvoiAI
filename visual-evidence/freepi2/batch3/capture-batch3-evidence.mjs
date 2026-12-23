@@ -87,7 +87,7 @@ async function signIn(context) {
 const records = [];
 let browserVersion = null;
 
-async function shoot({ slug, group, viewport, route, fixture, referenceIds, overrides, handler = {}, open, expect, reject, probe, minHeight, scope }) {
+async function shoot({ slug, group, viewport, route, fixture, referenceIds, overrides, handler = {}, open, expect, reject, probe, minHeight, scope, scrollTo, detail, waitUntil = "networkidle" }) {
   const browser = await chromium.launch();
   browserVersion = `Chromium ${browser.version()}`;
   const context = await browser.newContext({
@@ -131,7 +131,7 @@ async function shoot({ slug, group, viewport, route, fixture, referenceIds, over
     overflow_px: null,
   };
   try {
-    await page.goto(`${BASE}${route}`, { waitUntil: "networkidle", timeout: 45000 }).catch(() => {});
+    await page.goto(`${BASE}${route}`, { waitUntil, timeout: 45000 }).catch(() => {});
     await page.addStyleTag({ content: NO_MOTION }).catch(() => {});
     await page.waitForTimeout(900);
     if (minHeight) {
@@ -156,6 +156,13 @@ async function shoot({ slug, group, viewport, route, fixture, referenceIds, over
     const body = await page.locator(scope ?? "body").first().innerText().catch(() => "");
     if (expect) record.state_confirmed = expect.test(body);
     if (reject) record.normal_state_leaked = reject.test(body);
+    if (detail) record.detail = await detail(page).catch((error) => ({ error: String(error).slice(0, 200) }));
+    if (scrollTo) {
+      const target = page.locator(scrollTo).first();
+      record.scrolled_to = await target.isVisible().catch(() => false);
+      if (record.scrolled_to) await target.scrollIntoViewIfNeeded().catch(() => {});
+      await page.waitForTimeout(350);
+    }
     record.canonical_shell = (await page.locator('aside[aria-label="Primary navigation"]').count()) > 0;
     record.legacy_shell = (await page.locator("aside.sidebar, .dash-sidebar").count()) > 0;
     record.rail_px = await page.locator('aside[aria-label="Primary navigation"]').first()
@@ -211,6 +218,9 @@ for (const job of STATES) {
       open: job.open,
       expect: job.expect,
       reject: job.reject,
+      scrollTo: job.scrollTo,
+      detail: job.detail,
+      waitUntil: job.waitUntil,
     });
   }
 }
@@ -226,6 +236,9 @@ for (const job of PO_STATES) {
     open: job.open,
     expect: job.expect,
     reject: job.reject,
+    scrollTo: job.scrollTo,
+    detail: job.detail,
+    waitUntil: job.waitUntil,
   });
 }
 
@@ -259,6 +272,8 @@ for (const job of REBOUND) {
       reject: job.reject,
       scope: job.scope,
       probe: job.scope,
+      scrollTo: job.scrollTo,
+      detail: job.detail,
     });
   }
 }
