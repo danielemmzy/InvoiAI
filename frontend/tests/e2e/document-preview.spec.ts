@@ -12,6 +12,7 @@ const HARNESS = path.resolve(process.cwd(), "../visual-evidence/freepi2/harness/
 const harness = () => import(pathToFileURL(HARNESS).href) as Promise<{
   invoicePdf: () => string;
   invoicePdfB: () => string;
+  invoiceSvg: () => string;
   INVOICE_PDF_IDENTITY: { supplier: string; number: string; issued: string; due: string; currency: string; total: string };
   INVOICE_PDF_B_IDENTITY: { supplier: string; number: string; issued: string; due: string; currency: string; total: string };
 }>;
@@ -477,4 +478,143 @@ test("each document renders its own invoice, never the other's", async ({ page }
   const shown = await renderedInvoice(page);
   expect(shown!.sheetA).toBe(false);
   expect(shown!.bytes).toBeGreaterThan(1000);
+});
+
+/* ── AP processing: the same secure preview, not a raw iframe ───────────────────────────────── */
+
+const WS_A = "local-ws-preview";
+const WS_B = "local-ws-preview-b";
+
+type ApPlan = {
+  /** What the signed source answers, per request (the last entry repeats). */
+  files: Array<"pdf" | "svg" | "expired" | "fails">;
+};
+
+async function mockApProcessing(page: Page, plan: ApPlan) {
+  const state = { fileRequests: 0, orgHeaders: [] as string[] };
+  await page.route("**/api/bff/**", async (route: Route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    const json = (status: number, body: unknown) =>
+      route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+
+    if (path.endsWith("/workspaces")) {
+      return json(200, [
+        { id: WS_A, name: "Preview workspace", type: "business", role: "owner" },
+        { id: WS_B, name: "Second workspace", type: "business", role: "owner" },
+      ]);
+    }
+    if (path.endsWith("/ap/action-access")) return json(200, { permissions: ["finance:view", "finance:manage", "vendors:view"] });
+    if (/\/ap\/documents\/[^/]+\/status$/.test(path)) {
+      return json(200, { id: DOC_ID, ap_enabled: true, ap_status: "awaiting_approval", processing_step: "coding", processing_progress: 80, match_status: "matched", updated_at: "2026-12-01T00:00:00Z" });
+    }
+    if (/\/ap\/exceptions\//.test(path)) return json(200, []);
+    if (/\/approvals\/document\//.test(path)) return json(200, []);
+
+    const intel = path.match(/\/documents\/([^/]+)\/intelligence$/);
+    if (intel) return json(200, intelligence(intel[1]));
+
+    const fileMatch = path.match(/\/documents\/([^/]+)\/(file|preview)$/);
+    if (fileMatch) {
+      state.fileRequests += 1;
+      state.orgHeaders.push(String(request.headers()["x-org-id"] ?? ""));
+      const mode = plan.files[Math.min(state.fileRequests - 1, plan.files.length - 1)];
+      if (mode === "expired") return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ detail: "signed link expired" }) });
+      if (mode === "fails") return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "storage unavailable" }) });
+      const h = await harness();
+      if (mode === "svg") return route.fulfill({ status: 200, contentType: "image/svg+xml", body: h.invoiceSvg() });
+      return route.fulfill({ status: 200, contentType: "application/pdf", body: h.invoicePdf() });
+    }
+    return json(200, []);
+  });
+  return state;
+}
+
+test("AP processing renders the actual invoice through the secure preview", async ({ page }) => {
+  await signIn(page);
+  const state = await mockApProcessing(page, { files: ["pdf"] });
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`, { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible({ timeout: 20_000 });
+  // Same proof as the review: the bytes the viewer holds are the invoice on screen.
+  await expectInvoiceRendered(page);
+  expect(state.fileRequests).toBeGreaterThan(0);
+  // No raw signed URL is handed to a viewer element: the viewer only ever holds a blob.
+  expect(await page.locator("iframe[src^='http'], img[src^='/api']").count()).toBe(0);
+});
+
+test("AP processing renders an image source document with its real content", async ({ page }) => {
+  await signIn(page);
+  await mockApProcessing(page, { files: ["svg"] });
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`, { waitUntil: "domcontentloaded" });
+  const image = page.locator('img[data-preview-kind="image"]').first();
+  await expect(image).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => page.evaluate(() => (document.querySelector('img[data-preview-kind="image"]') as HTMLImageElement | null)?.naturalWidth ?? 0), { timeout: 15_000 }).toBeGreaterThan(0);
+  const detail = await page.evaluate(async () => {
+    const img = document.querySelector('img[data-preview-kind="image"]') as HTMLImageElement | null;
+    if (!img) return null;
+    const text = await (await fetch(img.src)).text();
+    return { src: img.src.slice(0, 5), width: img.naturalWidth, supplier: text.includes("Apex Industrial Supply Co."), number: text.includes("INV-2025-8841"), total: text.includes("USD 18,450.00") };
+  });
+  expect(detail).not.toBeNull();
+  expect(detail!.src).toBe("blob:");
+  expect(detail!.width).toBeGreaterThan(0);
+  expect(detail!.supplier).toBe(true);
+  expect(detail!.number).toBe(true);
+  expect(detail!.total).toBe(true);
+});
+
+test("AP processing recovers from an expired preview link with a retry", async ({ page }) => {
+  await signIn(page);
+  const state = await mockApProcessing(page, { files: ["expired", "pdf"] });
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`, { waitUntil: "domcontentloaded" });
+  await expect(page.getByText(/Document preview link expired/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-preview-kind="pdf"]')).toHaveCount(0);
+  const before = state.fileRequests;
+  await page.getByRole("button", { name: /Retry preview/i }).click();
+  await expectInvoiceRendered(page);
+  expect(state.fileRequests).toBeGreaterThan(before);
+});
+
+test("AP processing recovers from a failed preview read with a retry", async ({ page }) => {
+  await signIn(page);
+  await mockApProcessing(page, { files: ["fails", "pdf"] });
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`, { waitUntil: "domcontentloaded" });
+  await expect(page.getByText(/Document preview unavailable/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-preview-kind="pdf"]')).toHaveCount(0);
+  await page.getByRole("button", { name: /Retry preview/i }).click();
+  await expectInvoiceRendered(page);
+});
+
+test("AP processing preview is read for the active workspace, not a previous one", async ({ page }) => {
+  // Seeded once per tab: a later workspace switch reloads the document, so an init script that
+  // runs on every navigation would put the first workspace back under the switched one.
+  await page.context().addCookies([{ name: "invoiai_bff_session", value: "local-only", url: "http://127.0.0.1:3100" }]);
+  await page.addInitScript(({ workspace }) => {
+    if (sessionStorage.getItem("preview-seeded")) return;
+    sessionStorage.setItem("preview-seeded", "1");
+    localStorage.setItem("active_workspace_id", workspace);
+    localStorage.setItem("invoiai-store", JSON.stringify({
+      state: { user: { id: "local-user", email: "local@example.test" }, isAuthenticated: true, activeWorkspace: { id: workspace, name: "Preview workspace", type: "business" } },
+      version: 3,
+    }));
+  }, { workspace: WS_A });
+  const state = await mockApProcessing(page, { files: ["pdf"] });
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`, { waitUntil: "domcontentloaded" });
+  await expectInvoiceRendered(page);
+  expect(state.orgHeaders.at(-1)).toBe(WS_A);
+
+  // Switch workspace through the shell's own control: it is a real, isolated action.
+  const trigger = page.locator('aside[aria-label="Primary navigation"] button.sk-workspace--button').first();
+  await expect(trigger).toHaveAccessibleName(/Switch workspace/i);
+  await trigger.click();
+  await expect(page.getByRole("dialog", { name: "Switch workspace" })).toBeVisible();
+  await page.getByRole("dialog", { name: "Switch workspace" }).getByRole("button", { name: /Second workspace/ }).click();
+  await page.waitForURL(/\/dashboard(\?|$)/, { timeout: 20_000 });
+
+  // Opening the invoice in the new workspace reads its own source again, under its own identity.
+  const before = state.fileRequests;
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`, { waitUntil: "domcontentloaded" });
+  await expectInvoiceRendered(page);
+  expect(state.fileRequests).toBeGreaterThan(before);
+  expect(state.orgHeaders.at(-1)).toBe(WS_B);
 });

@@ -16,6 +16,7 @@ import APMatchingPanel from "@/components/documents/APMatchingPanel";
 import { useApprovalHistory, useOverdueApprovals, usePendingApprovals, useDecideApproval } from "@/hooks/useApprovalsInsightsPO";
 import { assessApprovalBinding, type ApprovalBindingVerdict } from "@/lib/approvalBinding";
 import { useAPActionAccess, useAPStatus, useAPWorkflowAction, useClaimApprovalStep } from "@/hooks/useAP";
+import { canRenderPdfInline, useDocumentPreview } from "@/hooks/useDocumentPreview";
 import { apWorkflowDisplay, canSubmitAP } from "@/lib/ap-actions";
 import { useAppStore } from "@/store/useAppStore";
 import styles from "./APProcessingPage.module.css";
@@ -234,9 +235,11 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
     ),
   ]));
   const source = invoice?.source_document;
-  const sourceType = `${source?.mime_type || source?.file_type || ""} ${source?.file_name || ""}`.toLowerCase();
-  const isPdf = sourceType.includes("pdf");
-  const isImage = sourceType.includes("image/") || /\.(png|jpe?g|webp|gif)$/.test(sourceType);
+  // The same secure preview the invoice review and manual keying use: the signed link is read
+  // once, the bytes decide what arrived, and only a real document reaches the viewer. The read
+  // is bound to this workspace and document, so a switch or a late answer cannot cross over.
+  const preview = useDocumentPreview({ documentId: invoiceId, source });
+  const previewState = preview.state;
 
   const submit = async () => {
     if (!access.canManage || !statusAuthoritative || !isCurrentView() || !canSubmitAP(status)) return;
@@ -285,8 +288,43 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
           <section className={styles.documentColumn} aria-label="Invoice document and extracted data">
             <article className={styles.panel}>
               <div className={styles.panelHeader}><h2><FileText size={17} aria-hidden="true" />Source document</h2><span>{source?.file_name || invoiceDoc?.file_name || "Original file"}</span></div>
-              <div className={styles.preview}>
-                {source?.url && isPdf ? <iframe src={source.url} title={`Source invoice ${source.file_name || "PDF"}`} loading="lazy" /> : source?.url && isImage ? <img src={source.url} alt={`Source invoice ${source.file_name || "image"}`} loading="lazy" /> : invoiceError ? <p role="status">Source document preview is unavailable. Open invoice review to retry loading the document.</p> : <p><Loader2 size={16} /> Loading source preview…</p>}
+              <div className={styles.preview} data-preview-state={previewState.status}>
+                {previewState.status === "ready" ? (
+                  previewState.kind === "pdf" && !canRenderPdfInline() ? (
+                    <div className={styles.previewFallback} data-preview-status="external-viewer">
+                      <FileText size={28} aria-hidden="true" />
+                      <strong>Open the invoice document</strong>
+                      <span>This browser cannot display PDFs inline. The authorized source has been read and is ready to open.</span>
+                      <a href={previewState.url} target="_blank" rel="noopener noreferrer">Open invoice PDF</a>
+                    </div>
+                  ) : previewState.kind === "pdf" ? (
+                    <iframe data-preview-kind="pdf" src={previewState.url} title={`Source invoice ${source?.file_name || "PDF"}`} />
+                  ) : (
+                    <img data-preview-kind={previewState.kind} src={previewState.url} alt={`Source invoice ${source?.file_name || "image"}`} />
+                  )
+                ) : previewState.status === "loading" ? (
+                  <p role="status"><Loader2 size={16} aria-hidden="true" /> Loading source preview…</p>
+                ) : previewState.status === "expired" ? (
+                  <div className={styles.previewFallback} data-preview-status="expired">
+                    <strong>Document preview link expired</strong>
+                    <span>For your security, document links expire. Request a new signed link to view the source.</span>
+                    <button type="button" onClick={preview.retry}>Retry preview</button>
+                  </div>
+                ) : previewState.status === "invalid" ? (
+                  <div className={styles.previewFallback} data-preview-status="invalid">
+                    <strong>Preview is not a document</strong>
+                    <span>{previewState.detail}</span>
+                    <button type="button" onClick={preview.retry}>Retry preview</button>
+                  </div>
+                ) : previewState.status === "unavailable" ? (
+                  <div className={styles.previewFallback} data-preview-status="unavailable">
+                    <strong>Document preview unavailable</strong>
+                    <span>{previewState.detail}</span>
+                    <button type="button" onClick={preview.retry}>Retry preview</button>
+                  </div>
+                ) : (
+                  <p role="status">{invoiceError ? "Source document preview is unavailable. Open invoice review to retry loading the document." : "No authorized source document is bound to this invoice."}</p>
+                )}
               </div>
               <Link className={styles.textLink} href={`/dashboard/document/${invoiceId}?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`}>Open full invoice review <ArrowRight size={15} aria-hidden="true" /></Link>
             </article>

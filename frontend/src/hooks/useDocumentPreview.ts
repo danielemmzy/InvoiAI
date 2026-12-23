@@ -47,16 +47,16 @@ function startsWithAscii(bytes: Uint8Array, ascii: string): boolean {
  * The declared content type is evidence, but the bytes decide: a JSON error body or a
  * login page is not a document however it is labelled.
  */
-export function classifyPreviewPayload(contentType: string | null | undefined, bytes: Uint8Array): { kind: PreviewKind | null; detail?: string } {
+export function classifyPreviewPayload(contentType: string | null | undefined, bytes: Uint8Array): { kind: PreviewKind | null; mime?: string; detail?: string } {
   const declared = String(contentType ?? "").toLowerCase();
   if (bytes.length === 0) return { kind: null, detail: "The workspace answered with an empty body." };
-  if (startsWithAscii(bytes, PDF_MAGIC)) return { kind: "pdf" };
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { kind: "image" }; // JPEG
-  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { kind: "image" }; // PNG
-  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) return { kind: "image" }; // RIFF/WebP
+  if (startsWithAscii(bytes, PDF_MAGIC)) return { kind: "pdf", mime: "application/pdf" };
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { kind: "image", mime: "image/jpeg" }; // JPEG
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return { kind: "image", mime: "image/png" }; // PNG
+  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) return { kind: "image", mime: "image/webp" }; // RIFF/WebP
   // An SVG is a real document image, so it is inspected as text rather than trusted by label.
   const head = new TextDecoder("utf-8", { fatal: false }).decode(bytes.subarray(0, 512)).trimStart();
-  if ((head.startsWith("<?xml") || head.startsWith("<svg")) && head.includes("<svg")) return { kind: "image" };
+  if ((head.startsWith("<?xml") || head.startsWith("<svg")) && head.includes("<svg")) return { kind: "image", mime: "image/svg+xml" };
   if (declared.includes("json")) return { kind: null, detail: "The workspace answered with JSON instead of a document." };
   if (declared.startsWith("text/")) return { kind: null, detail: "The workspace answered with text instead of a document." };
   return { kind: null, detail: "The workspace answered with content that is not a readable document." };
@@ -127,7 +127,10 @@ export function useDocumentPreview({ documentId, source, revision = 0 }: UseDocu
           setResult({ key, state: { status: "invalid", detail: verdict.detail || "The workspace answered with content that is not a readable document." } });
           return;
         }
-        const blob = new Blob([bytes], { type: verdict.kind === "pdf" ? "application/pdf" : "image/*" });
+        // A real MIME type from the bytes: `image/*` is not a valid Blob type and an <img>
+        // handed a blob with it does not load (naturalWidth 0), which is exactly the
+        // "preview shows nothing" defect this hook exists to prevent.
+        const blob = new Blob([bytes], { type: verdict.mime ?? (verdict.kind === "pdf" ? "application/pdf" : "application/octet-stream") });
         const next = URL.createObjectURL(blob);
         // A URL created for a superseded read is released at once, never shown.
         if (cancelled || controller.signal.aborted) {

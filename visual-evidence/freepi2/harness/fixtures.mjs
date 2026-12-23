@@ -114,6 +114,43 @@ export function invoicePdfB() {
   return invoicePdfFor(INVOICE_PDF_B_IDENTITY);
 }
 
+/**
+ * The same invoice as an SVG image document.
+ *
+ * Headless Chromium cannot rasterise a PDF, so a PDF-only fixture can never be photographed as
+ * "the preview shows the invoice". The preview hook classifies SVG as a real image document
+ * (inspected as text, not trusted by label), so this variant lets a frame prove the authorised
+ * source is rendered with its actual invoice content — supplier, number, dates, lines, total.
+ */
+export function invoiceSvg(identity = INVOICE_PDF_IDENTITY) {
+  const esc = (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const rows = identity.lines.map((row, index) => {
+    const y = 560 - index * 26;
+    return `<text x="40" y="${y}" font-size="13" fill="#151A32">${esc(row[0])}</text><text x="540" y="${y}" font-size="13" text-anchor="end" fill="#151A32">${esc(row[1])}</text><text x="620" y="${y}" font-size="13" text-anchor="end" fill="#151A32">${esc(row[2])}</text><text x="720" y="${y}" font-size="13" text-anchor="end" fill="#151A32">${esc(row[3])}</text>`;
+  }).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="760" viewBox="0 0 760 760" role="img" aria-label="Invoice ${esc(identity.number)} from ${esc(identity.supplier)}">
+<rect width="760" height="760" fill="#ffffff"/>
+<rect x="0" y="0" width="760" height="10" fill="#315CF6"/>
+<text x="40" y="70" font-size="24" font-weight="700" fill="#151A32">${esc(identity.supplier)}</text>
+<text x="40" y="98" font-size="13" fill="#5D6886">${esc(identity.address)}</text>
+<text x="40" y="140" font-size="18" font-weight="700" fill="#151A32">Invoice ${esc(identity.number)}</text>
+<text x="40" y="164" font-size="13" fill="#5D6886">Invoice date: ${esc(identity.issued)}   Due date: ${esc(identity.due)}</text>
+<text x="40" y="186" font-size="13" fill="#5D6886">Currency: ${esc(identity.currency)}   Payment terms: Net 30</text>
+<line x1="40" y1="206" x2="720" y2="206" stroke="#DCE3F7"/>
+<text x="40" y="232" font-size="11" font-weight="700" fill="#5D6886">DESCRIPTION</text>
+<text x="540" y="232" font-size="11" font-weight="700" text-anchor="end" fill="#5D6886">QTY</text>
+<text x="620" y="232" font-size="11" font-weight="700" text-anchor="end" fill="#5D6886">UNIT PRICE</text>
+<text x="720" y="232" font-size="11" font-weight="700" text-anchor="end" fill="#5D6886">AMOUNT</text>
+${rows}
+<line x1="40" y1="610" x2="720" y2="610" stroke="#DCE3F7"/>
+<text x="600" y="644" font-size="13" font-weight="700" fill="#151A32">Total due</text>
+<text x="720" y="644" font-size="16" font-weight="700" text-anchor="end" fill="#151A32">${esc(identity.currency)} ${esc(identity.total)}</text>
+<text x="40" y="690" font-size="12" fill="#5D6886">Purchase order ${esc(identity.purchaseOrder)}</text>
+<text x="40" y="710" font-size="12" fill="#5D6886">${esc(identity.remit)}</text>
+</svg>`;
+}
+
 function pdfEscape(text) {
   return String(text).replace(/([()\\])/g, "\\$1");
 }
@@ -785,7 +822,7 @@ function createJourney() {
   };
 }
 
-export function makeHandler({ variant = "default", hang = [], failPaths = [], goodsReceiptDelayMs = 0 } = {}) {
+export function makeHandler({ variant = "default", hang = [], failPaths = [], goodsReceiptDelayMs = 0, imageDocument = false } = {}) {
   const receiptsState = Object.fromEntries(Object.entries(receiptsByPo).map(([key, rows]) => [key, rows.map((row) => ({ ...row }))]));
   const journey = variant === "journey" ? createJourney() : null;
   return async (route) => {
@@ -830,6 +867,13 @@ export function makeHandler({ variant = "default", hang = [], failPaths = [], go
     // preview request fell through to the catch-all list answer, and the viewer
     // dutifully rendered `[]` in place of the invoice.
     if (/^\/documents\/[^/]+\/(file|preview|download)$/.test(p)) {
+      if (imageDocument) {
+        return route.fulfill({
+          status: 200,
+          headers: { "content-type": "image/svg+xml", "cache-control": "no-store" },
+          body: invoiceSvg(),
+        });
+      }
       const body = invoicePdf();
       return route.fulfill({
         status: 200,

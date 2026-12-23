@@ -643,7 +643,12 @@ export function CreditsSection({ model }: { model: SupplierProfileModel }) {
               // zero balance (an apply against an unreadable balance is refused upstream).
               const remaining = readableAmount(credit.remaining_amount);
               const original = readableAmount(credit.amount);
-              const active = ["open", "partially_applied"].includes(credit.status) && remaining !== null && remaining > 0;
+              const creditCurrency = currencyOrNull(credit.currency);
+              const active =
+                ["open", "partially_applied"].includes(credit.status) &&
+                remaining !== null &&
+                remaining > 0 &&
+                creditCurrency !== null;
               return (
                 <tr key={credit.id} className="h-12 hover:bg-[#F7F9FF]">
                   <td className="px-6 font-medium text-[#0040DB] tabular-nums">{credit.credit_number || `CRD-${credit.id.slice(0, 8)}`}</td>

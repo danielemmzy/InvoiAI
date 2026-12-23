@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { APInvoiceRow, VendorStatement } from "@/api/ap";
 import type { SupplierProfileModel } from "./SupplierProfileSections";
 import { formatAmountSummary, summariseAmounts } from "@/lib/supplierLedger";
-import { Icon, currencyOrNull, fmtDate, moneyIn, titleCase } from "./ui";
+import { Icon, currencyOrNull, fmtDate, moneyIn, readableAmount, titleCase } from "./ui";
 
 export function SupplierProfileMobile({ model, data, tab, tabHref, invoices, returnTo }: {
   model: SupplierProfileModel;
@@ -159,10 +159,18 @@ function MobileCreditsSection({ model }: { model: SupplierProfileModel }) {
       ) : (
         <ul className="space-y-3">
           {credits.map((credit) => {
-            const remaining = Number(credit.remaining_amount);
-            const original = Number(credit.amount);
-            const active = ["open", "partially_applied"].includes(credit.status) && Number.isFinite(remaining) && remaining > 0;
-            const cancellable = active && Number.isFinite(original) && remaining === original;
+            // Unreadable balances stay null (never zero): a credit whose balance or currency
+            // cannot be read offers no apply/cancel action rather than a confident zero-balance
+            // action. A genuine 0 balance is readable and simply inactive.
+            const remaining = readableAmount(credit.remaining_amount);
+            const original = readableAmount(credit.amount);
+            const creditCurrency = currencyOrNull(credit.currency);
+            const active =
+              ["open", "partially_applied"].includes(credit.status) &&
+              remaining !== null &&
+              remaining > 0 &&
+              creditCurrency !== null;
+            const cancellable = active && original !== null && remaining === original;
             return (
               <li key={credit.id} className="rounded-xl border border-[#DCE3F7] bg-white p-3" data-credit-id={credit.id}>
                 <div className="flex items-start justify-between gap-2">
