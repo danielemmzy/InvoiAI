@@ -7,7 +7,7 @@
 | --- | --- |
 | Branch | `feat/batch3-procurement-docs-freepi2` |
 | Worktree | `/tmp/freepi2-batch3` |
-| **Published remote SHA** | **`1ae654380ae79c51ab88aef3a2e7a2669a3c44f9`** on `origin/feat/batch3-procurement-docs-freepi2` (evidence + matrix + handoff, bound to `ef45d1d4` / build `JAQ7AFR93fBEnOh93tqj8`; the tip commit that follows only fills this SHA in) |
+| **Published remote SHA** | **`1ae654380ae79c51ab88aef3a2e7a2669a3c44f9`** on `origin/feat/batch3-procurement-docs-freepi2` (evidence + matrix + handoff, bound to `ef45d1d4` / build `JAQ7AFR93fBEnOh93tqj8`; the branch tip that follows only fills this SHA in — it changes no source or evidence) |
 | Base (Batch 2 successor) | implementation `7dab8bd`, published `5634128` |
 | Batch 3 predecessor | `58bc6ab` (already merged into FreePi 1's Batch 4 closure as an intermediate candidate — superseded by this one) |
 | **Implementation SHA** | **`ef45d1d44b2768ae11db1db7cbf71e790a44704f`** (financial corrections + manual-keying currency rule; `tsc`/`lint`/`unit`/`build`/Playwright measured here; supersedes `1524384` / `8a27cc7`) |
