@@ -354,7 +354,7 @@ accent `#234edc`, `--auth-*` block). No other agent's worktree was modified.
 
 ## 12. Publication and independent review request
 
-- Published branch: `origin/feat/batch4-freepi1-closure` — evidence commit `892b06e338f1e4be7c0ee4dc17d51cdc7ca4762f` (`892b06e`), docs-only over `a0c55e3`/`5d745ae`; this record is the following docs-only commit on the same branch.
+- Published branch: `origin/feat/batch4-freepi1-closure` — evidence commit `892b06e338f1e4be7c0ee4dc17d51cdc7ca4762f` (`892b06e`), docs-only over `a0c55e3`/`5d745ae`. Later docs-only commits on the same branch record that SHA and publish the tracked run records; none touches `frontend/` (verified: `git diff --stat a0c55e3..HEAD -- frontend/src frontend/package.json frontend/tests` shows only `frontend/tests/e2e/b4-auth-recovery.spec.ts`).
 - FreePi 2 remote branch re-checked at publication: `origin/feat/batch3-procurement-docs-freepi2` now at `56bfefc` (evidence publication `5cccc16` + SHA record); diff against the integrated `56f05b7` is empty for `frontend/src`, `frontend/package.json` and `frontend/tests`, so the published successor implementation equals the integrated one.
 - Worktree status at publication: clean (evidence committed; `git status --porcelain` empty).
 - **Requested:** independent review by Kevin-Developer of this candidate — the visual receipts
