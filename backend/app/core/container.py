@@ -557,11 +557,10 @@ class Container:
 
     @cached_property
     def auth_service(self):
+        # One shared UsageService for the container: auth and the ingestion routes
+        # must see the same allowance authority and repositories.
         return AuthService(
-            usage_service=UsageService(
-                usage_repository=UsageRepository(),
-                organization_repository=OrganizationRepository(),
-            )
+            usage_service=self.usage_service,
         )
 
     @cached_property
