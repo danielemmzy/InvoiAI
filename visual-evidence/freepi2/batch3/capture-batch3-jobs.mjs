@@ -178,7 +178,7 @@ export const STATES = [
     both: true,
     scrollTo: '[data-preview-kind="image"]',
     detail: appPreviewImageDetail,
-    detailCheck: (d) => Boolean(d && d.preview_kind === "image" && d.src_scheme === "blob" && d.natural_width > 0 && d.svg_has_invoice),
+    detailCheck: (d) => Boolean(d && d.preview_kind === "image" && d.src_scheme === "blob:" && d.natural_width > 0 && d.svg_has_invoice),
   },
 ];
 
