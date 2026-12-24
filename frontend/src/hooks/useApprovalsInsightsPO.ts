@@ -182,6 +182,31 @@ export function usePurchaseOrderReceipts(purchaseOrderId: string | null, enabled
   });
 }
 
+/**
+ * Creates a purchase order through the existing `POST /purchase-orders` contract.
+ * Nothing is optimistic: the registers only move after the mutation resolves.
+ */
+export function useCreatePurchaseOrder() {
+  const qc = useQueryClient();
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  return useMutation({
+    mutationFn: (input: {
+      po_number: string;
+      vendor_id?: string | null;
+      amount: number;
+      currency: string;
+      description?: string | null;
+      issued_date?: string | null;
+      expiry_date?: string | null;
+    }) => purchaseOrdersApi.create(input),
+    onSuccess: () => {
+      invalidatePurchaseOrders(qc, ws);
+      toast.success("Purchase order created.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e, "Could not create this purchase order.")),
+  });
+}
+
 export function useCreateGoodsReceipt() {
   const qc = useQueryClient();
   const ws = useAppStore((s) => s.activeWorkspace?.id);

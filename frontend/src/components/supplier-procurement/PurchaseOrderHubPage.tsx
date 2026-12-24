@@ -10,6 +10,7 @@ import { GoodsReceiptsRegisterView } from "./GoodsReceiptsRegisterView";
 import { buildReceiptLines } from "./GoodsReceiptForm";
 import { MatchingVarianceView } from "./MatchingVarianceView";
 import { RecordGoodsReceiptModal } from "./RecordGoodsReceiptModal";
+import { CreatePurchaseOrderModal } from "./CreatePurchaseOrderModal";
 import { Icon, UNKNOWN_FIGURE, errorDetail, figure, fmtDate, fmtDateTime, moneyIn, titleCase } from "./ui";
 import { aggregateScopeLabel, currencyScopeLabel, poCompletenessLabel, summarizePurchaseOrderTotals } from "@/lib/purchaseOrderTotals";
 
@@ -48,6 +49,7 @@ export function PurchaseOrderHubPage() {
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(searchParams.get("po"));
   const [recordOpen, setRecordOpen] = useState(searchParams.get("state") === "record-modal");
+  const [createOpen, setCreateOpen] = useState(false);
   const [recordPoId, setRecordPoId] = useState<string | null>(searchParams.get("po"));
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -123,6 +125,9 @@ export function PurchaseOrderHubPage() {
             />
           </div>
         </main>
+        {createOpen && canRecord && (
+          <CreatePurchaseOrderModal onClose={() => setCreateOpen(false)} onCreated={(message) => { setCreateOpen(false); setNotice(message); void ordersQuery.refetch(); }} />
+        )}
         {recordOpen && canRecord && (
           <RecordGoodsReceiptModal
             orderId={effectiveRecordPoId}
@@ -217,6 +222,7 @@ export function PurchaseOrderHubPage() {
                     <Icon name="search" size={20} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
                     <input aria-label="Search purchase orders" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search PO #, supplier, requester, GRN..." className="w-full h-11 pl-11 pr-4 bg-[#F7F9FF] text-[#151A32] placeholder:text-[#5D6886] rounded-lg sp-body-md border border-[#DCE3F7] focus:bg-white focus:border-[#315CF6]" />
                   </label>
+                  <button type="button" onClick={() => setCreateOpen(true)} disabled={!canRecord} className="min-h-[44px] px-4 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F3F2FF] transition-colors flex items-center gap-2 sp-title-sm shadow-sm shrink-0 disabled:opacity-55"><Icon name="add" size={18} />New purchase order</button>
                   <button type="button" onClick={() => openRecord()} disabled={!canRecord} className="min-h-[44px] px-4 rounded-lg bg-[#315CF6] hover:bg-[#0040DB] text-white transition-colors flex items-center gap-2 sp-title-sm shadow-sm shrink-0 disabled:opacity-55"><Icon name="add_circle" size={18} />Record Goods Receipt (GRN)</button>
                 </div>
                 <div className="flex items-center justify-between gap-3 flex-wrap border-t border-[#DCE3F7] pt-2.5">
