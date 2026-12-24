@@ -12,11 +12,13 @@ Batch V3-2. Worktree `/home/developer/invoiai-v3-freepi1`, branch `feat/v3-front
 | Implementation checkpoints | `04fa3d2` · `04fe038` · `0bfb0cd` · `cdb1d10` · `68193c8` · `abae516` · `7d81e8a` · `98bb879` |
 | Containment commit | `b3240c9dbb32a7c7b0d7146cb84003f07059338a` |
 | Screen-integration commit | `411d3c642b0744e81d537665a2234740d93cda8a` |
+| Payment recovery correction | `ba3d274` (durable attempt ledger) |
+| Final closure candidate | `37bf7d489870f96893008ed9d4c3a06d12f0936b` |
 | Remote | `origin/feat/v3-frontend-core` |
-| Unit inventory | 298 baseline preserved, **391** with the V3-2 suites |
-| Regression at `411d3c6` | tsc 0, eslint 0 errors on every changed file, **391/391** |
-| Production build | `next build` exit 0 — BUILD_ID `WFOLwO-TMH71ZT9IeGijz` at `411d3c6` |
-| Previous build identity | `wiItfbBfCYJfE0GIpFTEO` (source at `abae516`/`98bb879` only — not reusable) |
+| Unit inventory | 298 baseline preserved, **401** with the V3-2 suites and the recovery corrections |
+| Regression at `37bf7d4` | tsc 0, eslint 0 errors on every changed file, **401/401** |
+| Production build | `next build` exit 0 — BUILD_ID `xXwVJ489qeb4AFbfhh28H` at `37bf7d4` |
+| Superseded build identities | `wiItfbBfCYJfE0GIpFTEO` (source `abae516`/`98bb879`), `WFOLwO-TMH71ZT9IeGijz` (source `411d3c6`) — neither is evidence for later source |
 
 Ancestry is unchanged: `95b30833…` and `71c5781e…` are ancestors of the tip.
 
@@ -34,7 +36,7 @@ push or visibility change was performed — Product Owner decision outstanding.
 | Overview / HOME-01 | visual p2 (HOME-01), functional p17 | `/dashboard` | `app/dashboard/page.tsx` | `lib/v3Overview.buildOverviewCards`, `lib/reportsView.resolveReportRange`, `ReconciliationSummaryCard` | six-card launchpad, F1 range + F2 currency scope the summary, receipts-required unavailable, per-currency totals | 15 unit + integration guard | capture at `411d3c6` (login surface only; boards need an authenticated session) |
 | Grouped shell + Work Queue | visual p13 (AP-02) | shell, `/dashboard/work-queue` | `components/stitch/Sidebar.tsx`, `MobileChrome.tsx`, `WorkQueueStitch.tsx` | `components/stitch/nav.ts` (`navGroupsFor`, `activeHref`, `mobileNavFor`) | grouped desktop + mobile, exact queue row identity | `v3Navigation.test.ts`, `workQueueNavigation.test.ts` | pending authenticated capture |
 | Company switching | — | `/workspace` | `components/stitch/workspace/WorkspaceSwitcherStitch.tsx` | `hooks/useWorkspaces` → `useSwitchWorkspace` (cancelQueries + queryClient.clear + full navigation) | membership list, search/filter, loading, error, create entry | unit verified at baseline | pending authenticated capture |
-| Payments | visual p14–p16 | `/dashboard/ap/payments` | `components/stitch/payments/PaymentsStitch.tsx` | `lib/paymentLifecycle` + `lib/paymentSubmit.createPaymentSubmitController` | seven stages, approval ≠ settlement, one mutation per submit, ambiguous blocks replay, workspace fence, readback resolution | 11 + **10 new** mutation-counting tests | pending authenticated capture |
+| Payments | visual p14–p16 | `/dashboard/ap/payments` | `components/stitch/payments/PaymentsStitch.tsx` | `lib/paymentLifecycle`, `lib/paymentSubmit.createPaymentSubmitController`, `lib/paymentAttemptStore` (durable ledger) | seven stages, approval ≠ settlement, one mutation per submit, attempt persisted before dispatch, survives reload and workspace switch, multiple ambiguous documents kept apart, only 400/403/404/422 definitive, absence never clears, read-only recovery | 11 + **20** mutation-counting recovery tests | pending authenticated capture |
 | Settings | visual p22–p25 | `/dashboard/settings/**` | `SettingsOrgStitch.tsx`, `SettingsAccountStitch.tsx`, `SettingsTeamStitch.tsx` | `lib/settingsForm.confirmOrganizationSave` | hub, org, access, AP rules, accounting; readback-confirmed save | 9 unit | pending authenticated capture |
 | Team | visual p26 | `/dashboard/settings/organization-access` | `components/stitch/team/TeamAccessStitch.tsx` | `lib/teamAccess.invitationCreatedMessage` and the role/removal gates | invitation ≠ membership, owner protection, cross-workspace refusal | 11 unit | pending authenticated capture |
 | Billing | visual p27 | `/dashboard/billing` | `app/dashboard/billing/page.tsx` + `BillingStitch.tsx` | `useBilling`/`usePlanCatalog`; `billing:manage` permission gate | plan, status, usage + limit-reached, 403-denied, no-record, error+retry; history / invoices / payment method are stated as contracts that do not exist | integration guard asserts the statement | pending authenticated capture |
@@ -44,12 +46,32 @@ push or visibility change was performed — Product Owner decision outstanding.
 | Shared auth compatibility | visual p1–p8 | `/(auth)/**` | FreePi 3 owned | — | untouched | served 200 at `411d3c6` | captured 1440 / 390 / 320 at `411d3c6` |
 | Regression | — | — | — | — | 298 inventory preserved | 391/391 at `411d3c6` | — |
 
+## This closure session (Batch V3-2 final)
+
+- **Durable payment attempt ledger** (`ba3d274`): `lib/paymentAttemptStore.ts`
+  persists attempts scoped to principal + workspace + document + operation (and
+  the exact instruction id for a cancellation) before dispatch, validates every
+  read and fails closed when the store is unreadable or unwritable. The
+  controller keeps several unresolved documents independently, retains the
+  uncertainty across reload and across workspace A→B→A, and only resolves an
+  attempt on the exact key (or the exact instruction showing `cancelled`) from a
+  fresh, complete readback. Absence is never proof. 20 new regressions.
+- **App store workspace epoch** (`ba3d274`): a monotonic counter that makes a
+  late answer from another workspace detectable.
+- **Heading-wrap correction** (`37bf7d4`): the auth split widens to 7/5 above
+  1280px so the approved headings no longer break mid-phrase; sign in, sign up
+  and onboarding move together.
+- **Batch V3-3 integration plan** (`37bf7d4`) in `V3_INTEGRATION_PLAN.md`.
+- **Corrected build-identity text** in `V3_HANDOFF.md`; the old BUILD_ID is no
+  longer quoted as evidence for later source.
+
 ## Genuine remaining dependencies
 
 - **Confidentiality**: repository visibility decision and history-cleanup authorization (Product Owner).
 - **D5 mounted authenticated acceptance**: every authenticated screen capture and journey needs a
   staging session; the production build is verified and served, routes return 307 → `/login`
-  without a session, so no authenticated board comparison was possible this session.
+  without a session. The full lane, its steps and its exact missing prerequisite are written in
+  `V3_INTEGRATION_PLAN.md` §7. No authentication or MFA control was weakened.
 - **Visual comparison**: the captures taken here are of the public auth surface only; an image
   review of the authenticated V3 boards is still outstanding.
 - D1 receipt atomicity — HOLD, financial.
@@ -58,5 +80,7 @@ push or visibility change was performed — Product Owner decision outstanding.
 - Billing history, invoices and payment-method visibility — no contract; stated, not drawn.
 - Expected credits, refund evidence, supplier statements, durable review persistence — not in
   the published reconciliation read contract; UI keeps them `unavailable`.
-- Reconciliation detail screens — FreePi 2.
+- Reconciliation detail screens — FreePi 2 (published at `5d2dad1`; not merged here).
+- Batch V3-3 integration — prepared in `V3_INTEGRATION_PLAN.md`, not executed: no reviewed
+  FreePi 2 / FreePi 3 successor disposition has been received.
 - Host disk: 1.8 GB free (99 % used); one build at a time only.

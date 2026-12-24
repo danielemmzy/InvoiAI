@@ -18,10 +18,10 @@ New suites added in Batch V3-2:
 | `src/lib/integrationsView.test.ts` | 6 | per-provider reading, connected/disconnected from the active flag, no live provider read, unsupported states named |
 | `src/lib/reportsView.test.ts` | 9 | trend needs two points, unreadable series unavailable, per-currency totals, overlapping exposure refused, deterministic ranges, exportable formats |
 
-| `src/lib/paymentSubmit.test.ts` | 10 | the submission boundary: counts outgoing mutations (one in flight, rapid presses, ambiguous blocks replay, 4xx retry safe, readback resolves or stays unknown, stale answer after workspace switch, refused states, key passthrough) |
+| `src/lib/paymentRecovery.test.ts` | 20 | the durable submission boundary: rapid duplicates, lost scheduling response, lost cancellation response, two independent ambiguous documents, changed state or value date, reload with an unresolved attempt, corrupted storage, storage unavailable before dispatch, stale/partial/failed readback, wrong cancellation instruction, workspace A→B→A, document/workspace/principal isolation, definitive refusal then correction, pending attempt left by a crashed tab |
 | `src/lib/screenIntegration.test.ts` | 11 | each helper is imported **and called** by the screen that owns it; the Payments screen routes through the controller; Integrations never draws an unreported state; Billing states its missing contracts |
 
-Total: **391/391 passing** at `411d3c6` (370 at `abae516`).
+Total: **401/401 passing** at `37bf7d4` (391 at `411d3c6`, 370 at `abae516`).
 
 ## Additional verification
 
@@ -39,8 +39,21 @@ Total: **391/391 passing** at `411d3c6` (370 at `abae516`).
 - Playwright captures of the public auth surface at 1440 / 390 / 320
   (`/home/developer/invoiai-v3-handoff/evidence/visual-411d3c6/`)
 
-## Not yet run in this session
+## Run at `37bf7d4`
 
-- authenticated browser journeys (need a staging session)
+- `npx tsc --noEmit` — 0 errors
+- `npx eslint` on the changed files — 0 errors
+- `npm test` — **401/401**
+- `npm run build` — exit 0, BUILD_ID `xXwVJ489qeb4AFbfhh28H`
+
+## Not yet run
+
+- authenticated browser journeys (need a staging session — see
+  `V3_INTEGRATION_PLAN.md` §7)
 - approved-board visual comparison of the authenticated screens
 - accessibility and responsive measurements on the authenticated surfaces
+
+The 10-test `paymentSubmit.test.ts` suite was superseded by the 20-test
+`paymentRecovery.test.ts`; every case it covered is covered there against the
+durable ledger (with the deliberate change that an absent key no longer clears an
+unresolved attempt).

@@ -39,3 +39,11 @@ FreePi 2.
 - integration expiry / pending / failed states — no contract field
 - invitation email delivery — not reported by the service
 - payment settlement — no provider rail enabled
+
+## Browser-local payment attempt ledger (not a backend contract)
+
+`frontend/src/lib/paymentAttemptStore.ts` stores unresolved manual payment
+attempts under `invoiai.payment-attempts.v1` in browser storage, scoped by
+principal. It is browser state only: no backend contract was added, changed or
+assumed. The schedule route's existing `idempotency_key` semantics are preserved
+unchanged, and no cancellation idempotency is claimed.

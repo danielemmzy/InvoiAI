@@ -45,6 +45,11 @@ read checkpoint `e94c802`, feature commit `35acda5`.
 - **Workspace creation handoff**: `useCreateWorkspace` (FreePi 1) navigates to
   `/dashboard` after creation; FreePi 3's onboarding flow hands over to the same
   store state.
+- **Heading wrap**: FreePi 1 applied the 7/5 auth split above 1280px in
+  `components/auth/auth-stitch.css`; FreePi 3 accepts it and keeps ownership of
+  the auth page files.
+- **Company switching**: countersigned to FreePi 1 — FreePi 3's request to move
+  the switcher into its lane is declined; onboarding hands off to `/dashboard`.
 - **Mobile implementation**: not delegated — no precise delegation register was
   issued this session, so FreePi 1 keeps the mobile navigation it already owns.
 - **Reconciliation detail screens**: still FreePi 2; the summary card is the boundary.
