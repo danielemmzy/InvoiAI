@@ -133,6 +133,41 @@ export function isNonAdditive(bucket: ReconciliationBucket | null | undefined): 
 }
 
 /**
+ * Whether the service's monetary buckets are authoritative for this scope.
+ *
+ * Kevin's 24 December review: the published backend computes certain reconciliation
+ * monetary totals at ORGANIZATION scope even when a supplier or purchase-order filter
+ * is supplied. Those figures therefore cannot be shown as a supplier or PO amount.
+ * Until the backend correction is published and independently verified, a scoped
+ * request has no authoritative monetary totals — only its case counts and evidence
+ * remain authoritative. No frontend aggregation is substituted, and a suppressed
+ * amount is never rendered as zero.
+ */
+export function scopeAmountsAuthoritative(
+  scope: { supplier_id?: string | null; purchase_order_id?: string | null } | null | undefined,
+): boolean {
+  const supplier = (scope?.supplier_id ?? "").trim();
+  const purchaseOrder = (scope?.purchase_order_id ?? "").trim();
+  return supplier === "" && purchaseOrder === "";
+}
+
+/**
+ * The bucket's per-currency amounts as they may be displayed for this scope.
+ * A scoped request exposes no monetary total; an unavailable bucket exposes none either.
+ */
+export function bucketAmountsForScope(
+  bucket: ReconciliationBucket | null | undefined,
+  scope: { supplier_id?: string | null; purchase_order_id?: string | null } | null | undefined,
+): BucketAmount[] {
+  if (!scopeAmountsAuthoritative(scope)) return [];
+  return bucketAmounts(bucket);
+}
+
+/** The message shown wherever a scoped monetary total has been withheld. */
+export const SCOPED_AMOUNTS_WITHHELD =
+  "Supplier- and purchase-order-scoped monetary totals are not shown: the published service computes some totals at organization scope. Case counts and evidence are still authoritative.";
+
+/**
  * The three exposure categories that a careless UI would sum.
  *
  * GRNI (received not invoiced), INR (invoiced not received) and open purchase

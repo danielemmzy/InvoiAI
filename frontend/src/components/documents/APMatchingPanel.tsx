@@ -8,7 +8,13 @@ import { apApi, APMatchMode, APStatus, type MatchingPurchaseOrder, type Matching
 import { documentsApi } from "@/api/documents";
 import { useRouter } from "next/navigation";
 import { useAPActionAccess, useAPStatus, useAPWorkflowAction } from "@/hooks/useAP";
-import { rememberSelected, shouldAutoSelectInvoice } from "@/lib/apSelection";
+import {
+  beginSelectionAttempt,
+  confirmSelectionAttempt,
+  shouldAutoSelectInvoice,
+  type ApStatusRead,
+} from "@/lib/apSelection";
+import { KNOWN_AP_STATUSES } from "@/lib/batchHandoff";
 
 interface Props {
   invoiceId: string;
@@ -76,23 +82,58 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
     // Wait for the authoritative status when the caller did not pass one: acting
     // before it arrives is what restarts a document that is already in AP.
     if (!initialStatus && statusQuery.isPending) return;
-    // An ordinary navigation is not a processing event: a document already in the
-    // AP workflow (or already selected in this session) is never sent back to the
-    // start of the workflow. Opening an exception and returning must not re-run it.
-    if (!shouldAutoSelectInvoice({
-      workspaceId: access.workspace ?? null,
-      documentId: invoiceId,
-      apStatus: authoritativeStatus,
-    })) {
+
+    const workspaceId = access.workspace ?? null;
+    // A successful, exact, workspace-bound status read is the only thing that can
+    // permit first admission. A failed or foreign read permits nothing.
+    const statusRead: ApStatusRead = initialStatus
+      ? { ok: true, workspaceId, apStatus: initialStatus.ap_status ?? null }
+      : {
+          ok: statusQuery.isSuccess && !statusQuery.isError,
+          workspaceId,
+          apStatus: statusQuery.data?.ap_status ?? null,
+        };
+
+    // An ordinary navigation is not a processing event.
+    if (!shouldAutoSelectInvoice({ workspaceId, documentId: invoiceId, statusRead })) {
       selectRequested.current = true;
       return;
     }
+
+    // Synchronous fence, then a persisted attempt BEFORE the request is dispatched.
+    // If the attempt cannot be stored, nothing is sent: an unanswered request could
+    // not be remembered, and a second one would restart the document.
     selectRequested.current = true;
-    void apApi
-      .selectInvoice(invoiceId)
-      .then(() => rememberSelected(invoiceId, access.workspace ?? null))
-      .catch(() => { selectRequested.current = false; });
-  }, [invoiceId, access.canManage, access.workspace, authoritativeStatus, initialStatus, statusQuery.isPending]);
+    if (!beginSelectionAttempt(workspaceId, invoiceId)) return;
+
+    const settle = async () => {
+      // The POST's own answer proves nothing about admission: only an authoritative
+      // status read can confirm it. Anything else stays unresolved and blocks
+      // automatic re-dispatch.
+      try {
+        const result = await statusQuery.refetch();
+        const status = (result.data?.ap_status ?? "") as string;
+        if (workspaceId && status && KNOWN_AP_STATUSES.has(status)) {
+          confirmSelectionAttempt(workspaceId, invoiceId);
+        }
+      } catch {
+        // Leave the attempt unresolved; the form will not re-select automatically.
+      }
+    };
+
+    void apApi.selectInvoice(invoiceId).then(settle).catch(settle);
+  }, [
+    invoiceId,
+    access.canManage,
+    access.workspace,
+    authoritativeStatus,
+    initialStatus,
+    statusQuery.isPending,
+    statusQuery.isSuccess,
+    statusQuery.isError,
+    statusQuery.data?.ap_status,
+    statusQuery,
+  ]);
 
   const convertUploaded = async (file: File, type: "purchase_order" | "goods_receipt") => {
     setUploading(type);

@@ -11,10 +11,12 @@ import {
   useReconciliationSupplierSummaryQuery,
 } from "@/hooks/useReconciliationRead";
 import {
-  bucketAmounts,
+  SCOPED_AMOUNTS_WITHHELD,
+  bucketAmountsForScope,
   bucketState,
   exposureCategories,
   renderAmount,
+  scopeAmountsAuthoritative,
   statementAvailability,
   statementDiscrepancyState,
 } from "@/lib/reconciliationRead";
@@ -44,6 +46,9 @@ function AmountList({ amounts }: { amounts: { amount: string | null; currency: s
 function ExposurePanel({ query }: { query: ScopeQuery }) {
   const overview = useReconciliationOverviewQuery(query);
   const categories = exposureCategories(overview.data);
+  // A scoped request has no authoritative monetary total: the published service
+  // computes some totals at organization scope. The categories stay, the money does not.
+  const amountsAuthoritative = scopeAmountsAuthoritative(query);
 
   if (overview.isError) {
     return (
@@ -61,12 +66,21 @@ function ExposurePanel({ query }: { query: ScopeQuery }) {
         categories. They describe overlapping purchase-order value and are never added together. Estimated accepted
         delivery value is an estimate, not an accrual — existing accrual authority is unknown.
       </p>
+      {!amountsAuthoritative ? (
+        <div className={`${styles.notice} ${styles.noticeWarn}`} role="status">
+          {SCOPED_AMOUNTS_WITHHELD}
+        </div>
+      ) : null}
       <div className={styles.buckets}>
         {categories.map((category) => (
           <article key={category.key} className={styles.bucket}>
             <span className={styles.bucketLabel}>{category.label}</span>
             <span className={styles.bucketState}>{category.state}</span>
-            <AmountList amounts={category.amounts} />
+            {amountsAuthoritative ? (
+              <AmountList amounts={category.amounts} />
+            ) : (
+              <span className={styles.bucketNote}>Amount withheld for this scope.</span>
+            )}
             {category.note ? <p className={styles.bucketNote}>{category.note}</p> : null}
             {category.reason ? <p className={styles.bucketNote}>{category.reason}</p> : null}
           </article>
@@ -292,6 +306,8 @@ export function ReconciliationCloseView() {
 export function ReconciliationSupplierSummaryView({ supplierId }: { supplierId: string }) {
   const summary = useReconciliationSupplierSummaryQuery(supplierId, {});
   const data = summary.data;
+  const scope = { supplier_id: supplierId };
+  const amountsAuthoritative = scopeAmountsAuthoritative(scope);
 
   return (
     <div className={styles.page}>
@@ -315,6 +331,12 @@ export function ReconciliationSupplierSummaryView({ supplierId }: { supplierId: 
 
       {data ? (
         <>
+          {!amountsAuthoritative ? (
+            <div className={`${styles.notice} ${styles.noticeWarn}`} role="status">
+              {SCOPED_AMOUNTS_WITHHELD}
+            </div>
+          ) : null}
+
           <section className={styles.card} aria-label="Supplier buckets">
             <h2>Reconciliation buckets</h2>
             <div className={styles.buckets}>
@@ -325,7 +347,7 @@ export function ReconciliationSupplierSummaryView({ supplierId }: { supplierId: 
                   {bucketState(bucket) === "unavailable" || bucketState(bucket) === "unknown" ? (
                     <p className={styles.bucketNote}>Not stated by the service — never shown as zero.</p>
                   ) : (
-                    <AmountList amounts={bucketAmounts(bucket)} />
+                    <AmountList amounts={bucketAmountsForScope(bucket, scope)} />
                   )}
                   {bucket?.note ? <p className={styles.bucketNote}>{bucket.note}</p> : null}
                   {bucket?.reason ? <p className={styles.bucketNote}>{bucket.reason}</p> : null}

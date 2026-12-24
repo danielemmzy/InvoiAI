@@ -6,8 +6,8 @@ import { useVendorsList } from "@/hooks/useAP";
 import { purchaseOrdersApi } from "@/api/purchase-orders";
 import {
   createPurchaseOrderSubmitter,
-  lookupConfirmsAttempt,
   type PoCreateInput,
+  type PoRecord,
   type PurchaseOrderSubmitter,
 } from "@/lib/purchaseOrderCreateFlow";
 import { validatePurchaseOrder, type PurchaseOrderFieldErrors } from "@/lib/purchaseOrderCreate";
@@ -58,6 +58,10 @@ export function CreatePurchaseOrderModal({
         isWorkspaceCurrent: () => (useAppStore.getState().activeWorkspace?.id ?? "") === ws,
         // A→B→A returns the same workspace id, so the switch itself is tracked too.
         workspaceEpoch: () => useAppStore.getState().workspaceEpoch,
+        listRegister: async (search: string) => {
+          const page = await purchaseOrdersApi.list({ search, limit: 25 });
+          return page.items as unknown as PoRecord[];
+        },
         newId: () =>
           globalThis.crypto?.randomUUID?.() ?? `po-attempt-${Date.now()}-${Math.random().toString(36).slice(2)}`,
         now: () => Date.now(),
@@ -138,7 +142,13 @@ export function CreatePurchaseOrderModal({
     }
   }
 
-  /** Read-only recovery: look the PO number up in the register; never creates anything. */
+  /**
+   * Read-only recovery: look the PO number up in the register; never creates anything.
+   *
+   * The workspace and epoch are re-checked inside `recover` after the register read, so a
+   * lookup that answers after a workspace switch cannot settle this attempt or report a
+   * completion in another workspace.
+   */
   async function checkRegister() {
     const submitter = submitterForCurrentWorkspace();
     if (!submitter || checking) return;
@@ -154,14 +164,25 @@ export function CreatePurchaseOrderModal({
     setChecking(true);
     setCheckMessage(null);
     try {
-      const page = await purchaseOrdersApi.list({ search: pending.poNumber, limit: 25 });
-      const match = lookupConfirmsAttempt(pending, page.items as unknown as Parameters<typeof lookupConfirmsAttempt>[1]);
-      if (match) {
-        submitter.resolve(pending.poNumber, pending.id);
-        setUnresolved(false);
-        onCreated(`${pending.poNumber} exists in the register and is confirmed.`);
-      } else {
-        setCheckMessage(`No matching record was found on this page. ${pending.poNumber} is still unresolved — do not create it again.`);
+      const outcome = await submitter.recover(pending.poNumber);
+      switch (outcome.kind) {
+        case "confirmed":
+          setUnresolved(false);
+          onCreated(`${pending.poNumber} exists in the register and is confirmed.`);
+          return;
+        case "workspace_changed":
+          // The answer belongs to a workspace that is no longer on screen.
+          onClose();
+          return;
+        case "store_unreadable":
+          setCheckMessage("The saved submission record is damaged, so the register cannot settle it.");
+          return;
+        case "none":
+          setUnresolved(false);
+          return;
+        case "unresolved":
+          setCheckMessage(outcome.message);
+          return;
       }
     } catch (error) {
       setCheckMessage(errorDetail(error, "The register could not be read. The attempt stays unresolved."));

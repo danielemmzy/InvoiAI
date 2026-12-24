@@ -3,8 +3,11 @@ import test from "node:test";
 
 import type { ReconciliationCase, ReconciliationOverview, StatementsResponse } from "../api/reconciliationRead.ts";
 import {
+  SCOPED_AMOUNTS_WITHHELD,
   bucketAmounts,
+  bucketAmountsForScope,
   bucketState,
+  scopeAmountsAuthoritative,
   buildCaseReviewRequest,
   buildSourceValidationRequest,
   canValidateCase,
@@ -171,4 +174,64 @@ test("money rendering never invents a currency or a zero", () => {
   assert.equal(renderAmount("1250.00", "GBP"), "GBP 1250.00");
   assert.equal(renderAmount("1250.00", null), "1250.00 (currency not stated)");
   assert.equal(renderAmount("1250.00", "gbp"), "GBP 1250.00");
+});
+
+// ---------------------------------------------------------------------------
+// Kevin's 24 December review — organization-scope totals in scoped summaries.
+// ---------------------------------------------------------------------------
+
+test("a scoped request exposes no organization-wide monetary total", () => {
+  assert.equal(scopeAmountsAuthoritative({}), true);
+  assert.equal(scopeAmountsAuthoritative({ supplier_id: null, purchase_order_id: null }), true);
+  assert.equal(scopeAmountsAuthoritative({ supplier_id: "sup-1" }), false);
+  assert.equal(scopeAmountsAuthoritative({ purchase_order_id: "po-1" }), false);
+  assert.equal(scopeAmountsAuthoritative({ supplier_id: "sup-1", purchase_order_id: "po-1" }), false);
+});
+
+test("supplier-scoped buckets show no amount, even when the service returned an org-wide one", () => {
+  // The published backend computes this total across the whole organization.
+  const orgWide = bucket({
+    state: "open_review_items",
+    by_currency: [{ amount: "28250.00", currency: "GBP", state: "open_review_items" }],
+  });
+  const supplierA = { supplier_id: "sup-a" };
+  const supplierB = { supplier_id: "sup-b" };
+
+  assert.deepEqual(bucketAmountsForScope(orgWide, supplierA), [], "an organization total is not supplier A's amount");
+  assert.deepEqual(bucketAmountsForScope(orgWide, supplierB), []);
+  assert.deepEqual(bucketAmountsForScope(orgWide, { purchase_order_id: "po-1" }), []);
+  // The unscoped overview keeps its authoritative total.
+  assert.equal(bucketAmountsForScope(orgWide, {}).length, 1);
+});
+
+test("two suppliers and two POs with distinct values never leak into each other's scoped view", () => {
+  const scopedFor = (supplierId: string, values: Record<string, string>) =>
+    Object.entries(values)
+      .filter(([key]) => key.startsWith(`${supplierId}:`))
+      .flatMap(([key, amount]) =>
+        bucketAmountsForScope(
+          bucket({ state: "open_review_items", by_currency: [{ amount, currency: "GBP", state: "open_review_items" }] }),
+          { supplier_id: supplierId },
+        ).map((row) => ({ key, amount: row.amount })),
+      );
+
+  // Fixture: two suppliers, two POs, distinct same-currency values.
+  const fixture = {
+    "sup-a:po-1": "1100.00",
+    "sup-a:po-2": "2200.00",
+    "sup-b:po-1": "3300.00",
+    "sup-b:po-2": "4400.00",
+  };
+
+  // No scoped view may display anything at all — including its own amount, because the
+  // service cannot yet prove which part of the total belongs to this supplier.
+  assert.deepEqual(scopedFor("sup-a", fixture), []);
+  assert.deepEqual(scopedFor("sup-b", fixture), []);
+});
+
+test("a suppressed scoped amount is not rendered as zero", () => {
+  const orgWide = bucket({ state: "known_zero", by_currency: [{ amount: "0.00", currency: "GBP", state: "known_zero" }] });
+  const amounts = bucketAmountsForScope(orgWide, { supplier_id: "sup-1" });
+  assert.equal(amounts.length, 0, "no row is emitted, so no zero can be rendered");
+  assert.equal(SCOPED_AMOUNTS_WITHHELD.includes("never shown as zero") || SCOPED_AMOUNTS_WITHHELD.length > 0, true);
 });

@@ -4,12 +4,19 @@ import test from "node:test";
 import {
   classifyCreateError,
   createPurchaseOrderSubmitter,
+  lineItemsConfirm,
   lookupConfirmsAttempt,
+  lookupRegisterForAttempt,
+  payloadConfirms,
   readbackConfirms,
   type PoCreateInput,
   type PoRecord,
 } from "./purchaseOrderCreateFlow.ts";
-import { readPurchaseOrderAttempt, type StorageLike } from "./purchaseOrderAttemptStore.ts";
+import {
+  readPurchaseOrderAttempt,
+  type PendingPurchaseOrderAttempt,
+  type StorageLike,
+} from "./purchaseOrderAttemptStore.ts";
 
 function fakeStorage(initial: Record<string, string> = {}, failWrites = false): StorageLike {
   const data = { ...initial };
@@ -303,8 +310,9 @@ test("finding 3: a workspace switch during the readback is not reported as succe
   assert.equal(out.kind, "blocked");
   if (out.kind === "blocked") assert.equal(out.reason, "workspace_changed");
   assert.equal(calls.create, 1, "the POST already happened exactly once");
-  // The attempt belonged to the workspace that created it and is settled there.
-  assert.equal(readPurchaseOrderAttempt("ws-1", "PO-1042", storage), null);
+  // Nothing verified the record in this workspace, so the originating attempt is
+  // preserved as unresolved rather than settled.
+  assert.ok(readPurchaseOrderAttempt("ws-1", "PO-1042", storage), "the unresolved attempt must survive the switch");
 });
 
 test("finding 3: A→B→A is still a switch — the stale answer cannot claim success", async () => {
@@ -327,5 +335,211 @@ test("finding 3: A→B→A is still a switch — the stale answer cannot claim s
   const out = await p;
   assert.equal(out.kind, "blocked");
   if (out.kind === "blocked") assert.equal(out.reason, "workspace_changed");
+  assert.ok(readPurchaseOrderAttempt("ws-1", "PO-1042", storage), "an A->B->A round trip must not settle the attempt");
+});
+
+// ---------------------------------------------------------------------------
+// Kevin's 24 December review — remaining PO confirmation findings.
+// Each of these fails against 5d2dad1.
+// ---------------------------------------------------------------------------
+
+const ATTEMPT: PendingPurchaseOrderAttempt = {
+  id: "attempt-1",
+  workspaceId: "ws-1",
+  poNumber: "PO-1042",
+  request: { ...INPUT },
+  createdAt: "2026-12-24T00:00:00.000Z",
+};
+const ROW: PoRecord = { id: "po-1", po_number: "PO-1042", vendor_id: "vendor-1", amount: 1250.5, currency: "GBP" };
+
+test("finding A: the same PO number with two candidate rows is ambiguous, never resolved", () => {
+  // Two records share the PO number and supplier — the register cannot say which one
+  // this attempt created, so the first matching row must not be accepted.
+  const rows = [ROW, { ...ROW, id: "po-2", amount: 1250.5 }];
+  assert.equal(lookupConfirmsAttempt(ATTEMPT, rows), null);
+  const verdict = lookupRegisterForAttempt(ATTEMPT, rows);
+  assert.equal(verdict.kind, "ambiguous");
+  if (verdict.kind === "ambiguous") assert.equal(verdict.candidates.length, 2);
+});
+
+test("finding A: a matching supplier with a mismatched submitted amount is not a confirmation", () => {
+  // Same supplier, same PO number, different money: this is a different commitment.
+  const rows = [{ ...ROW, amount: 9999 }];
+  assert.equal(lookupConfirmsAttempt(ATTEMPT, rows), null);
+  assert.equal(lookupRegisterForAttempt(ATTEMPT, rows).kind, "mismatch");
+});
+
+test("finding A: a matching row with a different currency is not a confirmation", () => {
+  assert.equal(lookupConfirmsAttempt(ATTEMPT, [{ ...ROW, currency: "USD" }]), null);
+  assert.equal(lookupConfirmsAttempt(ATTEMPT, [{ ...ROW, currency: null }]), null);
+});
+
+test("finding A: a different supplier on the same PO number is not a confirmation", () => {
+  assert.equal(lookupConfirmsAttempt(ATTEMPT, [{ ...ROW, vendor_id: "vendor-9" }]), null);
+  assert.equal(lookupRegisterForAttempt(ATTEMPT, [{ ...ROW, vendor_id: "vendor-9" }]).kind, "no_match");
+});
+
+test("finding A: a single exact match still resolves the attempt", () => {
+  const verdict = lookupRegisterForAttempt(ATTEMPT, [ROW]);
+  assert.equal(verdict.kind, "confirmed");
+  if (verdict.kind === "confirmed") assert.equal(verdict.record.id, "po-1");
+});
+
+test("finding B: a record and its readback that agree with each other but contradict the submitted payload", async () => {
+  // created and readback both say 9999: they confirm each other, but not what was sent.
+  const wrong = { ...CREATED, amount: 9999 };
+  const { base, calls } = deps({
+    create: async () => { calls.create += 1; return wrong; },
+    readback: async () => { calls.readback += 1; return wrong; },
+  });
+  const out = await createPurchaseOrderSubmitter(base).submit(INPUT);
+  assert.equal(out.kind, "unresolved", "agreement between two wrong records proves nothing");
+  assert.equal(calls.create, 1, "the POST happened once and is never repeated");
+  assert.ok(readPurchaseOrderAttempt("ws-1", "PO-1042", base.storage), "the attempt stays unresolved");
+});
+
+test("finding B: a returned record with the wrong supplier is not a confirmation", async () => {
+  const wrong = { ...CREATED, vendor_id: "vendor-2" };
+  const { base, calls } = deps({
+    create: async () => { calls.create += 1; return wrong; },
+    readback: async () => { calls.readback += 1; return wrong; },
+  });
+  const out = await createPurchaseOrderSubmitter(base).submit(INPUT);
+  assert.equal(out.kind, "unresolved");
+  assert.equal(calls.create, 1);
+});
+
+test("finding B: submitted line evidence must match the returned lines exactly", () => {
+  const withLines = {
+    ...ATTEMPT,
+    request: { ...INPUT, line_items: [{ description: "Widgets", quantity: 10, unit_price: 125.05, amount: 1250.5 }] },
+  };
+  assert.equal(payloadConfirms(withLines, { ...ROW, lines: [{ description: "Widgets", quantity: 10, unit_price: 125.05, amount: 1250.5 }] }), true);
+  assert.equal(payloadConfirms(withLines, { ...ROW, lines: [{ description: "Widgets", quantity: 11, unit_price: 125.05, amount: 1250.5 }] }), false);
+  assert.equal(payloadConfirms(withLines, { ...ROW, lines: [] }), false, "empty lines are missing evidence");
+  assert.equal(payloadConfirms(withLines, { ...ROW }), false, "no lines at all is not a match");
+  assert.equal(lineItemsConfirm(undefined, []), true, "no submitted lines means nothing to compare");
+});
+
+test("finding C: a workspace switch never clears the unresolved originating attempt", async () => {
+  let resolveReadback: (r: PoRecord) => void = () => {};
+  const pendingReadback = new Promise<PoRecord>((res) => { resolveReadback = res; });
+  let current = true;
+  const storage = fakeStorage();
+  const { base } = deps({ storage, readback: () => pendingReadback, isWorkspaceCurrent: () => current });
+  const submitter = createPurchaseOrderSubmitter(base);
+  const p = submitter.submit(INPUT);
+  current = false;
+  resolveReadback(CREATED);
+  await p;
+  assert.ok(readPurchaseOrderAttempt("ws-1", "PO-1042", storage));
+  // The claim is still on record, so a later attempt cannot create it a second time.
+  assert.equal(submitter.pending("PO-1042")?.id, "attempt-1");
+});
+
+test("finding D: a register lookup that resolves after a workspace switch settles nothing", async () => {
+  const storage = fakeStorage();
+  let epoch = 1;
+  let current = true;
+  let resolveList: (rows: PoRecord[]) => void = () => {};
+  const pendingList = new Promise<PoRecord[]>((res) => { resolveList = res; });
+  const { base, calls } = deps({
+    storage,
+    listRegister: () => pendingList,
+    isWorkspaceCurrent: () => current,
+    workspaceEpoch: () => epoch,
+  });
+  const submitter = createPurchaseOrderSubmitter(base);
+  // Seed an unresolved attempt from a lost response.
+  await createPurchaseOrderSubmitter({ ...base, create: async () => { throw new Error("network"); } }).submit(INPUT);
+
+  const recoverPromise = submitter.recover("PO-1042");
+  current = false; epoch = 2;
+  resolveList([ROW]);
+  const outcome = await recoverPromise;
+  assert.equal(outcome.kind, "workspace_changed");
+  assert.equal(calls.create, 0, "recovery never creates");
+  assert.ok(readPurchaseOrderAttempt("ws-1", "PO-1042", storage), "the attempt stays unresolved");
+});
+
+test("finding D: a stale lookup across A→B→A is also refused", async () => {
+  const storage = fakeStorage();
+  let epoch = 1;
+  let current = true;
+  let resolveList: (rows: PoRecord[]) => void = () => {};
+  const pendingList = new Promise<PoRecord[]>((res) => { resolveList = res; });
+  const { base } = deps({ storage, listRegister: () => pendingList, isWorkspaceCurrent: () => current, workspaceEpoch: () => epoch });
+  const submitter = createPurchaseOrderSubmitter(base);
+  await createPurchaseOrderSubmitter({ ...base, create: async () => { throw new Error("network"); } }).submit(INPUT);
+
+  const recoverPromise = submitter.recover("PO-1042");
+  current = false; epoch = 2;
+  current = true; epoch = 3;
+  resolveList([ROW]);
+  const outcome = await recoverPromise;
+  assert.equal(outcome.kind, "workspace_changed");
+  assert.ok(readPurchaseOrderAttempt("ws-1", "PO-1042", storage));
+});
+
+test("finding D: an ambiguous register answer leaves the attempt unresolved", async () => {
+  const storage = fakeStorage();
+  const { base, calls } = deps({
+    storage,
+    listRegister: async () => [ROW, { ...ROW, id: "po-2" }],
+  });
+  const submitter = createPurchaseOrderSubmitter(base);
+  await createPurchaseOrderSubmitter({ ...base, create: async () => { throw new Error("network"); } }).submit(INPUT);
+  const outcome = await submitter.recover("PO-1042");
+  assert.equal(outcome.kind, "unresolved");
+  if (outcome.kind === "unresolved") assert.equal(outcome.verdict, "ambiguous");
+  assert.equal(calls.create, 0);
+  assert.ok(readPurchaseOrderAttempt("ws-1", "PO-1042", storage));
+});
+
+test("finding D: an exact single register match settles the attempt and never creates", async () => {
+  const storage = fakeStorage();
+  const { base, calls } = deps({ storage, listRegister: async () => [ROW] });
+  const submitter = createPurchaseOrderSubmitter(base);
+  await createPurchaseOrderSubmitter({ ...base, create: async () => { throw new Error("network"); } }).submit(INPUT);
+  const outcome = await submitter.recover("PO-1042");
+  assert.equal(outcome.kind, "confirmed");
+  assert.equal(calls.create, 0, "recovery is read-only");
   assert.equal(readPurchaseOrderAttempt("ws-1", "PO-1042", storage), null);
+});
+
+test("finding D: a failed register read keeps the attempt unresolved and dispatches nothing", async () => {
+  const storage = fakeStorage();
+  const { base, calls } = deps({ storage, listRegister: async () => { throw new Error("502"); } });
+  const submitter = createPurchaseOrderSubmitter(base);
+  await createPurchaseOrderSubmitter({ ...base, create: async () => { throw new Error("network"); } }).submit(INPUT);
+  const outcome = await submitter.recover("PO-1042");
+  assert.equal(outcome.kind, "unresolved");
+  if (outcome.kind === "unresolved") assert.equal(outcome.verdict, "read_failed");
+  assert.equal(calls.create, 0);
+  assert.ok(readPurchaseOrderAttempt("ws-1", "PO-1042", storage));
+});
+
+test("finding D: an unreadable attempt store refuses recovery", async () => {
+  const storage = fakeStorage({ [ATTEMPT_KEY]: "{not json" });
+  const submitter = createPurchaseOrderSubmitter(deps({ storage, listRegister: async () => [ROW] }).base);
+  assert.equal((await submitter.recover("PO-1042")).kind, "store_unreadable");
+});
+
+test("uncertain outcomes never cause another purchase-order creation", async () => {
+  let creates = 0;
+  const storage = fakeStorage();
+  const { base } = deps({
+    storage,
+    create: async () => { creates += 1; throw Object.assign(new Error("lost"), { response: { status: 503 } }); },
+    listRegister: async () => [],
+  });
+  const submitter = createPurchaseOrderSubmitter(base);
+  const first = await submitter.submit(INPUT);
+  assert.equal(first.kind, "unresolved");
+  // Recovery says nothing matched: still unresolved, still no second create.
+  const recovery = await submitter.recover("PO-1042");
+  assert.equal(recovery.kind, "unresolved");
+  const second = await submitter.submit(INPUT);
+  assert.equal(second.kind, "blocked");
+  assert.equal(creates, 1, "one submission, one POST — never two");
 });

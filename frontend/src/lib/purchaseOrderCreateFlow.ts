@@ -39,6 +39,11 @@ export interface PoRecord {
   vendor_id?: string | null;
   amount?: number | string | null;
   currency?: string | null;
+  /** Present on the register row; compared when the submitted payload carried lines. */
+  lines?: unknown;
+  line_items?: unknown;
+  workspace_id?: string | null;
+  organization_id?: string | null;
 }
 
 export type SubmitOutcome =
@@ -158,15 +163,119 @@ export function readbackConfirms(created: PoRecord, readback: PoRecord): boolean
   return true;
 }
 
-/** Authoritative register readback: a row that matches the attempt's own identity settles it. */
-export function lookupConfirmsAttempt(attempt: PendingPurchaseOrderAttempt, rows: PoRecord[]): PoRecord | null {
+/** The workspace a register row belongs to, when it carries one. */
+function recordWorkspace(record: PoRecord): string | null {
+  const direct = (record as { workspace_id?: unknown }).workspace_id;
+  if (typeof direct === "string" && direct.trim() !== "") return direct.trim();
+  const org = (record as { organization_id?: unknown }).organization_id;
+  if (typeof org === "string" && org.trim() !== "") return org.trim();
+  return null;
+}
+
+function canonicalLine(value: unknown): string | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const line = value as Record<string, unknown>;
+  const text = (raw: unknown) => (typeof raw === "string" ? raw.trim().replace(/\s+/g, " ").toLowerCase() : "");
+  const description = text(line.description ?? line.item_description ?? line.name);
+  const quantity = decimalKey(line.quantity ?? line.qty ?? null);
+  const unitPrice = decimalKey(line.unit_price ?? line.unitPrice ?? line.price ?? null);
+  const amount = decimalKey(line.amount ?? line.line_total ?? line.total ?? null);
+  const sku = text(line.sku ?? line.item_code ?? line.code);
+  if (quantity === null && unitPrice === null && amount === null && description === "" && sku === "") return null;
+  return JSON.stringify([sku, description, quantity, unitPrice, amount]);
+}
+
+/**
+ * Submitted line evidence against the returned lines.
+ *
+ * When the payload carried no lines there is nothing to compare (true). When it did,
+ * the returned lines must match exactly — same count, same values — or the record is
+ * not the one that was submitted.
+ */
+export function lineItemsConfirm(submitted: unknown, returned: unknown): boolean {
+  if (submitted === undefined || submitted === null) return true;
+  if (!Array.isArray(submitted)) return false;
+  if (submitted.length === 0) return true;
+  if (!Array.isArray(returned)) return false;
+  if (returned.length !== submitted.length) return false;
+  const left = submitted.map(canonicalLine);
+  const right = returned.map(canonicalLine);
+  if (left.some((entry) => entry === null) || right.some((entry) => entry === null)) return false;
+  return JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
+}
+
+/**
+ * The returned record against the immutable submitted payload.
+ *
+ * This is what stops a returned record and its readback from agreeing with each other
+ * while both contradict what was actually sent: PO identity, supplier, amount, currency,
+ * workspace and any submitted line evidence must all still be the submitted values.
+ */
+export function payloadConfirms(attempt: PendingPurchaseOrderAttempt, record: PoRecord): boolean {
+  if (!record || typeof record.id !== "string" || record.id === "") return false;
+  const request = attempt.request as Record<string, unknown>;
+  if (!samePoNumber(record.po_number, request.po_number)) return false;
+  if ((record.vendor_id ?? null) !== ((request.vendor_id as string | null | undefined) ?? null)) return false;
+  if (!sameAmount(request.amount, record.amount)) return false;
+  if (!sameCurrency(request.currency, record.currency)) return false;
+  const workspace = recordWorkspace(record);
+  if (workspace !== null && workspace !== attempt.workspaceId) return false;
+  if (!lineItemsConfirm(request.line_items, record.lines ?? record.line_items)) return false;
+  return true;
+}
+
+/**
+ * The whole creation outcome: the submission, the returned record and its readback all
+ * describe the same committed purchase order. A readback that only agrees with the
+ * create response proves nothing about what was actually submitted.
+ */
+export function submissionConfirms(
+  attempt: PendingPurchaseOrderAttempt,
+  created: PoRecord,
+  readback: PoRecord,
+): boolean {
+  if (!readbackConfirms(created, readback)) return false;
+  if (!payloadConfirms(attempt, readback)) return false;
+  if (!payloadConfirms(attempt, created)) return false;
+  return true;
+}
+
+export type RegisterLookupVerdict =
+  | { kind: "confirmed"; record: PoRecord }
+  | { kind: "no_match" }
+  | { kind: "ambiguous"; candidates: PoRecord[] }
+  | { kind: "mismatch"; candidates: PoRecord[] };
+
+/**
+ * Authoritative register lookup for an unresolved attempt.
+ *
+ * Only an exact single match against the immutable submitted payload settles the
+ * attempt. Multiple candidates stay ambiguous — the first matching row is never
+ * accepted, because the register cannot say which one this attempt created.
+ */
+export function lookupRegisterForAttempt(
+  attempt: PendingPurchaseOrderAttempt,
+  rows: PoRecord[],
+): RegisterLookupVerdict {
   const wanted = attempt.poNumber.trim().toUpperCase();
-  const match = rows.find(
+  const candidates = (rows ?? []).filter(
     (row) =>
-      row.po_number.trim().toUpperCase() === wanted
+      row
+      && typeof row.po_number === "string"
+      && row.po_number.trim().toUpperCase() === wanted
       && (row.vendor_id ?? null) === ((attempt.request.vendor_id as string | null) ?? null),
   );
-  return match ?? null;
+  if (candidates.length === 0) return { kind: "no_match" };
+  if (candidates.length > 1) return { kind: "ambiguous", candidates };
+  const [only] = candidates;
+  if (!payloadConfirms(attempt, only)) return { kind: "mismatch", candidates };
+  return { kind: "confirmed", record: only };
+}
+
+/** Authoritative register readback: a row that matches the attempt's own identity settles it. */
+export function lookupConfirmsAttempt(attempt: PendingPurchaseOrderAttempt, rows: PoRecord[]): PoRecord | null {
+  const verdict = lookupRegisterForAttempt(attempt, rows);
+  return verdict.kind === "confirmed" ? verdict.record : null;
 }
 
 export interface SubmitDeps {
@@ -182,9 +291,18 @@ export interface SubmitDeps {
    * again.
    */
   workspaceEpoch?: () => number;
+  /** Read-only register search used by recovery. It never creates anything. */
+  listRegister?: (search: string) => Promise<PoRecord[]>;
   newId: () => string;
   now: () => number;
 }
+
+export type RecoveryOutcome =
+  | { kind: "confirmed"; record: PoRecord }
+  | { kind: "unresolved"; message: string; verdict: "no_match" | "ambiguous" | "mismatch" | "read_failed" }
+  | { kind: "workspace_changed" }
+  | { kind: "none" }
+  | { kind: "store_unreadable" };
 
 export interface PurchaseOrderSubmitter {
   /** The workspace this submitter is bound to. */
@@ -196,6 +314,12 @@ export interface PurchaseOrderSubmitter {
   pending(poNumber: string): PendingPurchaseOrderAttempt | null;
   /** Clears an unresolved attempt after an authoritative register lookup settled it. */
   resolve(poNumber: string, attemptId?: string): void;
+  /**
+   * Read-only recovery for an unresolved attempt. It never creates anything, and it
+   * never settles the attempt without an exact single register match and a workspace
+   * that is still the one this submitter belongs to.
+   */
+  recover(poNumber: string): Promise<RecoveryOutcome>;
 }
 
 export function createPurchaseOrderSubmitter(deps: SubmitDeps): PurchaseOrderSubmitter {
@@ -254,9 +378,9 @@ export function createPurchaseOrderSubmitter(deps: SubmitDeps): PurchaseOrderSub
       }
 
       if (!stillCurrent()) {
-        // The record belongs to the workspace that created it; the current view is another
-        // workspace, so completion must not be shown here. The attempt is settled there.
-        clearPurchaseOrderAttempt(attempt.workspaceId, poNumber, attempt.id, storage);
+        // The record belongs to the workspace that created it. Nothing has verified it
+        // here, so the originating attempt is preserved rather than settled — a switch
+        // must not clear a claim that has not been proven.
         return { kind: "blocked", reason: "workspace_changed" };
       }
 
@@ -267,13 +391,13 @@ export function createPurchaseOrderSubmitter(deps: SubmitDeps): PurchaseOrderSub
         return { kind: "unresolved", attempt, message: `${created.po_number} may have been created, but it could not be re-read. Check the register before retrying.` };
       }
       // The readback is another asynchronous boundary: a switch that happened while it
-      // was in flight must not be reported as a completion in this workspace.
+      // was in flight must not be reported as a completion in this workspace, and must
+      // not settle an attempt that has still not been verified.
       if (!stillCurrent()) {
-        clearPurchaseOrderAttempt(attempt.workspaceId, poNumber, attempt.id, storage);
         return { kind: "blocked", reason: "workspace_changed" };
       }
-      if (!readbackConfirms(created, readback)) {
-        return { kind: "unresolved", attempt, message: `The created record did not match the readback. Check the register for ${created.po_number} before acting.` };
+      if (!submissionConfirms(attempt, created, readback)) {
+        return { kind: "unresolved", attempt, message: `The created record did not match the submitted purchase order. Check the register for ${attempt.poNumber} before acting.` };
       }
 
       clearPurchaseOrderAttempt(deps.workspaceId, poNumber, attempt.id, storage);
@@ -281,6 +405,66 @@ export function createPurchaseOrderSubmitter(deps: SubmitDeps): PurchaseOrderSub
     } finally {
       inFlight = false;
     }
+  };
+
+  /**
+   * Read-only recovery for an unresolved attempt.
+   *
+   * The workspace and epoch are re-checked after the register read: a lookup that answers
+   * after a workspace switch must not settle, or report, anything in the workspace that is
+   * live now. Only an exact single register match against the immutable submitted payload
+   * clears the attempt; every other answer leaves it unresolved.
+   */
+  const recover = async (poNumber: string): Promise<RecoveryOutcome> => {
+    if (!readAttemptSnapshot(storage).readable) return { kind: "store_unreadable" };
+    const attempt = readPurchaseOrderAttempt(deps.workspaceId, poNumber, storage);
+    if (!attempt) return { kind: "none" };
+
+    const epochAtStart = deps.workspaceEpoch?.();
+    if (!deps.isWorkspaceCurrent()) return { kind: "workspace_changed" };
+
+    if (!deps.listRegister) {
+      return { kind: "unresolved", verdict: "read_failed", message: "The register cannot be read here, so this purchase order stays unresolved." };
+    }
+
+    let rows: PoRecord[];
+    try {
+      rows = await deps.listRegister(attempt.poNumber);
+    } catch {
+      return { kind: "unresolved", verdict: "read_failed", message: "The register could not be read. The attempt stays unresolved." };
+    }
+
+    // Post-await workspace and epoch guard, before anything is settled or shown.
+    if (!deps.isWorkspaceCurrent()) return { kind: "workspace_changed" };
+    if (epochAtStart !== undefined) {
+      const nowEpoch = deps.workspaceEpoch?.();
+      if (nowEpoch !== undefined && nowEpoch !== epochAtStart) return { kind: "workspace_changed" };
+    }
+
+    const verdict = lookupRegisterForAttempt(attempt, rows);
+    if (verdict.kind === "confirmed") {
+      clearPurchaseOrderAttempt(deps.workspaceId, attempt.poNumber, attempt.id, storage);
+      return { kind: "confirmed", record: verdict.record };
+    }
+    if (verdict.kind === "ambiguous") {
+      return {
+        kind: "unresolved",
+        verdict: "ambiguous",
+        message: `${verdict.candidates.length} records match ${attempt.poNumber}. The service cannot say which one this attempt created, so it stays unresolved — do not create it again.`,
+      };
+    }
+    if (verdict.kind === "mismatch") {
+      return {
+        kind: "unresolved",
+        verdict: "mismatch",
+        message: `A record with this PO number exists but does not match the submitted supplier, amount or currency. It is not proof that this attempt was created.`,
+      };
+    }
+    return {
+      kind: "unresolved",
+      verdict: "no_match",
+      message: `No matching record was found on this page. ${attempt.poNumber} is still unresolved — do not create it again.`,
+    };
   };
 
   return {
@@ -291,5 +475,6 @@ export function createPurchaseOrderSubmitter(deps: SubmitDeps): PurchaseOrderSub
     pending: (poNumber: string) => readPurchaseOrderAttempt(deps.workspaceId, poNumber, storage),
     resolve: (poNumber: string, attemptId?: string) =>
       clearPurchaseOrderAttempt(deps.workspaceId, poNumber, attemptId, storage),
+    recover,
   };
 }
