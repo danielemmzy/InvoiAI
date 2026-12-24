@@ -7,7 +7,8 @@ import toast from "react-hot-toast";
 import { apApi, APMatchMode, APStatus, type MatchingPurchaseOrder, type MatchingReceipt } from "@/api/ap";
 import { documentsApi } from "@/api/documents";
 import { useRouter } from "next/navigation";
-import { useAPActionAccess, useAPWorkflowAction } from "@/hooks/useAP";
+import { useAPActionAccess, useAPStatus, useAPWorkflowAction } from "@/hooks/useAP";
+import { rememberSelected, shouldAutoSelectInvoice } from "@/lib/apSelection";
 
 interface Props {
   invoiceId: string;
@@ -31,6 +32,10 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
   const [poId, setPoId] = useState(initialStatus?.purchase_order_id || "");
   const [receiptId, setReceiptId] = useState(initialStatus?.goods_receipt_id || "");
   const access = useAPActionAccess();
+  // The authoritative status is the only proof of whether this document is
+  // already inside the AP workflow; a caller may pass it, otherwise read it.
+  const statusQuery = useAPStatus(initialStatus ? null : invoiceId);
+  const authoritativeStatus = (initialStatus?.ap_status ?? statusQuery.data?.ap_status ?? null) as string | null;
   const dispatch = useAPWorkflowAction("run");
   const loading = dispatch.isPending;
   const [uploading, setUploading] = useState<"purchase_order" | "goods_receipt" | null>(null);
@@ -67,11 +72,27 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
 
   useEffect(() => {
     // Selecting starts AP work; it must not fire for a viewer who cannot manage finance.
-    if (access.canManage && !selectRequested.current) {
+    if (!access.canManage || selectRequested.current) return;
+    // Wait for the authoritative status when the caller did not pass one: acting
+    // before it arrives is what restarts a document that is already in AP.
+    if (!initialStatus && statusQuery.isPending) return;
+    // An ordinary navigation is not a processing event: a document already in the
+    // AP workflow (or already selected in this session) is never sent back to the
+    // start of the workflow. Opening an exception and returning must not re-run it.
+    if (!shouldAutoSelectInvoice({
+      workspaceId: access.workspace ?? null,
+      documentId: invoiceId,
+      apStatus: authoritativeStatus,
+    })) {
       selectRequested.current = true;
-      void apApi.selectInvoice(invoiceId).catch(() => { selectRequested.current = false; });
+      return;
     }
-  }, [invoiceId, access.canManage]);
+    selectRequested.current = true;
+    void apApi
+      .selectInvoice(invoiceId)
+      .then(() => rememberSelected(invoiceId, access.workspace ?? null))
+      .catch(() => { selectRequested.current = false; });
+  }, [invoiceId, access.canManage, access.workspace, authoritativeStatus, initialStatus, statusQuery.isPending]);
 
   const convertUploaded = async (file: File, type: "purchase_order" | "goods_receipt") => {
     setUploading(type);
