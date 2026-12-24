@@ -189,8 +189,10 @@ def test_owned_intelligence_signs_only_the_stored_object_path(
     )
 
     assert response.status_code == 200
-    assert signed == [stored_path]
-    assert response.json()["source_document"]["url"].startswith("https://storage.example.test/")
+    # The preview source is served same-origin through the authorized file route;
+    # no signed storage capability is minted in the intelligence response.
+    assert signed == []
+    assert response.json()["source_document"]["url"] == f"/documents/{owned}/file"
 
 
 @pytest.mark.parametrize("foreign_org,actor_org", [(ORG_A, ORG_B), (ORG_B, ORG_A)])

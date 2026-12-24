@@ -1013,21 +1013,16 @@ async def get_document_intelligence(
         doc = {**doc, "file_url": None}
         source_path = ""
     if source_path:
-        try:
-            signed_url = await get_container().storage_service.create_signed_url(
-                path=source_path,
-            )
-            source_document = {
-                "url": signed_url,
-                "file_name": doc.get("file_name"),
-                "file_type": doc.get("file_type"),
-                "expires_in": get_container().storage_service.MAX_SIGNED_URL_SECONDS,
-            }
-        except Exception:
-            logger.exception(
-                "Could not create source document preview URL: document_id=%s",
-                did,
-            )
+        # Same-origin authorized source path: the browser preview reads the bytes
+        # through the BFF session (a cross-origin signed URL is rejected when the
+        # client sends credentials). GET /documents/{id}/file applies the same
+        # organization, quarantine and archive checks as the preview renewal.
+        source_document = {
+            "url": f"/documents/{did}/file",
+            "file_name": doc.get("file_name"),
+            "file_type": doc.get("file_type"),
+            "expires_in": get_container().storage_service.MAX_SIGNED_URL_SECONDS,
+        }
 
     capture_ready = str(doc.get("capture_status") or "pending") == "complete"
     actions = ["download", "export"] if ready else []
@@ -1188,6 +1183,108 @@ async def rerun_document_ocr(
         raise HTTPException(400, "Invalid document id") from exc
     return await DocumentActionService().perform(
         org_id=ctx.org_id, document_id=did, actor_id=user.id, action="analyze",
+    )
+
+
+@router.get("/{document_id}/file")
+@limiter.limit("30/minute")
+async def download_document_source(
+    response: Response,
+    request: Request,
+    document_id,
+    user: AuthUser = Depends(get_current_user),
+    ctx: OrganizationContext = Depends(get_org_context),
+    _permission: None = Depends(require_permission(VIEW_DOCUMENTS)),
+):
+    """Stream the authorized source file bytes same-origin for the preview reader.
+
+    The browser preview fetches the source with the BFF session cookie, and a
+    cross-origin signed storage URL is rejected by the browser when credentials
+    are attached. This route applies the same organization, quarantine and
+    archive checks as the preview renewal and returns the stored bytes.
+    """
+    try:
+        did = UUID(str(document_id))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(400, "Invalid document id") from exc
+
+    rows = (
+        await execute(
+            get_supabase()
+            .table("documents")
+            .select("id,file_url,file_name,file_type,status,is_archived")
+            .eq("org_id", str(ctx.org_id))
+            .eq("id", str(did))
+            .limit(1)
+        )
+    ).data or []
+    if not rows:
+        raise HTTPException(
+            404,
+            detail={"code": "DOCUMENT_NOT_FOUND", "message": "Document not found."},
+        )
+    doc = rows[0]
+    if doc.get("status") == DocumentStatus.QUARANTINED.value:
+        raise HTTPException(
+            409,
+            detail={
+                "code": "DOCUMENT_QUARANTINED",
+                "message": "This document was quarantined by the security scan and cannot be previewed.",
+            },
+        )
+    if doc.get("is_archived"):
+        raise HTTPException(
+            409,
+            detail={
+                "code": "DOCUMENT_ARCHIVED",
+                "message": "This document was archived; restore it before previewing.",
+            },
+        )
+    path = str(doc.get("file_url") or "")
+    if not path or not document_path_belongs_to(path, ctx.org_id):
+        raise HTTPException(
+            409,
+            detail={
+                "code": "PREVIEW_UNAVAILABLE",
+                "message": "No stored file is available for this document.",
+            },
+        )
+    storage = get_container().storage_service
+    try:
+        if not await storage.exists(path):
+            raise HTTPException(
+                503,
+                detail={
+                    "code": "PREVIEW_OBJECT_MISSING",
+                    "message": "The stored file for this document is no longer available.",
+                },
+            )
+        content = await storage.download_document(path)
+    except HTTPException:
+        raise
+    except PlatformError as exc:
+        raise HTTPException(
+            exc.status_code,
+            detail={
+                "code": "PREVIEW_OBJECT_MISSING" if not exc.retryable else "STORAGE_UNAVAILABLE",
+                "message": exc.message,
+            },
+        ) from exc
+    media_type = {
+        "pdf": "application/pdf",
+        "png": "image/png",
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "webp": "image/webp",
+    }.get(str(doc.get("file_type") or "").lower(), "application/octet-stream")
+    filename = str(doc.get("file_name") or "document").replace('"', "")
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": f'inline; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
     )
 
 

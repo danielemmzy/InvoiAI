@@ -181,10 +181,11 @@ def test_staging_document_api_storage_download_search_export_and_isolation():
                 f"/api/v2/documents/{document_id}/intelligence", headers=headers
             )
             assert intelligence.status_code == 200
-            signed_url = intelligence.json()["source_document"]["url"]
-            with urllib.request.urlopen(signed_url, timeout=20) as download:
-                assert download.status == 200
-                assert download.read().startswith(b"%PDF-1.4")
+            source_url = intelligence.json()["source_document"]["url"]
+            assert source_url == f"/documents/{document_id}/file"
+            download = api.get(source_url, headers=headers)
+            assert download.status_code == 200
+            assert download.content.startswith(b"%PDF-1.4")
 
             exported = api.get(
                 f"/api/v2/export/{document_id}/csv", headers=headers

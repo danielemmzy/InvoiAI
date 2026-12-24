@@ -101,6 +101,32 @@ JPEG_BYTES = b"\xff\xd8\xff\xe0" + b"\x00" * 32
 WEBP_BYTES = b"RIFF\x00\x00\x00\x00WEBP" + b"\x00" * 32
 
 
+@pytest.fixture(autouse=True)
+def _allowance_bridge_double(monkeypatch):
+    """Double the worker allowance boundary for the intake-security call-site tests.
+
+    These tests replace the router container with a fake; the API now dispatches
+    the service-role allowance RPCs to the trusted worker, so the bridge's HTTP
+    seam is doubled here (the worker boundary itself is covered by
+    test_preview_upload_container_wiring.py).
+    """
+    from app.services import document_allowance_bridge as bridge
+    from uuid import uuid4 as _uuid4
+
+    async def reserve(**_kwargs):
+        return {"status": "reserved", "reused": False, "attempt_id": str(_uuid4())}
+
+    async def settle(**_kwargs):
+        return {"settled": True}
+
+    async def release(**_kwargs):
+        return {"released": True}
+
+    monkeypatch.setattr(bridge, "reserve_document_allowance_for", reserve)
+    monkeypatch.setattr(bridge, "settle_document_allowance_for", settle)
+    monkeypatch.setattr(bridge, "release_document_allowance_for", release)
+
+
 def test_content_detection_ignores_extension():
     assert detect_content_type(PDF_BYTES) == "application/pdf"
     assert detect_content_type(PNG_BYTES) == "image/png"
@@ -250,8 +276,9 @@ def test_authorized_preview_response_does_not_cache_the_signed_capability(
     response = tenant_client.get(f"/api/v2/documents/{document_id}/intelligence")
 
     assert response.status_code == 200
-    assert response.json()["source_document"]["expires_in"] == 300
-    assert calls == [(stored_path, 300)]
+    assert response.json()["source_document"]["url"] == f"/documents/{document_id}/file"
+    # The response advertises a same-origin authorized file route, not a signed storage capability.
+    assert calls == []
     assert response.headers.get("cache-control") == "no-store"
 
 
@@ -810,20 +837,36 @@ def test_a_storage_outage_degrades_the_preview_instead_of_failing_the_request(
                   file_url=f"{ORG_A}/invoice.pdf")
     processed = []
 
-    async def failing_signer(*, path):  # noqa: ARG001
-        raise RuntimeError("storage provider unavailable")
+    class FailingStorage:
+        MAX_SIGNED_URL_SECONDS = 300
+
+        async def exists(self, path):
+            return True
+
+        async def download_document(self, path):
+            from app.core.error_handler import PlatformError
+
+            raise PlatformError(
+                "Document storage is temporarily unavailable.",
+                code="STORAGE_UNAVAILABLE",
+                status_code=503,
+                retryable=True,
+                service="supabase_storage",
+            )
 
     monkeypatch.setattr(documents_router, "get_supabase", lambda: fake_db)
     monkeypatch.setattr(documents_router, "_schedule_ocr", lambda *a, **k: processed.append(a))
     monkeypatch.setattr(documents_router, "get_container", lambda: SimpleNamespace(
-        storage_service=SimpleNamespace(
-            create_signed_url=failing_signer, MAX_SIGNED_URL_SECONDS=300
-        ),
+        storage_service=FailingStorage(),
     ))
 
     response = tenant_client.get(f"/api/v2/documents/{document_id}/intelligence")
     assert response.status_code == 200
-    assert response.json()["source_document"] is None
+    assert response.json()["source_document"]["url"] == f"/documents/{document_id}/file"
     assert response.json()["document"]["id"] == str(document_id)
+    # A storage outage degrades the preview read with an honest 503, not a missing document.
+    preview = tenant_client.get(f"/api/v2/documents/{document_id}/file")
+    assert preview.status_code == 503
+    assert preview.json()["detail"]["code"] in {"STORAGE_UNAVAILABLE", "PREVIEW_OBJECT_MISSING"}
     # Renewing a preview never schedules processing.
     assert processed == []
