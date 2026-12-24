@@ -1,0 +1,64 @@
+/* ONB-JOIN — invitation entry and acceptance states.
+   Canonical tokens only; no new design system and no new token. The shared
+   authentication stylesheet (`auth-stitch.css`) owns the form controls; this
+   file adds only the status, quiet-link and hint rows this board needs. */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  color: var(--ink-secondary);
+  font-size: 14px;
+}
+
+.spin {
+  animation: join-spin 900ms linear infinite;
+}
+
+@keyframes join-spin {
+  to { transform: rotate(360deg); }
+}
+
+.lede {
+  margin: 0 0 16px;
+  color: var(--ink-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hint {
+  margin: 14px 0 0;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+
+.quiet:hover {
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; }
+  .quiet { transition: none; }
+}

@@ -1,0 +1,230 @@
+/**
+ * Invitation acceptance — token handling, durable attempt and membership evidence.
+ *
+ * An invitation token is a credential: anyone holding it can join the workspace
+ * it belongs to. So it is kept in `sessionStorage` for the current tab only,
+ * never in `localStorage`, never in a URL after the first render, never in a log
+ * or an error message.
+ *
+ * Acceptance is a write. Like the onboarding completion it is fenced, recorded
+ * before dispatch and reconciled afterwards — but the reconciliation evidence is
+ * different: the acceptance answer carries a membership id, not a workspace id,
+ * so the invited workspace is identified as the one workspace that appeared
+ * across the attempt. When that is not exact, nothing is guessed.
+ */
+
+const TOKEN_KEY = ["invoiai", "invitation-token", "v1"].join(".");
+const ATTEMPT_KEY = ["invoiai", "invitation-attempt", "v1"].join(".");
+
+/* ── token custody ───────────────────────────────────────────────────────── */
+
+function session(): Storage | null {
+  try {
+    if (typeof window === "undefined" || !window.sessionStorage) return null;
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** A token is opaque; the only client-side rule is that it must be usable text. */
+export function normalizeInvitationToken(value: string): string {
+  return value.trim().slice(0, 512);
+}
+
+export function stashInvitationToken(token: string): boolean {
+  const store = session();
+  if (!store) return false;
+  try {
+    store.setItem(TOKEN_KEY, normalizeInvitationToken(token));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function peekInvitationToken(): string {
+  const store = session();
+  if (!store) return "";
+  try {
+    return normalizeInvitationToken(store.getItem(TOKEN_KEY) ?? "");
+  } catch {
+    return "";
+  }
+}
+
+/** Remove the token once it can no longer be used, or when the user leaves the flow. */
+export function clearInvitationToken(): void {
+  const store = session();
+  if (!store) return;
+  try {
+    store.removeItem(TOKEN_KEY);
+  } catch {
+    /* nothing else can be done */
+  }
+}
+
+/* ── acceptance attempt (durable, principal-bound, no token) ─────────────── */
+
+export interface InvitationAttempt {
+  id: string;
+  userId: string;
+  /** Workspace ids the account could see before the acceptance was dispatched. */
+  beforeWorkspaceIds: string[];
+  createdAt: string;
+}
+
+export type InvitationAttemptRead =
+  | { status: "none" }
+  | { status: "attempt"; attempt: InvitationAttempt }
+  | { status: "uncertain" };
+
+export type InvitationAttemptWrite = "recorded" | "unavailable" | "conflict" | "uncertain";
+
+function localStorageOrNull(): Storage | null {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return null;
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function readAttemptMap(): Record<string, InvitationAttempt> | null {
+  const store = localStorageOrNull();
+  if (!store) return null;
+  let raw: string | null;
+  try {
+    raw = store.getItem(ATTEMPT_KEY);
+  } catch {
+    return null;
+  }
+  if (raw === null) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return parsed as Record<string, InvitationAttempt>;
+  } catch {
+    return null;
+  }
+}
+
+function isAttempt(value: unknown): value is InvitationAttempt {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const attempt = value as Partial<InvitationAttempt>;
+  return (
+    typeof attempt.id === "string"
+    && attempt.id.length > 0
+    && typeof attempt.userId === "string"
+    && attempt.userId.length > 0
+    && typeof attempt.createdAt === "string"
+    && Array.isArray(attempt.beforeWorkspaceIds)
+    && attempt.beforeWorkspaceIds.every((id) => typeof id === "string")
+  );
+}
+
+export function readInvitationAttempt(userId: string | null | undefined): InvitationAttemptRead {
+  if (!userId) return { status: "uncertain" };
+  const all = readAttemptMap();
+  if (all === null) return { status: "uncertain" };
+  if (!Object.prototype.hasOwnProperty.call(all, userId)) return { status: "none" };
+  const attempt = all[userId];
+  if (!isAttempt(attempt) || attempt.userId !== userId) return { status: "uncertain" };
+  return { status: "attempt", attempt };
+}
+
+export function recordInvitationAttempt(attempt: InvitationAttempt): InvitationAttemptWrite {
+  const all = readAttemptMap();
+  if (all === null) return "uncertain";
+  const existing = all[attempt.userId];
+  if (existing !== undefined) {
+    if (isAttempt(existing) && existing.id === attempt.id) return "recorded";
+    return "conflict";
+  }
+  all[attempt.userId] = attempt;
+  const store = localStorageOrNull();
+  if (!store) return "unavailable";
+  try {
+    store.setItem(ATTEMPT_KEY, JSON.stringify(all));
+  } catch {
+    return "unavailable";
+  }
+  return "recorded";
+}
+
+export function clearInvitationAttempt(userId: string, attemptId?: string): void {
+  const all = readAttemptMap();
+  if (all === null) return;
+  const existing = all[userId];
+  if (existing === undefined) return;
+  if (attemptId && isAttempt(existing) && existing.id !== attemptId) return;
+  delete all[userId];
+  const store = localStorageOrNull();
+  if (!store) return;
+  try {
+    store.setItem(ATTEMPT_KEY, JSON.stringify(all));
+  } catch {
+    /* the unresolved record simply stays */
+  }
+}
+
+/* ── authoritative membership evidence ───────────────────────────────────── */
+
+export type InvitedWorkspace =
+  | { state: "identified"; workspaceId: string }
+  | { state: "none" }
+  | { state: "ambiguous"; workspaceIds: string[] };
+
+/**
+ * The invited workspace is the one workspace that appeared across the attempt.
+ * Exactly one new membership identifies it; none or several is not an answer.
+ * An existing workspace — however it is named — is never taken as evidence.
+ */
+export function identifyInvitedWorkspace(before: string[], after: string[]): InvitedWorkspace {
+  const had = new Set(before);
+  const fresh = after.filter((id) => !had.has(id));
+  if (fresh.length === 1) return { state: "identified", workspaceId: fresh[0] };
+  if (fresh.length === 0) return { state: "none" };
+  return { state: "ambiguous", workspaceIds: fresh };
+}
+
+/* ── refusal semantics ───────────────────────────────────────────────────── */
+
+export type InvitationRefusal =
+  | "expired"
+  | "not_found"
+  | "seat_limit"
+  | "service"
+  | "unknown";
+
+/**
+ * Map the backend's answer onto the states the board has to show. The contract
+ * (`POST /members/accept-invite`) returns 404 "Invitation not found." for an
+ * unknown, already-used or cancelled token — it cannot distinguish them, and
+ * neither do we. 400 is the expired case, 409 is the seat limit.
+ */
+export function classifyInvitationRefusal(status: number | undefined, detail?: unknown): InvitationRefusal {
+  const text = typeof detail === "string" ? detail.toLowerCase() : "";
+  if (status === 400) return "expired";
+  if (status === 404) return "not_found";
+  if (status === 409) return "seat_limit";
+  if (status === undefined || status >= 500 || status === 408 || status === 429) return "service";
+  if (text.includes("expired")) return "expired";
+  if (text.includes("not found")) return "not_found";
+  return "unknown";
+}
+
+export function invitationRefusalMessage(refusal: InvitationRefusal): string {
+  switch (refusal) {
+    case "expired":
+      return "This invitation has expired. Ask a workspace admin to send a new one.";
+    case "not_found":
+      return "This invitation is not valid. It may have been cancelled, or it has already been accepted.";
+    case "seat_limit":
+      return "This workspace has no free seat left. Ask a workspace admin to free a seat or change the plan.";
+    case "service":
+      return "We couldn't reach the invitation service. Your invitation has not been used — try again in a moment.";
+    default:
+      return "We couldn't accept this invitation. Nothing was changed on your account.";
+  }
+}

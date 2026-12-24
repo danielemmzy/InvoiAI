@@ -58,4 +58,12 @@ export const membersApi = {
     (await client.post(`/members/${membershipId}/resend`)).data,
   cancelInvitation: async (membershipId: string) =>
     (await client.post(`/members/${membershipId}/cancel-invitation`)).data,
+  /**
+   * Accept an invitation. The backend owns the decision: it validates the
+   * token, the expiry, the seat limit and the membership row. The answer names
+   * the membership only — the workspace it belongs to is established from the
+   * account's own workspace list, never from the invitation text.
+   */
+  acceptInvite: async (token: string) =>
+    (await client.post<{ membership_id: string; status: string }>("/members/accept-invite", { token })).data,
 };

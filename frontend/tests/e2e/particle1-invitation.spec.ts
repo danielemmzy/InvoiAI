@@ -1,0 +1,286 @@
+import { expect, test, type Page, type Route } from "@playwright/test";
+
+/**
+ * FreePi 3 / Particle 1 — ONB-JOIN invitation acceptance.
+ *
+ * Covers the approved ONB-JOIN board: invitation entry, authentication gate,
+ * acceptance, expired/invalid/seat-limit refusals, an ambiguous answer resolved
+ * from membership evidence, and the security rules for the token itself
+ * (session storage only, removed from the address bar, never in a log).
+ */
+
+const TOKEN = "inv_7f3c2a";
+
+function workspace(id: string, name = "Cedarline Consulting Ltd") {
+  return {
+    id, name, slug: id, type: "business", role: "owner",
+    plan: "free", currency: "GBP", created_at: "2026-12-24T00:00:00.000Z",
+  };
+}
+
+async function principal(page: Page, userId = "user-a") {
+  await page.addInitScript((id: string) => {
+    if (!window.localStorage.getItem("invoiai-store")) {
+      window.localStorage.setItem(
+        "invoiai-store",
+        JSON.stringify({
+          state: {
+            user: { user_id: id, email: "owner@cedarline.test", plan: "free", usage: {} },
+            isAuthenticated: true,
+            sidebarOpen: true,
+            uploadProgress: 0,
+            activeWorkspace: null,
+          },
+          version: 3,
+        }),
+      );
+    }
+  }, userId);
+  await page.context().addCookies([
+    { name: "invoiai_bff_session", value: "fixture-session", domain: "127.0.0.1", path: "/" },
+  ]);
+}
+
+interface Api {
+  accept: number;
+  acceptBodies: string[];
+}
+
+async function mockApi(
+  page: Page,
+  opts: {
+    /** Workspace ids visible before the acceptance. */
+    before?: string[];
+    /** Workspace ids visible after the acceptance. */
+    after?: string[];
+    accept?: (attempt: number) => { status: number; body?: unknown } | "abort";
+    listFails?: boolean;
+  } = {},
+): Promise<Api> {
+  const api: Api = { accept: 0, acceptBodies: [] };
+  let accepted = false;
+
+  await page.route("**/api/bff/**", async (route: Route) => {
+    const path = new URL(route.request().url()).pathname;
+    const json = (body: unknown, status = 200) =>
+      route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+
+    if (path.endsWith("/workspaces")) {
+      if (opts.listFails) return json({ detail: "Service unavailable" }, 503);
+      const ids = accepted ? (opts.after ?? []) : (opts.before ?? []);
+      return json(ids.map((id) => workspace(id)));
+    }
+    if (path.endsWith("/members/accept-invite")) {
+      api.accept += 1;
+      api.acceptBodies.push(route.request().postData() ?? "");
+      const answer = opts.accept?.(api.accept);
+      if (answer === "abort") {
+        // The server may have acted even though the client never heard back.
+        accepted = true;
+        return route.abort("connectionreset");
+      }
+      if (answer) {
+        if (answer.status < 300) accepted = true;
+        return json(answer.body ?? {}, answer.status);
+      }
+      accepted = true;
+      return json({ membership_id: "mem-1", status: "active" });
+    }
+    if (path.endsWith("/auth/mfa/factors")) {
+      return json({ factors: [], step_up_fresh: false });
+    }
+    return json({});
+  });
+
+  return api;
+}
+
+test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
+  test("the token is taken from the link, kept in session storage and removed from the address bar", async ({ page }) => {
+    await principal(page);
+    await mockApi(page, { before: [], after: ["org-invited"] });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Join an invited company");
+
+    // Gone from the URL, present in this tab's session storage only.
+    expect(page.url()).not.toContain(TOKEN);
+    const stored = await page.evaluate(() => window.sessionStorage.getItem("invoiai.invitation-token.v1"));
+    expect(stored).toBe(TOKEN);
+    const durable = await page.evaluate(() => JSON.stringify(window.localStorage));
+    expect(durable).not.toContain(TOKEN);
+  });
+
+  test("a signed-in visitor can enter a code by hand and join", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, { before: ["org-existing"], after: ["org-existing", "org-invited"] });
+    await page.goto("/join", { waitUntil: "networkidle" });
+    await page.getByLabel("Invitation code").fill(TOKEN);
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    expect(api.accept).toBe(1);
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBe("org-invited");
+  });
+
+  test("a rapid double press accepts once", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, { before: [], after: ["org-invited"] });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.evaluate(() => {
+      const button = document.querySelector<HTMLButtonElement>('[data-anchor="join-accept"]');
+      button?.click();
+      button?.click();
+    });
+    await expect(page).toHaveURL(/\/dashboard/);
+    expect(api.accept).toBe(1);
+  });
+
+  test("the invitation token is sent in the body, never in the request path", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, { before: [], after: ["org-invited"] });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    const seen: string[] = [];
+    page.on("request", (request) => seen.push(request.url()));
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    expect(api.acceptBodies[0]).toContain(TOKEN);
+    expect(seen.some((url) => url.includes(TOKEN))).toBe(false);
+  });
+
+  test("an expired invitation is refused and the code is cleared", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, {
+      before: [],
+      accept: () => ({ status: 400, body: { detail: "Invitation expired." } }),
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await expect(page.getByText(/invitation has expired/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/join/);
+    expect(api.accept).toBe(1);
+    expect(await page.evaluate(() => window.sessionStorage.getItem("invoiai.invitation-token.v1"))).toBeNull();
+  });
+
+  test("an invalid or already-used invitation is refused without inventing a reason", async ({ page }) => {
+    await principal(page);
+    await mockApi(page, {
+      before: [],
+      accept: () => ({ status: 404, body: { detail: "Invitation not found." } }),
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    const banner = page.locator(".sfa-banner");
+    await expect(banner).toContainText(/not valid/i);
+    await expect(banner).toContainText(/cancelled, or it has already been accepted/i);
+  });
+
+  test("a workspace with no free seat is refused with its own message", async ({ page }) => {
+    await principal(page);
+    await mockApi(page, {
+      before: [],
+      accept: () => ({ status: 409, body: { detail: "SEAT_LIMIT_REACHED" } }),
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await expect(page.getByText(/no free seat/i)).toBeVisible();
+    // A seat refusal says nothing about the token, so the code is kept for a retry.
+    expect(await page.evaluate(() => window.sessionStorage.getItem("invoiai.invitation-token.v1"))).toBe(TOKEN);
+  });
+
+  test("an unavailable invitation service does not claim the invitation failed", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, {
+      before: [],
+      accept: () => ({ status: 503, body: { detail: "Service unavailable" } }),
+      after: [],
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    // The answer is ambiguous, so it is reconciled from membership evidence:
+    // no new company appeared, and nothing was sent again.
+    await expect(page.getByText(/no new company appeared|was accepted/i)).toBeVisible();
+    expect(api.accept).toBe(1);
+  });
+
+  test("an ambiguous answer with exactly one new company confirms the membership", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, {
+      before: ["org-existing"],
+      after: ["org-existing", "org-invited"],
+      accept: () => "abort",
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    expect(api.accept).toBe(1);
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBe("org-invited");
+  });
+
+  test("an ambiguous answer never lands on an unrelated company", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, {
+      before: ["org-existing"],
+      // Only the pre-existing company is visible: that is not evidence.
+      after: ["org-existing"],
+      accept: () => "abort",
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await expect(page).toHaveURL(/\/join/);
+    expect(api.accept).toBe(1);
+    await expect(page.getByRole("button", { name: /Check again/ })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
+  });
+
+  test("an unresolved acceptance survives a reload and never re-sends", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, {
+      before: ["org-existing"],
+      after: ["org-existing"],
+      accept: () => "abort",
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await expect(page.getByRole("button", { name: /Check again/ })).toBeVisible();
+    expect(api.accept).toBe(1);
+
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.getByRole("button", { name: /Check again/ })).toBeVisible();
+    expect(api.accept).toBe(1);
+  });
+
+  test("a signed-out visitor is asked to sign in and keeps the invitation for the tab", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.removeItem("invoiai-store");
+    });
+    await page.context().addCookies([
+      { name: "invoiai_bff_session", value: "fixture-session", domain: "127.0.0.1", path: "/" },
+    ]);
+    await mockApi(page, { before: [], after: [] });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Join an invited company");
+    await expect(page.getByRole("link", { name: /^Sign in$/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Create an account/ })).toBeVisible();
+    expect(await page.evaluate(() => window.sessionStorage.getItem("invoiai.invitation-token.v1"))).toBe(TOKEN);
+    // The shared post-login return path points back here.
+    expect(await page.evaluate(() => window.sessionStorage.getItem("invoiai:return-after-login"))).toBe("/join");
+  });
+
+  test("the onboarding screen hands an invited visitor to /join", async ({ page }) => {
+    await principal(page);
+    await mockApi(page, { before: [], after: [] });
+    await page.addInitScript((value: string) => {
+      window.sessionStorage.setItem("invoiai.invitation-token.v1", value);
+    }, TOKEN);
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/\/join/);
+  });
+
+  test("an invitation entry with no code explains what is needed", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page);
+    await page.goto("/join", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await expect(page.getByText(/Enter the invitation code/i)).toBeVisible();
+    expect(api.accept).toBe(0);
+  });
+});

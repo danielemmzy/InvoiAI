@@ -22,6 +22,7 @@ import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { authApi } from "@/api/auth";
 import { onboardingApi, workspacesApi, type OnboardingData } from "@/api/workspaces";
 import { countUniqueInviteSeats } from "@/lib/invitePreview";
+import { peekInvitationToken } from "@/lib/invitationAcceptance";
 import {
   clearCompletionAttempt,
   readCompletionAttempt,
@@ -150,6 +151,12 @@ export default function WorkspacePage() {
     const operation = saveQueue.current.catch(() => undefined).then(() => onboardingApi.saveDraft(targetStep, answers));
     saveQueue.current = operation.catch(() => undefined);
     return operation;
+  }, []);
+
+  /* A visitor holding an invitation belongs on ONB-JOIN, not in company setup.
+     The token is held for this tab only, so this check never crosses sessions. */
+  useEffect(() => {
+    if (peekInvitationToken()) window.location.replace("/join");
   }, []);
 
   useEffect(() => {
