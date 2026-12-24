@@ -31,6 +31,25 @@ async function session(page: Page) {
   await page.context().addCookies([
     { name: "invoiai_bff_session", value: "fixture-session", domain: "127.0.0.1", path: "/" },
   ]);
+  // A completion attempt is bound to the authenticated principal, so the screen
+  // will not dispatch one without a signed-in user.
+  await page.addInitScript(() => {
+    if (!window.localStorage.getItem("invoiai-store")) {
+      window.localStorage.setItem(
+        "invoiai-store",
+        JSON.stringify({
+          state: {
+            user: { user_id: "user-fixture", email: "owner@cedarline.test", plan: "free", usage: {} },
+            isAuthenticated: true,
+            sidebarOpen: true,
+            uploadProgress: 0,
+            activeWorkspace: null,
+          },
+          version: 3,
+        }),
+      );
+    }
+  });
 }
 
 async function mockApi(page: Page, opts: { step?: number; data?: Record<string, unknown>; twoFactor?: boolean } = {}) {
@@ -260,9 +279,11 @@ test.describe("Particle 1 — ONB-06 MFA and recovery authority", () => {
 
 test.describe("Particle 1 — onboarding completion safety", () => {
   async function setup(page: Page, opts: {
-    draftFails?: boolean; completeStatus?: number; completeAbort?: boolean; workspaces?: unknown[];
+    draftFails?: boolean; draftReadFails?: boolean; completeStatus?: number; completeAbort?: boolean; workspaces?: unknown[];
+    /** The authoritative completion evidence the backend writes in the same transaction. */
+    draftCompleted?: boolean; completedWorkspaceId?: string | null;
   } = {}) {
-    const calls = { complete: 0, draftPut: 0 };
+    const calls = { complete: 0, draftPut: 0, draftGet: 0 };
     await session(page);
     await page.route("**/api/bff/workspaces", (r) =>
       r.fulfill({
@@ -271,9 +292,17 @@ test.describe("Particle 1 — onboarding completion safety", () => {
       }));
     await page.route("**/api/bff/onboarding/draft", (r) => {
       if (r.request().method() === "GET") {
+        calls.draftGet += 1;
+        const readFails = Boolean(opts.draftReadFails) && calls.draftGet >= 2;
         return r.fulfill({
-          status: 200, contentType: "application/json",
-          body: JSON.stringify({ step: 6, completed: false, data: DRAFT }),
+          status: readFails ? 503 : 200,
+          contentType: "application/json",
+          body: JSON.stringify(readFails ? { detail: "Service unavailable" } : {
+            step: 6,
+            completed: opts.draftCompleted ?? false,
+            workspace_id: opts.completedWorkspaceId ?? null,
+            data: DRAFT,
+          }),
         });
       }
       calls.draftPut += 1;
@@ -316,7 +345,8 @@ test.describe("Particle 1 — onboarding completion safety", () => {
   });
 
   test("a lost completion response reconciles instead of re-posting", async ({ page }) => {
-    const calls = await setup(page, { completeAbort: true, workspaces: [] });
+    // The authoritative draft read fails too, so the outcome really is unknown.
+    const calls = await setup(page, { completeAbort: true, workspaces: [], draftReadFails: true });
     await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /create company/i }).click();
     await expect(page.locator(".sfa-banner")).toContainText(/couldn't confirm whether your company was created/i);
@@ -329,6 +359,9 @@ test.describe("Particle 1 — onboarding completion safety", () => {
   test("a lost response followed by an existing company lands on the dashboard", async ({ page }) => {
     const calls = await setup(page, {
       completeAbort: true,
+      // The backend committed, so the draft names the company it created.
+      draftCompleted: true,
+      completedWorkspaceId: "w1",
       // A complete WorkspaceSummary — a partial object makes the shared shell
       // throw, which would hide the button for the wrong reason.
       workspaces: [{

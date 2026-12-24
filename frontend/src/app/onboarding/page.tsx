@@ -22,6 +22,13 @@ import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { authApi } from "@/api/auth";
 import { onboardingApi, workspacesApi, type OnboardingData } from "@/api/workspaces";
 import { countUniqueInviteSeats } from "@/lib/invitePreview";
+import {
+  clearCompletionAttempt,
+  readCompletionAttempt,
+  reconcileCompletion,
+  recordCompletionAttempt,
+  type OnboardingCompletionAttempt,
+} from "@/lib/onboardingCompletionAttempt";
 import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { useAppStore } from "@/store/useAppStore";
 import type { CompanySize } from "@/types/workspace";
@@ -113,6 +120,7 @@ export default function WorkspacePage() {
   const { data: workspaces, isLoading: workspacesLoading, isError } = useWorkspaces();
   const setActiveWorkspace = useAppStore((state) => state.setActiveWorkspace);
   const ownerEmail = useAppStore((state) => state.user?.email ?? "");
+  const userId = useAppStore((state) => state.user?.user_id ?? "");
   const [data, setData] = useState<OnboardingData>(DEFAULT_DATA);
   const [step, setStep] = useState(1);
   const [loaded, setLoaded] = useState(false);
@@ -128,6 +136,14 @@ export default function WorkspacePage() {
   // Synchronous submission fence — React state is not a lock.
   const completionInFlight = useRef(false);
   const [completionUnresolved, setCompletionUnresolved] = useState(false);
+  // A durable attempt from an earlier dispatch (reload, navigation, another tab).
+  const [storedAttempt, setStoredAttempt] = useState<OnboardingCompletionAttempt | null>(null);
+  // Unreadable attempt storage is uncertainty: a dispatch may already have happened.
+  const [attemptUncertain, setAttemptUncertain] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [resolving, setResolving] = useState(false);
+  // Guards every async landing against a stale identity or an unmounted screen.
+  const sessionToken = useRef(0);
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
 
   const persistDraft = useCallback((targetStep: number, answers: OnboardingData) => {
@@ -138,16 +154,30 @@ export default function WorkspacePage() {
 
   useEffect(() => {
     let active = true;
-    onboardingApi.getDraft().then((draft) => {
-      if (!active) return;
-      const restored = { ...DEFAULT_DATA, ...draft.data } as OnboardingData;
-      setData(restored);
-      setStep(Math.min(TOTAL_STEPS, Math.max(1, draft.step || 1)));
-      setInviteText((restored.invite_emails || []).join(", "));
-      setLoaded(true);
-    }).catch(() => {
-      if (active) { setError("We couldn't load your saved setup. Try again."); setDraftLoadFailed(true); }
-    }).finally(() => { if (active) setLoading(false); });
+    /* The shell restores the last active workspace on mount, which advances the
+       request context and cancels anything already in flight. That is a
+       restart, not a failure: the draft read is retried against the settled
+       context instead of showing a load error over a perfectly good draft. */
+    const isContextCancel = (value: unknown) =>
+      (value as { code?: string } | null)?.code === "ERR_CANCELED" ||
+      (value as { name?: string } | null)?.name === "CanceledError";
+    const load = (attempt: number): Promise<void> =>
+      onboardingApi.getDraft().then((draft) => {
+        if (!active) return;
+        const restored = { ...DEFAULT_DATA, ...draft.data } as OnboardingData;
+        setData(restored);
+        setStep(Math.min(TOTAL_STEPS, Math.max(1, draft.step || 1)));
+        setInviteText((restored.invite_emails || []).join(", "));
+        setLoaded(true);
+      }).catch((error: unknown) => {
+        if (!active) return;
+        if (isContextCancel(error) && attempt < 2) {
+          return new Promise<void>((resolve) => setTimeout(resolve, 60)).then(() => load(attempt + 1));
+        }
+        setError("We couldn't load your saved setup. Try again.");
+        setDraftLoadFailed(true);
+      });
+    void load(0).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
@@ -161,10 +191,13 @@ export default function WorkspacePage() {
     return () => window.clearTimeout(timer);
   }, [data, step, loaded, persistDraft]);
 
+  /* An unresolved or unreadable attempt blocks the auto-redirect: an existing
+     (unrelated) membership must not be presented as this onboarding's result. */
   useEffect(() => {
+    if (workspacesLoading || storedAttempt || attemptUncertain) return;
     const requested = new URLSearchParams(window.location.search).get("create");
-    if (!workspacesLoading && workspaces?.length && !requested) window.location.replace("/dashboard");
-  }, [workspacesLoading, workspaces]);
+    if (workspaces?.length && !requested) window.location.replace("/dashboard");
+  }, [workspacesLoading, workspaces, storedAttempt, attemptUncertain]);
 
   // ONB-06 reads the real authenticator state. Enrolment is taken only from this
   // answer, and a failed read settles on a retryable failure — never an endless
@@ -240,18 +273,33 @@ export default function WorkspacePage() {
     finally { setSaving(false); }
   }
 
-  /**
-   * Reconciles an ambiguous completion against the authoritative company list.
-   * Returns the created company when the server really did create one, or null
-   * when the outcome is still unknown.
+  /*
+   * Reconcile a dispatched-but-unanswered completion against the authoritative
+   * onboarding draft. The company is identified by the id the backend wrote in
+   * the same transaction — never by display name, and never by "first workspace
+   * in the list". Returns the created workspace only when that exact id is also
+   * visible to this account.
    */
-  async function reconcileCompletion() {
-    try {
-      const list = await workspacesApi.list();
-      return list.length > 0 ? list[0] : null;
-    } catch {
-      return null;
+  async function reconcileAttempt(expectedUserId: string) {
+    // One read of each: the created company is matched against the same list
+    // the ids came from, so a second, possibly staler list can never contradict it.
+    const [draft, list] = await Promise.all([
+      onboardingApi.getDraft().then((value) => value ?? null).catch(() => null),
+      workspacesApi.list().then((value) => value).catch(() => null),
+    ]);
+    // Identity changed while the reads were in flight: the answer belongs to
+    // someone else's session and must not land here.
+    if (useAppStore.getState().user?.user_id !== expectedUserId) {
+      return { state: "unknown" as const, reason: "Your session changed." };
     }
+    const outcome = reconcileCompletion({
+      draft,
+      workspaceIds: list ? list.map((workspace) => workspace.id) : null,
+    });
+    if (outcome.state !== "created") return outcome;
+    const found = list?.find((workspace) => workspace.id === outcome.workspaceId);
+    if (!found) return { state: "unknown" as const, reason: "The company is not available yet." };
+    return { state: "created" as const, workspace: found };
   }
 
   function landOn(workspace: Awaited<ReturnType<typeof onboardingApi.complete>>) {
@@ -260,20 +308,123 @@ export default function WorkspacePage() {
     router.replace("/dashboard");
   }
 
+  /** Resolve an unresolved attempt. Read-only: it never dispatches a creation. */
+  async function resolveUnresolvedAttempt(
+    attempt: OnboardingCompletionAttempt,
+    token: number,
+    options: { silentOnNotCreated?: boolean } = {},
+  ) {
+    const outcome = await reconcileAttempt(attempt.userId);
+    if (token !== sessionToken.current) return; // stale response, drop it
+
+    if (outcome.state === "created") {
+      clearCompletionAttempt(attempt.userId, attempt.id);
+      setStoredAttempt(null);
+      setCompletionUnresolved(false);
+      setAttemptUncertain(false);
+      landOn(outcome.workspace);
+      return;
+    }
+    if (outcome.state === "not_created") {
+      // The completion is one transaction and it did not commit, so no company
+      // was created by this attempt. Clearing it is based on that evidence —
+      // not on an empty workspace list.
+      clearCompletionAttempt(attempt.userId, attempt.id);
+      setStoredAttempt(null);
+      setCompletionUnresolved(false);
+      setError(
+        options.silentOnNotCreated
+          ? "Your company was not created. You can adjust your answers and try again."
+          : "Your company was not created, so nothing was duplicated. You can try again whenever you are ready.",
+      );
+      return;
+    }
+    // Still unknown: keep the attempt, offer read-only recovery only.
+    setCompletionUnresolved(true);
+    setError(
+      "We couldn't confirm whether your company was created. Check again before trying to create it — "
+      + "creating it twice would make a duplicate.",
+    );
+  }
+
+  /* On load, an attempt left behind by an earlier dispatch is resolved by
+     reading, never by re-posting. This is what survives a reload or a return
+     to this screen. */
+  useEffect(() => {
+    // Bumping on mount and on unmount invalidates any reconciliation answer that
+    // arrives after this screen is gone: a stale response must not land.
+    sessionToken.current += 1;
+    const token = sessionToken.current;
+    if (loading || !userId) return;
+    const stored = readCompletionAttempt(userId);
+    if (stored.status === "uncertain") {
+      setAttemptUncertain(true);
+      setCompletionUnresolved(true);
+      setError(
+        "We can't read the record of your last setup attempt, so we can't tell whether your company was created. "
+        + "Check again before creating anything.",
+      );
+      return;
+    }
+    if (stored.status === "attempt") {
+      setStoredAttempt(stored.attempt);
+      setCompletionUnresolved(true);
+      setResolving(true);
+      void resolveUnresolvedAttempt(stored.attempt, token, { silentOnNotCreated: true })
+        .finally(() => { if (sessionToken.current === token) setResolving(false); });
+    }
+    // The effect is keyed on the two inputs that make the stored attempt
+    // readable; re-running it for every state it sets would restart the read.
+    return () => { sessionToken.current += 1; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, userId]);
+
   async function finish() {
     // A synchronous fence: React state updates are not a lock, so a rapid
     // second click would otherwise post a second company.
     if (completionInFlight.current) return;
     const message = validateAll(data);
     if (message) { setError(message); return; }
+    if (storedAttempt || attemptUncertain) {
+      setError("An earlier setup attempt is still unresolved. Check again before creating anything.");
+      return;
+    }
+    if (!userId) { setError("Your session could not be confirmed. Sign in again and retry."); return; }
 
     completionInFlight.current = true;
     setSubmitting(true);
     setError("");
-    setCompletionUnresolved(false);
 
     // Immutable snapshot — the payload cannot shift while the request is in flight.
     const payload: OnboardingData = { ...data, invite_emails: [...data.invite_emails] };
+    const attempt: OnboardingCompletionAttempt = {
+      id: `onb-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+      userId,
+      payload: payload as unknown as Record<string, unknown>,
+      createdAt: new Date().toISOString(),
+    };
+
+    // Persist the attempt BEFORE any dispatch. Without that protection an
+    // unanswered write could not be remembered, so we refuse to send it.
+    const recorded = recordCompletionAttempt(attempt);
+    if (recorded === "unavailable" || recorded === "uncertain") {
+      completionInFlight.current = false;
+      setSubmitting(false);
+      setAttemptUncertain(recorded === "uncertain");
+      setError(
+        "This browser can't securely record your setup attempt, so we haven't sent it. "
+        + "Allow site storage or use another browser, then try again.",
+      );
+      return;
+    }
+    if (recorded === "conflict") {
+      // Another unresolved attempt already owns this principal: never replace it.
+      completionInFlight.current = false;
+      setSubmitting(false);
+      setCompletionUnresolved(true);
+      setError("An earlier setup attempt is still unresolved. Check again before creating anything.");
+      return;
+    }
 
     let draftSaved = true;
     try { await persistDraft(TOTAL_STEPS, payload); }
@@ -281,6 +432,9 @@ export default function WorkspacePage() {
 
     try {
       const workspace = await onboardingApi.complete(payload);
+      clearCompletionAttempt(userId, attempt.id);
+      setStoredAttempt(null);
+      setCompletionUnresolved(false);
       landOn(workspace);
       return;
     } catch (err) {
@@ -289,17 +443,16 @@ export default function WorkspacePage() {
       const definitive = status !== undefined && status >= 400 && status < 500 && status !== 408;
 
       if (!definitive) {
-        // The company may already exist. Never re-post blindly — reconcile.
-        const reconciled = await reconcileCompletion();
-        if (reconciled) { landOn(reconciled); return; }
-        setCompletionUnresolved(true);
-        setError(
-          "We couldn't confirm whether your company was created. Check again before trying to create it — "
-          + "creating it twice would make a duplicate.",
-        );
+        // The company may already exist. Never re-post — reconcile instead.
+        const nextToken = ++sessionToken.current;
+        await resolveUnresolvedAttempt(attempt, nextToken);
         return;
       }
 
+      // Definitive refusal: the attempt is over, so a corrected retry is legitimate.
+      clearCompletionAttempt(userId, attempt.id);
+      setStoredAttempt(null);
+      setCompletionUnresolved(false);
       setError(
         draftSaved
           ? "Workspace setup was refused. Your answers are saved, so you can correct them and try again."
@@ -313,15 +466,33 @@ export default function WorkspacePage() {
 
   /** Re-checks an unresolved completion instead of submitting it again. */
   async function recheckCompletion() {
-    if (completionInFlight.current) return;
+    if (completionInFlight.current || checking) return;
     completionInFlight.current = true;
-    setSubmitting(true);
-    const reconciled = await reconcileCompletion();
-    completionInFlight.current = false;
-    setSubmitting(false);
-    if (reconciled) { landOn(reconciled); return; }
-    setError("Still no company on this account. You can try creating it again.");
-    setCompletionUnresolved(false);
+    setChecking(true);
+    try {
+      const attempt = storedAttempt;
+      if (attempt) {
+        const token = ++sessionToken.current;
+        await resolveUnresolvedAttempt(attempt, token);
+        return;
+      }
+      if (attemptUncertain) {
+        // Unreadable storage: read the draft only. Never dispatch.
+        const outcome = await reconcileAttempt(userId);
+        if (outcome.state === "created") {
+          setAttemptUncertain(false);
+          setCompletionUnresolved(false);
+          setError("");
+          landOn(outcome.workspace);
+          return;
+        }
+        setError("We still can't confirm whether your company was created. Nothing has been sent again.");
+        return;
+      }
+    } finally {
+      completionInFlight.current = false;
+      setChecking(false);
+    }
   }
 
   const shell = (body: React.ReactNode) => (
@@ -341,6 +512,38 @@ export default function WorkspacePage() {
       <div className={styles.saved} role="status">
         <Loader2 size={16} className={styles.spin} /> Preparing your setup…
       </div>,
+    );
+  }
+  /* An unresolved (or unreadable) attempt owns this screen ahead of every other
+     state: whatever else failed to load, a company may already exist and the
+     only safe action is a read-only re-check. This is what survives a reload,
+     navigation and a failed draft read. */
+  if (storedAttempt || attemptUncertain) {
+    return shell(
+      <>
+        <h1 className="sfa-form-heading">
+          {resolving ? "Checking your workspace setup…" : "We couldn't confirm your company setup."}
+        </h1>
+        <p className="sfa-form-lede">
+          {resolving
+            ? "Confirming whether your company was created. Nothing is sent again."
+            : "An earlier attempt may already have created your company. Check before trying again — creating it twice would make a duplicate."}
+        </p>
+        {error && !resolving ? <AuthBanner tone="error">{error}</AuthBanner> : null}
+        {resolving
+          ? <div className={styles.saved} role="status"><Loader2 size={16} className={styles.spin} /> Checking…</div>
+          : (
+            <button
+              type="button"
+              className="sfa-submit"
+              onClick={recheckCompletion}
+              disabled={checking}
+              data-anchor="completion-check"
+            >
+              {checking ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Check again
+            </button>
+          )}
+      </>,
     );
   }
   if (draftLoadFailed) {
@@ -550,10 +753,10 @@ export default function WorkspacePage() {
               {saving ? <Loader2 size={16} className={styles.spin} /> : null} Continue <ArrowRight size={16} />
             </button>
           : completionUnresolved
-            ? <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={recheckCompletion} disabled={submitting}>
-                {submitting ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Check again
+            ? <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={recheckCompletion} disabled={submitting || checking} data-anchor="completion-check">
+                {submitting || checking ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Check again
               </button>
-            : <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={finish} disabled={submitting || saving}>
+            : <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={finish} disabled={submitting || saving} data-anchor="completion-create">
                 {submitting ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Create company
               </button>}
       </footer>
