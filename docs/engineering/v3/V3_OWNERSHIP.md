@@ -35,6 +35,20 @@ preserved the current auth page bytes and did not restyle them.
 One rotating custodian across Hermes/Freebuff/OpenCode. Published reconciliation
 read checkpoint `e94c802`, feature commit `35acda5`.
 
+## Shared ownership decisions — this session
+
+- **Heading wrap / auth layout / company-switching entry / invitation acceptance
+  destination**: FreePi 3 owns the auth and onboarding pages; FreePi 1 owns the
+  `/workspace` company switcher and the `/dashboard` destination. Inbound
+  invitation acceptance lands on FreePi 3's onboarding route; FreePi 1 does not
+  duplicate it. No change to FreePi 3's files was made.
+- **Workspace creation handoff**: `useCreateWorkspace` (FreePi 1) navigates to
+  `/dashboard` after creation; FreePi 3's onboarding flow hands over to the same
+  store state.
+- **Mobile implementation**: not delegated — no precise delegation register was
+  issued this session, so FreePi 1 keeps the mobile navigation it already owns.
+- **Reconciliation detail screens**: still FreePi 2; the summary card is the boundary.
+
 ## Kevin
 
 Read-only independent acceptance authority. Not self-accepted here.

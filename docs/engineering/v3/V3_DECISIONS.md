@@ -49,3 +49,31 @@ they are not drawn. Only connected, disconnected and not connected appear.
 
 The filter controls existed but their values never reached the summary request.
 They now resolve to `date_from`/`date_to`/`currency` against today's date.
+
+## D-V3-09 — The submission gate sits at the mutation boundary, not on the button
+
+`src/lib/paymentSubmit.ts` owns in-flight blocking, ambiguity and workspace
+fencing. A 2xx is the only thing that reports success; a network error, timeout or
+5xx leaves the document in `unresolved` and blocks any further submission —
+including one with a different state or value date, which would produce a
+different idempotency key and therefore a second instruction. Only an
+authoritative readback of the instruction list clears the uncertainty. A 4xx is a
+definite refusal and is safe to retry.
+
+## D-V3-10 — A provider with no connection row is "Not connected", not absent
+
+Integrations renders one card per known provider from `readConnections()`, so a
+missing row is an explicit state rather than a missing card. States the contract
+cannot report (expired, pending, failed) are named in words; no pill is drawn.
+
+## D-V3-11 — A screen test asserts the call, not the import
+
+`src/lib/screenIntegration.test.ts` reads the screen source and requires the
+helper symbol to be invoked. An import, or a helper's own unit suite, is not
+evidence that the screen is implemented.
+
+## D-V3-12 — The private authority pack is never tracked
+
+Extracts live only under `/home/developer/invoiai-v3-handoff/`. `.gitignore`
+carries a narrow `.v3-authority/` rule. Board identifiers may be cited in the
+registers; board contents may not.

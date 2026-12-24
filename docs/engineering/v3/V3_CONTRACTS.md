@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | AP summary / exceptions / approvals / document summary | `/ap/*`, `/approvals`, `/documents/summary` | Overview HOME-01 | `date_from`/`date_to`/`currency` now actually sent |
 | AP payments queue + instructions | `/ap/payments/*` | Payments | authorization status ≠ settlement |
+| Schedule payment instruction | `POST /ap/documents/{id}/payment-instruction` | Payments | **`idempotency_key` is real**: `payment_instruction_service.py` dedupes on (org, key) and returns the existing instruction; a key reused for another bill is refused. No other payment endpoint is keyed — the cancel path relies on the in-flight gate, not on a key. |
 | Organization settings | `/organization-settings` | Settings | PATCH confirmed by readback |
 | Members + organization access | `/members`, `/organization-access/*` | Team | invitation status vocabulary |
 | Billing | `/billing/*` | Billing | plan, subscription, usage |

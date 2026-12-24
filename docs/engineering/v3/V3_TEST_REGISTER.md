@@ -18,7 +18,10 @@ New suites added in Batch V3-2:
 | `src/lib/integrationsView.test.ts` | 6 | per-provider reading, connected/disconnected from the active flag, no live provider read, unsupported states named |
 | `src/lib/reportsView.test.ts` | 9 | trend needs two points, unreadable series unavailable, per-currency totals, overlapping exposure refused, deterministic ranges, exportable formats |
 
-Total: **370/370 passing** at `abae516`.
+| `src/lib/paymentSubmit.test.ts` | 10 | the submission boundary: counts outgoing mutations (one in flight, rapid presses, ambiguous blocks replay, 4xx retry safe, readback resolves or stays unknown, stale answer after workspace switch, refused states, key passthrough) |
+| `src/lib/screenIntegration.test.ts` | 11 | each helper is imported **and called** by the screen that owns it; the Payments screen routes through the controller; Integrations never draws an unreported state; Billing states its missing contracts |
+
+Total: **391/391 passing** at `411d3c6` (370 at `abae516`).
 
 ## Additional verification
 
@@ -26,9 +29,18 @@ Total: **370/370 passing** at `abae516`.
   `backend-reconciliation-read-v1/fixtures/overview.response.json`: all seven
   buckets parse; unavailable buckets render `Unavailable`; amounts stay exact.
 
+## Run at `411d3c6`
+
+- `npx tsc --noEmit` — 0 errors
+- `npx eslint` on the changed files — 0 errors
+- `npm test` — **391/391**
+- `npm run build` — exit 0, BUILD_ID `WFOLwO-TMH71ZT9IeGijz`
+- served build: `/login` 200; every authenticated route 307 → `/login` without a session
+- Playwright captures of the public auth surface at 1440 / 390 / 320
+  (`/home/developer/invoiai-v3-handoff/evidence/visual-411d3c6/`)
+
 ## Not yet run in this session
 
-- full `npm run build` and served build identity
-- Playwright browser journeys
-- desktop/mobile capture windows
-- accessibility and responsive measurements
+- authenticated browser journeys (need a staging session)
+- approved-board visual comparison of the authenticated screens
+- accessibility and responsive measurements on the authenticated surfaces

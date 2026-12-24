@@ -10,7 +10,10 @@
 | Frozen V3 ancestor | `95b308338cd16d3fb75e4079a9d5204fc20ebc5e` |
 | Batch 4 successor | `71c5781e9a53b27f3f75123cd39c18ee07320663` |
 | Batch V3-2 checkpoint | `bbc42b99b86f7a70eed8228c67c13e8937f3330b` (published) |
-| Batch V3-2 implementations | `04fa3d2`, `68193c8`-chain, `abae516` |
+| Batch V3-2 implementations | `04fa3d2`, `04fe038`, `0bfb0cd`, `cdb1d10`, `68193c8`, `abae516`, `7d81e8a`, `98bb879` |
+| Containment commit | `b3240c9dbb32a7c7b0d7146cb84003f07059338a` (published; untracks `.v3-authority`) |
+| Latest candidate | `411d3c642b0744e81d537665a2234740d93cda8a` |
+| Build identity at `411d3c6` | `WFOLwO-TMH71ZT9IeGijz` (the earlier `wiItfbBfCYJfE0GIpFTEO` is not valid evidence for it) |
 
 Ancestry verified with `git merge-base --is-ancestor`: both the frozen V3 commit
 and the Batch 4 successor are ancestors of the published checkpoint.
@@ -19,8 +22,8 @@ and the Batch 4 successor are ancestors of the published checkpoint.
 
 - `npx tsc --noEmit` — 0 errors
 - `npx eslint` on every changed source file — 0 errors
-- `npm test` — **370/370**, the 298-test inventory intact
-- `npm run build` — exit 0, BUILD_ID `wiItfbBfCYJfE0GIpFTEO`
+- `npm test` — **391/391**, the 298-test inventory intact
+- `npm run build` — exit 0, BUILD_ID `WFOLwO-TMH71ZT9IeGijz` at `411d3c6`
 
 ## What this batch implemented
 
@@ -52,6 +55,23 @@ and the Batch 4 successor are ancestors of the published checkpoint.
 
 6. **Integrations and Reports** (`abae516`)
    - `src/lib/integrationsView.ts` + 6 tests; `src/lib/reportsView.ts` + 9 tests.
+
+## Added after `98bb879`
+
+7. **Confidentiality containment** (`b3240c9`) — `.v3-authority/` untracked, moved to
+   `/home/developer/invoiai-v3-handoff/authority-extracts/`, narrow ignore rule added,
+   incident recorded in `V3_CONFIDENTIALITY_INCIDENT.md`. Historical exposure is NOT
+   resolved; the branch was already public at `98bb879`.
+8. **Payment submission boundary** (`411d3c6`) — `src/lib/paymentSubmit.ts` +
+   10 tests that count outgoing mutations: one mutation per in-flight submission,
+   an ambiguous answer blocks any replay (even with a changed state or value date)
+   until the instruction list is read back, answers landing after a workspace switch
+   are discarded, 4xx is a safe refusal. `PaymentsStitch.tsx` routes its only manual
+   status path through the controller.
+9. **Helper wiring into the real screens** (`411d3c6`) — `readConnections()` drives
+   the Integrations provider cards (providers with no row now render "Not connected");
+   `trendBoundary()` gates the Insights trend. `src/lib/screenIntegration.test.ts`
+   asserts each helper is imported *and called* by its screen.
 
 ## Not done in this session (genuine remaining work)
 
