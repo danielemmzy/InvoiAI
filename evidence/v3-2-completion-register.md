@@ -77,3 +77,41 @@ this campaign); **partial** = named gap remains.
   authoritative supplier statement line source, expected-credit/refund evidence
   sources remain unimplemented by the backend contract.
 - Holds D1, D5, D7, D9 remain in force.
+
+---
+
+# Final bounded closure — 24 December review
+
+Final implementation SHA: `fc8f97a3a4b374deb2e88daf2d799aee4c2a41a4`
+(remote `origin/feat/v3-frontend-workflows`). Tests: **375**, all passing.
+
+## PO confirmation findings (closed)
+
+| Finding | Correction |
+| --- | --- |
+| Register lookup matched only PO number + supplier, first row accepted | `lookupRegisterForAttempt` requires an exact single match against the immutable submitted payload; multiple candidates are `ambiguous` and never resolved |
+| Returned record compared only against its own readback | `payloadConfirms` / `submissionConfirms` compare PO identity, supplier, amount, currency, workspace and line evidence against the submitted payload |
+| Stale workspace completion cleared the originating attempt | the attempt is preserved on a workspace switch; nothing unverified is settled |
+| Register lookup had no post-await workspace/epoch guard | `recover()` re-checks identity and epoch after the register read; a stale answer settles nothing |
+
+## AP selection finding (closed)
+
+`shouldAutoSelectInvoice` now requires a successful, exact, workspace-bound status
+read that reports no AP status, plus no attempt on record. The attempt is written
+before dispatch and survives navigation, remount, reload, workspace switch and a
+lost response; a failed request does not clear it and only an authoritative
+readback confirms admission. Opening an exception and returning does not restart
+processing.
+
+## Scoped financial totals (held)
+
+Supplier- and purchase-order-scoped reconciliation summaries withhold monetary
+totals while the published backend computes some totals at organization scope.
+Case counts, states and evidence remain. No zero substitution, no frontend
+aggregation.
+
+## Not executed
+
+No browser journey, visual capture or accessibility sweep was run in this
+session; verification is unit + type-check + lint + production build. The
+executable verification lane remains open for FreePi 1's combined Batch V3-3.
