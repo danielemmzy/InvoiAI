@@ -60,8 +60,8 @@ decide what to render. The names the frontend needs:
 | Permission | Grants |
 |---|---|
 | `documents:upload` | upload and batch upload |
-| `view_finance` | read ERP sync history, status and attempt detail |
-| `manage_finance` | request an ERP retry, approve invoices, prepare payments |
+| `finance:view` | read ERP sync history, status and attempt detail |
+| `finance:manage` | request an ERP retry, approve invoices, prepare payments |
 | `approve` / `payment_approver` roles | approval and payment authorization surfaces |
 
 A missing permission is `403` with `code: "FORBIDDEN"`. Never hide a server-side check behind a
@@ -101,3 +101,25 @@ Rules that hold everywhere:
 All of it runs against a PostgreSQL database restored from the staging export and migrated by the
 pending chain, with only external boundaries (object store, OCR provider, mail provider,
 accounting provider) doubled.
+
+## 8. V3 local candidate delta — not part of the historical release acceptance above
+
+`POST /api/v2/ap/reconciliation/preview` is a side-effect-free evidence preview requiring the
+existing verified-user and membership-derived `finance:view` guards. It accepts unverified
+caller snapshots, reports separate per-kind/per-currency observations, and never authorizes
+allocation, refund, payable change or close. See `../v3/V3_CONTRACTS.md` and the shared
+handoff contract for exact limitations.
+
+Read-only canonical reconciliation routes are now mounted under
+`/api/v2/ap/reconciliation`: authoritative ID-only source reads and version-required current
+source validation, plus computed `overview`, `cases`, case detail/evidence/history/review
+validation, supplier summary, statements, close checklist and JSON/CSV close export. Every
+route requires verified user plus `finance:view`, returns `Cache-Control: no-store`, scopes
+reads to the caller's organization, and returns foreign/unrelated records as 404. Responses
+always state `read_only=true`, `can_apply=false`, `can_close=false`; review validation is not
+persisted and not a lock. Cases are deterministic read-time projections of existing source
+tables, not durable case rows. Supplier statement discrepancies, expected credit/refund
+claims and refund cash remain explicitly unavailable because no authoritative source table
+exists; amounts are never coerced to zero, no FX/USD fallback is applied, and delivery
+estimates are not accruals. Regenerated inventory/OpenAPI describe this uncommitted V3
+candidate, not deployment or fresh acceptance of the old published release.

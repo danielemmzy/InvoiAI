@@ -10,7 +10,7 @@ from app.routers import (
     copilot, finance, insights, organizations, vendors,
     auth_v2, billing_v2, export_v2, industries_v2, ap, goods_receipts, ap_email, workspaces,
     purchase_orders, ap_workflow, erp_sync, vendor_portal, vendor_credits, organization_access, organization_settings,
-    ops, onboarding,
+    ops, onboarding, reconciliation,
 )
 
 from app.core.logging import configure_logging
@@ -160,6 +160,7 @@ def create_app(environment: str | None = None) -> FastAPI:
         goods_receipts.router,
         ap_workflow.router,
         erp_sync.router,
+        reconciliation.router,
         ap_email.router,
         workspaces.router,
         onboarding.router,

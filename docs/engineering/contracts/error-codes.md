@@ -98,6 +98,20 @@ Some feature endpoints add a nested code inside their own payload — the upload
 
 ## 5b. Document preview renewal codes
 
+V3 read-only evidence preview (`POST /api/v2/ap/reconciliation/preview`) and canonical
+reconciliation source/case validation add `RECONCILIATION_VERSION_CONFLICT` (409): a supplied
+expected evidence digest does not match the current normalized source or case projection.
+Preview is unverified caller evidence; canonical validation requires `expected_version`.
+`RECONCILIATION_VERSION_REQUIRED` (400) means `expected_version` was omitted/null on a
+current-source or case review validation. `RECONCILIATION_SOURCE_NOT_CURRENT_AUTHORITY` (422)
+means the requested kind has no authoritative current-source table (for example a tracked
+claim/refund/statement/accrual kind). `RECONCILIATION_SOURCE_INVALID` (422) means an existing
+source row has malformed/unavailable identity, money, currency, precision or timestamp.
+`RECONCILIATION_REQUEST_INVALID` (422) means filters or a request value (UUID, period, export
+format) are invalid. Foreign/unrelated organization, supplier, PO, source or case scope
+returns 404. A successful validation is not persisted, not a lock, and authorizes no
+financial action. See `../v3/V3_CONTRACTS.md`.
+
 | Code | Status | Retryable | Meaning |
 |---|---|---|---|
 | `DOCUMENT_NOT_FOUND` | 404 | false | not in this organization (a cross-tenant id is indistinguishable from a missing one) |

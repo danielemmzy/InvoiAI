@@ -2244,6 +2244,47 @@
     "title": "BudgetSummaryResponse",
     "type": "object"
    },
+   "CaseReviewValidationRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "expected_version": {
+      "anyOf": [
+       {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Version"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "review_action": {
+      "default": "inspect",
+      "enum": [
+       "inspect",
+       "acknowledge_review_only",
+       "request_evidence"
+      ],
+      "title": "Review Action",
+      "type": "string"
+     }
+    },
+    "title": "CaseReviewValidationRequest",
+    "type": "object"
+   },
    "ChartOfAccountCreate": {
     "properties": {
      "account_code": {
@@ -2698,6 +2739,55 @@
      "amount"
     ],
     "title": "CreditCreate",
+    "type": "object"
+   },
+   "CurrentSourceValidationRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "expected_version": {
+      "anyOf": [
+       {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Version"
+     },
+     "purchase_order_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Order Id"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceReference"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+     },
+     "supplier_id": {
+      "format": "uuid",
+      "title": "Supplier Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "supplier_id",
+     "sources"
+    ],
+    "title": "CurrentSourceValidationRequest",
     "type": "object"
    },
    "CurrentStatus": {
@@ -5031,6 +5121,42 @@
     "title": "MemberRoleRequest",
     "type": "object"
    },
+   "ObservedAmount": {
+    "properties": {
+     "amount": {
+      "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+      "title": "Amount",
+      "type": "string"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "source_kind": {
+      "enum": [
+       "invoice",
+       "advance",
+       "advance_application",
+       "expected_credit",
+       "credit_note",
+       "refund_requested",
+       "refund_confirmed",
+       "purchase_order",
+       "goods_receipt",
+       "supplier_statement"
+      ],
+      "title": "Source Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_kind",
+     "currency",
+     "amount"
+    ],
+    "title": "ObservedAmount",
+    "type": "object"
+   },
    "OnboardingAccountingOptions": {
     "properties": {
      "options": {
@@ -5566,6 +5692,180 @@
     "title": "RecommendationType",
     "type": "string"
    },
+   "ReconciliationCase": {
+    "additionalProperties": false,
+    "properties": {
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/SourceEvidence"
+      },
+      "maxItems": 500,
+      "title": "Evidence",
+      "type": "array"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "org_id": {
+      "format": "uuid",
+      "title": "Org Id",
+      "type": "string"
+     },
+     "purchase_order_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Order Id"
+     },
+     "revision": {
+      "minimum": 1.0,
+      "title": "Revision",
+      "type": "integer"
+     },
+     "supplier_id": {
+      "format": "uuid",
+      "title": "Supplier Id",
+      "type": "string"
+     },
+     "workflow": {
+      "enum": [
+       "supplier_advances",
+       "credits_and_refunds",
+       "delivery_vs_invoice",
+       "statements_close"
+      ],
+      "title": "Workflow",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "org_id",
+     "supplier_id",
+     "workflow",
+     "revision"
+    ],
+    "title": "ReconciliationCase",
+    "type": "object"
+   },
+   "ReconciliationPreview": {
+    "properties": {
+     "can_apply": {
+      "const": false,
+      "default": false,
+      "title": "Can Apply",
+      "type": "boolean"
+     },
+     "can_close": {
+      "const": false,
+      "default": false,
+      "title": "Can Close",
+      "type": "boolean"
+     },
+     "case_id": {
+      "format": "uuid",
+      "title": "Case Id",
+      "type": "string"
+     },
+     "evidence_count": {
+      "title": "Evidence Count",
+      "type": "integer"
+     },
+     "evidence_version": {
+      "title": "Evidence Version",
+      "type": "string"
+     },
+     "missing_amount_count": {
+      "title": "Missing Amount Count",
+      "type": "integer"
+     },
+     "missing_currency_count": {
+      "title": "Missing Currency Count",
+      "type": "integer"
+     },
+     "observed_amounts": {
+      "items": {
+       "$ref": "#/components/schemas/ObservedAmount"
+      },
+      "title": "Observed Amounts",
+      "type": "array"
+     },
+     "read_only": {
+      "const": true,
+      "default": true,
+      "title": "Read Only",
+      "type": "boolean"
+     },
+     "source_authority": {
+      "const": "client_submitted_unverified",
+      "default": "client_submitted_unverified",
+      "title": "Source Authority",
+      "type": "string"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+     },
+     "workflow": {
+      "enum": [
+       "supplier_advances",
+       "credits_and_refunds",
+       "delivery_vs_invoice",
+       "statements_close"
+      ],
+      "title": "Workflow",
+      "type": "string"
+     }
+    },
+    "required": [
+     "case_id",
+     "workflow",
+     "evidence_version",
+     "observed_amounts",
+     "evidence_count",
+     "missing_amount_count",
+     "missing_currency_count",
+     "warnings"
+    ],
+    "title": "ReconciliationPreview",
+    "type": "object"
+   },
+   "ReconciliationPreviewRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "case": {
+      "$ref": "#/components/schemas/ReconciliationCase"
+     },
+     "expected_version": {
+      "anyOf": [
+       {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected Version"
+     }
+    },
+    "required": [
+     "case"
+    ],
+    "title": "ReconciliationPreviewRequest",
+    "type": "object"
+   },
    "RecurringFrequency": {
     "enum": [
      "weekly",
@@ -5921,6 +6221,134 @@
      "email"
     ],
     "title": "SignupResponse",
+    "type": "object"
+   },
+   "SourceEvidence": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,24}|(?=[\\d.]{1,25}0*$)\\d*\\.\\d*0*$)",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "content_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Content Sha256",
+      "type": "string"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+     },
+     "org_id": {
+      "format": "uuid",
+      "title": "Org Id",
+      "type": "string"
+     },
+     "purchase_order_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Order Id"
+     },
+     "source_id": {
+      "format": "uuid",
+      "title": "Source Id",
+      "type": "string"
+     },
+     "source_kind": {
+      "enum": [
+       "invoice",
+       "advance",
+       "advance_application",
+       "expected_credit",
+       "credit_note",
+       "refund_requested",
+       "refund_confirmed",
+       "purchase_order",
+       "goods_receipt",
+       "supplier_statement"
+      ],
+      "title": "Source Kind",
+      "type": "string"
+     },
+     "supplier_id": {
+      "format": "uuid",
+      "title": "Supplier Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id",
+     "source_kind",
+     "org_id",
+     "supplier_id",
+     "content_sha256",
+     "observed_at"
+    ],
+    "title": "SourceEvidence",
+    "type": "object"
+   },
+   "SourceReference": {
+    "additionalProperties": false,
+    "properties": {
+     "source_id": {
+      "format": "uuid",
+      "title": "Source Id",
+      "type": "string"
+     },
+     "source_kind": {
+      "enum": [
+       "invoice",
+       "advance",
+       "advance_application",
+       "expected_credit",
+       "credit_note",
+       "refund_requested",
+       "refund_confirmed",
+       "purchase_order",
+       "goods_receipt",
+       "supplier_statement"
+      ],
+      "title": "Source Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_kind",
+     "source_id"
+    ],
+    "title": "SourceReference",
     "type": "object"
    },
    "UserProfileResponse": {
@@ -11927,6 +12355,1486 @@
     "summary": "Override Payment Block",
     "tags": [
      "AP Workflow Engine"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/cases": {
+   "get": {
+    "operationId": "list_reconciliation_cases_api_v2_ap_reconciliation_cases_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "workflow",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "supplier_advances",
+          "credits_and_refunds",
+          "delivery_vs_invoice",
+          "statements_close"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Workflow"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 3,
+         "minLength": 3,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Currency"
+      }
+     },
+     {
+      "in": "query",
+      "name": "supplier_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Supplier Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "purchase_order_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Purchase Order Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "search",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Search"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "as_of",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "As Of"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Reconciliation Cases",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/cases/{case_id}": {
+   "get": {
+    "operationId": "get_reconciliation_case_api_v2_ap_reconciliation_cases__case_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Reconciliation Case",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/cases/{case_id}/evidence": {
+   "get": {
+    "operationId": "get_case_evidence_api_v2_ap_reconciliation_cases__case_id__evidence_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Case Evidence",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/cases/{case_id}/history": {
+   "get": {
+    "operationId": "get_case_history_api_v2_ap_reconciliation_cases__case_id__history_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Case History",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/cases/{case_id}/validate": {
+   "post": {
+    "operationId": "validate_case_review_request_api_v2_ap_reconciliation_cases__case_id__validate_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CaseReviewValidationRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Validate Case Review Request",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/close-checklist": {
+   "get": {
+    "operationId": "close_checklist_api_v2_ap_reconciliation_close_checklist_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "supplier_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Supplier Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "purchase_order_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Purchase Order Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 3,
+         "minLength": 3,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Currency"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "as_of",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "As Of"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Close Checklist",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/close-export": {
+   "get": {
+    "operationId": "export_close_pack_api_v2_ap_reconciliation_close_export_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "pattern": "^(json|csv)$",
+       "title": "Format",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "supplier_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Supplier Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "purchase_order_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Purchase Order Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 3,
+         "minLength": 3,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Currency"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "as_of",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "As Of"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Export Close Pack",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/overview": {
+   "get": {
+    "operationId": "reconciliation_overview_api_v2_ap_reconciliation_overview_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 3,
+         "minLength": 3,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Currency"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "as_of",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "As Of"
+      }
+     },
+     {
+      "in": "query",
+      "name": "supplier_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Supplier Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "purchase_order_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Purchase Order Id"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reconciliation Overview",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/preview": {
+   "post": {
+    "operationId": "preview_api_v2_ap_reconciliation_preview_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReconciliationPreviewRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReconciliationPreview"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Preview",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/sources/validate": {
+   "post": {
+    "operationId": "validate_current_sources_api_v2_ap_reconciliation_sources_validate_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CurrentSourceValidationRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Validate Current Sources",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/sources/{source_kind}/{source_id}": {
+   "get": {
+    "operationId": "read_current_source_api_v2_ap_reconciliation_sources__source_kind___source_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "source_kind",
+      "required": true,
+      "schema": {
+       "title": "Source Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "source_id",
+      "required": true,
+      "schema": {
+       "title": "Source Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "supplier_id",
+      "required": true,
+      "schema": {
+       "title": "Supplier Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "purchase_order_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Purchase Order Id"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Read Current Source",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/statements": {
+   "get": {
+    "operationId": "supplier_statements_api_v2_ap_reconciliation_statements_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "supplier_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Supplier Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "purchase_order_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Purchase Order Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 3,
+         "minLength": 3,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Currency"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "as_of",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "As Of"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Supplier Statements",
+    "tags": [
+     "Supplier Reconciliation"
+    ]
+   }
+  },
+  "/api/v2/ap/reconciliation/suppliers/{supplier_id}/summary": {
+   "get": {
+    "operationId": "supplier_reconciliation_summary_api_v2_ap_reconciliation_suppliers__supplier_id__summary_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "supplier_id",
+      "required": true,
+      "schema": {
+       "title": "Supplier Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 3,
+         "minLength": 3,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Currency"
+      }
+     },
+     {
+      "in": "query",
+      "name": "purchase_order_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Purchase Order Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_start",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period Start"
+      }
+     },
+     {
+      "in": "query",
+      "name": "period_end",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Period End"
+      }
+     },
+     {
+      "in": "query",
+      "name": "as_of",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "As Of"
+      }
+     },
+     {
+      "in": "header",
+      "name": "X-Org-Id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Org-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Supplier Reconciliation Summary",
+    "tags": [
+     "Supplier Reconciliation"
     ]
    }
   },

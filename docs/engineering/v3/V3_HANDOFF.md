@@ -1,0 +1,32 @@
+# V3 rotation handoff
+
+## Current milestone — read-only canonical APIs
+
+Read all seven files before resuming. Current writer Freebuff has implemented and locally verified the read-only canonical reconciliation MVP described at the top of V3_PROGRESS.md. Actual worktree is `/home/developer/invoiai-v3-backend` on `feat/v3-supplier-reconciliation` (baseline `be57016018faab8b47f8b088525e8de148a4311e` plus the V3 milestone commit).
+
+Run focused verification from `backend/` with the synthetic CI environment (no source `.env`, no staging DB):
+
+    pytest tests/test_v3_reconciliation_contract.py tests/test_v3_reconciliation_api.py tests/test_v3_reconciliation_suggestions.py tests/test_v3_quickbooks_evidence.py tests/test_v3_reconciliation_read_api.py tests/test_contract_documentation.py tests/test_money_parsing.py tests/test_vendor_statement_service.py tests/test_provider_contract.py tests/test_provider_import_mapping.py tests/test_ticket34_docs_exposure.py tests/test_ticket4_error_contract.py tests/test_ticket4_request_database_middleware.py tests/test_migration_parity.py -q --tb=short
+
+Verified result at this milestone: 221 passed, 0 failed, 0 skipped, one inherited deprecation warning. The new read API suite is 21 tests. Whole-backend Ruff and 113-migration manifest parity passed; staging comparison explicitly skipped. Shared contract/fixtures: `/home/developer/invoiai-v3-handoff/contracts/backend-reconciliation-read-v1/`; preview contract remains `/home/developer/invoiai-v3-handoff/contracts/backend-reconciliation-preview-v1/`. Regenerated candidate OpenAPI inventory is in `docs/engineering/contracts/` (187 paths / 219 operations / 131 schemas, fingerprint `620c274c04a67427277a411b173a984275844a25dadd9c9c49b2a2065bd521f1`; pending migration digest unchanged `35:c362bfcfa071e357490c820c7c95428f632ea6fb9713eaba3067b4e8f991feb9`).
+
+Do not reimplement: immutable typed case/evidence schemas, preview route, QuickBooks GET evidence adapter, AI citation gate, or the new read-only source/store/canonical/workflows/route layer (`backend/app/services/reconciliation/`, additions to `backend/app/routers/reconciliation.py`, `tests/test_v3_reconciliation_read_api.py`). Do not invoke `VendorCreditService.list_for_vendor` for reconciliation reads. No migration was added and none is authorized without disposable PostgreSQL execution evidence. No durable case/review persistence, allocation/refund/statement/accrual/close mutation, provider writeback, deployment or live provider call exists. Existing AP/credit/matching financial engines are unchanged; D1/D5/D7/D9 holds remain open. The shared lock records writer release after publication; independent acceptance and production readiness are not claimed.
+
+Read all seven files in this directory before resuming. Scope authority is V3_MASTER_PLAN.md plus the original Product Owner instruction and verified PDF authorities when restored. Start with V3_PROGRESS.md and V3_TEST_REGISTER.md, then inspect actual branch/diff; never restart completed work merely because the writer changes.
+
+Worktree: /home/developer/invoiai-v3-backend
+Branch: feat/v3-supplier-reconciliation
+Baseline: be57016018faab8b47f8b088525e8de148a4311e (published release/rc-20261206).
+Current writer at this milestone: Freebuff; ownership status and release checkpoint are in V3_OWNERSHIP.md and the shared lock.
+
+Do not reimplement: immutable typed case/evidence contracts, read-only mounted preview, bounded QuickBooks GET evidence adapter and AI citation linkage gate are present and tested. See V3_PROGRESS.md and V3_CONTRACTS.md for exact limitations. Only backend/app/main.py's router registration changes inherited application code; financial engines and migrations remain unchanged.
+
+Next dependency: restore the two original PDFs and full detailed backend campaign/protocol text, verify the supplied hashes, and map authoritative supplier/PO/advance/credit/refund/statement sources and lifecycle rules before designing durable financial mutations. Do not implement from FreePi 2's frontend proposal alone. It is not approval for booked-is-cash semantics or a new ledger. Existing cases GET remains unavailable.
+
+Focused repeat command (with synthetic CI environment, not source .env): from backend/, pytest tests/test_v3_reconciliation_contract.py tests/test_v3_reconciliation_api.py tests/test_v3_reconciliation_suggestions.py tests/test_v3_quickbooks_evidence.py tests/test_contract_documentation.py -q --tb=short. This session used /home/developer/InvoiAI/.venv/bin/python with the synthetic environment shape in .github/workflows/backend-ci.yml via /home/developer/.hermes/cache/scratch/v3_test_runner.py. Scratch helpers can expire; use the documented CI test environment if absent. No source env or hosted DB variables.
+
+Blockers: unseen full protocol/PDF specification; provider runtime access and paid AI calls unauthorized; hosted migrations/deployment unauthorized. Missing PDFs do not block independently specified typed validation.
+
+Shared frontend contract: /home/developer/invoiai-v3-handoff/contracts/backend-reconciliation-preview-v1/. Generated full candidate OpenAPI/inventory in docs/engineering/contracts. Final source/test hashes and execution receipt will be under shared handoff evidence. No commit/push made; HEAD alone is not the V3 candidate identity.
+
+No release claim, commit, push or live provider action authorized. On rotation, prior writer must stop/release the new worktree before another writer claims it. Record focused command, source identity, actual result and next step at every meaningful milestone.
