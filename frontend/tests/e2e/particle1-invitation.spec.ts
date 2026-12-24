@@ -125,6 +125,9 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     await principal(page);
     const api = await mockApi(page, { before: [], after: ["org-invited"] });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    // The entry effect settles after hydration; the control must exist before the
+    // same-turn double press means anything.
+    await expect(page.locator('[data-anchor="join-accept"]')).toBeVisible();
     await page.evaluate(() => {
       const button = document.querySelector<HTMLButtonElement>('[data-anchor="join-accept"]');
       button?.click();

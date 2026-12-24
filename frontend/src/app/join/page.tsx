@@ -322,7 +322,7 @@ export default function JoinPage() {
 
       {phase === "entry" || phase === "ready" ? (
         <form
-          className="sfa-form"
+          className={`sfa-form ${styles.form}`}
           onSubmit={(event) => {
             event.preventDefault();
             void accept(token);
@@ -340,7 +340,7 @@ export default function JoinPage() {
               placeholder="Paste the code from your invitation"
               aria-describedby="join-token-hint"
             />
-            <p className="sfa-field-hint" id="join-token-hint">
+            <p className={styles.fieldHint} id="join-token-hint">
               The code is used once and is not stored on this device after you join.
             </p>
           </div>

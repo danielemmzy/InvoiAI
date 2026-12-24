@@ -62,3 +62,19 @@
   .spin { animation: none; }
   .quiet { transition: none; }
 }
+
+/* The invitation form stacks a field, its helper line and the primary action.
+   The shared stylesheet leaves `sfa-form` unstyled for this board, so the stack
+   spacing is stated here against the same 16–24px rhythm as the other steps. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fieldHint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
