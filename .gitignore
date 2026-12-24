@@ -84,3 +84,11 @@ visual-evidence/**/desktop/*.png
 visual-evidence/**/mobile/*.png
 visual-evidence/**/stitch-references/**/*.png
 visual-evidence/**/comparisons/**/*.png
+
+#################################################
+# V3 private authority extracts — never tracked
+#################################################
+
+# Extracted text of the Product-Owner private authority pack (.v3-authority).
+# Keep extracts outside this repository: /home/developer/invoiai-v3-handoff/authority-extracts/
+.v3-authority/
