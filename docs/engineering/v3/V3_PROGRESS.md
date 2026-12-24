@@ -13,6 +13,7 @@ Batch V3-2. Worktree `/home/developer/invoiai-v3-freepi1`, branch `feat/v3-front
 | Unit inventory | 298 baseline preserved, **370** with the new V3-2 suites |
 | Regression at `bbc42b9` | tsc 0, eslint 0 errors / 46 warnings, 298/298 |
 | Regression at `abae516` | tsc 0, eslint 0 errors on changed files, **370/370** |
+| Production build | `next build` exit 0, BUILD_ID `wiItfbBfCYJfE0GIpFTEO` (47 routes) |
 
 Ancestry verified with `git merge-base --is-ancestor` for both the frozen V3 and the
 Batch 4 successor. Both are ancestors of the checkpoint.
@@ -46,4 +47,5 @@ Batch 4 successor. Both are ancestors of the checkpoint.
   keeps them `unavailable`.
 - Reconciliation detail screens belong to FreePi 2; only the summary and entry points are
   owned here.
-- Browser capture / production build windows: coordinated, not yet run in this session.
+- Browser capture and visual comparison: the production build is verified, the browser capture window is not yet run in this session.
+- Disk headroom on the host is ~1.7 GB (99% used): a second concurrent full build should not be started.

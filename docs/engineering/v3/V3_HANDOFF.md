@@ -20,6 +20,7 @@ and the Batch 4 successor are ancestors of the published checkpoint.
 - `npx tsc --noEmit` — 0 errors
 - `npx eslint` on every changed source file — 0 errors
 - `npm test` — **370/370**, the 298-test inventory intact
+- `npm run build` — exit 0, BUILD_ID `wiItfbBfCYJfE0GIpFTEO`
 
 ## What this batch implemented
 
@@ -54,8 +55,7 @@ and the Batch 4 successor are ancestors of the published checkpoint.
 
 ## Not done in this session (genuine remaining work)
 
-- Production build plus served build identity
-- Playwright browser journeys
+- Served-build identity check and Playwright browser journeys
 - Approved desktop/mobile captures and visual comparison
 - Accessibility and responsive measurements
 
@@ -66,12 +66,13 @@ written, typed, linted and unit-verified.
 
 ```bash
 cd /home/developer/invoiai-v3-freepi1/frontend
-npx tsc --noEmit && npm run lint && npm test
-rm -rf .next && npm run build
+npx next start -H 127.0.0.1 -p 3141
+# then run the browser journey + capture window against 127.0.0.1:3141,
+# binding every capture to BUILD_ID wiItfbBfCYJfE0GIpFTEO and the commit SHA above
 ```
 
-Then serve the build and run the browser journey + capture window, binding every
-capture to the build id and the commit SHA above.
+Note: the host disk is at 99% (about 1.7 GB free). Do not start a second
+concurrent full build.
 
 ## External holds preserved
 
