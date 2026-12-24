@@ -150,10 +150,10 @@ export default function SignupPage() {
           <button type="submit" disabled={isSigningUp} aria-busy={isSigningUp} className="sfa-submit">
             {isSigningUp ? "Creating account…" : "Create account"}
           </button>
-          <p className="sfa-legal">By signing up, you agree to the Terms of Service and Privacy Policy.</p>
-          <p className="sfa-form-lede" style={{ marginTop: 12, textAlign: "center" }}>
+          <p className="sfa-form-lede" style={{ marginTop: 16, textAlign: "center" }}>
             Already have an account? <Link href="/login">Sign in</Link>
           </p>
+          <p className="sfa-legal">By signing up, you agree to the Terms of Service and Privacy Policy.</p>
         </div>
       </form>
     </AuthSplitLayout>
