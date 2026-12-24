@@ -482,7 +482,7 @@ function MfaPageContent() {
           </section>
 
           <p className="mt-space-md text-center font-body-sm text-body-sm text-text-secondary">
-            Enforced by institutional policy for finance roles · TLS 1.3 encrypted
+            Two-step verification protects financial actions in this workspace.
           </p>
         </div>
       </main>

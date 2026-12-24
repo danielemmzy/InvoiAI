@@ -55,9 +55,7 @@ export default function LoginPage() {
     >
       <header className="sfa-form-header">
         <h1 className="sfa-form-heading">Welcome back</h1>
-        <p className="sfa-form-lede">
-          Don&apos;t have an account? <Link href="/signup">Sign up free</Link>
-        </p>
+        <p className="sfa-form-lede">Sign in to your workspace</p>
       </header>
 
       <div className="sfa-google-wrap">
@@ -118,6 +116,9 @@ export default function LoginPage() {
             <span>{isLoggingIn ? "Signing in…" : "Sign in"}</span>
             {!isLoggingIn && <span aria-hidden="true">→</span>}
           </button>
+          <p className="sfa-form-lede" style={{ marginTop: 16, textAlign: "center" }}>
+            New to InvoiAI? <Link href="/signup">Create an account</Link>
+          </p>
         </div>
       </form>
     </AuthSplitLayout>
