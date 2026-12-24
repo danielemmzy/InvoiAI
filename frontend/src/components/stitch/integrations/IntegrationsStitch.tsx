@@ -22,6 +22,7 @@ import {
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { readSupplierImportSummary } from "@/lib/supplierSync";
+import { readConnections, unsupportedStateNote } from "@/lib/integrationsView";
 
 const Icon = ({ name, className = "text-[18px]" }: { name: string; className?: string }) => (
   <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>
@@ -116,6 +117,10 @@ export default function IntegrationsStitch() {
 
   const failed = syncAttempts.filter((a) => ["failed", "ambiguous", "abandoned"].includes(a.state));
   const running = syncAttempts.filter((a) => ["pending", "claimed"].includes(a.state));
+  // One reading per known provider: a provider with no connection row is
+  // "Not connected" rather than absent, and the states the connections
+  // contract cannot report (expired / pending / failed) are named, not drawn.
+  const providerReadings = useMemo(() => readConnections(connections), [connections]);
   const accountingConnections = connections.filter((c) => c.is_active);
   const supported = connections.filter((c) => ["quickbooks", "xero", "sage"].includes(c.provider));
   const importSummary = readSupplierImportSummary(supplierSync.data);
@@ -316,32 +321,42 @@ export default function IntegrationsStitch() {
               <div role="alert" className="bg-error-bg text-error-text rounded-xl p-space-md font-body-md text-body-md">Integration connections could not be loaded.</div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-                {connections.map((c) => (
-                  <div key={c.id} className="bg-surface-white rounded-xl border border-border-subtle p-space-md shadow-sm flex flex-col justify-between">
+                {providerReadings.map((reading) => {
+                  const c = connections.find((row) => row.provider === reading.provider) ?? null;
+                  return (
+                  <div key={reading.provider} className="bg-surface-white rounded-xl border border-border-subtle p-space-md shadow-sm flex flex-col justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-3">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-10 h-10 rounded-lg bg-surface-container-high text-primary flex items-center justify-center font-bold text-sm tracking-wide shrink-0">{(c.provider || "er").slice(0, 2).toUpperCase()}</div>
+                          <div className="w-10 h-10 rounded-lg bg-surface-container-high text-primary flex items-center justify-center font-bold text-sm tracking-wide shrink-0">{reading.provider.slice(0, 2).toUpperCase()}</div>
                           <div>
-                            <h3 className="font-title-sm text-title-sm text-on-surface leading-tight">{PROVIDER_LABEL[c.provider] ?? c.provider}</h3>
-                            <span className="font-label-sm text-label-sm text-text-secondary">{c.account_name || "Connected account"}</span>
+                            <h3 className="font-title-sm text-title-sm text-on-surface leading-tight">{PROVIDER_LABEL[reading.provider] ?? reading.provider}</h3>
+                            <span className="font-label-sm text-label-sm text-text-secondary">{reading.accountName ?? (reading.connectionId ? "Connected account" : "No connection record")}</span>
                           </div>
                         </div>
-                        <span className={`px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold ${c.is_active ? "bg-success-bg text-success-text" : "bg-surface-container-low text-text-secondary"}`}>{c.is_active ? "Connected" : "Inactive"}</span>
+                        <span data-connection-state={reading.state} className={`px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold ${reading.state === "connected" ? "bg-success-bg text-success-text" : "bg-surface-container-low text-text-secondary"}`}>{reading.stateLabel}</span>
                       </div>
-                      {c.provider === "sage" ? (
+                      {!c ? (
+                        <p className="font-body-sm text-body-sm text-text-secondary">No connection is recorded for this workspace. Nothing is synchronised until a connection is authorised.</p>
+                      ) : reading.state === "unavailable" ? (
+                        <p role="status" className="font-body-sm text-body-sm text-warning-text bg-warning-bg rounded-lg px-2 py-1.5">The service returned a connection record whose state could not be classified.</p>
+                      ) : reading.provider === "sage" ? (
                         <p role="status" className="font-body-sm text-body-sm text-warning-text bg-warning-bg rounded-lg px-2 py-1.5">Supplier import is unavailable until the Sage Contacts connector is verified.</p>
                       ) : (
-                        <button type="button" onClick={() => supplierSync.mutate(c.provider as IntegrationProvider)} disabled={supplierSync.isPending || !canManage} className="h-9 px-3 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm flex items-center gap-2 disabled:opacity-50"><Icon name="sync" className="text-[16px]" /> {supplierSync.isPending && supplierSync.variables === c.provider ? "Importing suppliers…" : "Import suppliers"}</button>
+                        <button type="button" onClick={() => supplierSync.mutate(reading.provider as IntegrationProvider)} disabled={supplierSync.isPending || !canManage || reading.state !== "connected"} title={reading.state !== "connected" ? "A supplier import needs an active connection." : undefined} className="h-9 px-3 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm flex items-center gap-2 disabled:opacity-50"><Icon name="sync" className="text-[16px]" /> {supplierSync.isPending && supplierSync.variables === reading.provider ? "Importing suppliers…" : "Import suppliers"}</button>
+                      )}
+                      {reading.state === "connected" && (
+                        <p className="mt-2 font-label-sm text-label-sm text-text-secondary">{unsupportedStateNote("expired")} No synchronization is reported from this screen.</p>
                       )}
                     </div>
                     <div className="mt-3 pt-3 border-t border-border-subtle flex items-center justify-between gap-2">
                       <span className="font-label-sm text-label-sm text-text-secondary">Disconnect requires fresh MFA</span>
-                      <button type="button" data-anchor="disconnect" onClick={() => void disconnect(c)} disabled={disconnectId === c.id || !canManage} className="h-8 px-2.5 rounded-lg bg-error-bg text-error-text font-label-md text-label-md disabled:opacity-50">{disconnectId === c.id ? "Disconnecting…" : "Disconnect"}</button>
+                      <button type="button" data-anchor="disconnect" onClick={() => c && void disconnect(c)} disabled={!c || disconnectId === c.id || !canManage} className="h-8 px-2.5 rounded-lg bg-error-bg text-error-text font-label-md text-label-md disabled:opacity-50">{c && disconnectId === c.id ? "Disconnecting…" : "Disconnect"}</button>
                     </div>
                   </div>
-                ))}
-                {connections.length === 0 && (
+                  );
+                })}
+                {accountingConnections.length === 0 && (
                   <div className="md:col-span-3 bg-surface-white rounded-xl border border-dashed border-border-subtle p-space-lg text-center">
                     <Icon name="add_link" className="text-[28px] text-text-secondary" />
                     <h3 className="mt-2 font-title-md text-title-md text-on-surface">No accounting system connected</h3>

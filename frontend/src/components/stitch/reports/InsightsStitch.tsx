@@ -16,6 +16,7 @@ import PageHeading from "@/components/stitch/PageHeading";
 import { compactMoney, countLabel, money, shortDate } from "@/lib/money";
 import { formatCurrencyTotals } from "@/lib/paymentCurrency";
 import { isRecord, recordArray } from "@/lib/response-validation";
+import { trendBoundary } from "@/lib/reportsView";
 import {
   pendingApprovalAmounts,
   pendingApprovalSummary,
@@ -135,6 +136,12 @@ export default function InsightsStitch() {
       ? (vendorCurrencies[0] ?? "not reported")
       : "Multiple currencies";
   const mobileMonths = (mobileMonthRows ?? []).filter((m) => m.billed !== 0 || m.paid !== 0);
+  // The trend rule lives in `@/lib/reportsView`: at least two real points, or the
+  // month is a level and no line is drawn.
+  const mobileTrend = trendBoundary({
+    ok: true,
+    points: mobileMonths.map((m) => ({ month: m.month ?? "", billed: typeof m.billed === "number" ? m.billed : 0 })),
+  });
   const approvalAuthority = approvals.data === undefined
     ? { available: false as const, reason: "loading" }
     : pendingApprovalSummary(approvals.data);
@@ -223,7 +230,7 @@ export default function InsightsStitch() {
             <section aria-label="Billed vs. Paid Monthly Trend" className="space-y-2.5">
               <div className="bg-surface-white border border-border-subtle rounded-xl p-4 shadow-sm">
                 <h2 className="font-title-md text-title-md text-on-surface">Billed vs. Paid Monthly Trend</h2>
-                <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Shown when ≥2 months have activity</p>
+                <p className="font-body-sm text-body-sm text-text-secondary mt-0.5">Shown when ≥2 months have activity — trend rule enforced by the reporting boundary</p>
                 <div className="flex items-center gap-4 mt-3">
                   <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-primary-container inline-block" /><span className="font-label-md text-label-md text-on-surface">Billed</span></div>
                   <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-border-strong inline-block" /><span className="font-label-md text-label-md text-on-surface">Paid</span></div>
@@ -233,7 +240,7 @@ export default function InsightsStitch() {
                     <div className="h-28 bg-page-bg border border-dashed border-border-strong rounded-lg flex items-center justify-center"><Icon name="progress_activity" className="text-[24px] text-text-secondary sf-pulse" /></div>
                   ) : mobileSummary.isError || mobileSummaryMalformed || mobileMonthsMalformed || !mobileRangeOk ? (
                     <div role="alert" className="font-body-md text-body-md text-error-text">AP summary data couldn&rsquo;t load. <button type="button" className="underline" onClick={() => mobileSummary.refetch()}>Retry</button></div>
-                  ) : mobileMonths.length >= 2 ? (
+                  ) : mobileTrend.trendSupported ? (
                     <div className="h-32" aria-label="Billed and paid by month">
                       <ResponsiveContainer width="100%" height="100%">
                         <ComposedChart data={mobileMonths} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
@@ -256,7 +263,7 @@ export default function InsightsStitch() {
                   <Icon name="info" className="text-[20px] text-text-secondary shrink-0 mt-0.5" />
                   <div>
                     <p className="font-label-sm text-label-sm text-text-secondary uppercase tracking-wider">Insufficient periods state</p>
-                    <p className="font-body-sm text-body-sm text-on-surface mt-0.5">Not enough monthly activity — at least 2 months of billed/paid data required.</p>
+                    <p className="font-body-sm text-body-sm text-on-surface mt-0.5">Not enough monthly activity — at least 2 months of billed/paid data required.{mobileTrend.note ? ` ${mobileTrend.note}` : ""}</p>
                   </div>
                 </div>
               )}

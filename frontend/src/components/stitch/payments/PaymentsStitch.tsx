@@ -1,7 +1,7 @@
 "use client";
 
 import "@/app/stitch-features.css";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -21,7 +21,7 @@ import { ConfirmDialog, ModalShell, SanctionsModal } from "./payment-dialogs";
 import { Icon, STATUS_LABEL, STATUS_TONE, dateLabel, money, todayIso } from "./payment-ui";
 import { nextSortDirection, sortPaymentRows, type PaymentSortDirection, type PaymentSortKey } from "@/lib/paymentQueue";
 import { currencyScopeNote, formatCurrencyTotals, singleCurrency, totalsByCurrency } from "@/lib/paymentCurrency";
-import { manualStatusSubmission } from "@/lib/paymentLifecycle";
+import { createPaymentSubmitController, type PaymentSubmitController } from "@/lib/paymentSubmit";
 
 type Tab = "queue" | "batches" | "history";
 type Modal = null | "sepa" | "compiling" | "sanctions" | "remittance" | "remediate" | "handoff";
@@ -152,45 +152,95 @@ export default function PaymentsStitch() {
   // No guessed currency: an unreported currency renders as "currency not reported".
   const queueCurrency = batchCurrency || currencies[0] || ws?.currency || null;
 
+  // The submission boundary: one in-flight mutation per document, an ambiguous
+  // outcome blocks a replay until the instructions are read back, and an answer
+  // that lands after a workspace switch is discarded. `record` is the only place
+  // a request leaves this screen.
+  const submitDepsRef = useRef<{ schedule: typeof schedule; cancelInstruction: typeof cancelInstruction; latestInstruction: typeof latestInstruction } | null>(null);
+  const submitControllerRef = useRef<PaymentSubmitController | null>(null);
+  useEffect(() => {
+    submitDepsRef.current = { schedule, cancelInstruction, latestInstruction };
+  }, [schedule, cancelInstruction, latestInstruction]);
+  useEffect(() => {
+    submitControllerRef.current = createPaymentSubmitController({
+      record: async (input) => {
+        const deps = submitDepsRef.current;
+        if (!deps) throw new Error("The submission boundary is not ready yet.");
+        if (input.executionState === "rejected") {
+          if (!deps.latestInstruction) throw new Error("No payment instruction exists for this bill.");
+          await deps.cancelInstruction.mutateAsync({
+            instructionId: deps.latestInstruction.id,
+            reason: (input.cancelReason ?? "").trim(),
+          });
+          return;
+        }
+        await deps.schedule.mutateAsync({
+          documentId: input.documentId,
+          payment_method: input.executionState === "scheduled" ? "scheduled_manual" : "customer_reported_handoff",
+          scheduled_date: input.valueDate || null,
+          idempotency_key: input.idempotencyKey,
+        });
+      },
+      currentWorkspaceId: () => useAppStore.getState().activeWorkspace?.id ?? null,
+    });
+  }, []);
+
   async function submitManualStatus() {
     if (!selected) return;
-    // One gate for permission, double-submit, the unsupported `paid` state and
-    // the cancellation rules; it also returns the exact idempotency key.
-    const decision = manualStatusSubmission({
+    const controller = submitControllerRef.current;
+    if (!controller) return;
+    const result = await controller.submit({
       canAuthorize,
-      pending: schedule.isPending || cancelInstruction.isPending,
       documentId: selected.document_id,
       executionState,
       valueDate,
       hasInstruction: !!latestInstruction,
       cancelReason: reason,
+      workspaceId: ws?.id ?? null,
     });
-    if (!decision.ok) {
-      toast.error(decision.reason);
+
+    if (result.status === "refused") {
+      toast.error(result.reason);
       return;
     }
-    const key = decision.idempotencyKey;
-    try {
-      if (executionState === "rejected") {
-        await cancelInstruction.mutateAsync({ instructionId: latestInstruction!.id, reason: reason.trim() });
-      } else {
-        await schedule.mutateAsync({
-          documentId: selected.document_id,
-          payment_method: executionState === "scheduled" ? "scheduled_manual" : "customer_reported_handoff",
-          scheduled_date: valueDate || null,
-          idempotency_key: key,
-        });
-      }
-      await qc.invalidateQueries({ queryKey: ["ap-action-access", ws?.id] });
+    if (result.status === "rejected") {
+      // A definite refusal by the service: nothing was created.
       setConfirmStatus(false);
-      setModal("handoff");
-    } catch (err) {
-      // An uncertain outcome is never retried automatically: the user sees the
-      // error and decides, and the idempotency key makes a manual retry safe.
-      setConfirmStatus(false);
-      toast.error(getErrorMessage(err, "Could not record the manual payment status."));
+      toast.error(result.reason);
+      return;
     }
+    if (result.status === "ambiguous") {
+      // Never retried automatically and never reported as done: the screen says
+      // the outcome is unknown until the instructions confirm it either way.
+      setConfirmStatus(false);
+      toast.error(result.reason);
+      await instructions.refetch();
+      return;
+    }
+    if (result.status === "stale") {
+      // The workspace changed while the request was in flight.
+      setConfirmStatus(false);
+      return;
+    }
+    await qc.invalidateQueries({ queryKey: ["ap-action-access", ws?.id] });
+    setConfirmStatus(false);
+    setModal("handoff");
   }
+
+  // An unresolved attempt is settled by the authoritative instruction list, not
+  // by assuming the best.
+  useEffect(() => {
+    const controller = submitControllerRef.current;
+    if (!controller) return;
+    const snapshot = controller.snapshot();
+    if (!snapshot.unresolvedDocumentId || snapshot.unresolvedDocumentId !== selectedDocId) return;
+    if (!instructions.isSuccess) return;
+    const rows = Array.isArray(instructions.data) ? instructions.data : [];
+    controller.readback(
+      snapshot.unresolvedDocumentId,
+      rows.map((row) => row.idempotency_key).filter((key): key is string => typeof key === "string"),
+    );
+  }, [instructions.isSuccess, instructions.data, selectedDocId]);
 
   function onRemittanceFile(file: File | null) {
     setCsvError(null);
