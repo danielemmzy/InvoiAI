@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from functools import cached_property
 
+from app.core.config import settings
 from app.core.supabase import get_supabase
 from app.integrations.openai.openai_ocr_service import (
     OpenAIOCRService,
@@ -190,6 +191,11 @@ class Container:
 
     @cached_property
     def openai_ocr(self):
+        # When AI is disabled (preview with no paid provider), the pipeline uses
+        # the contained local text extractor instead of calling a provider.
+        if (getattr(settings, "ai_provider", "") or "").strip().lower() == "disabled":
+            from app.integrations.contained.contained_ocr_service import ContainedOCRService
+            return ContainedOCRService()
         return OpenAIOCRService()
 
     @cached_property

@@ -72,6 +72,8 @@ Financial accuracy rules:
     async def extract_from_text(self, raw_text: str, industry: str) -> StructuredDocument:
         if not raw_text.strip():
             raise ValueError("Cannot extract structured data from empty OCR text.")
+        if (getattr(settings, "ai_provider", "") or "").strip().lower() == "disabled":
+            return self._extract_contained(raw_text, industry)
         response = await client.chat.completions.create(
             model=EXTRACTION_MODEL,
             messages=[
@@ -84,6 +86,46 @@ Financial accuracy rules:
         )
         content = response.choices[0].message.content or ""
         return self._to_structured_document(content, industry, source_text=raw_text)
+
+    def _extract_contained(self, raw_text: str, industry: str) -> StructuredDocument:
+        """Deterministic field extraction from labelled text, no AI provider.
+
+        Used only when ``AI_PROVIDER=disabled`` (preview without a paid provider).
+        Every field comes from a visibly labelled line in the OCR text; anything
+        absent stays null.
+        """
+        def labelled(*labels: str) -> str | None:
+            for label in labels:
+                match = re.search(rf"^\s*{label}\s*[:#]\s*(.+?)\s*$", raw_text, re.I | re.M)
+                if match:
+                    value = match.group(1).strip()
+                    if value:
+                        return value
+            return None
+
+        document_type = "invoice" if re.search(r"\binvoice\b", raw_text, re.I) else "unknown"
+        document = {
+            "vendor_name": labelled("Supplier", "Vendor", "From"),
+            "document_number": labelled("Invoice Number", "Invoice No", "Invoice #", "Document Number"),
+            "document_date": labelled("Invoice Date", "Document Date", "Date"),
+            "due_date": labelled("Due Date"),
+            "currency": labelled("Currency"),
+            "payment_terms": labelled("Payment Terms"),
+            "payment_method": labelled("Payment Method"),
+        }
+        totals = {
+            "subtotal": labelled("Subtotal"),
+            "tax_amount": labelled("Tax Amount", "Tax"),
+            "total_amount": labelled("Total Due", "Total Amount", "Total"),
+            "amount_due": labelled("Amount Due", "Total Due", "Total"),
+        }
+        data = {
+            "document_type": document_type,
+            "sections": {"document": document, "line_items": []},
+            "raw_totals": totals,
+            "extraction_confidence": "high" if document.get("document_number") and totals.get("total_amount") else "medium",
+        }
+        return self._to_structured_document(json.dumps(data), industry, source_text=raw_text)
 
     async def extract_from_image(self, file_bytes: bytes, mime_type: str, industry: str) -> tuple[str, StructuredDocument]:
         if not file_bytes:
