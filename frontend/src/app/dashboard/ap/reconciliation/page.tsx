@@ -162,6 +162,12 @@ export default function ReconciliationInboxPage() {
               <Link href="/dashboard/ap/reconciliation/cases" className="sk-btn sk-btn--secondary">
                 Supplier cases
               </Link>
+              <Link href="/dashboard/ap/reconciliation/statements" className="sk-btn sk-btn--secondary">
+                Statements
+              </Link>
+              <Link href="/dashboard/ap/reconciliation/close" className="sk-btn sk-btn--secondary">
+                Close checklist
+              </Link>
               <div className="sk-field sk-field--select">
                 <select
                   id="reconciliation-lane-filter-desktop"
