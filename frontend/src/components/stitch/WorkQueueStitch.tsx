@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { workQueueApprovalHref, workQueueExceptionHref } from "@/lib/workQueueNavigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import {
@@ -1351,7 +1352,12 @@ export default function WorkQueueStitch({
                       <td><span className="sk-muted">{dateLabel(exc.created_at ?? null)}</span></td>
                       <td>
                         <div className="sk-row-actions">
-                          <Link href={`/dashboard/document/${exc.document_id}/ap-processing`} className="sk-action-link">Review</Link>
+                          <Link
+                            href={workQueueExceptionHref(exc.id, exc.document_id, searchParams.toString())}
+                            className="sk-action-link"
+                          >
+                            Review
+                          </Link>
                           <button type="button" className="sk-more" aria-label={`Actions for ${exc.id}`} onClick={() => setSheetOpen(false)}>
                             <span className="sk-i sk-i-18">more_vert</span>
                           </button>
@@ -1618,7 +1624,12 @@ export default function WorkQueueStitch({
                         </td>
                         <td>
                           <div className="sk-row-actions">
-                            <Link href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-action-link">Decide</Link>
+                            <Link
+                              href={workQueueApprovalHref(ap.step_id, ap.document_id, searchParams.toString())}
+                              className="sk-action-link"
+                            >
+                              Decide
+                            </Link>
                           </div>
                         </td>
                       </tr>
@@ -1905,7 +1916,11 @@ export default function WorkQueueStitch({
                 </div>
               ) : null}
               {exceptionRows.map((exc) => (
-                <Link key={exc.id} href={`/dashboard/document/${exc.document_id}/ap-processing`} className="sk-mobile-card sk-mcard--exc">
+                <Link
+                  key={exc.id}
+                  href={workQueueExceptionHref(exc.id, exc.document_id, searchParams.toString())}
+                  className="sk-mobile-card sk-mcard--exc"
+                >
                   <div className="sk-exc-card-top">
                     <span className={`sk-mobile-badge sk-mobile-badge--${exc.severity === "critical" ? "error" : exc.severity === "high" ? "warn" : "neutral"}`}>
                       <span className="sk-i sk-i-14">warning</span>
@@ -1948,7 +1963,11 @@ export default function WorkQueueStitch({
                 </div>
               ) : null}
               {shownApprovals.map((ap) => (
-                <Link key={`${ap.workflow_id}-${ap.step_id}`} href={`/dashboard/document/${ap.document_id}/ap-processing`} className="sk-mobile-card sk-mcard--appr">
+                <Link
+                  key={`${ap.workflow_id}-${ap.step_id}`}
+                  href={workQueueApprovalHref(ap.step_id, ap.document_id, searchParams.toString())}
+                  className="sk-mobile-card sk-mcard--appr"
+                >
                   <div className="sk-appr-head">
                     <div className="sk-appr-who">
                       <span className="sk-mobile-vendor">{ap.vendor_name ?? "Unknown vendor"}</span>

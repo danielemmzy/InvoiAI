@@ -38,6 +38,10 @@ export function StitchShell({
   onSwitchWorkspace?: () => void;
 }) {
   const pathname = usePathname() || "";
+  // No useSearchParams here: the shell must stay prerenderable on every route,
+  // so query-scoped destinations resolve to their plain parent (e.g. the
+  // receipts tab highlights Purchase Orders). Callers that own a Suspense
+  // boundary pass their search down explicitly.
   const [profileOpen, setProfileOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -75,7 +79,7 @@ export function StitchShell({
 
         <main className="sk-main">{children}</main>
 
-        <MobileBottomNav pathname={pathname} workspaceType={workspaceType} />
+        <MobileBottomNav pathname={pathname} workspaceType={workspaceType} onMore={() => setDrawerOpen(true)} />
         <MobileNavDrawer
           open={drawerOpen}
           pathname={pathname}

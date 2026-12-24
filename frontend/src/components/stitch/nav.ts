@@ -21,27 +21,46 @@ export type NavItem = { label: string; href: string; icon: string; count?: numbe
 export type NavGroup = { heading: string; items: NavItem[] };
 
 /**
- * Kevin's Desktop Navigation Side by Side revision: one WORKSPACE group, one
- * order, one label per destination. `Workspace analytics` is drawn in the
- * design but is deliberately absent here: the assignment forbids introducing
- * the destination until its design, route and contract are approved.
+ * V3 grouped navigation (approved 24 December 2026): Overview, then the
+ * Accounts Payable / Procurement / Reconciliation / Reports / Settings module
+ * families. Invoices, Exceptions and Approvals are Work Queue tabs, not global
+ * destinations — their standalone routes stay live as deep links, they just no
+ * longer appear in the rail. Reconciliation's four SRI surfaces join this
+ * group when the reconciliation release publishes their routes (FreePi 2
+ * ownership); until then the group is deliberately absent rather than linking
+ * to unavailable screens.
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
-    heading: "Workspace",
+    heading: "Overview",
+    items: [{ label: "Overview", href: "/dashboard", icon: "dashboard" }],
+  },
+  {
+    heading: "Accounts Payable",
     items: [
       { label: "Work Queue", href: "/dashboard/work-queue", icon: "assignment_late" },
-      { label: "Invoices", href: "/dashboard/ap", icon: "receipt_long" },
-      { label: "Exceptions", href: "/dashboard/ap/exceptions", icon: "rule" },
-      { label: "Approvals", href: "/dashboard/approvals", icon: "verified" },
-      { label: "Suppliers", href: "/dashboard/vendors", icon: "domain" },
-      { label: "Purchase Orders & Receipts", href: "/dashboard/purchase-orders", icon: "shopping_bag" },
-      { label: "Document Intake", href: "/dashboard/upload", icon: "upload_file" },
       { label: "Documents", href: "/dashboard/history", icon: "folder_open" },
-      { label: "Reports", href: "/dashboard/insights", icon: "bar_chart" },
-      { label: "Settings", href: "/dashboard/settings", icon: "settings" },
+      { label: "Payments", href: "/dashboard/ap/payments", icon: "payments" },
+    ],
+  },
+  {
+    heading: "Procurement",
+    items: [
+      { label: "Suppliers", href: "/dashboard/vendors", icon: "domain" },
+      { label: "Purchase Orders", href: "/dashboard/purchase-orders", icon: "shopping_bag" },
+      { label: "Goods Receipts", href: "/dashboard/purchase-orders?view=receipts", icon: "local_shipping" },
+    ],
+  },
+  {
+    heading: "Reports",
+    items: [{ label: "AP insights", href: "/dashboard/insights", icon: "bar_chart" }],
+  },
+  {
+    heading: "Settings",
+    items: [
+      { label: "Settings hub", href: "/dashboard/settings", icon: "settings" },
       { label: "Team", href: "/dashboard/settings/organization-access", icon: "group" },
-      { label: "Integrations", href: "/integrations", icon: "sync_alt" },
+      { label: "Accounting integrations", href: "/dashboard/settings/accounting", icon: "sync_alt" },
       { label: "Billing & Usage", href: "/dashboard/billing", icon: "credit_card" },
     ],
   },
@@ -50,32 +69,49 @@ export const NAV_GROUPS: NavGroup[] = [
 /**
  * Personal-finance workspaces. The shell, header, search field, profile menu
  * and mobile chrome are identical; only the destinations differ, because a
- * personal workspace has no AP ledger to navigate.
+ * personal workspace has no AP ledger to navigate. Grouped in the same V3
+ * section style as the business rail.
  */
 export const PERSONAL_NAV_GROUPS: NavGroup[] = [
   {
-    heading: "Workspace",
+    heading: "Overview",
+    items: [{ label: "Overview", href: "/dashboard/personal", icon: "dashboard" }],
+  },
+  {
+    heading: "Personal finance",
     items: [
-      { label: "Overview", href: "/dashboard/personal", icon: "dashboard" },
       { label: "Income", href: "/dashboard/personal/income", icon: "south_west" },
       { label: "Expenses", href: "/dashboard/personal/expenses", icon: "north_east" },
       { label: "Budget", href: "/dashboard/personal/budget", icon: "savings" },
       { label: "Bills", href: "/dashboard/personal/bills", icon: "calendar_month" },
       { label: "Goals", href: "/dashboard/personal/goals", icon: "flag" },
       { label: "Accounts", href: "/dashboard/personal/accounts", icon: "account_balance_wallet" },
-      { label: "Settings", href: "/dashboard/settings", icon: "settings" },
+    ],
+  },
+  {
+    heading: "Settings",
+    items: [
+      { label: "Settings hub", href: "/dashboard/settings", icon: "settings" },
       { label: "Billing & Usage", href: "/dashboard/billing", icon: "credit_card" },
     ],
   },
 ];
 
-/** Mobile uses the same destinations with shorter labels. */
+/**
+ * Mobile bottom navigation (approved V3 concept): five persistent destinations
+ * in stable order — Home, AP, Procure, Recon, More. AP opens the Work Queue,
+ * Procure opens the procurement hub, Recon opens the existing reconciliation
+ * surface until the SRI release replaces it. More carries no route: it opens
+ * the full navigation drawer instead.
+ */
+export const MOBILE_NAV_MORE: NavItem = { label: "More", href: "", icon: "menu" };
+
 export const MOBILE_NAV: NavItem[] = [
-  { label: "Queue", href: "/dashboard/work-queue", icon: "inbox" },
-  { label: "Invoices", href: "/dashboard/ap", icon: "receipt_long" },
-  { label: "Exceptions", href: "/dashboard/ap/exceptions", icon: "warning" },
-  { label: "Approvals", href: "/dashboard/approvals", icon: "check_circle" },
-  { label: "Settings", href: "/dashboard/settings", icon: "settings" },
+  { label: "Home", href: "/dashboard", icon: "home" },
+  { label: "AP", href: "/dashboard/work-queue", icon: "receipt_long" },
+  { label: "Procure", href: "/dashboard/purchase-orders", icon: "shopping_bag" },
+  { label: "Recon", href: "/dashboard/ap/reconciliation", icon: "hub" },
+  MOBILE_NAV_MORE,
 ];
 
 export const PERSONAL_MOBILE_NAV: NavItem[] = [
@@ -93,6 +129,18 @@ export const navGroupsFor = (workspaceType?: string | null): NavGroup[] =>
 /** The mobile destinations for a workspace type. Canonical default: AP. */
 export const mobileNavFor = (workspaceType?: string | null): NavItem[] =>
   workspaceType === "personal" ? PERSONAL_MOBILE_NAV : MOBILE_NAV;
+
+/** True when a nav destination carries a query requirement (e.g. a tab). */
+const hrefQuery = (href: string): URLSearchParams | null => {
+  const qIndex = href.indexOf("?");
+  return qIndex === -1 ? null : new URLSearchParams(href.slice(qIndex + 1));
+};
+
+const queryMatches = (required: URLSearchParams, search: string | undefined): boolean => {
+  if (!search) return false;
+  const actual = new URLSearchParams(search);
+  return [...required.entries()].every(([key, value]) => actual.get(key) === value);
+};
 
 const CURRENCY_SYMBOLS: Record<string, string> = { GBP: "£", USD: "$", EUR: "€", AED: "AED", INR: "₹" };
 
@@ -112,16 +160,32 @@ export const isActive = (href: string, pathname: string) =>
  * the specific settings destination rather than the Settings hub.
  * Query strings and trailing slashes are ignored.
  */
-export function activeHref(groups: NavGroup[], pathname: string): string | null {
+/**
+ * Legacy deep links whose global destinations became Work Queue tabs. A user
+ * arriving on one of these routes still sees the owning destination highlighted
+ * instead of a bare Overview fallback.
+ */
+const LEGACY_ROUTE_OWNERS: Record<string, string> = {
+  "/dashboard/ap": "/dashboard/work-queue",
+  "/dashboard/ap/exceptions": "/dashboard/work-queue",
+  "/dashboard/approvals": "/dashboard/work-queue",
+};
+
+export function activeHref(groups: NavGroup[], pathname: string, search?: string): string | null {
   const path = (pathname || "").split("?")[0].replace(/\/+$/, "") || "/";
   let best: string | null = null;
   for (const group of groups) {
     for (const item of group.items) {
-      const href = item.href.replace(/\/+$/, "");
+      const required = hrefQuery(item.href);
+      if (required && !queryMatches(required, search)) continue;
+      const href = item.href.split("?")[0].replace(/\/+$/, "");
       const matches = path === href || path.startsWith(`${href}/`);
-      if (matches && (!best || href.length > best.length)) best = item.href;
+      if (matches && (!best || item.href.length > best.length)) best = item.href;
     }
   }
+  if (best && best !== "/dashboard") return best;
+  const owner = LEGACY_ROUTE_OWNERS[path];
+  if (owner && groups.some((g) => g.items.some((i) => i.href === owner))) return owner;
   return best;
 }
 

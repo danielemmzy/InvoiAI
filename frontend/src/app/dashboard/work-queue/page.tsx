@@ -8,7 +8,8 @@ import WorkQueueStitch from "@/components/stitch/WorkQueueStitch";
  * Work Queue — reference screen.
  *
  * Deep links preserved: `?view=invoices|exceptions|approvals` selects the tab
- * and `?q=` seeds the search, so existing Work Queue entry points keep working.
+ * (the V3 boards address the same tabs as `?tab=`, accepted as an alias) and
+ * `?q=` seeds the search, so existing Work Queue entry points keep working.
  * The view parameters are read inside a Suspense boundary so the route can be
  * statically prerendered in a production build.
  *
@@ -21,7 +22,7 @@ function WorkQueueRoute() {
   const params = useSearchParams();
   return (
     <WorkQueueStitch
-      initialView={params.get("view") ?? undefined}
+      initialView={params.get("view") ?? params.get("tab") ?? undefined}
       initialSearch={params.get("q") ?? undefined}
     />
   );
