@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { useVendorsList } from "@/hooks/useAP";
+import { purchaseOrdersApi } from "@/api/purchase-orders";
 import { useCreatePurchaseOrder } from "@/hooks/useApprovalsInsightsPO";
 import { errorDetail, Icon } from "./ui";
 import { ModalFrame } from "./SupplierModals";
@@ -30,6 +31,9 @@ export function CreatePurchaseOrderModal({
   const [description, setDescription] = useState("");
   const [errors, setErrors] = useState<PurchaseOrderFieldErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
+  // Once a create resolved we must not send it again: a second POST would be a second PO.
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const vendorOptions = useMemo(
     () => (vendors.data ?? []).slice().sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "")),
@@ -37,6 +41,8 @@ export function CreatePurchaseOrderModal({
   );
 
   async function submit() {
+    // Guard the window before the mutation flag lands: two quick Enters are two POSTs.
+    if (submitting || create.isPending || createdId) return;
     const check = validatePurchaseOrder({
       po_number: poNumber,
       amount,
@@ -47,8 +53,10 @@ export function CreatePurchaseOrderModal({
     setErrors(check.errors);
     setFailure(null);
     if (!check.ok) return;
+    setSubmitting(true);
+    let created: Awaited<ReturnType<typeof create.mutateAsync>>;
     try {
-      const created = await create.mutateAsync({
+      created = await create.mutateAsync({
         po_number: poNumber.trim(),
         vendor_id: vendorId || null,
         amount: check.amount as number,
@@ -57,14 +65,32 @@ export function CreatePurchaseOrderModal({
         issued_date: issuedDate || null,
         expiry_date: expiryDate || null,
       });
-      onCreated(`${created.po_number} created.`);
     } catch (error) {
       // A failed create is shown in place; the typed values stay so the user can fix and retry.
+      setSubmitting(false);
       setFailure(errorDetail(error, "The purchase order could not be created."));
+      return;
+    }
+    // The created record exists now. Keep the id so a retry can never mint a duplicate, then
+    // re-read it: success is only reported from the readback, not from the local state change.
+    setCreatedId(created.id);
+    try {
+      const readback = await purchaseOrdersApi.get(created.id);
+      if (readback.po_number !== created.po_number) {
+        setSubmitting(false);
+        setFailure(`${created.po_number} was created, but the readback returned ${readback.po_number}. Refresh the register before acting.`);
+        return;
+      }
+      setSubmitting(false);
+      onCreated(`${readback.po_number} created and confirmed.`);
+    } catch {
+      setSubmitting(false);
+      setFailure(`${created.po_number} was created, but it could not be re-read. Refresh the register before retrying — do not create it again.`);
     }
   }
 
-  const busy = create.isPending;
+  const busy = submitting || create.isPending;
+  const locked = busy || Boolean(createdId);
 
   return (
     <ModalFrame
@@ -86,11 +112,11 @@ export function CreatePurchaseOrderModal({
           <button
             type="button"
             onClick={() => void submit()}
-            disabled={busy}
+            disabled={locked}
             className="min-h-[44px] px-5 rounded-lg bg-[#315CF6] hover:bg-[#2447D8] text-white sp-label-md inline-flex items-center gap-2 disabled:opacity-55"
           >
             {busy ? <Icon name="progress_activity" size={16} className="sp-spin" /> : <Icon name="add" size={16} />}
-            {busy ? "Creating…" : "Create purchase order"}
+            {busy ? "Creating…" : createdId ? "Created" : "Create purchase order"}
           </button>
         </div>
       }
