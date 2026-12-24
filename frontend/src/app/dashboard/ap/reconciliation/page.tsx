@@ -13,6 +13,7 @@
 // refresh; nothing on this page settles, releases, retries or executes a payment.
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { CircleSlash, Loader2, RefreshCw } from "lucide-react";
 import { useReconciliationInbox } from "@/hooks/useAP";
 import type {
@@ -158,6 +159,9 @@ export default function ReconciliationInboxPage() {
           note="Distinguish opportunities to reconcile from errors reading reconciliation data."
           actions={
             <div className={styles.controls}>
+              <Link href="/dashboard/ap/reconciliation/cases" className="sk-btn sk-btn--secondary">
+                Supplier cases
+              </Link>
               <div className="sk-field sk-field--select">
                 <select
                   id="reconciliation-lane-filter-desktop"
