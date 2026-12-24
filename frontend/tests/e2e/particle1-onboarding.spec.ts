@@ -277,6 +277,45 @@ test.describe("Particle 1 — ONB-06 MFA and recovery authority", () => {
   });
 });
 
+test.describe("Particle 1 — ONB-01 entry and branching", () => {
+  async function freshDraft(page: Page) {
+    await session(page);
+    await page.route("**/api/bff/workspaces", (r) =>
+      r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+    await page.route("**/api/bff/onboarding/draft", (r) =>
+      r.request().method() === "GET"
+        ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ step: 1, completed: false, data: {} }) })
+        : r.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
+    await page.route("**/api/bff/auth/mfa/factors", (r) =>
+      r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ factors: [], step_up_fresh: false }) }));
+  }
+
+  test("a fresh visitor is asked where they are going, not shown a stored step", async ({ page }) => {
+    await freshDraft(page);
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tell us how you work");
+    await expect(page.getByRole("button", { name: /Create a company/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Join an invited company/ })).toBeVisible();
+    // The role question has no contract behind it and is not collected.
+    await expect(page.getByText(/role/i)).toHaveCount(0);
+  });
+
+  test("create starts the persisted six-step setup", async ({ page }) => {
+    await freshDraft(page);
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Create a company/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADINGS[0]);
+    await expect(page.getByText("STEP 1 OF 6")).toBeVisible();
+  });
+
+  test("join hands over to the approved ONB-JOIN route", async ({ page }) => {
+    await freshDraft(page);
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join an invited company/ }).click();
+    await expect(page).toHaveURL(/\/join/);
+  });
+});
+
 test.describe("Particle 1 — onboarding completion safety", () => {
   async function setup(page: Page, opts: {
     draftFails?: boolean; draftReadFails?: boolean; completeStatus?: number; completeAbort?: boolean; workspaces?: unknown[];

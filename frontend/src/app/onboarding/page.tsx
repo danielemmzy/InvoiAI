@@ -124,6 +124,8 @@ export default function WorkspacePage() {
   const userId = useAppStore((state) => state.user?.user_id ?? "");
   const [data, setData] = useState<OnboardingData>(DEFAULT_DATA);
   const [step, setStep] = useState(1);
+  // ONB-01 — entry and branching. Navigation only: nothing is persisted here.
+  const [showEntry, setShowEntry] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [draftLoadFailed, setDraftLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -175,6 +177,9 @@ export default function WorkspacePage() {
         setData(restored);
         setStep(Math.min(TOTAL_STEPS, Math.max(1, draft.step || 1)));
         setInviteText((restored.invite_emails || []).join(", "));
+        // A completely empty draft is a first visit: ONB-01 asks the one
+        // question that decides where the visitor goes next.
+        setShowEntry(!draft.completed && Object.keys(draft.data ?? {}).length === 0);
         setLoaded(true);
       }).catch((error: unknown) => {
         if (!active) return;
@@ -577,6 +582,46 @@ export default function WorkspacePage() {
       {options.map(([option, label]) => <option key={option} value={option}>{label}</option>)}
     </select>
   );
+
+  /* ONB-01 — “Tell us how you work”.
+     The board also asks for a role preference, the number of companies and a
+     create-or-join answer. Only the branching has a contract behind it: the
+     draft steps are 1…6 and `OnboardingComplete` has no role or company-count
+     field. The role question is therefore not collected — a role answer must
+     never become a permission, and nothing here may claim to have been saved.
+     What is real: choosing “join” is the approved ONB-JOIN route, and choosing
+     “create” starts the persisted six-step setup. */
+  if (showEntry) {
+    return shell(
+      <>
+        <header className="sfa-form-header">
+          <h1 className="sfa-form-heading">Tell us how you work</h1>
+          <p className="sfa-form-lede">Start a new company workspace, or join one you were invited to.</p>
+        </header>
+        <div className="sfa-form">
+          <button
+            type="button"
+            className="sfa-submit"
+            data-anchor="entry-create"
+            onClick={() => setShowEntry(false)}
+          >
+            Create a company <ArrowRight size={16} />
+          </button>
+          <button
+            type="button"
+            className={styles.quiet}
+            data-anchor="entry-join"
+            onClick={() => router.push("/join")}
+          >
+            Join an invited company
+          </button>
+          <p className="sfa-field-hint">
+            You can be a member of more than one company later, and switch between them from the workspace chooser.
+          </p>
+        </div>
+      </>,
+    );
+  }
 
   const percent = Math.round((step / TOTAL_STEPS) * 100);
 
