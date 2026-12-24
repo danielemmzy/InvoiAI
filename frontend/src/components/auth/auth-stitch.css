@@ -496,6 +496,16 @@
   .sfa-headline { font-size: 76px; }
 }
 
+/* Heading-wrap correction (FreePi 1 countersign, shared with FreePi 3).
+   At 1024-1279 the 8/4 split leaves the form column ~329px of content, which
+   breaks the approved headings mid-phrase. Above 1280 the split widens to 7/5
+   so sign in, sign up and onboarding all keep the approved heading on its
+   intended lines. The board's proportions are unchanged. */
+@media (min-width: 1280px) {
+  .sfa-brand-panel { grid-column: span 7; }
+  .sfa-form-card { grid-column: span 5; }
+}
+
 @media (max-width: 1023px) {
   .sfa-orb { width: 320px; height: 320px; right: -80px; bottom: -80px; }
 }

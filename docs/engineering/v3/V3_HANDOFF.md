@@ -84,15 +84,16 @@ written, typed, linted and unit-verified.
 
 ## Exact next executable action
 
-```bash
-cd /home/developer/invoiai-v3-freepi1/frontend
-npx next start -H 127.0.0.1 -p 3141
-# then run the browser journey + capture window against 127.0.0.1:3141,
-# binding every capture to BUILD_ID wiItfbBfCYJfE0GIpFTEO and the commit SHA above
-```
+The served-build evidence must always name the build of the source it was made
+from. `wiItfbBfCYJfE0GIpFTEO` belongs to source at `abae516`/`98bb879` only and
+`WFOLwO-TMH71ZT9IeGijz` belongs to `411d3c6` only. Neither may be quoted for any
+later commit: a source change requires a new build.
 
-Note: the host disk is at 99% (about 1.7 GB free). Do not start a second
-concurrent full build.
+Any new build gets its own `BUILD_ID` from `next build` and a fresh capture
+window; the authenticated acceptance lane is blocked on a staging session, not on
+a build (see `V3_INTEGRATION_PLAN.md` §Authenticated acceptance lane).
+
+Note: the host disk is at 99 % (about 1.7 GB free). One build at a time only.
 
 ## External holds preserved
 
