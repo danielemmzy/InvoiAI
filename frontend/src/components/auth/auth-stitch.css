@@ -269,6 +269,11 @@
 .sfa-form-lede a { color: var(--auth-accent); font-weight: 600; text-decoration: none; }
 .sfa-form-lede a:hover { color: var(--auth-accent-hover); }
 
+/* Compact linked sentence directly beneath a full-width primary action. */
+.sfa-alt-action { margin: 10px 0 0; font-size: 13px; line-height: 1.5; text-align: center; color: #475569; }
+.sfa-alt-action a { color: var(--auth-accent); font-weight: 600; text-decoration: none; }
+.sfa-alt-action a:hover { color: var(--auth-accent-hover); }
+
 .sfa-google-wrap { position: relative; }
 .sfa-google-wrap > * { width: 100%; }
 
