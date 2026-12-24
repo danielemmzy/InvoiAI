@@ -56,6 +56,8 @@ export function CreatePurchaseOrderModal({
         // Read the live store at answer time: a workspace switch while the POST is in
         // flight must not render completion in the new workspace.
         isWorkspaceCurrent: () => (useAppStore.getState().activeWorkspace?.id ?? "") === ws,
+        // A→B→A returns the same workspace id, so the switch itself is tracked too.
+        workspaceEpoch: () => useAppStore.getState().workspaceEpoch,
         newId: () =>
           globalThis.crypto?.randomUUID?.() ?? `po-attempt-${Date.now()}-${Math.random().toString(36).slice(2)}`,
         now: () => Date.now(),
@@ -67,7 +69,14 @@ export function CreatePurchaseOrderModal({
   /** Event-handler only: a stored attempt survives close/reopen and reload. */
   function syncPendingState(number: string) {
     const submitter = submitterForCurrentWorkspace();
-    setUnresolved(Boolean(submitter && number.trim() && submitter.pending(number)));
+    if (!submitter) return;
+    // An unreadable store is locked, never "nothing pending": the damaged record
+    // could be the unresolved attempt for this very PO number.
+    if (!submitter.isStoreReadable()) {
+      setUnresolved(true);
+      return;
+    }
+    setUnresolved(Boolean(number.trim() && submitter.pending(number)));
   }
 
   const vendorOptions = useMemo(
@@ -119,6 +128,9 @@ export function CreatePurchaseOrderModal({
           setFailure("An earlier attempt for this PO number is unresolved. Check the register before creating it again.");
         } else if (outcome.reason === "storage_unavailable") {
           setFailure("This browser cannot store the submission record, so creating a purchase order is disabled. Enable storage and try again.");
+        } else if (outcome.reason === "attempt_store_unreadable") {
+          setUnresolved(true);
+          setFailure("The saved submission record is damaged, so it is unknown whether an earlier attempt reached the server. This form stays locked and will not send a second request. Check the register before creating this purchase order again.");
         } else if (outcome.reason === "workspace_changed") {
           onClose();
         }
@@ -130,6 +142,10 @@ export function CreatePurchaseOrderModal({
   async function checkRegister() {
     const submitter = submitterForCurrentWorkspace();
     if (!submitter || checking) return;
+    if (!submitter.isStoreReadable()) {
+      setCheckMessage("The saved submission record is damaged, so the register cannot settle it. This purchase order stays locked — do not create it again.");
+      return;
+    }
     const pending = submitter.pending(poNumber);
     if (!pending) {
       setUnresolved(false);

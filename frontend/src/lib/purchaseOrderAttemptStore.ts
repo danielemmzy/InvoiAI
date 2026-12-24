@@ -23,14 +23,16 @@ export interface PendingPurchaseOrderAttempt {
   createdAt: string;
 }
 
-export type AttemptStoreResult = "recorded" | "reused" | "unavailable" | "conflict";
+export type AttemptStoreResult = "recorded" | "reused" | "unavailable" | "conflict" | "unreadable";
 
 export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
 
-const STORAGE_KEY = "invoiai.purchase-order-attempts.v1";
+export const PURCHASE_ORDER_ATTEMPT_STORAGE_KEY = "invoiai.purchase-order-attempts.v1";
+
+const STORAGE_KEY = PURCHASE_ORDER_ATTEMPT_STORAGE_KEY;
 
 export function defaultStorage(): StorageLike | null {
   try {
@@ -41,31 +43,58 @@ export function defaultStorage(): StorageLike | null {
   }
 }
 
-function readAll(store: StorageLike | null): Record<string, PendingPurchaseOrderAttempt> {
-  if (!store) return {};
+function isAttempt(value: unknown): value is PendingPurchaseOrderAttempt {
+  const a = value as PendingPurchaseOrderAttempt | null | undefined;
+  return Boolean(
+    a
+    && typeof a === "object"
+    && typeof a.id === "string" && a.id !== ""
+    && typeof a.workspaceId === "string" && a.workspaceId !== ""
+    && typeof a.poNumber === "string" && a.poNumber !== ""
+    && a.request && typeof a.request === "object" && !Array.isArray(a.request)
+    && typeof a.createdAt === "string",
+  );
+}
+
+/**
+ * Reading the store has three outcomes, and only one of them proves anything.
+ *
+ * `readable` means the store answered and every record in it validated. Anything
+ * else — no storage, a thrown read, malformed JSON, a truncated payload, a record
+ * that is missing its identity — is `unreadable`. An unreadable store is **not**
+ * proof that no unresolved submission exists: treating it as empty would let a
+ * second POST through after a lost answer, which is exactly the failure the
+ * attempt store exists to prevent.
+ */
+export type AttemptStoreSnapshot =
+  | { readable: true; attempts: Record<string, PendingPurchaseOrderAttempt> }
+  | { readable: false };
+
+export function readAttemptSnapshot(store: StorageLike | null = defaultStorage()): AttemptStoreSnapshot {
+  if (!store) return { readable: false };
   try {
     const raw = store.getItem(STORAGE_KEY);
-    if (!raw) return {};
+    if (raw === null || raw === "") return { readable: true, attempts: {} };
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { readable: false };
     const out: Record<string, PendingPurchaseOrderAttempt> = {};
     for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-      const a = value as PendingPurchaseOrderAttempt;
-      if (
-        a
-        && typeof a.id === "string"
-        && typeof a.workspaceId === "string"
-        && typeof a.poNumber === "string"
-        && a.request && typeof a.request === "object"
-      ) {
-        out[key] = a;
-      }
+      // One malformed record taints the whole store: we cannot tell whether the
+      // damaged entry was the unresolved attempt for the PO about to be created.
+      if (!isAttempt(value)) return { readable: false };
+      out[key] = value;
     }
-    return out;
+    return { readable: true, attempts: out };
   } catch {
-    // A damaged store is "nothing recorded", never a silent success.
-    return {};
+    return { readable: false };
   }
+}
+
+const NO_ATTEMPTS: Record<string, PendingPurchaseOrderAttempt> = {};
+
+function readAll(store: StorageLike | null): Record<string, PendingPurchaseOrderAttempt> {
+  const snapshot = readAttemptSnapshot(store);
+  return snapshot.readable ? snapshot.attempts : NO_ATTEMPTS;
 }
 
 function writeAll(store: StorageLike | null, all: Record<string, PendingPurchaseOrderAttempt>): boolean {
@@ -94,7 +123,11 @@ export function recordPurchaseOrderAttempt(
   store: StorageLike | null = defaultStorage(),
 ): AttemptStoreResult {
   const key = purchaseOrderAttemptKey(attempt.workspaceId, attempt.poNumber);
-  const all = { ...readAll(store) };
+  const snapshot = readAttemptSnapshot(store);
+  // Fail closed: an unreadable store cannot prove the key is free, so nothing
+  // may be recorded and no request may be dispatched.
+  if (!snapshot.readable) return "unreadable";
+  const all = { ...snapshot.attempts };
   const existing = all[key];
   if (existing) return existing.id === attempt.id ? "reused" : "conflict";
   all[key] = attempt;
@@ -125,7 +158,11 @@ export function clearPurchaseOrderAttempt(
   store: StorageLike | null = defaultStorage(),
 ): void {
   const key = purchaseOrderAttemptKey(workspaceId, poNumber);
-  const all = { ...readAll(store) };
+  const snapshot = readAttemptSnapshot(store);
+  // Never rewrite from an unreadable snapshot: that would erase every other
+  // workspace's unresolved attempt in the same store.
+  if (!snapshot.readable) return;
+  const all = { ...snapshot.attempts };
   const existing = all[key];
   if (!existing) return;
   if (attemptId && existing.id !== attemptId) return;

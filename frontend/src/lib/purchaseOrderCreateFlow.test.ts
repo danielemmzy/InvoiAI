@@ -198,3 +198,134 @@ test("classifyCreateError separates documented refusals from uncertain outcomes"
   assert.equal(classifyCreateError({ response: { status: 500 } }), "uncertain");
   assert.equal(classifyCreateError(new Error("network")), "uncertain");
 });
+
+// ---------------------------------------------------------------------------
+// Kevin's successor review — three bounded purchase-order safety findings.
+// Each test below fails against the previous implementation.
+// ---------------------------------------------------------------------------
+
+const ATTEMPT_KEY = "invoiai.purchase-order-attempts.v1";
+
+test("finding 1: malformed attempt storage fails closed — no POST is dispatched", async () => {
+  const { base, calls } = deps({ storage: fakeStorage({ [ATTEMPT_KEY]: "{not valid json" }) });
+  const out = await createPurchaseOrderSubmitter(base).submit(INPUT);
+  assert.equal(out.kind, "blocked");
+  if (out.kind === "blocked") assert.equal(out.reason, "attempt_store_unreadable");
+  assert.equal(calls.create, 0, "an unreadable store is not proof that no attempt is unresolved");
+});
+
+test("finding 1: a truncated attempt record fails closed — no POST is dispatched", async () => {
+  // A record that lost its identity cannot be matched to a PO number, so the whole
+  // store is untrustworthy rather than silently treated as empty.
+  const truncated = JSON.stringify({ "ws-1:PO-9999": { workspaceId: "ws-1", poNumber: "PO-9999" } });
+  const { base, calls } = deps({ storage: fakeStorage({ [ATTEMPT_KEY]: truncated }) });
+  const out = await createPurchaseOrderSubmitter(base).submit(INPUT);
+  assert.equal(out.kind, "blocked");
+  if (out.kind === "blocked") assert.equal(out.reason, "attempt_store_unreadable");
+  assert.equal(calls.create, 0);
+});
+
+test("finding 1: a store whose read throws fails closed — no POST is dispatched", async () => {
+  const throwing: StorageLike = {
+    getItem: () => { throw new Error("SecurityError"); },
+    setItem: () => { throw new Error("SecurityError"); },
+  };
+  const { base, calls } = deps({ storage: throwing });
+  const out = await createPurchaseOrderSubmitter(base).submit(INPUT);
+  assert.equal(out.kind, "blocked");
+  if (out.kind === "blocked") assert.equal(out.reason, "attempt_store_unreadable");
+  assert.equal(calls.create, 0);
+});
+
+test("finding 1: an unreadable store never lets a settling call erase unresolved state", async () => {
+  const storage = fakeStorage({ [ATTEMPT_KEY]: "[1,2,3]" });
+  const submitter = createPurchaseOrderSubmitter(deps({ storage }).base);
+  assert.equal(submitter.isStoreReadable(), false);
+  assert.equal(submitter.pending("PO-1042"), null);
+  // A read-only settle must not rewrite the damaged store into an empty one.
+  submitter.resolve("PO-1042");
+  assert.equal(storage.getItem(ATTEMPT_KEY), "[1,2,3]");
+});
+
+test("finding 2: a missing amount on either side never confirms the readback", () => {
+  assert.equal(readbackConfirms({ ...CREATED, amount: undefined as unknown as number }, CREATED), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: undefined as unknown as number }), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: null as unknown as number }), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: "" as unknown as number }), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: true as unknown as number }), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: Number.NaN }), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: Number.POSITIVE_INFINITY }), false);
+});
+
+test("finding 2: money is compared exactly, not rounded or coerced", () => {
+  // 2 decimal places is not a licence to round a difference away.
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: 1250.501 }), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: "1250.50" }), true, "same decimal value as a string");
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: " 1250.5 " }), true);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: "1,250.50" }), false, "a non-decimal format is not an amount");
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, amount: "1250.5.0" }), false);
+});
+
+test("finding 2: a missing or mismatched currency is not a match", () => {
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, currency: null }), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, currency: "" }), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, currency: undefined }), false);
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, currency: "gbp" }), true, "case-insensitive code");
+  assert.equal(readbackConfirms(CREATED, { ...CREATED, currency: " GBP " }), true);
+  assert.equal(readbackConfirms({ ...CREATED, currency: null }, { ...CREATED, currency: null }), false, "two unknowns are still unknown");
+});
+
+test("finding 3: a workspace switch before dispatch blocks the POST", async () => {
+  let current = true;
+  const { base, calls } = deps({ isWorkspaceCurrent: () => current });
+  const s = createPurchaseOrderSubmitter(base);
+  current = false;
+  const out = await s.submit(INPUT);
+  assert.equal(out.kind, "blocked");
+  if (out.kind === "blocked") assert.equal(out.reason, "workspace_changed");
+  assert.equal(calls.create, 0);
+});
+
+test("finding 3: a workspace switch during the readback is not reported as success", async () => {
+  let resolveReadback: (r: PoRecord) => void = () => {};
+  const pendingReadback = new Promise<PoRecord>((res) => { resolveReadback = res; });
+  let current = true;
+  const storage = fakeStorage();
+  const { base, calls } = deps({
+    storage,
+    readback: () => pendingReadback,
+    isWorkspaceCurrent: () => current,
+  });
+  const p = createPurchaseOrderSubmitter(base).submit(INPUT);
+  current = false;
+  resolveReadback(CREATED);
+  const out = await p;
+  assert.equal(out.kind, "blocked");
+  if (out.kind === "blocked") assert.equal(out.reason, "workspace_changed");
+  assert.equal(calls.create, 1, "the POST already happened exactly once");
+  // The attempt belonged to the workspace that created it and is settled there.
+  assert.equal(readPurchaseOrderAttempt("ws-1", "PO-1042", storage), null);
+});
+
+test("finding 3: A→B→A is still a switch — the stale answer cannot claim success", async () => {
+  let resolveCreate: (r: PoRecord) => void = () => {};
+  const pending = new Promise<PoRecord>((res) => { resolveCreate = res; });
+  let current = true;
+  let epoch = 1;
+  const storage = fakeStorage();
+  const { base } = deps({
+    storage,
+    create: () => pending,
+    isWorkspaceCurrent: () => current,
+    workspaceEpoch: () => epoch,
+  });
+  const p = createPurchaseOrderSubmitter(base).submit(INPUT);
+  // Workspace switches A → B → A while the POST is in flight.
+  current = false; epoch = 2;
+  current = true; epoch = 3;
+  resolveCreate(CREATED);
+  const out = await p;
+  assert.equal(out.kind, "blocked");
+  if (out.kind === "blocked") assert.equal(out.reason, "workspace_changed");
+  assert.equal(readPurchaseOrderAttempt("ws-1", "PO-1042", storage), null);
+});

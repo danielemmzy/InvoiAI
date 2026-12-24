@@ -22,6 +22,12 @@ interface AppState {
   sidebarOpen: boolean;
   uploadProgress: number;
   activeWorkspace: WorkspaceSummary | null;
+  /**
+   * Increments on every workspace switch (including A→B→A). An asynchronous
+   * submission captures it up front and re-checks it after each await, so a
+   * stale answer can never be attributed to the workspace that is live now.
+   */
+  workspaceEpoch: number;
 
   setAuth: (user: User) => void;
 
@@ -42,6 +48,7 @@ export const useAppStore = create<AppState>()(
       sidebarOpen: true,
       uploadProgress: 0,
       activeWorkspace: null,
+      workspaceEpoch: 1,
 
       setAuth: (user) => {
         if (typeof window !== "undefined") {
@@ -63,7 +70,7 @@ export const useAppStore = create<AppState>()(
             localStorage.removeItem("active_workspace_id");
           }
         }
-        set({ activeWorkspace: workspace });
+        set((state) => ({ activeWorkspace: workspace, workspaceEpoch: state.workspaceEpoch + 1 }));
       },
 
       logout: () => {
@@ -105,6 +112,7 @@ export const useAppStore = create<AppState>()(
             user: null,
             isAuthenticated: false,
             activeWorkspace: null,
+            workspaceEpoch: 1,
           };
         }
 
