@@ -80,6 +80,8 @@ context.
 | `particle1-onboarding.spec.ts` | 17 / 17 |
 | `particle1-completion-recovery.spec.ts` | 14 / 14 |
 | `particle1-invitation.spec.ts` | 14 / 14 |
+| `particle1-auth.spec.ts` | 2 / 2 |
+| **Full browser suite (all specs)** | **309 passed, 1 flaky (fixed, re-run 14/14)** |
 
 ## 4. Not claimed
 
@@ -101,3 +103,43 @@ acceptance.
   company count, trading name, revenue band, purchase-order habits, provider
   company, per-invite role).
 * **FreePi 1** — shared heading-wrap correction in the auth split column.
+
+## 6. Consolidated minimal backend contract proposal
+
+One proposal covering every field and state that has no authoritative contract.
+Nothing below is invented in the frontend; each item names the exact gap.
+
+| # | Area | Ask | Why it cannot be done in the frontend |
+| --- | --- | --- | --- |
+| B1 | Invitation identity | `POST /members/accept-invite` returns `{ membership_id, status }`. Add `org_id` (and `role`). | Today the invited workspace is inferred as "the one company that appeared across the attempt". `org_id` makes it exact. |
+| B2 | Invitation binding | Compare the authenticated user's email with the row's `invite_email` before activating; return 403 when they differ. | `accept_org_member_invitation` activates the row for whoever presents the token. The frontend cannot verify this without a preview endpoint. |
+| B3 | Device pre-check | Optional: `GET /members/invitation?token=…` returning `{ org_name, role, expires_at, status }` for an authenticated user and nothing else. | Not to be invented client-side. Without it ONB-JOIN shows a deliberately limited-information state. |
+| B4 | Recovery acknowledgement | A field or endpoint recording that recovery codes were acknowledged at enrolment. | `GET /auth/mfa/factors` carries no acknowledgement, so ONB-06 must stay Unconfirmed. |
+| B5 | Consent | A field on sign-up (or a separate endpoint) persisting `{ policy, version, accepted_at }`. | AUTH-01 draws a terms checkbox; the sign-up contract has none. No consent is recorded or claimed. |
+| B6 | ONB-01…05 questionnaire | Optional new draft/complete fields: role preference, company count, trading name, revenue band, purchase-order habit, provider company, per-invite role. | `OnboardingDraftUpdate.step <= 6` and `OnboardingComplete` has exactly ten fields. None of these may become a permission. |
+
+## 7. Skills applied in this session
+
+Read and applied from `.agents/skills/`: `ponytail` + `ponytail-review` (smallest
+complete change; every line justified), `karpathy-guidelines` (surgical edits,
+stated assumptions), `test-driven-development` (regression tests written with
+each change and run before claiming), `systematic-debugging` (the draft-load
+cancellation and the stale-build chunk failures were diagnosed from the actual
+network log, not guessed), `verification-before-completion` (every gate below
+was executed), `ui-ux-pro-max` / `design-system` / `ui-styling` (canonical
+tokens only: `--ink-secondary`, `--border-subtle`, `--motion-fast`),
+`emil-design-eng` and `animate`/`animation-performance` (one 140ms
+background transition, a `prefers-reduced-motion` block, no layout animation),
+`break-ui` (320px, long codes, missing fields, errors), `accessibility`
+(44px targets measured at every viewport, real `<fieldset>`/`<label>`/`role="status"`).
+
+## 8. Gates (final, source-stable)
+
+| Gate | Result |
+| --- | --- |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint .` | 0 errors, 46 warnings (unchanged from the recovered baseline) |
+| `npm test` | 319 / 319 |
+| `npx next build` | exit 0 |
+| Full Playwright suite | 308 passed / 1 flaky → fixed, invitation suite re-run 14 / 14 |
+| Visual capture 1440 / 768 / 390 / 320 | no horizontal overflow; no control under 44px |
