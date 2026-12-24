@@ -34,6 +34,7 @@ import {
 import { Icon } from "@/components/stitch/payments/payment-ui";
 import { ModalShell } from "@/components/stitch/payments/payment-dialogs";
 import { useAppStore } from "@/store/useAppStore";
+import { invitationCreatedMessage } from "@/lib/teamAccess";
 import "@/app/stitch-features.css";
 
 const NOT_REPORTED = "Not reported";
@@ -463,8 +464,14 @@ export default function TeamAccessStitch() {
     setInvitePending(true);
     setInviteError(null);
     try {
-      await membersApi.invite({ email, role: invite.role, department: invite.department.trim() || undefined });
-      toast.success(`Invitation prepared for ${email}.`);
+      const created = await membersApi.invite({
+        email,
+        role: invite.role,
+        department: invite.department.trim() || undefined,
+      });
+      // The contract reports the created invitation, not a delivered email and
+      // not a new member: the wording keeps both facts straight.
+      toast.success(invitationCreatedMessage({ invite_email: created?.invite_email ?? email, status: created?.status }));
       setInvite({ email: "", role: "ap_member", department: "" });
       setInviteOpen(false);
       await load();
