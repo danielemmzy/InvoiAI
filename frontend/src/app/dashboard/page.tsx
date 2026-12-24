@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import PageHeading from "@/components/stitch/PageHeading";
+import ReconciliationSummaryCard from "@/components/stitch/ReconciliationSummaryCard";
 import { useAppStore } from "@/store/useAppStore";
 import PersonalDashboardPage from "./personal/page";
 import { useDocuments, useDocumentSummary } from "@/hooks/useDocuments";
@@ -249,6 +250,7 @@ function WorkspaceOverview() {
             </div>
           </section>
 
+          <ReconciliationSummaryCard />
           <section className="sk-card sk-attention-card" aria-label="Plan usage">
             <div className="sk-chart-title">Monthly usage</div>
             {usageLimit !== null && usageUsed !== null ? (
@@ -414,6 +416,7 @@ function WorkspaceOverview() {
             </div>
           </section>
 
+          <ReconciliationSummaryCard />
           <section className="sk-card sk-attention-card" aria-label="Plan usage">
             <div className="sk-chart-title">Monthly usage</div>
             {usageLimit !== null && usageUsed !== null ? (

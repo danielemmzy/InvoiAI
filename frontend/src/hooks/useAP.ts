@@ -23,6 +23,7 @@ import {
   type APDashboardSummaryFilters,
 } from "@/api/ap";
 import { reconciliationApi, type ReconciliationLaneName } from "@/api/reconciliation";
+import { reconciliationReadApi } from "@/api/reconciliationRead";
 import type { ExceptionQueueFilters } from "@/lib/apExceptionQueue";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
@@ -198,6 +199,23 @@ export function useReconciliationInbox(lane?: ReconciliationLaneName) {
     queryFn: () => reconciliationApi.inbox(lane),
     enabled,
     staleTime: 15_000,
+    retry: false,
+  });
+}
+
+/**
+ * Reconciliation read contract v1 — the summary projection.
+ *
+ * The contract is read-only and reports `unavailable` for buckets whose source
+ * does not exist; that is data, not an error, so the query does not retry.
+ */
+export function useReconciliationOverview() {
+  const { key, enabled } = useWorkspaceKey("reconciliation-overview");
+  return useQuery({
+    queryKey: key,
+    queryFn: () => reconciliationReadApi.overview(),
+    enabled,
+    staleTime: 30_000,
     retry: false,
   });
 }
