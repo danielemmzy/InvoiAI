@@ -364,6 +364,12 @@
 
 .sfa-legal { margin: 24px 0 0; font-size: 11px; line-height: 1.5; text-align: center; color: #94a3b8; }
 
+/* Approved 24 Dec placement: the account-switch sentence sits directly beneath
+   the primary action, compact and inside the card. */
+.sfa-alt-action { margin: 14px 0 0; font-size: 13px; line-height: 1.5; text-align: center; color: #475569; }
+.sfa-alt-action a { color: var(--auth-accent); font-weight: 600; text-decoration: none; }
+.sfa-alt-action a:hover { color: var(--auth-accent-hover); }
+
 /* Sign-up card density (approved registration frame) */
 .sfa-page[data-variant="signup"] .auth-form { gap: 16px; }
 .sfa-page[data-variant="signup"] .sfa-form-lede { font-size: 15px; font-weight: 500; color: #64748b; }
@@ -703,6 +709,8 @@
 .sfa-recovery-badges .material-symbols-outlined { font-size: 12px; color: var(--accent-primary); }
 
 .sfa-recovery-back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--ink-secondary); text-decoration: none; }
+/* In the recovery flow the back link follows the primary action inside the form. */
+.sfa-recovery-form .sfa-recovery-back { margin-top: 6px; }
 .sfa-recovery-back:hover { color: var(--accent-primary); }
 
 @media (min-width: 1024px) {

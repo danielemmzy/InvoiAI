@@ -86,11 +86,6 @@ export default function ForgotPasswordPage() {
         </section>
 
         <section className="sfa-recovery-form-panel">
-          <Link href="/login" className="sfa-recovery-back">
-            <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: 18 }}>arrow_back</span>
-            Back to sign in
-          </Link>
-
           <div className="sfa-recovery-inner">
             <h2 className="sfa-recovery-title">Reset your password</h2>
             <p className="sfa-recovery-desc">
@@ -116,6 +111,10 @@ export default function ForgotPasswordPage() {
                 >
                   Send another link
                 </button>
+                <Link href="/login" className="sfa-recovery-back">
+                  <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: 18 }}>arrow_back</span>
+                  Back to sign in
+                </Link>
               </div>
             ) : (
               <form onSubmit={submit} className="sfa-recovery-form" noValidate>
@@ -146,6 +145,11 @@ export default function ForgotPasswordPage() {
                   <span>{busy ? "Sending secure link…" : "Send reset link"}</span>
                   {!busy && <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: 16 }}>arrow_forward</span>}
                 </button>
+
+                <Link href="/login" className="sfa-recovery-back">
+                  <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: 18 }}>arrow_back</span>
+                  Back to sign in
+                </Link>
 
                 <div className="sfa-recovery-tip">
                   <span aria-hidden="true" className="material-symbols-outlined">info</span>

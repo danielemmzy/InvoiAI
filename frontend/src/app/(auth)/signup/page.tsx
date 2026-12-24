@@ -47,9 +47,7 @@ export default function SignupPage() {
     >
       <header className="sfa-form-header">
         <h1 className="sfa-form-heading">Create your account</h1>
-        <p className="sfa-form-lede">
-          Already have an account? <Link href="/login">Sign in</Link>
-        </p>
+        <p className="sfa-form-lede">Set up your workspace in a few short steps.</p>
       </header>
 
       <div className="sfa-google-wrap">
@@ -152,6 +150,9 @@ export default function SignupPage() {
           <button type="submit" disabled={isSigningUp} aria-busy={isSigningUp} className="sfa-submit">
             {isSigningUp ? "Creating account…" : "Create account"}
           </button>
+          <p className="sfa-alt-action">
+            Already have an account? <Link href="/login">Sign in</Link>
+          </p>
           <p className="sfa-legal">By signing up, you agree to the Terms of Service and Privacy Policy.</p>
         </div>
       </form>
