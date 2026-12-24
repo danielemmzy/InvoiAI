@@ -22,6 +22,13 @@ interface AppState {
   sidebarOpen: boolean;
   uploadProgress: number;
   activeWorkspace: WorkspaceSummary | null;
+  /**
+   * Monotonic counter, incremented on every workspace change. A payment
+   * submission carries the epoch it was made in, so an answer that lands after
+   * a switch is detectable instead of being reported as a success in the new
+   * workspace.
+   */
+  workspaceEpoch: number;
 
   setAuth: (user: User) => void;
 
@@ -42,6 +49,7 @@ export const useAppStore = create<AppState>()(
       sidebarOpen: true,
       uploadProgress: 0,
       activeWorkspace: null,
+      workspaceEpoch: 0,
 
       setAuth: (user) => {
         if (typeof window !== "undefined") {
@@ -63,7 +71,11 @@ export const useAppStore = create<AppState>()(
             localStorage.removeItem("active_workspace_id");
           }
         }
-        set({ activeWorkspace: workspace });
+        set((state) => ({
+          activeWorkspace: workspace,
+          workspaceEpoch:
+            state.activeWorkspace?.id === workspace?.id ? state.workspaceEpoch : state.workspaceEpoch + 1,
+        }));
       },
 
       logout: () => {
@@ -73,11 +85,12 @@ export const useAppStore = create<AppState>()(
           localStorage.removeItem("active_workspace_id");
         }
 
-        set({
+        set((state) => ({
           user: null,
           isAuthenticated: false,
           activeWorkspace: null,
-        });
+          workspaceEpoch: state.workspaceEpoch + 1,
+        }));
       },
 
       setSidebarOpen: (open) =>

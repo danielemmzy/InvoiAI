@@ -55,7 +55,11 @@ test("the Payments screen routes every manual status through the submission boun
     "the screen must not build its own idempotency key outside the controller",
   );
   assert.match(text, /controller\.submit\(/);
-  assert.match(text, /controller\.readback\(/);
+  assert.match(text, /controller\.reconcile\(/);
+  // The durable ledger is the default browser store, so a reload keeps protection.
+  assert.match(text, /browserAttemptStorageAdapter\(\)/);
+  // A cancellation targets the exact instruction the attempt recorded.
+  assert.match(text, /instructionId: input\.instructionId/);
 });
 
 test("the Integrations screen never renders a provider state the contract cannot report", () => {

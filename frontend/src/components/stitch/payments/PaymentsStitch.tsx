@@ -1,7 +1,7 @@
 "use client";
 
 import "@/app/stitch-features.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -21,7 +21,8 @@ import { ConfirmDialog, ModalShell, SanctionsModal } from "./payment-dialogs";
 import { Icon, STATUS_LABEL, STATUS_TONE, dateLabel, money, todayIso } from "./payment-ui";
 import { nextSortDirection, sortPaymentRows, type PaymentSortDirection, type PaymentSortKey } from "@/lib/paymentQueue";
 import { currencyScopeNote, formatCurrencyTotals, singleCurrency, totalsByCurrency } from "@/lib/paymentCurrency";
-import { createPaymentSubmitController, type PaymentSubmitController } from "@/lib/paymentSubmit";
+import { createPaymentSubmitController, UNRESOLVED_ATTEMPT_MESSAGE, type PaymentSubmitController } from "@/lib/paymentSubmit";
+import { browserAttemptStorageAdapter, type PaymentAttempt } from "@/lib/paymentAttemptStore";
 
 type Tab = "queue" | "batches" | "history";
 type Modal = null | "sepa" | "compiling" | "sanctions" | "remittance" | "remediate" | "handoff";
@@ -37,6 +38,8 @@ const EXECUTION_LABEL: Record<string, string> = {
 
 export default function PaymentsStitch() {
   const ws = useAppStore((s) => s.activeWorkspace);
+  const workspaceEpochValue = useAppStore((s) => s.workspaceEpoch);
+  const principalId = useAppStore((s) => s.user?.user_id ?? null);
   const queue = usePaymentQueue();
   const qc = useQueryClient();
 
@@ -58,6 +61,8 @@ export default function PaymentsStitch() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Confirmation step for a financial mutation; stacks over the handoff view.
   const [confirmStatus, setConfirmStatus] = useState(false);
+  // Bumped after every submission so the durable attempt list is re-read.
+  const [submitNonce, setSubmitNonce] = useState(0);
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [sortKey, setSortKey] = useState<PaymentSortKey | null>(null);
@@ -152,10 +157,11 @@ export default function PaymentsStitch() {
   // No guessed currency: an unreported currency renders as "currency not reported".
   const queueCurrency = batchCurrency || currencies[0] || ws?.currency || null;
 
-  // The submission boundary: one in-flight mutation per document, an ambiguous
-  // outcome blocks a replay until the instructions are read back, and an answer
-  // that lands after a workspace switch is discarded. `record` is the only place
-  // a request leaves this screen.
+  // The submission boundary: one in-flight mutation per document, an attempt is
+  // persisted before dispatch, an ambiguous outcome blocks a replay until the
+  // instructions read back the exact key, and an answer that lands after a
+  // workspace switch is discarded. `record` is the only place a request leaves
+  // this screen.
   const submitDepsRef = useRef<{ schedule: typeof schedule; cancelInstruction: typeof cancelInstruction; latestInstruction: typeof latestInstruction } | null>(null);
   const submitControllerRef = useRef<PaymentSubmitController | null>(null);
   useEffect(() => {
@@ -166,10 +172,12 @@ export default function PaymentsStitch() {
       record: async (input) => {
         const deps = submitDepsRef.current;
         if (!deps) throw new Error("The submission boundary is not ready yet.");
-        if (input.executionState === "rejected") {
-          if (!deps.latestInstruction) throw new Error("No payment instruction exists for this bill.");
+        if (input.operation === "cancel") {
+          // A cancellation targets the exact immutable instruction the attempt
+          // recorded, never whatever happens to be first in the list now.
+          if (!input.instructionId) throw new Error("No payment instruction identity was recorded.");
           await deps.cancelInstruction.mutateAsync({
-            instructionId: deps.latestInstruction.id,
+            instructionId: input.instructionId,
             reason: (input.cancelReason ?? "").trim(),
           });
           return;
@@ -181,9 +189,24 @@ export default function PaymentsStitch() {
           idempotency_key: input.idempotencyKey,
         });
       },
-      currentWorkspaceId: () => useAppStore.getState().activeWorkspace?.id ?? null,
+      adapter: browserAttemptStorageAdapter(),
+      currentEpoch: () => useAppStore.getState().workspaceEpoch,
     });
   }, []);
+
+  // The durable attempts for this workspace and bill, read on every render that
+  // could have changed them, so a reload or a workspace switch shows the same
+  // protection as the moment of the press.
+  const [unresolvedAttempts, setUnresolvedAttempts] = useState<PaymentAttempt[]>([]);
+  const refreshUnresolved = useCallback(() => {
+    const controller = submitControllerRef.current;
+    if (!controller) return;
+    setUnresolvedAttempts(controller.unresolved(principalId, ws?.id ?? null));
+  }, [principalId, ws?.id]);
+  useEffect(() => {
+    refreshUnresolved();
+  }, [refreshUnresolved, selectedDocId, submitNonce]);
+  const unresolvedForSelected = unresolvedAttempts.filter((a) => a.documentId === selectedDocId);
 
   async function submitManualStatus() {
     if (!selected) return;
@@ -196,22 +219,26 @@ export default function PaymentsStitch() {
       valueDate,
       hasInstruction: !!latestInstruction,
       cancelReason: reason,
+      instructionId: latestInstruction?.id ?? null,
+      principalId,
       workspaceId: ws?.id ?? null,
+      workspaceEpoch: workspaceEpochValue,
     });
+    setSubmitNonce((n) => n + 1);
 
     if (result.status === "refused") {
       toast.error(result.reason);
       return;
     }
     if (result.status === "rejected") {
-      // A definite refusal by the service: nothing was created.
+      // A documented refusal by the service: nothing was created.
       setConfirmStatus(false);
       toast.error(result.reason);
       return;
     }
     if (result.status === "ambiguous") {
-      // Never retried automatically and never reported as done: the screen says
-      // the outcome is unknown until the instructions confirm it either way.
+      // Never retried automatically and never reported as done: the attempt stays
+      // durable and the screen says the outcome is unknown until readback.
       setConfirmStatus(false);
       toast.error(result.reason);
       await instructions.refetch();
@@ -227,20 +254,30 @@ export default function PaymentsStitch() {
     setModal("handoff");
   }
 
-  // An unresolved attempt is settled by the authoritative instruction list, not
-  // by assuming the best.
+  // An unresolved attempt is settled only by the authoritative instruction list:
+  // the exact key present (or the exact instruction showing cancelled). Absence
+  // never clears it, so a partial or stale answer cannot unlock a duplicate.
   useEffect(() => {
     const controller = submitControllerRef.current;
-    if (!controller) return;
-    const snapshot = controller.snapshot();
-    if (!snapshot.unresolvedDocumentId || snapshot.unresolvedDocumentId !== selectedDocId) return;
-    if (!instructions.isSuccess) return;
-    const rows = Array.isArray(instructions.data) ? instructions.data : [];
-    controller.readback(
-      snapshot.unresolvedDocumentId,
-      rows.map((row) => row.idempotency_key).filter((key): key is string => typeof key === "string"),
+    if (!controller || !selectedDocId) return;
+    if (!instructions.isSuccess || !Array.isArray(instructions.data)) return;
+    const rows = instructions.data.map((row) => ({
+      id: String(row.id),
+      idempotencyKey: typeof row.idempotency_key === "string" ? row.idempotency_key : "",
+      status: String(row.status ?? ""),
+    }));
+    const dataUpdatedAt = instructions.dataUpdatedAt ?? 0;
+    const iKnowAttemptTime = unresolvedAttempts.some(
+      (a) => a.documentId === selectedDocId && Date.parse(a.createdAt) <= dataUpdatedAt,
     );
-  }, [instructions.isSuccess, instructions.data, selectedDocId]);
+    controller.reconcile({
+      documentId: selectedDocId,
+      fresh: iKnowAttemptTime,
+      complete: true,
+      instructions: rows,
+    });
+    refreshUnresolved();
+  }, [instructions.isSuccess, instructions.data, instructions.dataUpdatedAt, selectedDocId, refreshUnresolved, unresolvedAttempts]);
 
   function onRemittanceFile(file: File | null) {
     setCsvError(null);
@@ -293,6 +330,8 @@ export default function PaymentsStitch() {
           pending={schedule.isPending || cancelInstruction.isPending}
           onSubmit={() => setConfirmStatus(true)}
           onBack={() => setModal(null)}
+          unresolved={unresolvedForSelected.length > 0}
+          onCheckStatus={() => { void instructions.refetch(); }}
           canReconcile={!!latestInstruction && ["processing", "paid"].includes(latestInstruction.status) && !!latestInstruction.provider_payment_id}
           reconcilePending={reconcile.isPending}
           onReconcile={async () => {
@@ -1192,6 +1231,10 @@ function HandoffView(props: {
   pending: boolean;
   canReconcile: boolean;
   reconcilePending: boolean;
+  /** A durable attempt with no established outcome exists for this bill. */
+  unresolved: boolean;
+  /** Read-only recovery: re-read the instructions, never re-submit. */
+  onCheckStatus: () => void;
   onSubmit: () => void;
   onBack: () => void;
   onReconcile: () => void | Promise<void>;
@@ -1268,6 +1311,18 @@ function HandoffView(props: {
           {props.executionState === "paid" && (
             <p className="bg-surface-container-low rounded-lg px-3 py-2 font-body-sm text-body-sm text-text-secondary">InvoiAI never marks a bill paid from a manual update. Paid status requires provider confirmation; no provider rail is enabled in this release.</p>
           )}
+          {props.unresolved && (
+            <div role="alert" className="bg-warning-bg text-warning-text rounded-lg px-3 py-2.5 flex flex-col gap-2">
+              <p className="font-body-sm text-body-sm">{UNRESOLVED_ATTEMPT_MESSAGE}</p>
+              <button
+                type="button"
+                onClick={props.onCheckStatus}
+                className="sf-focus self-start h-9 px-3 rounded-lg bg-surface-white text-on-surface border border-border-subtle font-title-sm text-title-sm"
+              >
+                Check the recorded status (read only)
+              </button>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button type="button" onClick={props.onBack} className="h-11 px-4 rounded-lg text-text-secondary hover:bg-surface-container-low font-title-sm text-title-sm">Back</button>
             <div className="flex items-center gap-2">
@@ -1280,7 +1335,7 @@ function HandoffView(props: {
               >
                 {props.reconcilePending ? "Checking provider…" : "Reconcile with provider"}
               </button>
-              <button type="button" disabled={!props.canAuthorize || props.pending || props.executionState === "paid"} onClick={props.onSubmit} className="sf-focus min-h-[44px] h-auto px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm leading-5 whitespace-normal text-center flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name={props.pending ? "progress_activity" : "verified"} className="text-[18px]" /> {props.pending ? "Recording…" : "Record Banking Status"}</button>
+              <button type="button" disabled={!props.canAuthorize || props.pending || props.executionState === "paid" || props.unresolved} title={props.unresolved ? UNRESOLVED_ATTEMPT_MESSAGE : undefined} onClick={props.onSubmit} className="sf-focus min-h-[44px] h-auto px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm leading-5 whitespace-normal text-center flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon name={props.pending ? "progress_activity" : "verified"} className="text-[18px]" /> {props.pending ? "Recording…" : "Record Banking Status"}</button>
             </div>
           </div>
         </div>
