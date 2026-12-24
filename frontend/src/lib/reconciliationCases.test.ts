@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   describeAmount,
   freshnessLabel,
+  isBookedState,
   isCashState,
   isClaimState,
   mixedCurrencyBlocks,
@@ -26,9 +27,10 @@ test("a zero amount is a real known amount", () => {
   assert.equal(d.text, "£0.00");
 });
 
-test("only booked and settled money counts as cash", () => {
-  assert.equal(isCashState("booked"), true);
+test("only settled money is cash — a booked credit is not a refund", () => {
   assert.equal(isCashState("settled"), true);
+  assert.equal(isCashState("booked"), false);
+  assert.equal(isBookedState("booked"), true);
   assert.equal(isCashState("proposed"), false);
   assert.equal(isCashState("expected"), false);
   assert.equal(isClaimState("proposed"), true);

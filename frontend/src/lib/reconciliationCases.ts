@@ -8,9 +8,17 @@ import type { CaseAmount, MoneyState, ReconciliationCase } from "@/api/reconcili
  * added together.
  */
 
-/** Only booked and settled money has actually moved. */
+/**
+ * Only settled money has actually moved. A booked amount is an accounting record,
+ * not cash: a booked supplier credit is not a received refund (backend review).
+ */
 export function isCashState(state: MoneyState): boolean {
-  return state === "booked" || state === "settled";
+  return state === "settled";
+}
+
+/** Booked means recorded in the ledger; it is real accounting, but not cash. */
+export function isBookedState(state: MoneyState): boolean {
+  return state === "booked";
 }
 
 /** Proposed, expected and reviewed amounts are claims, not balances. */

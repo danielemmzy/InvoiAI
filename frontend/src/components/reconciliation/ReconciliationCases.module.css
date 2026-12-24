@@ -196,6 +196,11 @@
   color: var(--success);
 }
 
+.bookedState {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
 .claimState {
   color: var(--warning);
 }

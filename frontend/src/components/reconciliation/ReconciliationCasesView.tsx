@@ -8,6 +8,7 @@ import { useReconciliationCases } from "@/hooks/useReconciliationCases";
 import {
   describeAmount,
   freshnessLabel,
+  isBookedState,
   isCashState,
   isClaimState,
   mixedCurrencyBlocks,
@@ -35,9 +36,11 @@ function AmountValue({ amount }: { amount: CaseAmount | null | undefined }) {
   const described = describeAmount(amount);
   const stateClass = isCashState(described.state)
     ? styles.cashState
-    : isClaimState(described.state)
-      ? styles.claimState
-      : "";
+    : isBookedState(described.state)
+      ? styles.bookedState
+      : isClaimState(described.state)
+        ? styles.claimState
+        : "";
   return (
     <span className={styles.amountValue}>
       {described.text}
