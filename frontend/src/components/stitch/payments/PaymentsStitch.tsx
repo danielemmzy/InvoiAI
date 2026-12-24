@@ -21,6 +21,7 @@ import { ConfirmDialog, ModalShell, SanctionsModal } from "./payment-dialogs";
 import { Icon, STATUS_LABEL, STATUS_TONE, dateLabel, money, todayIso } from "./payment-ui";
 import { nextSortDirection, sortPaymentRows, type PaymentSortDirection, type PaymentSortKey } from "@/lib/paymentQueue";
 import { currencyScopeNote, formatCurrencyTotals, singleCurrency, totalsByCurrency } from "@/lib/paymentCurrency";
+import { manualStatusSubmission } from "@/lib/paymentLifecycle";
 
 type Tab = "queue" | "batches" | "history";
 type Modal = null | "sepa" | "compiling" | "sanctions" | "remittance" | "remediate" | "handoff";
@@ -152,20 +153,26 @@ export default function PaymentsStitch() {
   const queueCurrency = batchCurrency || currencies[0] || ws?.currency || null;
 
   async function submitManualStatus() {
-    if (!selected || !canAuthorize || schedule.isPending) return;
-    if (executionState === "paid") return; // gated below, never sent
-    const key = `${selected.document_id}:${executionState}:${valueDate}`;
+    if (!selected) return;
+    // One gate for permission, double-submit, the unsupported `paid` state and
+    // the cancellation rules; it also returns the exact idempotency key.
+    const decision = manualStatusSubmission({
+      canAuthorize,
+      pending: schedule.isPending || cancelInstruction.isPending,
+      documentId: selected.document_id,
+      executionState,
+      valueDate,
+      hasInstruction: !!latestInstruction,
+      cancelReason: reason,
+    });
+    if (!decision.ok) {
+      toast.error(decision.reason);
+      return;
+    }
+    const key = decision.idempotencyKey;
     try {
       if (executionState === "rejected") {
-        if (!latestInstruction) {
-          toast.error("No payment instruction exists for this bill. Nothing to cancel.");
-          return;
-        }
-        if (reason.trim().length < 3) {
-          toast.error("Add a cancellation reason (at least 3 characters).");
-          return;
-        }
-        await cancelInstruction.mutateAsync({ instructionId: latestInstruction.id, reason: reason.trim() });
+        await cancelInstruction.mutateAsync({ instructionId: latestInstruction!.id, reason: reason.trim() });
       } else {
         await schedule.mutateAsync({
           documentId: selected.document_id,
