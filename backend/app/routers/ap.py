@@ -125,6 +125,8 @@ class ChartOfAccountUpdate(BaseModel):
     is_postable: bool | None = None
 
 
+from app.services import document_allowance_bridge
+
 logger = logging.getLogger(__name__)
 
 
@@ -136,7 +138,7 @@ async def _reserve_reference_allowance(
     ctx: OrganizationContext, storage_bytes: int, *, identity: str
 ) -> str | None:
     """Reserve one document slot for this upload operation."""
-    reserved = await get_container().usage_service.reserve_document_allowance_for(
+    reserved = await document_allowance_bridge.reserve_document_allowance_for(
         org_id=ctx.org_id,
         identity=identity,
         user_id=ctx.user_id,
@@ -153,7 +155,7 @@ async def _release_reference_allowance(
     if not attempt_id:
         return
     try:
-        await get_container().usage_service.release_document_allowance_for(
+        await document_allowance_bridge.release_document_allowance_for(
             org_id=ctx.org_id, identity=identity, attempt_id=attempt_id,
         )
     except Exception:
@@ -171,7 +173,7 @@ async def _settle_reference_allowance(
     if not attempt_id:
         return
     try:
-        result = await get_container().usage_service.settle_document_allowance_for(
+        result = await document_allowance_bridge.settle_document_allowance_for(
             org_id=ctx.org_id,
             identity=identity,
             document_id=document_id,

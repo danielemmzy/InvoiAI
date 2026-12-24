@@ -228,6 +228,18 @@ def request_uses_caller() -> bool:
     return scope is not None and not scope.use_service
 
 
+def current_caller_access_token() -> str | None:
+    """The authenticated caller's bearer token for this request scope, if any.
+
+    Only caller-mode request scopes expose it; a worker/service scope has no
+    caller token and the bridge must not invent one.
+    """
+    scope = _request_database.get()
+    if scope is None or scope.use_service:
+        return None
+    return scope.access_token
+
+
 def get_supabase() -> Client:
     """Return a context-aware handle; outside request scopes this is a worker.
 

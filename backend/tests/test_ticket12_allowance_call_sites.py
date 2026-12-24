@@ -167,6 +167,41 @@ def configure(monkeypatch):
         monkeypatch.setattr(
             ap_router, "get_container", lambda: container, raising=True
         )
+        # The API delegates the service-role allowance RPCs to the trusted worker;
+        # these call-site tests double that boundary with the same recording usage
+        # service. The worker boundary itself is covered by
+        # test_preview_upload_container_wiring.py.
+        from app.services import document_allowance_bridge as bridge
+
+        monkeypatch.setattr(
+            bridge,
+            "reserve_document_allowance_for",
+            lambda **kw: state.usage.reserve_document_allowance_for(
+                org_id=kw["org_id"],
+                identity=kw["identity"],
+                user_id=kw.get("user_id"),
+                storage_bytes=kw.get("storage_bytes", 0),
+            ),
+        )
+        monkeypatch.setattr(
+            bridge,
+            "settle_document_allowance_for",
+            lambda **kw: state.usage.settle_document_allowance_for(
+                org_id=kw["org_id"],
+                identity=kw["identity"],
+                document_id=kw["document_id"],
+                attempt_id=kw["attempt_id"],
+            ),
+        )
+        monkeypatch.setattr(
+            bridge,
+            "release_document_allowance_for",
+            lambda **kw: state.usage.release_document_allowance_for(
+                org_id=kw["org_id"],
+                identity=kw["identity"],
+                attempt_id=kw["attempt_id"],
+            ),
+        )
         user = AuthUser(id=USER_ID, email="owner@example.com", verified=True)
         app.dependency_overrides[get_current_user] = lambda: user
         app.dependency_overrides[require_verified_user] = lambda: user

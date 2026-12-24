@@ -46,6 +46,7 @@ from app.services.document.document_action_service import DocumentActionService
 from app.services.document.ingestion_identity import ingestion_identity
 from app.services.storage.storage import document_path_belongs_to
 from app.services.usage_service import DocumentAllowanceExhausted
+from app.services import document_allowance_bridge
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +63,7 @@ async def _reserve_document_allowance(
     Returns the attempt token that owns the reservation. The identity makes the
     reservation replay-safe; the attempt token makes the release fenced.
     """
-    reserved = await get_container().usage_service.reserve_document_allowance_for(
+    reserved = await document_allowance_bridge.reserve_document_allowance_for(
         org_id=ctx.org_id,
         identity=identity,
         user_id=user.id,
@@ -110,7 +111,7 @@ async def _settle_document_allowance(
     if not attempt_id or document_id is None:
         return
     try:
-        result = await get_container().usage_service.settle_document_allowance_for(
+        result = await document_allowance_bridge.settle_document_allowance_for(
             org_id=ctx.org_id,
             identity=identity,
             document_id=document_id,
@@ -140,7 +141,7 @@ async def _release_document_allowance(
     if not attempt_id:
         return
     try:
-        await get_container().usage_service.release_document_allowance_for(
+        await document_allowance_bridge.release_document_allowance_for(
             org_id=ctx.org_id,
             identity=identity,
             attempt_id=attempt_id,

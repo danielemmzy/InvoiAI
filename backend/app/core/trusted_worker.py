@@ -29,6 +29,20 @@ def otp_client_key(request: Request) -> str:
     return request.headers.get(OTP_CLIENT_HEADER.decode(), "unknown-client")
 
 
+# Fixed internal worker operations called by the API over the loopback worker
+# boundary. They are NOT privileged inbound ingress: the public API's
+# PrivilegedIngressMiddleware never forwards a caller request to them.
+INTERNAL_ALLOWANCE_PATHS = frozenset({
+    "/api/v2/internal/document-allowance/reserve",
+    "/api/v2/internal/document-allowance/settle",
+    "/api/v2/internal/document-allowance/release",
+})
+
+
+def worker_internal_ingress(path) -> bool:
+    return path in INTERNAL_ALLOWANCE_PATHS
+
+
 def privileged_ingress(path, method=None):
     return ((method == "POST" and fullmatch(
         r"/api/v2/ap/documents/[0-9a-fA-F-]{36}/submit-for-approval", path
@@ -94,7 +108,10 @@ class TrustedWorkerGate:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
-        if not privileged_ingress(scope["path"], scope["method"]):
+        if not (
+            privileged_ingress(scope["path"], scope["method"])
+            or worker_internal_ingress(scope["path"])
+        ):
             return await JSONResponse({"detail": "Not found"}, status_code=404)(scope, receive, send)
         credentials = [value for key, value in scope["headers"] if key.lower() == WORKER_HEADER]
         if (len(settings.trusted_worker_key) < 32 or len(credentials) != 1 or

@@ -16,11 +16,14 @@ duplicate document, charge or OCR job is produced.
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -38,10 +41,14 @@ from app.core.enum.database import (
 )
 from app.core.ocm import get_org_context
 from app.core.permissions import UPLOAD_DOCUMENTS
+from app.repositories.document.document_repository import DocumentRepository
 from app.routers import documents as documents_router
 from app.schemas.document import DocumentResponse
+from app.services import document_allowance_bridge
 from app.services.document.document_upload_service import DuplicateDocumentError
+from app.services.document.ingestion_identity import ingestion_identity
 from app.services.usage_service import DocumentAllowanceExhausted, UsageService
+from app.trusted_worker import app as worker_app
 
 ORG_ID = uuid4()
 OTHER_ORG_ID = uuid4()
@@ -72,7 +79,7 @@ class RecordingUsage:
             return {"status": "reserved", "reused": True, "attempt_id": self.attempts[key]}
         if self.exhaust_after is not None and len(self.consumed) >= self.exhaust_after:
             raise DocumentAllowanceExhausted("Monthly document limit reached.")
-        attempt = f"attempt-{len(self.consumed) + 1}"
+        attempt = str(uuid4())
         self.attempts[key] = attempt
         self.consumed.append(
             {
@@ -112,16 +119,24 @@ class RecordingUsage:
 class FakeUpload:
     """The upload service boundary: records the call, or raises the configured error."""
 
-    def __init__(self) -> None:
+    def __init__(self, registry: dict | None = None) -> None:
         self.calls: list[dict] = []
         self.error: Exception | None = None
         self.document: DocumentResponse | None = None
+        self.registry = registry
 
     async def upload(self, **kwargs):
         self.calls.append(kwargs)
         if self.error is not None:
             raise self.error
-        return self.document or _document(kwargs["org_id"])
+        document = self.document or _document(kwargs["org_id"])
+        if self.registry is not None:
+            self.registry[str(document.id)] = SimpleNamespace(
+                id=document.id,
+                org_id=document.org_id,
+                ingestion_identity=kwargs.get("ingestion_identity"),
+            )
+        return document
 
 
 def _document(org_id):
@@ -160,31 +175,43 @@ def _context(org_id=ORG_ID, *, remaining=1000):
 
 @pytest.fixture
 def preview_route(monkeypatch):
+    from app.core import trusted_worker
+    from app.core.config import settings
     from app.core.limiter import limiter
     from app.main import app
 
     limiter.reset()
     container = get_container()
     usage = RecordingUsage()
-    upload = FakeUpload()
+    documents: dict[str, SimpleNamespace] = {}
+    upload = FakeUpload(documents)
     scheduled: list[tuple[str, str]] = []
     context: dict[str, OrganizationContext] = {"current": _context()}
+    caller_modes: list[bool] = []
 
-    monkeypatch.setattr(
-        UsageService,
-        "reserve_document_allowance_for",
-        lambda self, **kwargs: usage.reserve_document_allowance_for(**kwargs),
-    )
-    monkeypatch.setattr(
-        UsageService,
-        "settle_document_allowance_for",
-        lambda self, **kwargs: usage.settle_document_allowance_for(**kwargs),
-    )
-    monkeypatch.setattr(
-        UsageService,
-        "release_document_allowance_for",
-        lambda self, **kwargs: usage.release_document_allowance_for(**kwargs),
-    )
+    async def _get_document(document_id):
+        return documents.get(str(document_id))
+
+    monkeypatch.setattr(DocumentRepository, "get_document", lambda self, document_id: _get_document(document_id))
+
+    async def _reserve(self, **kwargs):
+        from app.core.supabase import request_uses_caller
+        caller_modes.append(request_uses_caller())
+        return await usage.reserve_document_allowance_for(**kwargs)
+
+    async def _settle(self, **kwargs):
+        from app.core.supabase import request_uses_caller
+        caller_modes.append(request_uses_caller())
+        return await usage.settle_document_allowance_for(**kwargs)
+
+    async def _release(self, **kwargs):
+        from app.core.supabase import request_uses_caller
+        caller_modes.append(request_uses_caller())
+        return await usage.release_document_allowance_for(**kwargs)
+
+    monkeypatch.setattr(UsageService, "reserve_document_allowance_for", _reserve)
+    monkeypatch.setattr(UsageService, "settle_document_allowance_for", _settle)
+    monkeypatch.setattr(UsageService, "release_document_allowance_for", _release)
     # The real Container must supply usage_service; only external boundaries are doubled.
     monkeypatch.setattr(container, "document_upload_service", upload, raising=False)
     monkeypatch.setattr(
@@ -201,7 +228,17 @@ def preview_route(monkeypatch):
         staticmethod(lambda document: document),
     )
 
+    # The API bridge calls the fixed internal worker endpoints over the trusted-worker
+    # boundary. Tests use the in-process worker ASGI app, which keeps the real worker
+    # gate, payload validation, and authority dependencies in the path.
+    monkeypatch.setattr(trusted_worker, "worker_transport", lambda: httpx.ASGITransport(app=worker_app))
+    worker_previous = dict(worker_app.dependency_overrides)
     user = AuthUser(id=USER_ID, email="owner@example.test", verified=True)
+    worker_app.dependency_overrides.clear()
+    worker_app.dependency_overrides[get_current_user] = lambda: user
+    worker_app.dependency_overrides[require_verified_user] = lambda: user
+    worker_app.dependency_overrides[get_org_context] = lambda: context["current"]
+
     previous_overrides = dict(app.dependency_overrides)
     app.dependency_overrides.clear()
     app.dependency_overrides[get_current_user] = lambda: user
@@ -209,11 +246,27 @@ def preview_route(monkeypatch):
     app.dependency_overrides[get_org_context] = lambda: context["current"]
     try:
         yield SimpleNamespace(
-            app=app, usage=usage, upload=upload, scheduled=scheduled, context=context
+            app=app,
+            usage=usage,
+            upload=upload,
+            scheduled=scheduled,
+            context=context,
+            documents=documents,
+            caller_modes=caller_modes,
+            worker_key=settings.trusted_worker_key,
         )
     finally:
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous_overrides)
+        worker_app.dependency_overrides.clear()
+        worker_app.dependency_overrides.update(worker_previous)
+
+
+def _auth(headers=None):
+    merged = {"Authorization": "Bearer test-caller-token"}
+    if headers:
+        merged.update(headers)
+    return merged
 
 
 def _upload_once(client, *, headers=None):
@@ -221,7 +274,7 @@ def _upload_once(client, *, headers=None):
         "/api/v2/documents",
         files={"file": ("invoice.pdf", PDF, "application/pdf")},
         data={"industry": "general", "document_type": "invoice", "currency": "USD"},
-        headers=headers or {},
+        headers=_auth(headers),
     )
 
 
@@ -231,8 +284,24 @@ def _upload_batch(client, files=None, *, headers=None):
         "/api/v2/documents/batch",
         files=files,
         data={"industry": "general", "document_type": "invoice", "currency": "USD"},
-        headers=headers or {},
+        headers=_auth(headers),
     )
+
+
+def _worker_post(path: str, body: dict, *, key: str | None, org_id=None):
+    headers = {"Authorization": "Bearer test-caller-token"}
+    if key is not None:
+        headers["x-invoiai-worker-key"] = key
+    if org_id is not None:
+        headers["X-Org-Id"] = str(org_id)
+
+    async def call():
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=worker_app), base_url="http://worker"
+        ) as client:
+            return await client.post(path, json=body, headers=headers)
+
+    return asyncio.run(call())
 
 
 def test_container_wires_usage_service():
@@ -287,7 +356,7 @@ def test_single_upload_failure_releases_the_reserved_slot(preview_route):
     assert len(preview_route.usage.consumed) == 1
     assert len(preview_route.usage.released) == 1
     assert preview_route.usage.settled == []
-    assert preview_route.usage.released[0]["attempt_id"] == (
+    assert str(preview_route.usage.released[0]["attempt_id"]) == str(
         preview_route.usage.consumed[0]["attempt_id"]
     )
     assert preview_route.scheduled == []
@@ -305,6 +374,11 @@ def test_identical_replay_keeps_the_existing_document_without_a_second_charge(
         existing_document=existing,
     )
     key = f"k-{uuid4().hex}"
+    preview_route.documents[str(existing.id)] = SimpleNamespace(
+        id=existing.id,
+        org_id=ORG_ID,
+        ingestion_identity=ingestion_identity("upload", key, scope=str(USER_ID)),
+    )
     with TestClient(preview_route.app) as client:
         response = _upload_once(client, headers={"Idempotency-Key": key})
 
@@ -328,6 +402,11 @@ def test_same_key_with_different_file_is_refused_not_adopted(preview_route):
         identical_replay=False,
     )
     key = f"k-{uuid4().hex}"
+    preview_route.documents[str(existing.id)] = SimpleNamespace(
+        id=existing.id,
+        org_id=ORG_ID,
+        ingestion_identity=ingestion_identity("upload", key, scope=str(USER_ID)),
+    )
     with TestClient(preview_route.app) as client:
         response = _upload_once(client, headers={"Idempotency-Key": key})
 
@@ -424,6 +503,14 @@ def test_batch_identical_replay_does_not_charge_again_or_schedule_ocr(preview_ro
         existing_document=existing,
     )
     key = f"k-{uuid4().hex}"
+    digest = hashlib.sha256(PDF).hexdigest()
+    preview_route.documents[str(existing.id)] = SimpleNamespace(
+        id=existing.id,
+        org_id=ORG_ID,
+        ingestion_identity=ingestion_identity(
+            "batch", key, scope=f"{USER_ID}:{digest[:32]}:0"
+        ),
+    )
     files = [("files", ("a.pdf", PDF, "application/pdf"))]
     with TestClient(preview_route.app) as client:
         response = _upload_batch(client, files, headers={"Idempotency-Key": key})
@@ -465,3 +552,115 @@ def test_tenant_isolation_scopes_reservations_and_documents_per_organization(pre
         str(OTHER_ORG_ID),
     }
     assert len(preview_route.scheduled) == 2
+
+
+def test_the_worker_runs_the_allowance_with_service_database_authority(preview_route):
+    with TestClient(preview_route.app) as client:
+        response = _upload_once(client)
+    assert response.status_code == 202, response.text
+    # The allowance RPCs ran in the trusted worker's service scope, never in the API's caller scope.
+    assert preview_route.caller_modes == [False, False]
+
+
+def test_api_does_not_expose_the_internal_allowance_endpoint(preview_route):
+    with TestClient(preview_route.app) as client:
+        response = client.post(
+            "/api/v2/internal/document-allowance/reserve",
+            json={"org_id": str(ORG_ID), "identity": "x", "storage_bytes": 1},
+            headers=_auth(),
+        )
+    assert response.status_code in {404, 405}
+    assert preview_route.usage.consumed == []
+
+
+def test_worker_internal_allowance_rejects_missing_or_wrong_worker_key(preview_route):
+    body = {"org_id": str(ORG_ID), "identity": "op-key", "storage_bytes": 1}
+    missing = _worker_post("/api/v2/internal/document-allowance/reserve", body, key=None)
+    assert missing.status_code == 403
+    wrong = _worker_post("/api/v2/internal/document-allowance/reserve", body, key="wrong-key")
+    assert wrong.status_code == 403
+    assert preview_route.usage.consumed == []
+
+
+def test_worker_rejects_cross_tenant_allowance_request(preview_route):
+    response = _worker_post(
+        "/api/v2/internal/document-allowance/reserve",
+        {"org_id": str(OTHER_ORG_ID), "identity": "op-cross", "storage_bytes": 1},
+        key=preview_route.worker_key,
+        org_id=ORG_ID,
+    )
+    assert response.status_code == 403, response.text
+    assert response.json()["detail"]["code"] == "CROSS_TENANT_DENIED"
+    assert preview_route.usage.consumed == []
+
+
+def test_worker_denies_allowance_without_upload_permission(preview_route):
+    worker_app.dependency_overrides[get_org_context] = lambda: SimpleNamespace(
+        org_id=ORG_ID, user_id=str(USER_ID), permissions=set()
+    )
+    response = _worker_post(
+        "/api/v2/internal/document-allowance/reserve",
+        {"org_id": str(ORG_ID), "identity": "op-denied", "storage_bytes": 1},
+        key=preview_route.worker_key,
+        org_id=ORG_ID,
+    )
+    assert response.status_code == 403, response.text
+    assert preview_route.usage.consumed == []
+
+
+def test_worker_rejects_settle_for_a_document_of_another_operation(preview_route):
+    foreign_id = uuid4()
+    preview_route.documents[str(foreign_id)] = SimpleNamespace(
+        id=foreign_id, org_id=OTHER_ORG_ID, ingestion_identity="op-foreign"
+    )
+    response = _worker_post(
+        "/api/v2/internal/document-allowance/settle",
+        {
+            "org_id": str(ORG_ID),
+            "identity": "op-foreign",
+            "document_id": str(foreign_id),
+            "attempt_id": str(uuid4()),
+        },
+        key=preview_route.worker_key,
+        org_id=ORG_ID,
+    )
+    assert response.status_code == 403, response.text
+    assert response.json()["detail"]["code"] == "DOCUMENT_IDENTITY_MISMATCH"
+    assert preview_route.usage.settled == []
+
+
+def test_uncertain_reserve_does_not_create_a_document_and_a_same_identity_retry_does_not_double_charge(
+    preview_route, monkeypatch
+):
+    """The worker may have spent the reservation while the answer was lost.
+
+    The API must answer honestly, create no document, and a retry with the same
+    operation identity must reuse the reservation rather than charge twice.
+    """
+    async def _lost_answer(*, org_id, identity, user_id=None, storage_bytes=0):
+        # The RPC ran (the reservation exists) but the worker answer never arrived.
+        await preview_route.usage.reserve_document_allowance_for(
+            org_id=org_id, identity=identity, user_id=user_id, storage_bytes=storage_bytes
+        )
+        raise document_allowance_bridge.AllowanceWorkerUnavailable()
+
+    key = f"k-{uuid4().hex}"
+    with monkeypatch.context() as patch:
+        patch.setattr(document_allowance_bridge, "reserve_document_allowance_for", _lost_answer)
+        with TestClient(preview_route.app, raise_server_exceptions=False) as client:
+            failed = _upload_once(client, headers={"Idempotency-Key": key})
+    assert failed.status_code == 503, failed.text
+    assert len(preview_route.usage.consumed) == 1
+    assert preview_route.upload.calls == []
+    assert preview_route.usage.settled == []
+    assert preview_route.scheduled == []
+
+    # The same operation identity is retried through the real worker: reused, no second charge.
+    with TestClient(preview_route.app) as client:
+        retried = _upload_once(client, headers={"Idempotency-Key": key})
+    assert retried.status_code == 202, retried.text
+    assert len(preview_route.usage.consumed) == 1
+    assert len(preview_route.usage.settled) == 1
+    assert preview_route.usage.released == []
+    assert len(preview_route.upload.calls) == 1
+    assert len(preview_route.scheduled) == 1
