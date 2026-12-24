@@ -332,11 +332,9 @@ async def upload_ap_reference_document(
         ctx, identity=identity, attempt_id=attempt_id, document_id=document.id
     )
 
-    task = asyncio.create_task(
-        get_container().ocr_worker.execute(document_id=document.id),
-        name=f"ap-reference-ocr:{document.id}",
+    document_allowance_bridge.schedule_document_ocr(
+        document.id, org_id=ctx.org_id, mode="intelligence"
     )
-    task.add_done_callback(lambda t: t.exception() if not t.cancelled() else None)
     return {
         "document_id": str(document.id),
         "reference_type": reference_type,
@@ -909,11 +907,9 @@ async def prepare_ap_document(
         document_id,
         {"error_message": None},
     )
-    task = asyncio.create_task(
-        get_container().ocr_worker.execute(document_id=document_id, mode="ap"),
-        name=f"ap-extraction:{document_id}",
+    document_allowance_bridge.schedule_document_ocr(
+        document_id, org_id=ctx.org_id, mode="ap"
     )
-    task.add_done_callback(lambda t: t.exception() if not t.cancelled() else None)
     return {
         "ready": False,
         "queued": True,

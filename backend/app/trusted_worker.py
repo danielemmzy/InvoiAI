@@ -32,6 +32,7 @@ for router in (auth_v2.router, integration_webhooks.router, ap_email.router, int
     app.include_router(router, prefix="/api/v2")
 app.include_router(ap_submission.router, prefix="/api/v2")
 app.include_router(document_allowance_worker.router, prefix="/api/v2")
+app.include_router(document_allowance_worker.ocr_router, prefix="/api/v2")
 app.include_router(vendor_portal.router, prefix="/api/public")
 app.add_middleware(TrustedWorkerGate)
 app.add_middleware(ExceptionLoggingMiddleware)

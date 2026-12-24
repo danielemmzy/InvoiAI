@@ -36,6 +36,7 @@ INTERNAL_ALLOWANCE_PATHS = frozenset({
     "/api/v2/internal/document-allowance/reserve",
     "/api/v2/internal/document-allowance/settle",
     "/api/v2/internal/document-allowance/release",
+    "/api/v2/internal/ocr/execute",
 })
 
 

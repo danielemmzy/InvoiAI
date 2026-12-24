@@ -213,14 +213,13 @@ def preview_route(monkeypatch):
     monkeypatch.setattr(UsageService, "settle_document_allowance_for", _settle)
     monkeypatch.setattr(UsageService, "release_document_allowance_for", _release)
     # The real Container must supply usage_service; only external boundaries are doubled.
+    ocr_worker = SimpleNamespace(execute=AsyncMock())
     monkeypatch.setattr(container, "document_upload_service", upload, raising=False)
-    monkeypatch.setattr(
-        container, "ocr_worker", SimpleNamespace(execute=AsyncMock()), raising=False
-    )
+    monkeypatch.setattr(container, "ocr_worker", ocr_worker, raising=False)
     monkeypatch.setattr(
         documents_router,
         "_schedule_ocr",
-        lambda document_id, mode="intelligence": scheduled.append((str(document_id), mode)),
+        lambda document_id, mode="intelligence", org_id=None: scheduled.append((str(document_id), mode)),
     )
     monkeypatch.setattr(
         documents_router.DocumentMapper,
@@ -253,6 +252,7 @@ def preview_route(monkeypatch):
             context=context,
             documents=documents,
             caller_modes=caller_modes,
+            ocr_worker=ocr_worker,
             worker_key=settings.trusted_worker_key,
         )
     finally:
@@ -664,3 +664,53 @@ def test_uncertain_reserve_does_not_create_a_document_and_a_same_identity_retry_
     assert preview_route.usage.released == []
     assert len(preview_route.upload.calls) == 1
     assert len(preview_route.scheduled) == 1
+
+
+def test_worker_ocr_execute_runs_in_the_service_scope_for_an_owned_document(preview_route):
+    doc_id = uuid4()
+    preview_route.documents[str(doc_id)] = SimpleNamespace(
+        id=doc_id, org_id=ORG_ID, ingestion_identity="upload:op"
+    )
+    response = _worker_post(
+        "/api/v2/internal/ocr/execute",
+        {"document_id": str(doc_id), "mode": "intake"},
+        key=preview_route.worker_key,
+        org_id=ORG_ID,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["executed"] is True
+    preview_route.ocr_worker.execute.assert_awaited_once_with(
+        document_id=doc_id, mode="intake"
+    )
+
+
+def test_worker_ocr_rejects_a_document_of_another_organization(preview_route):
+    foreign_id = uuid4()
+    preview_route.documents[str(foreign_id)] = SimpleNamespace(
+        id=foreign_id, org_id=OTHER_ORG_ID, ingestion_identity="upload:foreign"
+    )
+    response = _worker_post(
+        "/api/v2/internal/ocr/execute",
+        {"document_id": str(foreign_id), "mode": "intake"},
+        key=preview_route.worker_key,
+        org_id=ORG_ID,
+    )
+    assert response.status_code == 403, response.text
+    assert response.json()["detail"]["code"] == "CROSS_TENANT_DENIED"
+    preview_route.ocr_worker.execute.assert_not_awaited()
+
+
+def test_bridge_ocr_dispatch_reaches_the_worker_with_the_caller_token(preview_route):
+    doc_id = uuid4()
+    preview_route.documents[str(doc_id)] = SimpleNamespace(
+        id=doc_id, org_id=ORG_ID, ingestion_identity="upload:op"
+    )
+    result = asyncio.run(
+        document_allowance_bridge.execute_document_ocr(
+            document_id=doc_id, org_id=ORG_ID, mode="ap", token="test-caller-token"
+        )
+    )
+    assert result == {"executed": True, "document_id": str(doc_id), "mode": "ap"}
+    preview_route.ocr_worker.execute.assert_awaited_once_with(
+        document_id=doc_id, mode="ap"
+    )

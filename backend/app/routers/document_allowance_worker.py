@@ -10,6 +10,7 @@ endpoint has a closed payload and maps to exactly one operation.
 
 from __future__ import annotations
 
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -129,3 +130,40 @@ async def release_document_allowance(
         identity=body.identity,
         attempt_id=body.attempt_id,
     )
+
+
+ocr_router = APIRouter(prefix="/internal/ocr")
+
+
+class OcrExecuteRequest(BaseModel):
+    document_id: UUID
+    mode: Literal["intake", "intelligence", "ap"] = "intelligence"
+
+
+@ocr_router.post("/execute")
+async def execute_document_ocr(
+    body: OcrExecuteRequest,
+    ctx: OrganizationContext = Depends(get_org_context),
+):
+    """Run the OCR worker for one document in the worker's service scope.
+
+    The API only reaches this endpoint after its own upload/AP permission check
+    and re-validates the caller's organization here; the document must belong to
+    that organization.
+    """
+    document = await get_container().document_repository.get_document(body.document_id)
+    if document is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "DOCUMENT_NOT_FOUND", "message": "Document not found."},
+        )
+    if str(getattr(document, "org_id", "")) != str(ctx.org_id):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "CROSS_TENANT_DENIED",
+                "message": "The document does not belong to this organization.",
+            },
+        )
+    await get_container().ocr_worker.execute(document_id=body.document_id, mode=body.mode)
+    return {"executed": True, "document_id": str(body.document_id), "mode": body.mode}

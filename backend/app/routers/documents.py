@@ -150,19 +150,18 @@ async def _release_document_allowance(
         logger.exception("Document allowance release failed: org_id=%s", ctx.org_id)
 
 
-async def _run_ocr_background(document_id):
+async def _run_ocr_background(document_id, *, org_id):
     try:
-        await get_container().ocr_worker.execute(document_id=document_id)
+        await document_allowance_bridge.execute_document_ocr(
+            document_id=document_id, org_id=org_id, mode="intelligence"
+        )
     except Exception:
         logger.exception("Background OCR failed: document_id=%s", document_id)
 
 
-def _schedule_ocr(document_id, mode: str = "intelligence") -> None:
-    task = asyncio.create_task(
-        get_container().ocr_worker.execute(document_id=document_id, mode=mode),
-        name=f"ocr:{mode}:{document_id}",
-    )
-    task.add_done_callback(lambda t: t.exception() if not t.cancelled() else None)
+def _schedule_ocr(document_id, mode: str = "intelligence", *, org_id) -> None:
+    """Dispatch OCR to the trusted worker from this request's caller context."""
+    document_allowance_bridge.schedule_document_ocr(document_id, org_id=org_id, mode=mode)
 
 
 router = APIRouter(
@@ -335,7 +334,7 @@ async def upload_document(
     )
 
     if document.status != DocumentStatus.QUARANTINED:
-        _schedule_ocr(document.id, mode="intake")
+        _schedule_ocr(document.id, mode="intake", org_id=ctx.org_id)
 
     return DocumentMapper.to_response(
         document
@@ -543,7 +542,7 @@ async def upload_documents_batch(
             )
 
             if document.status != DocumentStatus.QUARANTINED:
-                _schedule_ocr(document.id, mode="intake")
+                _schedule_ocr(document.id, mode="intake", org_id=ctx.org_id)
 
             response_document = (
                 DocumentMapper
