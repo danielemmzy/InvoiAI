@@ -15,6 +15,7 @@ import { CURRENCY_NOT_REPORTED, money } from "@/lib/money";
 import { finiteNumber, isRecord } from "@/lib/response-validation";
 import { pendingApprovalSummary, sumAging, validateAgingPayload } from "@/lib/apDashboardData";
 import { buildOverviewCards, type OverviewRead } from "@/lib/v3Overview";
+import { resolveReportRange } from "@/lib/reportsView";
 
 /** The four overview reads as the launchpad model expects them. */
 function asOverviewRead(query: { status: string; data?: unknown }): OverviewRead<unknown> {
@@ -55,18 +56,27 @@ export default function DashboardPage() {
 
 function WorkspaceOverview() {
   const { user } = useAppStore();
-  const summaryQuery = useAPSummary();
-  const exceptionsQuery = useAPExceptionQueue({ limit: 1 });
-  const approvalsQuery = usePendingApprovals();
-  const agingQuery = useAPAging();
-  const documentSummary = useDocumentSummary();
-  const { documents } = useDocuments();
-
   // Overview filters (HOME-01 F1/F2) scope the summary cards only; the live
   // queue lanes keep their own filters. Values flow through the authoritative
   // summary contract (date_from / date_to / currency).
   const [rangeFilter, setRangeFilter] = useState("");
   const [currencyFilter, setCurrencyFilter] = useState("");
+
+  // The range preset resolves against today, so the summary request carries the
+  // exact bounds the user chose instead of an unfiltered read.
+  const rangeBounds = rangeFilter
+    ? resolveReportRange(rangeFilter as "this_month" | "last_30", new Date().toISOString().slice(0, 10))
+    : { from: null, to: null };
+  const summaryQuery = useAPSummary({
+    ...(rangeBounds.from ? { date_from: rangeBounds.from } : {}),
+    ...(rangeBounds.to ? { date_to: rangeBounds.to } : {}),
+    ...(currencyFilter ? { currency: currencyFilter } : {}),
+  });
+  const exceptionsQuery = useAPExceptionQueue({ limit: 1 });
+  const approvalsQuery = usePendingApprovals();
+  const agingQuery = useAPAging();
+  const documentSummary = useDocumentSummary();
+  const { documents } = useDocuments();
 
   const summary = isRecord(summaryQuery.data) ? summaryQuery.data : null;
 
