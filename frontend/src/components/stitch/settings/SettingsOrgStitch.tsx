@@ -35,6 +35,12 @@ import { Icon } from "@/components/stitch/payments/payment-ui";
 import { SectionNotice } from "@/components/stitch/settings/APRulesPanels";
 import SettingsAccessGate from "@/components/stitch/settings/SettingsAccessGate";
 import SettingsSubNav, { SettingsPageHeader } from "@/components/stitch/settings/SettingsSubNav";
+import {
+  SAVE_OUTCOME_MESSAGE,
+  confirmOrganizationSave,
+  saveOutcome,
+  validateOrganizationDraft,
+} from "@/lib/settingsForm";
 import "@/app/stitch-features.css";
 
 const FIELD_LABEL = "text-title-sm font-title-sm text-on-surface";
@@ -146,28 +152,41 @@ export default function SettingsOrgStitch() {
 
   const save = async () => {
     if (!draft) return;
-    if (!draft.name.trim()) {
-      setNameError("A legal entity name is required.");
+    const errors = validateOrganizationDraft(draft);
+    setNameError(errors.name ?? null);
+    if (Object.keys(errors).length > 0) {
+      const first = Object.values(errors)[0];
+      if (first) toast.error(first);
       return;
     }
-    setNameError(null);
     setSaving(true);
     setSaveError(null);
     const forWorkspace = workspaceRef.current;
+    const submitted = draft;
     try {
       await settingsApi.update({
-        organization: { name: draft.name.trim(), country: draft.country },
-        settings: { default_currency: draft.currency, fiscal_year_start_month: draft.fiscalMonth },
+        organization: { name: submitted.name.trim(), country: submitted.country },
+        settings: { default_currency: submitted.currency, fiscal_year_start_month: submitted.fiscalMonth },
       });
       // A response that lands after the workspace changed is not this
       // workspace's answer: drop it instead of clearing or announcing the
       // new workspace's draft.
       if (workspaceRef.current !== forWorkspace) return;
-      setEdits({});
-      await queryClient.invalidateQueries({ queryKey: ["organization-settings"] });
+      // A 2xx only says the request was accepted. Confirm from the stored
+      // record before announcing a save.
+      await queryClient.refetchQueries({ queryKey: ["organization-settings", forWorkspace] });
+      if (workspaceRef.current !== forWorkspace) return;
+      const stored = queryClient.getQueryData(["organization-settings", forWorkspace]);
+      const outcome = saveOutcome(confirmOrganizationSave(submitted, stored));
+      if (outcome === "confirmed") {
+        setEdits({});
+        setSavedAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+        toast.success(SAVE_OUTCOME_MESSAGE.confirmed);
+      } else {
+        setSaveError(SAVE_OUTCOME_MESSAGE[outcome]);
+        toast.error(SAVE_OUTCOME_MESSAGE[outcome]);
+      }
       await queryClient.invalidateQueries({ queryKey: ["ap-summary"] });
-      setSavedAt(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
-      toast.success("Organization settings saved.");
     } catch (error) {
       if (workspaceRef.current === forWorkspace) {
         setSaveError(getErrorMessage(error, "Could not save organization settings."));
