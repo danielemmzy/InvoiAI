@@ -111,10 +111,16 @@ test.describe("Particle 1 — onboarding family", () => {
     await session(page);
     const calls = await mockApi(page, { step: 6 });
     await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
-    const button = page.getByRole("button", { name: /create company/i });
-    await button.click();
-    await button.click({ force: true }).catch(() => undefined);
-    await page.waitForTimeout(400);
+    await expect(page.getByRole("button", { name: /create company/i })).toBeVisible();
+    // Two real DOM clicks in the same task: Playwright's own click waits for the
+    // button to be enabled, which would hide the double-submit we want to prove.
+    await page.evaluate(() => {
+      const button = [...document.querySelectorAll("button")]
+        .find((el) => /create company/i.test(el.textContent ?? ""));
+      button?.click();
+      button?.click();
+    });
+    await page.waitForTimeout(500);
     expect(calls.complete).toBe(1);
   });
 
@@ -156,3 +162,187 @@ test.describe("Particle 1 — onboarding family", () => {
     await expect(page.getByRole("button", { name: /continue/i })).toBeVisible();
   });
 });
+
+/**
+ * Kevin's bounded findings, closed.
+ *
+ * F1 — ONB-06 derived "recovery codes saved" from a verified TOTP factor.
+ *      Verified enrolment says nothing about whether recovery codes were stored,
+ *      and `GET /auth/mfa/factors` carries no acknowledgement to prove it.
+ * F2 — the final submit was validated only by whichever step was open, trusted
+ *      React state as a lock, and claimed "your answers are saved" even when the
+ *      draft write had failed or the completion answer was lost.
+ */
+test.describe("Particle 1 — ONB-06 MFA and recovery authority", () => {
+  test("an enrolled authenticator never claims recovery codes are saved", async ({ page }) => {
+    await session(page);
+    await page.route("**/api/bff/workspaces", (r) =>
+      r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+    await page.route("**/api/bff/onboarding/draft", (r) =>
+      r.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({ step: 5, completed: false, data: DRAFT }),
+      }));
+    await page.route("**/api/bff/auth/mfa/factors", (r) =>
+      r.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({
+          factors: [{ id: "f1", status: "verified", type: "totp" }],
+          aal: "aal2", step_up_fresh: false,
+        }),
+      }));
+
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    await expect(page.locator('[data-anchor="authenticator-status"]')).toHaveText("Enrolled");
+    // The contract has no recovery acknowledgement: the row must stay honest.
+    await expect(page.locator('[data-anchor="recovery-status"]')).toHaveText("Unconfirmed");
+    await expect(page.getByText(/^Saved$/)).toHaveCount(0);
+  });
+
+  test("a failed factor read settles on a failure with a retry, not endless Checking", async ({ page }) => {
+    await session(page);
+    let calls = 0;
+    await page.route("**/api/bff/workspaces", (r) =>
+      r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+    await page.route("**/api/bff/onboarding/draft", (r) =>
+      r.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({ step: 5, completed: false, data: DRAFT }),
+      }));
+    await page.route("**/api/bff/auth/mfa/factors", (r) => {
+      calls += 1;
+      return calls === 1
+        ? r.fulfill({ status: 500, contentType: "application/json", body: "{}" })
+        : r.fulfill({
+            status: 200, contentType: "application/json",
+            body: JSON.stringify({ factors: [], aal: "aal1", step_up_fresh: false }),
+          });
+    });
+
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    await expect(page.locator('[data-anchor="authenticator-status"]')).toHaveText("Couldn't check");
+    await expect(page.getByText(/not a confirmation that two-step verification is off/i)).toBeVisible();
+
+    await page.getByRole("button", { name: /check again/i }).click();
+    await expect(page.locator('[data-anchor="authenticator-status"]')).toHaveText("Not enrolled");
+  });
+
+  test("a factor answer that lands after the step was left changes nothing", async ({ page }) => {
+    await session(page);
+    await page.route("**/api/bff/workspaces", (r) =>
+      r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+    await page.route("**/api/bff/onboarding/draft", (r) =>
+      r.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({ step: 5, completed: false, data: DRAFT }),
+      }));
+    await page.route("**/api/bff/auth/mfa/factors", async (r) => {
+      // Answer late, so the step is already unmounted when it arrives.
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      await r.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify({
+          factors: [{ id: "f1", status: "verified", type: "totp" }],
+          aal: "aal2", step_up_fresh: false,
+        }),
+      });
+    });
+
+    await page.goto("/onboarding?create=1", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('[data-anchor="authenticator-status"]')).toHaveText("Checking…");
+    await page.getByRole("button", { name: /back/i }).click();
+    await page.waitForTimeout(1200);
+    // Step 4 is showing and no stale state leaked into it.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADINGS[3]);
+    await expect(page.getByText("Enrolled")).toHaveCount(0);
+  });
+});
+
+test.describe("Particle 1 — onboarding completion safety", () => {
+  async function setup(page: Page, opts: {
+    draftFails?: boolean; completeStatus?: number; completeAbort?: boolean; workspaces?: unknown[];
+  } = {}) {
+    const calls = { complete: 0, draftPut: 0 };
+    await session(page);
+    await page.route("**/api/bff/workspaces", (r) =>
+      r.fulfill({
+        status: 200, contentType: "application/json",
+        body: JSON.stringify(opts.workspaces ?? []),
+      }));
+    await page.route("**/api/bff/onboarding/draft", (r) => {
+      if (r.request().method() === "GET") {
+        return r.fulfill({
+          status: 200, contentType: "application/json",
+          body: JSON.stringify({ step: 6, completed: false, data: DRAFT }),
+        });
+      }
+      calls.draftPut += 1;
+      return opts.draftFails
+        ? r.fulfill({ status: 500, contentType: "application/json", body: "{}" })
+        : r.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+    });
+    await page.route("**/api/bff/onboarding/complete", (r) => {
+      calls.complete += 1;
+      if (opts.completeAbort) return r.abort("failed");
+      return r.fulfill({
+        status: opts.completeStatus ?? 200, contentType: "application/json",
+        body: JSON.stringify({ workspace: { id: "w1", name: "Cedarline", type: "business" } }),
+      });
+    });
+    return calls;
+  }
+
+  test("a rapid double submit posts Create company exactly once", async ({ page }) => {
+    const calls = await setup(page);
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    await expect(page.getByRole("button", { name: /create company/i })).toBeVisible();
+    await page.evaluate(() => {
+      const button = [...document.querySelectorAll("button")]
+        .find((el) => /create company/i.test(el.textContent ?? ""));
+      button?.click();
+      button?.click();
+    });
+    await page.waitForTimeout(500);
+    expect(calls.complete).toBe(1);
+  });
+
+  test("a draft-save failure never claims the answers were saved", async ({ page }) => {
+    await setup(page, { draftFails: true, completeStatus: 422 });
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /create company/i }).click();
+    const banner = page.locator(".sfa-banner");
+    await expect(banner).toContainText(/could not be saved either/i);
+    await expect(banner).not.toContainText(/answers are saved/i);
+  });
+
+  test("a lost completion response reconciles instead of re-posting", async ({ page }) => {
+    const calls = await setup(page, { completeAbort: true, workspaces: [] });
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /create company/i }).click();
+    await expect(page.locator(".sfa-banner")).toContainText(/couldn't confirm whether your company was created/i);
+    expect(calls.complete).toBe(1);
+    // The action becomes a re-check, never a second create.
+    await expect(page.getByRole("button", { name: /check again/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /create company/i })).toHaveCount(0);
+  });
+
+  test("a lost response followed by an existing company lands on the dashboard", async ({ page }) => {
+    const calls = await setup(page, {
+      completeAbort: true,
+      // A complete WorkspaceSummary — a partial object makes the shared shell
+      // throw, which would hide the button for the wrong reason.
+      workspaces: [{
+        id: "w1", name: "Cedarline", slug: "cedarline", type: "business",
+        role: "owner", plan: "starter", currency: "GBP", created_at: "2026-12-24T00:00:00Z",
+      }],
+    });
+    await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
+    // The debounced autosave briefly disables the action; wait for it to settle.
+    const create = page.getByRole("button", { name: /create company/i });
+    await expect(create).toBeEnabled({ timeout: 10_000 });
+    await create.click();
+    await page.waitForURL(/\/dashboard/, { timeout: 15_000 });
+    expect(calls.complete).toBe(1);
+  });
+});
+

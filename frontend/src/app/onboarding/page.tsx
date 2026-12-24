@@ -20,7 +20,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { authApi } from "@/api/auth";
-import { onboardingApi, type OnboardingData } from "@/api/workspaces";
+import { onboardingApi, workspacesApi, type OnboardingData } from "@/api/workspaces";
 import { countUniqueInviteSeats } from "@/lib/invitePreview";
 import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { useAppStore } from "@/store/useAppStore";
@@ -122,8 +122,12 @@ export default function WorkspacePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [inviteText, setInviteText] = useState("");
-  const [authenticator, setAuthenticator] = useState<"undetermined" | "enrolled" | "none">("undetermined");
-  const [recoverySaved, setRecoverySaved] = useState(false);
+  const [mfaRead, setMfaRead] = useState<"idle" | "loading" | "ok" | "failed">("idle");
+  const [authenticator, setAuthenticator] = useState<"enrolled" | "none" | "unknown">("unknown");
+  const [mfaAttempt, setMfaAttempt] = useState(0);
+  // Synchronous submission fence — React state is not a lock.
+  const completionInFlight = useRef(false);
+  const [completionUnresolved, setCompletionUnresolved] = useState(false);
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
 
   const persistDraft = useCallback((targetStep: number, answers: OnboardingData) => {
@@ -162,62 +166,162 @@ export default function WorkspacePage() {
     if (!workspacesLoading && workspaces?.length && !requested) window.location.replace("/dashboard");
   }, [workspacesLoading, workspaces]);
 
-  // ONB-06 reads the real authenticator state; nothing is assumed.
+  // ONB-06 reads the real authenticator state. Enrolment is taken only from this
+  // answer, and a failed read settles on a retryable failure — never an endless
+  // "Checking…". `GET /auth/mfa/factors` carries no recovery-code acknowledgement,
+  // so the recovery row states what is known (unconfirmed) rather than claiming
+  // that codes were saved just because a TOTP factor is verified.
   useEffect(() => {
     if (step !== 5) return;
     let active = true;
+    setMfaRead("loading");
     authApi.mfaFactors()
       .then((result) => {
         if (!active) return;
         const verified = result.factors.some((factor) => factor.status === "verified" && factor.type === "totp");
         setAuthenticator(verified ? "enrolled" : "none");
-        setRecoverySaved(verified);
+        setMfaRead("ok");
       })
-      .catch(() => { if (active) setAuthenticator("undetermined"); });
+      .catch(() => { if (active) { setAuthenticator("unknown"); setMfaRead("failed"); } });
     return () => { active = false; };
-  }, [step]);
+  }, [step, mfaAttempt]);
 
   function update<K extends keyof OnboardingData>(key: K, value: OnboardingData[K]) {
     setData((current) => ({ ...current, [key]: value }));
     setError("");
   }
 
+  const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+  function emailProblem(answers: OnboardingData) {
+    if (answers.invite_emails.length > 10 || answers.invite_emails.some((email) => !EMAIL.test(email))) {
+      return "Check teammate email addresses (up to 10).";
+    }
+    if (answers.approver_email && !EMAIL.test(answers.approver_email)) return "Enter a valid approver email address.";
+    return "";
+  }
+
   function validStep() {
     if (step === 1 && (data.name.trim().length < 2 || !data.country || !data.currency)) return "Enter your company name, country, and currency.";
     if (step === 1 && !data.business_type) return "Choose a company type.";
     if (step === 1 && !data.industry) return "Choose an industry.";
-    if (step === 4) {
-      const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-      if (data.invite_emails.length > 10 || data.invite_emails.some((email) => !emailPattern.test(email))) return "Check teammate email addresses (up to 10).";
-      if (data.approver_email && !emailPattern.test(data.approver_email)) return "Enter a valid approver email address.";
-    }
+    if (step === 4) return emailProblem(data);
     return "";
   }
 
+  /**
+   * The whole payload is checked before anything is sent, against the field set
+   * `OnboardingComplete` actually requires. Previously the final submit was only
+   * validated by whichever step happened to be open, so an incomplete answer set
+   * could reach the server.
+   */
+  function validateAll(answers: OnboardingData) {
+    const name = answers.name.trim();
+    if (name.length < 2 || name.length > 120) return "Enter your company name (2–120 characters).";
+    if (!/^[A-Z]{2}$/.test(answers.country)) return "Choose a country.";
+    if (!/^[A-Z]{3}$/.test(answers.currency)) return "Choose a base currency.";
+    if (!BUSINESS_TYPES.some(([value]) => value === answers.business_type)) return "Choose a company type.";
+    if (!INDUSTRIES.some(([value]) => value === answers.industry)) return "Choose an industry.";
+    if (!SIZE_CHOICES.some((choice) => choice.value === answers.company_size)) return "Choose your team size.";
+    if (!VOLUMES.some(([value]) => value === answers.monthly_invoice_volume)) return "Choose your monthly supplier-bill volume.";
+    if (!ACCOUNTING.some(([value]) => value === answers.accounting_software)) return "Choose your accounting software.";
+    return emailProblem(answers);
+  }
+
   async function next() {
+    if (saving || submitting || completionInFlight.current) return;
     const message = validStep();
     if (message) { setError(message); return; }
     const nextStep = Math.min(TOTAL_STEPS, step + 1);
+    const snapshot: OnboardingData = { ...data, invite_emails: [...data.invite_emails] };
     setSaving(true);
-    try { await persistDraft(nextStep, data); setStep(nextStep); setError(""); }
+    try { await persistDraft(nextStep, snapshot); setStep(nextStep); setError(""); }
     catch { setError("We couldn't save this step. Please try again."); }
     finally { setSaving(false); }
   }
 
-  async function finish() {
-    const message = validStep();
-    if (message) { setError(message); setStep(1); return; }
-    setSubmitting(true); setError("");
+  /**
+   * Reconciles an ambiguous completion against the authoritative company list.
+   * Returns the created company when the server really did create one, or null
+   * when the outcome is still unknown.
+   */
+  async function reconcileCompletion() {
     try {
-      await persistDraft(TOTAL_STEPS, data);
-      const workspace = await onboardingApi.complete(data);
-      queryClient.clear();
-      setActiveWorkspace(workspace);
-      router.replace("/dashboard");
+      const list = await workspacesApi.list();
+      return list.length > 0 ? list[0] : null;
     } catch {
-      setError("Workspace setup couldn't be completed. Your answers are saved; try again.");
+      return null;
+    }
+  }
+
+  function landOn(workspace: Awaited<ReturnType<typeof onboardingApi.complete>>) {
+    queryClient.clear();
+    setActiveWorkspace(workspace);
+    router.replace("/dashboard");
+  }
+
+  async function finish() {
+    // A synchronous fence: React state updates are not a lock, so a rapid
+    // second click would otherwise post a second company.
+    if (completionInFlight.current) return;
+    const message = validateAll(data);
+    if (message) { setError(message); return; }
+
+    completionInFlight.current = true;
+    setSubmitting(true);
+    setError("");
+    setCompletionUnresolved(false);
+
+    // Immutable snapshot — the payload cannot shift while the request is in flight.
+    const payload: OnboardingData = { ...data, invite_emails: [...data.invite_emails] };
+
+    let draftSaved = true;
+    try { await persistDraft(TOTAL_STEPS, payload); }
+    catch { draftSaved = false; }
+
+    try {
+      const workspace = await onboardingApi.complete(payload);
+      landOn(workspace);
+      return;
+    } catch (err) {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      // A settled 4xx refusal (other than a timeout) means nothing was created.
+      const definitive = status !== undefined && status >= 400 && status < 500 && status !== 408;
+
+      if (!definitive) {
+        // The company may already exist. Never re-post blindly — reconcile.
+        const reconciled = await reconcileCompletion();
+        if (reconciled) { landOn(reconciled); return; }
+        setCompletionUnresolved(true);
+        setError(
+          "We couldn't confirm whether your company was created. Check again before trying to create it — "
+          + "creating it twice would make a duplicate.",
+        );
+        return;
+      }
+
+      setError(
+        draftSaved
+          ? "Workspace setup was refused. Your answers are saved, so you can correct them and try again."
+          : "Workspace setup was refused, and your answers could not be saved either. Check your connection and try again.",
+      );
+    } finally {
+      completionInFlight.current = false;
       setSubmitting(false);
     }
+  }
+
+  /** Re-checks an unresolved completion instead of submitting it again. */
+  async function recheckCompletion() {
+    if (completionInFlight.current) return;
+    completionInFlight.current = true;
+    setSubmitting(true);
+    const reconciled = await reconcileCompletion();
+    completionInFlight.current = false;
+    setSubmitting(false);
+    if (reconciled) { landOn(reconciled); return; }
+    setError("Still no company on this account. You can try creating it again.");
+    setCompletionUnresolved(false);
   }
 
   const shell = (body: React.ReactNode) => (
@@ -376,19 +480,37 @@ export default function WorkspacePage() {
         <div className="sfa-form">
           <div className={styles.statusRow}>
             <strong>Authenticator status</strong>
-            <span className={styles.statusValue}>
-              {authenticator === "enrolled" ? "Enrolled" : authenticator === "none" ? "Not enrolled" : "Checking…"}
+            <span className={styles.statusValue} data-anchor="authenticator-status">
+              {mfaRead === "ok"
+                ? (authenticator === "enrolled" ? "Enrolled" : "Not enrolled")
+                : mfaRead === "failed"
+                  ? "Couldn't check"
+                  : "Checking…"}
             </span>
           </div>
           <div className={styles.statusRow}>
             <strong>Recovery status</strong>
-            <span className={styles.statusValue}>{recoverySaved ? "Saved" : "Not saved"}</span>
+            <span className={styles.statusValue} data-anchor="recovery-status">
+              Unconfirmed
+            </span>
           </div>
+          {mfaRead === "failed" ? (
+            <p className="sfa-field-error" role="alert">
+              We couldn&apos;t read your security settings. This is not a confirmation that two-step verification is off.
+            </p>
+          ) : null}
           <a className="sfa-submit" href="/mfa?mode=enroll" style={{ textDecoration: "none" }}>
-            Set up authenticator
+            {mfaRead === "ok" && authenticator === "enrolled" ? "Manage authenticator" : "Set up authenticator"}
           </a>
+          {mfaRead === "failed" ? (
+            <button type="button" className={styles.quiet} onClick={() => setMfaAttempt((n) => n + 1)}>
+              Check again
+            </button>
+          ) : null}
           <p className="sfa-field-hint">
-            Two-step verification protects financial actions. You can also set this up later from your security settings.
+            Two-step verification protects financial actions. Recovery codes are shown once when you set up an
+            authenticator, and InvoiAI does not record whether you have stored them — so this screen reports them as
+            unconfirmed. You can re-issue them from your security settings.
           </p>
         </div>
       )}
@@ -427,9 +549,13 @@ export default function WorkspacePage() {
           ? <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={next} disabled={saving || submitting}>
               {saving ? <Loader2 size={16} className={styles.spin} /> : null} Continue <ArrowRight size={16} />
             </button>
-          : <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={finish} disabled={submitting || saving}>
-              {submitting ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Create company
-            </button>}
+          : completionUnresolved
+            ? <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={recheckCompletion} disabled={submitting}>
+                {submitting ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Check again
+              </button>
+            : <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={finish} disabled={submitting || saving}>
+                {submitting ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Create company
+              </button>}
       </footer>
       <p className={styles.saved}>{saving ? "Saving…" : "Your progress saves automatically"}</p>
     </>,
