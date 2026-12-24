@@ -1,7 +1,11 @@
 # V3 handoff — FreePi 2 to FreePi 1 (sole final frontend integrator)
 
-Final implementation SHA `fc8f97a3a4b374deb2e88daf2d799aee4c2a41a4`, published on
-`origin/feat/v3-frontend-workflows`. Do not merge into FreePi 1's worktree or main.
+Final implementation SHA `fc8f97a3a4b374deb2e88daf2d799aee4c2a41a4`; Batch V3-3
+support successor `34bf98a`, published on `origin/feat/v3-frontend-workflows`.
+
+Removed in `34bf98a`: the orphaned preview `ReconciliationCasesView` component,
+its CSS module and `useReconciliationCases` hook. The canonical screens are the
+only reconciliation UI now; nothing in the app imports the preview view. Do not merge into FreePi 1's worktree or main.
 
 ## Route inventory owned by FreePi 2
 
