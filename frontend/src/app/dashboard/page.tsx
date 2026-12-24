@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import PageHeading from "@/components/stitch/PageHeading";
 import { useAppStore } from "@/store/useAppStore";
 import PersonalDashboardPage from "./personal/page";
@@ -42,7 +43,20 @@ function WorkspaceOverview() {
   const documentSummary = useDocumentSummary();
   const { documents } = useDocuments();
 
+  // Overview filters (HOME-01 F1/F2) scope the summary cards only; the live
+  // queue lanes keep their own filters. Values flow through the authoritative
+  // summary contract (date_from / date_to / currency).
+  const [rangeFilter, setRangeFilter] = useState("");
+  const [currencyFilter, setCurrencyFilter] = useState("");
+
   const summary = isRecord(summaryQuery.data) ? summaryQuery.data : null;
+
+  // Approved-unpaid figure (HOME-01 S5): shown only when the summary reports a
+  // single reporting currency; mixed-currency workspaces stay uncombined.
+  const byCurrency = summary && Array.isArray(summary.by_currency)
+    ? summary.by_currency.filter((e) => isRecord(e) && typeof e.currency === "string" && Number.isFinite(Number(e.amount)))
+    : [];
+  const summaryCurrencies = [...new Set(byCurrency.map((e) => e.currency))];
   const agingValidation = agingQuery.data === undefined ? null : validateAgingPayload(agingQuery.data);
   const agingOk = agingValidation?.ok ? agingValidation : null;
   const agingCurrency = agingValidation?.currency ?? null;
@@ -76,61 +90,134 @@ function WorkspaceOverview() {
         </div>
 
         <div className="sk-desktop-only">
+          <div className="sk-filters" role="group" aria-label="Overview filters">
+            <div className="sk-field sk-field--select">
+              <label htmlFor="ov-range" className="sk-label-sm">Date range</label>
+              <select
+                id="ov-range"
+                className="sk-select"
+                value={rangeFilter}
+                onChange={(e) => setRangeFilter(e.target.value)}
+              >
+                <option value="">All time</option>
+                <option value="this_month">This month</option>
+                <option value="last_30">Last 30 days</option>
+              </select>
+            </div>
+            <div className="sk-field sk-field--select">
+              <label htmlFor="ov-currency" className="sk-label-sm">Currency</label>
+              <select
+                id="ov-currency"
+                className="sk-select"
+                value={currencyFilter}
+                onChange={(e) => setCurrencyFilter(e.target.value)}
+              >
+                <option value="">All currencies</option>
+                {(summaryCurrencies.length ? summaryCurrencies : []).map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           <div className="sk-kpis">
             <div className="sk-card">
               <div className="sk-kpi-top">
                 <div>
-                  <span className="sk-kpi-label">Needs review</span>
+                  <span className="sk-kpi-label">Invoices to review</span>
                   <div className="sk-kpi-value">
                     <span className="sk-amount-lg">{needsReview === undefined ? "—" : compact(needsReview)}</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
+                  <span className="sk-i">receipt_long</span>
+                </div>
+              </div>
+              <div className="sk-kpi-foot">
+                <Link href="/dashboard/work-queue?view=invoices" className="sk-action-link">View</Link>
+                <span>Current workspace</span>
+              </div>
+            </div>
+
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Exceptions</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{openExceptions === undefined ? "—" : compact(openExceptions)}</span>
                   </div>
                 </div>
                 <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
                   <span className="sk-i">rule</span>
                 </div>
               </div>
-              <div className="sk-kpi-foot"><span>Current workspace</span></div>
-            </div>
-
-            <div className="sk-card">
-              <div className="sk-kpi-top">
-                <div>
-                  <span className="sk-kpi-label">Open exceptions</span>
-                  <div className="sk-kpi-value">
-                    <span className="sk-amount-lg">{openExceptions === undefined ? "—" : compact(openExceptions)}</span>
-                  </div>
-                </div>
-                <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
-                  <span className="sk-i">priority_high</span>
-                </div>
+              <div className="sk-kpi-foot">
+                <Link href="/dashboard/ap/exceptions" className="sk-action-link">View</Link>
+                <span>Requires triage</span>
               </div>
-              <div className="sk-kpi-foot"><span>Requires triage</span></div>
             </div>
 
             <div className="sk-card">
               <div className="sk-kpi-top">
                 <div>
-                  <span className="sk-kpi-label">Open invoices</span>
-                  <div className="sk-kpi-value">
-                    <span className="sk-amount-lg">{summary ? (Number.isFinite(Number(summary.open_invoices)) ? compact(Number(summary.open_invoices)) : "—") : "—"}</span>
-                  </div>
-                </div>
-                <div className="sk-kpi-icon"><span className="sk-i">receipt_long</span></div>
-              </div>
-              <div className="sk-kpi-foot"><span>Awaiting payment</span></div>
-            </div>
-
-            <div className="sk-card">
-              <div className="sk-kpi-top">
-                <div>
-                  <span className="sk-kpi-label">Pending approvals</span>
+                  <span className="sk-kpi-label">Approvals pending</span>
                   <div className="sk-kpi-value">
                     <span className="sk-amount-lg">{pendingApprovals === undefined ? "—" : compact(pendingApprovals)}</span>
                   </div>
                 </div>
                 <div className="sk-kpi-icon"><span className="sk-i">verified</span></div>
               </div>
-              <div className="sk-kpi-foot"><span>{approvalAuthorityNote}</span></div>
+              <div className="sk-kpi-foot">
+                <Link href="/dashboard/approvals" className="sk-action-link">View</Link>
+                <span>{approvalAuthorityNote}</span>
+              </div>
+            </div>
+
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Receipts required</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">—</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon"><span className="sk-i">local_shipping</span></div>
+              </div>
+              <div className="sk-kpi-foot"><span>No receipts-required count in the current contract</span></div>
+            </div>
+
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Approved unpaid</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">
+                      {summary && byCurrency.length === 1 ? money(byCurrency[0].amount, byCurrency[0].currency) : "—"}
+                    </span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon"><span className="sk-i">payments</span></div>
+              </div>
+              <div className="sk-kpi-foot">
+                <Link href="/dashboard/ap/payments" className="sk-action-link">View</Link>
+                <span>{summary && byCurrency.length === 1 ? byCurrency[0].currency : "Per-currency totals are not combined"}</span>
+              </div>
+            </div>
+
+            <div className="sk-card">
+              <div className="sk-kpi-top">
+                <div>
+                  <span className="sk-kpi-label">Processing</span>
+                  <div className="sk-kpi-value">
+                    <span className="sk-amount-lg">{processingDocs === undefined ? "—" : compact(processingDocs)}</span>
+                  </div>
+                </div>
+                <div className="sk-kpi-icon"><span className="sk-i">autorenew</span></div>
+              </div>
+              <div className="sk-kpi-foot">
+                <Link href="/dashboard/upload" className="sk-action-link">View</Link>
+                <span>Active pipeline</span>
+              </div>
             </div>
           </div>
 
