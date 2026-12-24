@@ -65,13 +65,35 @@ push or visibility change was performed — Product Owner decision outstanding.
 - **Corrected build-identity text** in `V3_HANDOFF.md`; the old BUILD_ID is no
   longer quoted as evidence for later source.
 
+## Batch V3-3 rehearsal (local, not published)
+
+| Item | Value |
+| --- | --- |
+| Rehearsal branch | `rehearsal/v3-3-integration` (local only) |
+| Rehearsal commit | `1fbd112` |
+| Merged successors | FreePi 3 `4900955e…`, FreePi 2 `1d7af8e1…` |
+| Union test files / result | 58 files, **492/492** passing |
+| Type-check / lint | tsc 0, eslint 0 errors / 45 warnings |
+| Build | exit 0 — `fibSCXHbJjLOcxdVV5MHG` |
+| Authenticated run | **executable** against the contained synthetic staging (loopback, tenant A/B) |
+| Detail | `V3_REHEARSAL_REPORT.md` |
+
+The D5 lane is no longer blocked on authentication: the synthetic tenant sign-in
+through the real BFF with TOTP succeed ed (`POST /auth/login` 200 →
+`/auth/mfa/challenge` 200 → `/auth/mfa/verify` 200 → `/dashboard`, heading
+"Workspace overview"). 20 desktop and 4 mobile captures were taken; mobile has
+no horizontal overflow on the four critical screens.
+
+Remaining for the reconciliation family: the preview API process is the 22
+December build and does not have the read contract v1 route (`e94c802`). That is
+a process restart on a newer backend build, not a source change.
+
 ## Genuine remaining dependencies
 
 - **Confidentiality**: repository visibility decision and history-cleanup authorization (Product Owner).
-- **D5 mounted authenticated acceptance**: every authenticated screen capture and journey needs a
-  staging session; the production build is verified and served, routes return 307 → `/login`
-  without a session. The full lane, its steps and its exact missing prerequisite are written in
-  `V3_INTEGRATION_PLAN.md` §7. No authentication or MFA control was weakened.
+- **D5 mounted authenticated acceptance**: the lane is now executable locally (see the
+  rehearsal section above). Still owed: the board-by-board visual comparison and the journeys
+  that need a backend at or after `e94c802`.
 - **Visual comparison**: the captures taken here are of the public auth surface only; an image
   review of the authenticated V3 boards is still outstanding.
 - D1 receipt atomicity — HOLD, financial.

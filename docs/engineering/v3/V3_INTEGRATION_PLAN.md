@@ -106,7 +106,17 @@ authenticated identity in the non-production environment.
 | 13 | Authentication and company-switching handoff | FreePi 3 → FreePi 1 | onboarding completes into `/dashboard` with the new company active |
 | 14 | Mobile navigation and critical interactions | FreePi 1 | 390 and 320 widths, no overflow, keyboard reachable |
 
-## 7. Authenticated acceptance lane — exact missing prerequisite
+## 7. Authenticated acceptance lane — status after the rehearsal
+
+The lane was executed on the rehearsal branch: the contained synthetic staging
+on this host (loopback, synthetic tenants A/B) signs in through the real BFF
+with a generated TOTP and lands on `/dashboard`. See `V3_REHEARSAL_REPORT.md`.
+
+Remaining operational prerequisite: the preview API process must run a backend
+build at or after `e94c802` for the reconciliation read-contract routes; the
+current process is the 22 December build.
+
+### Original statement (kept for the record)
 
 The lane exists and is executable; only the session is missing.
 

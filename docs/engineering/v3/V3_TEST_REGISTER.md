@@ -57,3 +57,13 @@ The 10-test `paymentSubmit.test.ts` suite was superseded by the 20-test
 `paymentRecovery.test.ts`; every case it covered is covered there against the
 durable ledger (with the deliberate change that an absent key no longer clears an
 unresolved attempt).
+
+## Rehearsal (Batch V3-3, local branch `rehearsal/v3-3-integration` @ `1fbd112`)
+
+- 58 test files in the union list, none missing on disk
+- `npm test` — **492/492**
+- `npx tsc --noEmit` — 0 errors
+- `npx eslint .` — 0 errors / 45 warnings
+- `npm run build` — exit 0, BUILD_ID `fibSCXHbJjLOcxdVV5MHG`
+- authenticated tour against the contained synthetic staging: 15 routes captured at
+  1440×900, 4 at 390×844, no horizontal overflow on the mobile screens
