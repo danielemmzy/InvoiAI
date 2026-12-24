@@ -1,7 +1,7 @@
 # V3 exclusive ownership
 
 Writer: Freebuff, takeover session 2026-12-24 (took over from Hermes after provider failure).
-State: ACTIVE during final publication — Freebuff implemented and verified the read-only canonical MVP; final release checkpoint is recorded in the shared lock and a follow-up docs checkpoint after commit/push. Hermes left the cooperative lock ACTIVE at 19:53 CET without a release. `/proc/*/cwd` enumeration found no Hermes, pytest, worker or other process using the backend worktree beyond this session and its parent shell. Takeover receipt: `/home/developer/invoiai-v3-handoff/evidence/freebuff-v3-takeover-20261224.md`. The cooperative marker `/home/developer/invoiai-v3-handoff/evidence/v3-backend-owner.lock` was replaced after recording that evidence.
+State: RELEASED — Freebuff implemented and verified the read-only canonical MVP, published commit `35acda5a2c946e6874fd00a6d4518375654180ba` to `origin/feat/v3-supplier-reconciliation`, and recorded this docs release checkpoint. The cooperative marker `/home/developer/invoiai-v3-handoff/evidence/v3-backend-owner.lock` is switched to RELEASED. No further source edits after this checkpoint. Hermes left the cooperative lock ACTIVE at 19:53 CET without a release. `/proc/*/cwd` enumeration found no Hermes, pytest, worker or other process using the backend worktree beyond this session and its parent shell. Takeover receipt: `/home/developer/invoiai-v3-handoff/evidence/freebuff-v3-takeover-20261224.md`. The cooperative marker `/home/developer/invoiai-v3-handoff/evidence/v3-backend-owner.lock` was replaced after recording that evidence.
 Worktree: /home/developer/invoiai-v3-backend
 Branch: feat/v3-supplier-reconciliation
 Baseline: be57016018faab8b47f8b088525e8de148a4311e.
