@@ -12,7 +12,25 @@ import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
 // unreported currency is labelled, never guessed as USD.
 import { CURRENCY_NOT_REPORTED, money } from "@/lib/money";
 import { finiteNumber, isRecord } from "@/lib/response-validation";
-import { pendingApprovalSummary, reportedCurrency, sumAging, validateAgingPayload } from "@/lib/apDashboardData";
+import { pendingApprovalSummary, sumAging, validateAgingPayload } from "@/lib/apDashboardData";
+import { buildOverviewCards, type OverviewRead } from "@/lib/v3Overview";
+
+/** The four overview reads as the launchpad model expects them. */
+function asOverviewRead(query: { status: string; data?: unknown }): OverviewRead<unknown> {
+  if (query.status === "pending" || query.status === "loading") return { status: "loading" };
+  if (query.status === "error") return { status: "error" };
+  return { status: "ready", value: query.data };
+}
+
+/** One icon per HOME-01 card so the card order stays data-driven. */
+const OVERVIEW_CARD_ICON: Record<string, { icon: string; tone?: string }> = {
+  invoices_to_review: { icon: "receipt_long", tone: "warning" },
+  exceptions: { icon: "rule", tone: "warning" },
+  approvals_pending: { icon: "verified" },
+  receipts_required: { icon: "local_shipping" },
+  approved_unpaid: { icon: "payments" },
+  processing: { icon: "autorenew" },
+};
 
 /**
  * Workspace overview — Kevin's Consistent Customer Desktop p17.
@@ -76,6 +94,14 @@ function WorkspaceOverview() {
     { label: "31–60 days", amount: sumAging(agingOk?.map ?? null, ["31_60"]) },
     { label: "61+ days", amount: sumAging(agingOk?.map ?? null, ["61_90", "90_plus"]) },
   ];
+  // HOME-01 six-card launchpad. The model owns the card order, the states and
+  // the per-currency rule; the markup only renders what it returns.
+  const overviewCards = buildOverviewCards({
+    summary: asOverviewRead(summaryQuery),
+    exceptions: asOverviewRead(exceptionsQuery),
+    approvals: asOverviewRead(approvalsQuery),
+    documentSummary: asOverviewRead(documentSummary),
+  });
   const usage = user?.usage;
   const usageLimit = finiteNumber(usage?.limit);
   const usageUsed = finiteNumber(usage?.used);
@@ -121,104 +147,38 @@ function WorkspaceOverview() {
           </div>
 
           <div className="sk-kpis">
-            <div className="sk-card">
-              <div className="sk-kpi-top">
-                <div>
-                  <span className="sk-kpi-label">Invoices to review</span>
-                  <div className="sk-kpi-value">
-                    <span className="sk-amount-lg">{needsReview === undefined ? "—" : compact(needsReview)}</span>
+            {overviewCards.map((card) => {
+              const visual = OVERVIEW_CARD_ICON[card.id] ?? { icon: "insights" };
+              const figure = card.amount ?? (card.count === null ? "—" : compact(card.count));
+              return (
+                <div className="sk-card" key={card.id} data-card={card.id} data-state={card.state}>
+                  <div className="sk-kpi-top">
+                    <div>
+                      <span className="sk-kpi-label">{card.label}</span>
+                      <div className="sk-kpi-value">
+                        <span className="sk-amount-lg">{figure}</span>
+                      </div>
+                    </div>
+                    <div
+                      className="sk-kpi-icon"
+                      style={
+                        visual.tone === "warning"
+                          ? { background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }
+                          : undefined
+                      }
+                    >
+                      <span className="sk-i">{visual.icon}</span>
+                    </div>
+                  </div>
+                  <div className="sk-kpi-foot">
+                    {card.href ? (
+                      <Link href={card.href} className="sk-action-link">View</Link>
+                    ) : null}
+                    <span>{card.note}</span>
                   </div>
                 </div>
-                <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
-                  <span className="sk-i">receipt_long</span>
-                </div>
-              </div>
-              <div className="sk-kpi-foot">
-                <Link href="/dashboard/work-queue?view=invoices" className="sk-action-link">View</Link>
-                <span>Current workspace</span>
-              </div>
-            </div>
-
-            <div className="sk-card">
-              <div className="sk-kpi-top">
-                <div>
-                  <span className="sk-kpi-label">Exceptions</span>
-                  <div className="sk-kpi-value">
-                    <span className="sk-amount-lg">{openExceptions === undefined ? "—" : compact(openExceptions)}</span>
-                  </div>
-                </div>
-                <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
-                  <span className="sk-i">rule</span>
-                </div>
-              </div>
-              <div className="sk-kpi-foot">
-                <Link href="/dashboard/ap/exceptions" className="sk-action-link">View</Link>
-                <span>Requires triage</span>
-              </div>
-            </div>
-
-            <div className="sk-card">
-              <div className="sk-kpi-top">
-                <div>
-                  <span className="sk-kpi-label">Approvals pending</span>
-                  <div className="sk-kpi-value">
-                    <span className="sk-amount-lg">{pendingApprovals === undefined ? "—" : compact(pendingApprovals)}</span>
-                  </div>
-                </div>
-                <div className="sk-kpi-icon"><span className="sk-i">verified</span></div>
-              </div>
-              <div className="sk-kpi-foot">
-                <Link href="/dashboard/approvals" className="sk-action-link">View</Link>
-                <span>{approvalAuthorityNote}</span>
-              </div>
-            </div>
-
-            <div className="sk-card">
-              <div className="sk-kpi-top">
-                <div>
-                  <span className="sk-kpi-label">Receipts required</span>
-                  <div className="sk-kpi-value">
-                    <span className="sk-amount-lg">—</span>
-                  </div>
-                </div>
-                <div className="sk-kpi-icon"><span className="sk-i">local_shipping</span></div>
-              </div>
-              <div className="sk-kpi-foot"><span>No receipts-required count in the current contract</span></div>
-            </div>
-
-            <div className="sk-card">
-              <div className="sk-kpi-top">
-                <div>
-                  <span className="sk-kpi-label">Approved unpaid</span>
-                  <div className="sk-kpi-value">
-                    <span className="sk-amount-lg">
-                      {summary && byCurrency.length === 1 ? money(byCurrency[0].amount, byCurrency[0].currency) : "—"}
-                    </span>
-                  </div>
-                </div>
-                <div className="sk-kpi-icon"><span className="sk-i">payments</span></div>
-              </div>
-              <div className="sk-kpi-foot">
-                <Link href="/dashboard/ap/payments" className="sk-action-link">View</Link>
-                <span>{summary && byCurrency.length === 1 ? byCurrency[0].currency : "Per-currency totals are not combined"}</span>
-              </div>
-            </div>
-
-            <div className="sk-card">
-              <div className="sk-kpi-top">
-                <div>
-                  <span className="sk-kpi-label">Processing</span>
-                  <div className="sk-kpi-value">
-                    <span className="sk-amount-lg">{processingDocs === undefined ? "—" : compact(processingDocs)}</span>
-                  </div>
-                </div>
-                <div className="sk-kpi-icon"><span className="sk-i">autorenew</span></div>
-              </div>
-              <div className="sk-kpi-foot">
-                <Link href="/dashboard/upload" className="sk-action-link">View</Link>
-                <span>Active pipeline</span>
-              </div>
-            </div>
+              );
+            })}
           </div>
 
           <div className="sk-wq-row">
