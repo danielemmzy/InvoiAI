@@ -91,7 +91,7 @@ export function AuthSplitLayout({
             <div className="sfa-brand-mark">
               <BoltIcon />
               <span>
-                invoi<span className="sfa-brand-ai">AI</span>
+                Invoi<span className="sfa-brand-ai">AI</span>
               </span>
             </div>
 

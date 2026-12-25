@@ -763,3 +763,81 @@
 }
 .sfa-recovery-legal a { color: var(--accent-primary); text-decoration: none; }
 .sfa-recovery-legal a:hover { text-decoration: underline; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   APPROVED V3 AUTHENTICATION OVERRIDES (FreePi 1, 25 Dec 2026)
+
+   Closes the six shared-layout discrepancies in
+   contracts/particle1-v3-shared-layout-request.md against the approved
+   navy / cobalt / white boards:
+     S2  the brand headline is bold sans, not a serif display face
+     S3  the form is anchored to the top of its card, not vertically centred
+     S4  the clipped decorative disc is removed
+     S5  one brand casing everywhere: InvoiAI
+     S6  compact navy mobile header with logo + Help
+   Nothing here changes a page's own fields, actions or wording.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* S2 / S5 — one typeface family and one brand casing */
+.sfa-headline,
+.sfa-page[data-variant="signup"] .sfa-headline,
+.sfa-page[data-variant="login"] .sfa-headline {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+.sfa-brand-mark { color: #ffffff; font-weight: 700; letter-spacing: -0.01em; }
+.sfa-brand-ai { color: #ffffff; }
+
+/* S3 — the form is anchored to the top of its card */
+.sfa-form-card { justify-content: flex-start; }
+
+/* S4 — the decorative disc read as an accident when clipped: removed */
+.sfa-orb,
+.sfa-page[data-variant="login"] .sfa-orb { display: none; }
+
+/* Approved panel colour for both variants (navy #0E1C36), 12px card radius */
+.sfa-brand-panel,
+.sfa-page[data-variant="login"] .sfa-brand-panel,
+.sfa-page[data-variant="signup"] .sfa-brand-panel {
+  background: #0e1c36;
+  border-radius: 12px;
+}
+.sfa-form-card,
+.sfa-page[data-variant="signup"] .sfa-form-card {
+  border-radius: 12px;
+  border-color: var(--border-subtle, #d9e2f0);
+  box-shadow: 0 1px 2px rgba(14, 28, 54, 0.06);
+}
+
+/* Sign-up brand mark used to be gold with a green suffix; approved is a
+   cobalt mark with a white wordmark on the navy panel. */
+.sfa-page[data-variant="signup"] .sfa-brand-mark svg,
+.sfa-page[data-variant="signup"] .sfa-brand-mark svg * { fill: #234edc; }
+.sfa-page[data-variant="signup"] .sfa-brand-ai { color: #ffffff; }
+.sfa-page[data-variant="signup"] .sfa-brand-body { margin-top: 32px; max-width: 520px; }
+.sfa-page[data-variant="signup"] .sfa-headline { font-size: 44px; font-weight: 700; }
+
+/* Primary action uses the approved action blue */
+.sfa-submit { background: #234edc; min-height: 48px; }
+.sfa-submit:hover:not(:disabled) { background: #1c3fc0; }
+
+/* S6 — compact navy mobile header: logo + Help, then the form first */
+@media (max-width: 640px) {
+  .sfa-brand-panel {
+    min-height: 0;
+    height: auto;
+    padding: 14px 16px;
+    border-radius: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sfa-brand-body { display: none; }
+  .sfa-brand-mark { font-size: 18px; }
+  .sfa-form-card { padding: 20px 16px 24px; border-radius: 0; border: 0; box-shadow: none; }
+  .sfa-form-header { margin-bottom: 20px; }
+}
