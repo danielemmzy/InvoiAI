@@ -231,6 +231,30 @@ test.describe("Particle 1 — company creation recovery", () => {
     expect(api.complete).toBe(1);
   });
 
+  test("the documented replay recovers the company from the same attempt", async ({ page }) => {
+    await seedPrincipal(page, "user-a");
+    const api = await mockApi(page, {
+      // First answer lost, second answer is the backend's replay-safe reply.
+      complete: (attempt) =>
+        attempt === 1
+          ? "abort"
+          : { status: 200, body: { workspace: workspace("org-new") } },
+      draft: { completed: false, workspace_id: null },
+      workspaces: { list: [workspace("org-new")], before: [] },
+    });
+    await gotoReview(page);
+    await doubleClickCreate(page);
+    await expect(page.getByText(/hasn't come back yet/i)).toBeVisible();
+    expect(api.complete).toBe(1);
+
+    await page.locator('[data-anchor="completion-replay"]').click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    // The replay re-sends the identical payload of the same attempt.
+    expect(api.complete).toBe(2);
+    expect(api.completeBodies[1]).toEqual(api.completeBodies[0]);
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBe("org-new");
+  });
+
   test("an unrelated earlier completion is not proof for this attempt", async ({ page }) => {
     await seedPrincipal(page, "user-a");
     const api = await mockApi(page, {

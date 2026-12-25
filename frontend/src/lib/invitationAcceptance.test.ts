@@ -111,6 +111,26 @@ test("a membership id is the only confirmation of acceptance", () => {
   );
 });
 
+test("a receipt for a different account is not this attempt's outcome", () => {
+  const receipt = readAcceptanceReceipt(
+    { membership_id: "mem-1", status: "active", user_id: "user-other", org_id: "org-1" },
+    "user-me",
+  );
+  assert.equal(receipt.state, "unconfirmed");
+});
+
+test("the authoritative receipt binds membership, organization, principal and status", () => {
+  const receipt = readAcceptanceReceipt(
+    { membership_id: "mem-1", org_id: "org-1", user_id: "user-me", role: "ap_member", status: "active" },
+    "user-me",
+  );
+  assert.deepEqual(receipt, { state: "confirmed", membershipId: "mem-1" });
+  assert.deepEqual(
+    invitedOrganization({ membership_id: "mem-1", org_id: "org-1", user_id: "user-me", role: "ap_member", status: "active" }),
+    { state: "proven", workspaceId: "org-1" },
+  );
+});
+
 test("an answer without a membership is not treated as a success", () => {
   assert.equal(readAcceptanceReceipt({}).state, "unconfirmed");
   assert.equal(readAcceptanceReceipt({ status: "active" }).state, "unconfirmed");

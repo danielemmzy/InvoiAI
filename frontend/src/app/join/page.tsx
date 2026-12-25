@@ -151,7 +151,7 @@ export default function JoinPage() {
       // that sent it, and nothing is applied if the session moved on.
       if ((useAppStore.getState().user?.user_id ?? "") !== record.userId) return;
 
-      const receipt = readAcceptanceReceipt(answer);
+      const receipt = readAcceptanceReceipt(answer, record.userId);
       if (receipt.state === "unconfirmed") {
         // The service answered, but not with a membership: the acceptance is not
         // confirmed and the answer is not treated as a success.

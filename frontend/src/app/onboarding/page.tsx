@@ -145,6 +145,7 @@ export default function WorkspacePage() {
   // Unreadable attempt storage is uncertainty: a dispatch may already have happened.
   const [attemptUncertain, setAttemptUncertain] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [resending, setResending] = useState(false);
   const [resolving, setResolving] = useState(false);
   // Guards every async landing against a stale identity or an unmounted screen.
   const sessionToken = useRef(0);
@@ -487,6 +488,43 @@ export default function WorkspacePage() {
     }
   }
 
+  /**
+   * Replay the exact stored completion.
+   *
+   * `POST /onboarding/complete` is documented as replay-safe: the backend locks
+   * the draft row and returns the same workspace for a second call, so this can
+   * only ever recover the original company. It re-sends the immutable payload
+   * of the stored attempt — never a fresh one — and only for its own principal.
+   */
+  async function replayCompletion() {
+    if (completionInFlight.current || resending || checking) return;
+    const attempt = storedAttempt;
+    if (!attempt) return;
+    // Identity fence immediately before the dispatch.
+    if ((useAppStore.getState().user?.user_id ?? "") !== attempt.userId) {
+      setError("Your session changed, so nothing was sent. Sign in again and check your setup.");
+      return;
+    }
+    completionInFlight.current = true;
+    setResending(true);
+    const token = ++sessionToken.current;
+    try {
+      const workspace = await onboardingApi.complete(attempt.payload as unknown as OnboardingData);
+      if (token !== sessionToken.current) return;
+      clearCompletionAttempt(attempt.userId, attempt.id);
+      setStoredAttempt(null);
+      setCompletionUnresolved(false);
+      setAttemptUncertain(false);
+      landOn(workspace);
+    } catch {
+      if (token !== sessionToken.current) return;
+      await resolveUnresolvedAttempt(attempt, token);
+    } finally {
+      completionInFlight.current = false;
+      setResending(false);
+    }
+  }
+
   /** Re-checks an unresolved completion instead of submitting it again. */
   async function recheckCompletion() {
     if (completionInFlight.current || checking) return;
@@ -553,15 +591,33 @@ export default function WorkspacePage() {
         {resolving
           ? <div className={styles.saved} role="status"><Loader2 size={16} className={styles.spin} /> Checking…</div>
           : (
-            <button
-              type="button"
-              className="sfa-submit"
-              onClick={recheckCompletion}
-              disabled={checking}
-              data-anchor="completion-check"
-            >
-              {checking ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Check again
-            </button>
+            <>
+              <button
+                type="button"
+                className="sfa-submit"
+                onClick={recheckCompletion}
+                disabled={checking || resending}
+                data-anchor="completion-check"
+              >
+                {checking ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Check again
+              </button>
+              {/* The completion transaction is replay-safe: the backend locks the
+                  draft row and returns the same workspace for a second call. So
+                  re-sending the *identical* stored payload is a documented replay,
+                  never a second company — only while this principal owns the
+                  attempt. */}
+              {storedAttempt ? (
+                <button
+                  type="button"
+                  className={styles.quiet}
+                  onClick={replayCompletion}
+                  disabled={checking || resending}
+                  data-anchor="completion-replay"
+                >
+                  {resending ? <Loader2 size={16} className={styles.spin} /> : null} Send my setup again
+                </button>
+              ) : null}
+            </>
           )}
       </>,
     );

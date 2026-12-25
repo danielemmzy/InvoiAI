@@ -178,16 +178,26 @@ export type AcceptanceReceipt =
  * thing the client can treat as confirmation that the invitation was accepted;
  * anything else is unconfirmed, not a success.
  */
-export function readAcceptanceReceipt(body: unknown): AcceptanceReceipt {
+export function readAcceptanceReceipt(body: unknown, principal?: string): AcceptanceReceipt {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { state: "unconfirmed", reason: "The invitation service returned no answer." };
   }
-  const record = body as { membership_id?: unknown; status?: unknown };
+  const record = body as { membership_id?: unknown; status?: unknown; user_id?: unknown };
   if (typeof record.membership_id !== "string" || record.membership_id.length === 0) {
     return { state: "unconfirmed", reason: "The invitation service did not name a membership." };
   }
   if (record.status !== undefined && record.status !== "active") {
     return { state: "unconfirmed", reason: "The invitation service reported an unexpected status." };
+  }
+  // The receipt names the principal the membership belongs to. A receipt for a
+  // different account is not this attempt's outcome.
+  if (
+    principal
+    && typeof record.user_id === "string"
+    && record.user_id.length > 0
+    && record.user_id !== principal
+  ) {
+    return { state: "unconfirmed", reason: "The membership belongs to a different account." };
   }
   return { state: "confirmed", membershipId: record.membership_id };
 }
@@ -211,7 +221,8 @@ export function invitedOrganization(answer: unknown): InvitedOrganization {
     return {
       state: "unproven",
       dependency:
-        "POST /members/accept-invite must return the invited org_id for the accepted membership (V3 backend request B1).",
+        "The acceptance answer carried no org_id, so the invited organization is unknown. "
+        + "Read the caller's own memberships; never infer it from a list difference or replay the token.",
     };
   }
   return { state: "proven", workspaceId: orgId };
