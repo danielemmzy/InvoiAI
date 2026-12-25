@@ -136,6 +136,29 @@ by `0e2c994`; none are tracked on `feat/v3-frontend-core`.
   comparisons for the signed-in screens, and the full union suite on a merged
   candidate.
 
+## 8897 runtime access resolved (25 Dec 2026)
+
+Authenticated flow against backend `5fa15d7` on `http://127.0.0.1:8897` now
+works end to end through the frontend BFF:
+
+- `POST /auth/login` 200 → `/mfa?step_up=1` → `POST /auth/mfa/challenge` 200 →
+  `POST /auth/mfa/verify` 200 → `/dashboard`
+- `GET /workspaces` 200; session survives a full page reload (still
+  `/dashboard` after `reload`)
+- the earlier `401 /workspaces` was a stale-server artefact of the previous
+  window, not a secret mismatch: login and MFA with the same synthetic tenant
+  credentials succeed directly against 8897.
+
+Authenticated captures at 1440x900 and 390x844 (private):
+`/home/developer/invoiai-v3-handoff/evidence/combined-8897/` — Overview
+("Workspace overview"), Work Queue, Payments ("Payment Instructions & Manual
+Status Handoff"), reconciliation cases.
+
+Observed per-request outcomes against this runtime: `GET /integrations` 500,
+`GET /ap/reconciliation/overview` 403 for tenant A (permission), and
+`/dashboard/ap/reconciliation/cases` renders a 404 page — FreePi 2's case route
+is not in this candidate yet (unmerged successor).
+
 ## Genuine remaining dependencies
 
 - **Confidentiality**: repository visibility decision and history-cleanup authorization (Product Owner).
