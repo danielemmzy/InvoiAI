@@ -15,35 +15,45 @@
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
 
   /* Surface */
-  --surface-page: #f7f9ff;
+  --surface-page: #f5f8fd; /* approved board background #F5F8FD */
   --surface-raised: #ffffff;
-  --surface-sunken: #eef2ff;
-  --surface-inverse: #10152d;
+  --surface-sunken: #eaf0fb;
+  --surface-inverse: #0e1c36; /* approved navy #0E1C36 */
   --surface-scrim: rgba(16, 21, 45, 0.52);
 
   /* Ink */
-  --ink-primary: #10152d;
+  --ink-primary: #0e1c36; /* approved navy #0E1C36 */
   --ink-secondary: #5d6886;
   --ink-inverse: #ffffff;
 
   /* Accent */
-  --accent-primary: #315cf6;
-  --accent-hover: #2447d8;
+  --accent-primary: #234edc; /* approved action blue #234EDC */
+  --accent-hover: #1c3fc0;
   --accent-soft: #eef2ff;
-  --accent-confirmed: #0f6b4a;
+  --accent-confirmed: #087c6a; /* approved teal #087C6A */
   --accent-mint: #93f3ca;
 
   /* Border */
-  --border-subtle: #dce3f7;
+  --border-subtle: #d9e2f0; /* approved border #D9E2F0 */
   --border-strong: #bfcbff;
 
   /* Status */
-  --danger: #b4232f;
+  --danger: #b4233d; /* approved rose #B4233D */
   --danger-soft: #fdf1f2;
-  --warning: #8a5a00;
+  --warning: #915608; /* approved amber #915608 */
   --warning-soft: #fff8e8;
-  --success: #0f6b4a;
+  --success: #087c6a; /* approved teal #087C6A */
   --success-soft: #effaf4;
+  /* approved violet #6F49C8 — processing / intelligence */
+  --status-processing: #6f49c8;
+  --status-processing-soft: #f2eefb;
+  /* approved geometry (board foundation): 8px grid, 16px inner gaps,
+     32px desktop outer, 8-12px radius, 44px targets, 56px table rows */
+  --radius-card: 10px;
+  --target-min: 44px;
+  --row-desktop: 56px;
+  --row-mobile: 84px;
+  --table-head: 38px;
   --on-accent: #ffffff;
   --on-danger: #ffffff;
   --on-success: #ffffff;
