@@ -7,7 +7,7 @@
 // Form validation, the auth mutation and the redirect are unchanged.
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -25,6 +25,18 @@ type FormData = z.infer<typeof schema>;
 export default function LoginPage() {
   const { loginAsync, isLoggingIn } = useAuth();
   const [formError, setFormError] = useState("");
+  /* The API client sends an expired session here with `?reason=session-expired`.
+     Saying so is the difference between a security event and an unexplained
+     logout. */
+  const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const reason = new URLSearchParams(window.location.search).get("reason");
+      if (active && reason === "session-expired") setSessionExpired(true);
+    })();
+    return () => { active = false; };
+  }, []);
   const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<FormData>({ resolver: zodResolver(schema) });
   const password = useWatch({ control, name: "password" }) ?? "";
   /*
@@ -55,7 +67,7 @@ export default function LoginPage() {
     >
       <header className="sfa-form-header">
         <h1 className="sfa-form-heading">Welcome back</h1>
-        <p className="sfa-form-lede">Use your work email to reach every payable with a clear next step.</p>
+        <p className="sfa-form-lede">Sign in to your workspace</p>
       </header>
 
       <div className="sfa-google-wrap">
@@ -64,6 +76,12 @@ export default function LoginPage() {
       <div className="sfa-divider">
         <span>or sign in with email</span>
       </div>
+
+      {sessionExpired ? (
+        <p data-anchor="session-expired" role="status" className="sfa-banner" data-tone="info">
+          Your session expired, so we signed you out. Sign in again to continue where you left off.
+        </p>
+      ) : null}
 
       <form onSubmit={handleSubmit(onSubmit)} className="sfa-form" noValidate>
         <div className="sfa-field">
@@ -116,7 +134,7 @@ export default function LoginPage() {
             <span>{isLoggingIn ? "Signing in…" : "Sign in"}</span>
             {!isLoggingIn && <span aria-hidden="true">→</span>}
           </button>
-          <p className="sfa-alt-action">
+          <p className="sfa-form-lede" style={{ marginTop: 16, textAlign: "center" }}>
             New to InvoiAI? <Link href="/signup">Create an account</Link>
           </p>
         </div>

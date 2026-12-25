@@ -19,6 +19,22 @@ export interface OrgMember {
   updated_at: string;
 }
 
+/**
+ * `POST /members/accept-invite` — `invitation-onboarding-authority-v1.md`.
+ *
+ * `org_id` is the organization the database activated, so the workspace is never
+ * inferred from a workspace-list difference. `user_id` is the authenticated
+ * principal the membership was created for. No token, email or other secret is
+ * returned. Additive change: `membership_id` and `status` are unchanged.
+ */
+export interface AcceptInviteResponse {
+  membership_id: string;
+  org_id: string;
+  user_id: string;
+  role: string;
+  status: string;
+}
+
 export interface InviteMemberInput {
   email: string;
   role: "admin" | "ap_member" | "approver";
@@ -58,4 +74,12 @@ export const membersApi = {
     (await client.post(`/members/${membershipId}/resend`)).data,
   cancelInvitation: async (membershipId: string) =>
     (await client.post(`/members/${membershipId}/cancel-invitation`)).data,
+  /**
+   * Accept an invitation. The backend owns the decision: it validates the
+   * token, the expiry, the seat limit and the membership row. The answer names
+   * the membership only — the workspace it belongs to is established from the
+   * account's own workspace list, never from the invitation text.
+   */
+  acceptInvite: async (token: string) =>
+    (await client.post<AcceptInviteResponse>("/members/accept-invite", { token })).data,
 };

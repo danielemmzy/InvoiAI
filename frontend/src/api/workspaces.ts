@@ -36,7 +36,16 @@ export interface OnboardingData {
 }
 
 export const onboardingApi = {
-  getDraft: async () => (await client.get<{ step: number; completed: boolean; data: Partial<OnboardingData> }>("/onboarding/draft")).data,
+  // `completed` and `workspace_id` are written by the backend in the same
+  // transaction as the company, so a draft read is the authoritative answer to
+  // "did this completion commit, and for which company?".
+  getDraft: async () =>
+    (await client.get<{
+      step: number;
+      completed: boolean;
+      data: Partial<OnboardingData>;
+      workspace_id?: string | null;
+    }>("/onboarding/draft")).data,
   saveDraft: async (step: number, data: Partial<OnboardingData>) =>
     (await client.put("/onboarding/draft", { step, data })).data,
   complete: async (data: OnboardingData) =>

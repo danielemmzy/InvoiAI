@@ -85,10 +85,18 @@ visual-evidence/**/mobile/*.png
 visual-evidence/**/stitch-references/**/*.png
 visual-evidence/**/comparisons/**/*.png
 
+ HEAD
 #################################################
 # V3 private authority extracts — never tracked
-#################################################
 
 # Extracted text of the Product-Owner private authority pack (.v3-authority).
 # Keep extracts outside this repository: /home/developer/invoiai-v3-handoff/authority-extracts/
 .v3-authority/
+# Private design authority and comparison artifacts — never publish reference
+# boards, PDF renders, before/after captures or pixel-diff output.
+.visual-ref/
+authority-extracts/
+authority/
+*.visual-ref.png
+*.pixel-diff.png
+*.side-by-side.png
