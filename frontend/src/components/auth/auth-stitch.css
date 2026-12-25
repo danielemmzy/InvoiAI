@@ -269,6 +269,11 @@
 .sfa-form-lede a { color: var(--auth-accent); font-weight: 600; text-decoration: none; }
 .sfa-form-lede a:hover { color: var(--auth-accent-hover); }
 
+/* Compact linked sentence directly beneath a full-width primary action. */
+.sfa-alt-action { margin: 10px 0 0; font-size: 13px; line-height: 1.5; text-align: center; color: #475569; }
+.sfa-alt-action a { color: var(--auth-accent); font-weight: 600; text-decoration: none; }
+.sfa-alt-action a:hover { color: var(--auth-accent-hover); }
+
 .sfa-google-wrap { position: relative; }
 .sfa-google-wrap > * { width: 100%; }
 
@@ -363,6 +368,12 @@
 .sfa-submit:disabled { opacity: 0.7; cursor: not-allowed; }
 
 .sfa-legal { margin: 24px 0 0; font-size: 11px; line-height: 1.5; text-align: center; color: #94a3b8; }
+
+/* Approved 24 Dec placement: the account-switch sentence sits directly beneath
+   the primary action, compact and inside the card. */
+.sfa-alt-action { margin: 14px 0 0; font-size: 13px; line-height: 1.5; text-align: center; color: #475569; }
+.sfa-alt-action a { color: var(--auth-accent); font-weight: 600; text-decoration: none; }
+.sfa-alt-action a:hover { color: var(--auth-accent-hover); }
 
 /* Sign-up card density (approved registration frame) */
 .sfa-page[data-variant="signup"] .auth-form { gap: 16px; }
@@ -480,9 +491,21 @@
 @media (min-width: 1024px) {
   .sfa-page { padding: 28px; }
   .sfa-split { grid-template-columns: repeat(12, minmax(0, 1fr)); min-height: calc(100vh - 56px); }
-  .sfa-brand-panel { grid-column: span 8; padding: 64px; }
-  .sfa-form-card { grid-column: span 4; padding: 56px; }
-  .sfa-headline { font-size: 76px; }
+  .sfa-brand-panel { grid-column: span 6; padding: 48px; }
+  .sfa-form-card { grid-column: span 6; padding: 48px 56px; }
+  .sfa-headline { font-size: 64px; }
+}
+
+/* Approved AUTH-01 / AUTH-02 board geometry (1440 x 900):
+   the white form surface takes the larger share — brand panel x0 w~604, form
+   surface from x604 to x1440 with a 600px content column starting at x604 and a
+   48px primary action at y834. The rail/list proportions below implement that
+   split directly instead of the previous narrow form column. */
+@media (min-width: 1280px) {
+  .sfa-brand-panel { grid-column: span 5; padding: 56px; }
+  .sfa-form-card { grid-column: span 7; padding: 48px 64px; }
+  .sfa-form-inner { max-width: 600px; }
+  .sfa-headline { font-size: 68px; }
 }
 
 @media (max-width: 1023px) {
@@ -490,10 +513,24 @@
 }
 
 @media (max-width: 640px) {
-  .sfa-headline { font-size: 40px; }
-  .sfa-workflow-card { margin-top: 32px; }
-  .sfa-status { margin-top: 32px; }
-  .sfa-card { padding: 24px; }
+  /* Approved mobile board (390 x 844): the brand block is a compact header and
+     the form starts within the first screen; fields are full-width with a 16px
+     gutter (358px), the primary action is 48px high and full width. */
+  .sfa-headline { font-size: 28px; }
+  /* The desktop brand narrative is not part of the mobile board: keeping it
+     pushed the form below the fold on a 390 x 844 screen. */
+  .sfa-feature-list, .sfa-workflow-card, .sfa-status { display: none; }
+  .sfa-brand-panel { min-height: 0; justify-content: flex-start; gap: 8px; }
+  .sfa-subline { font-size: 14px; }
+  .sfa-brand-body { margin-top: 12px; }
+  .sfa-brand-panel { padding: 20px; }
+  .sfa-form-card { padding: 20px 16px; }
+  .sfa-workflow-card { margin-top: 16px; }
+  .sfa-status { margin-top: 16px; }
+  .sfa-card { padding: 20px 16px; }
+  .sfa-page { padding: 0; }
+  .sfa-split { gap: 12px; min-height: 0; }
+  .sfa-submit { width: 100%; min-height: 48px; }
 }
 
 /* Two-up name fields in the sign-up card. */
@@ -703,6 +740,8 @@
 .sfa-recovery-badges .material-symbols-outlined { font-size: 12px; color: var(--accent-primary); }
 
 .sfa-recovery-back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--ink-secondary); text-decoration: none; }
+/* In the recovery flow the back link follows the primary action inside the form. */
+.sfa-recovery-form .sfa-recovery-back { margin-top: 6px; }
 .sfa-recovery-back:hover { color: var(--accent-primary); }
 
 @media (min-width: 1024px) {
@@ -724,3 +763,81 @@
 }
 .sfa-recovery-legal a { color: var(--accent-primary); text-decoration: none; }
 .sfa-recovery-legal a:hover { text-decoration: underline; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   APPROVED V3 AUTHENTICATION OVERRIDES (FreePi 1, 25 Dec 2026)
+
+   Closes the six shared-layout discrepancies in
+   contracts/particle1-v3-shared-layout-request.md against the approved
+   navy / cobalt / white boards:
+     S2  the brand headline is bold sans, not a serif display face
+     S3  the form is anchored to the top of its card, not vertically centred
+     S4  the clipped decorative disc is removed
+     S5  one brand casing everywhere: InvoiAI
+     S6  compact navy mobile header with logo + Help
+   Nothing here changes a page's own fields, actions or wording.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* S2 / S5 — one typeface family and one brand casing */
+.sfa-headline,
+.sfa-page[data-variant="signup"] .sfa-headline,
+.sfa-page[data-variant="login"] .sfa-headline {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+.sfa-brand-mark { color: #ffffff; font-weight: 700; letter-spacing: -0.01em; }
+.sfa-brand-ai { color: #ffffff; }
+
+/* S3 — the form is anchored to the top of its card */
+.sfa-form-card { justify-content: flex-start; }
+
+/* S4 — the decorative disc read as an accident when clipped: removed */
+.sfa-orb,
+.sfa-page[data-variant="login"] .sfa-orb { display: none; }
+
+/* Approved panel colour for both variants (navy #0E1C36), 12px card radius */
+.sfa-brand-panel,
+.sfa-page[data-variant="login"] .sfa-brand-panel,
+.sfa-page[data-variant="signup"] .sfa-brand-panel {
+  background: #0e1c36;
+  border-radius: 12px;
+}
+.sfa-form-card,
+.sfa-page[data-variant="signup"] .sfa-form-card {
+  border-radius: 12px;
+  border-color: var(--border-subtle, #d9e2f0);
+  box-shadow: 0 1px 2px rgba(14, 28, 54, 0.06);
+}
+
+/* Sign-up brand mark used to be gold with a green suffix; approved is a
+   cobalt mark with a white wordmark on the navy panel. */
+.sfa-page[data-variant="signup"] .sfa-brand-mark svg,
+.sfa-page[data-variant="signup"] .sfa-brand-mark svg * { fill: #234edc; }
+.sfa-page[data-variant="signup"] .sfa-brand-ai { color: #ffffff; }
+.sfa-page[data-variant="signup"] .sfa-brand-body { margin-top: 32px; max-width: 520px; }
+.sfa-page[data-variant="signup"] .sfa-headline { font-size: 44px; font-weight: 700; }
+
+/* Primary action uses the approved action blue */
+.sfa-submit { background: #234edc; min-height: 48px; }
+.sfa-submit:hover:not(:disabled) { background: #1c3fc0; }
+
+/* S6 — compact navy mobile header: logo + Help, then the form first */
+@media (max-width: 640px) {
+  .sfa-brand-panel {
+    min-height: 0;
+    height: auto;
+    padding: 14px 16px;
+    border-radius: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sfa-brand-body { display: none; }
+  .sfa-brand-mark { font-size: 18px; }
+  .sfa-form-card { padding: 20px 16px 24px; border-radius: 0; border: 0; box-shadow: none; }
+  .sfa-form-header { margin-bottom: 20px; }
+}
