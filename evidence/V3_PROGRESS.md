@@ -27,3 +27,16 @@ server on 127.0.0.1:3210 with deterministic BFF mocks.
 
 Open at the end of this campaign: no browser journey or visual capture was
 executed; backend-dependent states remain truthful `unavailable`.
+
+## 25 Dec resume checkpoint
+
+Interrupted-session recovery, live runtime acceptance and the first genuine
+board comparison are recorded in:
+
+- `evidence/V3_RUNTIME_ACCEPTANCE.md` — auth verification, reconciliation
+  blocker dependency map, five-scenario mounted attempts, supplier→PO result.
+- `evidence/V3_VISUAL_ACCEPTANCE.md` — per-board reference crop + live
+  screenshot metrics (exact-pixel equality and normalized RGB similarity).
+
+Gates re-checked at `3e7f8e0`: HEAD clean, tenant A authenticated as owner with
+`finance:manage`, 3142 serving production build.

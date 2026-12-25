@@ -84,3 +84,11 @@ visual-evidence/**/desktop/*.png
 visual-evidence/**/mobile/*.png
 visual-evidence/**/stitch-references/**/*.png
 visual-evidence/**/comparisons/**/*.png
+
+#################################################
+# Private runtime state, session cookies and board crops must never enter Git
+#################################################
+storageState*.json
+**/storageState*.json
+frontend/.scratch/
+.boards-private/
