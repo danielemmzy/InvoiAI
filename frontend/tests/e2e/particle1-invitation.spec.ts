@@ -114,8 +114,8 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     await principal(page);
     const api = await mockApi(page, { before: ["org-existing"], after: ["org-existing", "org-invited"] });
     await page.goto("/join", { waitUntil: "networkidle" });
-    await page.getByLabel("Invitation code").fill(TOKEN);
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByLabel("Invitation").fill(TOKEN);
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     // Membership confirmed by the backend; the company is not selected for the
     // user because the contract does not say which company it was.
     await expect(page.getByText(/your membership is active/i)).toBeVisible();
@@ -147,7 +147,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
     const seen: string[] = [];
     page.on("request", (request) => seen.push(request.url()));
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page.getByText(/your membership is active/i)).toBeVisible();
     expect(api.acceptBodies[0]).toContain(TOKEN);
     expect(seen.some((url) => url.includes(TOKEN))).toBe(false);
@@ -160,7 +160,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       accept: () => ({ status: 400, body: { detail: "Invitation expired." } }),
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page.getByText(/invitation has expired/i)).toBeVisible();
     await expect(page).toHaveURL(/\/join/);
     expect(api.accept).toBe(1);
@@ -174,7 +174,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       accept: () => ({ status: 404, body: { detail: "Invitation not found." } }),
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     const banner = page.locator(".sfa-banner");
     await expect(banner).toContainText(/not valid/i);
     await expect(banner).toContainText(/cancelled, or it has already been accepted/i);
@@ -187,7 +187,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       accept: () => ({ status: 409, body: { detail: "SEAT_LIMIT_REACHED" } }),
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page.getByText(/no free seat/i)).toBeVisible();
     // A seat refusal says nothing about the token, so the code is kept for a retry.
     expect(await page.evaluate(() => window.sessionStorage.getItem("invoiai.invitation-token.v1"))).toBe(TOKEN);
@@ -201,7 +201,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       after: [],
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     // The answer is ambiguous: the screen says so and never claims the
     // invitation failed or succeeded. Nothing is sent again.
     await expect(page.getByText(/couldn't reach the invitation service/i)).toBeVisible();
@@ -218,7 +218,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       accept: () => ({ status: 200, body: { membership_id: "mem-1", status: "active", org_id: "org-invited" } }),
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page).toHaveURL(/\/dashboard/);
     expect(api.accept).toBe(1);
     expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBe("org-invited");
@@ -233,7 +233,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       accept: () => "abort",
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page).toHaveURL(/\/join/);
     expect(api.accept).toBe(1);
     expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
@@ -249,7 +249,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       accept: () => "abort",
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page).toHaveURL(/\/join/);
     expect(api.accept).toBe(1);
     expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
@@ -263,7 +263,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       accept: () => "abort",
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page.getByRole("link", { name: /company chooser/i })).toBeVisible();
     expect(api.accept).toBe(1);
 
@@ -285,7 +285,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       // The live store is what the fence reads; force it through the public path.
       window.dispatchEvent(new Event("storage"));
     });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     await page.waitForTimeout(600);
     // Either the press used the original principal (allowed) or it was refused
     // before dispatch (0 requests). It must never be sent as user-b.
@@ -327,7 +327,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     await principal(page);
     const api = await mockApi(page);
     await page.goto("/join", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page.getByText(/Enter the invitation code/i)).toBeVisible();
     expect(api.accept).toBe(0);
   });

@@ -146,3 +146,55 @@
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
 }
+
+/* ONB-01 — the approved board places two quiet text links under the primary
+   action (Back, Save and exit). They are links in shape, buttons in behaviour. */
+.entryLinks {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 4px;
+}
+
+.textLink {
+  min-height: 44px;
+  padding: 10px 4px;
+  border: none;
+  background: none;
+  color: var(--auth-accent);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.textLink:hover {
+  color: var(--auth-accent-hover);
+  text-decoration: underline;
+}
+
+.textLink:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-xs);
+}
+
+/* ONB-01/ONB-02…: the shared authentication stylesheet does not style
+   `sfa-field-hint` outside a card, so the helper line is stated here at the
+   approved size — smaller and quieter than the field label, never larger. */
+.fieldHint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-secondary);
+}
+
+/* Approved rhythm between stacked fields and the primary action. */
+.entryForm {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.entryForm > button[type="submit"] {
+  margin-top: 6px;
+}

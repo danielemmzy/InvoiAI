@@ -126,6 +126,7 @@ export default function WorkspacePage() {
   const [step, setStep] = useState(1);
   // ONB-01 — entry and branching. Navigation only: nothing is persisted here.
   const [showEntry, setShowEntry] = useState(false);
+  const [entryChoice, setEntryChoice] = useState<"create" | "join">("create");
   const [loaded, setLoaded] = useState(false);
   const [draftLoadFailed, setDraftLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -602,40 +603,99 @@ export default function WorkspacePage() {
     return shell(
       <>
         <header className="sfa-form-header">
-          <h1 className="sfa-form-heading">Tell us how you work</h1>
-          <p className="sfa-form-lede">Start a new company workspace, or join one you were invited to.</p>
+          <h1 className="sfa-form-heading">Tell us how you work.</h1>
+          <p className="sfa-form-lede">Complete your workspace setup.</p>
         </header>
-        <div className="sfa-form">
+
+        {/* Approved board ONB-01: STEP 1 OF 7 with the progress meter. */}
+        <div className={styles.progressHead} data-anchor="entry-step">
+          <span>STEP 1 OF 7</span>
+          <span>14%</span>
+        </div>
+        <div className={styles.progressTrack}>
+          <i
+            className={styles.progressFill}
+            style={{ width: "14%" }}
+            role="progressbar"
+            aria-label="Onboarding progress"
+            aria-valuemin={0}
+            aria-valuemax={7}
+            aria-valuenow={1}
+          />
+        </div>
+
+        <div className={`sfa-form ${styles.entryForm}`}>
+          {/* The board draws three dropdowns. Only the third has a contract:
+              role and company count have no draft or completion field, so they
+              are shown in the approved position but are not collected, and they
+              never grant a permission. */}
+          <div className="sfa-field">
+            <label htmlFor="entry-role" className="sfa-label">Your role</label>
+            <select id="entry-role" className="sfa-input" disabled aria-describedby="entry-role-hint">
+              <option>Set later in company settings</option>
+            </select>
+            <p className={styles.fieldHint} id="entry-role-hint">
+              Role preferences are not recorded yet. Access is granted by your company, never by this answer.
+            </p>
+          </div>
+          <div className="sfa-field">
+            <label htmlFor="entry-count" className="sfa-label">How many companies?</label>
+            <select id="entry-count" className="sfa-input" disabled aria-describedby="entry-count-hint">
+              <option>Set by your memberships</option>
+            </select>
+            <p className={styles.fieldHint} id="entry-count-hint">
+              You can belong to as many companies as you are invited to.
+            </p>
+          </div>
+          <div className="sfa-field">
+            <label htmlFor="entry-need" className="sfa-label">What do you need?</label>
+            <select
+              id="entry-need"
+              className="sfa-input"
+              data-anchor="entry-need"
+              value={entryChoice}
+              onChange={(event) => setEntryChoice(event.target.value as "create" | "join")}
+            >
+              <option value="create">Create a company</option>
+              <option value="join">Join a company</option>
+            </select>
+          </div>
+
           <button
             type="button"
             className="sfa-submit"
-            data-anchor="entry-create"
-            onClick={() => setShowEntry(false)}
+            data-anchor="entry-continue"
+            onClick={() => {
+              if (entryChoice === "join") router.push("/join");
+              else setShowEntry(false);
+            }}
           >
-            Create a company <ArrowRight size={16} />
+            Continue
           </button>
-          <button
-            type="button"
-            className={styles.quiet}
-            data-anchor="entry-join"
-            onClick={() => router.push("/join")}
-          >
-            Join an invited company
-          </button>
-          <p className="sfa-field-hint">
-            You can be a member of more than one company later, and switch between them from the workspace chooser.
-          </p>
+
+          <div className={styles.entryLinks}>
+            <button type="button" className={styles.textLink} onClick={() => router.push("/workspace")}>
+              Back
+            </button>
+            <button type="button" className={styles.textLink} onClick={() => router.push("/workspace")}>
+              Save and exit
+            </button>
+          </div>
         </div>
       </>,
     );
   }
 
-  const percent = Math.round((step / TOTAL_STEPS) * 100);
+  /* The approved sequence is seven boards: ONB-01 is step 1, so the persisted
+     ONB-02…ONB-07 steps are steps 2…7 of the same journey. */
+  const shownStep = step + 1;
+  const totalShown = TOTAL_STEPS + 1;
+  const percent = Math.round((shownStep / totalShown) * 100);
 
   return shell(
     <>
       <div className={styles.progressHead}>
-        <span>STEP {step} OF {TOTAL_STEPS}</span>
+        <span>STEP {shownStep} OF {totalShown}</span>
         <span>{percent}%</span>
       </div>
       <div className={styles.progressTrack}>
@@ -645,8 +705,8 @@ export default function WorkspacePage() {
           role="progressbar"
           aria-label="Onboarding progress"
           aria-valuemin={0}
-          aria-valuemax={TOTAL_STEPS}
-          aria-valuenow={step}
+          aria-valuemax={totalShown}
+          aria-valuenow={shownStep}
         />
       </div>
 

@@ -96,7 +96,7 @@ test.describe("Particle 1 — onboarding family", () => {
       await mockApi(page, { step });
       await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADINGS[step - 1]);
-      await expect(page.getByText(`STEP ${step} OF 6`)).toBeVisible();
+      await expect(page.getByText(`STEP ${step + 1} OF 7`)).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
@@ -290,28 +290,35 @@ test.describe("Particle 1 — ONB-01 entry and branching", () => {
       r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ factors: [], step_up_fresh: false }) }));
   }
 
-  test("a fresh visitor is asked where they are going, not shown a stored step", async ({ page }) => {
+  test("a fresh visitor sees the approved ONB-01 board", async ({ page }) => {
     await freshDraft(page);
     await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tell us how you work");
-    await expect(page.getByRole("button", { name: /Create a company/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Join an invited company/ })).toBeVisible();
-    // The role question has no contract behind it and is not collected.
-    await expect(page.getByText(/role/i)).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tell us how you work.");
+    await expect(page.getByText("Complete your workspace setup.")).toBeVisible();
+    await expect(page.getByText("STEP 1 OF 7")).toBeVisible();
+    await expect(page.getByLabel("What do you need?")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Continue/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Back" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save and exit" })).toBeVisible();
+    // Role and company count have no contract behind them: shown in the
+    // approved position, never collected, and never a permission.
+    await expect(page.getByLabel("Your role")).toBeDisabled();
+    await expect(page.getByLabel("How many companies?")).toBeDisabled();
   });
 
-  test("create starts the persisted six-step setup", async ({ page }) => {
+  test("choosing create starts the persisted six-step setup as step 2 of 7", async ({ page }) => {
     await freshDraft(page);
     await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Create a company/ }).click();
+    await page.getByRole("button", { name: /Continue/ }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADINGS[0]);
-    await expect(page.getByText("STEP 1 OF 6")).toBeVisible();
+    await expect(page.getByText("STEP 2 OF 7")).toBeVisible();
   });
 
-  test("join hands over to the approved ONB-JOIN route", async ({ page }) => {
+  test("choosing join hands over to the approved ONB-JOIN route", async ({ page }) => {
     await freshDraft(page);
     await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Join an invited company/ }).click();
+    await page.getByLabel("What do you need?").selectOption("join");
+    await page.getByRole("button", { name: /Continue/ }).click();
     await expect(page).toHaveURL(/\/join/);
   });
 });

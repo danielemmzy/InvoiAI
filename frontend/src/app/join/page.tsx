@@ -19,7 +19,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { membersApi } from "@/api/members";
 import { workspacesApi } from "@/api/workspaces";
 import { AuthBanner, AuthSplitLayout } from "@/components/auth/AuthStitchLayout";
@@ -306,9 +306,7 @@ export default function JoinPage() {
       <header className="sfa-form-header">
         <h1 className="sfa-form-heading">{heading}</h1>
         <p className="sfa-form-lede">
-          {phase === "accepted"
-            ? "Opening your workspace…"
-            : "Accept the invitation from your email to join your team's workspace."}
+          {phase === "accepted" ? "Opening your workspace…" : "Complete your workspace setup."}
         </p>
       </header>
 
@@ -320,8 +318,12 @@ export default function JoinPage() {
             void accept(token);
           }}
         >
+          {/* Approved board ONB-JOIN: an Invitation field, a role row that the
+              company administrator supplies, one primary action and one quiet
+              alternative. The role is shown exactly as the board words it — it
+              is not collected here and never grants access. */}
           <div className="sfa-field">
-            <label htmlFor="join-token" className="sfa-label">Invitation code</label>
+            <label htmlFor="join-token" className="sfa-label">Invitation</label>
             <input
               id="join-token"
               className="sfa-input"
@@ -329,16 +331,31 @@ export default function JoinPage() {
               onChange={(event) => setToken(event.target.value)}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Paste the code from your invitation"
+              placeholder="Open invitation link / enter supported code"
               aria-describedby="join-token-hint"
             />
             <p className={styles.fieldHint} id="join-token-hint">
-              The code is used once and is not stored on this device after you join.
+              The code is used once and is not kept on this device after you join.
             </p>
           </div>
+          <div className="sfa-field">
+            <label htmlFor="join-role" className="sfa-label">Your role</label>
+            <input
+              id="join-role"
+              className="sfa-input"
+              value="Provided by company administrator"
+              readOnly
+              aria-readonly="true"
+            />
+          </div>
           <button type="submit" className="sfa-submit" data-anchor="join-accept">
-            <Check size={17} /> Join company
+            Accept invitation
           </button>
+          <div className={styles.entryLinks}>
+            <Link className={styles.textLink} href="/onboarding?create=1">
+              Create my own company instead
+            </Link>
+          </div>
         </form>
       ) : null}
 

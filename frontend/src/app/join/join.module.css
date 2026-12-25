@@ -78,3 +78,34 @@
   line-height: 1.45;
   color: var(--ink-secondary);
 }
+
+/* ONB-JOIN — the quiet alternative under the primary action. */
+.entryLinks {
+  display: flex;
+  justify-content: center;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 4px;
+  border: none;
+  background: none;
+  color: var(--auth-accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.textLink:hover {
+  color: var(--auth-accent-hover);
+  text-decoration: underline;
+}
+
+.textLink:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-xs);
+}
