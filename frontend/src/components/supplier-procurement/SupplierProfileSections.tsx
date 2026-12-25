@@ -365,6 +365,15 @@ export function SupplierIncompleteLayout({ model, invoiceCount }: { model: Suppl
             <div className="pt-2 border-t border-[#DCE3F7] sp-body-sm text-[#5D6886]">
               {invoiceCount} related invoice{invoiceCount === 1 ? "" : "s"} recorded.
             </div>
+            {/* Entry point to the canonical reconciliation read model. It is a
+                navigation link only: nothing on the statement summary is recomputed here. */}
+            <Link
+              href={`/dashboard/ap/reconciliation/suppliers/${encodeURIComponent(model.vendorId)}`}
+              className="min-h-[44px] inline-flex items-center gap-2 px-3 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] sp-label-md hover:border-[#315CF6]"
+            >
+              <Icon name="balance" size={16} />
+              <span>Supplier reconciliation</span>
+            </Link>
           </section>
         </div>
       </div>

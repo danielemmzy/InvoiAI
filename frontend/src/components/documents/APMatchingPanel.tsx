@@ -7,7 +7,15 @@ import toast from "react-hot-toast";
 import { apApi, APMatchMode, APStatus, type MatchingPurchaseOrder, type MatchingReceipt } from "@/api/ap";
 import { documentsApi } from "@/api/documents";
 import { useRouter } from "next/navigation";
-import { useAPActionAccess, useAPWorkflowAction } from "@/hooks/useAP";
+import { useAPActionAccess, useAPStatusOrigin, useAPWorkflowAction } from "@/hooks/useAP";
+import {
+  beginSelectionAttempt,
+  confirmSelectionAttempt,
+  shouldAutoSelectInvoice,
+  shouldConfirmSelection,
+  type ApStatusEvidence,
+} from "@/lib/apSelection";
+import { useAppStore } from "@/store/useAppStore";
 
 interface Props {
   invoiceId: string;
@@ -31,6 +39,16 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
   const [poId, setPoId] = useState(initialStatus?.purchase_order_id || "");
   const [receiptId, setReceiptId] = useState(initialStatus?.goods_receipt_id || "");
   const access = useAPActionAccess();
+  // The authoritative status is always read for this exact document. A caller-supplied
+  // `initialStatus` seeds form defaults only — it is never treated as admission
+  // authority, because the panel cannot verify where or when it was fetched.
+  // The request-origin hook carries the epoch captured when the request was ISSUED, not
+  // when the answer arrived, so a response from before an A→B→A switch can never be
+  // relabelled as current.
+  const statusQuery = useAPStatusOrigin(invoiceId);
+  const statusData = statusQuery.data?.status ?? null;
+  const statusOrigin = statusQuery.data?.origin ?? null;
+  const authoritativeStatus = (statusData?.ap_status ?? null) as string | null;
   const dispatch = useAPWorkflowAction("run");
   const loading = dispatch.isPending;
   const [uploading, setUploading] = useState<"purchase_order" | "goods_receipt" | null>(null);
@@ -67,11 +85,83 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
 
   useEffect(() => {
     // Selecting starts AP work; it must not fire for a viewer who cannot manage finance.
-    if (access.canManage && !selectRequested.current) {
+    if (!access.canManage || selectRequested.current) return;
+    // Wait for the authoritative status when the caller did not pass one: acting
+    // before it arrives is what restarts a document that is already in AP.
+    if (!initialStatus && statusQuery.isPending) return;
+
+    const workspaceId = access.workspace ?? null;
+    // Without an exact workspace and document identity there is nothing to decide yet.
+    // Returning here leaves the fence unarmed so a later pass can still authorise the
+    // one legitimate admission — a missing identity must not permanently disable it.
+    if (!workspaceId || !invoiceId) return;
+
+    // Wait for the fresh authoritative read. Evaluating admission while a refetch is
+    // pending would arm the fence on stale cached data and permanently disable the one
+    // legitimate admission. Return here, before the fence is touched.
+    if (statusQuery.isFetching) return;
+
+    // Evidence is the raw response plus the immutable request origin it belongs to.
+    // Nothing is coalesced: an absent `ap_status` is not null, and "" is not null.
+    const evidence: ApStatusEvidence = {
+      ok: statusQuery.isSuccess && !statusQuery.isError && !statusQuery.isFetching,
+      requestedWorkspaceId: statusOrigin?.workspaceId ?? null,
+      requestedDocumentId: statusOrigin?.documentId ?? null,
+      response: statusData,
+      epochAtRequest: statusOrigin?.epoch,
+      epochNow: useAppStore.getState().workspaceEpoch,
+    };
+
+    // An ordinary navigation is not a processing event.
+    if (!shouldAutoSelectInvoice({ workspaceId, documentId: invoiceId, evidence })) {
       selectRequested.current = true;
-      void apApi.selectInvoice(invoiceId).catch(() => { selectRequested.current = false; });
+      return;
     }
-  }, [invoiceId, access.canManage]);
+
+    // Synchronous fence, then a persisted attempt BEFORE the request is dispatched.
+    // If the attempt cannot be stored, nothing is sent: an unanswered request could
+    // not be remembered, and a second one would restart the document.
+    selectRequested.current = true;
+    if (!beginSelectionAttempt(workspaceId, invoiceId)) return;
+
+    const settle = async () => {
+      // The POST's own answer proves nothing about admission: only an authoritative
+      // status read of the same document, in the same workspace epoch, can confirm it.
+      // Anything else stays unresolved and blocks automatic re-dispatch.
+      try {
+        const result = await statusQuery.refetch();
+        const confirmOrigin = result.data?.origin ?? null;
+        const confirmEvidence: ApStatusEvidence = {
+          ok: !result.isError,
+          requestedWorkspaceId: confirmOrigin?.workspaceId ?? null,
+          requestedDocumentId: confirmOrigin?.documentId ?? null,
+          response: result.data?.status ?? null,
+          epochAtRequest: confirmOrigin?.epoch,
+          epochNow: useAppStore.getState().workspaceEpoch,
+        };
+        if (shouldConfirmSelection({ workspaceId, documentId: invoiceId, evidence: confirmEvidence })) {
+          confirmSelectionAttempt(workspaceId, invoiceId);
+        }
+      } catch {
+        // Leave the attempt unresolved; the form will not re-select automatically.
+      }
+    };
+
+    void apApi.selectInvoice(invoiceId).then(settle).catch(settle);
+  }, [
+    invoiceId,
+    access.canManage,
+    access.workspace,
+    authoritativeStatus,
+    initialStatus,
+    statusQuery.isPending,
+    statusQuery.isSuccess,
+    statusQuery.isError,
+    statusQuery.isFetching,
+    statusOrigin,
+    statusData,
+    statusQuery,
+  ]);
 
   const convertUploaded = async (file: File, type: "purchase_order" | "goods_receipt") => {
     setUploading(type);

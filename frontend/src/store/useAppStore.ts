@@ -23,10 +23,11 @@ interface AppState {
   uploadProgress: number;
   activeWorkspace: WorkspaceSummary | null;
   /**
-   * Monotonic counter, incremented on every workspace change. A payment
-   * submission carries the epoch it was made in, so an answer that lands after
-   * a switch is detectable instead of being reported as a success in the new
-   * workspace.
+   * Increments on every workspace switch (including A→B→A). An asynchronous
+   * submission captures it up front and re-checks it after each await, so a
+   * stale answer can never be attributed to the workspace that is live now.
+   * The payment submission boundary and the instruction-read receipt carry the
+   * epoch they were issued in for the same reason.
    */
   workspaceEpoch: number;
 
@@ -49,7 +50,7 @@ export const useAppStore = create<AppState>()(
       sidebarOpen: true,
       uploadProgress: 0,
       activeWorkspace: null,
-      workspaceEpoch: 0,
+      workspaceEpoch: 1,
 
       setAuth: (user) => {
         if (typeof window !== "undefined") {
@@ -118,6 +119,7 @@ export const useAppStore = create<AppState>()(
             user: null,
             isAuthenticated: false,
             activeWorkspace: null,
+            workspaceEpoch: 1,
           };
         }
 
