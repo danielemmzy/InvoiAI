@@ -96,9 +96,10 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
     // one legitimate admission — a missing identity must not permanently disable it.
     if (!workspaceId || !invoiceId) return;
 
-    // A pending refetch is not first-admission authority: while the query is fetching,
-    // the answer on screen may already be out of date.
-    if (statusQuery.isFetching && !statusOrigin) return;
+    // Wait for the fresh authoritative read. Evaluating admission while a refetch is
+    // pending would arm the fence on stale cached data and permanently disable the one
+    // legitimate admission. Return here, before the fence is touched.
+    if (statusQuery.isFetching) return;
 
     // Evidence is the raw response plus the immutable request origin it belongs to.
     // Nothing is coalesced: an absent `ap_status` is not null, and "" is not null.

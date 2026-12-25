@@ -25,6 +25,9 @@ import {
   statementDiscrepancyState,
 } from "./reconciliationRead.ts";
 
+// This deployment declares the approved scoped-totals backend.
+process.env.NEXT_PUBLIC_BACKEND_COMMIT = "5fa15d7af616c1281e38da48bed68820cf98b881";
+
 const bucket = (over: Record<string, unknown> = {}) => ({
   state: "known_zero",
   additive_across_currencies: false,

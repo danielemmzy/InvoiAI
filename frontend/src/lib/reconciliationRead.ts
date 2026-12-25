@@ -7,6 +7,7 @@ import type {
   StatementsResponse,
   CaseReviewRequest,
 } from "@/api/reconciliationRead";
+import { scopedTotalsAuthoritative } from "./scopedTotalsAuthority.ts";
 
 /**
  * Guards for the canonical reconciliation read contract.
@@ -153,12 +154,11 @@ export function isNonAdditive(bucket: ReconciliationBucket | null | undefined): 
  * run an older backend, setting this to false restores the withholding without touching
  * the screens.
  */
-export const SCOPED_TOTALS_SCOPE_CORRECTED = true;
-
 export function scopeAmountsAuthoritative(
   _scope?: { supplier_id?: string | null; purchase_order_id?: string | null } | null,
 ): boolean {
-  return SCOPED_TOTALS_SCOPE_CORRECTED;
+  // Bound to the deployment's attested backend commit, not a compile-time `true`.
+  return scopedTotalsAuthoritative();
 }
 
 /**
