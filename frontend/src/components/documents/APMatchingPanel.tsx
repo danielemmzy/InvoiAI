@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { apApi, APMatchMode, APStatus, type MatchingPurchaseOrder, type MatchingReceipt } from "@/api/ap";
 import { documentsApi } from "@/api/documents";
 import { useRouter } from "next/navigation";
-import { useAPActionAccess, useAPStatus, useAPWorkflowAction } from "@/hooks/useAP";
+import { useAPActionAccess, useAPStatusOrigin, useAPWorkflowAction } from "@/hooks/useAP";
 import {
   beginSelectionAttempt,
   confirmSelectionAttempt,
@@ -42,17 +42,14 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
   // The authoritative status is always read for this exact document. A caller-supplied
   // `initialStatus` seeds form defaults only — it is never treated as admission
   // authority, because the panel cannot verify where or when it was fetched.
-  const statusQuery = useAPStatus(invoiceId);
-  const authoritativeStatus = (statusQuery.data?.ap_status ?? null) as string | null;
+  // The request-origin hook carries the epoch captured when the request was ISSUED, not
+  // when the answer arrived, so a response from before an A→B→A switch can never be
+  // relabelled as current.
+  const statusQuery = useAPStatusOrigin(invoiceId);
+  const statusData = statusQuery.data?.status ?? null;
+  const statusOrigin = statusQuery.data?.origin ?? null;
+  const authoritativeStatus = (statusData?.ap_status ?? null) as string | null;
   const dispatch = useAPWorkflowAction("run");
-
-  // The workspace epoch captured when the current status answer arrived. A switch that
-  // happens while the request is in flight makes the answer stale, and a stale answer
-  // authorises nothing.
-  const epochAtRead = useRef<number | null>(null);
-  useEffect(() => {
-    if (statusQuery.dataUpdatedAt) epochAtRead.current = useAppStore.getState().workspaceEpoch;
-  }, [statusQuery.dataUpdatedAt]);
   const loading = dispatch.isPending;
   const [uploading, setUploading] = useState<"purchase_order" | "goods_receipt" | null>(null);
   const selectRequested = useRef(false);
@@ -99,14 +96,18 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
     // one legitimate admission — a missing identity must not permanently disable it.
     if (!workspaceId || !invoiceId) return;
 
-    // Evidence is the raw response plus the request identity and epoch it belongs to.
+    // A pending refetch is not first-admission authority: while the query is fetching,
+    // the answer on screen may already be out of date.
+    if (statusQuery.isFetching && !statusOrigin) return;
+
+    // Evidence is the raw response plus the immutable request origin it belongs to.
     // Nothing is coalesced: an absent `ap_status` is not null, and "" is not null.
     const evidence: ApStatusEvidence = {
-      ok: statusQuery.isSuccess && !statusQuery.isError,
-      requestedWorkspaceId: workspaceId,
-      requestedDocumentId: invoiceId,
-      response: statusQuery.data,
-      epochAtRequest: epochAtRead.current ?? undefined,
+      ok: statusQuery.isSuccess && !statusQuery.isError && !statusQuery.isFetching,
+      requestedWorkspaceId: statusOrigin?.workspaceId ?? null,
+      requestedDocumentId: statusOrigin?.documentId ?? null,
+      response: statusData,
+      epochAtRequest: statusOrigin?.epoch,
       epochNow: useAppStore.getState().workspaceEpoch,
     };
 
@@ -128,12 +129,13 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
       // Anything else stays unresolved and blocks automatic re-dispatch.
       try {
         const result = await statusQuery.refetch();
+        const confirmOrigin = result.data?.origin ?? null;
         const confirmEvidence: ApStatusEvidence = {
           ok: !result.isError,
-          requestedWorkspaceId: workspaceId,
-          requestedDocumentId: invoiceId,
-          response: result.data,
-          epochAtRequest: epochAtRead.current ?? undefined,
+          requestedWorkspaceId: confirmOrigin?.workspaceId ?? null,
+          requestedDocumentId: confirmOrigin?.documentId ?? null,
+          response: result.data?.status ?? null,
+          epochAtRequest: confirmOrigin?.epoch,
           epochNow: useAppStore.getState().workspaceEpoch,
         };
         if (shouldConfirmSelection({ workspaceId, documentId: invoiceId, evidence: confirmEvidence })) {
@@ -154,7 +156,9 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
     statusQuery.isPending,
     statusQuery.isSuccess,
     statusQuery.isError,
-    statusQuery.data?.ap_status,
+    statusQuery.isFetching,
+    statusOrigin,
+    statusData,
     statusQuery,
   ]);
 

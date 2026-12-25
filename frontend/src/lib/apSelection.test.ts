@@ -238,6 +238,46 @@ test("a documented refusal is the only thing that releases the attempt", () => {
   assert.equal(selectionState("ws-1", "doc-1", store), "none");
 });
 
+// --- epoch origin (Kevin, 25 December 02:26) ------------------------------
+
+test("a missing epoch cannot authorise first admission", () => {
+  const verdict = assessApStatusEvidence(evidence({ epochAtRequest: undefined }));
+  assert.equal(verdict.kind, "not_authorized");
+  if (verdict.kind === "not_authorized") assert.equal(verdict.reason, "epoch_missing");
+  assert.equal(admit({ epochAtRequest: undefined }), false);
+  assert.equal(admit({ epochNow: undefined }), false, "a missing current epoch is equally unusable");
+});
+
+test("an invalid epoch (zero, negative, non-numeric) cannot authorise", () => {
+  for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.equal(admit({ epochAtRequest: bad }), false, String(bad));
+    assert.equal(admit({ epochNow: bad }), false, String(bad));
+  }
+  const verdict = assessApStatusEvidence(evidence({ epochAtRequest: 0, epochNow: 0 }));
+  assert.equal(verdict.kind, "not_authorized");
+  if (verdict.kind === "not_authorized") assert.equal(verdict.reason, "epoch_missing");
+});
+
+test("a delayed status response across A→B→A is stale, not current", () => {
+  // The request left in epoch 1; by the time the answer lands the epoch is 3.
+  const verdict = assessApStatusEvidence(evidence({ epochAtRequest: 1, epochNow: 3 }));
+  assert.equal(verdict.kind, "not_authorized");
+  if (verdict.kind === "not_authorized") assert.equal(verdict.reason, "workspace_changed");
+  assert.equal(admit({ epochAtRequest: 1, epochNow: 3 }), false);
+});
+
+test("a pending refetch is not first-admission authority", () => {
+  // While the query is fetching, the ok flag is false even with a cached null body.
+  const pending = evidence({ ok: false, response: { id: "doc-1", ap_status: null } });
+  assert.equal(assessApStatusEvidence(pending).kind, "not_authorized");
+  assert.equal(shouldAutoSelectInvoice({ workspaceId: "ws-1", documentId: "doc-1", evidence: pending, memory: memory() }), false);
+});
+
+test("an old cached first-admission null belongs to its own epoch only", () => {
+  const cached = evidence({ response: { id: "doc-1", ap_status: null }, epochAtRequest: 2, epochNow: 3 });
+  assert.equal(shouldAutoSelectInvoice({ workspaceId: "ws-1", documentId: "doc-1", evidence: cached, memory: memory() }), false);
+});
+
 test("a missing document or workspace identity cannot dispatch", () => {
   const store = memory();
   const d = dispatcher(store);

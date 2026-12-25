@@ -178,6 +178,7 @@ export interface ApStatusEvidence {
 
 export type ApStatusRejectionReason =
   | "read_failed"
+  | "epoch_missing"
   | "workspace_changed"
   | "malformed_response"
   | "document_mismatch"
@@ -205,13 +206,17 @@ function trimmed(value: unknown): string {
 export function assessApStatusEvidence(evidence: ApStatusEvidence | null | undefined): ApStatusVerdict {
   if (!evidence || evidence.ok !== true) return { kind: "not_authorized", reason: "read_failed" };
 
-  if (
-    evidence.epochAtRequest !== undefined
-    && evidence.epochNow !== undefined
-    && evidence.epochAtRequest !== evidence.epochNow
-  ) {
-    return { kind: "not_authorized", reason: "workspace_changed" };
+  // The origin epoch is captured when the request is issued and travels with the
+  // answer. A missing or non-numeric epoch cannot prove which workspace epoch asked for
+  // this response, so it authorises nothing.
+  const originEpoch = evidence.epochAtRequest;
+  const currentEpoch = evidence.epochNow;
+  const isValidEpoch = (value: unknown): value is number =>
+    typeof value === "number" && Number.isFinite(value) && value > 0;
+  if (!isValidEpoch(originEpoch) || !isValidEpoch(currentEpoch)) {
+    return { kind: "not_authorized", reason: "epoch_missing" };
   }
+  if (originEpoch !== currentEpoch) return { kind: "not_authorized", reason: "workspace_changed" };
 
   const body = evidence.response;
   if (!body || typeof body !== "object" || Array.isArray(body)) {

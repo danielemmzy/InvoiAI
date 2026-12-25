@@ -88,6 +88,45 @@ export function useAPStatus(documentId: string | null) {
   });
 }
 
+/**
+ * Request origin for one AP status read.
+ *
+ * Kevin's 25 December finding: the previous panel captured the workspace epoch when the
+ * status *data arrived*, so a response from before an A→B→A switch was labelled as
+ * current. The origin here is captured when the request is *issued* and travels with the
+ * answer, so the caller can prove the answer belongs to the epoch that asked for it.
+ */
+export interface APStatusOrigin {
+  /** Workspace epoch when the request was issued. Immutable for this response. */
+  epoch: number;
+  /** Workspace the request was issued for. */
+  workspaceId: string | null;
+  /** Document the request was issued for. */
+  documentId: string;
+}
+
+export function useAPStatusOrigin(documentId: string | null) {
+  const { key, enabled } = useWorkspaceKey("ap-status-origin", documentId ?? undefined);
+  return useQuery({
+    queryKey: key,
+    queryFn: async () => {
+      // Captured before the request leaves: never re-derived from the current render.
+      const origin: APStatusOrigin = {
+        epoch: useAppStore.getState().workspaceEpoch,
+        workspaceId: useAppStore.getState().activeWorkspace?.id ?? null,
+        documentId: documentId!,
+      };
+      const status = await apApi.getStatus(documentId!);
+      return { status, origin };
+    },
+    enabled: enabled && !!documentId,
+    staleTime: 2_000,
+    refetchOnMount: "always",
+    refetchIntervalInBackground: false,
+    retry: 1,
+  });
+}
+
 export function useDocumentCodings(documentId: string | null) {
   const { key, enabled } = useWorkspaceKey("ap-codings", documentId ?? undefined);
   return useQuery({ queryKey: key, queryFn: () => apApi.getCodings(documentId!), enabled: enabled && !!documentId, staleTime: 10_000 });
