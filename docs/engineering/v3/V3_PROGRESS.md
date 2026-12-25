@@ -15,7 +15,7 @@ Batch V3-2. Worktree `/home/developer/invoiai-v3-freepi1`, branch `feat/v3-front
 | Payment recovery correction | `ba3d274` (durable attempt ledger) |
 | Final closure candidate | `37bf7d489870f96893008ed9d4c3a06d12f0936b` |
 | Remote | `origin/feat/v3-frontend-core` |
-| Unit inventory | 298 baseline preserved, **401** with the V3-2 suites and the recovery corrections |
+| Unit inventory | 298 baseline preserved, **407** with the V3-2 suites, the recovery corrections and the receipt/nav regressions |
 | Regression at `37bf7d4` | tsc 0, eslint 0 errors on every changed file, **401/401** |
 | Production build | `next build` exit 0 — BUILD_ID `xXwVJ489qeb4AFbfhh28H` at `37bf7d4` |
 | Superseded build identities | `wiItfbBfCYJfE0GIpFTEO` (source `abae516`/`98bb879`), `WFOLwO-TMH71ZT9IeGijz` (source `411d3c6`) — neither is evidence for later source |
@@ -87,6 +87,22 @@ no horizontal overflow on the four critical screens.
 Remaining for the reconciliation family: the preview API process is the 22
 December build and does not have the read contract v1 route (`e94c802`). That is
 a process restart on a newer backend build, not a source change.
+
+## Visual fidelity amendment (25 Dec 2026)
+
+- Canonical tokens now carry the approved board values (page `#F5F8FD`, navy
+  `#0E1C36`, action blue `#234EDC`, teal `#087C6A`, amber `#915608`, rose
+  `#B4233D`, violet `#6F49C8`, border `#D9E2F0`) and the board geometry
+  constants. Source `a08309a`, build `265c1Q3B5vt2Bgbvu-o79`.
+- Shared auth layout: the white form surface takes the larger share (brand 5/12,
+  form 7/12 from 1280px), form column 600px, primary action 48px. Mobile hides
+  the desktop brand narrative: the form starts at y=585 on 390x844 and y=749 on
+  320x700, with no horizontal overflow.
+- Payment/navigation corrections from this campaign are preserved: render loop
+  broken (0 requests during 5s idle on the live Payments screen, 0 mutations),
+  identity-bound read receipts, Reconciliation nav group.
+- Detail, measurements and the honest limits of the pass:
+  `V3_VISUAL_FIDELITY.md`.
 
 ## Genuine remaining dependencies
 

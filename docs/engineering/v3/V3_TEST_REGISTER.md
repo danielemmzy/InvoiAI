@@ -67,3 +67,15 @@ unresolved attempt).
 - `npm run build` — exit 0, BUILD_ID `fibSCXHbJjLOcxdVV5MHG`
 - authenticated tour against the contained synthetic staging: 15 routes captured at
   1440×900, 4 at 390×844, no horizontal overflow on the mobile screens
+
+## Batch V3-3 corrections at ``a08309a``
+
+- 407/407 unit tests passing (payment recovery receipt regressions, reconciliation
+  navigation group regressions)
+- Live Payments screen browser regression at build `9k6COPSURAs9EoSq6pZaQ`:
+  5 requests on load, **0 requests during a 5 s idle window**, search interaction
+  accepted, **0 outgoing mutations**
+- Auth layout measured on build `265c1Q3B5vt2Bgbvu-o79` at 1440x900, 390x844 and
+  320x700 (see `V3_VISUAL_FIDELITY.md`)
+- Rehearsal branch `rehearsal/v3-3-integration` @ `76d1737` (FreePi 2 `4b0855a`,
+  FreePi 3 `a018718`): 61 test files, **543/543** passing, tsc 0, eslint 0 errors
