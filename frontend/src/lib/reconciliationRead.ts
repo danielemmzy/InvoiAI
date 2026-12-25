@@ -143,12 +143,22 @@ export function isNonAdditive(bucket: ReconciliationBucket | null | undefined): 
  * remain authoritative. No frontend aggregation is substituted, and a suppressed
  * amount is never rendered as zero.
  */
+/**
+ * Whether the service's monetary buckets are authoritative for a scoped request.
+ *
+ * The backend scoped-totals correction (5fa15d7) is published: case generation is now
+ * scoped at the source, so a supplier- or purchase-order-scoped read reports money that
+ * describes the same eligible cohort as its `case_count`. Scoped amounts may therefore be
+ * displayed. The guard stays in place as the single switch: if a deployment is found to
+ * run an older backend, setting this to false restores the withholding without touching
+ * the screens.
+ */
+export const SCOPED_TOTALS_SCOPE_CORRECTED = true;
+
 export function scopeAmountsAuthoritative(
-  scope: { supplier_id?: string | null; purchase_order_id?: string | null } | null | undefined,
+  _scope?: { supplier_id?: string | null; purchase_order_id?: string | null } | null,
 ): boolean {
-  const supplier = (scope?.supplier_id ?? "").trim();
-  const purchaseOrder = (scope?.purchase_order_id ?? "").trim();
-  return supplier === "" && purchaseOrder === "";
+  return SCOPED_TOTALS_SCOPE_CORRECTED;
 }
 
 /**

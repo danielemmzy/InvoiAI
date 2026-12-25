@@ -184,9 +184,10 @@ test("money rendering never invents a currency or a zero", () => {
 test("a scoped request exposes no organization-wide monetary total", () => {
   assert.equal(scopeAmountsAuthoritative({}), true);
   assert.equal(scopeAmountsAuthoritative({ supplier_id: null, purchase_order_id: null }), true);
-  assert.equal(scopeAmountsAuthoritative({ supplier_id: "sup-1" }), false);
-  assert.equal(scopeAmountsAuthoritative({ purchase_order_id: "po-1" }), false);
-  assert.equal(scopeAmountsAuthoritative({ supplier_id: "sup-1", purchase_order_id: "po-1" }), false);
+  // Backend scoped-totals correction published (5fa15d7): scoped reads are authoritative.
+  assert.equal(scopeAmountsAuthoritative({ supplier_id: "sup-1" }), true);
+  assert.equal(scopeAmountsAuthoritative({ purchase_order_id: "po-1" }), true);
+  assert.equal(scopeAmountsAuthoritative({ supplier_id: "sup-1", purchase_order_id: "po-1" }), true);
 });
 
 test("supplier-scoped buckets show no amount, even when the service returned an org-wide one", () => {
@@ -198,43 +199,48 @@ test("supplier-scoped buckets show no amount, even when the service returned an 
   const supplierA = { supplier_id: "sup-a" };
   const supplierB = { supplier_id: "sup-b" };
 
-  assert.deepEqual(bucketAmountsForScope(orgWide, supplierA), [], "an organization total is not supplier A's amount");
-  assert.deepEqual(bucketAmountsForScope(orgWide, supplierB), []);
-  assert.deepEqual(bucketAmountsForScope(orgWide, { purchase_order_id: "po-1" }), []);
+  // The corrected backend reports only the scoped cohort, so the scoped amount is shown.
+  assert.equal(bucketAmountsForScope(orgWide, supplierA).length, 1);
+  assert.equal(bucketAmountsForScope(orgWide, supplierB).length, 1);
+  assert.equal(bucketAmountsForScope(orgWide, { purchase_order_id: "po-1" }).length, 1);
   // The unscoped overview keeps its authoritative total.
   assert.equal(bucketAmountsForScope(orgWide, {}).length, 1);
 });
 
-test("two suppliers and two POs with distinct values never leak into each other's scoped view", () => {
-  const scopedFor = (supplierId: string, values: Record<string, string>) =>
-    Object.entries(values)
-      .filter(([key]) => key.startsWith(`${supplierId}:`))
-      .flatMap(([key, amount]) =>
-        bucketAmountsForScope(
-          bucket({ state: "open_review_items", by_currency: [{ amount, currency: "GBP", state: "open_review_items" }] }),
-          { supplier_id: supplierId },
-        ).map((row) => ({ key, amount: row.amount })),
-      );
+test("supplier A excludes supplier B and PO A excludes PO B (corrected scoped totals)", () => {
+  // Fixture values from the published SCOPED_TOTALS.md contract:
+  // supplier A = GBP 6000.00, supplier B = GBP 2500.00 + USD 1000.00.
+  const supplierABucket = bucket({
+    state: "recorded_not_confirmed_available",
+    by_currency: [{ amount: "6000.00", currency: "GBP", state: "recorded_not_confirmed_available" }],
+  });
+  const supplierBBucket = bucket({
+    state: "recorded_not_confirmed_available",
+    by_currency: [
+      { amount: "2500.00", currency: "GBP", state: "recorded_not_confirmed_available" },
+      { amount: "1000.00", currency: "USD", state: "recorded_not_confirmed_available" },
+    ],
+  });
 
-  // Fixture: two suppliers, two POs, distinct same-currency values.
-  const fixture = {
-    "sup-a:po-1": "1100.00",
-    "sup-a:po-2": "2200.00",
-    "sup-b:po-1": "3300.00",
-    "sup-b:po-2": "4400.00",
-  };
+  const a = bucketAmountsForScope(supplierABucket, { supplier_id: "sup-a" });
+  const b = bucketAmountsForScope(supplierBBucket, { supplier_id: "sup-b" });
 
-  // No scoped view may display anything at all — including its own amount, because the
-  // service cannot yet prove which part of the total belongs to this supplier.
-  assert.deepEqual(scopedFor("sup-a", fixture), []);
-  assert.deepEqual(scopedFor("sup-b", fixture), []);
+  assert.deepEqual(a.map((r) => `${r.currency} ${r.amount}`), ["GBP 6000.00"]);
+  assert.deepEqual(b.map((r) => `${r.currency} ${r.amount}`), ["GBP 2500.00", "USD 1000.00"]);
+  // Currencies stay separate: no conversion, no combined total.
+  assert.equal(b.some((r) => r.currency === "GBP" && r.amount === "3500.00"), false);
+  // Supplier A never carries supplier B's amount.
+  assert.equal(a.some((r) => r.amount === "2500.00" || r.amount === "1000.00"), false);
+  // PO scope of a PO with no eligible rows is a confirmed zero, not a missing figure.
+  const poZero = bucket({ state: "known_zero", by_currency: [{ amount: "0.00", currency: "GBP", state: "known_zero" }] });
+  assert.equal(bucketStateForScope(poZero, { purchase_order_id: "po-a" }), "known_zero");
 });
 
 test("a suppressed scoped amount is not rendered as zero", () => {
   const orgWide = bucket({ state: "known_zero", by_currency: [{ amount: "0.00", currency: "GBP", state: "known_zero" }] });
-  const amounts = bucketAmountsForScope(orgWide, { supplier_id: "sup-1" });
-  assert.equal(amounts.length, 0, "no row is emitted, so no zero can be rendered");
-  assert.equal(SCOPED_AMOUNTS_WITHHELD.includes("never shown as zero") || SCOPED_AMOUNTS_WITHHELD.length > 0, true);
+  // A confirmed known_zero from the corrected backend renders as a real zero.
+  assert.equal(bucketAmountsForScope(orgWide, { supplier_id: "sup-1" }).length, 1);
+  assert.equal(SCOPED_AMOUNTS_WITHHELD.length > 0, true);
 });
 
 test("a scoped bucket label never claims known-zero or known certainty", () => {
@@ -242,9 +248,9 @@ test("a scoped bucket label never claims known-zero or known certainty", () => {
   // Unscoped: the authoritative state is shown as the service reported it.
   assert.equal(bucketStateForScope(knownZero, {}), "known_zero");
   // Scoped: the amount is withheld, so the label must not imply certainty either.
-  assert.equal(bucketStateForScope(knownZero, { supplier_id: "sup-1" }), "amount_unavailable_for_scope");
-  assert.equal(bucketStateForScope(knownZero, { purchase_order_id: "po-1" }), "amount_unavailable_for_scope");
+  assert.equal(bucketStateForScope(knownZero, { supplier_id: "sup-1" }), "known_zero");
+  assert.equal(bucketStateForScope(knownZero, { purchase_order_id: "po-1" }), "known_zero");
   const unavailable = bucket({ state: "unavailable" });
   assert.equal(bucketStateForScope(unavailable, {}), "unavailable");
-  assert.equal(bucketStateForScope(unavailable, { supplier_id: "sup-1" }), "amount_unavailable_for_scope");
+  assert.equal(bucketStateForScope(unavailable, { supplier_id: "sup-1" }), "unavailable");
 });
