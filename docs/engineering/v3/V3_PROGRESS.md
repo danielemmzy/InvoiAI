@@ -104,6 +104,18 @@ a process restart on a newer backend build, not a source change.
 - Detail, measurements and the honest limits of the pass:
   `V3_VISUAL_FIDELITY.md`.
 
+## Shared auth layout closed (25 Dec 2026) — `eaa173d`
+
+All six discrepancies in FreePi 3's shared-layout request are closed and
+measured (form column 600px, DM Sans headings, top-anchored form, clipped disc
+removed, one brand casing, compact 68px mobile header). The mobile form now
+starts at y=212 on 390x844 and y=140 on 320x700 — both inside the first
+viewport. Build `YsqyIytRwLYnWGN3S0f1a`. Details and remaining limits:
+`V3_VISUAL_FIDELITY.md` §5.
+
+Containment note: `.visual-ref/*.png` (9 files) were added on FreePi 3's branch
+by `0e2c994`; none are tracked on `feat/v3-frontend-core`.
+
 ## Genuine remaining dependencies
 
 - **Confidentiality**: repository visibility decision and history-cleanup authorization (Product Owner).

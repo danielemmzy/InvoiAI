@@ -68,3 +68,42 @@ Measurement file and captures (private):
    documented RGB-difference similarity method per board.
 2. Apply the same geometry checks to the shell, Overview and Work Queue.
 3. Re-run the union regression and one fresh build after each correction.
+
+
+## 5. Shared auth-layout request closed (25 Dec 2026)
+
+Source `eaa173d`, build `YsqyIytRwLYnWGN3S0f1a`. All six items of
+`contracts/particle1-v3-shared-layout-request.md`:
+
+| # | Discrepancy | Resolution |
+| --- | --- | --- |
+| S1 | 2:1 split, 329px form column | brand 5/12, form 7/12 from 1280px; form column 600px |
+| S2 | serif brand headline | `var(--font-ui)` bold, letter-spacing -0.02em (measured: "DM Sans") |
+| S3 | form vertically centred | top-anchored (`justify-content: flex-start`) |
+| S4 | disc clipped flat | removed (`display: none`) |
+| S5 | "invoiAI" vs "InvoiAI" | markup and status both read InvoiAI |
+| S6 | mobile header height / Help | compact 68px navy header; form first |
+
+Legacy treatment removed: serif display headings on both variants, the login
+teal orb, the sign-up gold mark and green suffix, the `#0e1424` panel and the
+36px card radius. Both variants now use navy `#0E1C36`, cobalt `#234EDC`
+(measured `rgb(35, 78, 220)`) and a 12px card radius.
+
+### Mobile composition (measured, build `YsqyIytRwLYnWGN3S0f1a`)
+
+| Viewport | Brand header | Form card top | Primary action | Overflow |
+| --- | --- | --- | --- | --- |
+| 390×844 | y=132 h=68 | **y=212** (was y=585) | y=606, 358×48 | none |
+| 320×700 | y=60 h=68 | **y=140** (was y=749) | y=534, 288×48 | none |
+
+Both widths now show the whole sign-in form and its primary action inside the
+initial viewport. Captures: `auth-02-after-{desktop-1440,mobile-390,mobile-320}.png`
+and `auth-board-measurements-after.json` in the private evidence folder.
+
+### Still not done in this pass
+
+- Native board images still cannot be rasterised here (no PDF renderer), so no
+  pixel-similarity percentage is claimed.
+- The signed-in customer screens (Overview, Work Queue, Payments, Settings,
+  Team, Billing, Integrations, Reports, shell) were not re-compared board by
+  board in this pass.
