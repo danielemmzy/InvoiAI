@@ -151,6 +151,19 @@ for (const { route, active } of ROUTES) {
   });
 }
 
+// `/integrations` is still a live authenticated route, but the approved grouped
+// navigation carries no destination for it. It must render inside the one shell
+// and simply leave the rail unmarked rather than borrowing another item's state.
+test("/integrations renders inside the one canonical shell without claiming a rail destination", async ({ page }) => {
+  await signIn(page);
+  await mockApi(page);
+  await page.goto("/integrations");
+  await expectCanonicalShell(page);
+
+  const current = page.locator('aside[aria-label="Primary navigation"] a[aria-current="page"]');
+  await expect(current).toHaveCount(0);
+});
+
 test("the shell does not remount across a cross-module journey", async ({ page }) => {
   await signIn(page);
   await mockApi(page);
