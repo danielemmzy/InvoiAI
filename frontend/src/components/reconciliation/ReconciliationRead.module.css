@@ -358,3 +358,28 @@
   line-height: 1.5;
   resize: vertical;
 }
+
+/* Approved board: a quiet per-row action pill, right-aligned, no count column. */
+.rowAction {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actionPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle, #dce3f7);
+  background: var(--surface-raised, #fff);
+  color: var(--ink-primary, #10152d);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.actionPill:hover {
+  border-color: var(--accent-primary, #315cf6);
+}
