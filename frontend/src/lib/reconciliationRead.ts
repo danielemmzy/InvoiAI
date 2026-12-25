@@ -163,9 +163,24 @@ export function bucketAmountsForScope(
   return bucketAmounts(bucket);
 }
 
+/**
+ * The state a bucket may display for this scope.
+ *
+ * A scoped request has no authoritative monetary total, so it must not carry a state
+ * label that implies monetary certainty — showing `known_zero` or `open_review_items`
+ * beside a withheld amount would claim a certainty the service cannot support.
+ */
+export function bucketStateForScope(
+  bucket: ReconciliationBucket | null | undefined,
+  scope: { supplier_id?: string | null; purchase_order_id?: string | null } | null | undefined,
+): string {
+  if (!scopeAmountsAuthoritative(scope)) return "amount_unavailable_for_scope";
+  return bucketState(bucket);
+}
+
 /** The message shown wherever a scoped monetary total has been withheld. */
 export const SCOPED_AMOUNTS_WITHHELD =
-  "Supplier- and purchase-order-scoped monetary totals are not shown: the published service computes some totals at organization scope. Case counts and evidence are still authoritative.";
+  "Supplier- and purchase-order-scoped monetary totals are not shown: the published service computes some totals at organization scope. Case counts and evidence are still authoritative; no bucket is reported as a known zero here.";
 
 /**
  * The three exposure categories that a careless UI would sum.

@@ -7,6 +7,7 @@ import {
   bucketAmounts,
   bucketAmountsForScope,
   bucketState,
+  bucketStateForScope,
   scopeAmountsAuthoritative,
   buildCaseReviewRequest,
   buildSourceValidationRequest,
@@ -234,4 +235,16 @@ test("a suppressed scoped amount is not rendered as zero", () => {
   const amounts = bucketAmountsForScope(orgWide, { supplier_id: "sup-1" });
   assert.equal(amounts.length, 0, "no row is emitted, so no zero can be rendered");
   assert.equal(SCOPED_AMOUNTS_WITHHELD.includes("never shown as zero") || SCOPED_AMOUNTS_WITHHELD.length > 0, true);
+});
+
+test("a scoped bucket label never claims known-zero or known certainty", () => {
+  const knownZero = bucket({ state: "known_zero", by_currency: [{ amount: "0.00", currency: "GBP", state: "known_zero" }] });
+  // Unscoped: the authoritative state is shown as the service reported it.
+  assert.equal(bucketStateForScope(knownZero, {}), "known_zero");
+  // Scoped: the amount is withheld, so the label must not imply certainty either.
+  assert.equal(bucketStateForScope(knownZero, { supplier_id: "sup-1" }), "amount_unavailable_for_scope");
+  assert.equal(bucketStateForScope(knownZero, { purchase_order_id: "po-1" }), "amount_unavailable_for_scope");
+  const unavailable = bucket({ state: "unavailable" });
+  assert.equal(bucketStateForScope(unavailable, {}), "unavailable");
+  assert.equal(bucketStateForScope(unavailable, { supplier_id: "sup-1" }), "amount_unavailable_for_scope");
 });

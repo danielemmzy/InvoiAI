@@ -153,17 +153,102 @@ export function confirmSelectionAttempt(
 }
 
 /**
- * The result of one authoritative AP status read.
+ * One AP status read, as issued and as answered.
  *
- * `ok` is true only when the read actually completed. A read that failed, threw or
- * never returned is not evidence that the document is un-admitted.
+ * The response body is validated here rather than trusted: Kevin's 23:38 review found
+ * that the previous gate coalesced an absent or empty `ap_status` to "no status" and so
+ * treated malformed, foreign or stale answers as authority to admit a document.
+ *
+ * Nothing here is optional or defaulted. `response` is the raw body; identity and the
+ * status field are checked explicitly.
  */
-export interface ApStatusRead {
+export interface ApStatusEvidence {
+  /** True only when the request completed successfully. */
   ok: boolean;
-  /** The workspace this read was issued for. Must equal the current workspace exactly. */
-  workspaceId: string | null | undefined;
-  /** The authoritative `ap_status`, or null when the document has none. */
-  apStatus: string | null | undefined;
+  /** The workspace the request was issued for. */
+  requestedWorkspaceId: string | null | undefined;
+  /** The document the request was issued for. */
+  requestedDocumentId: string | null | undefined;
+  /** The raw response body — validated, never trusted. */
+  response: unknown;
+  /** Workspace epoch when the read started, and when the decision is taken. */
+  epochAtRequest: number | undefined;
+  epochNow: number | undefined;
+}
+
+export type ApStatusRejectionReason =
+  | "read_failed"
+  | "workspace_changed"
+  | "malformed_response"
+  | "document_mismatch"
+  | "status_field_absent"
+  | "status_not_first_admission"
+  | "status_unrecognised";
+
+export type ApStatusVerdict =
+  | { kind: "first_admission" }
+  | { kind: "already_admitted"; apStatus: string }
+  | { kind: "not_authorized"; reason: ApStatusRejectionReason };
+
+function trimmed(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * Reads one status response against the request that produced it.
+ *
+ * First admission is authorised only by an explicit server-defined `ap_status: null` on
+ * a successful response whose own document identity matches the document that was asked
+ * about, taken in the same workspace epoch. An absent field, an empty string, an
+ * unrecognised status or a foreign identity authorises nothing.
+ */
+export function assessApStatusEvidence(evidence: ApStatusEvidence | null | undefined): ApStatusVerdict {
+  if (!evidence || evidence.ok !== true) return { kind: "not_authorized", reason: "read_failed" };
+
+  if (
+    evidence.epochAtRequest !== undefined
+    && evidence.epochNow !== undefined
+    && evidence.epochAtRequest !== evidence.epochNow
+  ) {
+    return { kind: "not_authorized", reason: "workspace_changed" };
+  }
+
+  const body = evidence.response;
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { kind: "not_authorized", reason: "malformed_response" };
+  }
+  const record = body as Record<string, unknown>;
+
+  const requested = trimmed(evidence.requestedDocumentId);
+  if (!requested) return { kind: "not_authorized", reason: "document_mismatch" };
+  // The response must name the document that was asked about. A response for another
+  // document is never evidence about this one.
+  if (trimmed(record.id) !== requested) return { kind: "not_authorized", reason: "document_mismatch" };
+
+  if (!Object.prototype.hasOwnProperty.call(record, "ap_status")) {
+    return { kind: "not_authorized", reason: "status_field_absent" };
+  }
+
+  const status = record.ap_status;
+  if (status === null) return { kind: "first_admission" };
+  if (typeof status === "string") {
+    const value = status.trim();
+    // An empty string is not an explicit null and is not first-admission evidence.
+    if (value === "") return { kind: "not_authorized", reason: "status_not_first_admission" };
+    if (KNOWN_AP_STATUSES.has(value)) return { kind: "already_admitted", apStatus: value };
+    return { kind: "not_authorized", reason: "status_unrecognised" };
+  }
+  return { kind: "not_authorized", reason: "status_not_first_admission" };
+}
+
+/** The request and the decision must name the same workspace and document. */
+function identityMatches(
+  evidence: ApStatusEvidence,
+  workspaceId: string,
+  documentId: string,
+): boolean {
+  return trimmed(evidence.requestedWorkspaceId) === workspaceId
+    && trimmed(evidence.requestedDocumentId) === documentId;
 }
 
 /**
@@ -171,31 +256,41 @@ export interface ApStatusRead {
  *
  * First admission is permitted only when every one of these holds:
  *   - a document and a workspace identity exist;
- *   - the status read completed successfully, for this exact workspace;
- *   - the read reported no AP status at all (first admission), and
+ *   - the read was issued, and answered, for this exact workspace and document;
+ *   - the read succeeded in the same workspace epoch;
+ *   - the response carries an explicit server-defined `ap_status: null`, and
  *   - no selection attempt is on record for this workspace and document.
- *
- * An unknown, unrecognised or missing status is not permission to select.
  */
 export function shouldAutoSelectInvoice(input: {
   workspaceId: string | null | undefined;
   documentId: string | null | undefined;
-  statusRead: ApStatusRead;
+  evidence: ApStatusEvidence;
   memory?: SelectionMemory | null;
 }): boolean {
-  const workspaceId = (input.workspaceId ?? "").trim();
-  const documentId = (input.documentId ?? "").trim();
+  const workspaceId = trimmed(input.workspaceId);
+  const documentId = trimmed(input.documentId);
   if (!workspaceId || !documentId) return false;
+  if (!input.evidence || !identityMatches(input.evidence, workspaceId, documentId)) return false;
 
-  const read = input.statusRead;
-  if (!read || read.ok !== true) return false;
-  if ((read.workspaceId ?? "").trim() !== workspaceId) return false;
-
-  const status = (read.apStatus ?? "").trim();
-  // Any status at all — recognised or not — means this is not a first admission.
-  if (status !== "") return false;
-  if (KNOWN_AP_STATUSES.has(status)) return false;
+  const verdict = assessApStatusEvidence(input.evidence);
+  if (verdict.kind !== "first_admission") return false;
 
   const memory = input.memory === undefined ? defaultMemory() : input.memory;
   return selectionState(workspaceId, documentId, memory) === "none";
+}
+
+/**
+ * Whether an authoritative read proves the document is now inside the AP workflow.
+ * The same identity and epoch rules apply before a previous attempt is confirmed.
+ */
+export function shouldConfirmSelection(input: {
+  workspaceId: string | null | undefined;
+  documentId: string | null | undefined;
+  evidence: ApStatusEvidence;
+}): boolean {
+  const workspaceId = trimmed(input.workspaceId);
+  const documentId = trimmed(input.documentId);
+  if (!workspaceId || !documentId) return false;
+  if (!input.evidence || !identityMatches(input.evidence, workspaceId, documentId)) return false;
+  return assessApStatusEvidence(input.evidence).kind === "already_admitted";
 }

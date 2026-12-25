@@ -14,6 +14,7 @@ import {
   SCOPED_AMOUNTS_WITHHELD,
   bucketAmountsForScope,
   bucketState,
+  bucketStateForScope,
   exposureCategories,
   renderAmount,
   scopeAmountsAuthoritative,
@@ -75,11 +76,15 @@ function ExposurePanel({ query }: { query: ScopeQuery }) {
         {categories.map((category) => (
           <article key={category.key} className={styles.bucket}>
             <span className={styles.bucketLabel}>{category.label}</span>
-            <span className={styles.bucketState}>{category.state}</span>
+            <span className={styles.bucketState}>
+              {amountsAuthoritative ? category.state : "amount_unavailable_for_scope"}
+            </span>
             {amountsAuthoritative ? (
               <AmountList amounts={category.amounts} />
             ) : (
-              <span className={styles.bucketNote}>Amount withheld for this scope.</span>
+              <span className={styles.bucketNote}>
+                Amount withheld for this scope — this is not a known zero.
+              </span>
             )}
             {category.note ? <p className={styles.bucketNote}>{category.note}</p> : null}
             {category.reason ? <p className={styles.bucketNote}>{category.reason}</p> : null}
@@ -343,8 +348,12 @@ export function ReconciliationSupplierSummaryView({ supplierId }: { supplierId: 
               {Object.entries(data.buckets ?? {}).map(([key, bucket]) => (
                 <article key={key} className={styles.bucket}>
                   <span className={styles.bucketLabel}>{key.replace(/_/g, " ")}</span>
-                  <span className={styles.bucketState}>{bucketState(bucket)}</span>
-                  {bucketState(bucket) === "unavailable" || bucketState(bucket) === "unknown" ? (
+                  <span className={styles.bucketState}>{bucketStateForScope(bucket, scope)}</span>
+                  {!amountsAuthoritative ? (
+                    <p className={styles.bucketNote}>
+                      Amount withheld for this scope — this is not a known zero.
+                    </p>
+                  ) : bucketState(bucket) === "unavailable" || bucketState(bucket) === "unknown" ? (
                     <p className={styles.bucketNote}>Not stated by the service — never shown as zero.</p>
                   ) : (
                     <AmountList amounts={bucketAmountsForScope(bucket, scope)} />

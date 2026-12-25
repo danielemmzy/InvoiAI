@@ -12,9 +12,10 @@ import {
   beginSelectionAttempt,
   confirmSelectionAttempt,
   shouldAutoSelectInvoice,
-  type ApStatusRead,
+  shouldConfirmSelection,
+  type ApStatusEvidence,
 } from "@/lib/apSelection";
-import { KNOWN_AP_STATUSES } from "@/lib/batchHandoff";
+import { useAppStore } from "@/store/useAppStore";
 
 interface Props {
   invoiceId: string;
@@ -38,11 +39,20 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
   const [poId, setPoId] = useState(initialStatus?.purchase_order_id || "");
   const [receiptId, setReceiptId] = useState(initialStatus?.goods_receipt_id || "");
   const access = useAPActionAccess();
-  // The authoritative status is the only proof of whether this document is
-  // already inside the AP workflow; a caller may pass it, otherwise read it.
-  const statusQuery = useAPStatus(initialStatus ? null : invoiceId);
-  const authoritativeStatus = (initialStatus?.ap_status ?? statusQuery.data?.ap_status ?? null) as string | null;
+  // The authoritative status is always read for this exact document. A caller-supplied
+  // `initialStatus` seeds form defaults only — it is never treated as admission
+  // authority, because the panel cannot verify where or when it was fetched.
+  const statusQuery = useAPStatus(invoiceId);
+  const authoritativeStatus = (statusQuery.data?.ap_status ?? null) as string | null;
   const dispatch = useAPWorkflowAction("run");
+
+  // The workspace epoch captured when the current status answer arrived. A switch that
+  // happens while the request is in flight makes the answer stale, and a stale answer
+  // authorises nothing.
+  const epochAtRead = useRef<number | null>(null);
+  useEffect(() => {
+    if (statusQuery.dataUpdatedAt) epochAtRead.current = useAppStore.getState().workspaceEpoch;
+  }, [statusQuery.dataUpdatedAt]);
   const loading = dispatch.isPending;
   const [uploading, setUploading] = useState<"purchase_order" | "goods_receipt" | null>(null);
   const selectRequested = useRef(false);
@@ -84,18 +94,24 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
     if (!initialStatus && statusQuery.isPending) return;
 
     const workspaceId = access.workspace ?? null;
-    // A successful, exact, workspace-bound status read is the only thing that can
-    // permit first admission. A failed or foreign read permits nothing.
-    const statusRead: ApStatusRead = initialStatus
-      ? { ok: true, workspaceId, apStatus: initialStatus.ap_status ?? null }
-      : {
-          ok: statusQuery.isSuccess && !statusQuery.isError,
-          workspaceId,
-          apStatus: statusQuery.data?.ap_status ?? null,
-        };
+    // Without an exact workspace and document identity there is nothing to decide yet.
+    // Returning here leaves the fence unarmed so a later pass can still authorise the
+    // one legitimate admission — a missing identity must not permanently disable it.
+    if (!workspaceId || !invoiceId) return;
+
+    // Evidence is the raw response plus the request identity and epoch it belongs to.
+    // Nothing is coalesced: an absent `ap_status` is not null, and "" is not null.
+    const evidence: ApStatusEvidence = {
+      ok: statusQuery.isSuccess && !statusQuery.isError,
+      requestedWorkspaceId: workspaceId,
+      requestedDocumentId: invoiceId,
+      response: statusQuery.data,
+      epochAtRequest: epochAtRead.current ?? undefined,
+      epochNow: useAppStore.getState().workspaceEpoch,
+    };
 
     // An ordinary navigation is not a processing event.
-    if (!shouldAutoSelectInvoice({ workspaceId, documentId: invoiceId, statusRead })) {
+    if (!shouldAutoSelectInvoice({ workspaceId, documentId: invoiceId, evidence })) {
       selectRequested.current = true;
       return;
     }
@@ -108,12 +124,19 @@ export default function APMatchingPanel({ invoiceId, vendorId, initialStatus, on
 
     const settle = async () => {
       // The POST's own answer proves nothing about admission: only an authoritative
-      // status read can confirm it. Anything else stays unresolved and blocks
-      // automatic re-dispatch.
+      // status read of the same document, in the same workspace epoch, can confirm it.
+      // Anything else stays unresolved and blocks automatic re-dispatch.
       try {
         const result = await statusQuery.refetch();
-        const status = (result.data?.ap_status ?? "") as string;
-        if (workspaceId && status && KNOWN_AP_STATUSES.has(status)) {
+        const confirmEvidence: ApStatusEvidence = {
+          ok: !result.isError,
+          requestedWorkspaceId: workspaceId,
+          requestedDocumentId: invoiceId,
+          response: result.data,
+          epochAtRequest: epochAtRead.current ?? undefined,
+          epochNow: useAppStore.getState().workspaceEpoch,
+        };
+        if (shouldConfirmSelection({ workspaceId, documentId: invoiceId, evidence: confirmEvidence })) {
           confirmSelectionAttempt(workspaceId, invoiceId);
         }
       } catch {

@@ -135,3 +135,84 @@ test("an invoice with no AP status is not admitted by merely loading or reloadin
   // The document identity from the route is the one that was read — never another.
   expect(counters.status, "the authoritative status was actually read").toBeGreaterThan(0);
 });
+
+/**
+ * A genuinely authorisable first admission: the document page mounts the matching panel
+ * for an invoice whose authoritative status response carries an explicit `ap_status: null`
+ * for this exact document.
+ */
+test("one genuinely authorised first admission dispatches exactly once", async ({ page }) => {
+  const DOC = "doc-first-admission";
+  const WS = "ws-selection-fixture";
+  let selects = 0;
+  const seen: string[] = [];
+
+  await page.context().addCookies([
+    { name: "invoiai_bff_session", value: "local-only", url: "http://127.0.0.1:3210" },
+  ]);
+  await page.addInitScript(({ workspace }) => {
+    localStorage.setItem("active_workspace_id", workspace);
+    localStorage.setItem("invoiai-store", JSON.stringify({
+      state: {
+        user: { id: "local-user", email: "local@example.test" },
+        isAuthenticated: true,
+        activeWorkspace: { id: workspace, name: "Local test workspace", type: "business" },
+      },
+      version: 3,
+    }));
+  }, { workspace: WS });
+
+  await page.route("**/api/bff/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    seen.push(path);
+    if (path.endsWith("/workspaces")) {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([{ id: WS, name: "Local test workspace", type: "business" }]) });
+      return;
+    }
+    if (path.endsWith("/ap/action-access")) {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ permissions: ["finance:manage", "finance:view"] }) });
+      return;
+    }
+    if (path.endsWith(`/ap/documents/${DOC}/status`)) {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ id: DOC, ap_enabled: true, ap_status: null }) });
+      return;
+    }
+    if (path.endsWith(`/ap/documents/${DOC}/select`)) {
+      selects += 1;
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+      return;
+    }
+    if (path.endsWith(`/documents/${DOC}/intelligence`)) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          document: { id: DOC, file_name: "synthetic-first-admission.pdf", document_type: "invoice", status: "ready", currency: "GBP", capture_status: "complete", intelligence_status: "not_requested" },
+          structured_data: { industry: "general", sections: { document: {} } },
+          line_items: [], ocr: null, source_document: null,
+        }),
+      });
+      return;
+    }
+    if (path.endsWith(`/documents/${DOC}`)) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ id: DOC, file_name: "synthetic-first-admission.pdf", document_type: "invoice", status: "ready", currency: "GBP", capture_status: "complete", intelligence_status: "not_requested", human_review_status: "pending" }),
+      });
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([]) });
+  });
+
+  await page.goto(`/dashboard/document/${DOC}?ap=1`);
+  await page.waitForTimeout(1500);
+
+  // The document page mounts the matching panel directly, so the selection decision
+  // happens without any extra click. Exactly one admission is authorised.
+  expect(selects, `a first admission dispatches exactly one selection; saw ${JSON.stringify(seen)}`).toBe(1);
+
+  await page.reload();
+  await page.waitForTimeout(1500);
+  expect(selects, "a reload must not re-dispatch the selection").toBe(1);
+});
