@@ -62,3 +62,19 @@ Backend: 8897 runs the unkeyed pid 2697716 — correction A rolled back, correct
 applied (precondition failed in the owner-authorised run). `GET /ap/reconciliation/*`,
 `GET /goods-receipts/po/{id}`, `GET /ap/matching/receipts/{po}`, `GET /ap/rules` still
 403; `POST /goods-receipts` still 503. Sections 8–10 journeys remain blocked.
+
+## 25 Dec second round (`05d684f`)
+
+Three source findings corrected with focused tests (421/421):
+`lib/purchaseOrderReceived`, `lib/supplierDirectoryStatus`, `lib/csv`. The supplier
+directory was re-scored against the corrected `boards-v2` library (PR-01 page-23 panel):
+exact 33.96 %, meanAbsRGB 12.25, normalised 95.2 %; side-by-side read.
+
+Gates: `tsc --noEmit` clean, `eslint` on changed files clean, `npm test` 421/421,
+`npm run build` exit 0, 3142 restarted on the new build, both routes HTTP 200.
+
+Backend still unkeyed (pid 2697716); receipt evidence, reconciliation and PO detail
+reads still fail, so the RECEIVED column truthfully shows Unavailable on the live hub.
+Remaining visual work not yet done: goods-receipt register, supplier profile, PO detail
+and creation, document workbench, invoice review/coding, matching, exceptions, approvals,
+the four reconciliation families.

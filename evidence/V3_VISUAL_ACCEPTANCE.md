@@ -88,3 +88,32 @@ runtime (backend owner), so their scores are not a design acceptance.
 - `frontend/.scratch/boards.json` — board → crop → route map (17 scripts in `run3142/`);
 - `frontend/.scratch/compare/rounds/supplier-directory/` — round-2 before/after +
   side-by-side; `frontend/.scratch/compare/side-*.png` — round-1 side-by-sides.
+
+## Round 3 — corrected reference library (`boards-v2`)
+
+The `boards/` library was void: headless Chromium ignored `#page=N` and all 51 files
+were byte-identical (`074ec9d4…`), so every earlier score compared against the same page.
+Round-2 scores above are therefore superseded for acceptance and re-measured against the
+corrected panels (`authority-extracts/boards-v2`, PyMuPDF raster, per-page panel boxes,
+shared `score-panel.mjs`, both sides normalised to 512×320).
+
+| Board | Page / panel | Exact-pixel | meanAbsRGB | Normalised |
+| --- | --- | --- | --- | --- |
+| Supplier directory (PR-01) | page-23, 36,160,1204,756 | 33.96 % | 12.25 | 95.2 % |
+
+Side-by-side: `frontend/.scratch/v2/sd-panel-side-by-side.png` (private). The corrected
+panel confirms the composition now on the screen: title + subtitle, four labelled
+controls, two summary cards, four-column table with `Open ›`, pagination, `Export CSV`.
+Remaining differences are the shared shell (FreePi 1) and the live data set.
+
+Discrimination warning from the share note stands: a high normalised score is necessary
+but not sufficient; the side-by-side was read, not only the number.
+
+### Source corrections (this round)
+
+- purchase-order hub `RECEIVED` = goods-receipt evidence only (`lib/purchaseOrderReceived`),
+  invoice matching separated, `Unavailable` where receipt evidence did not answer;
+- supplier directory cards and rows share one status definition
+  (`lib/supplierDirectoryStatus`): blocked / inactive / active; loading or failed reads are
+  unknown, not zero; an unresolved `?vendor=` selects nobody;
+- CSV exports (`lib/csv`): RFC 4180 quoting + formula neutralisation, numbers exact.
