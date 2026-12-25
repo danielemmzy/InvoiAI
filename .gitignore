@@ -84,3 +84,12 @@ visual-evidence/**/desktop/*.png
 visual-evidence/**/mobile/*.png
 visual-evidence/**/stitch-references/**/*.png
 visual-evidence/**/comparisons/**/*.png
+
+# Private design authority and comparison artifacts — never publish reference
+# boards, PDF renders, before/after captures or pixel-diff output.
+.visual-ref/
+authority-extracts/
+authority/
+*.visual-ref.png
+*.pixel-diff.png
+*.side-by-side.png
