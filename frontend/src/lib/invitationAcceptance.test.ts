@@ -66,14 +66,38 @@ test("no storage means no token custody, and it is reported", () => {
   assert.equal(peekInvitationToken(), "");
 });
 
-test("a refusal maps onto the four states the screen can honestly show", () => {
-  assert.equal(classifyInvitationRefusal(400, "Invitation expired."), "expired");
-  assert.equal(classifyInvitationRefusal(404, "Invitation not found."), "not_found");
-  assert.equal(classifyInvitationRefusal(409, "SEAT_LIMIT_REACHED"), "seat_limit");
-  assert.equal(classifyInvitationRefusal(503), "service");
-  assert.equal(classifyInvitationRefusal(undefined), "service");
-  assert.equal(classifyInvitationRefusal(418, "teapot"), "unknown");
-  // An expired invitation is never reported as a network problem.
+test("only the three documented refusals are definitive", () => {
+  const expired = classifyInvitationRefusal(400, "Invitation expired.");
+  const missing = classifyInvitationRefusal(404, "Invitation not found.");
+  const seats = classifyInvitationRefusal(409, "SEAT_LIMIT_REACHED");
+  assert.deepEqual(expired, { refusal: "expired", definitive: true });
+  assert.deepEqual(missing, { refusal: "not_found", definitive: true });
+  assert.deepEqual(seats, { refusal: "seat_limit", definitive: true });
+});
+
+test("an undocumented 4xx is never a definitive refusal", () => {
+  // 425 Too Early, 423 Locked, 422, 418 — the contract documents none of them,
+  // so the server may still have acted.
+  for (const status of [425, 423, 422, 418, 403, 401]) {
+    const verdict = classifyInvitationRefusal(status, undefined);
+    assert.equal(verdict.definitive, false, `status ${status}`);
+  }
+});
+
+test("a 400 or 404 with an undocumented detail stays uncertain", () => {
+  assert.equal(classifyInvitationRefusal(400, "Unexpected body").definitive, false);
+  assert.equal(classifyInvitationRefusal(404, "Gateway mapping missing").definitive, false);
+  assert.equal(classifyInvitationRefusal(409, "some other conflict").definitive, false);
+});
+
+test("a timeout, rate limit or transport failure is a service uncertainty", () => {
+  assert.deepEqual(classifyInvitationRefusal(408), { refusal: "service", definitive: false });
+  assert.deepEqual(classifyInvitationRefusal(429), { refusal: "service", definitive: false });
+  assert.deepEqual(classifyInvitationRefusal(503), { refusal: "service", definitive: false });
+  assert.deepEqual(classifyInvitationRefusal(undefined), { refusal: "service", definitive: false });
+});
+
+test("refusal messages stay honest about uncertainty", () => {
   assert.match(invitationRefusalMessage("expired"), /expired/i);
   assert.match(invitationRefusalMessage("service"), /has not been used/i);
 });

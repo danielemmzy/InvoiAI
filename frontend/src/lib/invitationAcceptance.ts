@@ -226,21 +226,41 @@ export type InvitationRefusal =
   | "service"
   | "unknown";
 
+export interface RefusalVerdict {
+  refusal: InvitationRefusal;
+  /**
+   * True only when the documented contract says the invitation was certainly
+   * not used. Everything else — an unknown 4xx such as 425, a timeout, a
+   * rate limit, a transport failure — leaves the outcome uncertain: the server
+   * may have acted even though the client never got a usable answer.
+   */
+  definitive: boolean;
+}
+
 /**
- * Map the backend's answer onto the states the board has to show. The contract
- * (`POST /members/accept-invite`) returns 404 "Invitation not found." for an
- * unknown, already-used or cancelled token — it cannot distinguish them, and
- * neither do we. 400 is the expired case, 409 is the seat limit.
+ * Map the backend's answer onto the states the board has to show.
+ *
+ * Documented (`POST /members/accept-invite`): 400 "Invitation expired.",
+ * 404 "Invitation not found.", 409 "SEAT_LIMIT_REACHED". Only those three are
+ * definitive refusals. A 4xx the contract does not document (425, 423, 422…)
+ * is not evidence that nothing happened, so it stays uncertain.
  */
-export function classifyInvitationRefusal(status: number | undefined, detail?: unknown): InvitationRefusal {
+export function classifyInvitationRefusal(status: number | undefined, detail?: unknown): RefusalVerdict {
   const text = typeof detail === "string" ? detail.toLowerCase() : "";
-  if (status === 400) return "expired";
-  if (status === 404) return "not_found";
-  if (status === 409) return "seat_limit";
-  if (status === undefined || status >= 500 || status === 408 || status === 429) return "service";
-  if (text.includes("expired")) return "expired";
-  if (text.includes("not found")) return "not_found";
-  return "unknown";
+  const documentedExpired = text.includes("expired");
+  const documentedNotFound = text.includes("not found");
+  const documentedSeat = text.includes("seat_limit_reached");
+
+  if (status === 400 && (documentedExpired || text === "")) return { refusal: "expired", definitive: true };
+  if (status === 404 && (documentedNotFound || text === "")) return { refusal: "not_found", definitive: true };
+  if (status === 409 && (documentedSeat || text === "")) return { refusal: "seat_limit", definitive: true };
+
+  if (status === undefined || status >= 500 || status === 408 || status === 429 || status === 425) {
+    return { refusal: "service", definitive: false };
+  }
+  if (documentedExpired) return { refusal: "expired", definitive: false };
+  if (documentedNotFound) return { refusal: "not_found", definitive: false };
+  return { refusal: "unknown", definitive: false };
 }
 
 export function invitationRefusalMessage(refusal: InvitationRefusal): string {

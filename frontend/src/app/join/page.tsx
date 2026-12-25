@@ -176,21 +176,34 @@ export default function JoinPage() {
         + "Open the company chooser to select it — nothing else is required.",
       );
     } catch (error) {
+      /* The same identity fence on the failure path. A rejected answer for
+         principal A must never clear principal B's attempt, settle another
+         attempt or change this screen after the session moved on. */
+      const ticket = Number(viewEpoch.current);
+      if ((useAppStore.getState().user?.user_id ?? "") !== record.userId) return;
+      if (ticket !== viewEpoch.current) return;
+
       const status = (error as { response?: { status?: number } })?.response?.status;
       const detail = (error as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
-      const refusal = classifyInvitationRefusal(status, detail);
-      if (status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429) {
-        // A settled refusal: the invitation was not used, so it can be corrected.
-        clearInvitationAttempt(userId, record.id);
-        if (refusal === "expired" || refusal === "not_found") clearInvitationToken();
+      const verdict = classifyInvitationRefusal(status, detail);
+
+      if (verdict.definitive) {
+        // A documented refusal: the invitation is certainly not usable, so the
+        // attempt settles and a corrected retry is legitimate.
+        clearInvitationAttempt(record.userId, record.id);
+        if (verdict.refusal === "expired" || verdict.refusal === "not_found") clearInvitationToken();
         setPhase("refused");
-        setMessage(invitationRefusalMessage(refusal));
+        setMessage(invitationRefusalMessage(verdict.refusal));
       } else {
-        // Ambiguous: the acceptance may have happened. Nothing is re-sent and
-        // nothing is claimed about side effects.
+        // Uncertain — an unknown 4xx, a timeout, a rate limit or a transport
+        // failure. The server may have acted: the attempt stays, nothing is
+        // re-sent, and no claim is made about side effects.
         setPhase("unresolved");
         setMessage(
-          "We couldn't reach the invitation service, so we can't tell whether your invitation was accepted. "
+          (status !== undefined && status >= 400 && status < 500
+            ? "The invitation service answered in a way this screen can't settle, so we can't tell whether your "
+              + "invitation was accepted. "
+            : "We couldn't reach the invitation service, so we can't tell whether your invitation was accepted. ")
           + "Nothing has been sent again. Check your company list before using the invitation a second time.",
         );
       }

@@ -193,6 +193,94 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     expect(await page.evaluate(() => window.sessionStorage.getItem("invoiai.invitation-token.v1"))).toBe(TOKEN);
   });
 
+  test("an undocumented 4xx is uncertainty, not a refusal", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, {
+      before: [],
+      // 425 Too Early is not in the accept-invite contract: the server may
+      // still have acted, so the attempt must not settle.
+      accept: () => ({ status: 425, body: { detail: "Too early" } }),
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
+    await expect(page.getByText(/can't tell whether your invitation was accepted/i)).toBeVisible();
+    // The attempt is preserved and the token is kept for an authoritative retry.
+    expect(await page.evaluate(() => window.sessionStorage.getItem("invoiai.invitation-token.v1"))).toBe(TOKEN);
+    expect(api.accept).toBe(1);
+    await expect(page.getByRole("link", { name: /company chooser/i })).toBeVisible();
+    // Reloading does not replay the acceptance.
+    await page.reload({ waitUntil: "networkidle" });
+    expect(api.accept).toBe(1);
+  });
+
+  test("an unknown 4xx across the family never settles the attempt", async ({ page }) => {
+    await principal(page);
+    for (const status of [423, 422, 418]) {
+      const api = await mockApi(page, {
+        before: [],
+        accept: () => ({ status, body: { detail: "undocumented" } }),
+      });
+      await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: /Accept invitation/ }).click();
+      await expect(page.getByText(/can't tell whether your invitation was accepted/i)).toBeVisible();
+      expect(api.accept).toBe(1);
+      await page.evaluate(() => localStorage.removeItem("invoiai.invitation-attempt.v1"));
+      await page.unroute("**/api/bff/**");
+    }
+  });
+
+  test("a stale error never clears another principal's attempt", async ({ page }) => {
+    await principal(page, "user-a");
+    // user-b holds an unresolved attempt on this browser.
+    await page.addInitScript((key: string) => {
+      if (!window.localStorage.getItem(key)) {
+        window.localStorage.setItem(key, JSON.stringify({
+          "user-b": { id: "attempt-b", userId: "user-b", createdAt: "2026-12-24T00:00:00.000Z" },
+        }));
+      }
+    }, "invoiai.invitation-attempt.v1");
+    await mockApi(page, {
+      before: [],
+      // A documented refusal arrives for user-a's attempt.
+      accept: () => ({ status: 404, body: { detail: "Invitation not found." } }),
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
+    await expect(page.getByText(/not valid/i)).toBeVisible();
+    // user-b's attempt record is untouched by user-a's refusal.
+    const stored = JSON.parse(
+      (await page.evaluate(() => localStorage.getItem("invoiai.invitation-attempt.v1"))) ?? "{}",
+    ) as Record<string, { id: string }>;
+    expect(stored["user-b"]?.id).toBe("attempt-b");
+  });
+
+  test("a principal change during the request never applies its answer", async ({ page }) => {
+    await principal(page, "user-a");
+    const api = await mockApi(page, {
+      before: [],
+      // Slow rejection: the account changes while it is in flight.
+      accept: () => ({ status: 404, body: { detail: "Invitation not found." } }),
+    });
+    await page.route("**/api/bff/members/accept-invite", async (route) => {
+      await new Promise((r) => setTimeout(r, 700));
+      return route.fallback();
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await expect(page.locator('[data-anchor="join-accept"]')).toBeVisible();
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem("invoiai-store") ?? "{}");
+      raw.state.user.user_id = "user-b";
+      localStorage.setItem("invoiai-store", JSON.stringify(raw));
+    });
+    await page.waitForTimeout(1200);
+    // One request only: the answer is applied once, never replayed.
+    expect(api.accept).toBe(1);
+    await expect(page).not.toHaveURL(/\/dashboard/);
+    // The active workspace is never set from another principal's answer.
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
+  });
+
   test("an unavailable invitation service does not claim the invitation failed", async ({ page }) => {
     await principal(page);
     const api = await mockApi(page, {
