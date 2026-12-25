@@ -177,3 +177,63 @@ is not in this candidate yet (unmerged successor).
 - Batch V3-3 integration — prepared in `V3_INTEGRATION_PLAN.md`, not executed: no reviewed
   FreePi 2 / FreePi 3 successor disposition has been received.
 - Host disk: 1.8 GB free (99 % used); one build at a time only.
+
+## Combined candidate — `rehearsal/v3-3-final` (25 Dec 2026)
+
+Local-only branch, **not published**: pushing would publish another agent's work
+to a public remote while the `.v3-authority/text/` confidentiality decision is
+still open. No force push, no history rewrite, no merge into `main`.
+
+| Item | Value |
+| --- | --- |
+| Candidate source | `b334fb3` (plus the shell correction `0f095ec`) |
+| Production build | `fiRbiIwsXnqGGO6bcgizY` |
+| Attestation build var | `NEXT_PUBLIC_BACKEND_COMMIT=5fa15d7af616c1281e38da48bed68820cf98b881` |
+| Merged successors | FreePi 3 `63caeef`, FreePi 2 `3e7f8e0` |
+| Union regression | `npm test` **570/570**, 63 files, none missing, none unlisted |
+| Type-check / lint | tsc 0 · eslint 0 errors / 46 warnings |
+| Backend | `127.0.0.1:8897`, implementation `5fa15d7`, docs `9bc1b95`, 13 read-contract routes |
+
+### Defects found and fixed in this pass
+
+1. **Unresolved conflict block in `frontend/package.json`** — invalid JSON. Resolved
+   to the true union of both test lists (58 ∪ 51 → 63 distinct files).
+2. **Leftover conflict markers** in `src/api/reconciliationRead.ts` (staged only).
+3. **Mobile bottom navigation marked "Home" current on every route beneath
+   `/dashboard`** (`MobileChrome.tsx`) — the bottom nav now resolves the rail
+   hierarchy first and marks an item only when it owns the route.
+
+### Stale browser specs aligned with the approved grouped navigation
+
+The 25 December grouped navigation renamed destinations and folded Invoices /
+Exceptions / Approvals into Work Queue tabs. Four specs still asserted the old
+rail and failed (15 tests). They now assert the current approved destinations;
+no product behaviour was changed for them:
+
+| Spec | Old expectation | Now |
+| --- | --- | --- |
+| `shell-consistency` | Invoices / Exceptions / Approvals / Document Intake / Reports / Integrations | Work Queue · Overview · AP insights · Settings hub; `/integrations` dropped from the rail list (it is no longer a destination) |
+| `shell-consistency` | bottom nav 5 items, none current on a supplier route | 4 items, and none current (the mobile fix above) |
+| `cross-route-journey` | link "Purchase Orders & Receipts", "Document Intake", "Approvals", "Reports", "Settings", "Integrations" | Purchase Orders · Documents · Work Queue · AP insights · Settings hub; `/integrations` reached directly to keep the layout-boundary assertion |
+| `workspace-isolation`, `po-hub-freshness` | link "Purchase Orders & Receipts" | "Purchase Orders" |
+| `cross-route-journey` | the document workbench claims no destination | it resolves to Overview |
+
+### Verified in this pass
+
+- Authenticated campaign (tenant A, real TOTP): 14 desktop + 4 mobile captures,
+  all 200, 0 px horizontal overflow, 0 page errors, session survives reload.
+- Reconciliation family renders — FreePi 2's cases, statements and close routes
+  are in the candidate (they 404'd in the previous rehearsal).
+- Scoped-totals attestation fails closed for an obsolete or missing commit and
+  enables only `5fa15d7`; the deployed read is 403 for both synthetic tenants and
+  the screens withhold money honestly rather than showing a number.
+- Genuine similarity scores exist for 8 owned screens but the scorer detects the
+  same band on every board page, so they do not discriminate between screens.
+
+### Still open
+
+- Kevin's independent verdict (read-only acceptance authority).
+- Confidentiality decision and history cleanup — Product Owner.
+- Reconciliation money could not be positively exercised (permission on this runtime).
+- `GET /integrations` 500 and `/billing/subscription` 403 are backend/permission,
+  surfaced correctly as error and denied states.
