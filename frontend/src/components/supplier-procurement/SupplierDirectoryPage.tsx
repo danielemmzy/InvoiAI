@@ -4,11 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { VendorListRow } from "@/api/ap";
-import { useAPSummary, useVendorsList } from "@/hooks/useAP";
+import { useVendorsList } from "@/hooks/useAP";
 import { VendorDocumentRequestsDrawer } from "./VendorDrawers";
 import { AddSupplierMasterModal, StatementReconciliationModal } from "./SupplierDirectoryModals";
 import { Icon, currencyOrNull, errorDetail, figure } from "./ui";
 import { BlockedVendorDirectory } from "./BlockedVendorDirectory";
+import { isSupplierHold, resolveDirectorySelection, supplierStatus, summarizeSupplierStatuses } from "@/lib/supplierDirectoryStatus";
+import { toCsv, type CsvValue } from "@/lib/csv";
 
 type Segment = "all" | "active" | "hold" | "preferred";
 type SortKey = "name" | "name_desc";
@@ -18,9 +20,6 @@ function vendorCode(row: VendorListRow) {
   const fromMeta = meta && typeof meta.supplier_code === "string" ? meta.supplier_code : null;
   if (fromMeta) return fromMeta;
   return row.id.length > 12 ? `#SUP-${row.id.slice(0, 6).toUpperCase()}` : row.id;
-}
-function isHold(row: VendorListRow) {
-  return Boolean(row.is_blocked || row.payment_hold);
 }
 
 export function SupplierDirectoryPage() {
@@ -57,13 +56,16 @@ export function SupplierDirectoryPage() {
   }, [search]);
 
   const vendors = useVendorsList({ search: debouncedSearch || undefined, risk_level: riskLevel || undefined });
-  const summary = useAPSummary();
 
   const rows = useMemo(() => vendors.data ?? [], [vendors.data]);
-  const selectedRow = rows.find((r) => r.id === vendorParam) ?? (stateParam === "blocked" ? rows.find(isHold) : undefined) ?? rows[0] ?? null;
+  // An explicit ?vendor= resolves exactly; an unresolved identity selects nobody rather
+  // than another supplier's statement or documents.
+  const selectedRow = resolveDirectorySelection(rows, vendorParam || null, stateParam === "blocked");
 
-  const blockedCount = rows.filter(isHold).length;
-  const activeCount = rows.filter((r) => r.is_active !== false && !isHold(r)).length;
+  const statusCounts = summarizeSupplierStatuses(rows);
+  // A directory that is still loading, failed, or returned no readable list is not a
+  // directory with zero active suppliers.
+  const directoryReadable = !vendors.isLoading && !vendors.isError && Array.isArray(vendors.data);
   const currencies = useMemo(() => Array.from(new Set(rows.map((r) => r.currency || r.typical_currency).filter(Boolean))) as string[], [rows]);
   const derivedStatement = stateParam === "statement" && selectedRow ? { id: selectedRow.id, name: selectedRow.name } : null;
   const derivedDocuments = stateParam === "documents" && selectedRow ? { id: selectedRow.id, name: selectedRow.name } : null;
@@ -72,8 +74,8 @@ export function SupplierDirectoryPage() {
 
   const filteredRows = useMemo(() => {
     const out = rows.filter((row) => {
-      if (segment === "active" && (row.is_active === false || isHold(row))) return false;
-      if (segment === "hold" && !isHold(row)) return false;
+      if (segment === "active" && supplierStatus(row) !== "active") return false;
+      if (segment === "hold" && supplierStatus(row) !== "blocked") return false;
       if (segment === "preferred" && !row.is_preferred) return false;
       if (currency && (row.currency || row.typical_currency) !== currency) return false;
       return true;
@@ -85,7 +87,6 @@ export function SupplierDirectoryPage() {
     return <BlockedVendorDirectory />;
   }
 
-  const activeTotal = summary.data?.total_vendors ?? (rows.length ? rows.length : activeCount);
   const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const currentPage = Math.min(page, pageCount);
   const pageStart = (currentPage - 1) * pageSize;
@@ -96,12 +97,12 @@ export function SupplierDirectoryPage() {
     setExportError(null);
     try {
       const header = ["Supplier", "Code", "Country", "Currency", "Tax ID", "Email", "Status", "Risk", "Total spend", "Open balance"];
-      const lines = filteredRows.map((r) => [
-        r.name, vendorCode(r), r.country || "", r.currency || r.typical_currency || "", r.tax_id || "", r.email || "",
-        isHold(r) ? "Blocked/Hold" : r.is_active === false ? "Inactive" : "Active",
-        r.risk_level || "", String(r.total_spend ?? ""), String(r.open_balance ?? ""),
-      ].map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","));
-      const blob = new Blob([[header.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+      const rows: CsvValue[][] = filteredRows.map((r) => [
+        r.name, vendorCode(r), r.country ?? "", r.currency || r.typical_currency || "", r.tax_id ?? "", r.email ?? "",
+        isSupplierHold(r) ? "Blocked/Hold" : r.is_active === false ? "Inactive" : "Active",
+        r.risk_level ?? "", r.total_spend, r.open_balance ?? null,
+      ]);
+      const blob = new Blob([toCsv([header, ...rows])], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url; a.download = "suppliers-directory.csv"; a.click();
@@ -215,13 +216,13 @@ export function SupplierDirectoryPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <SummaryCard
               label="Active suppliers"
-              value={figure(activeTotal, !vendors.isError)}
+              value={figure(statusCounts.active, directoryReadable)}
               icon="group"
               tone="success"
             />
             <SummaryCard
               label="Blocked"
-              value={figure(blockedCount, !vendors.isError)}
+              value={figure(statusCounts.blocked, directoryReadable)}
               icon="description"
               tone="danger"
             />
@@ -252,7 +253,7 @@ export function SupplierDirectoryPage() {
 
               <ul className="space-y-2">
                 {pageRows.map((row) => {
-                  const blocked = isHold(row);
+                  const blocked = isSupplierHold(row);
                   const preferred = row.is_preferred;
                   const currencyCode = currencyOrNull(row.currency, row.typical_currency);
                   return (

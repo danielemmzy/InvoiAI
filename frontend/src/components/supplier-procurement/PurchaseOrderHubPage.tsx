@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { PurchaseOrderRow } from "@/api/purchase-orders";
-import { usePurchaseOrderReceipts, useWorkspacePurchaseOrders } from "@/hooks/useApprovalsInsightsPO";
+import { usePurchaseOrderDetails, usePurchaseOrderReceiptLists, usePurchaseOrderReceipts, useWorkspacePurchaseOrders } from "@/hooks/useApprovalsInsightsPO";
 import { useAPActionAccess } from "@/hooks/useAP";
 import { GoodsReceiptsRegisterView } from "./GoodsReceiptsRegisterView";
 import { MatchingVarianceView } from "./MatchingVarianceView";
@@ -12,6 +12,8 @@ import { RecordGoodsReceiptModal } from "./RecordGoodsReceiptModal";
 import { CreatePurchaseOrderModal } from "./CreatePurchaseOrderModal";
 import { Icon, UNKNOWN_FIGURE, errorDetail, figure, fmtDate, moneyIn } from "./ui";
 import { aggregateScopeLabel, currencyScopeLabel, poCompletenessLabel, summarizePurchaseOrderTotals } from "@/lib/purchaseOrderTotals";
+import { goodsReceiptSummary } from "@/lib/purchaseOrderReceived";
+import { toCsv, type CsvValue } from "@/lib/csv";
 
 type StatusFilter = "all" | "open" | "partial" | "matched" | "closed";
 
@@ -65,12 +67,29 @@ export function PurchaseOrderHubPage() {
   const currentPage = Math.min(page, pageCount);
   const pagedOrders = filteredOrders.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  // Received progress comes from goods-receipt evidence only. A matched invoice is not a
+  // delivery, so this register asks the receipt endpoint for each row it shows, and shows
+  // "Unavailable" where that evidence did not answer.
+  const evidenceIds = view === "orders" ? pagedOrders.map((o) => o.id) : [];
+  const detailQueries = usePurchaseOrderDetails(evidenceIds);
+  const receiptQueries = usePurchaseOrderReceiptLists(evidenceIds);
+  const received = pagedOrders.map((_, i) => {
+    const dq = detailQueries[i];
+    const rq = receiptQueries[i];
+    if (!dq || !rq) return { pending: true, failed: false, summary: null };
+    if (dq.isPending || rq.isPending) return { pending: true, failed: false, summary: null };
+    if (dq.isError || rq.isError) return { pending: false, failed: true, summary: null };
+    return { pending: false, failed: false, summary: goodsReceiptSummary(dq.data, rq.data) };
+  });
+  const partialReceived = received.filter((r) => r.summary?.state === "partial").length;
+  const receiptEvidenceUnavailable = received.filter((r) => r.failed || r.summary?.state === "unavailable").length;
+  const receivedChecking = received.some((r) => r.pending);
+
   const openOrders = orders.filter((o) => o.is_open);
   // POs keep their own transaction currency, so totals are summed per currency (see helper).
   const totals = useMemo(() => summarizePurchaseOrderTotals(orders), [orders]);
   const { currency } = totals;
   const committedValue = totals.totals.committed;
-  const totalMatched = totals.totals.matched;
   const totalCount = ordersQuery.data?.total ?? orders.length;
   const aggregatesComplete = ordersQuery.data?.complete ?? true;
   const aggregateScope = aggregateScopeLabel(orders.length, totalCount, aggregatesComplete, ordersQuery.data?.rawRows ?? orders.length);
@@ -144,14 +163,14 @@ export function PurchaseOrderHubPage() {
     );
   }
 
-  const partialCount = orders.filter((o) => derivedStatus(o) === "partial").length;
   const openCommitmentLabel = ordersQuery.data ? moneyIn(committedValue, currency) : UNKNOWN_FIGURE;
 
   function exportCsv() {
     const header = ["Purchase order", "Supplier", "Issued", "Total", "Currency", "Matched", "Status"];
-    const lines = filteredOrders.map((r) => [r.po_number, r.vendor_name || "", r.issued_date || "", String(r.amount ?? ""), r.currency || "", String(r.matched_amount ?? ""), derivedStatus(r)]
-      .map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","));
-    const blob = new Blob([[header.join(","), ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+    const rows: CsvValue[][] = filteredOrders.map((r) => [
+      r.po_number, r.vendor_name ?? "", r.issued_date ?? "", r.amount, r.currency ?? "", r.matched_amount, derivedStatus(r),
+    ]);
+    const blob = new Blob([toCsv([header, ...rows])], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = "purchase-orders.csv"; a.click();
@@ -233,9 +252,19 @@ export function PurchaseOrderHubPage() {
                 <span className="w-10 h-10 rounded-lg bg-[#FFF4DE] text-[#B45309] flex items-center justify-center shrink-0"><Icon name="hourglass_top" size={22} /></span>
                 <span className="sp-title-sm text-[#5D6886] font-semibold">Partially received</span>
               </div>
-              <div className="sp-headline-lg mt-2 tabular-nums font-bold text-[#B45309]">{figure(partialCount, !ordersQuery.isError)} orders</div>
+              <div className="sp-headline-lg mt-2 tabular-nums font-bold text-[#B45309]">
+                {ordersQuery.isError ? UNKNOWN_FIGURE : receivedChecking ? "…" : `${partialReceived} orders`}
+              </div>
               <div className="h-[3px] w-7 rounded-full mt-1 bg-[#F5D9A8]" />
-              <div className="sp-body-sm text-[#5D6886] mt-2">{ordersQuery.data ? `${moneyIn(totalMatched, currency)} matched to approved invoices` : "Matched totals unavailable"}</div>
+              <div className="sp-body-sm text-[#5D6886] mt-2">
+                {ordersQuery.isError
+                  ? "Receipt evidence unavailable"
+                  : receivedChecking
+                    ? "Reading goods-receipt evidence…"
+                    : receiptEvidenceUnavailable
+                      ? `Partial deliveries on this page · ${receiptEvidenceUnavailable} row${receiptEvidenceUnavailable === 1 ? "" : "s"} could not be checked`
+                      : `Of ${pagedOrders.length} purchase orders on this page`}
+              </div>
             </div>
           </div>
 
@@ -263,9 +292,9 @@ export function PurchaseOrderHubPage() {
                   <span className="sr-only">Actions</span>
                 </div>
                 <ul className="divide-y divide-[#DCE3F7]">
-                  {pagedOrders.map((row) => {
+                  {pagedOrders.map((row, i) => {
                     const status = derivedStatus(row);
-                    const pct = Number(row.amount) > 0 ? Math.min(150, (Number(row.matched_amount) / Number(row.amount)) * 100) : 0;
+                    const evidence = received[i];
                     return (
                       <li key={row.id} className="px-4 min-h-[56px] py-3 grid grid-cols-[1fr_1.4fr_1fr_1.2fr_0.7fr] items-center gap-3 sp-body-sm">
                         <span className="sp-title-sm text-[#151A32] font-semibold whitespace-nowrap">{row.po_number}</span>
@@ -274,8 +303,28 @@ export function PurchaseOrderHubPage() {
                           <span className="block text-[#5D6886] text-[11px] truncate">{fmtDate(row.issued_date)}{row.description ? ` · ${row.description}` : ""}</span>
                         </span>
                         <span className="text-right sp-financial-md text-[#151A32] tabular-nums whitespace-nowrap">{moneyIn(row.amount, row.currency)}</span>
-                        <span className="text-[#4A5568]">
-                          {pct > 0 ? `${Math.min(100, pct).toFixed(0)}% matched` : status === "closed" ? "Closed" : "Open"}
+                        <span
+                          className={
+                            evidence?.pending
+                              ? "text-[#5D6886]"
+                              : evidence?.failed || !evidence?.summary || evidence.summary.state === "unavailable"
+                                ? "text-[#5D6886]"
+                                : evidence.summary.state === "received"
+                                  ? "text-[#0F6B4A] font-semibold"
+                                  : evidence.summary.state === "partial"
+                                    ? "text-[#8A5A00] font-semibold"
+                                    : "text-[#4A5568]"
+                          }
+                        >
+                          {evidence?.pending
+                            ? "Checking receipt evidence…"
+                            : status === "closed" && evidence?.summary?.state === "not_received"
+                              ? "Closed"
+                              : evidence?.failed
+                                ? "Unavailable"
+                                : evidence?.summary?.state === "unavailable"
+                                  ? "Unavailable"
+                                  : evidence?.summary?.label ?? "Unavailable"}
                         </span>
                         <span className="text-right">
                           <Link href={`/dashboard/purchase-orders/${encodeURIComponent(row.id)}`} className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-full bg-[#EEF2FC] text-[#2B55C8] sp-label-sm font-semibold hover:bg-[#E1E9FB]">
