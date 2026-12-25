@@ -18,6 +18,12 @@
  * writes in the same transaction as the company and its owner membership
  * (`complete_onboarding_workspace`). A company is identified by that id, never
  * by its display name and never by "first workspace in the list".
+ *
+ * An *incomplete* draft is not proof that nothing happened. The original
+ * transaction may still be in flight when the read lands, and a delayed commit
+ * would then complete after the client had already allowed a second creation.
+ * So the only outcomes are "this attempt created that exact new company" and
+ * "still unknown" — uncertainty is never converted into permission to retry.
  */
 
 export interface OnboardingCompletionAttempt {
@@ -27,6 +33,12 @@ export interface OnboardingCompletionAttempt {
   userId: string;
   /** Immutable snapshot of the exact submitted payload. */
   payload: Record<string, unknown>;
+  /**
+   * Workspace ids this account could already see when the attempt was
+   * dispatched. A completed draft naming one of these belongs to an earlier,
+   * unrelated completion and is never proof of this attempt.
+   */
+  beforeWorkspaceIds: string[];
   createdAt: string;
 }
 
@@ -58,6 +70,8 @@ function isAttempt(value: unknown): value is OnboardingCompletionAttempt {
     && typeof attempt.userId === "string"
     && attempt.userId.length > 0
     && typeof attempt.createdAt === "string"
+    && Array.isArray(attempt.beforeWorkspaceIds)
+    && attempt.beforeWorkspaceIds.every((id) => typeof id === "string")
     && !!attempt.payload
     && typeof attempt.payload === "object"
     && !Array.isArray(attempt.payload)
@@ -154,7 +168,6 @@ export interface DraftEvidence {
 
 export type CompletionOutcome =
   | { state: "created"; workspaceId: string }
-  | { state: "not_created" }
   | { state: "unknown"; reason: string };
 
 /**
@@ -162,28 +175,38 @@ export type CompletionOutcome =
  *
  * `draft` is the authoritative onboarding draft (null when the read failed),
  * `workspaceIds` is the ids the account can actually see (null when the read
- * failed). A completed draft names the created workspace by id — if that id is
- * not in the list we still do not call it success, we report uncertainty.
- * An existing unrelated membership never satisfies a completion: only the
- * draft's own `completed` flag, written in the same transaction as the company,
- * can prove that this completion succeeded.
+ * failed) and `attempt` is the immutable record of the write that was sent.
+ *
+ * Only two answers exist:
+ *  - `created`: the draft is completed *and* names a company that this attempt
+ *    introduced — an exact id that is visible now and was not visible when the
+ *    attempt was dispatched.
+ *  - `unknown`: everything else, including an incomplete draft. An incomplete
+ *    draft is not proof of non-creation: the original request may still be in
+ *    flight server-side, and its transaction can commit after this read.
+ *
+ * An existing company — same name or not, earlier completion or not — is never
+ * evidence for this attempt.
  */
 export function reconcileCompletion(input: {
   draft: DraftEvidence | null;
   workspaceIds: string[] | null;
+  attempt: { beforeWorkspaceIds: string[] };
 }): CompletionOutcome {
-  const { draft, workspaceIds } = input;
+  const { draft, workspaceIds, attempt } = input;
   if (!draft) return { state: "unknown", reason: "The saved setup could not be read." };
   if (draft.completed !== true) {
-    if (draft.completed === false) {
-      // The completion is one transaction: an uncompleted draft means it did
-      // not commit, so no company was created by this attempt.
-      return { state: "not_created" };
-    }
-    return { state: "unknown", reason: "The saved setup came back without a completion state." };
+    // Not definitive: the write may still be in flight, or the read may have
+    // been answered before the transaction committed.
+    return { state: "unknown", reason: "The saved setup has not recorded a completed company yet." };
   }
   const workspaceId = typeof draft.workspace_id === "string" ? draft.workspace_id : "";
   if (!workspaceId) return { state: "unknown", reason: "The saved setup is completed but names no company." };
+  if (attempt.beforeWorkspaceIds.includes(workspaceId)) {
+    // A company that already existed when this attempt was sent is an earlier,
+    // unrelated completion — never proof that this attempt succeeded.
+    return { state: "unknown", reason: "The completed company predates this attempt." };
+  }
   if (workspaceIds === null) return { state: "unknown", reason: "Your companies could not be read." };
   if (!workspaceIds.includes(workspaceId)) {
     // Completed, but the workspace is not visible: that is not proof of success.

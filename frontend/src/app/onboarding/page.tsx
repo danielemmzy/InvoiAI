@@ -292,7 +292,7 @@ export default function WorkspacePage() {
    * in the list". Returns the created workspace only when that exact id is also
    * visible to this account.
    */
-  async function reconcileAttempt(expectedUserId: string) {
+  async function reconcileAttempt(attempt: OnboardingCompletionAttempt) {
     // One read of each: the created company is matched against the same list
     // the ids came from, so a second, possibly staler list can never contradict it.
     const [draft, list] = await Promise.all([
@@ -301,12 +301,13 @@ export default function WorkspacePage() {
     ]);
     // Identity changed while the reads were in flight: the answer belongs to
     // someone else's session and must not land here.
-    if (useAppStore.getState().user?.user_id !== expectedUserId) {
+    if (useAppStore.getState().user?.user_id !== attempt.userId) {
       return { state: "unknown" as const, reason: "Your session changed." };
     }
     const outcome = reconcileCompletion({
       draft,
       workspaceIds: list ? list.map((workspace) => workspace.id) : null,
+      attempt,
     });
     if (outcome.state !== "created") return outcome;
     const found = list?.find((workspace) => workspace.id === outcome.workspaceId);
@@ -326,7 +327,7 @@ export default function WorkspacePage() {
     token: number,
     options: { silentOnNotCreated?: boolean } = {},
   ) {
-    const outcome = await reconcileAttempt(attempt.userId);
+    const outcome = await reconcileAttempt(attempt);
     if (token !== sessionToken.current) return; // stale response, drop it
 
     if (outcome.state === "created") {
@@ -337,25 +338,18 @@ export default function WorkspacePage() {
       landOn(outcome.workspace);
       return;
     }
-    if (outcome.state === "not_created") {
-      // The completion is one transaction and it did not commit, so no company
-      // was created by this attempt. Clearing it is based on that evidence —
-      // not on an empty workspace list.
-      clearCompletionAttempt(attempt.userId, attempt.id);
-      setStoredAttempt(null);
-      setCompletionUnresolved(false);
-      setError(
-        options.silentOnNotCreated
-          ? "Your company was not created. You can adjust your answers and try again."
-          : "Your company was not created, so nothing was duplicated. You can try again whenever you are ready.",
-      );
-      return;
-    }
-    // Still unknown: keep the attempt, offer read-only recovery only.
+    // Unknown — including an incomplete draft, which is *not* proof that
+    // nothing happened: the original request may still be in flight. The
+    // attempt stays and only a read-only re-check is offered; no second
+    // creation can be dispatched while the outcome is unresolved.
+    void options;
     setCompletionUnresolved(true);
     setError(
-      "We couldn't confirm whether your company was created. Check again before trying to create it — "
-      + "creating it twice would make a duplicate.",
+      outcome.reason === "The saved setup has not recorded a completed company yet."
+        ? "Your company setup hasn't come back yet. The first attempt may still be finishing, so check again — "
+          + "creating it twice would make a duplicate."
+        : "We couldn't confirm whether your company was created. Check again before trying to create it — "
+          + "creating it twice would make a duplicate.",
     );
   }
 
@@ -409,10 +403,25 @@ export default function WorkspacePage() {
 
     // Immutable snapshot — the payload cannot shift while the request is in flight.
     const payload: OnboardingData = { ...data, invite_emails: [...data.invite_emails] };
+    // What this account could already see. A completed draft that names one of
+    // these is an earlier completion, not evidence for this attempt.
+    let before: string[] | null = null;
+    try {
+      before = (await workspacesApi.list()).map((workspace) => workspace.id);
+    } catch {
+      before = null;
+    }
+    if (before === null) {
+      completionInFlight.current = false;
+      setSubmitting(false);
+      setError("We couldn't read your companies, so nothing was sent. Try again in a moment.");
+      return;
+    }
     const attempt: OnboardingCompletionAttempt = {
       id: `onb-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
       userId,
       payload: payload as unknown as Record<string, unknown>,
+      beforeWorkspaceIds: before,
       createdAt: new Date().toISOString(),
     };
 
@@ -457,6 +466,7 @@ export default function WorkspacePage() {
       if (!definitive) {
         // The company may already exist. Never re-post — reconcile instead.
         const nextToken = ++sessionToken.current;
+        setStoredAttempt(attempt);
         await resolveUnresolvedAttempt(attempt, nextToken);
         return;
       }
@@ -489,16 +499,13 @@ export default function WorkspacePage() {
         return;
       }
       if (attemptUncertain) {
-        // Unreadable storage: read the draft only. Never dispatch.
-        const outcome = await reconcileAttempt(userId);
-        if (outcome.state === "created") {
-          setAttemptUncertain(false);
-          setCompletionUnresolved(false);
-          setError("");
-          landOn(outcome.workspace);
-          return;
-        }
-        setError("We still can't confirm whether your company was created. Nothing has been sent again.");
+        // Unreadable storage means there is no attempt to bind an answer to, so
+        // no read can prove this screen's company was created. Nothing is sent
+        // and nothing is claimed; the record has to be restored first.
+        setError(
+          "We still can't read the record of your last setup attempt, so we can't confirm whether your company "
+          + "was created. Nothing has been sent again.",
+        );
         return;
       }
     } finally {

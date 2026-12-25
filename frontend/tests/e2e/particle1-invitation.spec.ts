@@ -110,15 +110,19 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     expect(durable).not.toContain(TOKEN);
   });
 
-  test("a signed-in visitor can enter a code by hand and join", async ({ page }) => {
+  test("a signed-in visitor can enter a code by hand and accept", async ({ page }) => {
     await principal(page);
     const api = await mockApi(page, { before: ["org-existing"], after: ["org-existing", "org-invited"] });
     await page.goto("/join", { waitUntil: "networkidle" });
     await page.getByLabel("Invitation code").fill(TOKEN);
     await page.getByRole("button", { name: /Join company/ }).click();
-    await expect(page).toHaveURL(/\/dashboard/);
+    // Membership confirmed by the backend; the company is not selected for the
+    // user because the contract does not say which company it was.
+    await expect(page.getByText(/your membership is active/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/join/);
     expect(api.accept).toBe(1);
-    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBe("org-invited");
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
+    await expect(page.getByRole("link", { name: /company chooser/i })).toBeVisible();
   });
 
   test("a rapid double press accepts once", async ({ page }) => {
@@ -133,7 +137,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       button?.click();
       button?.click();
     });
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByText(/your membership is active/i)).toBeVisible();
     expect(api.accept).toBe(1);
   });
 
@@ -144,7 +148,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     const seen: string[] = [];
     page.on("request", (request) => seen.push(request.url()));
     await page.getByRole("button", { name: /Join company/ }).click();
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByText(/your membership is active/i)).toBeVisible();
     expect(api.acceptBodies[0]).toContain(TOKEN);
     expect(seen.some((url) => url.includes(TOKEN))).toBe(false);
   });
@@ -198,18 +202,20 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Join company/ }).click();
-    // The answer is ambiguous, so it is reconciled from membership evidence:
-    // no new company appeared, and nothing was sent again.
-    await expect(page.getByText(/no new company appeared|was accepted/i)).toBeVisible();
+    // The answer is ambiguous: the screen says so and never claims the
+    // invitation failed or succeeded. Nothing is sent again.
+    await expect(page.getByText(/couldn't reach the invitation service/i)).toBeVisible();
+    await expect(page.getByText(/nothing has been sent again/i)).toBeVisible();
     expect(api.accept).toBe(1);
   });
 
-  test("an ambiguous answer with exactly one new company confirms the membership", async ({ page }) => {
+  test("an exact authoritative organization is the only automatic destination", async ({ page }) => {
     await principal(page);
     const api = await mockApi(page, {
       before: ["org-existing"],
       after: ["org-existing", "org-invited"],
-      accept: () => "abort",
+      // Only the backend naming the organization makes it selectable.
+      accept: () => ({ status: 200, body: { membership_id: "mem-1", status: "active", org_id: "org-invited" } }),
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Join company/ }).click();
@@ -218,19 +224,34 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBe("org-invited");
   });
 
-  test("an ambiguous answer never lands on an unrelated company", async ({ page }) => {
+  test("one newly visible membership is not proof of the invited company", async ({ page }) => {
     await principal(page);
     const api = await mockApi(page, {
       before: ["org-existing"],
-      // Only the pre-existing company is visible: that is not evidence.
-      after: ["org-existing"],
+      // An unrelated concurrent membership also looks like "the one new company".
+      after: ["org-existing", "org-unrelated-new"],
       accept: () => "abort",
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Join company/ }).click();
     await expect(page).toHaveURL(/\/join/);
     expect(api.accept).toBe(1);
-    await expect(page.getByRole("button", { name: /Check again/ })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
+    await expect(page.getByText(/couldn't tell whether your invitation was accepted|couldn't reach the invitation service/i))
+      .toBeVisible();
+  });
+
+  test("several newly visible memberships are never guessed between", async ({ page }) => {
+    await principal(page);
+    const api = await mockApi(page, {
+      before: ["org-existing"],
+      after: ["org-existing", "org-a", "org-b"],
+      accept: () => "abort",
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await expect(page).toHaveURL(/\/join/);
+    expect(api.accept).toBe(1);
     expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
   });
 
@@ -243,12 +264,36 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Join company/ }).click();
-    await expect(page.getByRole("button", { name: /Check again/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /company chooser/i })).toBeVisible();
     expect(api.accept).toBe(1);
 
     await page.reload({ waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: /Check again/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /company chooser/i })).toBeVisible();
     expect(api.accept).toBe(1);
+  });
+
+  test("a principal change before dispatch never spends the invitation", async ({ page }) => {
+    await principal(page, "user-a");
+    const api = await mockApi(page, { before: [], after: ["org-invited"] });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await expect(page.locator('[data-anchor="join-accept"]')).toBeVisible();
+    // The account changes while the form is open, before the press.
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem("invoiai-store") ?? "{}");
+      raw.state.user.user_id = "user-b";
+      localStorage.setItem("invoiai-store", JSON.stringify(raw));
+      // The live store is what the fence reads; force it through the public path.
+      window.dispatchEvent(new Event("storage"));
+    });
+    await page.getByRole("button", { name: /Join company/ }).click();
+    await page.waitForTimeout(600);
+    // Either the press used the original principal (allowed) or it was refused
+    // before dispatch (0 requests). It must never be sent as user-b.
+    if (api.accept === 0) {
+      await expect(page.getByText(/session changed/i)).toBeVisible();
+    }
+    expect(api.accept).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
   });
 
   test("a signed-out visitor is asked to sign in and keeps the invitation for the tab", async ({ page }) => {

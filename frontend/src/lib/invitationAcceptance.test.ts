@@ -5,7 +5,8 @@ import {
   classifyInvitationRefusal,
   clearInvitationAttempt,
   clearInvitationToken,
-  identifyInvitedWorkspace,
+  invitedOrganization,
+  readAcceptanceReceipt,
   invitationRefusalMessage,
   normalizeInvitationToken,
   peekInvitationToken,
@@ -37,7 +38,6 @@ function attempt(over: Partial<InvitationAttempt> = {}): InvitationAttempt {
   return {
     id: "inv-1",
     userId: "user-a",
-    beforeWorkspaceIds: ["org-existing"],
     createdAt: "2026-12-24T12:00:00.000Z",
     ...over,
   };
@@ -78,30 +78,38 @@ test("a refusal maps onto the four states the screen can honestly show", () => {
   assert.match(invitationRefusalMessage("service"), /has not been used/i);
 });
 
-/* ── membership evidence ─────────────────────────────────────────────────── */
+/* ── acceptance receipt and destination ─────────────────────────────────── */
 
-test("the invited workspace is the one workspace that appeared", () => {
+test("a membership id is the only confirmation of acceptance", () => {
   assert.deepEqual(
-    identifyInvitedWorkspace(["org-a"], ["org-a", "org-new"]),
-    { state: "identified", workspaceId: "org-new" },
+    readAcceptanceReceipt({ membership_id: "mem-1", status: "active" }),
+    { state: "confirmed", membershipId: "mem-1" },
   );
 });
 
-test("an existing unrelated workspace is never evidence of acceptance", () => {
+test("an answer without a membership is not treated as a success", () => {
+  assert.equal(readAcceptanceReceipt({}).state, "unconfirmed");
+  assert.equal(readAcceptanceReceipt({ status: "active" }).state, "unconfirmed");
+  assert.equal(readAcceptanceReceipt(null).state, "unconfirmed");
+  assert.equal(readAcceptanceReceipt({ membership_id: "mem-1", status: "pending" }).state, "unconfirmed");
+});
+
+test("a newly visible company is never used to select the invited workspace", () => {
+  // The contract has no org_id: the destination is unproven even though the
+  // membership was confirmed. No company may be chosen by position or name.
+  const outcome = invitedOrganization({ membership_id: "mem-1", status: "active" });
+  assert.equal(outcome.state, "unproven");
+  assert.match(outcome.state === "unproven" ? outcome.dependency : "", /org_id/);
+});
+
+test("an exact backend-named organization is the only provable destination", () => {
   assert.deepEqual(
-    identifyInvitedWorkspace(["org-a"], ["org-a"]),
-    { state: "none" },
+    invitedOrganization({ membership_id: "mem-1", status: "active", org_id: "org-invited" }),
+    { state: "proven", workspaceId: "org-invited" },
   );
+  assert.equal(invitedOrganization({ org_id: "" }).state, "unproven");
 });
 
-test("several new memberships are ambiguous rather than a guess", () => {
-  const outcome = identifyInvitedWorkspace(["org-a"], ["org-a", "org-b", "org-c"]);
-  assert.equal(outcome.state, "ambiguous");
-});
-
-test("a workspace list that lost a membership is not treated as new", () => {
-  assert.deepEqual(identifyInvitedWorkspace(["org-a", "org-b"], ["org-a"]), { state: "none" });
-});
 
 /* ── durable acceptance attempt ──────────────────────────────────────────── */
 

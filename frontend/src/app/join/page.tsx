@@ -27,8 +27,9 @@ import {
   classifyInvitationRefusal,
   clearInvitationAttempt,
   clearInvitationToken,
-  identifyInvitedWorkspace,
+  invitedOrganization,
   invitationRefusalMessage,
+  readAcceptanceReceipt,
   normalizeInvitationToken,
   peekInvitationToken,
   readInvitationAttempt,
@@ -40,7 +41,15 @@ import { useAppStore } from "@/store/useAppStore";
 import type { WorkspaceSummary } from "@/types/workspace";
 import styles from "./join.module.css";
 
-type Phase = "checking" | "entry" | "ready" | "accepting" | "accepted" | "unresolved" | "refused";
+type Phase =
+  | "checking"
+  | "entry"
+  | "ready"
+  | "accepting"
+  | "accepted"
+  | "later"
+  | "unresolved"
+  | "refused";
 
 const RETURN_KEY = ["invoiai", "return-after-login"].join(":");
 
@@ -54,65 +63,43 @@ export default function JoinPage() {
   const [phase, setPhase] = useState<Phase>("checking");
   const [message, setMessage] = useState("");
   const [token, setToken] = useState("");
-  const [attempt, setAttempt] = useState<InvitationAttempt | null>(null);
   // Synchronous fence: React state is not a lock, so a rapid second press would
   // otherwise send a second acceptance.
   const inFlight = useRef(false);
   const viewEpoch = useRef(0);
 
-  const land = useCallback((workspace: WorkspaceSummary) => {
+  /**
+   * Open the workspace an accepted membership belongs to. Only an exact
+   * backend-named organization id can reach here; a company is never chosen by
+   * position, name or "one newly visible membership".
+   */
+  const land = useCallback(async (workspaceId: string) => {
+    const ticket = Number(viewEpoch.current);
+    let workspace: WorkspaceSummary | null = null;
+    try {
+      workspace = (await workspacesApi.list()).find((entry) => entry.id === workspaceId) ?? null;
+    } catch {
+      workspace = null;
+    }
+    if (ticket !== viewEpoch.current) return;
+    if (!workspace) {
+      setPhase("later");
+      setMessage("Your membership is active. Open the company chooser to select the company you joined.");
+      return;
+    }
     queryClient.clear();
     setActiveWorkspace(workspace);
     setPhase("accepted");
     router.replace("/dashboard");
   }, [queryClient, router, setActiveWorkspace]);
 
-  /**
-   * Establish which workspace the accepted membership belongs to.
-   * Only a single new membership is evidence; zero or several is not.
-   */
-  const resolveAccepted = useCallback(async (record: InvitationAttempt) => {
-    const ticket = Number(viewEpoch.current);
-    let list: Awaited<ReturnType<typeof workspacesApi.list>> | null = null;
-    try {
-      list = await workspacesApi.list();
-    } catch {
-      list = null;
-    }
-    if (ticket !== viewEpoch.current) return; // stale answer, dropped
-    if (!list) {
-      setAttempt(record);
-      setPhase("unresolved");
-      setMessage(
-        "Your invitation was accepted, but we couldn't load your companies to confirm which one you joined. "
-        + "Nothing is sent again — check again when your connection is back.",
-      );
-      return;
-    }
-    const outcome = identifyInvitedWorkspace(record.beforeWorkspaceIds, list.map((workspace) => workspace.id));
-    if (outcome.state === "identified") {
-      const workspace = list.find((entry) => entry.id === outcome.workspaceId) ?? null;
-      clearInvitationAttempt(record.userId, record.id);
-      clearInvitationToken();
-      setAttempt(null);
-      if (workspace) { land(workspace); return; }
-      setPhase("unresolved");
-      setMessage("Your invitation was accepted. Open the company chooser to pick the company you joined.");
-      return;
-    }
-    // The membership cannot be identified from the evidence. Nothing is guessed
-    // and nothing is re-sent: the attempt stays unresolved so a reload, a
-    // navigation or a return to this screen keeps offering read-only recovery.
-    setAttempt(record);
-    setPhase("unresolved");
-    setMessage(
-      outcome.state === "ambiguous"
-        ? "Your invitation was accepted, but more than one new company appeared, so we can't tell which one it was. "
-          + "Open the company chooser to pick it yourself."
-        : "We couldn't confirm which company the invitation joined — no new company appeared on this account yet. "
-          + "Open the company chooser to look for it, or check again.",
-    );
-  }, [land]);
+  /** The invitation was accepted but its destination cannot be proven. */
+  const holdAccepted = useCallback((record: InvitationAttempt, note: string) => {
+    clearInvitationAttempt(record.userId, record.id);
+    clearInvitationToken();
+    setPhase("later");
+    setMessage(note);
+  }, []);
 
   async function accept(activeToken: string) {
     if (inFlight.current) return;
@@ -131,27 +118,9 @@ export default function JoinPage() {
     setPhase("accepting");
     setMessage("");
 
-    // The set of companies this account can see before the acceptance. It is the
-    // only evidence that can identify the invited workspace afterwards.
-    let before: string[] | null = null;
-    try {
-      before = (await workspacesApi.list()).map((workspace) => workspace.id);
-    } catch {
-      before = null;
-    }
-    if (before === null) {
-      inFlight.current = false;
-      setPhase("refused");
-      setMessage(
-        "We couldn't read your companies, so the invitation has not been used. Try again in a moment.",
-      );
-      return;
-    }
-
     const record: InvitationAttempt = {
       id: `inv-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
       userId,
-      beforeWorkspaceIds: before,
       createdAt: new Date().toISOString(),
     };
     const recorded = recordInvitationAttempt(record);
@@ -160,16 +129,52 @@ export default function JoinPage() {
       setPhase("refused");
       setMessage(
         recorded === "conflict"
-          ? "An earlier invitation is still being confirmed. Check again before accepting another one."
+          ? "An earlier invitation is still being confirmed. Check your company chooser before accepting another one."
           : "This browser can't securely record the invitation attempt, so it hasn't been sent. Allow site storage, then try again.",
       );
       return;
     }
 
+    /* Principal fence at the dispatch boundary: an account switch while this
+       screen was open must never spend someone else's invitation. */
+    if ((useAppStore.getState().user?.user_id ?? "") !== record.userId) {
+      clearInvitationAttempt(record.userId, record.id);
+      inFlight.current = false;
+      setPhase("ready");
+      setMessage("Your session changed, so the invitation was not sent. Sign in again and reopen the invitation.");
+      return;
+    }
+
     try {
-      await membersApi.acceptInvite(value);
-      setAttempt(record);
-      await resolveAccepted(record);
+      const answer = await membersApi.acceptInvite(value);
+      // The same fence after the answer: the reply belongs to the principal
+      // that sent it, and nothing is applied if the session moved on.
+      if ((useAppStore.getState().user?.user_id ?? "") !== record.userId) return;
+
+      const receipt = readAcceptanceReceipt(answer);
+      if (receipt.state === "unconfirmed") {
+        // The service answered, but not with a membership: the acceptance is not
+        // confirmed and the answer is not treated as a success.
+        setPhase("unresolved");
+        setMessage(
+          "The invitation service answered without confirming a membership, so we can't tell whether your invitation "
+          + "was accepted. Check your company list before using the invitation again.",
+        );
+        return;
+      }
+
+      const destination = invitedOrganization(answer);
+      if (destination.state === "proven") {
+        await land(destination.workspaceId);
+        return;
+      }
+      // Membership confirmed, organization not. A newly visible company is not
+      // proof of which company it is, so nothing is selected automatically.
+      holdAccepted(
+        record,
+        "Your membership is active, but InvoiAI can't yet tell which company the invitation belonged to. "
+        + "Open the company chooser to select it — nothing else is required.",
+      );
     } catch (error) {
       const status = (error as { response?: { status?: number } })?.response?.status;
       const detail = (error as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
@@ -181,9 +186,13 @@ export default function JoinPage() {
         setPhase("refused");
         setMessage(invitationRefusalMessage(refusal));
       } else {
-        // The answer is ambiguous: the membership may exist. Reconcile, never re-send.
-        setAttempt(record);
-        await resolveAccepted(record);
+        // Ambiguous: the acceptance may have happened. Nothing is re-sent and
+        // nothing is claimed about side effects.
+        setPhase("unresolved");
+        setMessage(
+          "We couldn't reach the invitation service, so we can't tell whether your invitation was accepted. "
+          + "Nothing has been sent again. Check your company list before using the invitation a second time.",
+        );
       }
     } finally {
       inFlight.current = false;
@@ -232,32 +241,15 @@ export default function JoinPage() {
         return;
       }
       if (stored.status !== "attempt") return;
-      setAttempt(stored.attempt);
       setPhase("unresolved");
-      setMessage("Confirming your invitation against the companies on this account…");
-      await workspacesApi.list().then((list) => {
-        if (ticket !== viewEpoch.current) return;
-        const outcome = identifyInvitedWorkspace(stored.attempt.beforeWorkspaceIds, list.map((w) => w.id));
-        if (outcome.state === "identified") {
-          const workspace = list.find((entry) => entry.id === outcome.workspaceId) ?? null;
-          clearInvitationAttempt(stored.attempt.userId, stored.attempt.id);
-          clearInvitationToken();
-          setAttempt(null);
-          if (workspace) { land(workspace); return; }
-        }
-        setMessage(
-          outcome.state === "ambiguous"
-            ? "More than one new company appeared, so we can't tell which one the invitation was for. Open the company chooser to pick it."
-            : "No new company appeared on this account yet. The invitation may not have been accepted — check again.",
-        );
-      }).catch(() => {
-        if (ticket !== viewEpoch.current) return;
-        setMessage("We couldn't load your companies. Nothing is sent again — check again when your connection is back.");
-      });
+      if (ticket !== viewEpoch.current) return;
+      setMessage(
+        "An earlier invitation attempt is still unresolved, so nothing was sent again. "
+        + "Check your company list — if the company appears there, the invitation was accepted.",
+      );
     })();
     return () => { viewEpoch.current += 1; };
-    // The read must run once per principal, not on every render it causes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // The read runs once per principal, not on every render it causes.
   }, [userId]);
 
   const shell = (body: React.ReactNode) => (
@@ -360,24 +352,19 @@ export default function JoinPage() {
 
       {phase === "unresolved" ? (
         <>
-          <button
-            type="button"
-            className="sfa-submit"
-            data-anchor="join-recheck"
-            onClick={() => {
-              if (attempt) { void resolveAccepted(attempt); return; }
-              if (userId) {
-                const stored = readInvitationAttempt(userId);
-                if (stored.status === "attempt") void resolveAccepted(stored.attempt);
-              }
-            }}
-          >
-            <Check size={17} /> Check again
-          </button>
-          <Link className={styles.quiet} href="/workspace" style={{ textDecoration: "none" }}>
+          {/* Read-only. There is no authoritative way to settle an unresolved
+              acceptance yet, so the only honest action is to look at the
+              company list — never to send the invitation again. */}
+          <Link className="sfa-submit" href="/workspace" style={{ textDecoration: "none", textAlign: "center" }}>
             Open the company chooser <ArrowRight size={14} />
           </Link>
         </>
+      ) : null}
+
+      {phase === "later" ? (
+        <Link className="sfa-submit" href="/workspace" style={{ textDecoration: "none", textAlign: "center" }}>
+          Open the company chooser <ArrowRight size={14} />
+        </Link>
       ) : null}
 
       {phase === "refused" ? (

@@ -324,10 +324,12 @@ test.describe("Particle 1 — onboarding completion safety", () => {
   } = {}) {
     const calls = { complete: 0, draftPut: 0, draftGet: 0 };
     await session(page);
+    // The account starts with no company; the configured list is what exists
+    // *after* a completion was dispatched, so the created company is new.
     await page.route("**/api/bff/workspaces", (r) =>
       r.fulfill({
         status: 200, contentType: "application/json",
-        body: JSON.stringify(opts.workspaces ?? []),
+        body: JSON.stringify(calls.complete > 0 ? (opts.workspaces ?? []) : []),
       }));
     await page.route("**/api/bff/onboarding/draft", (r) => {
       if (r.request().method() === "GET") {

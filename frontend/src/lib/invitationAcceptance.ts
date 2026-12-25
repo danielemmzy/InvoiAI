@@ -68,9 +68,8 @@ export function clearInvitationToken(): void {
 
 export interface InvitationAttempt {
   id: string;
+  /** Principal that dispatched this acceptance. Another principal never inherits it. */
   userId: string;
-  /** Workspace ids the account could see before the acceptance was dispatched. */
-  beforeWorkspaceIds: string[];
   createdAt: string;
 }
 
@@ -118,8 +117,6 @@ function isAttempt(value: unknown): value is InvitationAttempt {
     && typeof attempt.userId === "string"
     && attempt.userId.length > 0
     && typeof attempt.createdAt === "string"
-    && Array.isArray(attempt.beforeWorkspaceIds)
-    && attempt.beforeWorkspaceIds.every((id) => typeof id === "string")
   );
 }
 
@@ -168,24 +165,56 @@ export function clearInvitationAttempt(userId: string, attemptId?: string): void
   }
 }
 
-/* ── authoritative membership evidence ───────────────────────────────────── */
+/* ── acceptance receipt ─────────────────────────────────────────────────── */
 
-export type InvitedWorkspace =
-  | { state: "identified"; workspaceId: string }
-  | { state: "none" }
-  | { state: "ambiguous"; workspaceIds: string[] };
+export type AcceptanceReceipt =
+  | { state: "confirmed"; membershipId: string }
+  | { state: "unconfirmed"; reason: string };
 
 /**
- * The invited workspace is the one workspace that appeared across the attempt.
- * Exactly one new membership identifies it; none or several is not an answer.
- * An existing workspace — however it is named — is never taken as evidence.
+ * Read the backend's acceptance answer.
+ *
+ * The contract returns `{ membership_id, status }`. A membership id is the only
+ * thing the client can treat as confirmation that the invitation was accepted;
+ * anything else is unconfirmed, not a success.
  */
-export function identifyInvitedWorkspace(before: string[], after: string[]): InvitedWorkspace {
-  const had = new Set(before);
-  const fresh = after.filter((id) => !had.has(id));
-  if (fresh.length === 1) return { state: "identified", workspaceId: fresh[0] };
-  if (fresh.length === 0) return { state: "none" };
-  return { state: "ambiguous", workspaceIds: fresh };
+export function readAcceptanceReceipt(body: unknown): AcceptanceReceipt {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { state: "unconfirmed", reason: "The invitation service returned no answer." };
+  }
+  const record = body as { membership_id?: unknown; status?: unknown };
+  if (typeof record.membership_id !== "string" || record.membership_id.length === 0) {
+    return { state: "unconfirmed", reason: "The invitation service did not name a membership." };
+  }
+  if (record.status !== undefined && record.status !== "active") {
+    return { state: "unconfirmed", reason: "The invitation service reported an unexpected status." };
+  }
+  return { state: "confirmed", membershipId: record.membership_id };
+}
+
+/**
+ * The workspace the accepted membership belongs to.
+ *
+ * `POST /members/accept-invite` does not return the invited organization, so
+ * there is no authoritative way to select it. A newly visible company is *not*
+ * evidence: an unrelated concurrent membership would land the user in the wrong
+ * workspace. Until the backend returns `org_id` for the accepted membership,
+ * the destination stays unproven and the flow never selects a company.
+ */
+export type InvitedOrganization =
+  | { state: "proven"; workspaceId: string }
+  | { state: "unproven"; dependency: string };
+
+export function invitedOrganization(answer: unknown): InvitedOrganization {
+  const orgId = (answer as { org_id?: unknown } | null)?.org_id;
+  if (typeof orgId !== "string" || orgId.length === 0) {
+    return {
+      state: "unproven",
+      dependency:
+        "POST /members/accept-invite must return the invited org_id for the accepted membership (V3 backend request B1).",
+    };
+  }
+  return { state: "proven", workspaceId: orgId };
 }
 
 /* ── refusal semantics ───────────────────────────────────────────────────── */

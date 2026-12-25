@@ -63,14 +63,30 @@ async function mockApi(
   page: Page,
   opts: {
     /** `failFrom` fails the draft read from the Nth GET on (default 1). */
-    draft?: { completed?: boolean; workspace_id?: string | null; fail?: boolean; failFrom?: number };
+    draft?: {
+      completed?: boolean;
+      workspace_id?: string | null;
+      fail?: boolean;
+      failFrom?: number;
+      /** From this draft GET on, the completion is committed (delayed commit). */
+      completedFrom?: number;
+    };
     /** `failFrom` fails the workspace read from the Nth GET on (default 1). */
-    workspaces?: { list: ReturnType<typeof workspace>[]; fail?: boolean; failFrom?: number; delayMs?: number };
+    workspaces?: {
+      list: ReturnType<typeof workspace>[];
+      /** What the account could see before the attempt was dispatched. */
+      before?: ReturnType<typeof workspace>[];
+      fail?: boolean;
+      failFrom?: number;
+      delayMs?: number;
+    };
     /** `"abort"` drops the connection: the server may have acted, the client never hears back. */
     complete?: (attempt: number) => { status: number; body?: unknown; delayMs?: number } | "abort";
   } = {},
 ): Promise<Api> {
   const api: Api = { complete: 0, completeBodies: [], draftPut: 0, draftGet: 0, workspacesGet: 0 };
+  // The server's state only changes once a completion was actually dispatched.
+  const attempted = () => api.complete > 0;
 
   await page.route("**/api/bff/**", async (route: Route) => {
     const path = new URL(route.request().url()).pathname;
@@ -84,6 +100,7 @@ async function mockApi(
       if (opts.workspaces?.fail && api.workspacesGet >= (opts.workspaces.failFrom ?? 1)) {
         return json({ detail: "Service unavailable" }, 503);
       }
+      if (!attempted() && opts.workspaces?.before) return json(opts.workspaces.before);
       return json(opts.workspaces?.list ?? []);
     }
     if (path.endsWith("/onboarding/draft")) {
@@ -95,10 +112,13 @@ async function mockApi(
       if (opts.draft?.fail && api.draftGet >= (opts.draft.failFrom ?? 1)) {
         return json({ detail: "Service unavailable" }, 503);
       }
+      const committed = opts.draft?.completedFrom !== undefined
+        ? api.draftGet >= opts.draft.completedFrom
+        : (opts.draft?.completed ?? false);
       return json({
         step: 6,
-        completed: opts.draft?.completed ?? false,
-        workspace_id: opts.draft?.workspace_id ?? null,
+        completed: committed,
+        workspace_id: committed ? (opts.draft?.workspace_id ?? null) : (opts.draft?.workspace_id ?? null),
         data: DRAFT,
       });
     }
@@ -159,7 +179,8 @@ test.describe("Particle 1 — company creation recovery", () => {
     const api = await mockApi(page, {
       complete: () => "abort",
       draft: { completed: true, workspace_id: "org-new" },
-      workspaces: { list: [workspace("org-new")] },
+      // Nothing existed before the attempt; the created company is new to it.
+      workspaces: { list: [workspace("org-new")], before: [] },
     });
     await gotoReview(page);
     await doubleClickCreate(page);
@@ -171,20 +192,73 @@ test.describe("Particle 1 — company creation recovery", () => {
     expect(await page.evaluate((key) => localStorage.getItem(key), STORE)).toBe("{}");
   });
 
-  test("a lost response without a confirmed creation never creates a duplicate", async ({ page }) => {
+  test("a lost response with an incomplete draft keeps the attempt unresolved", async ({ page }) => {
     await seedPrincipal(page, "user-a");
     const api = await mockApi(page, {
       complete: () => "abort",
+      // The draft read lands before (or outside) the commit: an incomplete draft
+      // is *not* proof that nothing happened.
       draft: { completed: false, workspace_id: null },
-      workspaces: { list: [] },
+      workspaces: { list: [], before: [] },
     });
     await gotoReview(page);
     await doubleClickCreate(page);
-    await expect(page.getByText(/was not created/)).toBeVisible();
+    await expect(page.getByText(/hasn't come back yet/i)).toBeVisible();
     expect(api.complete).toBe(1);
-    // The cleared attempt means Create company is available again, but nothing
-    // is dispatched until the user asks for it.
-    await expect(page.getByRole("button", { name: /Create company/ })).toBeVisible();
+    // No second creation is offered while the outcome is unresolved.
+    await expect(page.getByRole("button", { name: /Create company/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Check again/ })).toBeVisible();
+    expect(api.complete).toBe(1);
+  });
+
+  test("a delayed commit resolves on a later read without a second creation", async ({ page }) => {
+    await seedPrincipal(page, "user-a");
+    const api = await mockApi(page, {
+      complete: () => "abort",
+      // The first reconciliation read sees an incomplete draft; the later
+      // check sees the transaction committed.
+      draft: { completed: false, workspace_id: "org-new", completedFrom: 3 },
+      workspaces: { list: [workspace("org-new")], before: [] },
+    });
+    await gotoReview(page);
+    await doubleClickCreate(page);
+    await expect(page.getByText(/hasn't come back yet/i)).toBeVisible();
+    expect(api.complete).toBe(1);
+
+    await page.getByRole("button", { name: /Check again/ }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBe("org-new");
+    expect(api.complete).toBe(1);
+  });
+
+  test("an unrelated earlier completion is not proof for this attempt", async ({ page }) => {
+    await seedPrincipal(page, "user-a");
+    const api = await mockApi(page, {
+      complete: () => "abort",
+      // The draft is completed, but it names a company that already existed when
+      // this attempt was dispatched.
+      draft: { completed: true, workspace_id: "org-old" },
+      workspaces: { list: [workspace("org-old")], before: [workspace("org-old")] },
+    });
+    await gotoReview(page);
+    await doubleClickCreate(page);
+    await expect(page.getByText(/couldn't confirm whether your company was created/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/onboarding/);
+    await expect(page.getByRole("button", { name: /Create company/ })).toHaveCount(0);
+    expect(api.complete).toBe(1);
+  });
+
+  test("a completed draft naming a company this account cannot see is not success", async ({ page }) => {
+    await seedPrincipal(page, "user-a");
+    const api = await mockApi(page, {
+      complete: () => "abort",
+      draft: { completed: true, workspace_id: "org-elsewhere" },
+      workspaces: { list: [], before: [] },
+    });
+    await gotoReview(page);
+    await doubleClickCreate(page);
+    await expect(page.getByText(/couldn't confirm whether your company was created/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/onboarding/);
     expect(api.complete).toBe(1);
   });
 
@@ -193,12 +267,16 @@ test.describe("Particle 1 — company creation recovery", () => {
     const api = await mockApi(page, {
       complete: () => ({ status: 500 }),
       draft: { completed: false, workspace_id: null },
-      workspaces: { list: [workspace("org-unrelated", "Somebody Else Ltd")] },
+      workspaces: {
+        list: [workspace("org-unrelated", "Somebody Else Ltd")],
+        before: [workspace("org-unrelated", "Somebody Else Ltd")],
+      },
     });
     await gotoReview(page);
     await doubleClickCreate(page);
-    await expect(page.getByText(/was not created/)).toBeVisible();
+    await expect(page.getByText(/hasn't come back yet/i)).toBeVisible();
     await expect(page).toHaveURL(/\/onboarding/);
+    await expect(page.getByRole("button", { name: /Create company/ })).toHaveCount(0);
     expect(api.complete).toBe(1);
   });
 
@@ -207,12 +285,16 @@ test.describe("Particle 1 — company creation recovery", () => {
     const api = await mockApi(page, {
       complete: () => ({ status: 500 }),
       draft: { completed: false, workspace_id: null },
-      // Same name as the submitted payload, different company.
-      workspaces: { list: [workspace("org-namesake", "Cedarline Consulting Ltd")] },
+      // Same name as the submitted payload, different company — and one that
+      // already existed when the attempt was sent.
+      workspaces: {
+        list: [workspace("org-namesake", "Cedarline Consulting Ltd")],
+        before: [workspace("org-namesake", "Cedarline Consulting Ltd")],
+      },
     });
     await gotoReview(page);
     await doubleClickCreate(page);
-    await expect(page.getByText(/was not created/)).toBeVisible();
+    await expect(page.getByText(/hasn't come back yet/i)).toBeVisible();
     await expect(page).toHaveURL(/\/onboarding/);
     expect(api.complete).toBe(1);
   });
@@ -222,7 +304,10 @@ test.describe("Particle 1 — company creation recovery", () => {
     const api = await mockApi(page, {
       complete: () => "abort",
       draft: { completed: true, workspace_id: "org-third" },
-      workspaces: { list: [workspace("org-first"), workspace("org-third"), workspace("org-second")] },
+      workspaces: {
+        list: [workspace("org-first"), workspace("org-third"), workspace("org-second")],
+        before: [workspace("org-first")],
+      },
     });
     await gotoReview(page);
     await doubleClickCreate(page);
@@ -236,8 +321,9 @@ test.describe("Particle 1 — company creation recovery", () => {
     const api = await mockApi(page, {
       complete: () => "abort",
       draft: { completed: true, workspace_id: "org-new" },
-      // The list reads fine on load and fails only once reconciliation asks.
-      workspaces: { list: [], fail: true, failFrom: 2 },
+      // The list reads fine on load and for the pre-dispatch read; it fails
+      // only once reconciliation asks.
+      workspaces: { list: [], fail: true, failFrom: 3 },
     });
     await gotoReview(page);
     await doubleClickCreate(page);
@@ -321,7 +407,7 @@ test.describe("Particle 1 — company creation recovery", () => {
     await page.addInitScript((key: string) => {
       if (!window.localStorage.getItem(key)) {
         window.localStorage.setItem(key, JSON.stringify({
-          "user-a": { id: "attempt-a", userId: "user-a", payload: { name: "Old" }, createdAt: "2026-12-24T00:00:00.000Z" },
+          "user-a": { id: "attempt-a", userId: "user-a", payload: { name: "Old" }, beforeWorkspaceIds: [], createdAt: "2026-12-24T00:00:00.000Z" },
         }));
       }
     }, STORE);
@@ -362,7 +448,7 @@ test.describe("Particle 1 — company creation recovery", () => {
     await page.addInitScript((key: string) => {
       if (!window.localStorage.getItem(key)) {
         window.localStorage.setItem(key, JSON.stringify({
-          "user-a": { id: "attempt-a", userId: "user-a", payload: { name: "Old" }, createdAt: "2026-12-24T00:00:00.000Z" },
+          "user-a": { id: "attempt-a", userId: "user-a", payload: { name: "Old" }, beforeWorkspaceIds: [], createdAt: "2026-12-24T00:00:00.000Z" },
         }));
       }
     }, STORE);

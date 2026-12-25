@@ -38,6 +38,7 @@ function attempt(over: Partial<OnboardingCompletionAttempt> = {}): OnboardingCom
     id: "attempt-1",
     userId: "user-a",
     payload: { name: "Cedarline Consulting Ltd", country: "GB", currency: "GBP" },
+    beforeWorkspaceIds: ["org-existing"],
     createdAt: "2026-12-24T12:00:00.000Z",
     ...over,
   };
@@ -138,78 +139,118 @@ test("clearing with a stale attempt id leaves the live attempt alone", () => {
 
 /* ── reconciliation ─────────────────────────────────────────────────────── */
 
+/** The attempt record: what the account could already see when it was sent. */
+const sent = { beforeWorkspaceIds: ["org-existing"] };
+
 test("a lost response after a successful creation resolves to that exact company", () => {
   assert.deepEqual(
-    reconcileCompletion({ draft: { completed: true, workspace_id: "org-new" }, workspaceIds: ["org-new"] }),
+    reconcileCompletion({
+      draft: { completed: true, workspace_id: "org-new" },
+      workspaceIds: ["org-existing", "org-new"],
+      attempt: sent,
+    }),
     { state: "created", workspaceId: "org-new" },
   );
 });
 
-test("a lost response without a confirmed creation resolves to not created", () => {
-  assert.deepEqual(
-    reconcileCompletion({ draft: { completed: false, workspace_id: null }, workspaceIds: [] }),
-    { state: "not_created" },
-  );
+test("an incomplete draft is never proof that nothing was created", () => {
+  // The original request may still be in flight; a delayed commit can land
+  // after this read. Uncertainty must not become permission to create again.
+  const outcome = reconcileCompletion({
+    draft: { completed: false, workspace_id: null },
+    workspaceIds: ["org-existing"],
+    attempt: sent,
+  });
+  assert.equal(outcome.state, "unknown");
+});
+
+test("an incomplete draft with an empty list is still uncertainty", () => {
+  const outcome = reconcileCompletion({
+    draft: { completed: false, workspace_id: null },
+    workspaceIds: [],
+    attempt: sent,
+  });
+  assert.equal(outcome.state, "unknown");
+});
+
+test("a draft without a completion state is uncertainty", () => {
+  assert.equal(reconcileCompletion({ draft: {}, workspaceIds: [], attempt: sent }).state, "unknown");
 });
 
 test("an existing unrelated workspace is never taken as proof of completion", () => {
   const outcome = reconcileCompletion({
     draft: { completed: false, workspace_id: null },
     workspaceIds: ["org-somebody-else"],
+    attempt: sent,
   });
-  assert.deepEqual(outcome, { state: "not_created" });
+  assert.equal(outcome.state, "unknown");
 });
 
-test("an existing workspace with the same display name proves nothing", () => {
-  // Reconciliation is by draft identity, so a same-named list entry cannot help.
+test("an unrelated earlier completion is not proof for this attempt", () => {
+  // The draft is completed, but it names a company that already existed when
+  // this attempt was dispatched: that is an earlier, unrelated completion.
   const outcome = reconcileCompletion({
-    draft: { completed: true, workspace_id: "org-mine" },
-    workspaceIds: ["org-mine"],
+    draft: { completed: true, workspace_id: "org-existing" },
+    workspaceIds: ["org-existing"],
+    attempt: sent,
   });
-  assert.deepEqual(outcome, { state: "created", workspaceId: "org-mine" });
+  assert.equal(outcome.state, "unknown");
 });
 
-test("multiple visible workspaces resolve to the exact created id", () => {
+test("a completed draft naming another pre-existing company is not proof either", () => {
   const outcome = reconcileCompletion({
-    draft: { completed: true, workspace_id: "org-third" },
-    workspaceIds: ["org-first", "org-third", "org-second"],
+    draft: { completed: true, workspace_id: "org-existing" },
+    workspaceIds: ["org-existing", "org-new"],
+    attempt: sent,
   });
-  assert.deepEqual(outcome, { state: "created", workspaceId: "org-third" });
+  assert.equal(outcome.state, "unknown");
+});
+
+test("a completed draft that introduced a new company is this attempt", () => {
+  const outcome = reconcileCompletion({
+    draft: { completed: true, workspace_id: "org-new" },
+    workspaceIds: ["org-existing", "org-new", "org-other"],
+    attempt: sent,
+  });
+  assert.deepEqual(outcome, { state: "created", workspaceId: "org-new" });
 });
 
 test("a completed draft whose company is not visible is uncertainty, not success", () => {
   const outcome = reconcileCompletion({
     draft: { completed: true, workspace_id: "org-new" },
-    workspaceIds: ["org-unrelated"],
+    workspaceIds: ["org-existing"],
+    attempt: sent,
   });
   assert.equal(outcome.state, "unknown");
 });
 
 test("an unreadable workspace list is uncertainty", () => {
   assert.equal(
-    reconcileCompletion({ draft: { completed: true, workspace_id: "org-new" }, workspaceIds: null }).state,
+    reconcileCompletion({
+      draft: { completed: true, workspace_id: "org-new" },
+      workspaceIds: null,
+      attempt: sent,
+    }).state,
     "unknown",
-  );
-  // An empty list is not an answer either when the list could not be read, and
-  // a completed draft with no readable list never resolves to success.
-  assert.equal(
-    reconcileCompletion({ draft: { completed: false, workspace_id: null }, workspaceIds: [] }).state,
-    "not_created",
   );
 });
 
 test("an unreadable draft is uncertainty in every case", () => {
-  assert.equal(reconcileCompletion({ draft: null, workspaceIds: [] }).state, "unknown");
-  assert.equal(reconcileCompletion({ draft: null, workspaceIds: ["org-1"] }).state, "unknown");
-});
-
-test("a completed draft without a company id is uncertainty", () => {
+  assert.equal(reconcileCompletion({ draft: null, workspaceIds: [], attempt: sent }).state, "unknown");
   assert.equal(
-    reconcileCompletion({ draft: { completed: true, workspace_id: null }, workspaceIds: ["org-1"] }).state,
+    reconcileCompletion({ draft: null, workspaceIds: ["org-new"], attempt: sent }).state,
     "unknown",
   );
 });
 
-test("a draft without a completion state is uncertainty, not a fresh start", () => {
-  assert.equal(reconcileCompletion({ draft: {}, workspaceIds: [] }).state, "unknown");
+test("a completed draft without a company id is uncertainty", () => {
+  assert.equal(
+    reconcileCompletion({
+      draft: { completed: true, workspace_id: null },
+      workspaceIds: ["org-new"],
+      attempt: sent,
+    }).state,
+    "unknown",
+  );
 });
+
