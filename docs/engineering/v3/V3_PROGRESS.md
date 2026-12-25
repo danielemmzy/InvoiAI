@@ -116,6 +116,26 @@ viewport. Build `YsqyIytRwLYnWGN3S0f1a`. Details and remaining limits:
 Containment note: `.visual-ref/*.png` (9 files) were added on FreePi 3's branch
 by `0e2c994`; none are tracked on `feat/v3-frontend-core`.
 
+## Backend integration target (25 Dec 2026)
+
+- Backend frozen implementation `5fa15d7af616c1281e38da48bed68820cf98b881` on
+  `feat/v3-supplier-reconciliation`; contained runtime `http://127.0.0.1:8897`
+  verified reachable (OpenAPI lists `/api/v2/ap/reconciliation/overview`,
+  `/sources/validate`, `/sources/{kind}/{id}` and `/preview`).
+- Candidate correction `1edfe41` (built as `_PWDv3GRkqGotQboIAO10`): each
+  instruction-list read receipt is now pinned to the workspace and epoch it was
+  fetched under, and a receipt whose origin workspace differs from the live one
+  is reported unreadable so it cannot resolve a payment attempt.
+- **Authenticated smoke against 8897 did not complete**: with the frontend BFF
+  pointed at `BACKEND_API_URL=http://127.0.0.1:8897`, sign-in succeeded but the
+  session did not persist (`401 GET /workspaces`, redirect to
+  `/login?reason=session-expired`). The 8897 runtime needs the matching BFF
+  session secret and its own synthetic tenant credentials before journeys can
+  run; the tenant secrets on file belong to the 8812 runtime.
+- Not run in this pass: the combined journey matrix, the board-by-board
+  comparisons for the signed-in screens, and the full union suite on a merged
+  candidate.
+
 ## Genuine remaining dependencies
 
 - **Confidentiality**: repository visibility decision and history-cleanup authorization (Product Owner).
