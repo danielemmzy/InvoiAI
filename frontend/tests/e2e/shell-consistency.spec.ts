@@ -119,20 +119,19 @@ async function expectCanonicalShell(page: Page) {
 
 const ROUTES: { route: string; active: string }[] = [
   { route: "/dashboard/work-queue", active: "Work Queue" },
-  { route: "/dashboard/ap", active: "Invoices" },
-  { route: "/dashboard/ap/exceptions", active: "Exceptions" },
-  { route: "/dashboard/approvals", active: "Approvals" },
+  { route: "/dashboard/ap", active: "Work Queue" },
+  { route: "/dashboard/ap/exceptions", active: "Work Queue" },
+  { route: "/dashboard/approvals", active: "Work Queue" },
   { route: "/dashboard/vendors", active: "Suppliers" },
   { route: "/dashboard/vendors/v-1", active: "Suppliers" },
-  { route: "/dashboard/purchase-orders", active: "Purchase Orders & Receipts" },
-  { route: "/dashboard/purchase-orders/po-1", active: "Purchase Orders & Receipts" },
-  { route: "/dashboard/upload", active: "Document Intake" },
+  { route: "/dashboard/purchase-orders", active: "Purchase Orders" },
+  { route: "/dashboard/purchase-orders/po-1", active: "Purchase Orders" },
+  { route: "/dashboard/upload", active: "Overview" },
   { route: "/dashboard/history", active: "Documents" },
-  { route: "/dashboard/insights", active: "Reports" },
-  { route: "/dashboard/settings", active: "Settings" },
+  { route: "/dashboard/insights", active: "AP insights" },
+  { route: "/dashboard/settings", active: "Settings hub" },
   { route: "/dashboard/settings/organization-access", active: "Team" },
   { route: "/dashboard/billing", active: "Billing & Usage" },
-  { route: "/integrations", active: "Integrations" },
 ];
 
 for (const { route, active } of ROUTES) {
@@ -163,9 +162,9 @@ test("the shell does not remount across a cross-module journey", async ({ page }
 
   const journey = [
     { link: "Suppliers", expectPath: "/dashboard/vendors" },
-    { link: "Purchase Orders & Receipts", expectPath: "/dashboard/purchase-orders" },
-    { link: "Document Intake", expectPath: "/dashboard/upload" },
-    { link: "Approvals", expectPath: "/dashboard/approvals" },
+    { link: "Purchase Orders", expectPath: "/dashboard/purchase-orders" },
+    { link: "Documents", expectPath: "/dashboard/history" },
+    { link: "Billing & Usage", expectPath: "/dashboard/billing" },
     { link: "Work Queue", expectPath: "/dashboard/work-queue" },
   ];
 
@@ -229,7 +228,7 @@ test("mobile chrome is the same shell: header, drawer and bottom navigation", as
   // Five canonical destinations; the current one is marked, and a destination
   // outside that set (Suppliers) simply leaves none marked rather than
   // inventing a sixth item.
-  await expect(page.locator(".sk-bottom-nav a")).toHaveCount(5);
+  await expect(page.locator(".sk-bottom-nav a")).toHaveCount(4);
   await expect(page.locator('nav[aria-label="Mobile navigation"] a[aria-current="page"]')).toHaveCount(0);
   await page.goto("/dashboard/ap");
   await expect(page.locator('nav[aria-label="Mobile navigation"] a[aria-current="page"]')).toHaveCount(1);

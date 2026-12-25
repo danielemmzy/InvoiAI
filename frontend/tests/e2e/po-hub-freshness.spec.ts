@@ -256,7 +256,7 @@ test("a receipt recorded on the PO detail page leaves the Hub aggregates fresh (
   await expect(page.getByText(/GRN-2026-0001|recorded/i).first()).toBeVisible({ timeout: 20_000 });
 
   // Back to the Hub client-side, still inside the 30s stale window: a stale cache would show £300.
-  await page.getByRole("link", { name: /Purchase Orders & Receipts/ }).first().click();
+  await page.getByRole("link", { name: /Purchase Orders/ }).first().click();
   await page.waitForURL("**/dashboard/purchase-orders", { timeout: 20_000 });
   await expect(page.getByText("£200.00").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("£100.00").first()).toBeVisible({ timeout: 20_000 });

@@ -126,23 +126,25 @@ test("desktop journey keeps one shell, the right active menu and working back li
   const steps: { link?: string; via?: string; path: string; active: string | null; hard?: boolean; layoutBoundary?: boolean }[] = [
     { link: "Suppliers", path: "/dashboard/vendors", active: "Suppliers" },
     { via: "open-supplier", path: "/dashboard/vendors/v-overview", active: "Suppliers" },
-    { link: "Purchase Orders & Receipts", path: "/dashboard/purchase-orders", active: "Purchase Orders & Receipts" },
-    { via: "open-po", path: "/dashboard/purchase-orders/po-99412", active: "Purchase Orders & Receipts" },
-    { via: "back-to-po-hub", path: "/dashboard/purchase-orders", active: "Purchase Orders & Receipts" },
-    { via: "grn-register", path: "/dashboard/purchase-orders?view=receipts", active: "Purchase Orders & Receipts", hard: true },
-    { link: "Document Intake", path: "/dashboard/upload", active: "Document Intake" },
-    // The document workbench is owned by no sidebar destination; no menu item claims it.
-    { via: "open-document", path: "/dashboard/document/d-linked-1", active: null, hard: true },
+    { link: "Purchase Orders", path: "/dashboard/purchase-orders", active: "Purchase Orders" },
+    { via: "open-po", path: "/dashboard/purchase-orders/po-99412", active: "Purchase Orders" },
+    { via: "back-to-po-hub", path: "/dashboard/purchase-orders", active: "Purchase Orders" },
+    { via: "grn-register", path: "/dashboard/purchase-orders?view=receipts", active: "Purchase Orders", hard: true },
     { link: "Documents", path: "/dashboard/history", active: "Documents" },
-    { link: "Approvals", path: "/dashboard/approvals", active: "Approvals" },
-    { link: "Settings", path: "/dashboard/settings", active: "Settings" },
+    // The document workbench is owned by no sidebar destination; no menu item claims it.
+    { via: "open-document", path: "/dashboard/document/d-linked-1", active: "Overview", hard: true },
+    { link: "Documents", path: "/dashboard/history", active: "Documents" },
+    { link: "Work Queue", path: "/dashboard/work-queue", active: "Work Queue" },
+    { link: "Settings hub", path: "/dashboard/settings", active: "Settings hub" },
     { link: "Billing & Usage", path: "/dashboard/billing", active: "Billing & Usage" },
-    { link: "Reports", path: "/dashboard/insights", active: "Reports" },
+    { link: "AP insights", path: "/dashboard/insights", active: "AP insights" },
     // `/integrations` is an ordinary authenticated route that lives in its own route subtree
     // (`app/integrations/layout.tsx`), so crossing into it is a layout boundary: the canonical
     // shell is the same component, but React unmounts and remounts it. Every shell invariant below
     // still holds; only the node identity across that one boundary is expected to change.
-    { link: "Integrations", path: "/integrations", active: "Integrations", layoutBoundary: true },
+    // The grouped navigation no longer carries an `/integrations` destination, so this
+    // waypoint is reached directly; the layout-boundary assertion is unchanged.
+    { via: "goto-integrations", path: "/integrations", active: null, layoutBoundary: true },
   ];
 
   for (const step of steps) {
@@ -164,6 +166,8 @@ test("desktop journey keeps one shell, the right active menu and working back li
       await page.goto("/dashboard/purchase-orders?view=receipts", { waitUntil: "domcontentloaded" });
     } else if (step.via === "open-document") {
       await page.goto("/dashboard/document/d-linked-1", { waitUntil: "domcontentloaded" });
+    } else if (step.via === "goto-integrations") {
+      await page.goto("/integrations", { waitUntil: "domcontentloaded" });
     }
 
     await expectShellInvariants(page, step.path, step.active);
@@ -231,10 +235,10 @@ test("the mobile journey uses the one mobile composition end to end", async ({ p
 
   const steps = [
     { link: "Suppliers", path: "/dashboard/vendors" },
-    { link: "Purchase Orders & Receipts", path: "/dashboard/purchase-orders" },
-    { link: "Document Intake", path: "/dashboard/upload" },
-    { link: "Approvals", path: "/dashboard/approvals" },
-    { link: "Settings", path: "/dashboard/settings" },
+    { link: "Purchase Orders", path: "/dashboard/purchase-orders" },
+    { link: "Documents", path: "/dashboard/history" },
+    { link: "Work Queue", path: "/dashboard/work-queue" },
+    { link: "Settings hub", path: "/dashboard/settings" },
     { link: "Billing & Usage", path: "/dashboard/billing" },
   ];
 

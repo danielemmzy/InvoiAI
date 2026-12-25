@@ -197,7 +197,7 @@ test("a held second A page never crosses a workspace switch", async ({ page }) =
   expect(bootAfter).not.toBe(bootBefore);
 
   // 6. Workspace B's own authoritative records and totals.
-  await page.getByRole("link", { name: /Purchase Orders & Receipts/ }).first().click();
+  await page.getByRole("link", { name: /Purchase Orders/ }).first().click();
   await page.waitForURL("**/dashboard/purchase-orders", { timeout: 20_000 });
   await expect(page.getByText("PO-B-1").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("2 Total POs").first()).toBeVisible({ timeout: 30_000 });
@@ -242,7 +242,7 @@ test("a held second A page never crosses a workspace switch", async ({ page }) =
   await page.locator('aside[aria-label="Primary navigation"] button.sk-workspace--button').click();
   await page.getByRole("dialog", { name: "Switch workspace" }).getByRole("button", { name: /Workspace A/ }).click();
   await page.waitForURL("**/dashboard", { timeout: 30_000 });
-  await page.getByRole("link", { name: /Purchase Orders & Receipts/ }).first().click();
+  await page.getByRole("link", { name: /Purchase Orders/ }).first().click();
   await page.waitForURL("**/dashboard/purchase-orders", { timeout: 20_000 });
   await expect(page.getByText("250 Total POs").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("PO-a-1", { exact: true }).first()).toBeVisible({ timeout: 30_000 });

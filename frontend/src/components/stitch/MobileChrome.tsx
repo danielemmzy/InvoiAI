@@ -64,7 +64,11 @@ export function MobileBottomNav({
   onMore?: () => void;
 }) {
   const destinations = mobileNavFor(workspaceType);
-  const current = activeHref([{ heading: "", items: destinations }], pathname, search);
+  // The rail hierarchy is authoritative for where the caller is. A bottom-nav item is
+  // current only when it owns that destination; without this, `/dashboard` would be
+  // reported current for every route beneath it (e.g. a supplier profile).
+  const railCurrent = activeHref(navGroupsFor(workspaceType), pathname, search);
+  const current = destinations.some((d) => d.href === railCurrent) ? railCurrent : null;
   return (
     <nav className="sk-bottom-nav" aria-label="Mobile navigation">
       {destinations.map((item) => {
