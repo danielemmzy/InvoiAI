@@ -1,7 +1,7 @@
 # FreePi 3 / Particle 1 — visual fidelity evidence (ONB-01, ONB-JOIN)
 
 Owner: FreePi 3 (Particle 1)
-Model: Claude (this session) — no controlled model comparison is claimed.
+Model: deepseek-v4.1-flash (PI_MODEL of this session) — no controlled model comparison is claimed.
 Worktree: `/home/developer/invoiai-v3-freepi3`
 Branch: `feat/v3-frontend-particle1`
 Source SHA at capture: see the commit that follows this file (`2d0abfa` + visual commit).
