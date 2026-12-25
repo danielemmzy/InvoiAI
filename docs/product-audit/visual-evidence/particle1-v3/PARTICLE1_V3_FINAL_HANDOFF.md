@@ -54,3 +54,19 @@ the shared auth composition more than the individual screen.
   yet individually scored.
 * Backend/owner holds: consent persistence, questionnaire fields, invitation
   preview, recovery-code acknowledgement.
+
+## Addendum — final closure (head 776bb69)
+
+* **Canonical role set** — the receipt now accepts exactly the backend
+  `OrgRole` enum (owner, admin, member, viewer, approver, finance_manager,
+  ap_manager, ap_member, payment_approver) and nothing else. 328 unit tests,
+  22 invitation browser regressions.
+* **Mounted fixtures** — tenant A is at its seat limit (`409
+  SEAT_LIMIT_REACHED` on `POST /members/invite`), so no live invitation token
+  can be created without a plan/seat change (not authorized). Wrong-user
+  invitation refusal therefore stays fixture- and contract-verified only.
+  Sign-up, verification and password recovery need a disposable synthetic
+  account / contained mail provider that this lane does not have.
+* **Visual scoring** — the per-board crop detection was improved but the
+  narrow-band variant proved unstable; the committed scorer and the reported
+  62.6 % / 62.7 % numbers stand, with the whole-row caveat unchanged.

@@ -171,8 +171,22 @@ export type AcceptanceReceipt =
   | { state: "confirmed"; membershipId: string; orgId: string; userId: string; role: string }
   | { state: "unconfirmed"; reason: string };
 
-/** Roles the invitation contract can hand out (`invitation-onboarding-authority-v1`). */
-const ACCEPTED_ROLES = new Set(["owner", "admin", "ap_member", "approver", "member"]);
+/**
+ * The canonical `OrgRole` values the accept-invite receipt can carry
+ * (`backend/app/core/enum/database.py`). Exactly these — a role the backend
+ * cannot issue is not accepted, and no legitimate canonical role is rejected.
+ */
+const ACCEPTED_ROLES = new Set([
+  "owner",
+  "admin",
+  "member",
+  "viewer",
+  "approver",
+  "finance_manager",
+  "ap_manager",
+  "ap_member",
+  "payment_approver",
+]);
 
 function validId(value: unknown): string {
   return typeof value === "string" && value.length > 0 && value.length <= 128 ? value : "";

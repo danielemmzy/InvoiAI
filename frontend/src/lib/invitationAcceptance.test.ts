@@ -141,6 +141,21 @@ test("a non-active status or an unrecognised role is not success", () => {
   assert.equal(readAcceptanceReceipt({ ...RECEIPT, membership_id: "" }, "user-me").state, "unconfirmed");
 });
 
+test("every canonical OrgRole is accepted and no other role is", () => {
+  // Aligned with backend/app/core/enum/database.py OrgRole.
+  const canonical = [
+    "owner", "admin", "member", "viewer", "approver",
+    "finance_manager", "ap_manager", "ap_member", "payment_approver",
+  ];
+  for (const role of canonical) {
+    const receipt = readAcceptanceReceipt({ ...RECEIPT, role }, "user-me");
+    assert.equal(receipt.state, "confirmed", role);
+  }
+  for (const role of ["OWNER", "superuser", "root", "", "ap-member"]) {
+    assert.equal(readAcceptanceReceipt({ ...RECEIPT, role }, "user-me").state, "unconfirmed", role);
+  }
+});
+
 test("a receipt for a different account is not this attempt's outcome", () => {
   const receipt = readAcceptanceReceipt({ ...RECEIPT, user_id: "user-other" }, "user-me");
   assert.equal(receipt.state, "unconfirmed");
