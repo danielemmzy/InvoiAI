@@ -22,7 +22,7 @@ import { Icon, STATUS_LABEL, STATUS_TONE, dateLabel, money, todayIso } from "./p
 import { nextSortDirection, sortPaymentRows, type PaymentSortDirection, type PaymentSortKey } from "@/lib/paymentQueue";
 import { currencyScopeNote, formatCurrencyTotals, singleCurrency, totalsByCurrency } from "@/lib/paymentCurrency";
 import { createPaymentSubmitController, UNRESOLVED_ATTEMPT_MESSAGE, type PaymentSubmitController } from "@/lib/paymentSubmit";
-import { browserAttemptStorageAdapter, type PaymentAttempt } from "@/lib/paymentAttemptStore";
+import { browserAttemptStorageAdapter, sameAttemptView, type PaymentAttempt } from "@/lib/paymentAttemptStore";
 
 type Tab = "queue" | "batches" | "history";
 type Modal = null | "sepa" | "compiling" | "sanctions" | "remittance" | "remediate" | "handoff";
@@ -194,18 +194,20 @@ export default function PaymentsStitch() {
     });
   }, []);
 
-  // The durable attempts for this workspace and bill, read on every render that
-  // could have changed them, so a reload or a workspace switch shows the same
-  // protection as the moment of the press.
+  // The durable attempts for this workspace, mirrored into render state only
+  // when the *meaningful* attempt state changes. The controller returns a fresh
+  // array every call, so a plain setState here would re-render forever once an
+  // instruction list arrives.
   const [unresolvedAttempts, setUnresolvedAttempts] = useState<PaymentAttempt[]>([]);
   const refreshUnresolved = useCallback(() => {
     const controller = submitControllerRef.current;
     if (!controller) return;
-    setUnresolvedAttempts(controller.unresolved(principalId, ws?.id ?? null));
+    const next = controller.unresolved(principalId, ws?.id ?? null);
+    setUnresolvedAttempts((prev) => (sameAttemptView(prev, next) ? prev : next));
   }, [principalId, ws?.id]);
   useEffect(() => {
     refreshUnresolved();
-  }, [refreshUnresolved, selectedDocId, submitNonce]);
+  }, [refreshUnresolved, selectedDocId, submitNonce, workspaceEpochValue]);
   const unresolvedForSelected = unresolvedAttempts.filter((a) => a.documentId === selectedDocId);
 
   async function submitManualStatus() {
@@ -254,9 +256,11 @@ export default function PaymentsStitch() {
     setModal("handoff");
   }
 
-  // An unresolved attempt is settled only by the authoritative instruction list:
-  // the exact key present (or the exact instruction showing cancelled). Absence
-  // never clears it, so a partial or stale answer cannot unlock a duplicate.
+  // An unresolved attempt is settled only by an authoritative read receipt that
+  // names this principal, this workspace, this document and (for a schedule)
+  // the exact idempotency key. The effect is keyed on the read itself - the
+  // document, the read version and the workspace - never on the attempt array,
+  // so a fresh array from the controller cannot retrigger it.
   useEffect(() => {
     const controller = submitControllerRef.current;
     if (!controller || !selectedDocId) return;
@@ -266,18 +270,27 @@ export default function PaymentsStitch() {
       idempotencyKey: typeof row.idempotency_key === "string" ? row.idempotency_key : "",
       status: String(row.status ?? ""),
     }));
-    const dataUpdatedAt = instructions.dataUpdatedAt ?? 0;
-    const iKnowAttemptTime = unresolvedAttempts.some(
-      (a) => a.documentId === selectedDocId && Date.parse(a.createdAt) <= dataUpdatedAt,
-    );
     controller.reconcile({
+      principalId,
+      workspaceId: ws?.id ?? null,
+      workspaceEpoch: workspaceEpochValue,
       documentId: selectedDocId,
-      fresh: iKnowAttemptTime,
+      readAt: instructions.dataUpdatedAt ?? 0,
+      readable: true,
       complete: true,
       instructions: rows,
     });
     refreshUnresolved();
-  }, [instructions.isSuccess, instructions.data, instructions.dataUpdatedAt, selectedDocId, refreshUnresolved, unresolvedAttempts]);
+  }, [
+    instructions.isSuccess,
+    instructions.data,
+    instructions.dataUpdatedAt,
+    selectedDocId,
+    principalId,
+    ws?.id,
+    workspaceEpochValue,
+    refreshUnresolved,
+  ]);
 
   function onRemittanceFile(file: File | null) {
     setCsvError(null);

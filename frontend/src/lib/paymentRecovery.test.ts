@@ -64,6 +64,23 @@ function httpError(status: number) {
   return error;
 }
 
+/** A read receipt far enough in the future to judge attempts created "now". */
+const READ_AT = () => Date.now() + 60_000;
+
+function receipt(over: Record<string, unknown> = {}) {
+  return {
+    principalId: PRINCIPAL,
+    workspaceId: WS_A,
+    workspaceEpoch: 99,
+    documentId: DOC,
+    readAt: READ_AT(),
+    readable: true,
+    complete: true,
+    instructions: [],
+    ...over,
+  };
+}
+
 function makeController(adapter: AttemptStorageAdapter, record: (input: unknown) => Promise<void>, extra: Record<string, unknown> = {}) {
   return createPaymentSubmitController({
     record,
@@ -263,15 +280,20 @@ test("a stale or incomplete readback never clears an unresolved attempt, even wh
   }, { statusOf: () => null });
   await controller.submit(intent());
 
-  const stale = controller.reconcile({ documentId: DOC, fresh: false, complete: true, instructions: [] });
-  const partial = controller.reconcile({ documentId: DOC, fresh: true, complete: false, instructions: [] });
-  assert.equal(stale.resolved, 0);
-  assert.equal(partial.resolved, 0);
+  const stale = controller.reconcile(receipt({ readAt: 0 }));
+  const partial = controller.reconcile(receipt({ complete: false }));
+  const unreadable = controller.reconcile(receipt({ readable: false }));
+  assert.equal(stale.resolved.length, 0);
+  assert.equal(partial.resolved.length, 0);
+  assert.equal(unreadable.resolved.length, 0);
   assert.equal(stale.unresolved.length, 1);
+  assert.equal(stale.rejected, "stale");
+  assert.equal(partial.rejected, "incomplete");
+  assert.equal(unreadable.rejected, "unreadable");
 
   // Absence from a fresh, complete list is still not proof that nothing exists.
-  const empty = controller.reconcile({ documentId: DOC, fresh: true, complete: true, instructions: [] });
-  assert.equal(empty.resolved, 0);
+  const empty = controller.reconcile(receipt());
+  assert.equal(empty.resolved.length, 0);
   assert.equal(empty.unresolved.length, 1);
   assert.equal(controller.snapshot().attempts.length, 1);
 });
@@ -288,13 +310,10 @@ test("the exact idempotency key in a fresh complete readback resolves the attemp
   assert.equal(result.status, "ambiguous");
   assert.equal(capturedKey, "doc-1:uploaded:2026-12-24");
 
-  const reconciled = controller.reconcile({
-    documentId: DOC,
-    fresh: true,
-    complete: true,
-    instructions: [{ id: "instr-1", idempotencyKey: capturedKey, status: "requested" }],
-  });
-  assert.equal(reconciled.resolved, 1);
+  const reconciled = controller.reconcile(
+    receipt({ instructions: [{ id: "instr-1", idempotencyKey: capturedKey, status: "requested" }] }),
+  );
+  assert.equal(reconciled.resolved.length, 1);
   assert.equal(reconciled.unresolved.length, 0);
   assert.deepEqual(controller.snapshot().attempts, []);
 });
@@ -309,29 +328,20 @@ test("a cancellation attempt resolves only on the exact instruction showing canc
     intent({ executionState: "rejected", hasInstruction: true, cancelReason: "customer cancelled", instructionId: INSTRUCTION }),
   );
 
-  const wrongInstruction = controller.reconcile({
-    documentId: DOC,
-    fresh: true,
-    complete: true,
-    instructions: [{ id: "instr-99", idempotencyKey: "x", status: "cancelled" }],
-  });
-  assert.equal(wrongInstruction.resolved, 0);
+  const wrongInstruction = controller.reconcile(
+    receipt({ instructions: [{ id: "instr-99", idempotencyKey: "x", status: "cancelled" }] }),
+  );
+  assert.equal(wrongInstruction.resolved.length, 0);
 
-  const notCancelled = controller.reconcile({
-    documentId: DOC,
-    fresh: true,
-    complete: true,
-    instructions: [{ id: INSTRUCTION, idempotencyKey: "x", status: "requested" }],
-  });
-  assert.equal(notCancelled.resolved, 0);
+  const notCancelled = controller.reconcile(
+    receipt({ instructions: [{ id: INSTRUCTION, idempotencyKey: "x", status: "requested" }] }),
+  );
+  assert.equal(notCancelled.resolved.length, 0);
 
-  const exact = controller.reconcile({
-    documentId: DOC,
-    fresh: true,
-    complete: true,
-    instructions: [{ id: INSTRUCTION, idempotencyKey: "x", status: "cancelled" }],
-  });
-  assert.equal(exact.resolved, 1);
+  const exact = controller.reconcile(
+    receipt({ instructions: [{ id: INSTRUCTION, idempotencyKey: "x", status: "cancelled" }] }),
+  );
+  assert.equal(exact.resolved.length, 1);
 });
 
 /* ── 9. Wrong cancellation instruction ─────────────────────────────────────── */
@@ -490,4 +500,101 @@ test("a pending attempt left by a crashed tab still blocks after reload", async 
   });
   assert.equal((await controller.submit(intent())).status, "refused");
   assert.equal(calls, 0);
+});
+
+/* ── 14. Identity-bound read receipts ─────────────────────────────────────── */
+
+test("a receipt is judged against the principal, workspace and document it names", async () => {
+  const adapter = memoryAdapter();
+  const controller = makeController(adapter, async () => {
+    throw new Error("timeout");
+  }, { statusOf: () => null });
+  await controller.submit(intent());
+
+  // A receipt for another principal cannot read this ledger at all.
+  const otherPrincipal = controller.reconcile(receipt({ principalId: "user-2" }));
+  assert.equal(otherPrincipal.resolved.length, 0);
+  // A receipt for another workspace cannot clear this workspace's attempt.
+  const otherWorkspace = controller.reconcile(receipt({ workspaceId: WS_B }));
+  assert.equal(otherWorkspace.resolved.length, 0);
+  // A receipt for another document cannot clear this document's attempt.
+  const otherDocument = controller.reconcile(receipt({ documentId: "doc-9" }));
+  assert.equal(otherDocument.resolved.length, 0);
+  assert.equal(controller.snapshot().attempts.length, 1);
+});
+
+test("an empty or malformed receipt can never clear an attempt", async () => {
+  const adapter = memoryAdapter();
+  const controller = makeController(adapter, async () => {
+    throw new Error("timeout");
+  }, { statusOf: () => null });
+  await controller.submit(intent());
+
+  for (const bad of [
+    receipt({ instructions: [] }),
+    receipt({ instructions: [] as unknown as [] , complete: false }),
+    receipt({ readable: false }),
+    receipt({ principalId: null }),
+    receipt({ workspaceId: null }),
+  ]) {
+    const result = controller.reconcile(bad);
+    assert.equal(result.resolved.length, 0);
+  }
+  assert.equal(controller.snapshot().attempts.length, 1);
+});
+
+test("one attempt's freshness cannot be applied to another attempt", async () => {
+  const adapter = memoryAdapter();
+  const controller = makeController(adapter, async () => {
+    throw new Error("timeout");
+  }, { statusOf: () => null });
+
+  // doc-old is dispatched "now"; we then pretend its receipt covers a second
+  // attempt created later. The later attempt must not be resolved by the older read.
+  await controller.submit(intent({ documentId: "doc-old" }));
+  const attempts = controller.snapshot().attempts;
+  assert.equal(attempts.length, 1);
+
+  const key = attempts[0].idempotencyKey;
+  // The receipt predates a newer attempt for the same document.
+  const laterAttemptCreatedAt = Date.parse(attempts[0].createdAt) + 5000;
+  const earlyReceipt = receipt({
+    documentId: "doc-old",
+    readAt: laterAttemptCreatedAt - 6000,
+    instructions: [{ id: "instr-1", idempotencyKey: key, status: "requested" }],
+  });
+  const staleResult = controller.reconcile(earlyReceipt);
+  assert.equal(staleResult.resolved.length, 0);
+  assert.equal(staleResult.rejected, "stale");
+  assert.equal(controller.snapshot().attempts.length, 1);
+
+  // A receipt taken after the attempt resolves it.
+  const freshResult = controller.reconcile(
+    receipt({
+      documentId: "doc-old",
+      readAt: laterAttemptCreatedAt + 1000,
+      instructions: [{ id: "instr-1", idempotencyKey: key, status: "requested" }],
+    }),
+  );
+  assert.equal(freshResult.resolved.length, 1);
+});
+
+test("a stale successful response does not erase the unresolved marker across a workspace switch", async () => {
+  const adapter = memoryAdapter();
+  const pending = deferred();
+  let epoch = 1;
+  const controller = makeController(adapter, async () => {
+    await pending.promise;
+  }, { currentEpoch: () => epoch });
+
+  const attempt = controller.submit(intent({ workspaceEpoch: 1 }));
+  epoch = 2; // the switch happens while the request is in flight
+  pending.resolve();
+  const result = await attempt;
+  assert.equal(result.status, "stale");
+  // The marker survives: the new workspace cannot vouch for the old workspace's write.
+  assert.equal(controller.snapshot().attempts.length, 1);
+  assert.equal(controller.snapshot().attempts[0].state, "unresolved");
+  // And it still blocks a duplicate.
+  assert.equal((await controller.submit(intent({ workspaceId: WS_A }))).status, "refused");
 });

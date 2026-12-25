@@ -14,7 +14,14 @@ const itemHrefs = (groups: typeof NAV_GROUPS) => groups.flatMap((g) => g.items.m
 
 test("V3 desktop navigation is grouped in the approved order", () => {
   const headings = navGroupsFor("business").map((g) => g.heading);
-  assert.deepEqual(headings, ["Overview", "Accounts Payable", "Procurement", "Reports", "Settings"]);
+  assert.deepEqual(headings, [
+    "Overview",
+    "Accounts Payable",
+    "Procurement",
+    "Reconciliation",
+    "Reports",
+    "Settings",
+  ]);
 });
 
 test("V3 navigation has no duplicate invoice/exception/approval global destinations", () => {
@@ -84,4 +91,27 @@ test("Active-route resolution distinguishes query-scoped destinations", () => {
 test("isActive keeps matching plain destinations (regression)", () => {
   assert.equal(isActive("/dashboard", "/dashboard"), true);
   assert.equal(isActive("/dashboard/vendors", "/dashboard/vendors/x"), true);
+});
+
+test("V3 Reconciliation group points at the canonical FreePi 2 SRI routes", () => {
+  const reconciliation = NAV_GROUPS.find((g) => g.heading === "Reconciliation");
+  assert.ok(reconciliation, "Reconciliation group exists");
+  assert.deepEqual(
+    reconciliation.items.map((i) => i.href),
+    [
+      "/dashboard/ap/reconciliation",
+      "/dashboard/ap/reconciliation/cases",
+      "/dashboard/ap/reconciliation/statements",
+      "/dashboard/ap/reconciliation/close",
+    ],
+  );
+});
+
+test("the Reconciliation group is active from its own routes and from a case detail", () => {
+  const groups = navGroupsFor("business");
+  assert.equal(activeHref(groups, "/dashboard/ap/reconciliation"), "/dashboard/ap/reconciliation");
+  assert.equal(
+    activeHref(groups, "/dashboard/ap/reconciliation/cases/abc-123"),
+    "/dashboard/ap/reconciliation/cases",
+  );
 });

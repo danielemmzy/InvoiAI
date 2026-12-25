@@ -25,10 +25,13 @@ export type NavGroup = { heading: string; items: NavItem[] };
  * Accounts Payable / Procurement / Reconciliation / Reports / Settings module
  * families. Invoices, Exceptions and Approvals are Work Queue tabs, not global
  * destinations — their standalone routes stay live as deep links, they just no
- * longer appear in the rail. Reconciliation's four SRI surfaces join this
- * group when the reconciliation release publishes their routes (FreePi 2
- * ownership); until then the group is deliberately absent rather than linking
- * to unavailable screens.
+ * longer appear in the rail.
+ *
+ * The Reconciliation group points at the canonical SRI routes FreePi 2 owns
+ * (published at 4b0855a8). FreePi 1 does not duplicate those screens; the rail
+ * only names them. The supplier/PO-scoped monetary totals behind them stay
+ * under the backend scope hold — the navigation does not assert they are
+ * available.
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -49,6 +52,15 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Suppliers", href: "/dashboard/vendors", icon: "domain" },
       { label: "Purchase Orders", href: "/dashboard/purchase-orders", icon: "shopping_bag" },
       { label: "Goods Receipts", href: "/dashboard/purchase-orders?view=receipts", icon: "local_shipping" },
+    ],
+  },
+  {
+    heading: "Reconciliation",
+    items: [
+      { label: "Reconciliation", href: "/dashboard/ap/reconciliation", icon: "hub" },
+      { label: "Cases", href: "/dashboard/ap/reconciliation/cases", icon: "rule" },
+      { label: "Statements", href: "/dashboard/ap/reconciliation/statements", icon: "description" },
+      { label: "Close checklist", href: "/dashboard/ap/reconciliation/close", icon: "fact_check" },
     ],
   },
   {

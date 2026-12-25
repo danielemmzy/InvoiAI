@@ -129,19 +129,34 @@ export interface ReadbackInstruction {
   status: string;
 }
 
-export interface ReadbackInput {
+/**
+ * One authoritative read receipt.
+ *
+ * The receipt names exactly what was read, for whom, in which workspace and at
+ * which epoch. Every attempt is judged against the receipt's own identity and
+ * freshness - never against a boolean borrowed from another attempt.
+ */
+export interface ReadbackReceipt {
+  principalId: string | null;
+  workspaceId: string | null;
+  workspaceEpoch: number;
   documentId: string;
-  /** True only when the answer was fetched after the attempt was dispatched. */
-  fresh: boolean;
-  /** True only when the answer is the whole list for the document. */
+  /** Service or monotonic client time at which the answer was fetched. */
+  readAt: number;
+  /** False when the list could not be read or was malformed. */
+  readable: boolean;
+  /** False when the answer is a partial list. */
   complete: boolean;
   instructions: readonly ReadbackInstruction[];
 }
 
 export interface ReconcileResult {
-  resolved: number;
+  /** Attempts this receipt proved recorded. */
+  resolved: PaymentAttempt[];
   /** Attempts that stay unresolved and continue to block submissions. */
   unresolved: PaymentAttempt[];
+  /** Why the receipt was rejected as proof, when it was. */
+  rejected: "identity" | "unreadable" | "incomplete" | "stale" | null;
 }
 
 export interface GateSnapshot {
@@ -160,7 +175,7 @@ export interface PaymentSubmitController {
    * Fold an authoritative readback into the ledger. Only an exact match from a
    * fresh, complete answer resolves an attempt; absence never does.
    */
-  reconcile(readback: ReadbackInput): ReconcileResult;
+  reconcile(receipt: ReadbackReceipt): ReconcileResult;
 }
 
 function defaultStatusOf(error: unknown): number | null {
@@ -186,11 +201,9 @@ export function createPaymentSubmitController(deps: ControllerDeps): PaymentSubm
   let idCounter = 0;
   let lastStorage: GateSnapshot["storage"] = "ok";
   let lastAttempts: PaymentAttempt[] = [];
-  let lastPrincipal: string | null = null;
 
   function load(principalId: string): { ok: true; attempts: PaymentAttempt[] } | { ok: false; reason: "unavailable" | "corrupted" } {
     const result = storage.read(principalId);
-    lastPrincipal = principalId;
     if (result.ok) {
       lastStorage = "ok";
       lastAttempts = result.attempts;
@@ -338,52 +351,80 @@ export function createPaymentSubmitController(deps: ControllerDeps): PaymentSubm
       }
 
       inFlight = false;
-      const current = load(principalId);
-      if (current.ok) commit(principalId, current.attempts.filter((a) => a.id !== attempt.id));
 
+      // The epoch is checked BEFORE the marker is cleared: an answer that landed
+      // in another workspace must not remove the protection for the workspace
+      // that dispatched it, because that screen can no longer vouch for it.
       const epochNow = deps.currentEpoch ? deps.currentEpoch() : intent.workspaceEpoch;
+      const current = load(principalId);
       if (epochNow !== intent.workspaceEpoch) {
-        // The answer belongs to a workspace this screen no longer shows.
+        if (current.ok) {
+          commit(
+            principalId,
+            current.attempts.map((a) => (a.id === attempt.id ? { ...a, state: "unresolved" as const } : a)),
+          );
+        }
         return { status: "stale", key, attemptId: attempt.id };
       }
+
+      if (current.ok) commit(principalId, current.attempts.filter((a) => a.id !== attempt.id));
       return { status: "recorded", key };
     },
 
-    reconcile(readback) {
-      const principalId = lastPrincipal;
-      if (!principalId) return { resolved: 0, unresolved: [] };
+    reconcile(receipt) {
+      const principalId = (receipt.principalId ?? "").trim();
+      const workspaceId = (receipt.workspaceId ?? "").trim();
+      if (!principalId || !workspaceId) {
+        return { resolved: [], unresolved: [], rejected: "identity" };
+      }
       const read = load(principalId);
-      if (!read.ok) return { resolved: 0, unresolved: [] };
+      if (!read.ok) return { resolved: [], unresolved: [], rejected: "unreadable" };
+      if (!receipt.readable) return { resolved: [], unresolved: [], rejected: "unreadable" };
+      if (!receipt.complete) return { resolved: [], unresolved: [], rejected: "incomplete" };
 
+      const resolved: PaymentAttempt[] = [];
       const keeps: PaymentAttempt[] = [];
-      let resolved = 0;
+      let rejected: ReconcileResult["rejected"] = null;
+
       for (const attempt of read.attempts) {
-        if (attempt.documentId !== readback.documentId) {
+        const sameSlot =
+          attempt.principalId === principalId &&
+          attempt.workspaceId === workspaceId &&
+          attempt.documentId === receipt.documentId;
+        if (!sameSlot) {
           keeps.push(attempt);
           continue;
         }
-        if (!readback.fresh || !readback.complete) {
-          // A stale or partial answer proves nothing about this attempt.
+        if (receipt.workspaceEpoch < attempt.epoch) {
           keeps.push(attempt);
+          rejected = "stale";
+          continue;
+        }
+        if (receipt.readAt < Date.parse(attempt.createdAt)) {
+          keeps.push(attempt);
+          rejected = "stale";
           continue;
         }
         const matched =
           attempt.operation === "schedule"
-            ? readback.instructions.some((row) => row.idempotencyKey === attempt.idempotencyKey)
-            : readback.instructions.some(
+            ? receipt.instructions.some((row) => row.idempotencyKey === attempt.idempotencyKey)
+            : receipt.instructions.some(
                 (row) => row.id === attempt.instructionId && row.status === "cancelled",
               );
         if (matched) {
-          resolved += 1;
+          resolved.push(attempt);
           continue;
         }
-        // Absence is not proof that nothing was created.
         keeps.push(attempt);
       }
-      if (resolved > 0) commit(principalId, keeps);
+
+      if (resolved.length > 0) commit(principalId, keeps);
       return {
         resolved,
-        unresolved: keeps.filter((a) => a.documentId === readback.documentId),
+        unresolved: keeps.filter(
+          (a) => a.principalId === principalId && a.workspaceId === workspaceId && a.documentId === receipt.documentId,
+        ),
+        rejected,
       };
     },
   };

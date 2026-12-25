@@ -159,3 +159,23 @@ export function attemptMatches(
     attempt.documentId === scope.documentId
   );
 }
+
+/**
+ * Stable semantic equality for a list of attempts.
+ *
+ * A controller returns a freshly filtered array on every call, so a component
+ * that stored it directly would re-render on every refresh - and an effect that
+ * both reads and writes that state would loop. Two lists are the same view when
+ * they name the same attempt ids with the same state, workspace, document and
+ * epoch; nothing else about them matters to the screen.
+ */
+export function attemptViewKey(attempts: readonly PaymentAttempt[]): string {
+  return attempts
+    .map((a) => `${a.id}|${a.state}|${a.workspaceId}|${a.documentId}|${a.epoch}`)
+    .sort()
+    .join(";");
+}
+
+export function sameAttemptView(a: readonly PaymentAttempt[], b: readonly PaymentAttempt[]): boolean {
+  return attemptViewKey(a) === attemptViewKey(b);
+}
