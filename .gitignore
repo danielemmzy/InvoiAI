@@ -100,3 +100,10 @@ authority/
 *.visual-ref.png
 *.pixel-diff.png
 *.side-by-side.png
+#################################################
+# Private runtime state, session cookies and board crops must never enter Git
+#################################################
+storageState*.json
+**/storageState*.json
+frontend/.scratch/
+.boards-private/
