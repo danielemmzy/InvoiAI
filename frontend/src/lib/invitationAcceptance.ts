@@ -168,8 +168,15 @@ export function clearInvitationAttempt(userId: string, attemptId?: string): void
 /* ── acceptance receipt ─────────────────────────────────────────────────── */
 
 export type AcceptanceReceipt =
-  | { state: "confirmed"; membershipId: string }
+  | { state: "confirmed"; membershipId: string; orgId: string; userId: string; role: string }
   | { state: "unconfirmed"; reason: string };
+
+/** Roles the invitation contract can hand out (`invitation-onboarding-authority-v1`). */
+const ACCEPTED_ROLES = new Set(["owner", "admin", "ap_member", "approver", "member"]);
+
+function validId(value: unknown): string {
+  return typeof value === "string" && value.length > 0 && value.length <= 128 ? value : "";
+}
 
 /**
  * Read the backend's acceptance answer.
@@ -182,24 +189,30 @@ export function readAcceptanceReceipt(body: unknown, principal?: string): Accept
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { state: "unconfirmed", reason: "The invitation service returned no answer." };
   }
-  const record = body as { membership_id?: unknown; status?: unknown; user_id?: unknown };
-  if (typeof record.membership_id !== "string" || record.membership_id.length === 0) {
+  const record = body as Record<string, unknown>;
+  const membershipId = validId(record.membership_id);
+  if (!membershipId) {
     return { state: "unconfirmed", reason: "The invitation service did not name a membership." };
   }
-  if (record.status !== undefined && record.status !== "active") {
-    return { state: "unconfirmed", reason: "The invitation service reported an unexpected status." };
+  const orgId = validId(record.org_id);
+  if (!orgId) {
+    return { state: "unconfirmed", reason: "The invitation service did not name the organization." };
   }
-  // The receipt names the principal the membership belongs to. A receipt for a
-  // different account is not this attempt's outcome.
-  if (
-    principal
-    && typeof record.user_id === "string"
-    && record.user_id.length > 0
-    && record.user_id !== principal
-  ) {
+  const userId = validId(record.user_id);
+  if (!userId) {
+    return { state: "unconfirmed", reason: "The invitation service did not name the account." };
+  }
+  if (principal && userId !== principal) {
     return { state: "unconfirmed", reason: "The membership belongs to a different account." };
   }
-  return { state: "confirmed", membershipId: record.membership_id };
+  const role = typeof record.role === "string" ? record.role : "";
+  if (!ACCEPTED_ROLES.has(role)) {
+    return { state: "unconfirmed", reason: "The invitation service reported an unrecognised role." };
+  }
+  if (record.status !== "active") {
+    return { state: "unconfirmed", reason: "The invitation service did not confirm an active membership." };
+  }
+  return { state: "confirmed", membershipId, orgId, userId, role };
 }
 
 /**
@@ -215,17 +228,33 @@ export type InvitedOrganization =
   | { state: "proven"; workspaceId: string }
   | { state: "unproven"; dependency: string };
 
-export function invitedOrganization(answer: unknown): InvitedOrganization {
-  const orgId = (answer as { org_id?: unknown } | null)?.org_id;
-  if (typeof orgId !== "string" || orgId.length === 0) {
+export function invitedOrganization(receipt: AcceptanceReceipt): InvitedOrganization {
+  if (receipt.state !== "confirmed") {
     return {
       state: "unproven",
       dependency:
-        "The acceptance answer carried no org_id, so the invited organization is unknown. "
+        "The acceptance answer was not a complete authoritative receipt, so the invited organization is unknown. "
         + "Read the caller's own memberships; never infer it from a list difference or replay the token.",
     };
   }
-  return { state: "proven", workspaceId: orgId };
+  return { state: "proven", workspaceId: receipt.orgId };
+}
+
+/* ── outcome fencing ─────────────────────────────────────────────────────── */
+
+/**
+ * Does an answer still belong to the context that dispatched it?
+ *
+ * The origin is captured once before the request (principal + epoch); every
+ * later transition — success, documented refusal or failure — is compared
+ * against it. An A→B→A principal change advances the epoch twice, so a delayed
+ * answer from the first A is never applied to the second.
+ */
+export function outcomeStillApplies(
+  origin: { epoch: number; principal: string },
+  current: { epoch: number; principal: string },
+): boolean {
+  return origin.epoch === current.epoch && origin.principal === current.principal;
 }
 
 /* ── refusal semantics ───────────────────────────────────────────────────── */

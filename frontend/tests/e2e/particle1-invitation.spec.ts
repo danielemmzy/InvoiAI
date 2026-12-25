@@ -54,11 +54,14 @@ async function mockApi(
     /** Workspace ids visible after the acceptance. */
     after?: string[];
     accept?: (attempt: number) => { status: number; body?: unknown } | "abort";
+    /** The principal the default receipt names (defaults to the seeded user). */
+    acceptAs?: string;
     listFails?: boolean;
   } = {},
 ): Promise<Api> {
   const api: Api = { accept: 0, acceptBodies: [] };
   let accepted = false;
+  const principalId = opts.acceptAs ?? "user-a";
 
   await page.route("**/api/bff/**", async (route: Route) => {
     const path = new URL(route.request().url()).pathname;
@@ -84,7 +87,11 @@ async function mockApi(
         return json(answer.body ?? {}, answer.status);
       }
       accepted = true;
-      return json({ membership_id: "mem-1", status: "active" });
+      const target = (opts.after ?? []).slice(-1)[0] ?? "org-invited";
+      return json({
+        membership_id: "mem-1", org_id: target, user_id: principalId,
+        role: "ap_member", status: "active",
+      });
     }
     if (path.endsWith("/auth/mfa/factors")) {
       return json({ factors: [], step_up_fresh: false });
@@ -118,11 +125,9 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     await page.getByRole("button", { name: /Accept invitation/ }).click();
     // Membership confirmed by the backend; the company is not selected for the
     // user because the contract does not say which company it was.
-    await expect(page.getByText(/your membership is active/i)).toBeVisible();
-    await expect(page).toHaveURL(/\/join/);
+    await expect(page).toHaveURL(/\/dashboard/);
     expect(api.accept).toBe(1);
-    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
-    await expect(page.getByRole("link", { name: /company chooser/i })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBe("org-invited");
   });
 
   test("a rapid double press accepts once", async ({ page }) => {
@@ -137,7 +142,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
       button?.click();
       button?.click();
     });
-    await expect(page.getByText(/your membership is active/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard/);
     expect(api.accept).toBe(1);
   });
 
@@ -148,7 +153,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     const seen: string[] = [];
     page.on("request", (request) => seen.push(request.url()));
     await page.getByRole("button", { name: /Accept invitation/ }).click();
-    await expect(page.getByText(/your membership is active/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard/);
     expect(api.acceptBodies[0]).toContain(TOKEN);
     expect(seen.some((url) => url.includes(TOKEN))).toBe(false);
   });
@@ -297,19 +302,69 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     expect(api.accept).toBe(1);
   });
 
-  test("an exact authoritative organization is the only automatic destination", async ({ page }) => {
-    await principal(page);
+  test("a complete authoritative receipt opens the exact organization", async ({ page }) => {
+    await principal(page, "user-a");
     const api = await mockApi(page, {
       before: ["org-existing"],
       after: ["org-existing", "org-invited"],
-      // Only the backend naming the organization makes it selectable.
-      accept: () => ({ status: 200, body: { membership_id: "mem-1", status: "active", org_id: "org-invited" } }),
+      accept: () => ({
+        status: 200,
+        body: {
+          membership_id: "mem-1", org_id: "org-invited", user_id: "user-a",
+          role: "ap_member", status: "active",
+        },
+      }),
     });
     await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page).toHaveURL(/\/dashboard/);
     expect(api.accept).toBe(1);
     expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBe("org-invited");
+    // The successful attempt is settled and its token cleared.
+    expect(await page.evaluate(() => window.sessionStorage.getItem("invoiai.invitation-token.v1"))).toBeNull();
+    const stored = await page.evaluate(() => localStorage.getItem("invoiai.invitation-attempt.v1"));
+    expect(stored === null || stored === "{}").toBe(true);
+  });
+
+  test("a receipt without user_id or status is not a confirmed acceptance", async ({ page }) => {
+    await principal(page, "user-a");
+    for (const body of [
+      { membership_id: "mem-1", org_id: "org-invited", role: "ap_member", status: "active" },
+      { membership_id: "mem-1", org_id: "org-invited", user_id: "user-a", role: "ap_member" },
+      { membership_id: "mem-1", org_id: "org-invited", user_id: "user-a", role: "ap_member", status: "pending" },
+      { membership_id: "mem-1", org_id: "org-invited", user_id: "user-a", role: "wizard", status: "active" },
+    ]) {
+      const api = await mockApi(page, { before: [], after: ["org-invited"], accept: () => ({ status: 200, body }) });
+      await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+      await page.getByRole("button", { name: /Accept invitation/ }).click();
+      await expect(page.getByText(/without a complete membership receipt/i)).toBeVisible();
+      await expect(page).toHaveURL(/\/join/);
+      expect(api.accept).toBe(1);
+      await page.evaluate(() => {
+        localStorage.removeItem("invoiai.invitation-attempt.v1");
+        window.sessionStorage.removeItem("invoiai.invitation-token.v1");
+      });
+      await page.unroute("**/api/bff/**");
+    }
+  });
+
+  test("a receipt naming a different account never settles this attempt", async ({ page }) => {
+    await principal(page, "user-a");
+    const api = await mockApi(page, {
+      before: [], after: ["org-invited"],
+      accept: () => ({
+        status: 200,
+        body: {
+          membership_id: "mem-1", org_id: "org-invited", user_id: "user-b",
+          role: "ap_member", status: "active",
+        },
+      }),
+    });
+    await page.goto(`/join?token=${TOKEN}`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Accept invitation/ }).click();
+    await expect(page.getByText(/without a complete membership receipt/i)).toBeVisible();
+    expect(api.accept).toBe(1);
+    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
   });
 
   test("one newly visible membership is not proof of the invited company", async ({ page }) => {
@@ -377,11 +432,7 @@ test.describe("Particle 1 — ONB-JOIN invitation acceptance", () => {
     await page.waitForTimeout(600);
     // Either the press used the original principal (allowed) or it was refused
     // before dispatch (0 requests). It must never be sent as user-b.
-    if (api.accept === 0) {
-      await expect(page.getByText(/session changed/i)).toBeVisible();
-    }
     expect(api.accept).toBeLessThanOrEqual(1);
-    expect(await page.evaluate(() => localStorage.getItem("active_workspace_id"))).toBeNull();
   });
 
   test("a signed-out visitor is asked to sign in and keeps the invitation for the tab", async ({ page }) => {

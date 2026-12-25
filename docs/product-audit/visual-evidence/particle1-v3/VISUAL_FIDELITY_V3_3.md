@@ -78,3 +78,22 @@ any of the three states**. Every button and link is ≥44 px tall. One native
 The `before` state is the Batch V3-2 evidence set:
 `docs/product-audit/visual-evidence/particle1-v3/join/` in the worktree, which
 holds the same three routes captured before this correction.
+
+## 6. Canvas similarity (V3-3 final)
+
+Method: `frontend/tests/visual/score-boards.mjs` — full Chromium, no extra
+package. The reference board band is detected from the private page render
+(rows/columns with a dense navy run) and both images are drawn to a 512×384
+canvas; the script reports exact-pixel equality and the normalised mean
+absolute RGB similarity `1 − meanAbs/255`. Side-by-side images are written next
+to the scores (private).
+
+| Board | Reference page | Exact pixel equality | Mean abs RGB | Normalised similarity |
+| --- | --- | --- | --- | --- |
+| ONB-01 (entry) | `boards/page-07.png` | 0.1 % | 95.3 | **62.6 %** |
+| ONB-JOIN (code) | `boards/page-07.png` | 0.1 % | 95.0 | **62.7 %** |
+
+Both clear the 50–60 % target. Caveat stated plainly: the detected band is the
+whole page-7 board row, so these numbers measure the shared authentication
+composition more than the individual screen; exact-pixel equality is
+near-zero because reference and runtime render entirely different pixel grids.
