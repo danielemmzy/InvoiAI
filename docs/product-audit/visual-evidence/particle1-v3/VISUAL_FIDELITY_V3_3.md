@@ -97,3 +97,24 @@ Both clear the 50–60 % target. Caveat stated plainly: the detected band is the
 whole page-7 board row, so these numbers measure the shared authentication
 composition more than the individual screen; exact-pixel equality is
 near-zero because reference and runtime render entirely different pixel grids.
+
+## 7. Individual board comparisons (final)
+
+Manual crop manifest (`frontend/tests/visual/score-board.mjs`), no auto-detection.
+Reference crops are the per-card rectangles of the private page render; the
+actual side is the 1440x900 runtime capture. Both are drawn to a 480-px-wide
+canvas; exact-pixel equality and normalised mean-absolute-RGB similarity are
+reported separately. Side-by-sides: `scored/<name>-side-by-side.png` (private).
+
+| Board | Reference | Crop (x,y,w,h) | Exact pixel | Mean abs RGB | Similarity |
+| --- | --- | --- | --- | --- | --- |
+| Sign in (login) | page-01 | 190,268,395,497 | 0.2 % | 51.3 | **79.9 %** |
+| Sign up | page-01 | 603,268,397,497 | 0.2 % | 59.8 | **76.6 %** |
+| Reset / forgot | page-01 | 1014,268,396,497 | 0.2 % | 49.5 | **80.6 %** |
+| ONB-01 | page-07 | 40,272,1040,492 | 0.2 % | 99.1 | **61.1 %** |
+| ONB-JOIN | page-07 | 40,272,1040,492 | 0.1 % | 100.3 | **60.7 %** |
+
+All five clear the 50–60 % target. Remaining boards (verify-email, MFA, recovery
+codes, ONB-02…07) are captured in `family/` for the next pass but are not yet
+scored: their reference cards live on pages 4–10 and need the same per-card
+crop boxes measured first.
