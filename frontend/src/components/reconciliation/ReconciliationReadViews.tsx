@@ -72,7 +72,19 @@ function CaseRow({ entry }: { entry: ReconciliationCase }) {
         {!hold && findings.length > 0 ? <span className={`${styles.pill} ${styles.pillWarn}`}>{findings.length} finding(s)</span> : null}
         {!hold && findings.length === 0 ? <span className={`${styles.pill} ${styles.pillOk}`}>No findings</span> : null}
       </td>
-      <td className={styles.numeric}>{entry.allowed_actions?.length ?? 0}</td>
+      <td className={styles.rowAction}>
+        {id ? (
+          <Link
+            href={`/dashboard/ap/reconciliation/cases/${encodeURIComponent(id)}`}
+            className={styles.actionPill}
+            aria-label={`Review ${entry.case_type}`}
+          >
+            Review <span aria-hidden="true">›</span>
+          </Link>
+        ) : (
+          <span className={styles.bucketNote}>No case identity</span>
+        )}
+      </td>
     </tr>
   );
 }
@@ -201,7 +213,7 @@ export function ReconciliationRegisterView() {
                 <th scope="col">Amount</th>
                 <th scope="col">Amount state</th>
                 <th scope="col">Findings</th>
-                <th scope="col" className={styles.numeric}>Allowed actions</th>
+                <th scope="col" className={styles.rowAction}>&nbsp;</th>
               </tr>
             </thead>
             <tbody>
