@@ -91,7 +91,7 @@ Browser (`tests/e2e`, 36 specs):
 | --- | --- | --- | --- | --- | --- |
 | before shell-spec alignment | 326 | 311 | 15 | 0 | 0 |
 | after alignment (before restoring `/integrations`) | 325 | 324 | 1 | 0 | 0 |
-| final at `2b161f9` | 326 | `pw-combined4.log` | | | |
+| final at `2b161f9` | 326 | **326** | **0** | 0 | 0 |
 
 The single failure was `particle1-invitation.spec.ts:329`, a `networkidle` load
 flake that passes alone in 21.0 s (`isolated-rerun-networkidle.log`). The 15
