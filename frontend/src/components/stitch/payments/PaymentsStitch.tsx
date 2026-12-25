@@ -210,6 +210,25 @@ export default function PaymentsStitch() {
   }, [refreshUnresolved, selectedDocId, submitNonce, workspaceEpochValue]);
   const unresolvedForSelected = unresolvedAttempts.filter((a) => a.documentId === selectedDocId);
 
+  // A cached instruction list must be judged by the identity it was fetched
+  // under, not by whatever the render happens to show now. The epoch (and the
+  // workspace) are pinned to the moment this answer arrived.
+  const receiptOriginRef = useRef<{ dataUpdatedAt: number; workspaceId: string | null; workspaceEpoch: number }>({
+    dataUpdatedAt: 0,
+    workspaceId: null,
+    workspaceEpoch: 0,
+  });
+  useEffect(() => {
+    const at = instructions.dataUpdatedAt ?? 0;
+    if (at !== receiptOriginRef.current.dataUpdatedAt) {
+      receiptOriginRef.current = {
+        dataUpdatedAt: at,
+        workspaceId: ws?.id ?? null,
+        workspaceEpoch: workspaceEpochValue,
+      };
+    }
+  }, [instructions.dataUpdatedAt, ws?.id, workspaceEpochValue]);
+
   async function submitManualStatus() {
     if (!selected) return;
     const controller = submitControllerRef.current;
@@ -270,13 +289,15 @@ export default function PaymentsStitch() {
       idempotencyKey: typeof row.idempotency_key === "string" ? row.idempotency_key : "",
       status: String(row.status ?? ""),
     }));
+    const origin = receiptOriginRef.current;
     controller.reconcile({
       principalId,
-      workspaceId: ws?.id ?? null,
-      workspaceEpoch: workspaceEpochValue,
+      // The read is only evidence for the workspace and epoch it was fetched in.
+      workspaceId: origin.workspaceId,
+      workspaceEpoch: origin.workspaceEpoch,
       documentId: selectedDocId,
-      readAt: instructions.dataUpdatedAt ?? 0,
-      readable: true,
+      readAt: origin.dataUpdatedAt,
+      readable: origin.workspaceId === (ws?.id ?? null),
       complete: true,
       instructions: rows,
     });
