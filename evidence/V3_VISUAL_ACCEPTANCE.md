@@ -16,50 +16,75 @@ Method (harness: `frontend/.scratch/run3142/visual-compare.mjs`, private):
   (near-white background excluded, so common background cannot inflate the score);
 - side-by-side images stay outside Git (`frontend/.scratch/compare/`).
 
-## Results (25 Dec 2026, frontend 3142, backend 8897, tenant A)
+## Round 2 — corrected screens (25 Dec 2026, frontend 3142, backend 8897, tenant A)
 
 | Board (approved title) | Route | HTTP | Heading read back | Exact-pixel | Content exact | Content share | Normalized RGB |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Supplier directory | `/dashboard/vendors` | 200 | Suppliers Directory | 0.2445 | 0.3221 | 0.7591 | 0.9155 |
-| Purchase order hub | `/dashboard/purchase-orders` | 200 | Purchase Orders & Receipts Evidence | 0.2824 | 0.4025 | 0.7015 | 0.8989 |
-| Document workbench – review | `/dashboard/document/9e8e7314…` | 200 | Document Intelligence Workbench | 0.2003 | 0.2770 | 0.7232 | 0.9114 |
-| Match invoice to PO / receipt | `/dashboard/document/9e8e7314…/ap-processing` | 200 | Cedarline Synthetic Supplier | 0.2241 | 0.2958 | 0.7578 | 0.9190 |
-| Exception resolution | `/dashboard/ap/exceptions` | 200 | AP Exceptions | 0.2274 | 0.2987 | 0.7613 | 0.9211 |
-| Approval decision | `/dashboard/approvals` | 200 | Approvals | 0.4905 | 0.5707 | 0.8595 | 0.9447 |
-| AP aging | `/dashboard/ap/aging` | 200 | Aging | 0.2326 | 0.3160 | 0.7359 | 0.8913 |
-| Documents – Intake History | `/dashboard/upload` | 200 | Invoice Intake Hub | 0.2045 | 0.2393 | 0.8547 | 0.9174 |
-| Work Queue – Invoices | `/dashboard/work-queue` | 200 | Work Queue | 0.2934 | 0.4281 | 0.6853 | 0.8580 |
-| Supplier reconciliation overview | `/dashboard/ap/reconciliation` | 200 | AP reconciliation | 0.3913 | 0.6405 | 0.6108 | 0.7879 |
-| AP reconciliation cases | `/dashboard/ap/reconciliation/cases` | 200 | Reconciliation cases | 0.2768 | 0.3549 | 0.7800 | 0.9369 |
+| Supplier directory | `/dashboard/vendors` | 200 | Supplier directory | 0.3586 | 0.5453 | 0.6576 | 0.9207 |
+| Purchase order hub | `/dashboard/purchase-orders` | 200 | Purchase order hub | 0.3353 | 0.4852 | 0.6911 | 0.9136 |
 
-Normalized RGB similarity is 0.79–0.94 on every screened board. Exact-pixel
-equality is 0.20–0.49 because the reference mockups are a slightly different
-scale and the live data set differs from the board data (the boards show 42
-suppliers; the synthetic workspace has 4).
+Before this round (same harness, `3e7f8e0`): supplier directory 0.2445 exact /
+0.3221 content exact / 0.9155 normalized; purchase order hub 0.2824 / 0.4025 / 0.8989.
 
-## Remaining visible discrepancies (supplier directory, inspected)
+### Supplier directory (`V3-SUP-01`, ref-24) — what changed
 
-Same page and same shell family, materially different composition:
+- page heading is the board's sentence case title + subtitle `Find and manage your suppliers.`;
+- the board's four labelled controls (Search / Status / Sort / Page size) replace the
+  free-form toolbar; the risk and currency filters are preserved behind `More filters`
+  in the header (closed by default so the default composition matches the board);
+- two summary cards (`Active suppliers`, `Blocked`) with the board's icon tile, coloured
+  figure and short dash replace the three KPI cards;
+- the table is the board's four columns (`SUPPLIER | COUNTRY | CURRENCY | STATUS`) with
+  the `Open ›` row action; rows are separate rounded cards with a lavender header strip;
+- the master-detail panel is removed; `Statement`, `Documents` and the legal master
+  record remain on the supplier profile (`/dashboard/vendors/{id}`), and the
+  `?state=statement` / `?state=documents` deep links are unchanged;
+- pagination strip (`‹ Previous · Page 1 of N · Next ›`) and the bottom `Export CSV` bar
+  are the board's shape; refresh and the row count sit inside the pagination strip;
+- content column padding now matches the board's content band (x 278..1372 at 1440).
 
-- the approved board groups the nav under Procurement (Suppliers / Purchase
-  orders / Goods receipts); the live shared shell is FreePi 1's flat 13-item nav
-  (not FreePi 2's to change);
-- the board has two large summary cards (Active / Blocked); the live screen has
-  three compact KPI cards including an open-AP balance;
-- the board's table is 4 columns (SUPPLIER, COUNTRY, CURRENCY, STATUS); the live
-  screen has 7 columns and a master-detail panel the board does not show;
-- heading is title case on the live screen ("Suppliers Directory") and sentence
-  case on the board ("Supplier directory");
-- the live screen truncates a table column label ("State…") and caps the detail
-  panel at the viewport edge.
+### Purchase order hub (`V3-PO-01`, ref-27) — what changed
 
-These are composition changes, not styling corrections. No screen was redesigned
-in this pass (see `evidence/VISUAL_FIDELITY_AMENDMENT.md` — the amendment is
-still open on the same boards).
+- heading `Purchase order hub` + subtitle; top-right `New purchase order` (with the
+  secondary `Record Goods Receipt (GRN)` control preserved beside it);
+- three labelled controls (Search / Status / Sort);
+- two cards (`Open commitments`, `Partially received`) replace the three KPI cards;
+- table is `ORDER | SUPPLIER | TOTAL | RECEIVED` + `Open ›`; the side detail panel is
+  removed (line items, receipts evidence and matching live on the PO detail page);
+- pagination and bottom `Export CSV` bar per the board; Refresh and Import (CSV) are
+  kept in that bar;
+- fixed a defect found while editing: the `New purchase order` modal was only mounted
+  in the receipts sub-view, so the button did nothing on the orders view.
 
-## Board identity note
+### Shared shell — not FreePi 2's to change
 
-`manifest.json` maps page → file only; it carries no board ids. Board titles above
-are read from the board headers and the contact-sheet index in
-`frontend/.scratch/boards2/`. The reference crop for each row is
-`frontend/.scratch/boards2/indexed/ref-NN.png` (private, never committed).
+The approved boards group the navigation under `Procurement` (Suppliers / Purchase
+orders / Goods receipts) and put the breadcrumb in the top bar (`Procurement / …`).
+The live shared shell is FreePi 1's: flat nav, `Purchase Orders & Receipts` label and a
+global search in the top bar. That difference remains and is reported to FreePi 1 rather
+than changed here.
+
+## Round 1 — screened boards (unchanged this round)
+
+| Board (approved title) | Route | Exact-pixel | Content exact | Normalized RGB |
+| --- | --- | --- | --- | --- |
+| Document workbench – review | `/dashboard/document/9e8e7314…` | 0.2003 | 0.2770 | 0.9114 |
+| Match invoice to PO / receipt | `/dashboard/document/9e8e7314…/ap-processing` | 0.2241 | 0.2958 | 0.9190 |
+| Exception resolution | `/dashboard/ap/exceptions` | 0.2274 | 0.2987 | 0.9211 |
+| Approval decision | `/dashboard/approvals` | 0.4905 | 0.5707 | 0.9447 |
+| AP aging | `/dashboard/ap/aging` | 0.2326 | 0.3160 | 0.8913 |
+| Documents – Intake History | `/dashboard/upload` | 0.2045 | 0.2393 | 0.9174 |
+| Work Queue – Invoices | `/dashboard/work-queue` | 0.2934 | 0.4281 | 0.8580 |
+| Supplier reconciliation overview | `/dashboard/ap/reconciliation` | 0.3913 | 0.6405 | 0.7879 |
+| AP reconciliation cases | `/dashboard/ap/reconciliation/cases` | 0.2768 | 0.3549 | 0.9369 |
+
+The reconciliation overview and cases screens currently render their truthful
+`unavailable` state because `GET /ap/reconciliation/*` answers 403 on the staging
+runtime (backend owner), so their scores are not a design acceptance.
+
+## Private evidence (never in Git)
+
+- `frontend/.scratch/boards2/indexed/ref-NN.png` — 59 indexed reference crops;
+- `frontend/.scratch/boards.json` — board → crop → route map (17 scripts in `run3142/`);
+- `frontend/.scratch/compare/rounds/supplier-directory/` — round-2 before/after +
+  side-by-side; `frontend/.scratch/compare/side-*.png` — round-1 side-by-sides.

@@ -151,10 +151,10 @@ test("desktop journey keeps one shell, the right active menu and working back li
       await page.waitForURL(`**${step.path}`, { timeout: 20_000 });
     } else if (step.via === "open-supplier") {
       // The supplier directory links each row to its profile.
-      await page.getByRole("link", { name: "View Profile" }).first().click();
+      await page.getByRole("link", { name: "Open" }).first().click();
       await page.waitForURL(/\/dashboard\/vendors\/.+/, { timeout: 20_000 });
     } else if (step.via === "open-po") {
-      await page.getByRole("link", { name: "Inspect PO" }).first().click();
+      await page.getByRole("link", { name: "Open" }).first().click();
       await page.waitForURL(/\/dashboard\/purchase-orders\/.+/, { timeout: 20_000 });
     } else if (step.via === "back-to-po-hub") {
       // The PO detail page owns its back link, inside the shell.

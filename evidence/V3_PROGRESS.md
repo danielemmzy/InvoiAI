@@ -40,3 +40,25 @@ board comparison are recorded in:
 
 Gates re-checked at `3e7f8e0`: HEAD clean, tenant A authenticated as owner with
 `finance:manage`, 3142 serving production build.
+
+## 25 Dec visual-correction round (after `6406976`)
+
+Two owned boards were rebuilt against their approved crops and re-measured with the
+private harness (frontend 3142 production build, backend 8897, tenant A):
+
+- Supplier directory `/dashboard/vendors`: exact 0.2445 → **0.3586**, content exact
+  0.3221 → **0.5453**, normalized RGB 0.9207. Four labelled controls, two summary
+  cards, 4-column table + `Open ›`, pagination strip, `Export CSV` bar; master-detail
+  panel removed (functionality stays on the supplier profile and deep links).
+- Purchase order hub `/dashboard/purchase-orders`: exact 0.2824 → **0.3353**, content
+  exact 0.4025 → **0.4852**, normalized RGB 0.9136. Two summary cards, 3 labelled
+  controls, `ORDER | SUPPLIER | TOTAL | RECEIVED` + `Open ›`, pagination + export bar.
+  Fixed: `New purchase order` modal was only mounted in the receipts sub-view.
+
+Gates after the change: `tsc --noEmit` clean, `eslint` on the changed files clean,
+`npm test` 399/399, `npm run build` exit 0.
+
+Backend: 8897 runs the unkeyed pid 2697716 — correction A rolled back, correction B not
+applied (precondition failed in the owner-authorised run). `GET /ap/reconciliation/*`,
+`GET /goods-receipts/po/{id}`, `GET /ap/matching/receipts/{po}`, `GET /ap/rules` still
+403; `POST /goods-receipts` still 503. Sections 8–10 journeys remain blocked.
