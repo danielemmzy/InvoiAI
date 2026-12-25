@@ -47,7 +47,15 @@ No source read uses `VendorCreditService.list_for_vendor` (it can expire credits
   `limit` 1-200, `offset`. Returns `total`, `next_offset`, `page_complete`, family states and
   warnings. `delivery_vs_invoice` also emits `invoice_evidence_incomplete`,
   `linked_invoice_evidence_unavailable`, multi-PO allocation unavailable and currency/amount
-  unavailable cases instead of guessing or zeroing.
+  unavailable cases instead of guessing or zeroing. Batch V3-2 additive read-only fields:
+  advances read existing tenant-scoped `payment_allocations` as evidence only (partial
+  remainder vs fully allocated known zero, over-allocation/target/currency conflicts withheld,
+  candidate invoices/advances listed without allocation); credits expose recorded
+  `vendor_credit_events` summaries and verify application target invoices without creating
+  refund cases or cash proof; delivery counts voided receipts, emits duplicate-invoice and
+  cancelled/closed-PO-activity review cases, and caveats multiple linked invoices at PO
+  level. These are additive details/findings; existing base fixture cases and amounts are
+  preserved.
 - `GET /cases/{case_id}`, `GET /cases/{case_id}/evidence`, `GET /cases/{case_id}/history` —
   scoped case detail, evidence snapshots, and history assembled from existing `audit_logs` plus
   current source observations (`persisted_case_history=false`).
@@ -77,3 +85,34 @@ Internal QuickBooksEvidenceReader (bounded GET /query only, synthetic transport)
 citation gate remain non-mounted, unverified-candidate components. No live provider call, model
 quality, durable case/review persistence, allocation/refund/statement/accrual/close mutation,
 deployment or production acceptance is claimed.
+
+## Batch V3-2 closure — scoped totals, invitation response, onboarding recovery
+
+### Scoped totals (correction, Priority 1)
+
+`GET /overview`, `/suppliers/{id}/summary`, `/close-checklist` and `/close-export` now derive
+scoped money and scoped cases from the same cohort. Case generation skips a row outside the
+requested `supplier_id` / `purchase_order_id` before it can create a case **or** a bucket
+entry. Advance, pro forma and credit cases carry no PO identity, so a PO scope excludes them
+instead of attributing them to the PO; a multi-PO invoice is excluded from a PO scope. A row
+without a supplier identity never enters a supplier scope and is reported as a warning.
+
+Organization reads are unchanged. Unknown amount or currency is still `null`, never `0.00`.
+An empty scoped read is `known_zero` / `complete_read_no_matching_records` with
+`by_currency: []` (or a `0.00` row when `currency` is supplied). Contract:
+`/home/developer/invoiai-v3-handoff/contracts/backend-reconciliation-read-v1/SCOPED_TOTALS.md`
+plus `fixtures/scoped-totals.response.json`.
+
+### Invitation acceptance response (additive)
+
+`POST /api/v2/members/accept-invite` now returns `membership_id`, `org_id`, `user_id`,
+`role` and `status`. The database boundary already required a verified invited email
+(`INVITATION_EMAIL_MISMATCH` → 403); that is unchanged and re-proven. Contract:
+`/home/developer/invoiai-v3-handoff/contracts/invitation-onboarding-authority-v1.md`.
+
+### Onboarding recovery
+
+`GET /onboarding/draft` returns `completed` and `workspace_id` verbatim. An absent or
+incomplete draft is **unresolved**, not proof of non-creation. `POST /onboarding/complete`
+is replay-safe because the RPC locks the draft row and returns the reserved workspace when
+`completed = true`. No API idempotency key was added.

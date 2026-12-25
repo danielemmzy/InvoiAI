@@ -127,13 +127,35 @@ async def accept_invite(
     user_id, is_active: true, joined_at: now(), invite_token: null".
     MemberService.accept_invitation already implements exactly
     this (404/400 raised internally) — this just exposes it.
+
+    The database boundary is the authority for acceptance: the token must be
+    live, the caller's principal must have a verified email that matches the
+    invited email (`INVITATION_EMAIL_MISMATCH` -> 403), the seat limit must
+    allow it, and the membership update plus audit row commit atomically. The
+    response therefore reports the membership row the database actually
+    activated, including its organization, so a client never has to infer the
+    workspace from a workspace-list difference.
+
+    Replay: consumption clears the invite token in the same transaction, so a
+    repeated accept returns 404. A lost successful response is recovered by
+    reading the caller's own memberships, not by resending the same token.
     """
     service = get_container().member_service
     membership = await service.accept_invitation(payload.token, user.id)
     if membership is None:
         raise HTTPException(status_code=409, detail="SEAT_LIMIT_REACHED")
 
-    return {"membership_id": str(membership.id), "status": "active"}
+    return {
+        "membership_id": str(membership.id),
+        "org_id": str(membership.org_id),
+        "user_id": str(membership.user_id),
+        "role": (
+            membership.role.value
+            if hasattr(membership.role, "value")
+            else str(membership.role)
+        ),
+        "status": "active",
+    }
 
 
 @router.post("/{membership_id}/resend", dependencies=[Depends(require_fresh_mfa)])

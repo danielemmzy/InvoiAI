@@ -889,3 +889,361 @@ def test_invoice_missing_amount_creates_awaiting_case_not_silent_zero(env):
         if c["primary_source_id"] == str(INVOICE_NO_RECEIPT)
         and c["case_type"] == "invoiced_not_received"
     ]
+
+
+# ------------------------------------------- Batch V3-2 dependency-ready gaps
+
+
+def _allocation_row(**overrides):
+    row = {
+        "id": "00000000-0000-0000-0000-000000000070",
+        "org_id": str(ORG),
+        "payment_id": str(PAYMENT_ADVANCE),
+        "document_id": str(INVOICE),
+        "allocated_amount": "2000.00",
+        "created_at": "2026-12-13T10:00:00+00:00",
+        "updated_at": "2026-12-13T10:00:00+00:00",
+    }
+    row.update(overrides)
+    return row
+
+
+def test_partial_payment_allocation_reports_unapplied_remainder_not_full_payment(env):
+    client, db = env
+    db.rows["payment_allocations"] = [_allocation_row()]
+    overview = client.get("/api/v2/ap/reconciliation/overview", params={"currency": "GBP"}).json()
+    bucket = overview["buckets"]["unapplied_advances"]
+    # Only the unapplied remainder of the recorded payment remains in the bucket.
+    assert bucket["by_currency"][0]["amount"] == "4000.00"
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "supplier_advances", "currency": "GBP"},
+    ).json()["cases"]
+    advance = [c for c in cases if c["case_type"] == "recorded_advance"][0]
+    assert advance["amount"] == "4000.00"
+    assert advance["amount_state"] == "partially_allocated_recorded_payment"
+    details = advance["details"]
+    assert details["recorded_amount"] == "6000.00"
+    assert details["recorded_allocations_total"] == "2000.00"
+    assert details["unapplied_remainder"] == "4000.00"
+    assert details["allocation_count"] == 1
+    assert details["allocation_target_invoice_ids"] == [str(INVOICE)]
+    assert details["allocations_are_not_settlement_proof"] is True
+    assert details["proposed_allocation"] is None
+    codes = {finding["code"] for finding in advance["findings"]}
+    assert "recorded_allocation_not_settlement_proof" in codes
+    assert "payment_allocations" in db.tables_read
+
+
+def test_payment_allocation_currency_mismatch_and_target_problems_withhold_remainder(env):
+    client, db = env
+    db.rows["payment_allocations"] = [
+        _allocation_row(currency="USD", allocated_amount="2000.00"),
+    ]
+    overview = client.get("/api/v2/ap/reconciliation/overview", params={"currency": "GBP"}).json()
+    bucket = overview["buckets"]["unapplied_advances"]
+    assert bucket["state"] in {"partial", "unavailable"}
+    assert bucket["by_currency"][0]["amount"] is None
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "supplier_advances", "currency": "GBP"},
+    ).json()["cases"]
+    advance = [c for c in cases if c["case_type"] == "recorded_advance"][0]
+    assert advance["amount"] is None
+    assert advance["amount_state"] == "allocation_review_required"
+    assert advance["status"] == "awaiting_evidence"
+    codes = {finding["code"] for finding in advance["findings"]}
+    assert "allocation_currency_mismatch" in codes
+
+    # A target document that is not a visible invoice for this supplier is withheld, not guessed.
+    db.rows["payment_allocations"] = [
+        _allocation_row(document_id=str(FOREIGN_INVOICE)),
+    ]
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "supplier_advances", "currency": "GBP"},
+    ).json()["cases"]
+    advance = [c for c in cases if c["case_type"] == "recorded_advance"][0]
+    assert advance["status"] == "awaiting_evidence"
+    codes = {finding["code"] for finding in advance["findings"]}
+    assert "allocation_target_invoice_unverified" in codes
+    assert advance["amount"] is None
+
+    # Allocations exceeding the recorded payment are a conflict, never a negative remainder.
+    db.rows["payment_allocations"] = [
+        _allocation_row(allocated_amount="7000.00"),
+    ]
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "supplier_advances", "currency": "GBP"},
+    ).json()["cases"]
+    advance = [c for c in cases if c["case_type"] == "recorded_advance"][0]
+    codes = {finding["code"] for finding in advance["findings"]}
+    assert "allocation_total_exceeds_payment_amount" in codes
+    assert advance["amount"] is None
+
+
+def test_fully_allocated_payment_leaves_zero_unapplied_and_linked_allocation_conflict(env):
+    client, db = env
+    db.rows["payment_allocations"] = [
+        _allocation_row(allocated_amount="6000.00"),
+    ]
+    overview = client.get("/api/v2/ap/reconciliation/overview", params={"currency": "GBP"}).json()
+    bucket = overview["buckets"]["unapplied_advances"]
+    assert bucket["by_currency"][0]["amount"] == "0.00"
+    assert bucket["by_currency"][0]["state"] == "known_zero"
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "supplier_advances", "currency": "GBP"},
+    ).json()["cases"]
+    advance = [c for c in cases if c["case_type"] == "recorded_advance"][0]
+    assert advance["amount"] == "0.00"
+    assert advance["amount_state"] == "fully_allocated_recorded_payment"
+
+    # A payment already linked to a visible invoice plus allocation rows is a conflict,
+    # never surfaced twice as unapplied or subtracted again.
+    db.rows["payment_allocations"] = [
+        _allocation_row(
+            id="00000000-0000-0000-0000-000000000071",
+            payment_id=str(PAYMENT_INVOICE),
+            allocated_amount="100.00",
+        ),
+    ]
+    overview = client.get("/api/v2/ap/reconciliation/overview", params={"currency": "GBP"}).json()
+    assert overview["buckets"]["unapplied_advances"]["by_currency"][0]["amount"] == "6000.00"
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "supplier_advances", "currency": "GBP"},
+    ).json()["cases"]
+    conflicts = [c for c in cases if c["case_type"] == "payment_link_allocation_conflict"]
+    assert len(conflicts) == 1
+    assert conflicts[0]["amount"] is None
+    assert conflicts[0]["status"] == "awaiting_evidence"
+    codes = {finding["code"] for finding in conflicts[0]["findings"]}
+    assert "payment_linked_to_invoice_and_allocated" in codes
+
+
+def test_foreign_org_payment_allocation_is_not_read_or_subtracted(env):
+    client, db = env
+    db.rows["payment_allocations"] = [
+        _allocation_row(org_id=str(OTHER_ORG), allocated_amount="5000.00"),
+    ]
+    overview = client.get("/api/v2/ap/reconciliation/overview", params={"currency": "GBP"}).json()
+    assert overview["buckets"]["unapplied_advances"]["by_currency"][0]["amount"] == "6000.00"
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "supplier_advances", "currency": "GBP"},
+    ).json()["cases"]
+    advance = [c for c in cases if c["case_type"] == "recorded_advance"][0]
+    assert "allocation_count" not in advance["details"]
+
+
+def test_multiple_candidate_invoices_and_advances_are_visible_without_allocation(env):
+    import copy
+
+    client, db = env
+    # Base data has two visible unpaid supplier invoices and one recorded advance.
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "supplier_advances", "currency": "GBP"},
+    ).json()["cases"]
+    advance = [c for c in cases if c["case_type"] == "recorded_advance"][0]
+    assert advance["details"]["candidate_invoice_count"] == 2
+    assert advance["details"]["multiple_candidate_invoices"] is True
+    assert set(advance["details"]["candidate_invoice_ids"]) == {
+        str(INVOICE), str(INVOICE_NO_RECEIPT),
+    }
+    assert advance["details"]["proposed_allocation"] is None
+    assert any(
+        f["code"] == "multiple_candidate_invoices_not_allocated"
+        for f in advance["findings"]
+    )
+    proforma = [c for c in cases if c["case_type"] == "pro_forma_request"][0]
+    assert proforma["details"]["candidate_recorded_advance_count"] == 1
+    assert proforma["details"]["multiple_candidate_advances"] is False
+    assert proforma["details"]["payment_recorded"] is False
+
+    second = copy.deepcopy(db.rows["payments"][0])
+    second.update({
+        "id": "00000000-0000-0000-0000-000000000072",
+        "payment_number": "ADV-009",
+        "external_id": "qb-adv-9",
+        "amount": "500.00",
+        "created_at": "2026-12-14T09:00:00+00:00",
+    })
+    db.rows["payments"].append(second)
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "supplier_advances", "currency": "GBP"},
+    ).json()["cases"]
+    proforma = [c for c in cases if c["case_type"] == "pro_forma_request"][0]
+    assert proforma["details"]["candidate_recorded_advance_count"] == 2
+    assert proforma["details"]["multiple_candidate_advances"] is True
+    assert proforma["details"]["payment_recorded"] is False
+
+
+def test_credit_events_are_recorded_evidence_not_refund_or_cash_authority(env):
+    client, _db = env
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "credits_and_refunds", "currency": "GBP"},
+    ).json()["cases"]
+    booked = [c for c in cases if c["case_type"] == "booked_credit"][0]
+    details = booked["details"]
+    assert details["credit_lifecycle_state"] == "booked"
+    assert details["refund_lifecycle_state"] == "unavailable_no_authoritative_refund_source"
+    assert details["recorded_credit_event_count"] == 1
+    assert details["recorded_credit_event_types"] == ["refund_requested"]
+    assert details["recorded_credit_events_are_not_refund_authority"] is True
+    events = details["recorded_credit_events"]
+    assert len(events) == 1
+    assert events[0]["event_type"] == "refund_requested"
+    assert events[0]["authority"] == "recorded_credit_event_not_refund_or_cash_authority"
+    assert len(events[0]["details_sha256"]) == 64
+    assert details["refund_requested"] is None
+    assert details["refund_confirmed"] is None
+    assert details["cash_received_proven"] is False
+    codes = {finding["code"] for finding in booked["findings"]}
+    assert "recorded_credit_event_not_refund_authority" in codes
+    assert booked["status"] == "review"
+    assert [c for c in cases if c["case_type"] in {"refund_requested", "refund_confirmed"}] == []
+
+
+def test_credit_application_target_unverified_is_awaiting_evidence(env):
+    client, db = env
+    db.rows["vendor_credit_applications"][0]["document_id"] = str(FOREIGN_INVOICE)
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "credits_and_refunds", "currency": "GBP"},
+    ).json()["cases"]
+    booked = [c for c in cases if c["case_type"] == "booked_credit"][0]
+    assert booked["status"] == "awaiting_evidence"
+    assert booked["details"]["application_targets_verified"] is False
+    assert "credit_application_target_unverified" in {
+        finding["code"] for finding in booked["findings"]
+    }
+
+
+def test_voided_receipts_are_not_valued_and_are_flagged(env):
+    client, db = env
+    voided = {
+        "id": "00000000-0000-0000-0000-000000000080",
+        "org_id": str(ORG), "vendor_id": str(SUPPLIER),
+        "purchase_order_id": str(PO), "receipt_number": "GRN-VOID",
+        "received_at": "2026-12-06T12:00:00+00:00", "status": "confirmed",
+        "voided_at": "2026-12-07T12:00:00+00:00", "void_reason": "entered twice",
+        "created_at": "2026-12-06T12:00:00+00:00",
+        "updated_at": "2026-12-07T12:00:00+00:00",
+    }
+    db.rows["goods_receipts"].append(voided)
+    overview = client.get("/api/v2/ap/reconciliation/overview", params={"currency": "GBP"}).json()
+    # Voided receipt is excluded from accepted valuation; confirmed receipt still drives estimate.
+    assert overview["buckets"]["received_not_invoiced"]["by_currency"][0]["amount"] == "6750.00"
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "delivery_vs_invoice", "currency": "GBP"},
+    ).json()["cases"]
+    grni = [c for c in cases if c["case_type"] == "received_not_invoiced"][0]
+    assert grni["details"]["voided_receipt_count"] == 1
+    assert "voided_receipts_excluded_from_valuation" in {
+        finding["code"] for finding in grni["findings"]
+    }
+
+    # With only a voided receipt, the PO has no confirmed receipt and an INR case notes it.
+    db.rows["goods_receipts"] = [voided]
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "delivery_vs_invoice", "currency": "GBP"},
+    ).json()["cases"]
+    inr = [
+        c for c in cases
+        if c["case_type"] == "invoiced_not_received"
+        and c["primary_source_id"] == str(INVOICE)
+    ]
+    assert len(inr) == 1
+    assert inr[0]["details"]["voided_receipt_count"] == 1
+    assert "voided_receipts_excluded_from_valuation" in {
+        finding["code"] for finding in inr[0]["findings"]
+    }
+
+
+def test_duplicate_invoice_relationship_withholds_totals_instead_of_double_counting(env):
+    import copy
+
+    client, db = env
+    duplicate = copy.deepcopy(db.rows["documents"][0])
+    duplicate["id"] = "00000000-0000-0000-0000-000000000081"
+    duplicate["created_at"] = "2026-12-12T11:00:00+00:00"
+    db.rows["documents"].append(duplicate)
+    overview = client.get("/api/v2/ap/reconciliation/overview", params={"currency": "GBP"}).json()
+    # Duplicate invoice rows are not summed into a double-counted estimate.
+    grni = overview["buckets"]["received_not_invoiced"]
+    assert grni["by_currency"][0]["amount"] in {None, "0.00"}
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "delivery_vs_invoice", "currency": "GBP"},
+    ).json()["cases"]
+    duplicates = [c for c in cases if c["case_type"] == "duplicate_invoice_relationship_review"]
+    assert len(duplicates) == 1
+    assert duplicates[0]["amount"] is None
+    assert duplicates[0]["status"] == "awaiting_evidence"
+    assert "duplicate_invoice_relationship" in {
+        finding["code"] for finding in duplicates[0]["findings"]
+    }
+    withheld = [
+        c for c in cases
+        if c["case_type"] == "delivery_invoice_currency_or_amount_unavailable"
+    ]
+    assert withheld
+    assert "duplicate_invoice_relationship_totals_withheld" in {
+        finding["code"] for finding in withheld[0]["findings"]
+    }
+
+
+def test_cancelled_po_excludes_open_commitment_and_records_activity_case(env):
+    client, db = env
+    for po in db.rows["purchase_orders"]:
+        if po["id"] == str(PO):
+            po["status"] = "cancelled"
+            po["is_open"] = False
+    overview = client.get("/api/v2/ap/reconciliation/overview", params={"currency": "GBP"}).json()
+    # Only the open PO-200 commitment (5000) remains.
+    assert overview["buckets"]["open_commitments"]["by_currency"][0]["amount"] == "5000.00"
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "delivery_vs_invoice", "currency": "GBP"},
+    ).json()["cases"]
+    activity = [c for c in cases if c["case_type"] == "cancelled_or_closed_po_activity"]
+    assert len(activity) == 1
+    assert activity[0]["purchase_order_id"] == str(PO)
+    assert activity[0]["details"]["open_commitment_excluded"] is True
+    assert activity[0]["details"]["linked_invoice_ids"] == [str(INVOICE)]
+    assert "cancelled_or_closed_po_has_activity" in {
+        finding["code"] for finding in activity[0]["findings"]
+    }
+
+
+def test_multiple_linked_invoices_are_compared_at_po_level_with_caveat(env):
+    import copy
+
+    client, db = env
+    second = copy.deepcopy(db.rows["documents"][0])
+    second.update({
+        "id": "00000000-0000-0000-0000-000000000082",
+        "document_number": "INV-1002",
+        "total_amount": "300.00",
+        "amount_due": "300.00",
+        "created_at": "2026-12-13T10:00:00+00:00",
+    })
+    db.rows["documents"].append(second)
+    cases = client.get(
+        "/api/v2/ap/reconciliation/cases",
+        params={"workflow": "delivery_vs_invoice", "currency": "GBP"},
+    ).json()["cases"]
+    grni = [c for c in cases if c["case_type"] == "received_not_invoiced"][0]
+    assert grni["details"]["linked_invoice_total"] == "1550.00"
+    assert grni["details"]["linked_invoice_count"] == 2
+    assert grni["details"]["uninvoiced_estimated_value"] == "6450.00"
+    assert "multiple_linked_invoices_po_level_comparison" in {
+        finding["code"] for finding in grni["findings"]
+    }

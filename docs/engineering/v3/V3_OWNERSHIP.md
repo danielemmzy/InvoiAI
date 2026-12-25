@@ -1,15 +1,50 @@
 # V3 exclusive ownership
 
-Writer: Freebuff, takeover session 2026-12-24 (took over from Hermes after provider failure).
-State: RELEASED — Freebuff implemented and verified the read-only canonical MVP, published commit `35acda5a2c946e6874fd00a6d4518375654180ba` to `origin/feat/v3-supplier-reconciliation`, and recorded this docs release checkpoint. The cooperative marker `/home/developer/invoiai-v3-handoff/evidence/v3-backend-owner.lock` is switched to RELEASED. No further source edits after this checkpoint. Hermes left the cooperative lock ACTIVE at 19:53 CET without a release. `/proc/*/cwd` enumeration found no Hermes, pytest, worker or other process using the backend worktree beyond this session and its parent shell. Takeover receipt: `/home/developer/invoiai-v3-handoff/evidence/freebuff-v3-takeover-20261224.md`. The cooperative marker `/home/developer/invoiai-v3-handoff/evidence/v3-backend-owner.lock` was replaced after recording that evidence.
-Worktree: /home/developer/invoiai-v3-backend
-Branch: feat/v3-supplier-reconciliation
-Baseline: be57016018faab8b47f8b088525e8de148a4311e.
+## Current state — Batch V3-2 closure, 2026-12-25
 
-Exclusive edit scope: backend V3 additions, surgical route registration, V3 migration preparation (not executed), docs/engineering/v3 and uniquely named shared handoff contracts/evidence. No frontend code, other campaign worktree, database, preview or provider ownership acquired. No subagents, paid calls, live financial actions or deployment.
+Writer: **Freebuff** (successor to the interrupted OpenCode batch V3-2 session).
+Worktree: `/home/developer/invoiai-v3-backend` · Branch: `feat/v3-supplier-reconciliation`.
+Baseline: `be57016018faab8b47f8b088525e8de148a4311e` (published `release/rc-20261206`).
 
-A cooperative filesystem owner marker at /home/developer/invoiai-v3-handoff/evidence/v3-backend-owner.lock is a coordination marker, not a kernel-enforced process lock. Another agent must not edit while ACTIVE. Rotation requires a durable checkpoint and explicit release; confirm actual writer cessation rather than trusting a stale status alone.
+### Ownership transfer
 
-Active frontend agents coordinated only through published files/evidence; no subagents spawned. Original /home/developer/InvoiAI dirty state is not this campaign's edit scope.
+| Field | Value |
+|---|---|
+| Previous writer | Freebuff (OpenCode batch V3-2 session), marker `ACTIVE` from 2026-12-24T19:33:53Z |
+| Previous writer state | Provider allowance exhausted; no writer process found |
+| New writer | Freebuff, successor session |
+| Transfer time | 2026-12-25T01:20Z (approximate; see evidence) |
+| Recovered source identity | `e94c8022254a964d2445acdb458ce550d00ca288` plus uncommitted Batch V3-2 work |
+| Process inspection | `/proc/*/cwd` enumeration plus `ss -ltnp`: no OpenCode/Hermes/pytest writer in this worktree; only the shared preview API and unrelated MCP servers |
+| Ownership status | Freebuff ACTIVE for this session, then RELEASED after the publication checkpoint |
 
-Release boundary: no further source edits after final verification/checkpoint. A successor must read current diff, source manifest and all seven documents, and confirm the current writer is idle before replacing the released cooperative marker.
+OpenCode's uncommitted work was preserved, not reset: `backend/app/services/reconciliation/store.py`
+(+12), `backend/app/services/reconciliation/workflows.py` (+540), 358 test lines, and the three
+untracked documents `V3_BATCH2_PROPOSALS.md`, `V3_BATCH2_FRONTEND_INTEGRATION.md`,
+`backend/tests/test_v3_batch2_closure.py`.
+
+### Exclusive edit scope
+
+Backend V3 additions, surgical route registration, `docs/engineering/v3`, uniquely named shared
+handoff contracts and evidence. No frontend code, other campaign worktree, database, preview or
+provider ownership was acquired. No subagent, paid call, live financial action, deployment or
+migration was performed. `backend/migrations/` gained no file (parity stays 113).
+
+### Coordination
+
+The cooperative marker `/home/developer/invoiai-v3-handoff/evidence/v3-backend-owner.lock` is a
+coordination file, not a kernel lock. Another agent must not edit this worktree while it reads
+`ACTIVE`. Rotation requires a durable checkpoint and an explicit release, plus confirmation that
+the previous writer process has stopped.
+
+Frontend agents were coordinated only through published files and evidence. Hermes and OpenCode
+remain standby; no subagents were launched.
+
+### Release boundary
+
+Source edits stop at the publication checkpoint recorded in
+`/home/developer/invoiai-v3-handoff/evidence/freebuff-v3-final-closure-20261225.md`. A successor
+must read the current diff, the source identity and all V3 documents, and confirm the current
+writer is idle before claiming the marker.
+
+Independent acceptance is retained by Kevin. No production readiness is claimed.

@@ -393,6 +393,28 @@ class ReconciliationService:
             if supplier_id is not None and str(po.get("vendor_id")) != str(supplier_id):
                 raise SourceNotFound("purchase_order")
 
+    @staticmethod
+    def _in_scope(
+        *,
+        scope_supplier_id: UUID | None,
+        scope_purchase_order_id: UUID | None,
+        supplier_id: Any,
+        purchase_order_id: Any,
+    ) -> bool:
+        """True only when a source row belongs to the exact requested scope.
+
+        Case generation already skips out-of-scope rows, so the money entries a
+        bucket sums and the cases its count describes always come from the same
+        cohort. A row with no supplier/PO identity never matches a supplier/PO
+        scope; it stays visible only in the organization-wide read.
+        """
+        if scope_supplier_id is not None and str(supplier_id) != str(scope_supplier_id):
+            return False
+        if scope_purchase_order_id is not None:
+            if purchase_order_id is None or str(purchase_order_id) != str(scope_purchase_order_id):
+                return False
+        return True
+
     async def _load_dataset(self, org_id: UUID) -> dict:
         warnings: list[str] = []
         truncated = False
@@ -409,6 +431,8 @@ class ReconciliationService:
         receipt_lines, t = await self.store.list_goods_receipt_lines(receipt_ids)
         truncated |= t
         payments, t = await self.store.list_payments(org_id)
+        truncated |= t
+        payment_allocations, t = await self.store.list_payment_allocations(org_id)
         truncated |= t
         credits, t = await self.store.list_vendor_credits(org_id)
         truncated |= t
@@ -429,6 +453,7 @@ class ReconciliationService:
             "goods_receipts": receipts,
             "goods_receipt_lines": receipt_lines,
             "payments": payments,
+            "payment_allocations": payment_allocations,
             "vendor_credits": credits,
             "vendor_credit_applications": credit_apps,
             "vendor_credit_events": credit_events,
@@ -486,6 +511,8 @@ class ReconciliationService:
         currency_filter: str | None,
         period_start: date | None,
         period_end: date | None,
+        scope_supplier_id: UUID | None = None,
+        scope_purchase_order_id: UUID | None = None,
     ) -> dict:
         warnings: list[str] = []
         cases: list[dict] = []
@@ -499,6 +526,18 @@ class ReconciliationService:
             and not doc.get("is_archived")
         ]
         invoices_by_id = {str(doc.get("id")): doc for doc in invoices}
+        allocations_by_payment: dict[str, list[dict]] = defaultdict(list)
+        for allocation in dataset.get("payment_allocations", []):
+            if allocation.get("payment_id"):
+                allocations_by_payment[str(allocation.get("payment_id"))].append(allocation)
+        candidate_invoices: dict[tuple[str, str], list[dict]] = defaultdict(list)
+        for doc in invoices:
+            if _is_proforma_document(doc):
+                continue
+            supplier_key = doc.get("vendor_id")
+            doc_currency = _safe_currency(doc.get("currency"))
+            if supplier_key and doc_currency:
+                candidate_invoices[(str(supplier_key), doc_currency)].append(doc)
         invoice_payment_totals: dict[str, Decimal] = defaultdict(lambda: Decimal("0"))
         payment_linked_invoices: set[str] = set()
         for payment in payments:
@@ -535,6 +574,13 @@ class ReconciliationService:
             event_date = _row_event_date(doc, ("document_date", "created_at"))
             if not self._within_period(event_date, period_start, period_end):
                 continue
+            if not self._in_scope(
+                scope_supplier_id=scope_supplier_id,
+                scope_purchase_order_id=scope_purchase_order_id,
+                supplier_id=source.supplier_id,
+                purchase_order_id=None,
+            ):
+                continue
             amount = source.amount
             amount_state = "requested_not_paid" if amount is not None else "unknown"
             status = "review" if currency and amount is not None else "awaiting_evidence"
@@ -546,6 +592,28 @@ class ReconciliationService:
             ]
             if currency is None:
                 findings.append(_finding("missing_currency", "Request currency is missing."))
+            candidate_advance_rows: list[dict] = []
+            for candidate in payments:
+                if str(candidate.get("status") or "").strip().lower() in INACTIVE_PAYMENT_STATUSES:
+                    continue
+                if candidate.get("document_id"):
+                    continue
+                candidate_source = self._payment_source(candidate, org_id)
+                if candidate_source is None:
+                    continue
+                if candidate_source.supplier_id == supplier_id and candidate_source.currency == currency:
+                    candidate_advance_rows.append({
+                        "payment_id": str(candidate_source.source_id),
+                        "payment_number": candidate.get("payment_number"),
+                        "recorded_amount": _money_str(candidate_source.amount, candidate_source.currency),
+                        "payment_status": candidate.get("status"),
+                    })
+            candidate_advance_rows.sort(key=lambda row: row["payment_id"])
+            if candidate_advance_rows:
+                findings.append(_finding(
+                    "candidate_recorded_advances_not_allocated",
+                    "Recorded advance candidates are listed for review only; no allocation is proposed.",
+                ))
             case = _new_case(
                 org_id=org_id,
                 workflow="supplier_advances",
@@ -570,11 +638,127 @@ class ReconciliationService:
                     "payment_recorded": False,
                     "availability": "requested_not_paid",
                     "accounting_mapping": "unknown",
+                    "candidate_recorded_advance_count": len(candidate_advance_rows),
+                    "candidate_recorded_advance_ids": [
+                        row["payment_id"] for row in candidate_advance_rows
+                    ],
+                    "multiple_candidate_advances": len(candidate_advance_rows) > 1,
+                    "candidate_advances": candidate_advance_rows,
                 },
                 primary_date=event_date,
             )
             cases.append(case)
             requested_entries.append((currency, amount, amount_state))
+
+        def analyze_allocations(payment: dict, source: CanonicalSource) -> dict | None:
+            rows = allocations_by_payment.get(str(payment.get("id")), [])
+            if not rows:
+                return None
+            payment_currency = source.currency
+            total = Decimal("0")
+            details_rows: list[dict] = []
+            finding_codes: set[str] = set()
+            missing_amount = False
+            currency_mismatch = False
+            target_unverified = False
+            over_allocated = False
+            missing_payment_currency = payment_currency is None
+            target_ids: list[str] = []
+            for row in sorted(rows, key=lambda item: str(item.get("id") or "")):
+                raw_amount = row.get("allocated_amount")
+                if raw_amount in (None, ""):
+                    raw_amount = row.get("amount")
+                allocated = _safe_amount(raw_amount)
+                doc_id = row.get("document_id")
+                target = invoices_by_id.get(str(doc_id)) if doc_id else None
+                row_currency = (
+                    _safe_currency(row.get("currency"))
+                    if row.get("currency") not in (None, "") else payment_currency
+                )
+                target_currency = _safe_currency(target.get("currency")) if target else None
+                row_issues: list[str] = []
+                if allocated is None:
+                    missing_amount = True
+                    finding_codes.add("allocation_amount_missing")
+                    row_issues.append("allocation_amount_missing")
+                else:
+                    total += allocated
+                if row_currency != payment_currency:
+                    currency_mismatch = True
+                    finding_codes.add("allocation_currency_mismatch")
+                    row_issues.append("allocation_currency_differs_from_payment")
+                if target is None:
+                    target_unverified = True
+                    finding_codes.add("allocation_target_invoice_unverified")
+                    row_issues.append("allocation_target_invoice_not_visible")
+                else:
+                    target_ids.append(str(target.get("id")))
+                    if str(target.get("vendor_id")) != str(source.supplier_id):
+                        target_unverified = True
+                        finding_codes.add("allocation_target_invoice_unverified")
+                        row_issues.append("allocation_target_supplier_mismatch")
+                    if target_currency != payment_currency:
+                        currency_mismatch = True
+                        finding_codes.add("allocation_currency_mismatch")
+                        row_issues.append("allocation_target_currency_mismatch")
+                    if _is_proforma_document(target):
+                        target_unverified = True
+                        finding_codes.add("allocation_target_invoice_unverified")
+                        row_issues.append("allocation_target_is_pro_forma_request")
+                details_rows.append({
+                    "allocation_id": str(row.get("id")) if row.get("id") else None,
+                    "document_id": str(doc_id) if doc_id else None,
+                    "amount": _money_str(allocated, payment_currency),
+                    "currency": row_currency,
+                    "target_invoice_verified": bool(target) and (
+                        str(target.get("vendor_id")) == str(source.supplier_id)
+                    ),
+                    "issues": row_issues,
+                })
+            if source.amount is not None and not missing_amount and total > source.amount:
+                over_allocated = True
+                finding_codes.add("allocation_total_exceeds_payment_amount")
+            remainder = None
+            if (
+                source.amount is not None
+                and not missing_amount
+                and not over_allocated
+                and not currency_mismatch
+                and not target_unverified
+                and not missing_payment_currency
+            ):
+                remainder = source.amount - total
+            finding_messages = {
+                "allocation_amount_missing": "An allocation row has no usable allocated amount.",
+                "allocation_currency_mismatch": "Allocation or target invoice currency differs from the recorded payment currency.",
+                "allocation_target_invoice_unverified": "An allocation target cannot be verified as a visible invoice for this supplier and organization.",
+                "allocation_total_exceeds_payment_amount": "Recorded allocations exceed the recorded payment amount.",
+            }
+            findings = [
+                _finding(code, finding_messages[code])
+                for code in sorted(finding_codes)
+            ]
+            unresolved = []
+            if finding_codes:
+                unresolved.append("verify_recorded_payment_allocations")
+            details = {
+                "allocation_count": len(rows),
+                "recorded_allocations_total": (
+                    None if missing_amount else _money_str(total, payment_currency)
+                ),
+                "unapplied_remainder": _money_str(remainder, payment_currency),
+                "allocation_target_invoice_ids": sorted(set(target_ids)),
+                "allocation_target_invoice_count": len(set(target_ids)),
+                "allocations_are_not_settlement_proof": True,
+                "payment_allocations": details_rows,
+            }
+            return {
+                "details": details,
+                "remainder": remainder,
+                "issue_codes": sorted(finding_codes),
+                "findings": findings,
+                "unresolved": unresolved,
+            }
 
         candidate_payments: list[tuple[dict, CanonicalSource]] = []
         for payment in payments:
@@ -592,9 +776,59 @@ class ReconciliationService:
             event_date = _row_event_date(payment, ("payment_date", "created_at"))
             if not self._within_period(event_date, period_start, period_end):
                 continue
+            if not self._in_scope(
+                scope_supplier_id=scope_supplier_id,
+                scope_purchase_order_id=scope_purchase_order_id,
+                supplier_id=source.supplier_id,
+                purchase_order_id=None,
+            ):
+                continue
+            payment_allocations = allocations_by_payment.get(str(payment.get("id")), [])
             if str(payment.get("id")) in payment_linked_invoices:
                 # Already recorded against an existing bill in this organization.
                 # Never surface it as unapplied or subtract it a second time.
+                if payment_allocations:
+                    allocation = analyze_allocations(payment, source)
+                    cases.append(_new_case(
+                        org_id=org_id,
+                        workflow="supplier_advances",
+                        case_type="payment_link_allocation_conflict",
+                        primary_source=source,
+                        sources=[source],
+                        supplier_id=source.supplier_id,
+                        supplier_name=vendor_names.get(str(source.supplier_id)),
+                        purchase_order_id=None,
+                        reference=_case_reference(
+                            "ADV", payment.get("payment_number"), source.source_id,
+                        ),
+                        title="Payment link and allocation records conflict",
+                        currency=source.currency,
+                        amount=None,
+                        amount_state="recorded_payment_link_allocation_conflict",
+                        status="awaiting_evidence",
+                        requires_review=True,
+                        unresolved=True,
+                        findings=[
+                            _finding(
+                                "payment_linked_to_invoice_and_allocated",
+                                "Payment is linked to a visible invoice and also carries allocation rows.",
+                            ),
+                            _finding(
+                                "conflicting_payment_allocation_records",
+                                "Conflicting payment link/allocation evidence is not netted twice; review is required.",
+                            ),
+                            *(allocation["findings"] if allocation else []),
+                        ],
+                        unresolved_items=["reconcile_payment_link_and_allocations"],
+                        details={
+                            "linked_invoice_id": str(payment.get("document_id")),
+                            "payment_status": payment.get("status"),
+                            "bank_clearance_proven": False,
+                            "no_double_netting": True,
+                            **(allocation["details"] if allocation else {}),
+                        },
+                        primary_date=event_date,
+                    ))
                 continue
             if payment.get("document_id"):
                 # Linked to a document not in the visible invoice collection: uncertain.
@@ -605,6 +839,13 @@ class ReconciliationService:
                     _finding("already_netted_review_required",
                              "Do not subtract this recorded payment again until linkage is reviewed."),
                 ]
+                allocation = analyze_allocations(payment, source)
+                if allocation:
+                    findings.extend(allocation["findings"])
+                    findings.append(_finding(
+                        "allocation_rows_with_unverified_payment_link",
+                        "Allocation rows exist while the payment document link is unverified; no netting is calculated.",
+                    ))
                 case = _new_case(
                     org_id=org_id,
                     workflow="supplier_advances",
@@ -629,6 +870,7 @@ class ReconciliationService:
                         "payment_status": payment.get("status"),
                         "bank_clearance_proven": False,
                         "unapplied_advance_not_established": True,
+                        **(allocation["details"] if allocation else {}),
                     },
                     primary_date=event_date,
                 )
@@ -711,6 +953,41 @@ class ReconciliationService:
                 ))
                 unresolved_items.append("check_already_netted_invoice")
 
+            allocation = analyze_allocations(payment, source)
+            case_amount = amount
+            bucket_amount = amount
+            if allocation is not None:
+                findings.extend(allocation["findings"])
+                unresolved_items.extend(allocation["unresolved"])
+                if allocation["issue_codes"]:
+                    amount_state = "allocation_review_required"
+                    case_status = "awaiting_evidence"
+                    case_amount = None
+                    bucket_amount = None
+                else:
+                    remainder = allocation["remainder"]
+                    case_amount = remainder
+                    bucket_amount = remainder
+                    if remainder == 0:
+                        amount_state = "fully_allocated_recorded_payment"
+                    else:
+                        amount_state = "partially_allocated_recorded_payment"
+                    findings.append(_finding(
+                        "recorded_allocation_not_settlement_proof",
+                        "Recorded payment allocation rows are evidence only, not bank clearance or settlement authority.",
+                    ))
+            candidate_invoice_rows = (
+                candidate_invoices.get((str(supplier_id), currency), []) if currency else []
+            )
+            candidate_invoice_rows = sorted(
+                candidate_invoice_rows, key=lambda doc: str(doc.get("id") or ""),
+            )
+            if len(candidate_invoice_rows) > 1 and allocation is None:
+                findings.append(_finding(
+                    "multiple_candidate_invoices_not_allocated",
+                    "Multiple visible invoices could match this recorded payment; no allocation is proposed.",
+                ))
+
             details = {
                 "recorded_amount": _money_str(amount, currency),
                 "payment_status": payment.get("status"),
@@ -722,6 +999,21 @@ class ReconciliationService:
                 "proposed_payable": None,
                 "no_double_netting": True,
                 "duplicate_of_same_identity": is_duplicate,
+                "candidate_invoice_count": len(candidate_invoice_rows),
+                "candidate_invoice_ids": [
+                    str(doc.get("id")) for doc in candidate_invoice_rows
+                ],
+                "multiple_candidate_invoices": len(candidate_invoice_rows) > 1,
+                "candidate_invoices": [
+                    {
+                        "invoice_id": str(doc.get("id")),
+                        "document_number": doc.get("document_number"),
+                        "total_amount": _money_str(_safe_amount(doc.get("total_amount")), currency),
+                        "amount_due": _money_str(_safe_amount(doc.get("amount_due")), currency),
+                    }
+                    for doc in candidate_invoice_rows
+                ],
+                **(allocation["details"] if allocation else {}),
             }
             case = _new_case(
                 org_id=org_id,
@@ -735,7 +1027,7 @@ class ReconciliationService:
                 reference=_case_reference("ADV", payment.get("payment_number"), source.source_id),
                 title="Recorded advance candidate",
                 currency=currency,
-                amount=amount,
+                amount=case_amount,
                 amount_state=amount_state,
                 status=case_status,
                 requires_review=True,
@@ -750,7 +1042,10 @@ class ReconciliationService:
                 # Exclude all members of an ambiguous duplicate group from known totals;
                 # the bucket becomes partial and evidence remains visible in cases.
                 continue
-            bucket_entries.append((currency, amount, amount_state))
+            if allocation is not None and not allocation["issue_codes"] and bucket_amount == 0:
+                # Fully allocated recorded payment: no unapplied balance remains.
+                continue
+            bucket_entries.append((currency, bucket_amount, amount_state))
 
         return {
             "cases": cases,
@@ -774,12 +1069,23 @@ class ReconciliationService:
         currency_filter: str | None,
         period_start: date | None,
         period_end: date | None,
+        scope_supplier_id: UUID | None = None,
+        scope_purchase_order_id: UUID | None = None,
     ) -> dict:
         warnings: list[str] = []
         cases: list[dict] = []
         apps_by_credit: dict[str, list[dict]] = defaultdict(list)
         for app in dataset["vendor_credit_applications"]:
             apps_by_credit[str(app.get("vendor_credit_id"))].append(app)
+        events_by_credit: dict[str, list[dict]] = defaultdict(list)
+        for event in dataset.get("vendor_credit_events", []):
+            events_by_credit[str(event.get("vendor_credit_id"))].append(event)
+        documents_by_id = {
+            str(doc.get("id")): doc
+            for doc in dataset["documents"]
+            if doc.get("id")
+        }
+        known_recorded_event_types = frozenset({"created", "applied_to_bill", "cancelled"})
 
         for credit in dataset["vendor_credits"]:
             applications = apps_by_credit.get(str(credit.get("id")), [])
@@ -794,12 +1100,21 @@ class ReconciliationService:
             event_date = _row_event_date(credit, ("issued_at", "created_at"))
             if not self._within_period(event_date, period_start, period_end):
                 continue
+            if not self._in_scope(
+                scope_supplier_id=scope_supplier_id,
+                scope_purchase_order_id=scope_purchase_order_id,
+                supplier_id=source.supplier_id,
+                purchase_order_id=None,
+            ):
+                continue
             amount = source.amount
             currency = source.currency
             remaining = _safe_amount(credit.get("remaining_amount"))
             applied_sum: Decimal | None = Decimal("0")
             app_currency_problem = False
             app_amount_problem = False
+            app_target_problem = False
+            application_target_ids: list[str] = []
             for app in applications:
                 app_amount = _safe_amount(app.get("amount"))
                 app_currency = _safe_currency(app.get("currency"))
@@ -809,8 +1124,47 @@ class ReconciliationService:
                     applied_sum += app_amount
                 if app_currency != currency:
                     app_currency_problem = True
+                target_doc = documents_by_id.get(str(app.get("document_id")))
+                if target_doc is None:
+                    app_target_problem = True
+                else:
+                    application_target_ids.append(str(target_doc.get("id")))
+                    if str(target_doc.get("vendor_id")) != str(source.supplier_id):
+                        app_target_problem = True
+                    if _safe_currency(target_doc.get("currency")) != currency:
+                        app_target_problem = True
+                    if str(target_doc.get("document_type") or "invoice") != "invoice":
+                        app_target_problem = True
+                    if target_doc.get("is_archived"):
+                        app_target_problem = True
             if app_amount_problem or app_currency_problem:
                 applied_sum = None
+            events = sorted(
+                events_by_credit.get(str(credit.get("id")), []),
+                key=lambda row: (str(row.get("created_at") or ""), str(row.get("id") or "")),
+            )
+            event_summaries = [
+                {
+                    "event_id": str(event.get("id")) if event.get("id") else None,
+                    "event_type": event.get("event_type"),
+                    "observed_at": (
+                        normalize_timestamp(event.get("created_at")).isoformat()
+                        if event.get("created_at") else None
+                    ),
+                    "details_sha256": content_digest(event.get("details") or {}),
+                    "authority": "recorded_credit_event_not_refund_or_cash_authority",
+                }
+                for event in events
+            ]
+            event_types = sorted({
+                str(event.get("event_type"))
+                for event in events
+                if event.get("event_type") not in (None, "")
+            })
+            non_authoritative_event_types = [
+                event_type for event_type in event_types
+                if event_type not in known_recorded_event_types
+            ]
             status_text = str(credit.get("status") or "").strip().lower()
             findings = [
                 _finding("booked_credit_not_cash",
@@ -850,6 +1204,20 @@ class ReconciliationService:
                 findings.append(_finding("credit_application_amount_missing",
                                          "At least one application amount is missing."))
                 unresolved_items.append("verify_application_amount")
+            if app_target_problem:
+                evidence_issue = True
+                case_status = "awaiting_evidence"
+                findings.append(_finding(
+                    "credit_application_target_unverified",
+                    "A credit application target is missing, archived or does not match this supplier/currency.",
+                ))
+                unresolved_items.append("verify_credit_application_target_invoice")
+            if non_authoritative_event_types:
+                findings.append(_finding(
+                    "recorded_credit_event_not_refund_authority",
+                    "Recorded credit event types outside created/applied_to_bill/cancelled are not authoritative refund or cash evidence.",
+                ))
+                unresolved_items.append("obtain_authoritative_refund_or_return_evidence")
             if amount is not None and remaining is not None and applied_sum is not None and not app_currency_problem:
                 if amount - applied_sum != remaining:
                     evidence_issue = True
@@ -870,13 +1238,31 @@ class ReconciliationService:
                         case_status = "resolved"
                     else:
                         case_status = "awaiting_evidence"
+            if status_text in {"applied"}:
+                credit_lifecycle_state = "applied"
+            elif status_text in {"cancelled", "canceled"}:
+                credit_lifecycle_state = "cancelled"
+            elif status_text in {"expired"}:
+                credit_lifecycle_state = "expired"
+            elif status_text in {"open", "partially_applied"}:
+                credit_lifecycle_state = "booked"
+            else:
+                credit_lifecycle_state = "unknown"
             details = {
                 "recorded_credit_amount": _money_str(amount, currency),
                 "recorded_remaining_amount": _money_str(remaining, currency),
                 "recorded_applications_total": _money_str(applied_sum, currency),
                 "application_count": len(applications),
+                "application_target_invoice_ids": sorted(set(application_target_ids)),
+                "application_targets_verified": not app_target_problem,
                 "credit_number": credit.get("credit_number"),
                 "credit_status": credit.get("status"),
+                "credit_lifecycle_state": credit_lifecycle_state,
+                "refund_lifecycle_state": "unavailable_no_authoritative_refund_source",
+                "recorded_credit_event_count": len(events),
+                "recorded_credit_event_types": event_types,
+                "recorded_credit_events": event_summaries,
+                "recorded_credit_events_are_not_refund_authority": True,
                 "refund_requested": None,
                 "refund_confirmed": None,
                 "cash_received_proven": False,
@@ -926,6 +1312,8 @@ class ReconciliationService:
         currency_filter: str | None,
         period_start: date | None,
         period_end: date | None,
+        scope_supplier_id: UUID | None = None,
+        scope_purchase_order_id: UUID | None = None,
     ) -> dict:
         warnings: list[str] = []
         cases: list[dict] = []
@@ -945,11 +1333,15 @@ class ReconciliationService:
                 po_line_by_id[str(line.get("id"))] = line
 
         receipts_by_po: dict[str, list[dict]] = defaultdict(list)
+        voided_receipts_by_po: dict[str, list[dict]] = defaultdict(list)
         for receipt in dataset["goods_receipts"]:
+            po_key = str(receipt.get("purchase_order_id")) if receipt.get("purchase_order_id") else None
             if receipt.get("voided_at"):
+                if po_key:
+                    voided_receipts_by_po[po_key].append(receipt)
                 continue
-            if receipt.get("purchase_order_id"):
-                receipts_by_po[str(receipt.get("purchase_order_id"))].append(receipt)
+            if po_key:
+                receipts_by_po[po_key].append(receipt)
         receipt_lines_by_receipt: dict[str, list[dict]] = defaultdict(list)
         for line in dataset["goods_receipt_lines"]:
             receipt_lines_by_receipt[str(line.get("goods_receipt_id"))].append(line)
@@ -983,6 +1375,15 @@ class ReconciliationService:
                 continue
             currency = source.currency
             if currency_filter and currency != currency_filter:
+                continue
+            if not self._in_scope(
+                scope_supplier_id=scope_supplier_id,
+                scope_purchase_order_id=scope_purchase_order_id,
+                supplier_id=source.supplier_id,
+                purchase_order_id=None,
+            ):
+                # A multi-PO invoice carries no single PO identity, so it is excluded
+                # from a PO-scoped read instead of being attributed to one PO.
                 continue
             event_date = _row_event_date(invoice, ("document_date", "created_at"))
             if not self._within_period(event_date, period_start, period_end):
@@ -1073,6 +1474,7 @@ class ReconciliationService:
                 "missing_price": missing_price,
                 "inferred_qty": inferred_qty,
                 "draft_receipts": draft_receipts,
+                "voided_receipts": len(voided_receipts_by_po.get(str(po.get("id")), [])),
                 "has_confirmed_receipts": bool(used_receipts),
             }
 
@@ -1087,6 +1489,13 @@ class ReconciliationService:
             if currency_filter and currency != currency_filter:
                 if currency is None:
                     warnings.append("purchase_order_missing_currency")
+                continue
+            if not self._in_scope(
+                scope_supplier_id=scope_supplier_id,
+                scope_purchase_order_id=scope_purchase_order_id,
+                supplier_id=supplier_id,
+                purchase_order_id=source_po.purchase_order_id,
+            ):
                 continue
             po_lines = po_lines_by_po.get(po_id, [])
             valuation = receipt_valuation(po, po_lines)
@@ -1114,6 +1523,76 @@ class ReconciliationService:
                     })
                     continue
                 invoice_sources.append((invoice, inv_source))
+
+            # Duplicate invoice relationships on the same PO must not be summed twice.
+            invoice_groups: dict[tuple, list[tuple[dict, CanonicalSource]]] = defaultdict(list)
+            for invoice, inv_source in invoice_sources:
+                number_key = str(invoice.get("document_number") or "").strip().lower()
+                if not number_key:
+                    continue
+                invoice_groups[(
+                    str(inv_source.supplier_id),
+                    number_key,
+                    inv_source.currency,
+                    canonical_decimal(inv_source.amount),
+                )].append((invoice, inv_source))
+            duplicate_groups = [
+                members for members in invoice_groups.values() if len(members) > 1
+            ]
+            duplicate_invoice_ids = sorted({
+                str(inv_source.source_id)
+                for members in duplicate_groups
+                for _, inv_source in members
+            })
+            if duplicate_groups:
+                invoice_amount_issue = True
+                event_date = _row_event_date(po, ("issued_date", "created_at"))
+                if self._within_period(event_date, period_start, period_end):
+                    duplicate_sources = [
+                        inv_source
+                        for members in duplicate_groups
+                        for _, inv_source in members
+                    ]
+                    cases.append(_new_case(
+                        org_id=org_id,
+                        workflow="delivery_vs_invoice",
+                        case_type="duplicate_invoice_relationship_review",
+                        primary_source=source_po,
+                        sources=[source_po, *duplicate_sources],
+                        supplier_id=supplier_id,
+                        supplier_name=vendor_names.get(str(supplier_id)),
+                        purchase_order_id=_parse_uuid(po.get("id")),
+                        reference=_case_reference("INR", po.get("po_number"), po.get("id")),
+                        title="Duplicate invoice relationship on purchase order",
+                        currency=currency,
+                        amount=None,
+                        amount_state="duplicate_invoice_evidence_not_summed",
+                        status="awaiting_evidence",
+                        requires_review=True,
+                        unresolved=True,
+                        findings=[
+                            _finding(
+                                "duplicate_invoice_relationship",
+                                "Multiple invoice rows share supplier, number, currency and amount on this PO; totals are withheld rather than double counted.",
+                            ),
+                            _finding(
+                                "no_duplicate_liability_created",
+                                "Duplicate invoice rows do not create a second payable or accrual.",
+                            ),
+                        ],
+                        unresolved_items=["resolve_duplicate_invoice_relationships"],
+                        details={
+                            "duplicate_invoice_ids": duplicate_invoice_ids,
+                            "duplicate_group_count": len(duplicate_groups),
+                            "existing_accrual": {"status": "unknown", "amount": None},
+                        },
+                        discriminator="duplicate_invoice_relationship_review",
+                        primary_date=event_date,
+                    ))
+            duplicate_source_ids = set(duplicate_invoice_ids)
+            for invoice, inv_source in invoice_sources:
+                if str(inv_source.source_id) in duplicate_source_ids:
+                    continue
                 if inv_source.currency != currency:
                     invoice_currency_issue = True
                 if inv_source.amount is None:
@@ -1163,6 +1642,64 @@ class ReconciliationService:
             is_open = bool(po.get("is_open", True)) and po_status not in {
                 "closed", "cancelled", "canceled", "void", "voided",
             }
+            is_cancelled_or_closed = (
+                po_status in {"closed", "cancelled", "canceled", "void", "voided"}
+                or not bool(po.get("is_open", True))
+            )
+            if is_cancelled_or_closed and (
+                linked_invoices or valuation["has_confirmed_receipts"] or valuation["voided_receipts"]
+            ):
+                event_date = _row_event_date(po, ("issued_date", "created_at"))
+                if self._within_period(event_date, period_start, period_end):
+                    activity_findings = [
+                        _finding(
+                            "cancelled_or_closed_po_has_activity",
+                            "A cancelled/closed purchase order still has linked invoice or receipt evidence.",
+                        ),
+                        _finding(
+                            "no_open_commitment_for_non_open_po",
+                            "No open commitment is counted for this non-open purchase order.",
+                        ),
+                    ]
+                    if valuation["voided_receipts"]:
+                        activity_findings.append(_finding(
+                            "voided_receipts_excluded_from_valuation",
+                            "Voided receipt rows are counted but never valued or treated as accepted delivery.",
+                        ))
+                    cases.append(_new_case(
+                        org_id=org_id,
+                        workflow="delivery_vs_invoice",
+                        case_type="cancelled_or_closed_po_activity",
+                        primary_source=source_po,
+                        sources=[source_po],
+                        supplier_id=supplier_id,
+                        supplier_name=vendor_names.get(str(supplier_id)),
+                        purchase_order_id=_parse_uuid(po.get("id")),
+                        reference=_case_reference("PO", po.get("po_number"), po.get("id")),
+                        title="Cancelled or closed purchase order with activity",
+                        currency=currency,
+                        amount=None,
+                        amount_state="non_open_po_activity_review",
+                        status="review",
+                        requires_review=True,
+                        unresolved=True,
+                        findings=activity_findings,
+                        unresolved_items=[
+                            "review_invoice_and_receipt_evidence_against_non_open_po",
+                        ],
+                        details={
+                            "po_status": po.get("status"),
+                            "is_open": bool(po.get("is_open", True)),
+                            "linked_invoice_ids": [
+                                str(inv.get("id")) for inv in linked_invoices
+                            ],
+                            "confirmed_receipt_present": valuation["has_confirmed_receipts"],
+                            "voided_receipt_count": valuation["voided_receipts"],
+                            "open_commitment_excluded": True,
+                            "existing_accrual": {"status": "unknown", "amount": None},
+                        },
+                        primary_date=event_date,
+                    ))
             if is_open:
                 if source_po.amount is None or currency is None:
                     partial_commitments = True
@@ -1232,6 +1769,11 @@ class ReconciliationService:
                     if inv_source.currency != currency:
                         findings.append(_finding("invoice_po_currency_mismatch",
                                                  "Invoice and PO currencies differ; no conversion is applied."))
+                    if valuation["voided_receipts"]:
+                        findings.append(_finding(
+                            "voided_receipts_excluded_from_valuation",
+                            "Voided receipt rows are not treated as accepted delivery.",
+                        ))
                     case = _new_case(
                         org_id=org_id,
                         workflow="delivery_vs_invoice",
@@ -1255,6 +1797,10 @@ class ReconciliationService:
                             "invoice_total": _money_str(inv_source.amount, inv_source.currency),
                             "accepted_quantity": _quantity_str(valuation["accepted_qty"]),
                             "receipt_status": "not_found_in_available_records",
+                            **(
+                                {"voided_receipt_count": valuation["voided_receipts"]}
+                                if valuation["voided_receipts"] else {}
+                            ),
                             "existing_accrual": {"status": "unknown", "amount": None},
                             "po_currency": currency,
                         },
@@ -1272,6 +1818,17 @@ class ReconciliationService:
                 primary = invoice_sources[0][1] if invoice_sources else source_po
                 event_date = _row_event_date(po, ("issued_date", "created_at"))
                 if self._within_period(event_date, period_start, period_end):
+                    unavailable_findings = [
+                        _finding("currency_mismatch_or_missing_amount",
+                                 "No FX conversion is supported; comparison is withheld."),
+                        _finding("existing_accrual_unknown",
+                                 "Existing accrual status is unknown."),
+                    ]
+                    if duplicate_invoice_ids:
+                        unavailable_findings.append(_finding(
+                            "duplicate_invoice_relationship_totals_withheld",
+                            "Duplicate invoice relationships are withheld from the comparison total.",
+                        ))
                     case = _new_case(
                         org_id=org_id,
                         workflow="delivery_vs_invoice",
@@ -1289,16 +1846,12 @@ class ReconciliationService:
                         status="awaiting_evidence",
                         requires_review=True,
                         unresolved=True,
-                        findings=[
-                            _finding("currency_mismatch_or_missing_amount",
-                                     "No FX conversion is supported; comparison is withheld."),
-                            _finding("existing_accrual_unknown",
-                                     "Existing accrual status is unknown."),
-                        ],
+                        findings=unavailable_findings,
                         unresolved_items=["obtain_matching_currency_invoice_evidence"],
                         details={
                             "accepted_value": _money_str(valuation["value"], currency),
                             "linked_invoice_total": None,
+                            "duplicate_invoice_ids": duplicate_invoice_ids,
                             "existing_accrual": {"status": "unknown", "amount": None},
                         },
                         primary_date=event_date,
@@ -1378,6 +1931,19 @@ class ReconciliationService:
                                                  "Quantity accepted was inferred where explicit accepted qty was absent."))
                     if valuation["draft_receipts"]:
                         findings.append(_finding("draft_receipts_excluded", "Draft/unconfirmed receipts were excluded."))
+                    extra_details = {}
+                    if valuation["voided_receipts"]:
+                        findings.append(_finding(
+                            "voided_receipts_excluded_from_valuation",
+                            "Voided receipt rows are excluded from accepted delivery value.",
+                        ))
+                        extra_details["voided_receipt_count"] = valuation["voided_receipts"]
+                    if len(invoice_sources) > 1:
+                        findings.append(_finding(
+                            "multiple_linked_invoices_po_level_comparison",
+                            "Multiple invoices are compared at PO level for the same currency.",
+                        ))
+                        extra_details["linked_invoice_count"] = len(invoice_sources)
                     case = _new_case(
                         org_id=org_id,
                         workflow="delivery_vs_invoice",
@@ -1408,6 +1974,7 @@ class ReconciliationService:
                             "unit_price_source": "receipt_line_else_po_line",
                             "existing_accrual": {"status": "unknown", "amount": None},
                             "draft_receipts_excluded": valuation["draft_receipts"],
+                            **extra_details,
                         },
                         primary_date=event_date,
                     )
@@ -1425,6 +1992,19 @@ class ReconciliationService:
                     ]
                     if valuation["draft_receipts"]:
                         findings.append(_finding("draft_receipts_excluded", "Draft/unconfirmed receipts were excluded."))
+                    excess_extra_details = {}
+                    if valuation["voided_receipts"]:
+                        findings.append(_finding(
+                            "voided_receipts_excluded_from_valuation",
+                            "Voided receipt rows are excluded from accepted delivery value.",
+                        ))
+                        excess_extra_details["voided_receipt_count"] = valuation["voided_receipts"]
+                    if len(invoice_sources) > 1:
+                        findings.append(_finding(
+                            "multiple_linked_invoices_po_level_comparison",
+                            "Multiple invoices are compared at PO level for the same currency.",
+                        ))
+                        excess_extra_details["linked_invoice_count"] = len(invoice_sources)
                     case = _new_case(
                         org_id=org_id,
                         workflow="delivery_vs_invoice",
@@ -1454,6 +2034,7 @@ class ReconciliationService:
                             "difference": _money_str(-difference, currency),
                             "accepted_quantity": _quantity_str(valuation["accepted_qty"]),
                             "existing_accrual": {"status": "unknown", "amount": None},
+                            **excess_extra_details,
                         },
                         primary_date=event_date,
                     )
@@ -1531,6 +2112,9 @@ class ReconciliationService:
                 dataset["goods_receipt_lines"], ("created_at", "updated_at"), as_of,
             ),
             "payments": self._filter_as_of(dataset["payments"], ("created_at", "updated_at"), as_of),
+            "payment_allocations": self._filter_as_of(
+                dataset.get("payment_allocations", []), ("created_at", "updated_at"), as_of,
+            ),
             "vendor_credits": self._filter_as_of(dataset["vendor_credits"], ("created_at", "updated_at"), as_of),
             "vendor_credit_applications": self._filter_as_of(
                 dataset["vendor_credit_applications"], ("created_at", "updated_at"), as_of,
@@ -1553,18 +2137,23 @@ class ReconciliationService:
         currency_filter: str | None,
         period_start: date | None,
         period_end: date | None,
+        scope_supplier_id: UUID | None = None,
+        scope_purchase_order_id: UUID | None = None,
     ) -> dict:
         advances = self._advance_cases(
             org_id=org_id, dataset=dataset, vendor_names=vendor_names,
             currency_filter=currency_filter, period_start=period_start, period_end=period_end,
+            scope_supplier_id=scope_supplier_id, scope_purchase_order_id=scope_purchase_order_id,
         )
         credits = self._credit_cases(
             org_id=org_id, dataset=dataset, vendor_names=vendor_names,
             currency_filter=currency_filter, period_start=period_start, period_end=period_end,
+            scope_supplier_id=scope_supplier_id, scope_purchase_order_id=scope_purchase_order_id,
         )
         delivery = self._delivery_cases(
             org_id=org_id, dataset=dataset, vendor_names=vendor_names,
             currency_filter=currency_filter, period_start=period_start, period_end=period_end,
+            scope_supplier_id=scope_supplier_id, scope_purchase_order_id=scope_purchase_order_id,
         )
         statements = self._statement_cases(
             org_id=org_id, dataset=dataset, vendor_names=vendor_names,
@@ -1657,6 +2246,8 @@ class ReconciliationService:
             currency_filter=normalized_currency,
             period_start=start_bound.date() if start_bound else None,
             period_end=end_bound.date() if end_bound else None,
+            scope_supplier_id=supplier_id,
+            scope_purchase_order_id=purchase_order_id,
         )
         return {
             "org_id": org_id,
@@ -1770,6 +2361,7 @@ class ReconciliationService:
                     "invoice_multi_po_allocation_unavailable", "invoice_evidence_incomplete",
                     "linked_invoice_evidence_unavailable",
                     "delivery_invoice_currency_or_amount_unavailable",
+                    "duplicate_invoice_relationship_review",
                 },
                 "open_commitments": set(),
             }[key]

@@ -30,3 +30,26 @@ Blockers: unseen full protocol/PDF specification; provider runtime access and pa
 Shared frontend contract: /home/developer/invoiai-v3-handoff/contracts/backend-reconciliation-preview-v1/. Generated full candidate OpenAPI/inventory in docs/engineering/contracts. Final source/test hashes and execution receipt will be under shared handoff evidence. No commit/push made; HEAD alone is not the V3 candidate identity.
 
 No release claim, commit, push or live provider action authorized. On rotation, prior writer must stop/release the new worktree before another writer claims it. Record focused command, source identity, actual result and next step at every meaningful milestone.
+
+## Batch V3-2 closure — 2026-12-25
+
+Current writer: Freebuff (successor to the interrupted OpenCode session). Source identity:
+`e94c802` plus the Batch V3-2 working tree described in V3_PROGRESS.md. Read
+`V3_BATCH2_FRONTEND_INTEGRATION.md` for what FreePi 1–3 can consume and
+`V3_BATCH2_PROPOSALS.md` for the gated schema work that must not be started without approval.
+
+New in this session: scoped reconciliation totals are corrected (see V3_CONTRACTS.md and the
+shared `SCOPED_TOTALS.md`), the invitation acceptance response carries `org_id`/`user_id`/`role`,
+and onboarding completion recovery is documented and proved. New tests:
+`tests/test_v3_scoped_financial_totals.py`, `tests/test_v3_onboarding_recovery.py`, two tests in
+`tests/test_ticket4_invitation_plumbing.py`, one concurrent-acceptance test in
+`tests/test_ticket4_invitation_postgres.py`, one in-flight completion test in
+`tests/test_ticket10_onboarding_completion_postgres.py`.
+
+Isolated runtime for the frontend acceptance lane: `http://127.0.0.1:8897` (current source,
+existing staging environment, started from `/tmp/v3-run-backend.sh`). The shared preview API on
+`:8812` still serves the obsolete 22 December build and must not be used as current-source
+evidence.
+
+Next dependency: the authenticated acceptance window (needs an authorized synthetic staging
+credential), then Kevin's independent review.

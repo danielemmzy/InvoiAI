@@ -146,6 +146,18 @@ class ReconciliationStore:
             .order("id", desc=False)
         )
 
+    async def list_payment_allocations(self, org_id: UUID) -> tuple[list[dict], bool]:
+        # Existing runtime table (present in the hosted catalog and
+        # PaymentAllocationRepository) with no migration DDL in this repository.
+        # Tenant-scoped read only; absent rows mean no allocation evidence, not
+        # that a payment is unapplied beyond what the payments row records.
+        return await self._paged(
+            lambda: self.db.table("payment_allocations")
+            .select("*")
+            .eq("org_id", str(org_id))
+            .order("id", desc=False)
+        )
+
     async def list_vendor_credits(self, org_id: UUID) -> tuple[list[dict], bool]:
         # Direct side-effect-free read; deliberately not VendorCreditService.list_for_vendor,
         # which expires credits while reading.

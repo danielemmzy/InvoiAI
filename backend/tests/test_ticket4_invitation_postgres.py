@@ -406,3 +406,60 @@ def test_only_service_role_can_execute_hardened_rpc(invitation_postgres):
  end $$;
  """)
 
+
+
+def test_concurrent_acceptance_activates_one_membership_and_one_audit(invitation_postgres):
+    """Two simultaneous accepts of one token must not create two memberships."""
+    org, owner, actor = uuid4(), uuid4(), uuid4()
+    invitation_postgres(f"""
+ insert into public.organizations(id) values('{org}');
+ insert into auth.users values('{owner}','concurrent-owner@example.test',now()),
+   ('{actor}','concurrent-invitee@example.test',now());
+ insert into public.org_members(id,org_id,user_id,role,is_active)
+   values(gen_random_uuid(),'{org}','{owner}','owner',true);
+ """)
+    invitation_postgres(f"""
+ do $$ declare created jsonb; begin
+ created:=public.mutate_org_invitation_with_audit('{org}','{owner}','create',null,
+   '{{"role":"approver","email":"concurrent-invitee@example.test","token":"concurrent-accept","expires_at":"2099-01-01"}}',2);
+ assert (created->>'invite_token')='concurrent-accept';
+ end $$;
+ """)
+    barrier = Barrier(2)
+
+    def accept(index):
+        barrier.wait(timeout=10)
+        try:
+            invitation_postgres(f"""
+ begin;
+ select public.mutate_org_invitation_with_audit('{org}','{actor}','accept',
+   (select id from public.org_members where org_id='{org}' and invite_token='concurrent-accept'),
+   '{{"token":"concurrent-accept"}}',2);
+ select pg_sleep(0.1);
+ commit;
+ """)
+            return 'accepted'
+        except AssertionError as exc:
+            assert 'INVITATION_NOT_FOUND' in str(exc) or 'P0002' in str(exc), str(exc)
+            return 'already_consumed'
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(accept, [1, 2]))
+        assert sorted(results) == ['accepted', 'already_consumed']
+        invitation_postgres(f"""
+ do $$ begin
+ assert (select count(*)=2 from public.org_members where org_id='{org}');
+ assert (select count(*)=1 from public.org_members where org_id='{org}' and is_active and user_id='{actor}'
+   and invite_token is null);
+ assert (select count(*)=1 from public.audit_logs where org_id='{org}'
+   and action='membership.invitation_accepted');
+ end $$;
+ """)
+    finally:
+        invitation_postgres(f"""
+ delete from public.audit_logs where org_id='{org}';
+ delete from public.org_members where org_id='{org}';
+ delete from auth.users where id in ('{owner}','{actor}');
+ delete from public.organizations where id='{org}';
+ """)

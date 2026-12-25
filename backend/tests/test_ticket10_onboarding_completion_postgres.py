@@ -316,3 +316,49 @@ end $$;
         f"select count(*) from public.org_members where org_id='{taken}' "
         f"and user_id='{other}';"
     ).strip() == "0"
+
+
+def test_in_flight_completion_is_not_visible_until_it_commits(onboarding_postgres):
+    """A draft read during an in-flight completion must not prove anything.
+
+    FreePi 3's concern: an incomplete draft response can arrive while the
+    original completion transaction is still open. This pins the database
+    behavior: before the commit another session sees completed=false and no
+    organization; after the commit it sees completed=true with the same
+    workspace, so the client can resolve by re-reading, not by re-creating.
+    """
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    sql = onboarding_postgres
+    actor = "11111111-2222-3333-4444-555555555555"
+    candidate = "66666666-7777-8888-9999-aaaaaaaaaaaa"
+
+    def completion():
+        # One session: the RPC, a hold, then the commit. The hold keeps the
+        # transaction open while the other session reads.
+        sql("begin;\n" + _input(actor, candidate, name="In Flight Co")
+            + "\nselect pg_sleep(0.6);\ncommit;")
+
+    def mid_flight_read():
+        time.sleep(0.25)
+        return sql(
+            f"select (select completed from public.onboarding_drafts where user_id='{actor}'),"
+            f" (select count(*) from public.organizations where id='{candidate}');"
+        ).strip()
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(completion)
+        observed = mid_flight_read()
+        future.result()
+
+    # Nothing is visible yet: no draft row, no organization, no membership.
+    # A draft read in this window therefore proves nothing about creation.
+    assert observed == "|0", observed
+    settled = sql(
+        f"select (select completed from public.onboarding_drafts where user_id='{actor}'),"
+        f" (select workspace_id from public.onboarding_drafts where user_id='{actor}'),"
+        f" (select count(*) from public.organizations where id='{candidate}'),"
+        f" (select count(*) from public.org_members where org_id='{candidate}');"
+    ).strip()
+    assert settled == f"t|{candidate}|1|1", settled

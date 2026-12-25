@@ -114,6 +114,7 @@ def test_routes_and_service_forward_authenticated_actor_and_tenant(monkeypatch, 
     ctx = _context(org, INVITE_MEMBERS)
     actor = ctx.user_id
     invitation = SimpleNamespace(id=member, org_id=org, is_active=False,
+        user_id=actor, role=OrgRole.APPROVER,
         invite_email='invitee@example.test', invite_token='secret',
         invite_expires_at=datetime.now(UTC) + timedelta(days=1))
     calls = []
@@ -217,3 +218,76 @@ def test_database_invitation_rejections_have_stable_http_errors(operation, messa
         assert error.value.status_code == status
 
     asyncio.run(run())
+
+
+def test_accept_response_reports_the_membership_row_the_database_activated(monkeypatch):
+    """FreePi 3 needs the exact organization, not a workspace-list inference."""
+    org, member, actor = uuid4(), uuid4(), uuid4()
+    activated = SimpleNamespace(
+        id=member, org_id=org, user_id=actor, role=OrgRole.APPROVER, is_active=True,
+    )
+
+    class Members:
+        async def get_by_invite_token(self, _token):
+            return SimpleNamespace(
+                id=member, org_id=org, is_active=False,
+                invite_email='invitee@example.test', invite_token='secret',
+                invite_expires_at=datetime.now(UTC) + timedelta(days=1),
+            )
+
+        async def accept_invitation_with_capacity(self, **_kwargs):
+            return activated
+
+    class Organizations:
+        async def get_organization(self, _org):
+            return SimpleNamespace(plan=PlanType.FREE)
+
+    service = MemberService.__new__(MemberService)
+    service.members = Members()
+    service.organizations = Organizations()
+    monkeypatch.setattr(router, 'get_container', lambda: SimpleNamespace(member_service=service))
+
+    body = asyncio.run(
+        router.accept_invite(router.AcceptInviteRequest(token='secret'), SimpleNamespace(id=actor))
+    )
+    assert body == {
+        'membership_id': str(member),
+        'org_id': str(org),
+        'user_id': str(actor),
+        'role': OrgRole.APPROVER.value,
+        'status': 'active',
+    }
+    assert 'secret' not in str(body)
+
+
+def test_wrong_user_acceptance_is_refused_without_consuming_the_invitation(monkeypatch):
+    """The database rejects a mismatched verified email; the route returns 403."""
+    org, member, actor = uuid4(), uuid4(), uuid4()
+
+    class Members:
+        async def get_by_invite_token(self, _token):
+            return SimpleNamespace(
+                id=member, org_id=org, is_active=False,
+                invite_email='invitee@example.test', invite_token='secret',
+                invite_expires_at=datetime.now(UTC) + timedelta(days=1),
+            )
+
+        async def accept_invitation_with_capacity(self, **_kwargs):
+            error = RuntimeError('INVITATION_EMAIL_MISMATCH')
+            error.code = '42501'
+            raise error
+
+    class Organizations:
+        async def get_organization(self, _org):
+            return SimpleNamespace(plan=PlanType.FREE)
+
+    service = MemberService.__new__(MemberService)
+    service.members = Members()
+    service.organizations = Organizations()
+    monkeypatch.setattr(router, 'get_container', lambda: SimpleNamespace(member_service=service))
+
+    with pytest.raises(HTTPException) as refused:
+        asyncio.run(
+            router.accept_invite(router.AcceptInviteRequest(token='secret'), SimpleNamespace(id=actor))
+        )
+    assert refused.value.status_code == 403

@@ -59,3 +59,35 @@ Final focused integration supersedes earlier cohort totals: 196 passed / 0 faile
 
 Shared PDF authorities remain unavailable/unverified (browser challenge, Drive connection required). Full historical Final Closure/Rotating Backend Execution Protocol is not recovered. Written scope authorizes independent foundations, not invented source-to-advance/balance authority, credit/refund confirmation rules, allocation/netting accounting effects, close transitions or their acceptance criteria. No durable financial implementation is claimed. Resume with authority restoration and exact mapping to existing AP/credit/matching/audit code; preserve current verified files.
 
+
+## Batch V3-2 closure — 2026-12-25 (Freebuff successor session)
+
+Recovered OpenCode's interrupted session: local HEAD `e94c802` with uncommitted work in
+`backend/app/services/reconciliation/{store,workflows}.py` (tenant-scoped `payment_allocations`
+evidence read, credit event evidence, delivery review findings), 358 new test lines and three
+untracked documents. All of it is preserved.
+
+Completed in this session:
+
+* **Priority 1 — scoped financial totals (Kevin's defect).** Scope is now applied during case
+  generation, so a supplier/PO-scoped response cannot report organization-wide money. RED
+  against the prior implementation, GREEN after. `tests/test_v3_scoped_financial_totals.py`.
+* **Priority 2 — invitation authority.** Confirmed the database RPC already enforces the
+  verified invited-email binding; no migration was needed. The acceptance response now
+  returns `org_id`, `user_id` and `role`. Added a two-session concurrent-acceptance proof on
+  disposable PostgreSQL 16.
+* **Priority 3 — onboarding recovery.** Confirmed and proved: the completion transaction
+  writes the organization, membership and the draft's `completed`/`workspace_id` together; an
+  in-flight read sees nothing; a late draft save cannot clear completion; replay is safe under
+  the draft row lock.
+* **Priorities 4–5 — PO and MFA.** Disposition recorded; OpenCode's closure checks pass and no
+  contract was invented (no PO idempotency field, no recovery-codes acknowledgement).
+* **Priority 6 — isolated runtime.** The current source runs on `127.0.0.1:8897` with the
+  existing staging environment; all 13 reconciliation paths are mounted (401 unauth) where the
+  preview build on `:8812` returns 404.
+* **Priority 8 — contracts published** incrementally for FreePi 1–3.
+
+Still unverified: authenticated mounted acceptance on `:8897` (no authorized synthetic staging
+credential in this session — FreePi 1 holds a working session), the five-scenario matching
+campaign, durable case/review persistence, provider calls, deployment, independent acceptance
+(Kevin) and production readiness. D1/D5/D7/D9 remain open.
