@@ -9,6 +9,7 @@ import {
   readAcceptanceReceipt,
   invitationRefusalMessage,
   normalizeInvitationToken,
+  outcomeStillApplies,
   peekInvitationToken,
   readInvitationAttempt,
   recordInvitationAttempt,
@@ -104,56 +105,51 @@ test("refusal messages stay honest about uncertainty", () => {
 
 /* ── acceptance receipt and destination ─────────────────────────────────── */
 
-test("a membership id is the only confirmation of acceptance", () => {
-  assert.deepEqual(
-    readAcceptanceReceipt({ membership_id: "mem-1", status: "active" }),
-    { state: "confirmed", membershipId: "mem-1" },
-  );
+const RECEIPT = {
+  membership_id: "mem-1",
+  org_id: "org-1",
+  user_id: "user-me",
+  role: "ap_member",
+  status: "active",
+};
+
+test("the authoritative receipt binds membership, organization, principal, role and status", () => {
+  const receipt = readAcceptanceReceipt(RECEIPT, "user-me");
+  assert.deepEqual(receipt, {
+    state: "confirmed",
+    membershipId: "mem-1",
+    orgId: "org-1",
+    userId: "user-me",
+    role: "ap_member",
+  });
+  assert.deepEqual(invitedOrganization(receipt), { state: "proven", workspaceId: "org-1" });
+});
+
+test("a receipt with a missing membership, organization, account or role is not success", () => {
+  for (const field of ["membership_id", "org_id", "user_id", "role", "status"] as const) {
+    const partial = { ...RECEIPT } as Record<string, unknown>;
+    delete partial[field];
+    assert.equal(readAcceptanceReceipt(partial, "user-me").state, "unconfirmed", `missing ${field}`);
+  }
+  assert.equal(readAcceptanceReceipt({}, "user-me").state, "unconfirmed");
+  assert.equal(readAcceptanceReceipt(null, "user-me").state, "unconfirmed");
+});
+
+test("a non-active status or an unrecognised role is not success", () => {
+  assert.equal(readAcceptanceReceipt({ ...RECEIPT, status: "pending" }, "user-me").state, "unconfirmed");
+  assert.equal(readAcceptanceReceipt({ ...RECEIPT, role: "superuser" }, "user-me").state, "unconfirmed");
+  assert.equal(readAcceptanceReceipt({ ...RECEIPT, membership_id: "" }, "user-me").state, "unconfirmed");
 });
 
 test("a receipt for a different account is not this attempt's outcome", () => {
-  const receipt = readAcceptanceReceipt(
-    { membership_id: "mem-1", status: "active", user_id: "user-other", org_id: "org-1" },
-    "user-me",
-  );
+  const receipt = readAcceptanceReceipt({ ...RECEIPT, user_id: "user-other" }, "user-me");
   assert.equal(receipt.state, "unconfirmed");
 });
 
-test("the authoritative receipt binds membership, organization, principal and status", () => {
-  const receipt = readAcceptanceReceipt(
-    { membership_id: "mem-1", org_id: "org-1", user_id: "user-me", role: "ap_member", status: "active" },
-    "user-me",
-  );
-  assert.deepEqual(receipt, { state: "confirmed", membershipId: "mem-1" });
-  assert.deepEqual(
-    invitedOrganization({ membership_id: "mem-1", org_id: "org-1", user_id: "user-me", role: "ap_member", status: "active" }),
-    { state: "proven", workspaceId: "org-1" },
-  );
-});
-
-test("an answer without a membership is not treated as a success", () => {
-  assert.equal(readAcceptanceReceipt({}).state, "unconfirmed");
-  assert.equal(readAcceptanceReceipt({ status: "active" }).state, "unconfirmed");
-  assert.equal(readAcceptanceReceipt(null).state, "unconfirmed");
-  assert.equal(readAcceptanceReceipt({ membership_id: "mem-1", status: "pending" }).state, "unconfirmed");
-});
-
-test("a newly visible company is never used to select the invited workspace", () => {
-  // The contract has no org_id: the destination is unproven even though the
-  // membership was confirmed. No company may be chosen by position or name.
-  const outcome = invitedOrganization({ membership_id: "mem-1", status: "active" });
+test("an unconfirmed receipt never proves a destination", () => {
+  const outcome = invitedOrganization(readAcceptanceReceipt({ membership_id: "mem-1" }, "user-me"));
   assert.equal(outcome.state, "unproven");
-  assert.match(outcome.state === "unproven" ? outcome.dependency : "", /org_id/);
 });
-
-test("an exact backend-named organization is the only provable destination", () => {
-  assert.deepEqual(
-    invitedOrganization({ membership_id: "mem-1", status: "active", org_id: "org-invited" }),
-    { state: "proven", workspaceId: "org-invited" },
-  );
-  assert.equal(invitedOrganization({ org_id: "" }).state, "unproven");
-});
-
 
 /* ── durable acceptance attempt ──────────────────────────────────────────── */
 
@@ -192,4 +188,13 @@ test("a resolved attempt can be cleared and a new invitation accepted", () => {
   clearInvitationAttempt("user-a", "inv-1");
   assert.deepEqual(readInvitationAttempt("user-a"), { status: "none" });
   assert.equal(recordInvitationAttempt(attempt({ id: "inv-9" })), "recorded");
+});
+
+test("a delayed answer from the first principal never applies after A→B→A", () => {
+  const origin = { epoch: 1, principal: "user-a" };
+  // Mounting as A → B → A advances the epoch twice even though the principal
+  // name is the same again.
+  assert.equal(outcomeStillApplies(origin, { epoch: 3, principal: "user-a" }), false);
+  assert.equal(outcomeStillApplies(origin, { epoch: 1, principal: "user-b" }), false);
+  assert.equal(outcomeStillApplies(origin, { epoch: 1, principal: "user-a" }), true);
 });

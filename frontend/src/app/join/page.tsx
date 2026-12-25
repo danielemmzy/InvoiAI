@@ -29,6 +29,7 @@ import {
   clearInvitationToken,
   invitedOrganization,
   invitationRefusalMessage,
+  outcomeStillApplies,
   readAcceptanceReceipt,
   normalizeInvitationToken,
   peekInvitationToken,
@@ -73,8 +74,7 @@ export default function JoinPage() {
    * backend-named organization id can reach here; a company is never chosen by
    * position, name or "one newly visible membership".
    */
-  const land = useCallback(async (workspaceId: string) => {
-    const ticket = Number(viewEpoch.current);
+  const land = useCallback(async (workspaceId: string, record: InvitationAttempt, ticket: number) => {
     let workspace: WorkspaceSummary | null = null;
     try {
       workspace = (await workspacesApi.list()).find((entry) => entry.id === workspaceId) ?? null;
@@ -83,10 +83,16 @@ export default function JoinPage() {
     }
     if (ticket !== viewEpoch.current) return;
     if (!workspace) {
+      // The receipt named an organization this account cannot read yet: the
+      // destination is unconfirmed, so nothing is settled and nothing is sent.
       setPhase("later");
       setMessage("Your membership is active. Open the company chooser to select the company you joined.");
       return;
     }
+    /* Authoritative success and exact workspace confirmation: settle only this
+       attempt (never another principal's) and clear only its token. */
+    clearInvitationAttempt(record.userId, record.id);
+    clearInvitationToken();
     queryClient.clear();
     setActiveWorkspace(workspace);
     setPhase("accepted");
@@ -145,27 +151,36 @@ export default function JoinPage() {
       return;
     }
 
+    /* The epoch this dispatch belongs to. It is captured once, before the
+       request, and compared after every await — success, refusal and failure
+       alike — so an A→B→A principal change can never inherit this outcome. */
+    const dispatchEpoch = Number(viewEpoch.current);
+    const origin = { epoch: dispatchEpoch, principal: record.userId };
+    const stillCurrent = () =>
+      outcomeStillApplies(origin, {
+        epoch: Number(viewEpoch.current),
+        principal: useAppStore.getState().user?.user_id ?? "",
+      });
+
     try {
       const answer = await membersApi.acceptInvite(value);
-      // The same fence after the answer: the reply belongs to the principal
-      // that sent it, and nothing is applied if the session moved on.
-      if ((useAppStore.getState().user?.user_id ?? "") !== record.userId) return;
+      if (!stillCurrent()) return;
 
       const receipt = readAcceptanceReceipt(answer, record.userId);
       if (receipt.state === "unconfirmed") {
-        // The service answered, but not with a membership: the acceptance is not
-        // confirmed and the answer is not treated as a success.
+        // The service answered, but not with a complete authoritative receipt:
+        // the acceptance is not confirmed and the answer is not a success.
         setPhase("unresolved");
         setMessage(
-          "The invitation service answered without confirming a membership, so we can't tell whether your invitation "
-          + "was accepted. Check your company list before using the invitation again.",
+          "The invitation service answered without a complete membership receipt, so we can't tell whether your "
+          + "invitation was accepted. Check your company list before using the invitation again.",
         );
         return;
       }
 
-      const destination = invitedOrganization(answer);
+      const destination = invitedOrganization(receipt);
       if (destination.state === "proven") {
-        await land(destination.workspaceId);
+        await land(destination.workspaceId, record, dispatchEpoch);
         return;
       }
       // Membership confirmed, organization not. A newly visible company is not
@@ -176,12 +191,11 @@ export default function JoinPage() {
         + "Open the company chooser to select it — nothing else is required.",
       );
     } catch (error) {
-      /* The same identity fence on the failure path. A rejected answer for
+      /* The same identity fence on the failure path, against the epoch and
+         principal this attempt was dispatched under. A rejected answer for
          principal A must never clear principal B's attempt, settle another
          attempt or change this screen after the session moved on. */
-      const ticket = Number(viewEpoch.current);
-      if ((useAppStore.getState().user?.user_id ?? "") !== record.userId) return;
-      if (ticket !== viewEpoch.current) return;
+      if (!stillCurrent()) return;
 
       const status = (error as { response?: { status?: number } })?.response?.status;
       const detail = (error as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
