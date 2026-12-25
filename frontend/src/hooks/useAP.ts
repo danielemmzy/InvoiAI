@@ -509,14 +509,61 @@ export function useOverridePaymentBlock() {
   });
 }
 
+/** The identity a payment-instruction read was *issued* under. */
+export interface PaymentInstructionsOrigin {
+  principalId: string | null;
+  workspaceId: string | null;
+  workspaceEpoch: number;
+  documentId: string;
+  /** Monotonic counter; a new value means a new request actually left. */
+  requestId: number;
+  /** Epoch milliseconds at query initiation. */
+  requestedAt: number;
+}
+
+interface PaymentInstructionsResult {
+  rows: unknown;
+  origin: PaymentInstructionsOrigin;
+}
+
+let paymentInstructionsRequestSeq = 0;
+
+/**
+ * Payment instructions for one document.
+ *
+ * The query captures the principal, workspace, epoch and document when the
+ * request is *issued*, not when the answer arrives, and returns them with the
+ * answer. A cached entry therefore keeps the identity of the request that
+ * produced it: a delayed response or a cache hit from an earlier epoch can
+ * never be stamped with whatever the screen shows now.
+ */
 export function usePaymentInstructions(documentId: string | null) {
   const { key, enabled } = useWorkspaceKey("payment-instructions", documentId ?? undefined);
-  return useQuery({
-    queryKey: key,
-    queryFn: () => paymentInstructionsApi.listForDocument(documentId!),
+  const query = useQuery<PaymentInstructionsResult>({
+    queryKey: [...key, "origin"],
+    queryFn: async () => {
+      // Captured BEFORE the request leaves: this is the request origin.
+      const state = useAppStore.getState();
+      const origin: PaymentInstructionsOrigin = {
+        principalId: state.user?.user_id ?? null,
+        workspaceId: state.activeWorkspace?.id ?? null,
+        workspaceEpoch: state.workspaceEpoch,
+        documentId: documentId ?? "",
+        requestId: ++paymentInstructionsRequestSeq,
+        requestedAt: Date.now(),
+      };
+      const rows = await paymentInstructionsApi.listForDocument(documentId!);
+      return { rows, origin };
+    },
     enabled: enabled && !!documentId,
     staleTime: 15_000,
   });
+  return {
+    ...query,
+    data: query.data?.rows as Awaited<ReturnType<typeof paymentInstructionsApi.listForDocument>> | undefined,
+    /** The identity this exact answer was issued under, or null when there is none. */
+    origin: query.data?.origin ?? null,
+  };
 }
 
 export function usePaymentInstructionEvents(instructionId: string | null) {

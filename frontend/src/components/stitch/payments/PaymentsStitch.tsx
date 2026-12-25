@@ -23,6 +23,7 @@ import { nextSortDirection, sortPaymentRows, type PaymentSortDirection, type Pay
 import { currencyScopeNote, formatCurrencyTotals, singleCurrency, totalsByCurrency } from "@/lib/paymentCurrency";
 import { createPaymentSubmitController, UNRESOLVED_ATTEMPT_MESSAGE, type PaymentSubmitController } from "@/lib/paymentSubmit";
 import { browserAttemptStorageAdapter, sameAttemptView, type PaymentAttempt } from "@/lib/paymentAttemptStore";
+import { receiptFromOrigin } from "@/lib/paymentReceiptOrigin";
 
 type Tab = "queue" | "batches" | "history";
 type Modal = null | "sepa" | "compiling" | "sanctions" | "remittance" | "remediate" | "handoff";
@@ -210,24 +211,7 @@ export default function PaymentsStitch() {
   }, [refreshUnresolved, selectedDocId, submitNonce, workspaceEpochValue]);
   const unresolvedForSelected = unresolvedAttempts.filter((a) => a.documentId === selectedDocId);
 
-  // A cached instruction list must be judged by the identity it was fetched
-  // under, not by whatever the render happens to show now. The epoch (and the
-  // workspace) are pinned to the moment this answer arrived.
-  const receiptOriginRef = useRef<{ dataUpdatedAt: number; workspaceId: string | null; workspaceEpoch: number }>({
-    dataUpdatedAt: 0,
-    workspaceId: null,
-    workspaceEpoch: 0,
-  });
-  useEffect(() => {
-    const at = instructions.dataUpdatedAt ?? 0;
-    if (at !== receiptOriginRef.current.dataUpdatedAt) {
-      receiptOriginRef.current = {
-        dataUpdatedAt: at,
-        workspaceId: ws?.id ?? null,
-        workspaceEpoch: workspaceEpochValue,
-      };
-    }
-  }, [instructions.dataUpdatedAt, ws?.id, workspaceEpochValue]);
+
 
   async function submitManualStatus() {
     if (!selected) return;
@@ -289,23 +273,21 @@ export default function PaymentsStitch() {
       idempotencyKey: typeof row.idempotency_key === "string" ? row.idempotency_key : "",
       status: String(row.status ?? ""),
     }));
-    const origin = receiptOriginRef.current;
-    controller.reconcile({
-      principalId,
-      // The read is only evidence for the workspace and epoch it was fetched in.
-      workspaceId: origin.workspaceId,
-      workspaceEpoch: origin.workspaceEpoch,
-      documentId: selectedDocId,
-      readAt: origin.dataUpdatedAt,
-      readable: origin.workspaceId === (ws?.id ?? null),
-      complete: true,
-      instructions: rows,
-    });
+    // The receipt is built from the identity the query was *issued* under, which
+    // travels with the answer; a missing, stale or foreign origin is refused.
+    const verdict = receiptFromOrigin(
+      instructions.origin,
+      { principalId, workspaceId: ws?.id ?? null, workspaceEpoch: workspaceEpochValue, documentId: selectedDocId },
+      rows,
+    );
+    if (!verdict.ok) return;
+    controller.reconcile(verdict.receipt);
     refreshUnresolved();
   }, [
     instructions.isSuccess,
     instructions.data,
     instructions.dataUpdatedAt,
+    instructions.origin,
     selectedDocId,
     principalId,
     ws?.id,
