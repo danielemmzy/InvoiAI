@@ -107,3 +107,17 @@ and `auth-board-measurements-after.json` in the private evidence folder.
 - The signed-in customer screens (Overview, Work Queue, Payments, Settings,
   Team, Billing, Integrations, Reports, shell) were not re-compared board by
   board in this pass.
+
+## Individual comparisons — not claimed (25 Dec 2026)
+
+The 66–70 % figures are from the canvas scorer, which detects the same band on
+every board page (`x=20, y=272, w=1580, h=492`). They measure shared composition,
+**not** per-screen fidelity, and are not individual visual acceptance.
+
+Established instead: 18 private captures (1440×900 / 390×844), all 200, 0 px
+overflow, 0 page errors, correct headings, none redirected to MFA. Three
+byte-identical captures were traced to the `/mfa` step-up page, discarded and
+re-taken. Eight private side-by-sides exist.
+
+Still owed: hand-authored per-board crops so route, state, viewport and scale
+match, then a comparable similarity per board.

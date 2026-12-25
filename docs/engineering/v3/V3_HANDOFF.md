@@ -100,3 +100,9 @@ Note: the host disk is at 99 % (about 1.7 GB free). One build at a time only.
 D1 receipt atomicity, D5 mounted authenticated acceptance, D7 persistent
 uncertainty fail-closed, D9 statement verification and FX. No production
 deployment, migration, financial effect or provider cost was incurred.
+
+## Final combined candidate (25 Dec 2026)
+
+`rehearsal/v3-3-final` at `2b161f9`, build `-qEd-p5Fklkg81z-nZcm0`. Local only —
+not published, not merged into `main`, no history rewrite. Evidence package for
+Kevin: `/home/developer/invoiai-v3-handoff/evidence/freepi1-combined-final/KEVIN_FINAL_DELIVERY.md`.

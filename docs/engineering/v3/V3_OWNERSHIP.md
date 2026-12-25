@@ -57,3 +57,9 @@ read checkpoint `e94c802`, feature commit `35acda5`.
 ## Kevin
 
 Read-only independent acceptance authority. Not self-accepted here.
+
+## Closure note (25 Dec 2026)
+
+FreePi 1 keeps sole final integration. FreePi 3's `f2daf2d` (receipt role set)
+and FreePi 2's `3e7f8e0` are integrated. FreePi 2's resumed matching, procurement
+and reconciliation work is expected as a later reviewed successor.

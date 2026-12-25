@@ -79,3 +79,20 @@ unresolved attempt).
   320x700 (see `V3_VISUAL_FIDELITY.md`)
 - Rehearsal branch `rehearsal/v3-3-integration` @ `76d1737` (FreePi 2 `4b0855a`,
   FreePi 3 `a018718`): 61 test files, **543/543** passing, tsc 0, eslint 0 errors
+
+## Combined-candidate accounting (25 Dec 2026, `2b161f9`)
+
+Unit (`npm test`): 63 files, **571 tests — 571 passed, 0 failed, 0 skipped,
+0 not executed**.
+
+Browser (`tests/e2e`, 36 specs):
+
+| Run | Tests | Passed | Failed | Skipped | Not executed |
+| --- | --- | --- | --- | --- | --- |
+| before shell-spec alignment | 326 | 311 | 15 | 0 | 0 |
+| after alignment (before restoring `/integrations`) | 325 | 324 | 1 | 0 | 0 |
+| final at `2b161f9` | 326 | `pw-combined4.log` | | | |
+
+The single failure was `particle1-invitation.spec.ts:329`, a `networkidle` load
+flake that passes alone in 21.0 s (`isolated-rerun-networkidle.log`). The 15
+earlier failures were stale assertions against the approved grouped navigation.

@@ -237,3 +237,24 @@ no product behaviour was changed for them:
 - Reconciliation money could not be positively exercised (permission on this runtime).
 - `GET /integrations` 500 and `/billing/subscription` 403 are backend/permission,
   surfaced correctly as error and denied states.
+
+## Final closure — 25 Dec 2026 (after Kevin's 15:24 WAT review)
+
+| Item | Value |
+| --- | --- |
+| Source SHA | `2b161f9` |
+| Build | `-qEd-p5Fklkg81z-nZcm0` |
+| Unit union | **571 / 571**, 63 files |
+| Merged successors | FreePi 3 `f2daf2d`, FreePi 2 `3e7f8e0` |
+| Browser cohort | 326 tests — see `V3_TEST_REGISTER.md` for the exact accounting |
+
+- Payment-origin guard verified against the real modules: the origin is captured
+  before the request is issued and retained with the answer; missing, stale,
+  foreign-workspace, foreign-principal, wrong-document and A→B→A (epoch) evidence
+  are all refused, and only an exact current origin resolves a durable attempt.
+  No gap remained in the current source.
+- The `/integrations` shell assertion was restored as its own case after the
+  grouped-navigation alignment, so the cohort is 326 tests again.
+- Still owed: per-board hand-authored visual crops; positive authorized
+  reconciliation results (owner-approved backend repair); FreePi 2's resumed
+  successors; the confidentiality decision.

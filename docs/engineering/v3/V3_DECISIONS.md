@@ -115,3 +115,13 @@ FreePi 3, who owns those page files.
 FreePi 3 asked for a countersign to move the switcher. Countersigned: FreePi 1
 keeps `/workspace` and `components/stitch/workspace/**`; FreePi 3's onboarding
 continues to hand off to `/dashboard`.
+
+## Closure decisions (25 Dec 2026)
+
+- The similarity figures are **not** presented as individual visual acceptance.
+- The `/integrations` rail destination is gone; the route stays live and owns no
+  nav item (asserted as its own shell case).
+- The mobile bottom navigation marks an item current only when that item owns the
+  route it is on.
+- Financial amounts are never enabled by an environment variable alone: the
+  attested backend commit must match an approved allowlist entry.
