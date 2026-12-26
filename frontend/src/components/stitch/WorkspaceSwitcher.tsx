@@ -1,9 +1,15 @@
 "use client";
 
+import { V3Icon } from "@/components/v3/icons";
+
 /**
  * Workspace identity block in the sidebar (and inside the mobile drawer).
  * It states the active business and workspace; switching is delegated to the
  * caller so the shell stays presentational and no page invents its own copy.
+ *
+ * The approved rail card is: a light inset tile carrying the company glyph,
+ * the company name, the `Current workspace` caption and a disclosure chevron —
+ * the tile and the chevron come from the canonical icon registry.
  */
 export function WorkspaceSwitcher({
   name,
@@ -14,26 +20,34 @@ export function WorkspaceSwitcher({
   entity?: string;
   onSwitch?: () => void;
 }) {
+  // The runtime appends the environment in parentheses ("Cedarline Consulting
+  // (Synthetic)"); the card states the company, not the environment.
+  const company = (name || "").replace(/\s*\([^)]*\)\s*$/, "").trim() || name;
+
   const body = (
     <>
       <div className="sk-workspace-text">
-        <span className="sk-workspace-name">{name}</span>
-        <span className="sk-workspace-entity">{entity ?? "AP entity"}</span>
+        <span className="sk-workspace-name" title={company}>{company}</span>
+        <span className="sk-workspace-entity">{entity ?? "Current workspace"}</span>
       </div>
-      {onSwitch ? <span aria-hidden="true" className="sk-i" style={{ color: "var(--sk-text-secondary)" }}>unfold_more</span> : null}
+      {onSwitch ? (
+        <span className="sk-workspace-caret" aria-hidden="true">
+          <V3Icon name="chevron-down" size="sm" />
+        </span>
+      ) : null}
     </>
   );
 
   if (!onSwitch) {
     return (
-      <div className="sk-workspace" title={`Active workspace: ${name}`}>
+      <div className="sk-workspace" title={`Active workspace: ${company}`}>
         {body}
       </div>
     );
   }
 
   return (
-    <button type="button" className="sk-workspace sk-workspace--button" onClick={onSwitch} aria-label={`Switch workspace, currently ${name}`}>
+    <button type="button" className="sk-workspace sk-workspace--button" onClick={onSwitch} aria-label={`Switch workspace, currently ${company}`}>
       {body}
     </button>
   );

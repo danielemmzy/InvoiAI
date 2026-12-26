@@ -93,6 +93,42 @@ export function receiptUnits(receipt: MatchingReceipt): number {
 }
 
 /**
+ * Accepted units on one receipt, from its own lines.
+ *
+ * Rules the register and the evidence board both rely on:
+ *   - no lines → `null` (unknown, not zero);
+ *   - a line that states no readable accepted/received/rejected split → `null`,
+ *     so a partial sum is never presented as the total;
+ *   - lines in different `unit_of_measure` → `null`: adding pieces to kilos
+ *     invents a number that means nothing. The caller keeps the per-line rows.
+ *   - a voided receipt contributes nothing and is not an accepted count.
+ */
+export function acceptedUnits(receipt: MatchingReceipt): number | null {
+  if (isReceiptVoided(receipt.status)) return null;
+  const lines = receipt.lines ?? [];
+  if (!lines.length) return null;
+  let total = 0;
+  const units = new Set<string>();
+  for (const line of lines) {
+    const accepted = line.quantity_accepted !== null && line.quantity_accepted !== undefined && line.quantity_accepted !== ""
+      ? strictNumeric(line.quantity_accepted)
+      : (() => {
+          const received = strictNumeric(line.quantity_received);
+          const rejected = strictNumeric(line.quantity_rejected ?? 0);
+          if (received === null || rejected === null) return null;
+          return received - rejected;
+        })();
+    if (accepted === null || accepted < 0) return null;
+    total += accepted;
+    const uom = typeof line.unit_of_measure === "string" ? line.unit_of_measure.trim().toLowerCase() : "";
+    if (uom) units.add(uom);
+  }
+  // Mixed units cannot be added together: the total is unknown, never a sum.
+  if (units.size > 1) return null;
+  return total;
+}
+
+/**
  * Value of one receipt from its own priced lines. `null` when the workspace did
  * not return unit prices: an unavailable amount is never shown as a confirmed
  * zero, and a row never borrows the whole order's received value.

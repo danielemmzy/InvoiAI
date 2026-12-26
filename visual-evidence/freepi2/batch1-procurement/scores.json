@@ -49,202 +49,202 @@
     {
       "board": "PR-01",
       "viewport": "-desktop",
-      "exactPixel": 0.8347,
-      "meanAbsRGB": 5.85,
-      "contentShare": 0.2902,
-      "contentExact": 0.6098,
-      "contentMeanAbsRGB": 19.21,
-      "normalized": 0.9247
+      "exactPixel": 0.8469,
+      "meanAbsRGB": 5.54,
+      "contentShare": 0.287,
+      "contentExact": 0.6205,
+      "contentMeanAbsRGB": 18.65,
+      "normalized": 0.9269
     },
     {
       "board": "PR-02",
       "viewport": "-desktop",
-      "exactPixel": 0.6251,
-      "meanAbsRGB": 8.39,
-      "contentShare": 0.26,
-      "contentExact": 0.5559,
-      "contentMeanAbsRGB": 23.99,
-      "normalized": 0.9059
+      "exactPixel": 0.8549,
+      "meanAbsRGB": 5.96,
+      "contentShare": 0.2558,
+      "contentExact": 0.5661,
+      "contentMeanAbsRGB": 22.55,
+      "normalized": 0.9116
     },
     {
       "board": "PR-03",
       "viewport": "-desktop",
-      "exactPixel": 0.8526,
-      "meanAbsRGB": 6.33,
-      "contentShare": 0.2493,
-      "contentExact": 0.5806,
-      "contentMeanAbsRGB": 24.39,
-      "normalized": 0.9043
+      "exactPixel": 0.8793,
+      "meanAbsRGB": 5.4,
+      "contentShare": 0.2391,
+      "contentExact": 0.6123,
+      "contentMeanAbsRGB": 22.19,
+      "normalized": 0.913
     },
     {
       "board": "PR-04",
       "viewport": "-desktop",
-      "exactPixel": 0.8919,
-      "meanAbsRGB": 5.16,
+      "exactPixel": 0.8938,
+      "meanAbsRGB": 5.13,
       "contentShare": 0.2254,
-      "contentExact": 0.6394,
-      "contentMeanAbsRGB": 22.23,
-      "normalized": 0.9128
+      "contentExact": 0.6406,
+      "contentMeanAbsRGB": 22.19,
+      "normalized": 0.913
     },
     {
       "board": "PR-06",
       "viewport": "-desktop",
-      "exactPixel": 0.7407,
-      "meanAbsRGB": 7.54,
-      "contentShare": 0.3168,
-      "contentExact": 0.464,
-      "contentMeanAbsRGB": 21.69,
-      "normalized": 0.9149
+      "exactPixel": 0.7489,
+      "meanAbsRGB": 7.41,
+      "contentShare": 0.3154,
+      "contentExact": 0.4742,
+      "contentMeanAbsRGB": 21.46,
+      "normalized": 0.9158
     },
     {
       "board": "PR-07",
       "viewport": "-desktop",
-      "exactPixel": 0.7593,
-      "meanAbsRGB": 7.69,
-      "contentShare": 0.2604,
-      "contentExact": 0.5571,
-      "contentMeanAbsRGB": 26.14,
-      "normalized": 0.8975
+      "exactPixel": 0.8487,
+      "meanAbsRGB": 6.54,
+      "contentShare": 0.2557,
+      "contentExact": 0.5685,
+      "contentMeanAbsRGB": 25.01,
+      "normalized": 0.9019
     },
     {
       "board": "PR-07D",
       "viewport": "-desktop",
-      "exactPixel": 0.865,
-      "meanAbsRGB": 6.48,
-      "contentShare": 0.242,
-      "contentExact": 0.5841,
-      "contentMeanAbsRGB": 25.95,
-      "normalized": 0.8983
+      "exactPixel": 0.8849,
+      "meanAbsRGB": 5.23,
+      "contentShare": 0.2346,
+      "contentExact": 0.6058,
+      "contentMeanAbsRGB": 21.83,
+      "normalized": 0.9144
     },
     {
       "board": "PR-08",
       "viewport": "-desktop",
-      "exactPixel": 0.7719,
-      "meanAbsRGB": 7.18,
-      "contentShare": 0.2878,
-      "contentExact": 0.4751,
-      "contentMeanAbsRGB": 23.15,
-      "normalized": 0.9092
+      "exactPixel": 0.7772,
+      "meanAbsRGB": 7.12,
+      "contentShare": 0.2874,
+      "contentExact": 0.4789,
+      "contentMeanAbsRGB": 23.11,
+      "normalized": 0.9094
     },
     {
       "board": "PR-09",
       "viewport": "-desktop",
-      "exactPixel": 0.8017,
-      "meanAbsRGB": 7.9,
-      "contentShare": 0.2541,
-      "contentExact": 0.5334,
-      "contentMeanAbsRGB": 28.78,
-      "normalized": 0.8871
+      "exactPixel": 0.8508,
+      "meanAbsRGB": 6.43,
+      "contentShare": 0.249,
+      "contentExact": 0.5453,
+      "contentMeanAbsRGB": 25.05,
+      "normalized": 0.9018
     },
     {
       "board": "PR-10",
       "viewport": "-desktop",
-      "exactPixel": 0.8693,
-      "meanAbsRGB": 6.1,
-      "contentShare": 0.2332,
-      "contentExact": 0.5959,
-      "contentMeanAbsRGB": 25.27,
-      "normalized": 0.9009
+      "exactPixel": 0.885,
+      "meanAbsRGB": 5.6,
+      "contentShare": 0.2276,
+      "contentExact": 0.6155,
+      "contentMeanAbsRGB": 24.08,
+      "normalized": 0.9056
     },
     {
       "board": "PR-01",
       "viewport": "-m390",
-      "exactPixel": 0.3763,
-      "meanAbsRGB": 22.89,
-      "contentShare": 0.3397,
-      "contentExact": 0.0033,
-      "contentMeanAbsRGB": 60.98,
-      "normalized": 0.7609
+      "exactPixel": 0.569,
+      "meanAbsRGB": 12.93,
+      "contentShare": 0.3285,
+      "contentExact": 0.1166,
+      "contentMeanAbsRGB": 36.98,
+      "normalized": 0.855
     },
     {
       "board": "PR-02",
       "viewport": "-m390",
-      "exactPixel": 0.4892,
-      "meanAbsRGB": 18.36,
-      "contentShare": 0.251,
-      "contentExact": 0.0,
-      "contentMeanAbsRGB": 65.7,
-      "normalized": 0.7424
+      "exactPixel": 0.6931,
+      "meanAbsRGB": 9.6,
+      "contentShare": 0.234,
+      "contentExact": 0.1387,
+      "contentMeanAbsRGB": 39.37,
+      "normalized": 0.8456
     },
     {
       "board": "PR-03",
       "viewport": "-m390",
-      "exactPixel": 0.4089,
-      "meanAbsRGB": 21.44,
-      "contentShare": 0.2699,
-      "contentExact": 0.0,
-      "contentMeanAbsRGB": 70.14,
-      "normalized": 0.725
+      "exactPixel": 0.6496,
+      "meanAbsRGB": 14.68,
+      "contentShare": 0.2806,
+      "contentExact": 0.112,
+      "contentMeanAbsRGB": 50.56,
+      "normalized": 0.8017
     },
     {
       "board": "PR-04",
       "viewport": "-m390",
-      "exactPixel": 0.5187,
-      "meanAbsRGB": 19.16,
-      "contentShare": 0.2315,
-      "contentExact": 0.0,
-      "contentMeanAbsRGB": 74.68,
-      "normalized": 0.7071
+      "exactPixel": 0.6948,
+      "meanAbsRGB": 11.11,
+      "contentShare": 0.2463,
+      "contentExact": 0.1337,
+      "contentMeanAbsRGB": 43.63,
+      "normalized": 0.8289
     },
     {
       "board": "PR-06",
       "viewport": "-m390",
-      "exactPixel": 0.3001,
-      "meanAbsRGB": 24.6,
-      "contentShare": 0.3618,
-      "contentExact": 0.0171,
-      "contentMeanAbsRGB": 60.65,
-      "normalized": 0.7622
+      "exactPixel": 0.5449,
+      "meanAbsRGB": 13.78,
+      "contentShare": 0.3501,
+      "contentExact": 0.113,
+      "contentMeanAbsRGB": 37.24,
+      "normalized": 0.854
     },
     {
       "board": "PR-07",
       "viewport": "-m390",
-      "exactPixel": 0.4855,
-      "meanAbsRGB": 19.36,
-      "contentShare": 0.2724,
-      "contentExact": 0.0215,
-      "contentMeanAbsRGB": 64.19,
-      "normalized": 0.7483
+      "exactPixel": 0.6908,
+      "meanAbsRGB": 10.25,
+      "contentShare": 0.2532,
+      "contentExact": 0.1394,
+      "contentMeanAbsRGB": 38.99,
+      "normalized": 0.8471
     },
     {
       "board": "PR-07D",
       "viewport": "-m390",
-      "exactPixel": 0.2654,
-      "meanAbsRGB": 19.83,
-      "contentShare": 0.2782,
-      "contentExact": 0.021,
-      "contentMeanAbsRGB": 60.99,
-      "normalized": 0.7608
+      "exactPixel": 0.644,
+      "meanAbsRGB": 15.31,
+      "contentShare": 0.257,
+      "contentExact": 0.0335,
+      "contentMeanAbsRGB": 57.84,
+      "normalized": 0.7732
     },
     {
       "board": "PR-08",
       "viewport": "-m390",
-      "exactPixel": 0.3195,
-      "meanAbsRGB": 18.65,
-      "contentShare": 0.3451,
-      "contentExact": 0.017,
-      "contentMeanAbsRGB": 46.37,
-      "normalized": 0.8182
+      "exactPixel": 0.5137,
+      "meanAbsRGB": 18.4,
+      "contentShare": 0.3543,
+      "contentExact": 0.0312,
+      "contentMeanAbsRGB": 49.69,
+      "normalized": 0.8051
     },
     {
       "board": "PR-09",
       "viewport": "-m390",
-      "exactPixel": 0.2327,
-      "meanAbsRGB": 19.85,
-      "contentShare": 0.2964,
-      "contentExact": 0.0197,
-      "contentMeanAbsRGB": 53.81,
-      "normalized": 0.789
+      "exactPixel": 0.6488,
+      "meanAbsRGB": 14.07,
+      "contentShare": 0.248,
+      "contentExact": 0.0264,
+      "contentMeanAbsRGB": 55.13,
+      "normalized": 0.7838
     },
     {
       "board": "PR-10",
       "viewport": "-m390",
-      "exactPixel": 0.2196,
-      "meanAbsRGB": 18.79,
-      "contentShare": 0.2335,
-      "contentExact": 0.0251,
-      "contentMeanAbsRGB": 70.72,
-      "normalized": 0.7227
+      "exactPixel": 0.7114,
+      "meanAbsRGB": 11.99,
+      "contentShare": 0.2324,
+      "contentExact": 0.1318,
+      "contentMeanAbsRGB": 49.9,
+      "normalized": 0.8043
     }
   ]
 }

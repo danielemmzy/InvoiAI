@@ -537,7 +537,7 @@ export function GoodsReceiptForm({
           </button>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-x-[16px] gap-y-[12px]">
+      <div className="sp-form-grid">
         <BoardField label="Purchase order">
           <div className={`${BOARD_INPUT} flex items-center bg-[#F4F7FC] text-[#142643] tabular-nums truncate`}>{order.po_number} • {vendorName}</div>
         </BoardField>

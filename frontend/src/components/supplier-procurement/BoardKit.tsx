@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Button, ButtonLink, PageHeader, SummaryCard } from "@/components/v3";
+import { MobileActionBar } from "@/components/stitch/MobileChrome";
 import "./procurement-boards.css";
 
 /**
@@ -34,14 +35,22 @@ export function BoardPage({
   subtitle,
   action,
   footer,
+  mobileAction,
   children,
 }: {
   title: string;
   subtitle?: string;
   /** Top-right control rendered on the heading row (e.g. `Add supplier`). */
   action?: ReactNode;
-  /** Action bar pinned to the bottom of the frame. */
+  /** Action bar pinned to the bottom of the frame (desktop reference frame). */
   footer?: ReactNode;
+  /**
+   * The approved mobile panels carry the shell's own fixed action bar — the
+   * page's primary action plus the `More` disclosure — instead of the desktop
+   * bar. It is the shared shell component (`v3m-actionwrap`), never a family
+   * copy, so the mobile chrome keeps one geometry everywhere.
+   */
+  mobileAction?: { label: string; href?: string; onClick?: () => void };
   children: ReactNode;
 }) {
   return (
@@ -51,6 +60,7 @@ export function BoardPage({
         <div className="sp-board-body">{children}</div>
       </main>
       {footer}
+      {mobileAction ? <MobileActionBar primary={mobileAction} /> : null}
     </div>
   );
 }
@@ -77,12 +87,7 @@ export function BoardSummaryCard({
   const badged = TONE[tone];
   return (
     <div className={figure ? `sp-card--figure sp-card--figure--${badged}` : undefined}>
-      <SummaryCard
-        label={title}
-        value={value}
-        tone={badged}
-        icon={<span className="sk-i sk-i-18">{icon}</span>}
-      />
+      <SummaryCard label={title} value={value} tone={badged} icon={icon} />
     </div>
   );
 }

@@ -248,6 +248,7 @@ export function PurchaseOrderHubPage() {
           <BoardLinkAction onClick={exportCsv}>Export</BoardLinkAction>
         </BoardActionBar>
       }
+      mobileAction={{ label: "New purchase order", href: "/dashboard/purchase-orders/new" }}
     >
       {notice && (
         <div role="status" className="sp-inline-notice">

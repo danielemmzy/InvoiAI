@@ -8,7 +8,8 @@ import "@/styles/v3-components.css";
 import "@/styles/v3-shell.css";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
-import { MobileBottomNav, MobileHeader, MobileNavDrawer } from "./MobileChrome";
+import { MobileBottomNav, MobileHeader, MobileBreadcrumbBand, MobileNavDrawer } from "./MobileChrome";
+import { breadcrumbTrail } from "./breadcrumbs";
 
 /**
  * Canonical InvoiAI customer dashboard shell.
@@ -22,8 +23,11 @@ import { MobileBottomNav, MobileHeader, MobileNavDrawer } from "./MobileChrome";
  *
  * Canonical V3 geometry (measured from the approved Premium V3 Screen Review
  * boards at the 1440×900 reference viewport): 248px rail, 68px header, 32px
- * content gutter, 60px mobile app bar and 64px bottom nav below 1024px.
- * Every value comes from `src/styles/v3-tokens.css`.
+ * content gutter. Below 1024px the shell swaps to the approved MOBILE chrome:
+ * 62px header (wordmark · company dropdown · team tile), a separate 47px
+ * breadcrumb band, the 64px five-destination bottom navigation and the page's
+ * fixed contextual action bar. Every value comes from
+ * `src/styles/v3-tokens.css`.
  */
 export function StitchShell({
   children,
@@ -80,6 +84,11 @@ export function StitchShell({
           workspaceName={wsName}
           workspaceEntity={wsEntity}
           erpLabel={erpLabel}
+          onOpenDrawer={() => setDrawerOpen(true)}
+          onOpenCompany={onSwitchWorkspace ?? (() => setDrawerOpen(true))}
+        />
+        <MobileBreadcrumbBand
+          crumbs={breadcrumbTrail(pathname, workspaceType).map((crumb) => crumb.label)}
           onOpenDrawer={() => setDrawerOpen(true)}
         />
 

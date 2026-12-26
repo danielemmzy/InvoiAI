@@ -123,6 +123,10 @@ export function SupplierCreatePage() {
     <BoardPage
       title="Create supplier"
       subtitle="Complete the details, then review your changes."
+      mobileAction={{
+        label: create.isPending ? "Creating…" : "Create supplier",
+        onClick: () => (document.getElementById("supplier-create-form") as HTMLFormElement | null)?.requestSubmit(),
+      }}
       footer={
         <BoardActionBar>
           <BoardSecondaryAction onClick={() => router.push("/dashboard/vendors")} disabled={create.isPending}>Cancel</BoardSecondaryAction>
@@ -291,6 +295,10 @@ export function SupplierEditPage({ vendorId }: { vendorId: string }) {
     <BoardPage
       title="Edit supplier / status"
       subtitle="Complete the details, then review your changes."
+      mobileAction={{
+        label: update.isPending ? "Saving…" : "Save changes",
+        onClick: () => (document.getElementById("supplier-edit-form") as HTMLFormElement | null)?.requestSubmit(),
+      }}
       footer={
         <BoardActionBar>
           <BoardSecondaryAction onClick={() => router.push(`/dashboard/vendors/${encodeURIComponent(vendorId)}`)} disabled={busy}>Cancel</BoardSecondaryAction>

@@ -182,6 +182,7 @@ export function SupplierDirectoryPage() {
         </BoardPrimaryAction>
       }
       footer={exportBar}
+      mobileAction={{ label: "Add supplier", href: "/dashboard/vendors/new" }}
     >
       {exportError && (
         <div role="alert" className="sp-inline-alert">

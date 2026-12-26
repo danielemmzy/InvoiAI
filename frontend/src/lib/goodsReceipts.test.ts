@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  acceptedUnits,
   activeReceipts,
   assessCreatedReceipt,
   classifyReceiptSubmissionError,
@@ -465,4 +466,41 @@ test("a receipt with no currency cannot be attributed to any total", () => {
   assert.equal(summary.unknownCurrency, 1);
   assert.equal(summary.mixedCurrencies, false);
   assert.equal(summariseReceiptValues(null).count, 0);
+});
+
+test("accepted units come from the receipt lines and never from ordered quantity", () => {
+  const ok = acceptedUnits({ ...receipt(), lines: [{ id: "a", quantity_received: 10, quantity_accepted: 8 }] });
+  assert.equal(ok, 8);
+  // no accepted figure: received - rejected is the split the receipt itself states
+  const derived = acceptedUnits({ ...receipt(), lines: [{ id: "a", quantity_received: 10, quantity_rejected: 3 }] });
+  assert.equal(derived, 7);
+});
+
+test("a receipt whose accepted split cannot be read is unknown, never zero", () => {
+  assert.equal(acceptedUnits({ ...receipt(), lines: [] }), null);
+  assert.equal(acceptedUnits({ ...receipt(), lines: [{ id: "a", quantity_received: "not a number" }] }), null);
+  assert.equal(acceptedUnits({ ...receipt(), lines: [{ id: "a", quantity_received: 4, quantity_accepted: -1 }] }), null);
+});
+
+test("lines in different units of measure are never added into one total", () => {
+  const mixed = acceptedUnits({
+    ...receipt(),
+    lines: [
+      { id: "a", quantity_received: 4, quantity_accepted: 4, unit_of_measure: "kg" },
+      { id: "b", quantity_received: 2, quantity_accepted: 2, unit_of_measure: "pcs" },
+    ],
+  });
+  assert.equal(mixed, null);
+  const same = acceptedUnits({
+    ...receipt(),
+    lines: [
+      { id: "a", quantity_received: 4, quantity_accepted: 4, unit_of_measure: "pcs" },
+      { id: "b", quantity_received: 2, quantity_accepted: 2, unit_of_measure: "PCS" },
+    ],
+  });
+  assert.equal(same, 6);
+});
+
+test("a voided receipt has no accepted units", () => {
+  assert.equal(acceptedUnits({ ...receipt({ status: "voided" }), lines: [{ id: "a", quantity_received: 4, quantity_accepted: 4 }] }), null);
 });

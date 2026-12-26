@@ -101,7 +101,7 @@ async function mockApi(page: Page, options: { workspaces?: unknown[] } = {}) {
 /** The canonical shell signature, asserted identically on every route. */
 async function expectCanonicalShell(page: Page) {
   await expect(page.locator('aside[aria-label="Primary navigation"]')).toHaveCount(1);
-  await expect(page.locator("header.sk-topbar")).toHaveCount(1);
+  await expect(page.locator("header.v3-topbar")).toHaveCount(1);
   await expect(page.locator('nav[aria-label="Mobile navigation"]')).toHaveCount(1);
   await expect(page.locator(".sk-content.dash-body")).toHaveCount(1);
 
@@ -114,7 +114,7 @@ async function expectCanonicalShell(page: Page) {
   await expect(page.locator(".sk-rail").first()).toContainText("InvoiAI");
 
   // Exactly one search field and one account menu in the chrome.
-  await expect(page.locator('header.sk-topbar input[type="search"]')).toHaveCount(1);
+  await expect(page.locator('header.v3-topbar input[type="search"]')).toHaveCount(1);
 }
 
 const ROUTES: { route: string; active: string }[] = [
@@ -148,7 +148,7 @@ for (const { route, active } of ROUTES) {
 
     // Active destination styling is a real token-backed state, not colour alone:
     // the link is also the accessible current page.
-    await expect(current).toHaveClass(/sk-nav-item--active/);
+    await expect(current).toHaveClass(/v3-nav-(child|row)--active/);
   });
 }
 
@@ -222,14 +222,14 @@ test("mobile chrome is the same shell: header, drawer and bottom navigation", as
   await page.goto("/dashboard/vendors/v-1");
   await expectCanonicalShell(page);
 
-  await expect(page.locator(".sk-mobile-bar")).toBeVisible();
-  await expect(page.locator(".sk-bottom-nav")).toBeVisible();
+  await expect(page.locator(".v3m-header")).toBeVisible();
+  await expect(page.locator(".v3m-bottomnav")).toBeVisible();
   await expect(page.locator("aside.sk-rail")).toBeHidden();
 
   // Five canonical destinations; the current one is marked, and a destination
   // outside that set (Suppliers) simply leaves none marked rather than
   // inventing a sixth item.
-  await expect(page.locator(".sk-bottom-nav a")).toHaveCount(5);
+  await expect(page.locator(".v3m-bottomnav .v3m-navitem")).toHaveCount(5);
   await expect(page.locator('nav[aria-label="Mobile navigation"] a[aria-current="page"]')).toHaveCount(0);
   await page.goto("/dashboard/ap");
   await expect(page.locator('nav[aria-label="Mobile navigation"] a[aria-current="page"]')).toHaveCount(1);

@@ -22,6 +22,10 @@ export function PurchaseOrderCreatePage() {
     <BoardPage
       title="Create or edit purchase order"
       subtitle="Complete the details, then review your changes."
+      mobileAction={{
+        label: "Save purchase order",
+        onClick: () => (document.getElementById("po-create-form") as HTMLFormElement | null)?.requestSubmit(),
+      }}
       footer={
         <BoardActionBar>
           <BoardSecondaryAction onClick={() => router.push("/dashboard/purchase-orders")}>Cancel</BoardSecondaryAction>

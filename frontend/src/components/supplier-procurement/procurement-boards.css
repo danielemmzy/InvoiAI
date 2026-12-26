@@ -162,32 +162,54 @@
   min-width: 0;
 }
 
-/* Two-column record grid: 556.8px columns, 14px gutter. */
+/* Two-column record grid: 556.8px columns, 14px gutter.
+   A detail board (PR-03 / PR-07D / PR-10) has no filter row above its cards:
+   the panel puts the first card band on y 179, 8px under the page head — so
+   the 8px rhythm only applies where a filter row precedes the grid. */
 .sp-board .sp-card-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  margin-top: 2px;
+}
+.sp-board .sp-filter-row + .sp-card-grid {
   margin-top: 8px;
 }
 
 
-/* Form grid: 555.8px columns, 16px gutter, 82px row pitch. */
+/* Form grid: 555.8px columns, 16px gutter, 82px row pitch
+   (label 20 + 2 gap + 46 control = 68, then a 14px row gap). */
 .sp-board .sp-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--v3-space-4);
-  row-gap: var(--v3-space-3);
+  row-gap: 14px;
 }
 
-/* Panel controls are 46px tall (canonical default is 40px). */
-.sp-board .v3-input,
-.sp-board .v3-select,
-.sp-board .v3-textarea {
+/* Panel controls are 46px tall (canonical default is 40px).
+   The legacy `.dash-body input` reset in globals.css is more specific than
+   `.sp-board .v3-input`, so the height is re-asserted here at a higher
+   specificity: without this the panel's 46px control renders 42px. */
+.sp-board .sp-board-body .v3-field input.v3-input,
+.sp-board .sp-board-body .v3-field select.v3-select,
+.sp-board .sp-board-body .v3-field select.v3-input,
+.sp-board .sp-board-body .v3-field textarea.v3-textarea,
+.sp-board .sp-board-body .v3-field .v3-input {
   min-height: 46px;
   background: var(--v3-bg-surface);
   border-color: var(--v3-border-strong);
   font-size: var(--v3-fs-card-title);
   color: var(--v3-fg-strong);
+}
+/* The receipt editor's read-only identity fields are `div` boxes carrying the
+   same control class, so they need the same 46px height. */
+.sp-board .sp-board-body .v3-field div.v3-input {
+  display: flex;
+  align-items: center;
+}
+.sp-board .sp-board-body .sp-filter-row input.v3-input,
+.sp-board .sp-board-body .sp-filter-row select.v3-select {
+  min-height: 40px;
 }
 .sp-board .v3-select {
   appearance: none;
@@ -344,13 +366,46 @@
 }
 
 @media (max-width: 1023px) {
+  /* `minmax(0,1fr)`: a plain `1fr` keeps the auto min-content of a nowrap
+     figure, so the single column grew to 451px inside a 358px body. */
   .sp-board .sp-card-grid,
   .sp-board .sp-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp-board .v3-page-title {
     font-size: 24px;
     line-height: 30px;
+  }
+  /* The approved mobile panel puts the h1 ink on y 127: the shell's own 16px
+     mobile gutter, not the 28px desktop inset this family measured. */
+  .sp-board .sp-board-canvas {
+    padding-top: 16px;
+    padding-bottom: calc(
+      var(--v3-m-nav-h) + var(--v3-m-action-h) + 16px + env(safe-area-inset-bottom, 0px)
+    );
+    gap: 0;
+  }
+  /* The approved mobile subtitle is 14/16 (measured 297px on PR-02 where the
+     desktop 16/24 renders 343px): the record subtitles would otherwise wrap and
+     push the card band off its measured y 194. */
+  .sp-board .v3-page-sub {
+    font-size: 13px;
+    line-height: 16px;
+  }
+  /* Panel: subtitle ink ends 181 → first field label 194 (13px). */
+  .sp-board .sp-board-body {
+    padding-top: 14px;
+  }
+  /* The approved mobile panel puts the page's primary action in the shell's
+     fixed action bar, never in the heading row: the heading action is desktop
+     only (its mobile twin is `mobileAction`). */
+  .sp-board .v3-page-actions {
+    display: none;
+  }
+  /* The approved mobile chrome owns the action bar (fixed, above the bottom
+     navigation); the desktop sticky bar is not part of that composition. */
+  .sp-board .sp-action-bar {
+    display: none;
   }
   .sp-board .sp-action-bar-inner {
     height: 64px;
@@ -558,12 +613,26 @@
     column-gap: 12px;
     row-gap: 12px;
   }
-  .sp-board .sp-card-grid {
+  /* Register-family figure pair (PR-01 / PR-06 / PR-08) stays 2-up at 390;
+     the detail boards' record cards are full-width single column. */
+  .sp-board .sp-card-grid:has(.sp-card--figure) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
+  .sp-board .sp-card-grid {
+    gap: 14px;
+  }
   .sp-board .sp-card--figure .v3-summary-card {
     min-height: 96px;
+  }
+  /* Panel measures the card label at 97px wide inside a 172px card: 13px, not
+     the 15px desktop size, which overflowed the half-width card by 7px. The
+     title is absolutely positioned from the icon tile, so it needs an explicit
+     ceiling or it grows past the card edge. */
+  .sp-board .sp-card--figure .v3-summary-card-title {
+    font-size: 13px;
+    line-height: 16px;
+    max-width: calc(100% - 76px);
   }
   /* the figure must not overflow a half-width card: a 22/28 figure keeps
      "40 units (not cross-item total)" inside the panel card at 320 */
@@ -571,6 +640,8 @@
     font-size: 22px;
     line-height: 28px;
     overflow-wrap: anywhere;
+    /* the canonical figure is nowrap; the panel's half-width card wraps it */
+    white-space: normal;
   }
   /* a field's control may never widen its grid column past the viewport */
   .sp-board .v3-field,
@@ -654,7 +725,7 @@
    figure, so the pair stacks; the approved 390 frame keeps two columns. */
 @media (max-width: 380px) {
   .sp-board .sp-card-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

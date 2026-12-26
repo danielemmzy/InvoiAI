@@ -4,6 +4,7 @@ import Link from "next/link";
 import GlobalSearch from "./GlobalSearch";
 import ProfileMenu from "./ProfileMenu";
 import { NavBreadcrumbs } from "./Breadcrumbs";
+import { V3Icon } from "@/components/v3/icons";
 
 /**
  * Canonical V3 header — one header for every authenticated screen.
@@ -40,10 +41,10 @@ export function TopBar({
             className="v3-hdr-btn"
             aria-label="Exceptions needing attention"
           >
-            <span aria-hidden="true" className="sk-i sk-i-18">warning</span>
+            <V3Icon name="alerts" size="lg" />
           </Link>
           <Link href="/dashboard/settings/organization-access" className="v3-hdr-btn v3-hdr-btn--mint" aria-label="Team & access">
-            <span aria-hidden="true" className="sk-i sk-i-18">groups</span>
+            <V3Icon name="team" size="lg" />
           </Link>
           <div style={{ position: "relative" }}>
             <button
@@ -56,7 +57,7 @@ export function TopBar({
             >
               <span>My account</span>
               <span className="v3-account-caret" aria-hidden="true">
-                <span className="sk-i sk-i-16">expand_more</span>
+                <V3Icon name="chevron-down" size="sm" />
               </span>
             </button>
             {userMenuOpen ? <ProfileMenu userName={userName} userRole={userRole} onClose={onToggleProfile} /> : null}

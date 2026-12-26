@@ -17,6 +17,9 @@
  * Both are reported as proposed upstream extensions in
  * `docs/engineering/BATCH_U_SHELL_MIGRATION_REGISTER.md`.
  */
+import { ICON_NAME_SET } from "../v3/iconNames.ts";
+import type { V3IconName } from "../v3/iconNames.ts";
+
 export type NavItem = { label: string; href: string; icon: string; count?: number; tone?: "error" | "warning" };
 /**
  * A canonical navigation group.
@@ -52,48 +55,48 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     heading: "Accounts Payable",
-    icon: "description",
+    icon: "document",
     items: [
-      { label: "Work Queue", href: "/dashboard/work-queue", icon: "assignment_late" },
-      { label: "Documents", href: "/dashboard/history", icon: "folder_open" },
-      { label: "Payments", href: "/dashboard/ap/payments", icon: "payments" },
+      { label: "Work Queue", href: "/dashboard/work-queue", icon: "document" },
+      { label: "Documents", href: "/dashboard/history", icon: "document" },
+      { label: "Payments", href: "/dashboard/ap/payments", icon: "wallet" },
     ],
   },
   {
     heading: "Procurement",
-    icon: "inventory_2",
+    icon: "cube",
     items: [
-      { label: "Suppliers", href: "/dashboard/vendors", icon: "domain" },
-      { label: "Purchase orders", href: "/dashboard/purchase-orders", icon: "shopping_bag" },
-      { label: "Goods receipts", href: "/dashboard/purchase-orders?view=receipts", icon: "local_shipping" },
+      { label: "Suppliers", href: "/dashboard/vendors", icon: "company" },
+      { label: "Purchase orders", href: "/dashboard/purchase-orders", icon: "cube" },
+      { label: "Goods receipts", href: "/dashboard/purchase-orders?view=receipts", icon: "cube" },
     ],
   },
   {
     heading: "Reconciliation",
-    icon: "swap_horiz",
+    icon: "recon",
     items: [
-      { label: "Overview", href: "/dashboard/ap/reconciliation", icon: "hub" },
-      { label: "Advances", href: "/dashboard/ap/reconciliation/cases?workflow=supplier_advances", icon: "south_west" },
-      { label: "Credits & refunds", href: "/dashboard/ap/reconciliation/cases?workflow=credits_and_refunds", icon: "redeem" },
-      { label: "Delivery vs invoice", href: "/dashboard/ap/reconciliation/cases?workflow=delivery_vs_invoice", icon: "local_shipping" },
-      { label: "Statements & close", href: "/dashboard/ap/reconciliation/statements", icon: "fact_check" },
+      { label: "Overview", href: "/dashboard/ap/reconciliation", icon: "recon" },
+      { label: "Advances", href: "/dashboard/ap/reconciliation/cases?workflow=supplier_advances", icon: "recon" },
+      { label: "Credits & refunds", href: "/dashboard/ap/reconciliation/cases?workflow=credits_and_refunds", icon: "recon" },
+      { label: "Delivery vs invoice", href: "/dashboard/ap/reconciliation/cases?workflow=delivery_vs_invoice", icon: "recon" },
+      { label: "Statements & close", href: "/dashboard/ap/reconciliation/statements", icon: "recon" },
     ],
   },
   {
     heading: "Reports",
-    icon: "bar_chart",
-    items: [{ label: "Reports", href: "/dashboard/insights", icon: "bar_chart" }],
+    icon: "chart",
+    items: [{ label: "Reports", href: "/dashboard/insights", icon: "chart" }],
   },
   {
     heading: "Settings",
     icon: "settings",
     items: [
-      { label: "Company", href: "/dashboard/settings/organization", icon: "business" },
-      { label: "Team & access", href: "/dashboard/settings/organization-access", icon: "group" },
-      { label: "Accounting", href: "/dashboard/settings/accounting", icon: "account_balance" },
-      { label: "Integrations", href: "/dashboard/settings/intake", icon: "sync_alt" },
-      { label: "Billing", href: "/dashboard/billing", icon: "credit_card" },
-      { label: "My account", href: "/dashboard/settings", icon: "person" },
+      { label: "Company", href: "/dashboard/settings/organization", icon: "company" },
+      { label: "Team & access", href: "/dashboard/settings/organization-access", icon: "team" },
+      { label: "Accounting", href: "/dashboard/settings/accounting", icon: "wallet" },
+      { label: "Integrations", href: "/dashboard/settings/intake", icon: "recon" },
+      { label: "Billing", href: "/dashboard/billing", icon: "wallet" },
+      { label: "My account", href: "/dashboard/settings", icon: "team" },
     ],
   },
 ];
@@ -136,13 +139,13 @@ export const PERSONAL_NAV_GROUPS: NavGroup[] = [
  * surface until the SRI release replaces it. More carries no route: it opens
  * the full navigation drawer instead.
  */
-export const MOBILE_NAV_MORE: NavItem = { label: "More", href: "", icon: "menu" };
+export const MOBILE_NAV_MORE: NavItem = { label: "More", href: "", icon: "ellipsis" };
 
 export const MOBILE_NAV: NavItem[] = [
   { label: "Home", href: "/dashboard", icon: "home" },
-  { label: "AP", href: "/dashboard/work-queue", icon: "receipt_long" },
-  { label: "Procure", href: "/dashboard/purchase-orders", icon: "shopping_bag" },
-  { label: "Recon", href: "/dashboard/ap/reconciliation", icon: "hub" },
+  { label: "AP", href: "/dashboard/work-queue", icon: "document" },
+  { label: "Procure", href: "/dashboard/purchase-orders", icon: "cube" },
+  { label: "Recon", href: "/dashboard/ap/reconciliation", icon: "recon" },
   MOBILE_NAV_MORE,
 ];
 
@@ -228,3 +231,38 @@ export const initialsOf = (name: string) =>
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase())
     .join("");
+
+/* ─────────────────────────────────────────────────────────────────────────
+   CANONICAL ICON REGISTRY BRIDGE
+   `NavItem.icon` is a registry name (`src/components/v3/icons.tsx`). Every
+   value in this file is already a registry name; `navIcon()` is the one place
+   that turns an unknown/legacy value into a registry glyph, so no surface can
+   fall back to a Material Symbols ligature or an arbitrary substitute.
+   ───────────────────────────────────────────────────────────────────────── */
+const NAV_ICON_ALIAS: Record<string, string> = {
+  dashboard: "chart",
+  south_west: "recon",
+  north_east: "recon",
+  savings: "wallet",
+  calendar_month: "calendar",
+  flag: "check",
+  account_balance_wallet: "wallet",
+  credit_card: "wallet",
+  receipt_long: "document",
+  shopping_bag: "cube",
+  hub: "recon",
+  person: "team",
+  group: "team",
+  business: "company",
+  bar_chart: "chart",
+  swap_horiz: "recon",
+  menu: "ellipsis",
+};
+
+export function navIcon(name?: string): V3IconName {
+  if (!name) return "document";
+  if (ICON_NAME_SET.has(name)) return name as V3IconName;
+  const alias = NAV_ICON_ALIAS[name];
+  if (alias && ICON_NAME_SET.has(alias)) return alias as V3IconName;
+  return "document";
+}

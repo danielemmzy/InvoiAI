@@ -3,52 +3,119 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
-import { navGroupsFor, mobileNavFor, activeHref } from "./nav";
+import { navGroupsFor, mobileNavFor, activeHref, navIcon } from "./nav";
+import { V3Icon } from "@/components/v3/icons";
 
-/** Mobile application header: menu, brand, workspace pill, ERP status. */
+/**
+ * INVOIAI V3 — SHARED MOBILE SHELL (measured from the approved 390 panels)
+ *
+ * The mobile chrome is its own composition, not a compressed desktop layout.
+ * Every part of it is transcribed from the MOBILE reference panels of HOME-01,
+ * AP-01 and SET-05 in the approved Premium V3 Screen Review:
+ *
+ *   header          62px  — InvoiAI text wordmark · company dropdown · team tile
+ *   breadcrumb band 47px  — "Module / Destination" + chevron, its own band
+ *   bottom nav      54px  — Home · AP · Procure · Recon · More
+ *   action bar      64px  — page primary action + More (fixed, above the nav)
+ *
+ * There is no hamburger and no "IA" square: the approved mobile header carries
+ * the wordmark, the company switcher and the team tile, and nothing else.
+ */
+
+/**
+ * The mobile company pill carries the short company name: the first word of the
+ * workspace name, exactly as the approved 390px panels show (`Cedarline`).
+ * The full legal name stays on the desktop rail card and in the drawer.
+ */
+function shortCompany(name: string): string {
+  const trimmed = (name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const first = trimmed.split(/\s+/)[0];
+  return first || trimmed || name || "Company";
+}
+
+/**
+ * Mobile application header.
+ *
+ * Order, left to right, exactly as the approved panel: the InvoiAI wordmark,
+ * the prominent company dropdown, the team icon tile.
+ */
 export function MobileHeader({
   workspaceName,
-  workspaceEntity,
-  erpLabel,
   onOpenDrawer,
+  onOpenCompany,
 }: {
   workspaceName: string;
+  /** Kept for call-site compatibility with the previous shell signature. */
   workspaceEntity?: string;
   erpLabel?: string;
   onOpenDrawer: () => void;
+  /** Company dropdown: opens the workspace/company switcher. */
+  onOpenCompany?: () => void;
 }) {
+  const company = shortCompany(workspaceName);
   return (
-    <div className="sk-mobile-bar">
-      <div className="sk-mobile-bar-inner">
-        <div className="sk-mobile-brand">
-          <button type="button" className="sk-icon-btn" aria-label="Open navigation" onClick={onOpenDrawer}>
-            <span aria-hidden="true" className="sk-i sk-i-18">menu</span>
-          </button>
-          <span className="sk-mobile-mark">IA</span>
-          <div className="sk-mobile-brand-text">
-            <div className="sk-mobile-title">InvoiAI</div>
-            <div className="sk-mobile-pill">
-              {workspaceName} · {workspaceEntity ?? "AP entity"}
-            </div>
-          </div>
-        </div>
-        <div className="sk-mobile-actions">
-          {erpLabel ? (
-            <span className="sk-mobile-erp">
-              <span className="sk-mobile-erp-dot" />
-              {erpLabel}
-            </span>
-          ) : null}
-        </div>
-      </div>
+    <div className="v3m-header">
+      <Link href="/dashboard" className="v3m-wordmark">
+        InvoiAI
+      </Link>
+
+      <button
+        type="button"
+        className="v3m-company"
+        onClick={onOpenCompany ?? onOpenDrawer}
+        aria-haspopup="dialog"
+        aria-label={`Current company: ${company}. Change company`}
+      >
+        <span className="v3m-company-name">{company}</span>
+        <span className="v3m-company-caret" aria-hidden="true">
+          <V3Icon name="chevron-down" size="md" />
+        </span>
+      </button>
+
+      <Link
+        href="/dashboard/settings/organization-access"
+        className="v3m-team-tile"
+        aria-label="Team and access"
+      >
+        <V3Icon name="team" size="xl" />
+      </Link>
     </div>
   );
 }
 
 /**
+ * The separate breadcrumb band under the header.
+ *
+ * The approved mobile panel gives the breadcrumb its own full-width band with
+ * a bottom rule and a disclosure chevron at the right edge — it is not a line
+ * of text crammed into the header.
+ */
+export function MobileBreadcrumbBand({
+  crumbs,
+  onOpenDrawer,
+}: {
+  /** e.g. ["Overview", "Overview"] or ["Accounts Payable", "Work Queue"]. */
+  crumbs: string[];
+  onOpenDrawer: () => void;
+}) {
+  return (
+    <button type="button" className="v3m-crumbbar" onClick={onOpenDrawer} aria-label="Open navigation">
+      <span className="v3m-crumbbar-text">{crumbs.join(" / ")}</span>
+      <span className="v3m-crumbbar-caret" aria-hidden="true">
+        <V3Icon name="chevron-down" size="md" />
+      </span>
+    </button>
+  );
+}
+
+/**
  * Mobile bottom navigation (approved V3 concept): Home, AP, Procure, Recon,
- * More in stable order. The active item expands into a soft cobalt pill; More
- * is a non-navigating action that opens the full navigation drawer.
+ * More in stable order.
+ *
+ * The active destination expands into a wide cobalt pill carrying its inset
+ * icon tile and its label side by side; idle destinations keep the inset tile
+ * above the label. Idle glyph tiles are tinted, the active one is inverted —
+ * the geometry never changes, so a destination keeps one shape everywhere.
  */
 export function MobileBottomNav({
   pathname,
@@ -70,20 +137,23 @@ export function MobileBottomNav({
   const railCurrent = activeHref(navGroupsFor(workspaceType), pathname, search);
   const current = destinations.some((d) => d.href === railCurrent) ? railCurrent : null;
   return (
-    <nav className="sk-bottom-nav" aria-label="Mobile navigation">
+    <nav className="v3m-bottomnav" aria-label="Mobile navigation">
       {destinations.map((item) => {
         const active = current === item.href;
+        const glyph = navIcon(item.icon);
         if (item.href === "") {
           return (
             <button
               key={item.label}
               type="button"
-              className="sk-bottom-item"
+              className="v3m-navitem"
               aria-label={item.label}
               onClick={onMore}
             >
-              <span aria-hidden="true" className="sk-i sk-i-18">{item.icon}</span>
-              <span>{item.label}</span>
+              <span className="v3m-navtile" aria-hidden="true">
+                <V3Icon name={glyph} size="md" />
+              </span>
+              <span className="v3m-navlabel">{item.label}</span>
             </button>
           );
         }
@@ -91,15 +161,62 @@ export function MobileBottomNav({
           <Link
             key={item.href}
             href={item.href}
-            className={`sk-bottom-item${active ? " sk-bottom-item--active" : ""}`}
+            className={`v3m-navitem${active ? " v3m-navitem--active" : ""}`}
             aria-current={active ? "page" : undefined}
           >
-            <span aria-hidden="true" className="sk-i sk-i-18">{item.icon}</span>
-            <span>{item.label}</span>
+            <span className="v3m-navtile" aria-hidden="true">
+              <V3Icon name={glyph} size="md" />
+            </span>
+            <span className="v3m-navlabel">{item.label}</span>
           </Link>
         );
       })}
     </nav>
+  );
+}
+
+/**
+ * Fixed contextual action bar (approved mobile chrome).
+ *
+ * Sits directly above the bottom navigation: a scroll-affordance strip and one
+ * row with the page's primary action plus the More disclosure. The page owns
+ * the action; the shell owns the placement, height and safe-area inset.
+ */
+export function MobileActionBar({
+  primary,
+  secondary,
+}: {
+  primary?: { label: string; href?: string; onClick?: () => void };
+  /** The approved second control is always the `More` disclosure. */
+  secondary?: { label: string; href?: string; onClick?: () => void };
+}) {
+  if (!primary) return null;
+  const second: { label: string; href?: string; onClick?: () => void } =
+    secondary ?? { label: "More", href: "#v3-navigation" };
+  return (
+    <div className="v3m-actionwrap">
+      <div className="v3m-morebelow">More below · scroll content to see remaining sections</div>
+      <div className="v3m-actionbar">
+        {primary.href ? (
+          <Link href={primary.href} className="v3m-action-primary">
+            {primary.label}
+          </Link>
+        ) : (
+          <button type="button" className="v3m-action-primary" onClick={primary.onClick}>
+            {primary.label}
+          </button>
+        )}
+        {second.href ? (
+          <Link href={second.href} className="v3m-action-secondary">
+            {second.label}
+          </Link>
+        ) : (
+          <button type="button" className="v3m-action-secondary" onClick={second.onClick}>
+            {second.label}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -155,10 +272,10 @@ export function MobileNavDrawer({
   return (
     <>
       <div className="sk-scrim" onClick={onClose} />
-      <aside className="sk-drawer sk-nav-drawer" role="dialog" aria-modal="true" aria-label="Navigation">
+      <aside className="sk-drawer sk-nav-drawer" id="v3-navigation" role="dialog" aria-modal="true" aria-label="Navigation">
         <div className="sk-drawer-head">
           <div>
-            <div className="sk-title-md">InvoiAI</div>
+            <div className="v3m-drawer-wordmark">InvoiAI</div>
             <div className="sk-body-sm" style={{ color: "var(--sk-text-secondary)" }}>AP workspace</div>
           </div>
           <button type="button" ref={closeRef} className="sk-more" onClick={onClose} aria-label="Close navigation">
@@ -185,7 +302,7 @@ export function MobileNavDrawer({
                     onClick={onClose}
                   >
                     <span className="sk-nav-item-inner">
-                      <span aria-hidden="true" className="sk-i sk-i-18">{item.icon}</span>
+                      <V3Icon name={navIcon(item.icon)} size="md" />
                       <span>{item.label}</span>
                     </span>
                   </Link>

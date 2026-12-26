@@ -263,10 +263,12 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
 
   return (
     <div className="sp-root">
-      <div className="hidden md:block">{desktop}</div>
-      <div className="md:hidden">
-        <SupplierProfileMobile model={model} data={data} tab={tab === "invoices" ? "invoices" : "overview"} tabHref={tabHref} invoices={invoices} returnTo={returnTo} />
-      </div>
+      <div className={tab === "invoices" ? "hidden md:block" : undefined}>{desktop}</div>
+      {tab === "invoices" ? (
+        <div className="md:hidden">
+          <SupplierProfileMobile model={model} data={data} tab="invoices" tabHref={tabHref} invoices={invoices} returnTo={returnTo} />
+        </div>
+      ) : null}
 
       {menuOpen && (
         <div

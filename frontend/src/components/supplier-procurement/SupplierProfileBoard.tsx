@@ -72,6 +72,7 @@ export function SupplierProfileBoard({
     <BoardPage
       title="Supplier profile"
       subtitle="Review the record, related evidence and available actions."
+      mobileAction={{ label: "Edit supplier", onClick: model.onEdit }}
       footer={
         <BoardActionBar>
           <BoardLinkAction onClick={onOpenPurchaseOrders}>View purchase orders</BoardLinkAction>
@@ -90,15 +91,15 @@ export function SupplierProfileBoard({
           title={model.vendorName}
           value={`${statusLabel} • Supplier ID ${model.code} • own workspace`}
         />
-        <BoardSummaryCard icon="call" tone="blue" title="Supplier contact" value={contactLine} />
+        <BoardSummaryCard icon="team" tone="blue" title="Supplier contact" value={contactLine} />
         <BoardSummaryCard
           icon="receipt_long"
           tone="lilac"
           title="Open balance (statement)"
           value={`${balance} • as returned by the statement`}
         />
-        <BoardSummaryCard icon="savings" tone="amber" title="Available supplier credits" value={creditsLine} />
-        <BoardSummaryCard icon="history" tone="blue" title="Recent records" value={recordsLine} />
+        <BoardSummaryCard icon="wallet" tone="amber" title="Available supplier credits" value={creditsLine} />
+        <BoardSummaryCard icon="clock" tone="blue" title="Recent records" value={recordsLine} />
       </BoardCardGrid>
       {detail}
       <p className="mt-[18px] text-[13px] leading-[20px] text-[#546484] flex items-center gap-1.5">

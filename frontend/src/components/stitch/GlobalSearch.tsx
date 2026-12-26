@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { V3Icon } from "@/components/v3/icons";
 
 /**
  * One search field for every dashboard page. Submitting routes to the Work
@@ -26,7 +27,7 @@ export function GlobalSearch({ initialQuery = "" }: { initialQuery?: string }) {
       }}
     >
       <span className="v3-search-icon" aria-hidden="true">
-        <span className="sk-i sk-i-16">search</span>
+        <V3Icon name="search" size="sm" />
       </span>
       <input
         type="search"

@@ -41,6 +41,9 @@ const EXTRA_DESTINATIONS: Record<string, Crumb> = {
   "/dashboard/ap/payments/exceptions": { label: "Payment exceptions", href: "/dashboard/ap/payments/exceptions" },
   "/dashboard/settings/ap-rules": { label: "Approval rules", href: "/dashboard/settings/ap-rules" },
   "/dashboard/settings/organization/advanced": { label: "Advanced", href: "/dashboard/settings/organization/advanced" },
+  // Executable component reference for the canonical V3 library. Not a product
+  // destination: it is the design-system proof page every agent imports from.
+  "/dashboard/design": { label: "Component reference", href: "/dashboard/design" },
 };
 
 export function breadcrumbTrail(pathname: string, workspaceType?: string | null): Crumb[] {
@@ -56,11 +59,18 @@ export function breadcrumbTrail(pathname: string, workspaceType?: string | null)
 
   // 2. A rail destination: group heading → destination label.
   const groups = navGroupsFor(workspaceType);
-  const current = activeHref(groups, path);
+  // The Overview destination is the prefix of every dashboard route, so a
+  // deeper route that is not itself a destination would otherwise be shown as
+  // "Overview". Treat the bare Overview match as "no destination" and let the
+  // extra-destination table name the surface.
+  const matched = activeHref(groups, path);
+  const current = matched === "/dashboard" && path !== "/dashboard" ? null : matched;
   const owning = groups.find((group) => group.items.some((item) => item.href === current));
   const item = owning?.items.find((entry) => entry.href === current);
   if (owning && item) {
-    if (item.label === owning.heading) return [{ label: owning.heading, href: item.href }];
+    // The approved boards always show two levels — `Overview / Overview` on
+    // HOME-01, `Reports / Reports` on REP-01. A destination that is its own
+    // group repeats its name; it never collapses to one crumb.
     return [{ label: owning.heading }, { label: item.label, href: item.href }];
   }
 
