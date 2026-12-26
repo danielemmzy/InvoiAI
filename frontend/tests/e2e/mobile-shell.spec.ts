@@ -117,13 +117,13 @@ for (const route of ROUTES) {
 
     // The mobile composition, not the desktop one: header, drawer trigger and
     // bottom navigation are present, and the rail is out of the way.
-    await expect(page.locator(".sk-mobile-bar")).toBeVisible();
+    await expect(page.locator(".v3m-header")).toBeVisible();
     await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
-    await expect(page.locator(".sk-bottom-nav")).toBeVisible();
-    await expect(page.locator("aside.sk-rail")).toBeHidden();
+    await expect(page.locator(".v3m-bottomnav")).toBeVisible();
+    await expect(page.locator("aside.v3-rail")).toBeHidden();
 
     // One shell, no second chrome.
-    await expect(page.locator("header.sk-topbar")).toHaveCount(1);
+    await expect(page.locator("header.v3-topbar")).toHaveCount(1);
     await expect(page.locator(".dash-layout")).toHaveCount(0);
     await expect(page.locator(".sidebar")).toHaveCount(0);
 

@@ -101,9 +101,9 @@ async function mockApi(page: Page, options: { workspaces?: unknown[] } = {}) {
 /** The canonical shell signature, asserted identically on every route. */
 async function expectCanonicalShell(page: Page) {
   await expect(page.locator('aside[aria-label="Primary navigation"]')).toHaveCount(1);
-  await expect(page.locator("header.sk-topbar")).toHaveCount(1);
+  await expect(page.locator("header.v3-topbar")).toHaveCount(1);
   await expect(page.locator('nav[aria-label="Mobile navigation"]')).toHaveCount(1);
-  await expect(page.locator(".sk-content.dash-body")).toHaveCount(1);
+  await expect(page.locator(".v3-main")).toHaveCount(1);
 
   // The legacy shell must not render anywhere: no second navigation, header,
   // workspace control or mobile drawer.
@@ -111,10 +111,10 @@ async function expectCanonicalShell(page: Page) {
   await expect(page.locator(".sidebar")).toHaveCount(0);
   await expect(page.locator(".dash-topbar")).toHaveCount(0);
   await expect(page.locator(".dash-main")).toHaveCount(0);
-  await expect(page.locator(".sk-rail").first()).toContainText("InvoiAI");
+  await expect(page.locator(".v3-rail").first()).toContainText("InvoiAI");
 
   // Exactly one search field and one account menu in the chrome.
-  await expect(page.locator('header.sk-topbar input[type="search"]')).toHaveCount(1);
+  await expect(page.locator('header.v3-topbar input[type="search"]')).toHaveCount(1);
 }
 
 const ROUTES: { route: string; active: string }[] = [
@@ -124,14 +124,14 @@ const ROUTES: { route: string; active: string }[] = [
   { route: "/dashboard/approvals", active: "Work Queue" },
   { route: "/dashboard/vendors", active: "Suppliers" },
   { route: "/dashboard/vendors/v-1", active: "Suppliers" },
-  { route: "/dashboard/purchase-orders", active: "Purchase Orders" },
-  { route: "/dashboard/purchase-orders/po-1", active: "Purchase Orders" },
+  { route: "/dashboard/purchase-orders", active: "Purchase orders" },
+  { route: "/dashboard/purchase-orders/po-1", active: "Purchase orders" },
   { route: "/dashboard/upload", active: "Overview" },
   { route: "/dashboard/history", active: "Documents" },
-  { route: "/dashboard/insights", active: "AP insights" },
-  { route: "/dashboard/settings", active: "Settings hub" },
-  { route: "/dashboard/settings/organization-access", active: "Team" },
-  { route: "/dashboard/billing", active: "Billing & Usage" },
+  { route: "/dashboard/insights", active: "Reports" },
+  { route: "/dashboard/settings", active: "My account" },
+  { route: "/dashboard/settings/organization-access", active: "Team & access" },
+  { route: "/dashboard/billing", active: "Billing" },
 ];
 
 for (const { route, active } of ROUTES) {
@@ -147,7 +147,7 @@ for (const { route, active } of ROUTES) {
 
     // Active destination styling is a real token-backed state, not colour alone:
     // the link is also the accessible current page.
-    await expect(current).toHaveClass(/sk-nav-item--active/);
+    await expect(current).toHaveClass(/v3-nav-(child|row)--active/);
   });
 }
 
@@ -164,6 +164,14 @@ test("/integrations renders inside the one canonical shell without claiming a ra
   await expect(current).toHaveCount(0);
 });
 
+/** The V3 rail renders each module group as a disclosure; open them all before
+ *  clicking a child destination, the way a person opens the group first. */
+async function expandRailGroups(page: Page) {
+  await page
+    .locator('aside[aria-label="Primary navigation"] details')
+    .evaluateAll((nodes) => nodes.forEach((node) => ((node as HTMLDetailsElement).open = true)));
+}
+
 test("the shell does not remount across a cross-module journey", async ({ page }) => {
   await signIn(page);
   await mockApi(page);
@@ -175,13 +183,14 @@ test("the shell does not remount across a cross-module journey", async ({ page }
 
   const journey = [
     { link: "Suppliers", expectPath: "/dashboard/vendors" },
-    { link: "Purchase Orders", expectPath: "/dashboard/purchase-orders" },
+    { link: "Purchase orders", expectPath: "/dashboard/purchase-orders" },
     { link: "Documents", expectPath: "/dashboard/history" },
-    { link: "Billing & Usage", expectPath: "/dashboard/billing" },
+    { link: "Billing", expectPath: "/dashboard/billing" },
     { link: "Work Queue", expectPath: "/dashboard/work-queue" },
   ];
 
   for (const step of journey) {
+    await expandRailGroups(page);
     await page.locator('aside[aria-label="Primary navigation"]').getByRole("link", { name: step.link, exact: true }).click();
     await page.waitForURL(`**${step.expectPath}`, { timeout: 20_000 });
     await expectCanonicalShell(page);
@@ -234,14 +243,14 @@ test("mobile chrome is the same shell: header, drawer and bottom navigation", as
   await page.goto("/dashboard/vendors/v-1");
   await expectCanonicalShell(page);
 
-  await expect(page.locator(".sk-mobile-bar")).toBeVisible();
-  await expect(page.locator(".sk-bottom-nav")).toBeVisible();
-  await expect(page.locator("aside.sk-rail")).toBeHidden();
+  await expect(page.locator(".v3m-header")).toBeVisible();
+  await expect(page.locator(".v3m-bottomnav")).toBeVisible();
+  await expect(page.locator("aside.v3-rail")).toBeHidden();
 
   // Five canonical destinations; the current one is marked, and a destination
   // outside that set (Suppliers) simply leaves none marked rather than
   // inventing a sixth item.
-  await expect(page.locator(".sk-bottom-nav a")).toHaveCount(4);
+  await expect(page.locator(".v3m-bottomnav a")).toHaveCount(4);
   await expect(page.locator('nav[aria-label="Mobile navigation"] a[aria-current="page"]')).toHaveCount(0);
   await page.goto("/dashboard/ap");
   await expect(page.locator('nav[aria-label="Mobile navigation"] a[aria-current="page"]')).toHaveCount(1);
@@ -272,6 +281,7 @@ test("a personal workspace keeps the same shell with personal destinations", asy
   await expectCanonicalShell(page);
 
   const rail = page.locator('aside[aria-label="Primary navigation"]');
+  await expandRailGroups(page);
   await expect(rail.getByRole("link", { name: "Income", exact: true })).toBeVisible();
   await expect(rail.getByRole("link", { name: "Work Queue", exact: true })).toHaveCount(0);
   await expect(rail.locator('a[aria-current="page"]')).toContainText("Overview");

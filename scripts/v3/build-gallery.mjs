@@ -22,16 +22,30 @@ fs.mkdirSync(path.join(OUT, "comparisons"), { recursive: true });
 const copy = (from, to) => fs.copyFileSync(from, to);
 for (const s of capture.desktop) copy(s.screenshot, path.join(OUT, "screens", path.basename(s.screenshot)));
 for (const m of capture.mobile) copy(m.screenshot, path.join(OUT, "screens", path.basename(m.screenshot)));
-for (const s of capture.desktop) {
-  if (s.comparison?.diffImage && fs.existsSync(s.comparison.diffImage)) {
-    copy(s.comparison.diffImage, path.join(OUT, "comparisons", path.basename(s.comparison.diffImage)));
+for (const s of [...capture.desktop, ...capture.mobile]) {
+  for (const key of ["diffImage", "sideBySide"]) {
+    const file = s.comparison?.[key];
+    if (file && fs.existsSync(file)) copy(file, path.join(OUT, "comparisons", path.basename(file)));
   }
+}
+/** The exact approved reference panel each desktop frame was measured against. */
+fs.mkdirSync(path.join(OUT, "references"), { recursive: true });
+for (const s of capture.desktop) {
+  const ref = s.comparison?.referencePanel;
+  if (ref && fs.existsSync(ref)) copy(ref, path.join(OUT, "references", path.basename(ref)));
 }
 copy(path.join(SRC, "visual-board-register-98.json"), path.join(OUT, "visual-board-register-98.json"));
 copy(path.join(SRC, "visual-board-register-98.md"), path.join(OUT, "visual-board-register-98.md"));
 copy(path.join(SRC, "batch1-capture-report.json"), path.join(OUT, "batch1-capture-report.json"));
 
-const mobileNote = capture.mobile.map((m) => ({ route: m.route, viewport: m.viewport, overflow: m.overflow, file: path.basename(m.screenshot) }));
+const mobileNote = capture.mobile.map((m) => ({
+  board: m.board,
+  route: m.route,
+  viewport: m.viewport,
+  overflow: m.overflow,
+  file: path.basename(m.screenshot),
+  sideBySide: m.comparison?.sideBySide ? path.basename(m.comparison.sideBySide) : null,
+}));
 
 const manifest = {
   gallery: "InvoiAI V3 — Batch 1 foundation gallery (FreePi 1)",
@@ -49,6 +63,8 @@ const manifest = {
     heading: d.capturedHeading,
     headingMatchesBoard: d.headingMatches,
     screenshot: `screens/${path.basename(d.screenshot)}`,
+    reference: d.comparison?.referencePanel ? `references/${path.basename(d.comparison.referencePanel)}` : null,
+    sideBySide: d.comparison?.sideBySide ? `comparisons/${path.basename(d.comparison.sideBySide)}` : null,
     pixelDiff: d.comparison ? `comparisons/${path.basename(d.comparison.diffImage)}` : null,
     measurement: d.comparison
       ? {
@@ -60,6 +76,17 @@ const manifest = {
     shell: d.geometry,
     status: register.rows.find((r) => r.boardId === d.board)?.implementationStatus ?? "n/a",
     discrepancies: register.rows.find((r) => r.boardId === d.board)?.structuralDiscrepancies ?? [],
+    authorityNotes: register.rows.find((r) => r.boardId === d.board)?.authorityNotes ?? [],
+    mobile: capture.mobile
+      .filter((m) => m.board === d.board)
+      .map((m) => ({
+        screenshot: `screens/${path.basename(m.screenshot)}`,
+        sideBySide: m.comparison?.sideBySide ? `comparisons/${path.basename(m.comparison.sideBySide)}` : null,
+        viewport: m.viewport,
+        overflow: m.overflow,
+        exactPixelShare: m.comparison?.exactPixelShare ?? null,
+        normalizedRgbSimilarity: m.comparison?.normalizedRgbSimilarity ?? null,
+      })),
   })),
   mobile: mobileNote,
 };
@@ -74,11 +101,23 @@ const cards = manifest.boards
     <h2>${esc(b.boardId ?? "Component reference")} — ${esc(b.heading)}</h2>
     <p class="meta">route <code>${esc(b.route)}</code> · viewport ${esc(b.viewport)} · state: ${esc(b.state)} · status <strong>${esc(b.status)}</strong></p>
     <div class="pair">
-      <figure><img src="${esc(b.screenshot)}" alt="live capture of ${esc(b.route)}"><figcaption>live build ${esc(manifest.buildId)}</figcaption></figure>
+      <figure><img src="${esc(b.screenshot)}" alt="live capture of ${esc(b.route)}"><figcaption>desktop 1440x900 — live build ${esc(manifest.buildId)}</figcaption></figure>
+      ${b.reference ? `<figure><img src="${esc(b.reference)}" alt="approved reference board ${esc(b.boardId)}"><figcaption>approved reference board ${esc(b.boardId)}</figcaption></figure>` : ""}
+      ${b.sideBySide ? `<figure><img src="${esc(b.sideBySide)}" alt="side-by-side comparison for ${esc(b.boardId)}"><figcaption>side by side — reference | live</figcaption></figure>` : ""}
       ${b.pixelDiff ? `<figure><img src="${esc(b.pixelDiff)}" alt="pixel difference for ${esc(b.boardId)}"><figcaption>pixel difference (white = identical)</figcaption></figure>` : ""}
     </div>
+    ${b.mobile.length ? `<div class="pair mobiles">${b.mobile
+      .map(
+        (m) =>
+          `<figure><img src="${esc(m.screenshot)}" alt="mobile capture of ${esc(b.route)}"><figcaption>mobile ${esc(m.viewport)} · overflow ${m.overflow} · exact ${m.exactPixelShare ?? "—"} · RGB ${m.normalizedRgbSimilarity ?? "—"}</figcaption></figure>` +
+          (m.sideBySide
+            ? `<figure><img src="${esc(m.sideBySide)}" alt="mobile side by side for ${esc(b.boardId)}"><figcaption>mobile side by side — reference | live</figcaption></figure>`
+            : ""),
+      )
+      .join("")}</div>` : `<p class="gaps">No approved mobile proof panel for this board — nothing is claimed here.</p>`}
     ${b.measurement ? `<p class="nums">exact pixel ${b.measurement.exactPixelShare} · content exact ${b.measurement.contentExactShare} · normalized RGB ${b.measurement.normalizedRgbSimilarity}</p>` : ""}
-    ${b.discrepancies.length ? `<ul class="gaps">${b.discrepancies.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>` : `<p class="ok">No recorded discrepancy.</p>`}
+    ${b.discrepancies.length ? `<ul class="gaps">${b.discrepancies.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>` : `<p class="ok">No recorded composition discrepancy.</p>`}
+    ${b.authorityNotes.length ? `<ul class="notes">${b.authorityNotes.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}
   </section>`,
   )
   .join("\n");
@@ -106,6 +145,8 @@ const html = `<!doctype html>
   figcaption{color:var(--mut);font-size:12px;margin-top:6px}
   .nums{font-size:13px;color:var(--mut)}
   .gaps{font-size:13px;color:#8a5a00;margin:10px 0 0;padding-left:20px}
+  .notes{font-size:13px;color:#28406b;margin:8px 0 0;padding-left:20px}
+  .mobiles{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:14px}
   .ok{font-size:13px;color:#0f6b4a;margin:10px 0 0}
   code{background:#eef3f9;padding:1px 5px;border-radius:5px;font-size:12px}
 </style></head><body>

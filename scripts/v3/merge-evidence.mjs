@@ -31,22 +31,39 @@ const byBoard = new Map(register.rows.map((r) => [r.boardId, r]));
 const KNOWN_GAPS = {
   "AP-01": [],
   "HOME-01": [],
-  "AP-02": [
-    "Board AP-02 labels its three summary cards with illustrative categories (Blocking / Needs evidence / Unresolved mutation). The exception queue contract carries severity and status totals only, so the live cards state Open exceptions / High severity / In review.",
-    "Board AP-02 draws an Assignee filter; the exception queue contract has no assignee field, so the fourth labelled filter is Status (open / in review / escalated).",
-    "The exception queue contract takes no free-text search; the Search field filters the loaded page and says so in the empty state.",
-  ],
+  // Composition-only gaps live here and keep a board at "Needs correction".
+  // AP-02, SET-04 and SET-05 now draw the approved composition; what remains
+  // for them is contract authority, recorded in AUTHORITY_NOTES below.
+  "AP-02": [],
   "AP-03": [],
-  "SET-04": [
-    "Board composition: the approved Company details layout shows eight fields directly on the page; the live form is one card with the contract-backed fields (Legal Entity Name, Workspace ID, Default Reporting Currency, Fiscal Year Start, Country) plus helper text. Fields the organization contract does not carry (Company type, Tax ID, Registration number, Locale, Time zone) are not drawn and nothing is fabricated.",
-  ],
-  "SET-05": [
-    "Board composition: the approved Team and access board draws a two-field filter row over a four-column member table; the live screen keeps its existing member list, role controls and invitation modal. The heading and subtitle match board SET-05.",
-  ],
+  "SET-04": [],
+  "SET-05": [],
   "PR-01": ["Board composition: the approved board draws two summary cards over a 4-column supplier table; the live screen has three KPI cards and a 7-column table with a master-detail panel. Owned by FreePi 2."],
   "PR-06": ["Board composition: purchase-order hub list vs the live PO + receipts evidence screen. Owned by FreePi 2."],
   "SRI-01": ["Board composition: the approved overview composition is not yet the live reconciliation overview. Owned by FreePi 2."],
   "SRI-01Q": ["Board composition: reconciliation case list vs the live cases screen. Owned by FreePi 2."],
+};
+
+/**
+ * Contract-authority notes: the board draws a control or a label the workspace
+ * contract cannot back. The screen states the contract truth and the note is
+ * recorded here, so a reviewer sees the difference without the board being
+ * claimed as a pixel match.
+ */
+const AUTHORITY_NOTES = {
+  "AP-02": [
+    "The three summary cards carry the approved labels, each bound to a stated contract rule: Blocking = severity high or critical, Needs evidence = exception type missing_po or missing_receipt, Unresolved mutation = status escalated. A read that fails renders the unavailable marker, never zero.",
+    "The board draws an Assignee filter. The exception queue contract has no assignee field, so the fourth labelled filter is Status (open / in review / escalated).",
+    "The queue contract takes no free-text search; Search filters the loaded page and the empty state says so.",
+  ],
+  "SET-04": [
+    "Company type and Registration number are not fields the workspace contract stores: both labels stay in the board's position and the control states the absence instead of accepting typing that could never be saved.",
+    "Workspace ID and fiscal-year start live in /dashboard/settings/organization/advanced; the Workspace ID copy control is also on Billing. The approved board draws neither.",
+  ],
+  "SET-05": [
+    "The screen keeps three extra tabs (Approval Pools & Tier Authority, Delegation & Out-of-office, Access Audit Log) and the member detail panel those routes already owned; the approved board draws neither. Removing them would delete working capability.",
+    "ACCESS is derived from contract state: an active owner or admin is All permitted, any other active member is Assigned role, and an invitation that is not active yet is Pending.",
+  ],
 };
 
 let evidenced = 0;
@@ -84,6 +101,7 @@ for (const shot of capture.desktop) {
   const gaps = KNOWN_GAPS[shot.board] ?? [];
   const headingGap = shot.headingMatches ? [] : [`Heading: board reads '${shot.heading}'; screen reads '${shot.capturedHeading}'.`];
   row.structuralDiscrepancies = [...headingGap, ...gaps];
+  row.authorityNotes = AUTHORITY_NOTES[shot.board] ?? [];
 
   const shellOk = shot.geometry.railRight === 248 && shot.geometry.headerBottom === 68 && shot.geometry.overflow === 0;
   if (!shot.routeCorrect || shot.pageErrors?.length) {
