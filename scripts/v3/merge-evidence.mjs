@@ -36,7 +36,7 @@ const KNOWN_GAPS = {
   "SRI-01Q": ["Board composition: reconciliation case list vs the live cases screen. Owned by FreePi 2."],
   "SET-04": ["Board composition: the approved Company details layout is not yet the live settings form."],
   "SET-05": ["Board composition: the approved 2-field / 4-column team table is not yet the live team & access screen. The heading now matches board SET-05."],
-  "HOME-01": ["Heading: the board reads 'Finance overview'; the live overview reads 'Workspace overview'."],
+  "HOME-01": ["Board composition: the approved dark hero band with six summary cards and two status charts is not yet the live overview layout."],
   "AP-03": ["Board composition: approvals list layout differs from board AP-03."],
 };
 

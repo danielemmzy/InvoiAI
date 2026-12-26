@@ -30,9 +30,9 @@ fs.mkdirSync(COMPARE, { recursive: true });
 
 /** Batch 1 foundation routes, each paired with the approved board it proves. */
 const FRAMES = [
-  { slug: "overview", route: "/dashboard", board: "HOME-01", heading: "Overview" },
+  { slug: "overview", route: "/dashboard", board: "HOME-01", heading: "Finance overview" },
   { slug: "work-queue", route: "/dashboard/work-queue", board: "AP-01", heading: "Work Queue · Invoices" },
-  { slug: "approvals", route: "/dashboard/approvals", board: "AP-03", heading: "Approvals" },
+  { slug: "approvals", route: "/dashboard/approvals", board: "AP-03", heading: "Work Queue · Approvals" },
   { slug: "suppliers", route: "/dashboard/vendors", board: "PR-01", heading: "Supplier directory" },
   { slug: "purchase-orders", route: "/dashboard/purchase-orders", board: "PR-06", heading: "Purchase order hub" },
   { slug: "recon-overview", route: "/dashboard/ap/reconciliation", board: "SRI-01", heading: "Supplier reconciliation overview" },

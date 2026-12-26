@@ -123,7 +123,7 @@ function WorkspaceOverview() {
     <>
       <div className="sk-canvas sk-canvas--wq sk-desktop-only-block">
         <div className="sk-desktop-only">
-          <PageHeading eyebrow="WORKSPACE" title="Workspace overview" />
+          <PageHeading title="Finance overview" note="A clear view of what needs your attention today." />
         </div>
 
         <div className="sk-desktop-only">
@@ -323,7 +323,7 @@ function WorkspaceOverview() {
             for the monthly intake chart, which has no backend series. */}
         <div className="sk-mobile-only">
           <div className="sk-mobile-head">
-            <h1 className="sk-headline-md">Workspace overview</h1>
+            <h1 className="sk-headline-md">Finance overview</h1>
           </div>
 
           <div className="sk-mobile-kpi-pair">
