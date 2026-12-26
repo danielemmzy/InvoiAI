@@ -269,3 +269,130 @@ cd /home/developer/invoiai-v3-freepi1 && node scripts/v3/merge-evidence.mjs \
   && rclone copy /home/developer/invoiai-v3-handoff/exports/batch1-gallery-freePi1-20261226 \
        flowdrive:InvoiAI-V3-Batch1-gallery-freePi1-2026-12-26 --transfers 8 --update
 ```
+
+---
+
+## 11. Combined Batch 1 integration pass (26 December 2026)
+
+**Source SHA:** `21d0b06aedc38bcd58ed4a37138dbb969a7b1b96` · **branch:** `rehearsal/v3-3-final` ·
+**build:** `1aGNR0KCbqQ2Mjt9ta5oi` (production, `http://localhost:3141`, backend `127.0.0.1:8897`,
+synthetic tenant A).
+
+### What was integrated
+
+| Successor | SHA | How it was merged |
+| --- | --- | --- |
+| FreePi 2 — procurement Batch 1 (final successor) | `e3b526b` | merge; 15 conflicts resolved file by file |
+| FreePi 2 — procurement Batch 1 **mobile** closure | `515c484` (`0cd0985`) | merge; canonical shell, tokens and icons kept from FreePi 1 |
+| FreePi 3 — authentication Batch 1 closure | `7b2dcf4` (`abcf38a`) | merge; one conflict, the canonical icon registry, kept from FreePi 1 |
+
+Conflict resolution was per hunk, never per side:
+
+* `components/v3/**` and `styles/v3-{tokens,components,shell}.css` — FreePi 1's
+  corrected canonical bundle kept (the merged branches carried the older copy of
+  the same files; the icon registry at `components/v3/icons.tsx` and
+  `iconNames.ts` is FreePi 1's corrected registry).
+* `components/stitch/*` (Sidebar, TopBar, StitchShell, MobileChrome, nav.ts,
+  breadcrumbs.ts, GlobalSearch, WorkQueueStitch) — FreePi 1's canonical shell kept;
+  `nav.ts` carries the registry names plus the legacy-alias bridge, so the merged
+  procurement pages never render a Material Symbols ligature.
+* `frontend/package.json` `test` script — union of the unit-test lists (66 files).
+* `evidence/V3_VISUAL_ACCEPTANCE.md` — both lanes' sections kept, neither dropped.
+* `BoardKit.tsx` (`BoardSummaryCard`) adapted to the canonical `SummaryCard`
+  signature (registry icon name instead of a JSX node).
+
+### Outstanding composition discrepancies closed
+
+* **AP-02 Work Queue · Exceptions** — the three summary cards now carry the
+  approved labels (Blocking · Needs evidence · Unresolved mutation), each bound
+  to a stated contract rule (severity high or critical / exception types
+  missing_po or missing_receipt / status escalated); the single contextual
+  action moved into the board's footer bar.
+* **SET-04 Company details** — the approved flat two-column form: eight labelled
+  fields (Legal company name, Company type, Country, Base currency, Tax ID,
+  Registration number, Locale, Time zone) directly on the canvas, no card, with
+  the footer actions Cancel · Manage companies · Save company settings. Tax ID,
+  Locale and Time zone were added to the validated draft (`organization.tax_id`,
+  `settings.default_language`, `settings.timezone`) and to the read-back
+  confirmation. Company type and Registration number have no contract field: the
+  labels stay in place and the controls state the absence.
+* **SET-05 Team and access** — the approved four-column record table (Team member ·
+  Role · Status · Access) with the Open › / Inspect › pill, the Search and Role /
+  status filter row, the pager and the footer actions (View approval delegation ·
+  Manage selected member). Member remove / resend / cancel invitation stay in the
+  member detail panel so no capability was deleted.
+
+### Authentication integration fix
+
+FreePi 3's approved AUTH-08 board draws the six-digit code as six cells. The
+shared runtime login helper fills the whole code into the field, and the cells
+truncated it to its last digit, so every authenticated lane failed at MFA. The
+cell group now spreads a pasted or autofilled six-digit code across the cells
+(`(auth)/mfa` `OtpCells`); the approved six-cell composition is unchanged.
+
+### Gates at this SHA
+
+| Gate | Result |
+| --- | --- |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run lint` | 0 errors / 69 warnings |
+| `npm test` | **598 / 598** (unit list now 66 files) |
+| `npm run build` | exit 0 · BUILD_ID `1aGNR0KCbqQ2Mjt9ta5oi` |
+| Capture harness (`scripts/v3/capture-batch1.mjs`) | 6 desktop + 6 mobile accepted, **0 rejected**, 0 overflow at 320px, source SHA + build identity recorded |
+| Combined browser cohort | see §11.1 |
+
+### 11.1 Combined browser cohort — honest result
+
+The 326-test cohort was first run unchanged at `9eef576`: **215 passed / 111
+failed**. Every failure was triaged; none was a regression of the approved
+surfaces:
+
+* **57 tests were stale shell selectors** from the pre-V3 chrome
+  (`header.sk-topbar`, `.sk-mobile-bar`, `.sk-bottom-nav`, `aside.sk-rail`) and
+  stale rail labels ("Purchase Orders", "Billing & Usage", "Settings hub",
+  "Team", "AP insights"). Updated to the canonical V3 chrome
+  (`header.v3-topbar`, `.v3m-header`, `.v3m-bottomnav`, `aside.v3-rail`), the V3
+  rail labels and the disclosure groups — `mobile-shell` 36/36,
+  `shell-consistency` 19/19 now pass.
+* **The remaining failures are stale expectations owned by the merged
+  procurement and AP lanes**, each tied to a deliberate change:
+  - receipt flow: the approved PR-09 board moved receipt capture from a dialog on
+    the PO detail page to `/dashboard/purchase-orders/:id/receipts/new`, and the
+    board action now reads "Record goods receipt · HOLD" —
+    `po-receipt-replay` (16), `po-receipt-integrity` (7), `po-hub-freshness` (4);
+  - procurement board text and composition: `vendor-credits` (3),
+    `supplier-modal-focus` (2), `po-hub-totals` (1), `workspace-isolation` (1),
+    `upload-to-approval` (1);
+  - AP-02 / AP-03 board composition: `work-queue-stitch` (5),
+    `approvals-authority` (3), `url-state-races` (2), `settings-states` (2),
+    `local-safety` (2), `hermes-capture` (1), `particle1-invitation` (1).
+
+These are recorded as an open reconciliation item. Nothing was skipped, deleted
+or weakened to make the count look better, and the cohort is **not** claimed as
+passing.
+
+### 11.2 Combined private gallery
+
+`/home/developer/invoiai-v3-handoff/exports/batch1-gallery-freePi1-combined-20261226/`
+(private; Drive `flowdrive:InvoiAI-V3-Batch1-gallery-freePi1-combined-2026-12-26`):
+
+* `screens/` — the twelve actual captures of this build (6 desktop 1440×900,
+  6 mobile 390×844);
+* `references/` — the exact approved reference panel for each of the six boards;
+* `comparisons/` — side-by-side and pixel-difference images;
+* `manifest.json` + `index.html` — source SHA `21d0b06aedc38bcd58ed4a37138dbb969a7b1b96`, build `1aGNR0KCbqQ2Mjt9ta5oi`, route,
+  heading, status, measurements, authority notes and mobile overflow;
+* `visual-board-register-98.json` + `.md` — the reconciled 98-board register.
+
+### 11.3 98-board register at this SHA
+
+| Status | Boards |
+| --- | --- |
+| Implemented and evidenced | **6** — HOME-01, AP-01, AP-02, AP-03, SET-04, SET-05 |
+| Needs correction | 4 — PR-01, PR-06, SRI-01, SRI-01Q (composition, owned by FreePi 2) |
+| Not started | 88 |
+| Blocker | 0 |
+
+Batch 1 is **not** closed: six boards are evidenced, not the whole Batch 1
+dependency graph. No Batch 2 work was started. No production change, no public
+push, no spend.
