@@ -623,14 +623,20 @@ function OtpCells({
           type="text"
           inputMode="numeric"
           pattern="[0-9]*"
-          maxLength={1}
           autoComplete={index === 0 ? "one-time-code" : "off"}
           aria-label={`Digit ${index + 1} of 6`}
           placeholder="–"
           disabled={disabled}
           onChange={(event) => {
+            const typed = event.target.value.replace(/\D/g, "");
             const next = digits.slice();
-            next[index] = event.target.value.replace(/\D/g, "").slice(-1);
+            if (typed.length > 1) {
+              // A pasted or autofilled code spreads across the cells from this
+              // one onward instead of being truncated to its last digit.
+              for (let i = 0; i < typed.length && index + i < 6; i += 1) next[index + i] = typed[i];
+            } else {
+              next[index] = typed;
+            }
             onChange(next.join("").replace(/\D/g, "").slice(0, 6));
           }}
         />
