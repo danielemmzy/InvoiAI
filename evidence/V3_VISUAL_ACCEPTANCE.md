@@ -163,3 +163,41 @@ runtime, so no authenticated route could be captured. The screens are
 implemented, type-checked, linted (0 errors), tested (421/421) and built;
 **no live screenshot, side-by-side or pixel diff was produced for these 7 new
 boards**. That evidence remains the next executable step once auth answers.
+
+## Batch 1 — canonical adoption + ten-board fixture gallery (26 Dec 2026)
+
+Source: `1434ac0` on `feat/v3-frontend-workflows` (canonical shell adopted from
+FreePi 1 `5d97cb4`), build `hlP9mAjba0rvV0bdzId1R`. Lane and gallery:
+`visual-evidence/freepi2/batch1-procurement/` (`capture.mjs`, `score.py`,
+`fixtures.mjs`, `GALLERY.md`, `scores.json`).
+
+**Evidence class: FIXTURE.** Real application components, deterministic BFF
+answers through the browser network layer. Not authenticated runtime.
+
+| Board | Route | Panel | Exact | Content exact | Normalized | Before |
+| --- | --- | --- | --- | --- | --- | --- |
+| PR-01 Supplier directory | `/dashboard/vendors` | p23 top | 72.2 % | 53.2 % | 91.8 % | 37.8 % |
+| PR-02 Create supplier | `/dashboard/vendors/new` | none | n/a | n/a | n/a | — |
+| PR-03 Supplier profile | `/dashboard/vendors/ven-101` | p24 top | 85.5 % | 56.9 % | 90.7 % | 78.2 % |
+| PR-04 Edit supplier / status | `/dashboard/vendors/ven-101/edit` | none | n/a | n/a | n/a | — |
+| PR-06 Purchase order hub | `/dashboard/purchase-orders` | none | n/a | n/a | n/a | — |
+| PR-07 Create or edit purchase order | `/dashboard/purchase-orders/new` | p27 top | 75.5 % | 53.1 % | 89.2 % | 46.5 % |
+| PR-07D Purchase order detail | `/dashboard/purchase-orders/po-100` | none | n/a | n/a | n/a | — |
+| PR-08 Goods receipt register | `/dashboard/purchase-orders?view=receipts` | p28 top | 71.3 % | 43.9 % | 89.5 % | 34.7 % |
+| PR-09 Record goods receipt | `/dashboard/purchase-orders/po-100/receipts/new` | none | n/a | n/a | n/a | — |
+| PR-10 Receipt evidence and details | `/dashboard/purchase-orders/po-100?evidence=grn-01` | p29 top | 86.1 % | 57.3 % | 89.9 % | 81.4 % |
+
+The approved PDF carries seven Procurement boards (PR-01, PR-03, PR-05, PR-05B,
+PR-07, PR-08, PR-10). PR-02, PR-04, PR-06, PR-07D and PR-09 have no panel, so no
+pixel claim is made for them; they are built from the same family composition.
+
+Canonical contract adopted verbatim (tokens, component CSS, shell, primitives);
+`BoardKit` reduced to a composition over `@/components/v3`; local summary-card
+duplicates removed. Token requests for the family measurements (title 34/42,
+46px controls, action bar ownership) filed at
+`handoff/contracts/freepi2-batch1-token-request-20261226.md`.
+
+Gates at `1434ac0`: `tsc --noEmit` 0, `npm run lint` 0 errors (70 pre-existing
+warnings), `npm test` **421/421**, `npm run build` 0.
+
+Runtime lane remains blocked on `POST /api/bff/auth/login` 503.

@@ -88,3 +88,21 @@ boards-v2 page-28 panel: exact 28.59 %, meanAbsRGB 12.92, normalised 94.9 %.
 
 Gates: `tsc --noEmit` clean, `eslint` clean on the touched files, `npm test` 421/421,
 `npm run build` exit 0, 3142 restarted, route HTTP 200.
+
+## 26 Dec — Batch 1 canonical adoption and fixture gallery (`1434ac0`)
+
+Adopted FreePi 1's canonical contract (`5d97cb4`) into the worktree and rebuilt
+the ten procurement boards on it: PR-01, PR-03, PR-06 and PR-08 migrated onto
+the shared composition (`PageHeader`, `DataTable`, `SummaryCard`, `Button`,
+`StatusBadge`, canonical states); `BoardKit` is now a thin adapter, not a design
+system.
+
+Deterministic FIXTURE capture lane built at
+`visual-evidence/freepi2/batch1-procurement/` (10 boards at 1440x900, BFF
+answers mocked in the browser only). Exact-pixel vs the approved panels:
+PR-01 72.2 %, PR-03 85.5 %, PR-07 75.5 %, PR-08 71.3 %, PR-10 86.1 %.
+PR-02/04/06/07D/09 have no approved panel in the PDF.
+
+Gates: tsc 0, lint 0 errors, npm test 421/421, build `hlP9mAjba0rvV0bdzId1R`.
+Private runtime auth capture still blocked (login 503); fixture work continued
+as ordered.
