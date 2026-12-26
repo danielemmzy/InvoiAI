@@ -110,11 +110,11 @@
       "board": "PR-07D",
       "viewport": "-desktop",
       "exactPixel": 0.8849,
-      "meanAbsRGB": 5.23,
-      "contentShare": 0.2346,
-      "contentExact": 0.6058,
-      "contentMeanAbsRGB": 21.83,
-      "normalized": 0.9144
+      "meanAbsRGB": 5.89,
+      "contentShare": 0.2356,
+      "contentExact": 0.6031,
+      "contentMeanAbsRGB": 24.56,
+      "normalized": 0.9037
     },
     {
       "board": "PR-08",
@@ -130,11 +130,11 @@
       "board": "PR-09",
       "viewport": "-desktop",
       "exactPixel": 0.8508,
-      "meanAbsRGB": 6.43,
-      "contentShare": 0.249,
-      "contentExact": 0.5453,
-      "contentMeanAbsRGB": 25.05,
-      "normalized": 0.9018
+      "meanAbsRGB": 7.14,
+      "contentShare": 0.2513,
+      "contentExact": 0.5404,
+      "contentMeanAbsRGB": 27.67,
+      "normalized": 0.8915
     },
     {
       "board": "PR-10",
@@ -162,8 +162,8 @@
       "exactPixel": 0.6931,
       "meanAbsRGB": 9.6,
       "contentShare": 0.234,
-      "contentExact": 0.1387,
-      "contentMeanAbsRGB": 39.37,
+      "contentExact": 0.1388,
+      "contentMeanAbsRGB": 39.36,
       "normalized": 0.8456
     },
     {
@@ -210,11 +210,11 @@
       "board": "PR-07D",
       "viewport": "-m390",
       "exactPixel": 0.644,
-      "meanAbsRGB": 15.31,
+      "meanAbsRGB": 15.32,
       "contentShare": 0.257,
       "contentExact": 0.0335,
-      "contentMeanAbsRGB": 57.84,
-      "normalized": 0.7732
+      "contentMeanAbsRGB": 57.89,
+      "normalized": 0.773
     },
     {
       "board": "PR-08",
@@ -229,12 +229,12 @@
     {
       "board": "PR-09",
       "viewport": "-m390",
-      "exactPixel": 0.6488,
-      "meanAbsRGB": 14.07,
-      "contentShare": 0.248,
-      "contentExact": 0.0264,
-      "contentMeanAbsRGB": 55.13,
-      "normalized": 0.7838
+      "exactPixel": 0.6489,
+      "meanAbsRGB": 14.05,
+      "contentShare": 0.2478,
+      "contentExact": 0.0265,
+      "contentMeanAbsRGB": 55.09,
+      "normalized": 0.784
     },
     {
       "board": "PR-10",
