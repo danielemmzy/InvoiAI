@@ -117,3 +117,49 @@ but not sufficient; the side-by-side was read, not only the number.
   (`lib/supplierDirectoryStatus`): blocked / inactive / active; loading or failed reads are
   unknown, not zero; an unresolved `?vendor=` selects nobody;
 - CSV exports (`lib/csv`): RFC 4180 quoting + formula neutralisation, numbers exact.
+
+## Batch 1 — procurement family map (26 Dec 2026, source `c1d2f7f`)
+
+Authority: `authority-extracts/boards-v2/crop-manifest.json` (PyMuPDF raster of the
+51-page PDF, sha256 `1feb7a49…`). Each content page carries two desktop panels
+(`x=36,y=160,1204,756` and `x=36,y=1020,1204,752`). The earlier `V3-SUP-01` /
+`V3-PO-01` labels predate the corrected manifest; the approved board codes are
+`PR-nn`.
+
+**Batch 1 owns 10 unique approved boards (pages 23, 24, 27, 28, 29 top):**
+
+| Board | Approved title | Route | State |
+| --- | --- | --- | --- |
+| PR-01 | Supplier directory | `/dashboard/vendors` | implemented, geometry tuned this round |
+| PR-02 | Create supplier | `/dashboard/vendors/new` | implemented this round |
+| PR-03 | Supplier profile | `/dashboard/vendors/[id]` | implemented this round |
+| PR-04 | Edit supplier / status | `/dashboard/vendors/[id]/edit` | implemented this round |
+| PR-06 | Purchase order hub | `/dashboard/purchase-orders` | implemented (25 Dec round) |
+| PR-07 | Create or edit purchase order | `/dashboard/purchase-orders/new` | implemented this round |
+| PR-07D | Purchase order detail | `/dashboard/purchase-orders/[id]` | implemented this round |
+| PR-08 | Goods receipt register | `/dashboard/purchase-orders?view=receipts` | implemented (25 Dec round) |
+| PR-09 | Record goods receipt | `/dashboard/purchase-orders/[id]/receipts/new` | implemented this round |
+| PR-10 | Receipt evidence and details | `/dashboard/purchase-orders/[id]?evidence=…` | implemented this round |
+
+Batch 2 (not in scope): PR-05, PR-05A, PR-05B supplier credits; PR-06 is Batch 1;
+SRI-01/01Q/02/02R/03/04/05/05A/07/09/11 reconciliation families.
+
+### Geometry now applied (from the panels, device space 1440x900)
+
+- page heading 34px/42px bold at y≈96; subtitle 15px/22px at y≈146;
+- content band x 278..1405 (left inset 48 from the 230px shared rail, right 35);
+- summary card 556.8 x 96, 12px radius, 30px icon tile at (14,13), 16px title at
+  x+54, record line at x+15;
+- 46px form controls, 555.8px columns, 16px gutter, 82px row pitch;
+- 56px table rows (64px pitch), 42px table head `#E8EDF7`, 30px status pills;
+- 76px bottom action bar `#F9FBFE` with 48px buttons (`#234EDC` primary,
+  white bordered secondary, `#FFF0F2` danger).
+
+### Screenshot evidence status — blocked
+
+The live capture lane could not run this round: `POST /api/bff/auth/login`
+answers **503** (`InvoiAI cannot reach the backend right now`) on the shared
+runtime, so no authenticated route could be captured. The screens are
+implemented, type-checked, linted (0 errors), tested (421/421) and built;
+**no live screenshot, side-by-side or pixel diff was produced for these 7 new
+boards**. That evidence remains the next executable step once auth answers.
