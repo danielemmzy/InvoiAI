@@ -17,7 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { authApi } from "@/api/auth";
 import { getErrorMessage } from "@/api/client";
-import { AuthBanner, AuthSplitLayout } from "@/components/auth/AuthStitchLayout";
+import { AuthBoardHeading, AuthBoardLayout } from "@/components/auth/AuthBoardLayout";
 
 const schema = z.object({
   email: z.string().trim().min(1, "Enter the email address for your account.").email("Enter a valid email address."),
@@ -68,42 +68,40 @@ export default function ForgotPasswordPage() {
   const submittedEmail = getValues("email");
 
   return (
-    <AuthSplitLayout
-      headline="Your finances. Under control."
-      subline="One workspace. One clear workflow."
-      features={["Invoice", "Evidence reviewed", "Evidence before decisions"]}
-      statusTitle="Secure access"
-      statusLine="InvoiAI workspace"
-    >
-      <header className="sfa-form-header">
-        <h1 className="sfa-form-heading">Reset your password</h1>
-        <p className="sfa-form-lede">Enter your email to request a reset link.</p>
-      </header>
+    <AuthBoardLayout>
+      <AuthBoardHeading title="Reset your password" lede="Enter your email to request a reset link." />
 
       {sent ? (
-        <div className="sfa-form">
-          <AuthBanner tone="success">
-            If an account exists for{" "}
-            <strong data-anchor="reset-email">{submittedEmail}</strong>, you will receive a reset link shortly.
-          </AuthBanner>
-          <p className="sfa-form-lede">
+        <div className="au-form-body">
+          <p className="au-notice" data-tone="success" role="status">
+            <span>
+              If an account exists for <strong data-anchor="reset-email">{submittedEmail}</strong>, you will receive a
+              reset link shortly.
+            </span>
+          </p>
+          <p className="au-hint" style={{ marginTop: 14 }}>
             The link expires, so use it when it arrives. You can request another one if it doesn&apos;t.
           </p>
-          <button
-            type="button"
-            className="sfa-submit"
-            onClick={() => {
-              setSent(false);
-              reset({ email: "" });
-            }}
-          >
-            Send another link
-          </button>
+          <div className="au-actions">
+            <button
+              type="button"
+              className="au-submit"
+              onClick={() => {
+                setSent(false);
+                reset({ email: "" });
+              }}
+            >
+              Send another link
+            </button>
+          </div>
+          <p className="au-link-row">
+            <Link href="/login">Back to sign in</Link>
+          </p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="sfa-form" noValidate>
-          <div className="sfa-field">
-            <label htmlFor="forgot-email" className="sfa-label">
+        <form onSubmit={handleSubmit(onSubmit)} className="au-form-body" noValidate>
+          <div className="au-field">
+            <label htmlFor="forgot-email" className="au-label">
               Account email
             </label>
             <input
@@ -114,30 +112,34 @@ export default function ForgotPasswordPage() {
               placeholder="you@company.com"
               aria-invalid={errors.email ? true : undefined}
               aria-describedby={errors.email ? "forgot-email-error" : undefined}
-              className="sfa-input"
+              className="au-input"
             />
             {errors.email ? (
-              <p id="forgot-email-error" role="alert" className="sfa-error-text">
+              <p id="forgot-email-error" role="alert" className="au-error">
                 {errors.email.message}
               </p>
             ) : null}
           </div>
 
-          {formError ? <AuthBanner tone="error">{formError}</AuthBanner> : null}
+          {formError ? (
+            <p className="au-notice" data-tone="error" role="alert">
+              <span>{formError}</span>
+            </p>
+          ) : null}
 
-          <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="sfa-submit">
-            <span>{isSubmitting ? "Sending reset link…" : "Send reset link"}</span>
-            {!isSubmitting && <span aria-hidden="true">→</span>}
-          </button>
+          <div className="au-actions">
+            <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="au-submit">
+              {isSubmitting ? "Sending reset link…" : "Send reset link"}
+            </button>
+          </div>
 
-          <Link href="/login" className="sfa-back-link">
-            <span aria-hidden="true" className="material-symbols-outlined">
-              arrow_back
-            </span>
-            <span>Back to sign in</span>
-          </Link>
+          <div className="au-link-stack">
+            <Link href="/login" className="au-link">
+              Back to sign in
+            </Link>
+          </div>
         </form>
       )}
-    </AuthSplitLayout>
+    </AuthBoardLayout>
   );
 }

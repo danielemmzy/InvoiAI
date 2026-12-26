@@ -13,6 +13,7 @@
 //   07dc82ce Expired Verification Code                          (disabled fields + resend)
 
 import "@/app/stitch-features.css";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, ClipboardEvent, FormEvent, KeyboardEvent } from "react";
@@ -23,13 +24,11 @@ import { getErrorMessage } from "@/api/client";
 import {
   AuthBanner,
   AuthButton,
-  AuthCardLayout,
   AuthChip,
   AuthLinkButton,
-  AuthSpinner,
   AuthStateCard,
-  BackToSignIn,
 } from "@/components/auth/AuthStitchLayout";
+import { AuthBoardHeading, AuthBoardLayout } from "@/components/auth/AuthBoardLayout";
 import {
   OTP_LENGTH,
   distributeOtpDigits,
@@ -60,8 +59,6 @@ function VerifyEmailContent() {
   const emailFromSignup = searchParams.get("email") || "";
 
   const [email, setEmail] = useState(emailFromSignup);
-  /** The address arrived from the sign-up hand-off, so it is shown as fact, not asked for again. */
-  const emailSeeded = Boolean(emailFromSignup);
   const [digits, setDigits] = useState<string[]>(EMPTY_DIGITS);
   const [busy, setBusy] = useState(false);
   const [resendBusy, setResendBusy] = useState(false);
@@ -404,59 +401,46 @@ function VerifyEmailContent() {
 
   const locked = expired || lockedOut;
 
+  /* Approved board AUTH-03 (Premium Screen Review p. 3, corrected boards-v2):
+     brand panel left, the verification form right — Email address field, the
+     labelled Verification code row, a full-width Verify email action, a
+     full-width Resend code action and the centred Change email link. */
   return (
-    <AuthCardLayout
-      icon="mail"
-      brand="compact"
-      width="md"
-      title="Verify your email"
-      description={
-        <>
-          {email ? (
-            <>
-              We sent a 6-digit verification code to <strong>{email}</strong>. Enter it below to continue.
-            </>
-          ) : (
-            <>Enter your account email and the 6-digit code from your verification email.</>
-          )}
-        </>
-      }
-      footer={<BackToSignIn tone="muted" />}
-    >
-      {/* 2ce1ebd9 / 294fbf8f / 07dc82ce / 6b30629e: one banner slot, tone per state */}
-      {notice && <AuthBanner tone={notice.tone} icon={notice.icon}>{notice.text}</AuthBanner>}
+    <AuthBoardLayout>
+      <AuthBoardHeading title="Verify your email" lede="Secure access to your InvoiAI workspace." />
 
-      <form onSubmit={handleVerifyCode} noValidate className="sfa-verify-form">
-        {/* Direct open (no `?email=`): the address must be entered in the same
-            form so Enter submits and the field is announced with the code. */}
-        {!emailSeeded && (
-          <div className="sfa-field">
-            <label className="sfa-label" htmlFor="verify-email">
-              Email address
-            </label>
-            <input
-              id="verify-email"
-              type="email"
-              name="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setNotice(null);
-              }}
-              placeholder="you@company.com"
-              aria-describedby="verify-email-hint"
-              className="sfa-input"
-              style={{ paddingRight: 14 }}
-            />
-            <p id="verify-email-hint" className="sfa-field-hint" style={{ color: "var(--ink-secondary)" }}>
-              Use the address you signed up with.
-            </p>
-          </div>
-        )}
+      <form onSubmit={handleVerifyCode} noValidate className="au-form-body">
+        {/* 2ce1ebd9 / 294fbf8f / 07dc82ce / 6b30629e: one banner slot, tone per state */}
+        {notice ? (
+          <p className="au-notice au-notice--compact" data-tone={notice.tone} role={notice.tone === "error" || notice.tone === "warning" ? "alert" : "status"} style={{ marginTop: 0, marginBottom: 14 }}>
+            <span>{notice.text}</span>
+          </p>
+        ) : null}
 
-        <div>
-          <div role="group" aria-label="6-digit verification code" aria-describedby="otp-expiry" className="sfa-otp-group">
+        <div className="au-field">
+          <label htmlFor="verify-email" className="au-label">
+            Email address
+          </label>
+          <input
+            id="verify-email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setNotice(null);
+            }}
+            placeholder="you@company.com"
+            className="au-input"
+          />
+        </div>
+
+        <div className="au-field" style={{ marginTop: 18 }}>
+          <span className="au-label" id="verify-code-label">
+            Verification code
+          </span>
+          <div role="group" aria-labelledby="verify-code-label" aria-describedby="otp-expiry" className="au-otp" data-invalid={invalidCode ? "true" : undefined}>
             {digits.map((digit, index) => (
               <input
                 key={index}
@@ -475,65 +459,57 @@ function VerifyEmailContent() {
                 aria-label={`Digit ${index + 1} of 6`}
                 aria-invalid={invalidCode ? true : undefined}
                 disabled={busy || locked}
-                className="sfa-otp-input"
               />
             ))}
           </div>
-
-          <p id="otp-expiry" aria-live="polite" className="sfa-otp-expiry" data-expired={expired}>
+          <p id="otp-expiry" aria-live="polite" className={expired ? "au-otp-note" : "au-sr"} data-expired={expired}>
             {expired ? "This code has expired. Request a new one." : <>Code expires in {formatOtpCountdown(secondsLeft)}</>}
           </p>
         </div>
 
-        {/* a28548d3 … Verification in Progress */}
-        {busy ? (
-          <AuthButton type="submit" variant="primary" disabled aria-busy={busy}>
-            <AuthSpinner />
-            <span>Verifying…</span>
-          </AuthButton>
-        ) : locked ? (
-          /* 07dc82ce … Expired Verification Code */
-          <AuthButton
-            variant="primary"
-            icon="refresh"
-            onClick={() => void handleResendCode()}
-            disabled={resendBusy || cooldownLeft > 0}
-            aria-busy={resendBusy}
-          >
-            {resendBusy ? "Sending…" : cooldownLeft > 0 ? `Resend in ${formatOtpCountdown(cooldownLeft)}` : "Resend code"}
-          </AuthButton>
-        ) : (
-          <AuthButton type="submit" variant="primary" disabled={!complete || !email.trim()} aria-busy={busy}>
-            Verify email
-          </AuthButton>
-        )}
-      </form>
+        <div className="au-actions">
+          {/* a28548d3 … Verification in Progress */}
+          {busy ? (
+            <button type="submit" disabled aria-busy={busy} className="au-submit">
+              Verifying…
+            </button>
+          ) : locked ? (
+            /* 07dc82ce … Expired Verification Code */
+            <button
+              type="button"
+              onClick={() => void handleResendCode()}
+              disabled={resendBusy || cooldownLeft > 0}
+              aria-busy={resendBusy}
+              className="au-submit"
+            >
+              {resendBusy ? "Sending…" : cooldownLeft > 0 ? `Resend in ${formatOtpCountdown(cooldownLeft)}` : "Resend code"}
+            </button>
+          ) : (
+            <button type="submit" disabled={!complete || !email.trim()} aria-busy={busy} className="au-submit">
+              Verify email
+            </button>
+          )}
 
-      <div className="sfa-verify-foot">
-        {/* 2b135151 … Resend Code in Progress */}
-        {resendBusy ? (
-          <>
-            <span className="sfa-resend-status" role="status">
-              <AuthSpinner />
-              <span>Sending new code…</span>
-            </span>
-            <p className="sfa-otp-expiry">Please wait while we dispatch a fresh verification code to your inbox.</p>
-          </>
-        ) : (
-          <div className="sfa-resend-row">
-            <span>Didn&apos;t receive the code?</span>
+          {/* 2b135151 … Resend Code in Progress */}
+          {!locked ? (
             <button
               type="button"
               onClick={() => void handleResendCode()}
               disabled={!email.trim() || cooldownLeft > 0 || busy}
-              className="sfa-resend-button"
+              className="au-secondary"
             >
-              {cooldownLeft > 0 && !busy ? `Resend in ${formatOtpCountdown(cooldownLeft)}` : "Resend code"}
+              {resendBusy ? "Sending new code…" : cooldownLeft > 0 ? `Resend in ${formatOtpCountdown(cooldownLeft)}` : "Resend code"}
             </button>
-          </div>
-        )}
-      </div>
-    </AuthCardLayout>
+          ) : null}
+        </div>
+
+        <div className="au-link-stack" style={{ marginTop: 6 }}>
+          <Link href="/signup" className="au-link">
+            Change email
+          </Link>
+        </div>
+      </form>
+    </AuthBoardLayout>
   );
 }
 

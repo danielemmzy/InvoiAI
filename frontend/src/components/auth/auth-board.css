@@ -1,0 +1,933 @@
+/* ─────────────────────────────────────────────────────────────
+   InvoiAI V3 · authentication family surface (AUTH-01 … AUTH-10)
+
+   Geometry transcribed from the approved V3 Premium Screen Review
+   authentication boards (corrected boards-v2 extraction, panels
+   1204×756 desktop / 312×664 mobile, mapped onto the 1440×900 and
+   390×844 reference viewports).
+
+   Auth-only surface: these rules are scoped to the `.au-*` prefix and
+   never touch the authenticated dashboard shell or the shared token
+   layer. Colours are the values measured on the boards.
+   ───────────────────────────────────────────────────────────── */
+
+.au-page {
+  --au-ink: #0e1c36;
+  --au-ink-soft: #5a6b83;
+  --au-muted: #8e9aad;
+  --au-accent: #234ddb;
+  --au-accent-strong: #1d42c4;
+  --au-line: #dbe2ec;
+  --au-line-soft: #e6ecf5;
+  --au-tint: #f7f9fb;
+  --au-page: #ecf1fa;
+
+  display: flex;
+  min-height: 100dvh;
+  padding: 39px 62px 42px 56px;
+  background: var(--au-page);
+  font-family: var(--font-ui, "DM Sans", ui-sans-serif, system-ui, sans-serif);
+  color: var(--au-ink);
+}
+
+.au-card {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 1px 4px rgba(14, 28, 54, 0.06);
+}
+
+/* ── Brand panel ─────────────────────────────────────────── */
+
+.au-brand {
+  position: relative;
+  display: flex;
+  flex: 0 0 499px;
+  flex-direction: column;
+  width: 499px;
+  padding: 25px 36px 40px 30px;
+  overflow: hidden;
+  background: var(--au-ink);
+  color: #fff;
+}
+
+.au-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.au-logo-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--au-accent);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.au-logo-word {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.au-brand-eyebrow {
+  margin-top: 72px;
+  margin-left: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #7d9ef5;
+}
+
+.au-brand-headline {
+  margin-top: 18px;
+  margin-left: 7px;
+  font-size: 45px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.au-brand-headline span {
+  display: block;
+}
+
+.au-brand-sub {
+  margin-top: 13px;
+  margin-left: 7px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #9aa8bd;
+}
+
+.au-brand-foot {
+  margin-top: auto;
+  margin-left: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e8eefb;
+}
+
+.au-brand-help {
+  display: none;
+}
+
+.au-brand-deco {
+  position: absolute;
+  right: -40px;
+  bottom: 44px;
+  left: 20px;
+  height: 120px;
+  pointer-events: none;
+}
+
+.au-brand-deco::before,
+.au-brand-deco::after {
+  position: absolute;
+  height: 1px;
+  background: rgba(125, 158, 245, 0.45);
+  content: "";
+  transform-origin: left center;
+}
+
+.au-brand-deco::before {
+  top: 0;
+  right: 0;
+  transform: rotate(-7deg);
+}
+
+.au-brand-deco::after {
+  top: 46px;
+  right: 20px;
+  transform: rotate(-4deg);
+}
+
+/* Approved mock: stacked invoice-evidence card with the verified badge. */
+.au-mock {
+  position: relative;
+  width: 333px;
+  height: 214px;
+  margin-top: 53px;
+  margin-left: 53px;
+}
+
+.au-mock-back {
+  position: absolute;
+  top: 20px;
+  left: -22px;
+  width: 333px;
+  height: 214px;
+  border: 1px solid #23375c;
+  border-radius: 16px;
+  background: #16294a;
+}
+
+.au-mock-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: #f8f9ff;
+  box-shadow: 0 18px 40px rgba(4, 12, 28, 0.35);
+}
+
+.au-mock-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.au-mock-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #e5ecff;
+  color: var(--au-accent);
+}
+
+.au-mock-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.au-mock-title {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--au-ink);
+}
+
+.au-mock-note {
+  margin-top: 20px;
+  font-size: 15px;
+  color: #64748b;
+}
+
+.au-mock-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.au-mock-bars i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #dde5f0;
+}
+
+.au-mock-bars i:nth-child(1) { width: 190px; }
+.au-mock-bars i:nth-child(2) { width: 165px; }
+.au-mock-bars i:nth-child(3) { width: 128px; }
+
+.au-mock-badge {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+  background: #e6f6ec;
+  color: #0f7a4a;
+}
+
+.au-mock-badge svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ── Form column ─────────────────────────────────────────── */
+
+.au-form {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0 0 0 94px;
+  background: #fff;
+}
+
+.au-form-inner {
+  width: 620px;
+  max-width: 100%;
+  padding-top: 175px;
+  padding-bottom: 40px;
+}
+
+.au-form-inner[data-offset="tall"] { padding-top: 77px; }
+.au-form-inner[data-offset="low"] { padding-top: 83px; }
+
+.au-title {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--au-ink);
+}
+
+.au-lede {
+  margin-top: 7px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--au-ink-soft);
+}
+
+.au-form-body {
+  padding-top: 28px;
+}
+
+/* ── Fields ──────────────────────────────────────────────── */
+
+.au-field + .au-field {
+  margin-top: 14px;
+}
+
+.au-name-grid .au-field + .au-field {
+  margin-top: 0;
+}
+
+.au-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.au-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--au-ink);
+}
+
+.au-label-note {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--au-muted);
+}
+
+.au-input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 4px;
+  padding: 0 16px;
+  border: 1px solid var(--au-line);
+  border-radius: 10px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--au-ink);
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.au-input::placeholder {
+  color: var(--au-muted);
+}
+
+.au-input:focus-visible,
+.au-input:focus {
+  border-color: var(--au-accent);
+  box-shadow: 0 0 0 3px rgba(35, 77, 219, 0.16);
+}
+
+.au-input[aria-invalid="true"] {
+  border-color: #c0392b;
+}
+
+.au-input:disabled {
+  background: var(--au-tint);
+  color: var(--au-muted);
+}
+
+.au-input-wrap {
+  position: relative;
+}
+
+.au-input-wrap .au-input {
+  padding-right: 64px;
+}
+
+.au-input-action {
+  position: absolute;
+  top: 4px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--au-accent);
+  cursor: pointer;
+}
+
+.au-label-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--au-accent);
+  text-decoration: none;
+}
+
+.au-label-link:hover {
+  text-decoration: underline;
+}
+
+.au-name-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* AUTH-01 draws the two-column name row slightly shorter than the full-width fields. */
+.au-name-grid .au-input {
+  height: 42px;
+}
+
+.au-hint {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--au-muted);
+}
+
+.au-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #b4232f;
+}
+
+/* Terms / acknowledgement row */
+.au-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: 1px solid var(--au-line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--au-ink);
+  cursor: pointer;
+}
+
+.au-check-row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--au-accent);
+}
+
+/* OTP row: six boxes inside the full-width bordered field */
+.au-otp {
+  display: flex;
+  gap: 7px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 3px 6px;
+  border: 1px solid var(--au-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.au-otp:focus-within {
+  border-color: var(--au-accent);
+  box-shadow: 0 0 0 3px rgba(35, 77, 219, 0.16);
+}
+
+.au-otp input {
+  width: 38px;
+  height: 40px;
+  border: 1px solid var(--au-line-soft);
+  border-radius: 8px;
+  background: var(--au-tint);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--au-ink);
+  text-align: center;
+  outline: none;
+}
+
+.au-otp input:focus {
+  border-color: var(--au-accent);
+  background: #fff;
+}
+
+.au-otp input:disabled {
+  opacity: 0.6;
+}
+
+.au-otp-note {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--au-muted);
+}
+
+/* ── Actions ─────────────────────────────────────────────── */
+
+.au-actions {
+  margin-top: 24px;
+}
+
+.au-submit {
+  display: flex;
+  text-decoration: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--au-accent);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.au-submit:hover:not(:disabled) {
+  background: var(--au-accent-strong);
+}
+
+.au-submit:focus-visible {
+  outline: 2px solid var(--au-accent);
+  outline-offset: 3px;
+}
+
+.au-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.au-secondary {
+  display: flex;
+  text-decoration: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 38px;
+  margin-top: 9px;
+  border: 1px solid var(--au-line);
+  border-radius: 10px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--au-ink);
+  cursor: pointer;
+}
+
+.au-secondary:hover:not(:disabled) {
+  background: var(--au-tint);
+}
+
+.au-secondary:focus-visible {
+  outline: 2px solid var(--au-accent);
+  outline-offset: 3px;
+}
+
+.au-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.au-link-row {
+  margin-top: 21px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--au-ink);
+}
+
+.au-link-row a,
+.au-link {
+  font-weight: 700;
+  color: var(--au-accent);
+  text-decoration: none;
+}
+
+.au-link-row a:hover,
+.au-link:hover {
+  text-decoration: underline;
+}
+
+.au-link-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 21px;
+  font-size: 14px;
+}
+
+.au-link-stack .au-link {
+  font-weight: 700;
+}
+
+.au-link-quiet {
+  font-weight: 500;
+  color: var(--au-accent);
+  text-decoration: none;
+}
+
+/* ── Notices, callouts and state rows ────────────────────── */
+
+.au-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid #f0d9a8;
+  border-radius: 12px;
+  background: #fdf8ec;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #6b4a00;
+}
+
+.au-notice[data-tone="error"] {
+  border-color: #f2cfd1;
+  background: #fdf1f2;
+  color: #8c1d26;
+}
+
+.au-notice[data-tone="info"] {
+  border-color: #cddafb;
+  background: #eef3ff;
+  color: #1c3a8b;
+}
+
+.au-notice[data-tone="success"] {
+  border-color: #bfe6d0;
+  background: #f0faf4;
+  color: #10603f;
+}
+
+.au-notice strong {
+  display: block;
+  font-weight: 700;
+}
+
+.au-callout:first-child {
+  margin-top: 0;
+}
+
+/* AUTH-10 carries a long two-clause title; the board sets it on one line. */
+.au-title--sm {
+  font-size: 36px;
+}
+
+.au-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--au-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.au-callout-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--au-tint);
+  color: var(--au-ink-soft);
+}
+
+.au-callout[data-tone="warning"] .au-callout-icon {
+  background: #fdf3e0;
+  color: #8a5a00;
+}
+
+.au-callout[data-tone="danger"] .au-callout-icon {
+  background: #fdeaea;
+  color: #b4232f;
+}
+
+.au-callout strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--au-ink);
+}
+
+.au-callout span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--au-ink-soft);
+}
+
+.au-codes {
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--au-line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--au-ink-soft);
+}
+
+.au-code-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--au-ink);
+}
+
+/* ── Mobile (approved 390 and 320 boards) ────────────────── */
+
+@media (max-width: 900px) {
+  .au-page {
+    display: block;
+    padding: 6px 6px 14px;
+  }
+
+  .au-card {
+    flex-direction: column;
+    overflow: visible;
+    border-radius: 18px;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .au-brand {
+    flex: none;
+    width: 100%;
+    height: 80px;
+    padding: 0 16px;
+    border-radius: 18px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .au-brand-eyebrow,
+  .au-brand-headline,
+  .au-brand-sub,
+  .au-brand-foot,
+  .au-brand-deco,
+  .au-mock {
+    display: none;
+  }
+
+  .au-brand-logo {
+    gap: 10px;
+  }
+
+  .au-logo-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 16px;
+  }
+
+  .au-logo-word {
+    font-size: 18px;
+  }
+
+  .au-brand-help {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #e8eefb;
+    text-decoration: none;
+  }
+
+  .au-form {
+    margin: -4px 4px 0;
+    padding: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(14, 28, 54, 0.06);
+  }
+
+  .au-form-inner {
+    width: 100%;
+    padding: 26px 16px 30px;
+  }
+
+  .au-form-inner[data-offset="tall"],
+  .au-form-inner[data-offset="low"] {
+    padding-top: 26px;
+  }
+
+  .au-title {
+    font-size: 32px;
+    line-height: 1.16;
+  }
+
+  .au-lede {
+    margin-top: 10px;
+    font-size: 15px;
+  }
+
+  .au-form-body {
+    margin-top: 0;
+    padding-top: 26px;
+  }
+
+  .au-input {
+    height: 44px;
+    font-size: 15px;
+  }
+
+  .au-input-action {
+    height: 44px;
+  }
+
+  .au-submit {
+    height: 50px;
+  }
+
+  .au-name-grid {
+    gap: 10px;
+  }
+
+  .au-otp input {
+    width: 34px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 360px) {
+  .au-form-inner {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .au-title {
+    font-size: 28px;
+  }
+
+  .au-otp {
+    gap: 5px;
+  }
+
+  .au-otp input {
+    width: 32px;
+    height: 36px;
+    font-size: 17px;
+  }
+}
+
+.au-rule-list {
+  display: block;
+  margin-top: 2px;
+}
+
+.au-rule-list > span {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--au-muted);
+}
+
+.au-rule-list > span[data-met="true"] {
+  color: #10603f;
+}
+
+.au-otp[data-invalid="true"] {
+  border-color: #c0392b;
+}
+
+.au-setup-qr {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin-top: 16px;
+  padding: 8px;
+  border: 1px solid var(--au-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.au-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* AUTH-06 / AUTH-07 draw a compact banner above the fields. */
+.au-notice--compact {
+  padding: 4px 14px;
+}
+
+.au-notice--compact strong {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.au-notice--compact span span,
+.au-notice--compact > span > span {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+/* AUTH-07 draws the recovery-code warning as a two-line callout block. */
+.au-notice--tall {
+  margin-top: 0;
+  padding: 18px 18px;
+}
+
+.au-notice--tall strong {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.au-notice--tall > span > span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 400;
+}
