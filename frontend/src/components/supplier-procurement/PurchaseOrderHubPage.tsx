@@ -188,7 +188,7 @@ export function PurchaseOrderHubPage() {
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <button type="button" onClick={() => openRecord()} disabled={!canRecord} className="h-11 px-4 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F3F2FF] sp-title-sm flex items-center gap-2 shadow-sm disabled:opacity-55"><Icon name="inventory_2" size={18} />Record Goods Receipt (GRN)</button>
-              <button type="button" onClick={() => setCreateOpen(true)} disabled={!canRecord} className="h-11 px-5 rounded-lg bg-[#315CF6] hover:bg-[#0040DB] text-white sp-title-sm flex items-center gap-2 shadow-sm disabled:opacity-55"><Icon name="add" size={20} />New purchase order</button>
+              <button type="button" onClick={() => router.push("/dashboard/purchase-orders/new")} disabled={!canRecord} className="h-11 px-5 rounded-lg bg-[#315CF6] hover:bg-[#0040DB] text-white sp-title-sm flex items-center gap-2 shadow-sm disabled:opacity-55"><Icon name="add" size={20} />New purchase order</button>
             </div>
           </div>
 

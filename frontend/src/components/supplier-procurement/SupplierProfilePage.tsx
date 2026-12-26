@@ -10,6 +10,7 @@ import { CreditCreateModal, EditSupplierModal } from "./SupplierModals";
 import { CreditEventsDrawer, VendorDocumentRequestsDrawer } from "./VendorDrawers";
 import { SupplierProfileDenied, SupplierProfileLoadFailure, SupplierProfileLoading, SupplierProfileNotFound } from "./SupplierProfileStates";
 import {
+  CreditsSection,
   SupplierHistoryLayout,
   SupplierIncompleteLayout,
   SupplierNoInvoicesLayout,
@@ -18,6 +19,7 @@ import {
   SupplierPopulatedLayout,
   type SupplierProfileModel,
 } from "./SupplierProfileSections";
+import { SupplierProfileBoard } from "./SupplierProfileBoard";
 import { SupplierProfileMobile } from "./SupplierProfileMobile";
 import { currencyOrNull } from "./ui";
 import { invoiceListCoverage } from "@/lib/supplierLedger";
@@ -71,7 +73,8 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
   const requestedReturn = searchParams.get("returnTo") ?? "";
   const returnTo = requestedReturn.startsWith("/dashboard/") && !requestedReturn.startsWith("//") ? requestedReturn : "/dashboard/vendors";
   const vendorPath = `${pathname}${searchParams.size ? `?${searchParams.toString()}` : ""}`;
-  const tab = searchParams.get("tab") === "invoices" ? "invoices" : "overview";
+  const rawTab = searchParams.get("tab");
+  const tab: "invoices" | "credits" | "overview" = rawTab === "invoices" ? "invoices" : rawTab === "credits" ? "credits" : "overview";
   const tabHref = (nextTab: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (nextTab === "invoices") params.set("tab", "invoices");
@@ -209,6 +212,24 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
     vendorPath,
   };
 
+  // PR-03: the approved board composition. Deeper views keep their deep links
+  // (`?tab=invoices`, `?tab=credits`) and the footer actions open the statement
+  // and the purchase-order register for this supplier.
+  const board = (
+    <SupplierProfileBoard
+      model={model}
+      statusLabel={isBlocked ? "Blocked" : vendor?.is_active === false ? "Inactive" : "Active"}
+      onOpenPurchaseOrders={() => router.push(`/dashboard/purchase-orders?supplier=${encodeURIComponent(vendorId)}`)}
+      onOpenStatement={() => router.push(`/dashboard/vendors?state=statement&vendor=${encodeURIComponent(vendorId)}`)}
+      onOpenCredits={() => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("tab", "credits");
+        router.replace(`${pathname}?${params.toString()}`);
+      }}
+      detail={tab === "credits" ? <div className="mt-6"><CreditsSection model={model} /></div> : null}
+    />
+  );
+
   let content: React.ReactNode;
   if (tab === "invoices") {
     if (!invoicesQuery.isLoading && !invoicesQuery.isError && invoices.length === 0) {
@@ -234,17 +255,17 @@ export function SupplierProfilePage({ vendorId }: { vendorId: string }) {
     content = <SupplierOverviewLayout model={model} invoiceCount={invoices.length} />;
   }
 
-  const desktop = (
+  const desktop = tab === "invoices" ? (
     <main className="flex-1 overflow-y-auto bg-[#F7F9FF] p-6">
       {content}
     </main>
-  );
+  ) : board;
 
   return (
     <div className="sp-root">
       <div className="hidden md:block">{desktop}</div>
       <div className="md:hidden">
-        <SupplierProfileMobile model={model} data={data} tab={tab} tabHref={tabHref} invoices={invoices} returnTo={returnTo} />
+        <SupplierProfileMobile model={model} data={data} tab={tab === "invoices" ? "invoices" : "overview"} tabHref={tabHref} invoices={invoices} returnTo={returnTo} />
       </div>
 
       {menuOpen && (

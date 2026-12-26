@@ -14,15 +14,19 @@ import { validatePurchaseOrder, type PurchaseOrderFieldErrors } from "@/lib/purc
 import { useAppStore } from "@/store/useAppStore";
 import { errorDetail, Icon } from "./ui";
 import { ModalFrame } from "./SupplierModals";
+import { BOARD_INPUT, BoardField, BoardFormGrid } from "./BoardKit";
 
 const CURRENCIES = ["GBP", "USD", "EUR"] as const;
 
 export function CreatePurchaseOrderModal({
   onClose,
   onCreated,
+  variant = "modal",
 }: {
   onClose: () => void;
   onCreated: (message: string) => void;
+  /** `board` renders the PR-07 page layout; the page supplies the action bar. */
+  variant?: "modal" | "board";
 }) {
   const workspaceId = useAppStore((s) => s.activeWorkspace?.id) ?? "";
 
@@ -189,6 +193,98 @@ export function CreatePurchaseOrderModal({
     } finally {
       setChecking(false);
     }
+  }
+
+  // ── PR-07 board layout ────────────────────────────────────────────────────
+  // Same state, same validation and the same durable attempt fence as the modal.
+  // The board's line-item fields that the purchase-order create contract does not
+  // carry (quantity, unit price, tax, terms) are shown truthfully as unavailable
+  // instead of being offered as fields that would be dropped on submit.
+  if (variant === "board") {
+    const readOnly = `${BOARD_INPUT} flex items-center bg-[#F4F7FC] text-[#546484]`;
+    return (
+      <form
+        id="po-create-form"
+        className="space-y-4"
+        noValidate
+        onBlur={() => syncPendingState(poNumber)}
+        onSubmit={(event) => { event.preventDefault(); void submit(); }}
+      >
+        {failure ? <div role="alert" className="px-3 py-2 rounded-lg border border-[#B4232F]/30 bg-[#FDF1F2] text-[14px] text-[#B4232F]">{failure}</div> : null}
+        {checkMessage ? <div role="status" className="px-3 py-2 rounded-lg border border-[#BFCBFF] bg-[#EEF2FF] text-[14px] text-[#142643]">{checkMessage}</div> : null}
+        {!workspaceId ? <div role="alert" className="px-3 py-2 rounded-lg border border-[#DCE3F7] bg-[#F4F7FC] text-[14px] text-[#546484]">Open a workspace before creating a purchase order.</div> : null}
+
+        <BoardFormGrid>
+          <BoardField label="Supplier">
+            <select className={BOARD_INPUT} value={vendorId} onChange={(e) => setVendorId(e.target.value)} disabled={busy} aria-label="Supplier">
+              <option value="">No supplier selected</option>
+              {vendorOptions.map((vendor) => <option key={vendor.id} value={vendor.id}>{vendor.name}</option>)}
+            </select>
+          </BoardField>
+          <BoardField label="PO reference">
+            <input
+              className={BOARD_INPUT}
+              value={poNumber}
+              onChange={(e) => { setPoNumber(e.target.value); syncPendingState(e.target.value); }}
+              aria-invalid={Boolean(errors.po_number)}
+              aria-label="PO reference"
+              maxLength={64}
+              placeholder="PO-1042"
+              disabled={busy}
+            />
+            {errors.po_number ? <span role="alert" className="block mt-1 text-[13px] text-[#B4232F]">{errors.po_number}</span> : null}
+          </BoardField>
+
+          <BoardField label="Issue date">
+            <input className={BOARD_INPUT} type="date" value={issuedDate} onChange={(e) => setIssuedDate(e.target.value)} disabled={busy} aria-label="Issue date" />
+          </BoardField>
+          <BoardField label="Expected delivery">
+            <input className={BOARD_INPUT} type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} disabled={busy} aria-label="Expected delivery" />
+            {errors.expiry_date ? <span role="alert" className="block mt-1 text-[13px] text-[#B4232F]">{errors.expiry_date}</span> : null}
+          </BoardField>
+
+          <BoardField label="Currency">
+            <select className={BOARD_INPUT} value={currency} onChange={(e) => setCurrency(e.target.value)} disabled={busy} aria-label="Currency">
+              {CURRENCIES.map((code) => <option key={code} value={code}>{code}</option>)}
+            </select>
+          </BoardField>
+          <BoardField label="Line description">
+            <input className={BOARD_INPUT} value={description} onChange={(e) => setDescription(e.target.value)} disabled={busy} aria-label="Line description" placeholder="What this purchase order covers" maxLength={200} />
+          </BoardField>
+
+          <BoardField label="Quantity">
+            <div className={readOnly} title="Quantities are recorded per line on goods receipts; the create contract carries one amount.">Recorded on goods receipts</div>
+          </BoardField>
+          <BoardField label="Unit price">
+            <div className={readOnly}>Not returned by the create contract</div>
+          </BoardField>
+
+          <BoardField label="Tax">
+            <div className={readOnly}>Not returned by the create contract</div>
+          </BoardField>
+          <BoardField label="Total">
+            <input
+              className={`${BOARD_INPUT} tabular-nums`}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              inputMode="decimal"
+              aria-invalid={Boolean(errors.amount)}
+              aria-label="Total"
+              placeholder="0.00"
+              disabled={busy}
+            />
+            {errors.amount ? <span role="alert" className="block mt-1 text-[13px] text-[#B4232F]">{errors.amount}</span> : null}
+          </BoardField>
+
+          <BoardField label="Terms">
+            <div className={readOnly}>Not returned by the create contract</div>
+          </BoardField>
+          <BoardField label="Notes">
+            <div className={readOnly}>Carried in the line description</div>
+          </BoardField>
+        </BoardFormGrid>
+      </form>
+    );
   }
 
   const locked = busy || unresolved || !workspaceId;
