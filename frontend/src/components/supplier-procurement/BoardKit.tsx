@@ -1,32 +1,33 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Icon } from "./ui";
+import { Button, ButtonLink, PageHeader, SummaryCard } from "@/components/v3";
+import "./procurement-boards.css";
 
 /**
- * Batch 1 board primitives for the procurement family.
+ * Procurement family composition over the canonical V3 primitives.
  *
- * Every measurement here is transcribed from the approved panels in
- * `authority-extracts/boards-v2` (1440x900 device frame): page heading at
- * y≈97/34px, content band x 278..1405, summary card 96px tall in a two-column
- * grid with a 14px gutter, and a 76px action bar pinned to the bottom of the
- * viewport at y 816.6. Screens compose these; nothing else defines new spacing.
+ * This file does not declare a design system: every control is the canonical
+ * primitive from `@/components/v3`, and the family measurements it adds live in
+ * `procurement-boards.css` on `var(--v3-*)` tokens only. Screens compose these
+ * helpers; they never introduce a second button, field, badge or card.
  */
 
 export type BoardTone = "green" | "blue" | "lilac" | "amber" | "red" | "neutral";
 
-const TONE_TILE: Record<BoardTone, string> = {
-  green: "bg-[#E5F6F2] text-[#0F6B4A]",
-  blue: "bg-[#EAF0FF] text-[#234EDC]",
-  lilac: "bg-[#F1EBFF] text-[#5A3AC7]",
-  amber: "bg-[#FFF2D8] text-[#8A5A0B]",
-  red: "bg-[#FCE9ED] text-[#B4232F]",
-  neutral: "bg-[#EEF1F8] text-[#5D6886]",
+/** Board tone → canonical badge tone. */
+const TONE: Record<BoardTone, "success" | "info" | "violet" | "warning" | "error" | "neutral"> = {
+  green: "success",
+  blue: "info",
+  lilac: "violet",
+  amber: "warning",
+  red: "error",
+  neutral: "neutral",
 };
 
 /**
- * One board page: the heading band (title + subtitle), the content column and
- * the optional bottom action bar. Children land on the band below the heading.
+ * One board page: canonical `PageHeader` (route `<h1>` + subtitle + right-hand
+ * actions), the content column and the optional bottom action bar.
  */
 export function BoardPage({
   title,
@@ -39,73 +40,68 @@ export function BoardPage({
   subtitle?: string;
   /** Top-right control rendered on the heading row (e.g. `Add supplier`). */
   action?: ReactNode;
-  /** Action bar pinned inside the band, `y 816.6`, 76px tall. */
+  /** Action bar pinned to the bottom of the frame. */
   footer?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="sp-root">
-      <main className="w-full min-h-[calc(100vh-64px)] bg-[#F3F6FC]">
-        <div className="pl-12 pr-[35px] pt-8 pb-[140px]">
-          <div className="flex items-start justify-between gap-6">
-            <div>
-              <h1 className="text-[34px] leading-[42px] font-bold text-[#142643] tracking-[-0.02em]">{title}</h1>
-              {subtitle && <p className="mt-[7px] text-[15px] leading-[22px] text-[#546484]">{subtitle}</p>}
-            </div>
-            {action && <div className="shrink-0 pt-[3px]">{action}</div>}
-          </div>
-          <div className="pt-[25px]">{children}</div>
-        </div>
-        {footer}
+    <div className="sp-board">
+      <main className="sk-canvas sp-board-canvas">
+        <PageHeader title={title} subtitle={subtitle} actions={action} />
+        <div className="sp-board-body">{children}</div>
       </main>
+      {footer}
     </div>
   );
 }
 
 /**
- * The board's summary card: 556.8 x 96, white, 12px radius, a 30px icon tile at
- * (14, 13), a 16px title beside it and the record line below.
+ * The board's record card: canonical `SummaryCard`. `line` renders the record
+ * line (a sentence) where the canonical card carries a figure.
  */
 export function BoardSummaryCard({
   icon,
   tone = "blue",
   title,
   value,
-  titleAs = "h2",
+  figure,
 }: {
   icon: string;
   tone?: BoardTone;
   title: string;
-  value: ReactNode;
-  titleAs?: "h2" | "h3";
+  /** The record line or figure the card states. */
+  value: string;
+  /** True for a summary figure (PR-01 / PR-08), false for a record line. */
+  figure?: boolean;
 }) {
-  const Heading = titleAs;
+  const badged = TONE[tone];
   return (
-    <section className="relative min-h-[96px] rounded-xl bg-white border border-[#D9E2F0]">
-      <span className={`absolute left-[14px] top-[13px] w-[30px] h-[30px] rounded-lg flex items-center justify-center ${TONE_TILE[tone]}`}>
-        <Icon name={icon} size={18} />
-      </span>
-      <Heading className="absolute left-[54px] top-[11px] right-[14px] text-[16px] leading-[24px] font-semibold text-[#142643] truncate">{title}</Heading>
-      <p className="absolute left-[15px] top-[46px] right-[14px] text-[14px] leading-[20px] text-[#546484] truncate">{value}</p>
-    </section>
-  );
-}
-
-/** Two-column board card grid (556.8px columns, 14px gutter, 14px row gap). */
-export function BoardCardGrid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 gap-x-[14px] gap-y-[14px]">{children}</div>;
-}
-
-/** The 1127.5 x 76 action bar at the bottom of the board. */
-export function BoardActionBar({ children }: { children: ReactNode }) {
-  return (
-    <div className="sticky bottom-0 z-10 bg-[#F9FBFE] border-t border-[#E4ECF7]">
-      <div className="pl-12 pr-[35px] h-[76px] flex items-center justify-end gap-4">{children}</div>
+    <div className={figure ? `sp-card--figure sp-card--figure--${badged}` : undefined}>
+      <SummaryCard
+        label={title}
+        value={value}
+        tone={badged}
+        icon={<span className="sk-i sk-i-18">{icon}</span>}
+      />
     </div>
   );
 }
 
-/** Text-only board footer action (no box in the approved panels). */
+/** Two-column board card grid (556.8px columns, 14px gutter). */
+export function BoardCardGrid({ children }: { children: ReactNode }) {
+  return <div className="sp-card-grid">{children}</div>;
+}
+
+/** The 76px action bar at the bottom of the board. */
+export function BoardActionBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="sp-action-bar">
+      <div className="sp-action-bar-inner">{children}</div>
+    </div>
+  );
+}
+
+/** Text-only board action (no box in the approved panels). */
 export function BoardLinkAction({
   children,
   onClick,
@@ -117,84 +113,68 @@ export function BoardLinkAction({
   href?: string;
   disabled?: boolean;
 }) {
-  const cls = "text-[15px] leading-[24px] font-semibold text-[#234EDC] hover:underline disabled:text-[#8C99B4] disabled:no-underline disabled:cursor-not-allowed px-2";
-  if (href && !disabled) return <a href={href} className={cls}>{children}</a>;
-  return <button type="button" onClick={onClick} disabled={disabled} className={cls}>{children}</button>;
+  if (href && !disabled) {
+    return (
+      <ButtonLink href={href} variant="ghost">
+        {children}
+      </ButtonLink>
+    );
+  }
+  return (
+    <Button type="button" variant="ghost" onClick={onClick} disabled={disabled}>
+      {children}
+    </Button>
+  );
 }
 
-/** Secondary board action: white 120x48 button, 1px #D9E2F0 border. */
+/** Secondary board action: white bordered button. */
 export function BoardSecondaryAction({
   children,
   onClick,
   disabled,
   title,
+  type = "button",
 }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   title?: string;
+  type?: "button" | "submit";
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      className="h-[48px] min-w-[120px] px-5 rounded-lg bg-white border border-[#D9E2F0] text-[15px] font-semibold text-[#142643] hover:bg-[#F4F7FC] disabled:opacity-50 disabled:cursor-not-allowed"
-    >
+    <Button type={type} variant="secondary" onClick={onClick} disabled={disabled} title={title}>
       {children}
-    </button>
+    </Button>
   );
 }
 
-/** Primary board action: #234EDC, 120x48. `note` renders the board's HOLD mark. */
+/** Primary board action. `note` renders the board's HOLD mark. */
 export function BoardPrimaryAction({
   children,
   onClick,
   disabled,
   title,
   note,
+  type = "button",
 }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   title?: string;
   note?: string;
+  type?: "button" | "submit";
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      className="h-[48px] min-w-[120px] px-5 rounded-lg bg-[#234EDC] hover:bg-[#1B3FBE] text-[15px] font-semibold text-white disabled:bg-[#8C99B4] disabled:cursor-not-allowed inline-flex items-center gap-2"
-    >
+    <Button type={type} variant="primary" onClick={onClick} disabled={disabled} title={title}>
       <span>{children}</span>
-      {note && <span className="text-[11px] font-bold tracking-[0.04em] text-white/85">{note}</span>}
-    </button>
+      {note ? (
+        <span className="text-[11px] font-bold tracking-[0.04em] opacity-85">{note}</span>
+      ) : null}
+    </Button>
   );
 }
 
-/** Labelled form field: 14px bold label over a 46px control, 82px row pitch. */
-export function BoardField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="block">
-      <span className="block text-[14px] leading-[22px] font-semibold text-[#142643]">{label}</span>
-      <div className="mt-[2px]">{children}</div>
-    </label>
-  );
-}
-
-/** Board text control: 100% wide, 46px tall white field, 13px inset. */
-export const BOARD_INPUT =
-  "w-full h-[46px] px-[13px] rounded-lg bg-white border border-[#CBD7E8] text-[15px] leading-[22px] text-[#142643] focus:border-[#234EDC] placeholder:text-[#8C99B4]";
-
-/** Two-column board form (555.8px columns, 16px gutter, 82px row pitch). */
-export function BoardFormGrid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 gap-x-[16px] gap-y-[12px]">{children}</div>;
-}
-
-/** The board's danger-tinted secondary action (Block supplier). */
+/** The board's danger-tinted action (Block supplier, Void receipt). */
 export function BoardDangerAction({
   children,
   onClick,
@@ -205,13 +185,30 @@ export function BoardDangerAction({
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="h-[48px] min-w-[126px] px-5 rounded-lg bg-[#FFF0F2] border border-[#D9E2F0] text-[15px] font-semibold text-[#B4232F] hover:bg-[#FDE4E8] disabled:opacity-50 disabled:cursor-not-allowed"
-    >
+    <Button type="button" variant="danger" onClick={onClick} disabled={disabled}>
       {children}
-    </button>
+    </Button>
   );
+}
+
+/**
+ * Labelled form field frame for a control the family composes itself (a
+ * textarea group, an amount pair). Plain inputs use the canonical
+ * `TextField` / `SelectField` directly.
+ */
+export function BoardField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="v3-field">
+      <span className="v3-label">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+/** Canonical field control class for inputs composed inside the family. */
+export const BOARD_INPUT = "v3-input";
+
+/** Two-column board form (555.8px columns, 16px gutter). */
+export function BoardFormGrid({ children }: { children: ReactNode }) {
+  return <div className="sp-form-grid">{children}</div>;
 }

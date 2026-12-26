@@ -45,14 +45,48 @@ export function MobileHeader({
   );
 }
 
-/** Mobile bottom navigation — five destinations, "Queue" for Work Queue. */
-export function MobileBottomNav({ pathname, workspaceType }: { pathname: string; workspaceType?: string | null }) {
+/**
+ * Mobile bottom navigation (approved V3 concept): Home, AP, Procure, Recon,
+ * More in stable order. The active item expands into a soft cobalt pill; More
+ * is a non-navigating action that opens the full navigation drawer.
+ */
+export function MobileBottomNav({
+  pathname,
+  search,
+  workspaceType,
+  onMore,
+}: {
+  pathname: string;
+  /** Optional query string for query-scoped destinations (tab highlights). */
+  search?: string;
+  workspaceType?: string | null;
+  /** Opens the navigation drawer; supplied by the shell. */
+  onMore?: () => void;
+}) {
   const destinations = mobileNavFor(workspaceType);
-  const current = activeHref([{ heading: "", items: destinations }], pathname);
+  // The rail hierarchy is authoritative for where the caller is. A bottom-nav item is
+  // current only when it owns that destination; without this, `/dashboard` would be
+  // reported current for every route beneath it (e.g. a supplier profile).
+  const railCurrent = activeHref(navGroupsFor(workspaceType), pathname, search);
+  const current = destinations.some((d) => d.href === railCurrent) ? railCurrent : null;
   return (
     <nav className="sk-bottom-nav" aria-label="Mobile navigation">
       {destinations.map((item) => {
         const active = current === item.href;
+        if (item.href === "") {
+          return (
+            <button
+              key={item.label}
+              type="button"
+              className="sk-bottom-item"
+              aria-label={item.label}
+              onClick={onMore}
+            >
+              <span aria-hidden="true" className="sk-i sk-i-18">{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          );
+        }
         return (
           <Link
             key={item.href}

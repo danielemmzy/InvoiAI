@@ -1,0 +1,508 @@
+/* ─────────────────────────────────────────────────────────────
+   PROCUREMENT FAMILY COMPOSITION (PR-01 … PR-10)
+
+   The Batch 1 procurement boards are built from the canonical V3 primitives
+   (`@/components/v3`) and the canonical shell. This file only carries the
+   family-level measurements the shared primitives do not own: the content
+   band, the bottom action bar, the two-column record grid and the card
+   variants the procurement panels show.
+
+   Rules honoured here:
+   - every value consumes `var(--v3-*)`; no raw hex, no second token layer;
+   - every selector is scoped under `.sp-board`, so nothing escapes the family;
+   - values in the comments are measured from the approved panels in
+     `authority-extracts/boards-v2/` at the 1440x900 reference viewport
+     (panel px × 1440 / 1204 = CSS px).
+   ───────────────────────────────────────────────────────────── */
+
+/* The canonical shell's content frame is plain; the legacy `.dash-body` gutter
+   still applies to older routes. A procurement board renders the canonical
+   `.sk-canvas` itself, so it owns that gutter — no double padding. */
+.sk-content.dash-body:has(> .sp-board) {
+  padding: 0;
+}
+
+.sp-board {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--v3-header-h));
+  background: var(--v3-bg-page);
+}
+
+/* Content band: x 280..1405 at 1440 — the canonical `.sk-canvas` gutter (rail
+   248 + 32 left, 36 right), with the measured 28px top inset so the page title
+   ink lands on y 105 like the panels. */
+.sp-board .sp-board-canvas {
+  flex: 1 1 auto;
+  padding-top: 28px;
+  padding-bottom: var(--v3-space-8);
+  gap: 0;
+}
+
+/* Record cards on the procurement panels: 96px tall, 14px gutter, a 30px icon
+   tile at (14,13), a 16px title beside it and the record line under it. */
+.sp-board .v3-summary-card {
+  min-height: 96px;
+  padding: 11px 14px 12px;
+  gap: 2px;
+}
+.sp-board .v3-summary-card-head {
+  gap: 10px;
+}
+.sp-board .v3-summary-card .v3-badge {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--v3-radius-sm);
+}
+.sp-board .v3-summary-card-title {
+  font-size: var(--v3-fs-card-title);
+  line-height: var(--v3-lh-card-title);
+  font-weight: var(--v3-fw-semibold);
+  color: var(--v3-fg-strong);
+}
+.sp-board .v3-summary-card-figure {
+  font-family: var(--v3-font-ui);
+  font-size: var(--v3-fs-body);
+  line-height: var(--v3-lh-body);
+  font-weight: var(--v3-fw-regular);
+  color: var(--v3-fg-muted);
+  font-variant-numeric: normal;
+  margin-top: 3px;
+}
+.sp-board .v3-summary-card-foot {
+  display: none;
+}
+
+/* Figure cards (PR-01 directory, PR-08 receipt register): 48px tile at (8,7), a
+   coloured 30px figure and the short rule beneath it. */
+.sp-board .sp-card--figure .v3-summary-card {
+  position: relative;
+  min-height: 124px;
+  padding: 7px 15px 10px;
+}
+.sp-board .sp-card--figure .v3-summary-card-head {
+  align-items: flex-start;
+  gap: 0;
+}
+.sp-board .sp-card--figure .v3-summary-card .v3-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--v3-radius);
+}
+.sp-board .sp-card--figure .v3-summary-card-title {
+  position: absolute;
+  left: 60px;
+  top: 15px;
+  font-size: var(--v3-fs-card-title);
+  line-height: var(--v3-lh-card-title);
+}
+.sp-board .sp-card--figure .v3-summary-card-figure {
+  font-family: var(--v3-font-display);
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: var(--v3-fw-bold);
+  font-variant-numeric: tabular-nums;
+  margin-top: 9px;
+}
+.sp-board .sp-card--figure--success .v3-summary-card-figure {
+  color: var(--v3-success-fg);
+}
+.sp-board .sp-card--figure--error .v3-summary-card-figure {
+  color: var(--v3-error-fg);
+}
+.sp-board .sp-card--figure--warning .v3-summary-card-figure {
+  color: var(--v3-warning-fg);
+}
+.sp-board .sp-card--figure--info .v3-summary-card-figure {
+  color: var(--v3-primary);
+}
+.sp-board .sp-card--figure .v3-summary-card-foot {
+  display: flex;
+  margin-top: var(--v3-space-2);
+}
+.sp-board .sp-card--figure .v3-summary-card-foot .v3-hint {
+  display: block;
+  width: 28px;
+  height: 3px;
+  border-radius: var(--v3-radius-full);
+  background: var(--v3-border-strong);
+  overflow: hidden;
+  text-indent: -9999px;
+}
+
+/* Page title on the procurement panels is 34/42 (measured ink band 34px). */
+.sp-board .v3-page-title {
+  font-size: 34px;
+  line-height: 42px;
+  font-weight: var(--v3-fw-bold);
+  letter-spacing: -0.02em;
+}
+.sp-board .v3-page-sub {
+  font-size: var(--v3-fs-page-sub);
+  line-height: var(--v3-lh-page-sub);
+  color: var(--v3-fg-muted);
+}
+.sp-board .v3-page-head {
+  padding-top: 0;
+}
+.sp-board .v3-page-head-text {
+  gap: 9px;
+}
+
+.sp-board-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v3-space-4);
+  padding-top: 6px;
+  min-width: 0;
+}
+
+/* Two-column record grid: 556.8px columns, 14px gutter. */
+.sp-board .sp-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+
+/* Form grid: 555.8px columns, 16px gutter, 82px row pitch. */
+.sp-board .sp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--v3-space-4);
+  row-gap: var(--v3-space-3);
+}
+
+/* Panel controls are 46px tall (canonical default is 40px). */
+.sp-board .v3-input,
+.sp-board .v3-select,
+.sp-board .v3-textarea {
+  min-height: 46px;
+  background: var(--v3-bg-surface);
+  border-color: var(--v3-border-strong);
+  font-size: var(--v3-fs-card-title);
+  color: var(--v3-fg-strong);
+}
+.sp-board .v3-select {
+  appearance: none;
+  padding-right: var(--v3-space-8);
+  background-image: linear-gradient(45deg, transparent 50%, var(--v3-fg-muted) 50%),
+    linear-gradient(135deg, var(--v3-fg-muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  font-weight: var(--v3-fw-medium);
+}
+.sp-board .v3-label {
+  font-size: var(--v3-fs-body);
+  line-height: var(--v3-lh-body);
+  font-weight: var(--v3-fw-semibold);
+  color: var(--v3-fg-strong);
+}
+.sp-board .v3-field {
+  gap: 2px;
+}
+.sp-board .v3-textarea {
+  padding: var(--v3-space-2) var(--v3-space-3);
+  min-height: 92px;
+}
+
+/* Bottom action bar: 76px tall, `#F9FBFE`, 48px controls, pinned to the
+   bottom of the reference frame. */
+.sp-board .sp-action-bar {
+  position: sticky;
+  bottom: 11px;
+  z-index: 2;
+  background: var(--v3-bg-subtle);
+  border-top: 1px solid var(--v3-border-soft);
+}
+.sp-board .sp-action-bar-inner {
+  height: 76px;
+  padding: 0 var(--v3-space-5);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--v3-space-4);
+}
+.sp-board .sp-action-bar .v3-btn {
+  height: 48px;
+  min-width: 120px;
+}
+.sp-board .sp-action-bar .v3-btn--ghost {
+  min-width: 0;
+  padding: 0 var(--v3-space-3);
+}
+.sp-board .sp-action-bar .v3-btn--danger {
+  background: var(--v3-error-bg);
+  border-color: var(--v3-border);
+  color: var(--v3-error-fg);
+}
+.sp-board .sp-action-bar .v3-btn--danger:hover:not(:disabled) {
+  background: var(--v3-bg-hover);
+}
+
+/* Table head band and row cards measured from the panels: a 42px `#e8edf6`
+   head band, then one 56px rounded card per row on an 8px gap. */
+.sp-board .v3-table {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  background: transparent;
+}
+.sp-board .v3-table thead th {
+  height: 42px;
+  padding: 0 var(--v3-space-4);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  letter-spacing: 0.04em;
+  color: var(--v3-fg);
+}
+.sp-board .v3-table thead th:first-child {
+  border-radius: var(--v3-radius) 0 0 var(--v3-radius);
+}
+.sp-board .v3-table thead th:last-child {
+  border-radius: 0 var(--v3-radius) var(--v3-radius) 0;
+}
+.sp-board .v3-table tbody tr {
+  box-shadow: none;
+  background: transparent;
+}
+.sp-board .v3-table tbody tr:hover {
+  background: transparent;
+}
+.sp-board .v3-table tbody td {
+  height: 56px;
+  padding: 0 var(--v3-space-4);
+  background: var(--v3-bg-surface);
+  border-top: 1px solid var(--v3-border);
+  border-bottom: 1px solid var(--v3-border);
+  font-size: var(--v3-fs-body);
+  color: var(--v3-fg);
+}
+.sp-board .v3-table tbody td:first-child {
+  border-left: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius) 0 0 var(--v3-radius);
+}
+.sp-board .v3-table tbody td:last-child {
+  border-right: 1px solid var(--v3-border);
+  border-radius: 0 var(--v3-radius) var(--v3-radius) 0;
+}
+.sp-board .v3-table tbody tr:hover td {
+  background: var(--v3-bg-hover);
+}
+.sp-board .v3-table-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v3-space-2);
+}
+
+/* Pagination strip under the table. */
+.sp-board .sp-pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--v3-space-4);
+  height: 42px;
+  padding: 0 var(--v3-space-4);
+  background: var(--v3-bg-surface);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  color: var(--v3-primary);
+  font-weight: var(--v3-fw-semibold);
+}
+.sp-board .sp-pagination button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sp-board .sp-pagination button:disabled {
+  color: var(--v3-fg-faint);
+  cursor: not-allowed;
+}
+
+@media (max-width: 1023px) {
+  .sp-board .sp-card-grid,
+  .sp-board .sp-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-board .v3-page-title {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .sp-board .sp-action-bar-inner {
+    height: 64px;
+    padding: 0 var(--v3-space-4);
+    gap: var(--v3-space-2);
+    flex-wrap: wrap;
+  }
+}
+
+/* ── list screens (PR-01 directory, PR-06 hub, PR-08 receipt register) ──── */
+
+/* Four labelled controls on one row: Search / Status / Sort / Page size. */
+.sp-board .sp-filter-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--v3-space-4);
+  row-gap: var(--v3-space-3);
+  align-items: end;
+}
+.sp-board .sp-filter-row--extra {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Filter control with a leading icon tile (measured 26px tile at 8px inset). */
+.sp-board .sp-field-icon {
+  position: relative;
+  display: block;
+}
+.sp-board .sp-field-icon-tile {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--v3-radius-sm);
+  background: var(--v3-bg-selected);
+  color: var(--v3-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.sp-board .sp-input--with-icon {
+  padding-left: 41px;
+}
+
+.sp-board .sp-cell-muted {
+  color: var(--v3-fg-muted);
+}
+
+/* Row action: the `Open ›` pill in the last column. */
+.sp-board .sp-row-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 30px;
+  min-width: 79px;
+  padding: 0 var(--v3-space-3);
+  border-radius: var(--v3-radius-full);
+  background: var(--v3-bg-page);
+  color: var(--v3-primary);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  font-weight: var(--v3-fw-semibold);
+  text-decoration: none;
+}
+.sp-board .sp-row-open:hover {
+  background: var(--v3-bg-selected);
+}
+
+.sp-board .sp-quiet-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--v3-primary);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  font-weight: var(--v3-fw-semibold);
+  cursor: pointer;
+}
+.sp-board .sp-quiet-link:hover {
+  text-decoration: underline;
+}
+
+.sp-board .sp-inline-alert {
+  padding: var(--v3-space-2) var(--v3-space-3);
+  border-radius: var(--v3-radius);
+  background: var(--v3-error-bg);
+  border: 1px solid var(--v3-border-strong);
+  color: var(--v3-error-fg);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+}
+
+.sp-board .sp-pagination-count {
+  margin-left: auto;
+  color: var(--v3-fg-muted);
+  font-weight: var(--v3-fw-regular);
+}
+.sp-board .sp-refresh {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--v3-radius);
+  border: 1px solid var(--v3-border);
+  background: var(--v3-bg-surface);
+  color: var(--v3-fg-strong);
+  cursor: pointer;
+}
+
+@media (max-width: 1023px) {
+  .sp-board .sp-filter-row,
+  .sp-board .sp-filter-row--extra {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Three-control list variant (PR-08). */
+.sp-board .sp-filter-row--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sp-board .sp-board-note {
+  margin: 0;
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  color: var(--v3-fg-muted);
+}
+@media (max-width: 1023px) {
+  .sp-board .sp-filter-row--three { grid-template-columns: 1fr; }
+}
+
+.sp-board .sp-inline-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v3-space-3);
+  padding: var(--v3-space-3);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-selected);
+  border: 1px solid var(--v3-border-strong);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  color: var(--v3-fg-strong);
+}
+.sp-board .sp-inline-notice button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.sp-board .sp-cell-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sp-board .sp-cell-strong {
+  font-weight: var(--v3-fw-medium);
+  color: var(--v3-fg-strong);
+}
+.sp-board .sp-cell-sub {
+  font-size: var(--v3-fs-caption);
+  line-height: var(--v3-lh-caption);
+  color: var(--v3-fg-muted);
+}
+.sp-board .sp-num {
+  font-variant-numeric: tabular-nums;
+}
+.sp-board .sp-nowrap {
+  white-space: nowrap;
+}

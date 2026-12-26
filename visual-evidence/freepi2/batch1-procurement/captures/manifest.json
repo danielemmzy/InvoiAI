@@ -1,0 +1,200 @@
+{
+  "generatedAt": "2026-12-26T06:28:31.808Z",
+  "base": "http://127.0.0.1:3179",
+  "boards": [
+    {
+      "code": "PR-01",
+      "title": "Supplier directory",
+      "route": "/dashboard/vendors",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/vendors",
+      "heading": "Supplier directory",
+      "file": "PR-01.png",
+      "panel": {
+        "page": 23,
+        "box": 0
+      },
+      "fixture": true,
+      "bffCalls": [
+        "/integrations",
+        "/vendors",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-02",
+      "title": "Create supplier",
+      "route": "/dashboard/vendors/new",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/vendors/new",
+      "heading": "Create supplier",
+      "file": "PR-02.png",
+      "panel": null,
+      "fixture": true,
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-03",
+      "title": "Supplier profile",
+      "route": "/dashboard/vendors/ven-101",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/vendors/ven-101",
+      "heading": "Supplier profile",
+      "file": "PR-03.png",
+      "panel": {
+        "page": 24,
+        "box": 0
+      },
+      "fixture": true,
+      "bffCalls": [
+        "/ap/action-access",
+        "/ap/dashboard/invoices?vendor_id=ven-101&limit=100&offset=0",
+        "/integrations",
+        "/vendors/ven-101",
+        "/vendors/ven-101/credits",
+        "/vendors/ven-101/statement",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-04",
+      "title": "Edit supplier / status",
+      "route": "/dashboard/vendors/ven-101/edit",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/vendors/ven-101/edit",
+      "heading": "Edit supplier / status",
+      "file": "PR-04.png",
+      "panel": null,
+      "fixture": true,
+      "bffCalls": [
+        "/integrations",
+        "/vendors/ven-101",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-06",
+      "title": "Purchase order hub",
+      "route": "/dashboard/purchase-orders",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/purchase-orders",
+      "heading": "Purchase order hub",
+      "file": "PR-06.png",
+      "panel": null,
+      "fixture": true,
+      "bffCalls": [
+        "/ap/action-access",
+        "/ap/matching/receipts/po-100",
+        "/ap/matching/receipts/po-101",
+        "/integrations",
+        "/purchase-orders/po-100",
+        "/purchase-orders/po-101",
+        "/purchase-orders?limit=200&offset=0",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-07",
+      "title": "Create or edit purchase order",
+      "route": "/dashboard/purchase-orders/new",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/purchase-orders/new",
+      "heading": "Create or edit purchase order",
+      "file": "PR-07.png",
+      "panel": {
+        "page": 27,
+        "box": 0
+      },
+      "fixture": true,
+      "bffCalls": [
+        "/integrations",
+        "/vendors",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-07D",
+      "title": "Purchase order detail",
+      "route": "/dashboard/purchase-orders/po-100",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/purchase-orders/po-100",
+      "heading": "Purchase order detail",
+      "file": "PR-07D.png",
+      "panel": null,
+      "fixture": true,
+      "bffCalls": [
+        "/ap/action-access",
+        "/ap/matching/receipts/po-100",
+        "/integrations",
+        "/purchase-orders/po-100",
+        "/vendors/ven-101",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-08",
+      "title": "Goods receipt register",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/purchase-orders?view=receipts",
+      "heading": "Goods receipt register",
+      "file": "PR-08.png",
+      "panel": {
+        "page": 28,
+        "box": 0
+      },
+      "fixture": true,
+      "bffCalls": [
+        "/ap/action-access",
+        "/ap/matching/receipts/po-100",
+        "/ap/matching/receipts/po-101",
+        "/integrations",
+        "/purchase-orders?limit=200&offset=0",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-09",
+      "title": "Record goods receipt",
+      "route": "/dashboard/purchase-orders/po-100/receipts/new",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/purchase-orders/po-100/receipts/new",
+      "heading": "Record goods receipt",
+      "file": "PR-09.png",
+      "panel": null,
+      "fixture": true,
+      "bffCalls": [
+        "/ap/matching/receipts/po-100",
+        "/integrations",
+        "/purchase-orders/po-100",
+        "/vendors/ven-101",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-10",
+      "title": "Receipt evidence and details",
+      "route": "/dashboard/purchase-orders/po-100?evidence=grn-01",
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3179/dashboard/purchase-orders/po-100?evidence=grn-01",
+      "heading": "Receipt evidence and details",
+      "file": "PR-10.png",
+      "panel": {
+        "page": 29,
+        "box": 0
+      },
+      "fixture": true,
+      "bffCalls": [
+        "/ap/action-access",
+        "/ap/matching/receipts/po-100",
+        "/integrations",
+        "/purchase-orders/po-100",
+        "/vendors/ven-101",
+        "/workspaces"
+      ]
+    }
+  ]
+}

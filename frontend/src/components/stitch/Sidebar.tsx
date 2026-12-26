@@ -2,84 +2,128 @@
 
 import Link from "next/link";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
-import { navGroupsFor, activeHref, initialsOf } from "./nav";
+import { navGroupsFor, activeHref } from "./nav";
 
 /**
- * Desktop sidebar (230px rail): InvoiAI branding, the active workspace, one
- * WORKSPACE navigation group and the workspace profile row.
+ * Canonical V3 desktop sidebar — one rail for every authenticated screen.
  *
- * Geometry is Kevin's Desktop Navigation Side by Side revision (Consistent
- * Customer Desktop p2–4, 1140×720 artboard): 230px navy rail `#0e1c36`,
- * 32px rows on a 35px pitch, active row `#28467c` with a 3px `#a8c1ff` edge.
- * Every dashboard page mounts this same component — no page family owns a
- * variant, and only the active highlight changes between routes.
+ * Geometry measured from the approved Premium V3 Screen Review boards
+ * (AP-01, PR-01, SRI-01Q, SET-05A, 1440×900 reference viewport):
+ *
+ *   rail            248px, `--v3-rail-bg` (#0e1c36)
+ *   brand row       36px icon tile + 20px wordmark, 16px inset, 24px top
+ *   workspace card  48px tall, `--v3-rail-card`, 12px radius
+ *   section caption `WORKSPACE`, 11px uppercase, letter-spaced
+ *   group row       44px tall, 32px icon tile + label + chevron
+ *   child row       36px tall, indented under the open group
+ *   active group    `--v3-rail-active-bg` + 3px `--v3-rail-active-edge`
+ *   active child    `--v3-rail-active-child` pill
+ *   footer          `Help & documentation` pill
+ *
+ * Exactly one group is open: the one that owns the current route. Groups never
+ * render their children as global destinations, so Invoices / Exceptions /
+ * Approvals stay Work Queue tabs and are never primary rail entries.
  */
 export function Sidebar({
   pathname,
   workspaceName,
   workspaceEntity,
-  userName,
-  onProfileClick,
   onSwitchWorkspace,
   workspaceType,
 }: {
   pathname: string;
   workspaceName: string;
   workspaceEntity?: string;
-  userName: string;
-  onProfileClick: () => void;
   onSwitchWorkspace?: () => void;
   /** "personal" renders the personal destination set; anything else is AP. */
   workspaceType?: string | null;
+  /** Kept for call-site compatibility; the account control lives in the header. */
+  userName?: string;
+  onProfileClick?: () => void;
 }) {
   const groups = navGroupsFor(workspaceType);
   const current = activeHref(groups, pathname);
 
   return (
-    <aside className="sk-rail" aria-label="Primary navigation">
-      <div className="sk-rail-head">
-        <div className="sk-brand">
-          <div className="sk-brand-mark">
-            <span aria-hidden="true" className="sk-i sk-i-18">account_balance</span>
-          </div>
-          <span className="sk-brand-name">InvoiAI</span>
-        </div>
-        <WorkspaceSwitcher name={workspaceName} entity={workspaceEntity} onSwitch={onSwitchWorkspace} />
-      </div>
-
-      <div className="sk-rail-nav">
-        {groups.map((group) => (
-          <nav className="sk-nav-group" key={group.heading} aria-label={group.heading}>
-            <div className="sk-nav-label">
-              <span className="sk-label-sm">{group.heading}</span>
-            </div>
-            {group.items.map((item) => {
-              const active = current === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`sk-nav-item${active ? " sk-nav-item--active" : ""}`}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <span className="sk-nav-item-inner">
-                    <span aria-hidden="true" className="sk-i sk-i-18">{item.icon}</span>
-                    <span>{item.label}</span>
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
-        ))}
-      </div>
-
-      <div className="sk-rail-user">
-        <button type="button" className="sk-user-card" onClick={onProfileClick} aria-label="Workspace profile">
-          <span className="sk-avatar">{initialsOf(workspaceName || userName) || "AP"}</span>
-          <span className="sk-user-text">
-            <span className="sk-user-name">Workspace profile</span>
+    <aside className="sk-rail v3-rail" aria-label="Primary navigation">
+      <div className="v3-rail-head">
+        <div className="v3-brand">
+          <span className="v3-brand-tile" aria-hidden="true">
+            <span className="sk-i sk-i-18">account_balance</span>
           </span>
-        </button>
+          <span className="v3-brand-name">InvoiAI</span>
+        </div>
+        {/* The approved rail caption under the workspace name is the literal
+            string "Current workspace" — the entity name is not repeated there. */}
+        <WorkspaceSwitcher name={workspaceName} entity="Current workspace" onSwitch={onSwitchWorkspace} />
+      </div>
+
+      <nav className="v3-rail-nav" aria-label="Workspace">
+        <span className="v3-rail-caption">Workspace</span>
+        {groups.map((group) => {
+          const ownsCurrent = group.items.some((item) => item.href === current);
+          const single = group.items.length === 1 && group.items[0].label === group.heading;
+
+          if (single) {
+            const item = group.items[0];
+            const active = current === item.href;
+            return (
+              <Link
+                key={group.heading}
+                href={item.href}
+                className={`v3-nav-row${active ? " v3-nav-row--active" : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                <span className="v3-nav-tile" aria-hidden="true">
+                  <span className="sk-i sk-i-18">{group.icon ?? item.icon}</span>
+                </span>
+                <span className="v3-nav-text">{group.heading}</span>
+              </Link>
+            );
+          }
+
+          const panelId = `v3-nav-${group.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+          return (
+            <details
+              key={group.heading}
+              className={`v3-nav-group${ownsCurrent ? " v3-nav-group--current" : ""}`}
+              open={ownsCurrent}
+            >
+              {/* The approved rail draws no disclosure chevron: the open group
+                  is signalled by its expanded children and the active pill. */}
+              <summary className={`v3-nav-row v3-nav-row--parent${ownsCurrent ? " v3-nav-row--active" : ""}`}>
+                <span className="v3-nav-tile" aria-hidden="true">
+                  <span className="sk-i sk-i-18">{group.icon ?? group.items[0].icon}</span>
+                </span>
+                <span className="v3-nav-text">{group.heading}</span>
+              </summary>
+              <div className="v3-nav-children" id={panelId}>
+                {group.items.map((item) => {
+                  const active = current === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`v3-nav-child${active ? " v3-nav-child--active" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </details>
+          );
+        })}
+      </nav>
+
+      <div className="v3-rail-foot">
+        {/* The approved rail carries one support destination. `/docs` is the
+            only help surface that exists, so the pill points there and no
+            unsupported destination is invented. */}
+        <Link href="/docs" className="v3-rail-help">
+          Help &amp; documentation
+        </Link>
       </div>
     </aside>
   );

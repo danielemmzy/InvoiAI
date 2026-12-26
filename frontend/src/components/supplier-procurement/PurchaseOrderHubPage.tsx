@@ -7,6 +7,8 @@ import type { PurchaseOrderRow } from "@/api/purchase-orders";
 import { usePurchaseOrderDetails, usePurchaseOrderReceiptLists, usePurchaseOrderReceipts, useWorkspacePurchaseOrders } from "@/hooks/useApprovalsInsightsPO";
 import { useAPActionAccess } from "@/hooks/useAP";
 import { GoodsReceiptsRegisterView } from "./GoodsReceiptsRegisterView";
+import { BoardActionBar, BoardCardGrid, BoardLinkAction, BoardPage, BoardPrimaryAction, BoardSecondaryAction, BoardSummaryCard } from "./BoardKit";
+import { DataTable, EmptyState, ErrorState, LoadingState, StatusBadge, type Column } from "@/components/v3";
 import { MatchingVarianceView } from "./MatchingVarianceView";
 import { RecordGoodsReceiptModal } from "./RecordGoodsReceiptModal";
 import { CreatePurchaseOrderModal } from "./CreatePurchaseOrderModal";
@@ -118,8 +120,6 @@ export function PurchaseOrderHubPage() {
   if (view === "receipts") {
     return (
       <div className="sp-root">
-        <main className="w-full bg-[#F7F9FF] min-h-[calc(100vh-64px)]">
-          <div className="p-6 max-w-[1720px] mx-auto">
             <GoodsReceiptsRegisterView
               orders={orders}
               ordersLoading={ordersQuery.isLoading}
@@ -129,8 +129,6 @@ export function PurchaseOrderHubPage() {
               onViewVariance={() => changeView("variance")}
               onRefresh={() => void ordersQuery.refetch()}
             />
-          </div>
-        </main>
         {createOpen && canRecord && (
           <CreatePurchaseOrderModal onClose={() => setCreateOpen(false)} onCreated={(message) => { setCreateOpen(false); setNotice(message); void ordersQuery.refetch(); }} />
         )}
@@ -177,187 +175,226 @@ export function PurchaseOrderHubPage() {
     URL.revokeObjectURL(url);
   }
 
+  const columns: Column<PurchaseOrderRow>[] = [
+    {
+      key: "order",
+      label: "Order",
+      cellClassName: "v3-table-cell-strong",
+      render: (row) => <span className="sp-nowrap">{row.po_number}</span>,
+    },
+    {
+      key: "supplier",
+      label: "Supplier",
+      render: (row) => (
+        <span className="sp-cell-stack">
+          <span className="sp-cell-strong">{row.vendor_name || "Unassigned supplier"}</span>
+          <span className="sp-cell-sub">
+            {fmtDate(row.issued_date)}{row.description ? ` · ${row.description}` : ""}
+          </span>
+        </span>
+      ),
+    },
+    {
+      key: "total",
+      label: "Total",
+      align: "end",
+      render: (row) => <span className="sp-cell-muted sp-num">{moneyIn(row.amount, row.currency)}</span>,
+    },
+    {
+      key: "received",
+      label: "Received",
+      render: (row) => {
+        const index = pagedOrders.findIndex((o) => o.id === row.id);
+        const status = derivedStatus(row);
+        const evidence = received[index];
+        if (evidence?.pending) return <span className="sp-cell-muted">Checking receipt evidence…</span>;
+        if (status === "closed" && evidence?.summary?.state === "not_received") return <span className="sp-cell-muted">Closed</span>;
+        if (evidence?.failed || !evidence?.summary || evidence.summary.state === "unavailable") {
+          return <span className="sp-cell-muted">Unavailable</span>;
+        }
+        const label = evidence.summary.label ?? "Unavailable";
+        if (evidence.summary.state === "received") return <StatusBadge tone="success">{label}</StatusBadge>;
+        if (evidence.summary.state === "partial") return <StatusBadge tone="warning">{label}</StatusBadge>;
+        return <span className="sp-cell-muted">{label}</span>;
+      },
+    },
+    {
+      key: "open",
+      label: "Open",
+      align: "end",
+      render: (row) => (
+        <Link href={`/dashboard/purchase-orders/${encodeURIComponent(row.id)}`} className="sp-row-open">
+          Open<span aria-hidden="true"> ›</span>
+        </Link>
+      ),
+    },
+  ];
+
   return (
-    <div className="sp-root">
-      <main className="w-full bg-[#F7F9FF] min-h-[calc(100vh-64px)]">
-        <div className="px-6 lg:pl-12 lg:pr-[68px] py-6 space-y-5 w-full">
-          <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div className="space-y-1.5">
-              <h1 className="sp-headline-lg text-[#151A32] tracking-tight">Purchase order hub</h1>
-              <p className="sp-body-md text-[#5D6886]">Track orders, deliveries and outstanding commitments.</p>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <button type="button" onClick={() => openRecord()} disabled={!canRecord} className="h-11 px-4 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F3F2FF] sp-title-sm flex items-center gap-2 shadow-sm disabled:opacity-55"><Icon name="inventory_2" size={18} />Record Goods Receipt (GRN)</button>
-              <button type="button" onClick={() => router.push("/dashboard/purchase-orders/new")} disabled={!canRecord} className="h-11 px-5 rounded-lg bg-[#315CF6] hover:bg-[#0040DB] text-white sp-title-sm flex items-center gap-2 shadow-sm disabled:opacity-55"><Icon name="add" size={20} />New purchase order</button>
-            </div>
-          </div>
-
-          {notice && (
-            <div role="status" className="p-3 rounded-xl bg-[#ECECFF] border border-[#BFCBFF] flex items-center justify-between gap-3 sp-body-sm text-[#151A32]">
-              <span className="flex items-center gap-2"><Icon name="info" size={18} className="text-[#0040DB]" />{notice}</span>
-              <button type="button" aria-label="Dismiss notice" onClick={() => setNotice(null)}><Icon name="close" size={16} /></button>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
-            <label className="block">
-              <span className="sp-label-sm text-[#5D6886] font-semibold block mb-1.5">Search</span>
-              <span className="relative block">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md bg-[#F3F2FF] text-[#315CF6] flex items-center justify-center pointer-events-none"><Icon name="search" size={18} /></span>
-                <input aria-label="Search purchase orders" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="PO number or supplier" className="w-full h-11 pl-12 pr-3 bg-white text-[#151A32] placeholder:text-[#5D6886] rounded-lg sp-body-md border border-[#DCE3F7] focus:border-[#315CF6]" />
-              </span>
-            </label>
-            <label className="block">
-              <span className="sp-label-sm text-[#5D6886] font-semibold block mb-1.5">Status</span>
-              <span className="relative block">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md bg-[#F3F2FF] text-[#315CF6] flex items-center justify-center pointer-events-none"><Icon name="filter_list" size={18} /></span>
-                <select aria-label="Filter purchase orders by status" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value as StatusFilter); setPage(1); }} className="w-full h-11 pl-12 pr-8 bg-white border border-[#DCE3F7] text-[#151A32] rounded-lg sp-body-md appearance-none">
-                  <option value="all">All</option>
-                  <option value="open">Open</option>
-                  <option value="partial">Partially matched</option>
-                  <option value="matched">Matched</option>
-                  <option value="closed">Closed</option>
-                </select>
-                <Icon name="expand_more" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-              </span>
-            </label>
-            <label className="block">
-              <span className="sp-label-sm text-[#5D6886] font-semibold block mb-1.5">Sort</span>
-              <span className="relative block">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md bg-[#F3F2FF] text-[#315CF6] flex items-center justify-center pointer-events-none"><Icon name="calendar_month" size={18} /></span>
-                <select aria-label="Sort purchase orders" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} className="w-full h-11 pl-12 pr-8 bg-white border border-[#DCE3F7] text-[#151A32] rounded-lg sp-body-md appearance-none">
-                  <option value="date_desc">Commitment date</option>
-                  <option value="amount_desc">Amount</option>
-                  <option value="unbilled_desc">Unbilled delta</option>
-                </select>
-                <Icon name="expand_more" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-              </span>
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-white border border-[#DCE3F7] shadow-sm">
-              <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-lg bg-[#EAF0FF] text-[#315CF6] flex items-center justify-center shrink-0"><Icon name="receipt_long" size={22} /></span>
-                <span className="sp-title-sm text-[#5D6886] font-semibold">Open commitments</span>
-              </div>
-              <div className="sp-headline-lg mt-2 tabular-nums font-bold text-[#2B55C8]">{openCommitmentLabel}</div>
-              <div className="h-[3px] w-7 rounded-full mt-1 bg-[#C9D8FF]" />
-              <div className="sp-body-sm text-[#5D6886] mt-2">
-                {ordersQuery.isError ? "Purchase order totals unavailable" : <>{figure(totalCount, Boolean(ordersQuery.data))} purchase orders{aggregateScope}{currencyScope}{completenessScope}</>}
-              </div>
-            </div>
-            <div className="p-4 rounded-xl bg-white border border-[#DCE3F7] shadow-sm">
-              <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-lg bg-[#FFF4DE] text-[#B45309] flex items-center justify-center shrink-0"><Icon name="hourglass_top" size={22} /></span>
-                <span className="sp-title-sm text-[#5D6886] font-semibold">Partially received</span>
-              </div>
-              <div className="sp-headline-lg mt-2 tabular-nums font-bold text-[#B45309]">
-                {ordersQuery.isError ? UNKNOWN_FIGURE : receivedChecking ? "…" : `${partialReceived} orders`}
-              </div>
-              <div className="h-[3px] w-7 rounded-full mt-1 bg-[#F5D9A8]" />
-              <div className="sp-body-sm text-[#5D6886] mt-2">
-                {ordersQuery.isError
-                  ? "Receipt evidence unavailable"
-                  : receivedChecking
-                    ? "Reading goods-receipt evidence…"
-                    : receiptEvidenceUnavailable
-                      ? `Partial deliveries on this page · ${receiptEvidenceUnavailable} row${receiptEvidenceUnavailable === 1 ? "" : "s"} could not be checked`
-                      : `Of ${pagedOrders.length} purchase orders on this page`}
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-white border border-[#DCE3F7] shadow-sm overflow-hidden">
-            {ordersQuery.isLoading ? (
-              <div className="p-10 text-center sp-body-md text-[#5D6886]" role="status">Loading purchase orders…</div>
-            ) : ordersQuery.isError ? (
-              <div role="alert" className="p-6 flex items-center justify-between gap-3">
-                <span className="sp-body-md text-[#B4232F]">{errorDetail(ordersQuery.error, "Could not load purchase orders.")}</span>
-                <button type="button" onClick={() => void ordersQuery.refetch()} className="min-h-[40px] px-4 rounded-lg bg-[#315CF6] text-white sp-label-md">Retry</button>
-              </div>
-            ) : !pagedOrders.length ? (
-              <div className="p-10 text-center">
-                <div className="w-12 h-12 mx-auto rounded-xl bg-[#F3F2FF] text-[#5D6886] flex items-center justify-center"><Icon name="receipt_long" size={24} /></div>
-                <p className="sp-title-md text-[#151A32] mt-3">{search || statusFilter !== "all" ? "No purchase orders match" : "No purchase orders yet"}</p>
-                <p className="sp-body-sm text-[#5D6886] mt-1">{search || statusFilter !== "all" ? "Try another search or status filter." : "Purchase orders synced from your ERP or created through the workspace API appear here."}</p>
-              </div>
-            ) : (
-              <>
-                <div className="bg-[#F3F2FF] border-b border-[#DCE3F7] h-9 px-4 grid grid-cols-[1fr_1.4fr_1fr_1.2fr_0.7fr] items-center gap-3 sp-label-sm uppercase tracking-wider text-[#5D6886] font-semibold">
-                  <span>Order</span>
-                  <span>Supplier</span>
-                  <span className="text-right">Total</span>
-                  <span>Received</span>
-                  <span className="sr-only">Actions</span>
-                </div>
-                <ul className="divide-y divide-[#DCE3F7]">
-                  {pagedOrders.map((row, i) => {
-                    const status = derivedStatus(row);
-                    const evidence = received[i];
-                    return (
-                      <li key={row.id} className="px-4 min-h-[56px] py-3 grid grid-cols-[1fr_1.4fr_1fr_1.2fr_0.7fr] items-center gap-3 sp-body-sm">
-                        <span className="sp-title-sm text-[#151A32] font-semibold whitespace-nowrap">{row.po_number}</span>
-                        <span className="min-w-0">
-                          <span className="block text-[#151A32] font-medium truncate">{row.vendor_name || "Unassigned supplier"}</span>
-                          <span className="block text-[#5D6886] text-[11px] truncate">{fmtDate(row.issued_date)}{row.description ? ` · ${row.description}` : ""}</span>
-                        </span>
-                        <span className="text-right sp-financial-md text-[#151A32] tabular-nums whitespace-nowrap">{moneyIn(row.amount, row.currency)}</span>
-                        <span
-                          className={
-                            evidence?.pending
-                              ? "text-[#5D6886]"
-                              : evidence?.failed || !evidence?.summary || evidence.summary.state === "unavailable"
-                                ? "text-[#5D6886]"
-                                : evidence.summary.state === "received"
-                                  ? "text-[#0F6B4A] font-semibold"
-                                  : evidence.summary.state === "partial"
-                                    ? "text-[#8A5A00] font-semibold"
-                                    : "text-[#4A5568]"
-                          }
-                        >
-                          {evidence?.pending
-                            ? "Checking receipt evidence…"
-                            : status === "closed" && evidence?.summary?.state === "not_received"
-                              ? "Closed"
-                              : evidence?.failed
-                                ? "Unavailable"
-                                : evidence?.summary?.state === "unavailable"
-                                  ? "Unavailable"
-                                  : evidence?.summary?.label ?? "Unavailable"}
-                        </span>
-                        <span className="text-right">
-                          <Link href={`/dashboard/purchase-orders/${encodeURIComponent(row.id)}`} className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-full bg-[#EEF2FC] text-[#2B55C8] sp-label-sm font-semibold hover:bg-[#E1E9FB]">
-                            Open<span aria-hidden="true">›</span>
-                          </Link>
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="border-t border-[#DCE3F7] h-11 px-4 flex items-center justify-between gap-4 sp-body-sm">
-                  <div className="flex items-center gap-3">
-                    <button type="button" disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="text-[#2B55C8] font-semibold disabled:text-[#5D6886] disabled:opacity-50">‹ Previous</button>
-                    <span className="text-[#151A32] font-semibold">Page {currentPage} of {pageCount}</span>
-                    <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))} className="text-[#2B55C8] font-semibold disabled:text-[#5D6886] disabled:opacity-50">Next ›</button>
-                  </div>
-                  <span className="sp-body-sm text-[#5D6886]">
-                    Showing {displayedCount ? (currentPage - 1) * pageSize + 1 : 0}–{Math.min(currentPage * pageSize, displayedCount)} of {displayedCount} purchase orders{totalCount > orders.length ? ` (${totalCount} total in workspace)` : ""}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="bg-white rounded-xl border border-[#DCE3F7] shadow-sm px-5 py-3.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-4 sp-body-sm">
-              <button type="button" onClick={() => void ordersQuery.refetch()} className="text-[#5D6886] hover:text-[#151A32] font-semibold flex items-center gap-1.5"><Icon name="sync" size={16} className={ordersQuery.isFetching ? "sp-spin" : ""} />Refresh</button>
-              <button type="button" onClick={() => setNotice("CSV purchase-order import is handled by your connected ERP integration and is not available from this screen.")} className="text-[#5D6886] hover:text-[#151A32] font-semibold flex items-center gap-1.5"><Icon name="upload_file" size={16} />Import (CSV)</button>
-            </div>
-            <button type="button" onClick={exportCsv} className="sp-title-sm text-[#2B55C8] font-semibold hover:underline flex items-center gap-1.5"><Icon name="file_download" size={18} />Export CSV</button>
-          </div>
+    <BoardPage
+      title="Purchase order hub"
+      subtitle="Track orders, deliveries and outstanding commitments."
+      action={
+        <>
+          <BoardSecondaryAction onClick={() => openRecord()} disabled={!canRecord}>
+            <Icon name="inventory_2" size={18} />
+            Record Goods Receipt (GRN)
+          </BoardSecondaryAction>
+          <BoardPrimaryAction onClick={() => router.push("/dashboard/purchase-orders/new")} disabled={!canRecord}>
+            <Icon name="add" size={20} />
+            New purchase order
+          </BoardPrimaryAction>
+        </>
+      }
+      footer={
+        <BoardActionBar>
+          <BoardLinkAction onClick={() => void ordersQuery.refetch()}>Refresh</BoardLinkAction>
+          <BoardLinkAction
+            onClick={() =>
+              setNotice("CSV purchase-order import is handled by your connected ERP integration and is not available from this screen.")
+            }
+          >
+            Import (CSV)
+          </BoardLinkAction>
+          <BoardLinkAction onClick={exportCsv}>
+            <Icon name="file_download" size={18} />
+            Export CSV
+          </BoardLinkAction>
+        </BoardActionBar>
+      }
+    >
+      {notice && (
+        <div role="status" className="sp-inline-notice">
+          <span className="flex items-center gap-[var(--v3-space-2)]">
+            <Icon name="info" size={18} />
+            {notice}
+          </span>
+          <button type="button" aria-label="Dismiss notice" onClick={() => setNotice(null)}>
+            <Icon name="close" size={16} />
+          </button>
         </div>
-      </main>
+      )}
+
+      <div className="sp-filter-row sp-filter-row--three">
+        <label className="v3-field">
+          <span className="v3-label">Search</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><Icon name="search" size={18} /></span>
+            <input
+              aria-label="Search purchase orders"
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              placeholder="PO number or supplier"
+              className="v3-input sp-input--with-icon"
+            />
+          </span>
+        </label>
+        <label className="v3-field">
+          <span className="v3-label">Status</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><Icon name="filter_list" size={18} /></span>
+            <select
+              aria-label="Filter purchase orders by status"
+              value={statusFilter}
+              onChange={(e) => { setStatusFilter(e.target.value as StatusFilter); setPage(1); }}
+              className="v3-select sp-input--with-icon"
+            >
+              <option value="all">All</option>
+              <option value="open">Open</option>
+              <option value="partial">Partially matched</option>
+              <option value="matched">Matched</option>
+              <option value="closed">Closed</option>
+            </select>
+          </span>
+        </label>
+        <label className="v3-field">
+          <span className="v3-label">Sort</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><Icon name="calendar_month" size={18} /></span>
+            <select
+              aria-label="Sort purchase orders"
+              value={sort}
+              onChange={(e) => { setSort(e.target.value); setPage(1); }}
+              className="v3-select sp-input--with-icon"
+            >
+              <option value="date_desc">Commitment date</option>
+              <option value="amount_desc">Amount</option>
+              <option value="unbilled_desc">Unbilled delta</option>
+            </select>
+          </span>
+        </label>
+      </div>
+
+      <BoardCardGrid>
+        <BoardSummaryCard
+          icon="receipt_long"
+          tone="blue"
+          figure
+          title="Open commitments"
+          value={openCommitmentLabel}
+        />
+        <BoardSummaryCard
+          icon="hourglass_top"
+          tone="amber"
+          figure
+          title="Partially received"
+          value={ordersQuery.isError ? UNKNOWN_FIGURE : receivedChecking ? "…" : `${partialReceived} orders`}
+        />
+      </BoardCardGrid>
+
+      <p className="sp-board-note">
+        {ordersQuery.isError
+          ? "Purchase order totals unavailable"
+          : <>{figure(totalCount, Boolean(ordersQuery.data))} purchase orders{aggregateScope}{currencyScope}{completenessScope}</>}
+        {ordersQuery.isError
+          ? null
+          : receivedChecking
+            ? " · Reading goods-receipt evidence…"
+            : receiptEvidenceUnavailable
+              ? ` · ${receiptEvidenceUnavailable} row${receiptEvidenceUnavailable === 1 ? "" : "s"} could not be checked`
+              : ""}
+      </p>
+
+      {ordersQuery.isLoading ? (
+        <LoadingState title="Loading purchase orders" />
+      ) : ordersQuery.isError ? (
+        <ErrorState
+          title="Could not load purchase orders"
+          body={errorDetail(ordersQuery.error, "The purchase order hub could not be read.")}
+          action={<button type="button" onClick={() => void ordersQuery.refetch()} className="v3-btn v3-btn--primary">Retry</button>}
+        />
+      ) : !pagedOrders.length ? (
+        <EmptyState
+          title={search || statusFilter !== "all" ? "No purchase orders match" : "No purchase orders yet"}
+          body={
+            search || statusFilter !== "all"
+              ? "Try another search or status filter."
+              : "Purchase orders synced from your ERP or created through the workspace API appear here."
+          }
+        />
+      ) : (
+        <>
+          <DataTable columns={columns} rows={pagedOrders} rowKey={(row) => row.id} caption="Purchase order hub" />
+          <div className="sp-pagination">
+            <button type="button" disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>‹ Previous</button>
+            <span>Page {currentPage} of {pageCount}</span>
+            <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Next ›</button>
+            <span className="sp-pagination-count">
+              Showing {displayedCount ? (currentPage - 1) * pageSize + 1 : 0}–{Math.min(currentPage * pageSize, displayedCount)} of {displayedCount} purchase orders
+              {totalCount > orders.length ? ` (${totalCount} total in workspace)` : ""}
+            </span>
+            <button
+              type="button"
+              title="Refresh purchase orders"
+              aria-label="Refresh purchase orders"
+              onClick={() => void ordersQuery.refetch()}
+              className="sp-refresh"
+            >
+              <Icon name="sync" size={18} className={ordersQuery.isFetching ? "sp-spin" : ""} />
+            </button>
+          </div>
+        </>
+      )}
 
       {createOpen && canRecord && (
         <CreatePurchaseOrderModal onClose={() => setCreateOpen(false)} onCreated={(message) => { setCreateOpen(false); setNotice(message); void ordersQuery.refetch(); }} />
@@ -370,6 +407,6 @@ export function PurchaseOrderHubPage() {
           onRecorded={(message) => { setRecordOpen(false); setNotice(message); void ordersQuery.refetch(); }}
         />
       )}
-    </div>
+    </BoardPage>
   );
 }

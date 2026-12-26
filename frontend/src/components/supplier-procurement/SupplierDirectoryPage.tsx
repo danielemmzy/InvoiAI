@@ -8,6 +8,8 @@ import { useVendorsList } from "@/hooks/useAP";
 import { VendorDocumentRequestsDrawer } from "./VendorDrawers";
 import { AddSupplierMasterModal, StatementReconciliationModal } from "./SupplierDirectoryModals";
 import { Icon, currencyOrNull, errorDetail, figure } from "./ui";
+import { BoardActionBar, BoardCardGrid, BoardLinkAction, BoardPage, BoardPrimaryAction, BoardSummaryCard } from "./BoardKit";
+import { DataTable, EmptyState, ErrorState, LoadingState, StatusBadge, type Column } from "@/components/v3";
 import { BlockedVendorDirectory } from "./BlockedVendorDirectory";
 import { isSupplierHold, resolveDirectorySelection, supplierStatus, summarizeSupplierStatuses } from "@/lib/supplierDirectoryStatus";
 import { toCsv, type CsvValue } from "@/lib/csv";
@@ -112,204 +114,251 @@ export function SupplierDirectoryPage() {
     }
   }
 
+  const columns: Column<VendorListRow>[] = [
+    {
+      key: "supplier",
+      label: "Supplier",
+      cellClassName: "v3-table-cell-strong",
+      render: (row) => (
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate">{row.name}</span>
+          {row.is_preferred ? (
+            <span aria-label="Preferred supplier" title="Preferred supplier" className="text-[var(--v3-primary)]">
+              <Icon name="star" size={14} fill />
+            </span>
+          ) : null}
+        </span>
+      ),
+    },
+    {
+      key: "country",
+      label: "Country",
+      render: (row) => <span className="sp-cell-muted">{row.country || "—"}</span>,
+    },
+    {
+      key: "currency",
+      label: "Currency",
+      render: (row) => <span className="sp-cell-muted">{currencyOrNull(row.currency, row.typical_currency) || "Not returned"}</span>,
+    },
+    {
+      key: "status",
+      label: "Status",
+      render: (row) => {
+        const status = supplierStatus(row);
+        return (
+          <StatusBadge tone={status === "blocked" ? "error" : status === "inactive" ? "neutral" : "success"}>
+            {status === "blocked" ? "Blocked" : status === "inactive" ? "Inactive" : "Active"}
+          </StatusBadge>
+        );
+      },
+    },
+    {
+      key: "open",
+      label: "Open",
+      align: "end",
+      render: (row) => (
+        <Link href={`/dashboard/vendors/${encodeURIComponent(row.id)}`} className="sp-row-open">
+          Open<span aria-hidden="true"> ›</span>
+        </Link>
+      ),
+    },
+  ];
+
+  const exportBar = filteredRows.length ? (
+    <BoardActionBar>
+      <BoardLinkAction onClick={exportCsv}>
+        <Icon name="file_download" size={18} />
+        Export CSV
+      </BoardLinkAction>
+    </BoardActionBar>
+  ) : undefined;
+
   return (
-    <div className="sp-root">
-      <main className="w-full bg-[#F3F6FC] min-h-[calc(100vh-64px)]">
-        <div className="pl-6 lg:pl-12 lg:pr-[35px] pt-8 pb-[140px] space-y-5 w-full">
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-            <div>
-              <h1 className="text-[34px] leading-[42px] font-bold text-[#142643] tracking-[-0.02em]">Supplier directory</h1>
-              <p className="mt-[7px] text-[15px] leading-[22px] text-[#546484]">Find and manage your suppliers.</p>
-            </div>
-            <div className="flex items-center gap-4 shrink-0 lg:pt-[3px]">
-              <button type="button" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} className="text-[13px] leading-[18px] text-[#234EDC] font-semibold hover:underline">
-                {filtersOpen ? "Hide filters" : `More filters${activeFilterCount ? ` (${activeFilterCount})` : ""}`}
-              </button>
-              <button type="button" onClick={() => router.push("/dashboard/vendors/new")} className="h-[46px] px-5 min-w-[158px] rounded-lg bg-[#234EDC] hover:bg-[#1B3FBE] text-white text-[15px] leading-[22px] font-semibold flex items-center justify-center gap-2">
-                <Icon name="add" size={20} />Add supplier
-              </button>
-            </div>
-          </div>
-
-          {exportError && <div role="alert" className="px-3 py-2 rounded-lg bg-[#FDF1F2] border border-[#B4232F]/25 text-[#B4232F] sp-body-sm">{exportError}</div>}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-4 items-end">
-            <label className="block">
-              <span className="block text-[13px] leading-[18px] font-semibold text-[#142643] mb-[2px]">Search</span>
-              <span className="relative block">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 w-[26px] h-[26px] rounded-md bg-[#EAF0FF] text-[#234EDC] flex items-center justify-center pointer-events-none">
-                  <Icon name="search" size={16} />
-                </span>
-                <input aria-label="Search suppliers" className="w-full h-[40px] pl-[41px] pr-3 bg-white rounded-lg text-[14px] leading-[20px] text-[#142643] border border-[#CCD8EB] focus:border-[#234EDC]" placeholder="Name, ID, email" value={search} onChange={(e) => setSearch(e.target.value)} />
-              </span>
-            </label>
-            <label className="block">
-              <span className="block text-[13px] leading-[18px] font-semibold text-[#142643] mb-[2px]">Status</span>
-              <span className="relative block">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 w-[26px] h-[26px] rounded-md bg-[#EAF0FF] text-[#234EDC] flex items-center justify-center pointer-events-none">
-                  <Icon name="filter_list" size={18} />
-                </span>
-                <select aria-label="Filter suppliers by status" className="w-full h-[40px] pl-[41px] pr-8 bg-white border border-[#CCD8EB] text-[14px] leading-[20px] font-semibold text-[#142643] rounded-lg appearance-none" value={segment} onChange={(e) => { setSegment(e.target.value as Segment); setPage(1); }}>
-                  <option value="all">All</option>
-                  <option value="active">Active</option>
-                  <option value="hold">Compliance hold</option>
-                  <option value="preferred">Preferred</option>
-                </select>
-                <Icon name="expand_more" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-              </span>
-            </label>
-            <label className="block">
-              <span className="block text-[13px] leading-[18px] font-semibold text-[#142643] mb-[2px]">Sort</span>
-              <span className="relative block">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 w-[26px] h-[26px] rounded-md bg-[#EAF0FF] text-[#234EDC] flex items-center justify-center pointer-events-none">
-                  <Icon name="filter_list" size={18} />
-                </span>
-                <select aria-label="Sort suppliers" className="w-full h-[40px] pl-[41px] pr-8 bg-white border border-[#CCD8EB] text-[14px] leading-[20px] font-semibold text-[#142643] rounded-lg appearance-none" value={sort} onChange={(e) => { setSort(e.target.value as SortKey); setPage(1); }}>
-                  <option value="name">Name</option>
-                  <option value="name_desc">Name (Z–A)</option>
-                </select>
-                <Icon name="expand_more" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-              </span>
-            </label>
-            <label className="block">
-              <span className="block text-[13px] leading-[18px] font-semibold text-[#142643] mb-[2px]">Page size</span>
-              <span className="relative block">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 w-[26px] h-[26px] rounded-md bg-[#EAF0FF] text-[#234EDC] flex items-center justify-center pointer-events-none">
-                  <Icon name="filter_list" size={18} />
-                </span>
-                <select aria-label="Rows per page" className="w-full h-[40px] pl-[41px] pr-8 bg-white border border-[#CCD8EB] text-[14px] leading-[20px] font-semibold text-[#142643] rounded-lg appearance-none" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
-                  {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-                <Icon name="expand_more" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-              </span>
-            </label>
-          </div>
-
-          {filtersOpen && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <label className="block">
-                <span className="block text-[13px] leading-[18px] font-semibold text-[#142643] mb-[2px]">Risk</span>
-                <span className="relative block">
-                  <select aria-label="Filter suppliers by risk" className="w-full h-11 px-3 pr-8 bg-white border border-[#DCE3F7] text-[#151A32] rounded-lg sp-body-md appearance-none" value={riskLevel} onChange={(e) => { setRiskLevel(e.target.value); setPage(1); }}>
-                    <option value="">All levels</option>
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="critical">Critical</option>
-                  </select>
-                  <Icon name="expand_more" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-                </span>
-              </label>
-              <label className="block">
-                <span className="block text-[13px] leading-[18px] font-semibold text-[#142643] mb-[2px]">Currency</span>
-                <span className="relative block">
-                  <select aria-label="Filter suppliers by currency" className="w-full h-11 px-3 pr-8 bg-white border border-[#DCE3F7] text-[#151A32] rounded-lg sp-body-md appearance-none" value={currency} onChange={(e) => { setCurrency(e.target.value); setPage(1); }}>
-                    <option value="">All currencies</option>
-                    {currencies.map((code) => <option key={code} value={code}>{code}</option>)}
-                  </select>
-                  <Icon name="expand_more" size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5D6886] pointer-events-none" />
-                </span>
-              </label>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-[14px] gap-y-[14px]">
-            <SummaryCard
-              label="Active suppliers"
-              value={figure(statusCounts.active, directoryReadable)}
-              icon="group"
-              tone="success"
-            />
-            <SummaryCard
-              label="Blocked"
-              value={figure(statusCounts.blocked, directoryReadable)}
-              icon="description"
-              tone="danger"
-            />
-          </div>
-
-          {vendors.isLoading ? (
-            <div className="bg-white rounded-xl border border-[#DCE3F7] shadow-sm p-10 text-center sp-body-md text-[#5D6886]" role="status">Loading suppliers…</div>
-          ) : vendors.isError ? (
-            <div role="alert" className="bg-white rounded-xl border border-[#DCE3F7] shadow-sm p-6 flex items-center justify-between gap-3">
-              <span className="sp-body-md text-[#B4232F]">{errorDetail(vendors.error, "Could not load the supplier directory.")}</span>
-              <button type="button" onClick={() => void vendors.refetch()} className="min-h-[44px] px-4 rounded-lg bg-[#315CF6] text-white sp-label-md">Retry</button>
-            </div>
-          ) : !filteredRows.length ? (
-            <div className="bg-white rounded-xl border border-[#DCE3F7] shadow-sm p-10 text-center">
-              <div className="w-12 h-12 mx-auto rounded-xl bg-[#F3F2FF] text-[#5D6886] flex items-center justify-center"><Icon name="domain_disabled" size={24} /></div>
-              <p className="sp-title-md text-[#151A32] mt-3">{search || riskLevel || segment !== "all" || currency ? "No suppliers match" : "No suppliers yet"}</p>
-              <p className="sp-body-sm text-[#5D6886] mt-1">{search || riskLevel || segment !== "all" || currency ? "Try a different search or filter." : "Suppliers appear automatically the first time you receive an invoice from them, or add a supplier master."}</p>
-            </div>
-          ) : (
-            <>
-              <div className="rounded-lg bg-[#E8EDF7] h-[42px] px-4 grid grid-cols-[1fr_1fr_1fr_1fr_80px] items-center text-[13px] leading-[18px] uppercase tracking-[0.04em] text-[#3E4863] font-semibold">
-                <span>Supplier</span>
-                <span>Country</span>
-                <span>Currency</span>
-                <span>Status</span>
-                <span className="sr-only">Actions</span>
-              </div>
-
-              <ul className="space-y-[8px]">
-                {pageRows.map((row) => {
-                  const blocked = isSupplierHold(row);
-                  const preferred = row.is_preferred;
-                  const currencyCode = currencyOrNull(row.currency, row.typical_currency);
-                  return (
-                    <li key={row.id}>
-                      <div className="bg-white rounded-lg border border-[#D9E2F0] h-[56px] px-4 grid grid-cols-[1fr_1fr_1fr_1fr_80px] items-center">
-                        <div className="min-w-0 flex items-center gap-2">
-                          <span className="text-[14px] leading-[20px] text-[#142643] font-semibold truncate">{row.name}</span>
-                          {preferred && <span aria-label="Preferred supplier" title="Preferred supplier"><Icon name="star" size={14} className="text-[#0040DB]" fill /></span>}
-                        </div>
-                        <span className="text-[14px] leading-[20px] text-[#3E4863] truncate">{row.country || "—"}</span>
-                        <span className="text-[14px] leading-[20px] text-[#3E4863] truncate">{currencyCode || "Not returned"}</span>
-                        <span>
-                          {blocked ? (
-                            <span className="inline-flex items-center justify-center h-[30px] min-w-[75px] px-3 rounded-full bg-[#FCE9ED] text-[#B4232F] text-[12px] leading-[16px] font-semibold">Blocked</span>
-                          ) : row.is_active === false ? (
-                            <span className="inline-flex items-center justify-center h-[30px] min-w-[75px] px-3 rounded-full bg-[#EAFFF8] text-[#3E6A5B] text-[12px] leading-[16px] font-semibold">Inactive</span>
-                          ) : preferred ? (
-                            <span className="inline-flex items-center justify-center h-[30px] min-w-[75px] px-3 rounded-full bg-[#EAF0FF] text-[#234EDC] text-[12px] leading-[16px] font-semibold">Active</span>
-                          ) : (
-                            <span className="inline-flex items-center justify-center h-[30px] min-w-[75px] px-3 rounded-full bg-[#E5F6F2] text-[#0F6B4A] text-[12px] leading-[16px] font-semibold">Active</span>
-                          )}
-                        </span>
-                        <span className="text-right">
-                          <Link href={`/dashboard/vendors/${encodeURIComponent(row.id)}`} className="inline-flex items-center justify-center h-[30px] w-[79px] rounded-full bg-[#F3F6FC] text-[#234EDC] text-[12px] leading-[16px] font-semibold hover:bg-[#E7ECF6]">
-                            Open<span aria-hidden="true">›</span>
-                          </Link>
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <div className="bg-white rounded-lg border border-[#D9E2F0] h-[42px] px-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 sp-body-sm">
-                  <button type="button" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)} className="text-[#2B55C8] font-semibold disabled:text-[#5D6886] disabled:opacity-50">‹ Previous</button>
-                  <span className="text-[#151A32] font-semibold">Page {currentPage} of {pageCount}</span>
-                  <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)} className="text-[#2B55C8] font-semibold disabled:text-[#5D6886] disabled:opacity-50">Next ›</button>
-                </div>
-                <div className="flex items-center gap-3 sp-body-sm text-[#5D6886]">
-                  <span>
-                    {vendors.isError ? "Supplier count unavailable" : <>Showing <strong className="text-[#151A32] sp-title-sm">{filteredRows.length ? `${pageStart + 1}–${pageStart + pageRows.length}` : "0"}</strong> of {filteredRows.length} suppliers</>}
-                  </span>
-                  <button type="button" title="Refresh Table" aria-label="Refresh suppliers" onClick={() => void vendors.refetch()} className="w-8 h-8 rounded-lg border border-[#DCE3F7] bg-white text-[#151A32] hover:bg-[#F3F2FF] flex items-center justify-center"><Icon name="refresh" size={18} className={vendors.isFetching ? "sp-spin" : ""} /></button>
-                </div>
-              </div>
-
-              <div className="bg-[#F9FBFE] border-t border-[#E4ECF7] h-[76px] px-5 flex items-center justify-end">
-                <button type="button" onClick={exportCsv} className="text-[15px] leading-[22px] text-[#234EDC] font-semibold hover:underline flex items-center gap-1.5">
-                  <Icon name="file_download" size={18} />Export CSV
-                </button>
-              </div>
-            </>
-          )}
+    <BoardPage
+      title="Supplier directory"
+      subtitle="Find and manage your suppliers."
+      action={
+        <div className="flex items-center gap-[var(--v3-space-4)]">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((v) => !v)}
+            aria-expanded={filtersOpen}
+            className="sp-quiet-link"
+          >
+            {filtersOpen ? "Hide filters" : `More filters${activeFilterCount ? ` (${activeFilterCount})` : ""}`}
+          </button>
+          <BoardPrimaryAction onClick={() => router.push("/dashboard/vendors/new")}>
+            <Icon name="add" size={20} />
+            Add supplier
+          </BoardPrimaryAction>
         </div>
-      </main>
+      }
+      footer={exportBar}
+    >
+      {exportError && (
+        <div role="alert" className="sp-inline-alert">
+          {exportError}
+        </div>
+      )}
+
+      <div className="sp-filter-row">
+        <label className="v3-field">
+          <span className="v3-label">Search</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><Icon name="search" size={16} /></span>
+            <input
+              aria-label="Search suppliers"
+              className="v3-input sp-input--with-icon"
+              placeholder="Name, ID, email"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </span>
+        </label>
+        <label className="v3-field">
+          <span className="v3-label">Status</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><Icon name="filter_list" size={18} /></span>
+            <select
+              aria-label="Filter suppliers by status"
+              className="v3-select sp-input--with-icon"
+              value={segment}
+              onChange={(e) => { setSegment(e.target.value as Segment); setPage(1); }}
+            >
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="hold">Compliance hold</option>
+              <option value="preferred">Preferred</option>
+            </select>
+          </span>
+        </label>
+        <label className="v3-field">
+          <span className="v3-label">Sort</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><Icon name="filter_list" size={18} /></span>
+            <select
+              aria-label="Sort suppliers"
+              className="v3-select sp-input--with-icon"
+              value={sort}
+              onChange={(e) => { setSort(e.target.value as SortKey); setPage(1); }}
+            >
+              <option value="name">Name</option>
+              <option value="name_desc">Name (Z–A)</option>
+            </select>
+          </span>
+        </label>
+        <label className="v3-field">
+          <span className="v3-label">Page size</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><Icon name="filter_list" size={18} /></span>
+            <select
+              aria-label="Rows per page"
+              className="v3-select sp-input--with-icon"
+              value={pageSize}
+              onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
+            >
+              {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </span>
+        </label>
+      </div>
+
+      {filtersOpen && (
+        <div className="sp-filter-row sp-filter-row--extra">
+          <label className="v3-field">
+            <span className="v3-label">Risk</span>
+            <select
+              aria-label="Filter suppliers by risk"
+              className="v3-select"
+              value={riskLevel}
+              onChange={(e) => { setRiskLevel(e.target.value); setPage(1); }}
+            >
+              <option value="">All levels</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </label>
+          <label className="v3-field">
+            <span className="v3-label">Currency</span>
+            <select
+              aria-label="Filter suppliers by currency"
+              className="v3-select"
+              value={currency}
+              onChange={(e) => { setCurrency(e.target.value); setPage(1); }}
+            >
+              <option value="">All currencies</option>
+              {currencies.map((code) => <option key={code} value={code}>{code}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+
+      <BoardCardGrid>
+        <BoardSummaryCard
+          icon="group"
+          tone="green"
+          figure
+          title="Active suppliers"
+          value={figure(statusCounts.active, directoryReadable)}
+        />
+        <BoardSummaryCard
+          icon="description"
+          tone="red"
+          figure
+          title="Blocked"
+          value={figure(statusCounts.blocked, directoryReadable)}
+        />
+      </BoardCardGrid>
+
+      {vendors.isLoading ? (
+        <LoadingState title="Loading suppliers" />
+      ) : vendors.isError ? (
+        <ErrorState
+          title="Could not load the supplier directory"
+          body={errorDetail(vendors.error, "The directory could not be read.")}
+          action={<button type="button" onClick={() => void vendors.refetch()} className="v3-btn v3-btn--primary">Retry</button>}
+        />
+      ) : !filteredRows.length ? (
+        <EmptyState
+          title={search || riskLevel || segment !== "all" || currency ? "No suppliers match" : "No suppliers yet"}
+          body={
+            search || riskLevel || segment !== "all" || currency
+              ? "Try a different search or filter."
+              : "Suppliers appear automatically the first time you receive an invoice from them, or add a supplier master."
+          }
+        />
+      ) : (
+        <>
+          <DataTable
+            columns={columns}
+            rows={pageRows}
+            rowKey={(row) => row.id}
+            caption="Supplier directory"
+          />
+
+          <div className="sp-pagination">
+            <button type="button" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>‹ Previous</button>
+            <span>Page {currentPage} of {pageCount}</span>
+            <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>Next ›</button>
+            <span className="sp-pagination-count">
+              {vendors.isError
+                ? "Supplier count unavailable"
+                : <>Showing <strong>{filteredRows.length ? `${pageStart + 1}–${pageStart + pageRows.length}` : "0"}</strong> of {filteredRows.length} suppliers</>}
+            </span>
+            <button
+              type="button"
+              title="Refresh table"
+              aria-label="Refresh suppliers"
+              onClick={() => void vendors.refetch()}
+              className="sp-refresh"
+            >
+              <Icon name="refresh" size={18} className={vendors.isFetching ? "sp-spin" : ""} />
+            </button>
+          </div>
+        </>
+      )}
 
       {addOpen && <AddSupplierMasterModal onClose={() => { setAddOpen(false); if (stateParam === "add-supplier") clearStateParam(); }} />}
       {effectiveStatement && (
@@ -321,24 +370,6 @@ export function SupplierDirectoryPage() {
         />
       )}
       {effectiveDocuments && <VendorDocumentRequestsDrawer vendorId={effectiveDocuments.id} vendorName={effectiveDocuments.name} onClose={() => { setDocumentsVendor(null); if (stateParam === "documents") clearStateParam(); }} />}
-    </div>
-  );
-}
-
-function SummaryCard({ label, value, icon, tone }: { label: string; value: string; icon: string; tone: "success" | "danger" }) {
-  const toneClass = tone === "success"
-    ? "bg-[#DFF6EA] text-[#0F6B4A]"
-    : "bg-[#FDF1F2] text-[#B4232F]";
-  const valueClass = tone === "success" ? "text-[#0E8A5F]" : "text-[#B4232F]";
-  const dashClass = tone === "success" ? "bg-[#BFE8D4]" : "bg-[#F6CFD3]";
-  return (
-    <div className="relative h-[124px] rounded-xl bg-white border border-[#D9E2F0]">
-      <span className={`absolute left-[8px] top-[7px] w-[48px] h-[48px] rounded-lg flex items-center justify-center ${toneClass}`}>
-        <span className="w-[36px] h-[36px] rounded-md flex items-center justify-center bg-white/45"><Icon name={icon} size={22} /></span>
-      </span>
-      <span className="absolute left-[60px] top-[15px] text-[14px] leading-[20px] font-semibold text-[#142643]">{label}</span>
-      <div className={`absolute left-[15px] top-[54px] text-[30px] leading-[38px] tabular-nums font-bold ${valueClass}`}>{value}</div>
-      <div className={`absolute left-[15px] top-[100px] h-[3px] w-7 rounded-full ${dashClass}`} />
-    </div>
+    </BoardPage>
   );
 }

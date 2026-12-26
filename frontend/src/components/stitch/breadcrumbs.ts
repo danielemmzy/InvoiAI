@@ -1,0 +1,77 @@
+import { navGroupsFor, activeHref } from "./nav.ts";
+
+export type Crumb = { label: string; href?: string };
+
+/**
+ * Header breadcrumb trail, derived from the one navigation model.
+ *
+ * The approved boards show exactly two levels — the owning module group and the
+ * current destination (`Accounts Payable / Work Queue`). A destination that is
+ * its own group collapses to one crumb (Overview, Reports).
+ *
+ * Routes outside the rail (a document detail, a reconciliation case) keep their
+ * owning group as the first crumb and add the route's own title as the second,
+ * so a detail page always states which destination owns it.
+ */
+const DETAIL_PARENTS: Array<{ prefix: string; group: string; parent: Crumb }> = [
+  { prefix: "/dashboard/document/", group: "Accounts Payable", parent: { label: "Work Queue", href: "/dashboard/work-queue" } },
+  { prefix: "/dashboard/ap/reconciliation/cases/", group: "Reconciliation", parent: { label: "Overview", href: "/dashboard/ap/reconciliation" } },
+  { prefix: "/dashboard/ap/reconciliation/suppliers/", group: "Reconciliation", parent: { label: "Statements & close", href: "/dashboard/ap/reconciliation/statements" } },
+  { prefix: "/dashboard/vendors/", group: "Procurement", parent: { label: "Suppliers", href: "/dashboard/vendors" } },
+  { prefix: "/dashboard/purchase-orders/", group: "Procurement", parent: { label: "Purchase orders", href: "/dashboard/purchase-orders" } },
+];
+
+const DETAIL_TITLES: Array<{ prefix: string; label: string }> = [
+  { prefix: "/dashboard/document/", label: "Document" },
+  { prefix: "/dashboard/ap/reconciliation/cases/", label: "Case" },
+  { prefix: "/dashboard/ap/reconciliation/suppliers/", label: "Supplier statement" },
+  { prefix: "/dashboard/vendors/", label: "Supplier" },
+  { prefix: "/dashboard/purchase-orders/", label: "Purchase order" },
+];
+
+/** Routes inside the dashboard that are not rail destinations. */
+const EXTRA_DESTINATIONS: Record<string, Crumb> = {
+  "/dashboard/upload": { label: "Upload and capture", href: "/dashboard/upload" },
+  "/dashboard/upload/batch": { label: "Batch ingestion", href: "/dashboard/upload/batch" },
+  "/dashboard/upload/exceptions": { label: "Capture exceptions", href: "/dashboard/upload/exceptions" },
+  "/dashboard/ap": { label: "Invoices", href: "/dashboard/ap" },
+  "/dashboard/ap/exceptions": { label: "Exceptions", href: "/dashboard/ap/exceptions" },
+  "/dashboard/approvals": { label: "Approvals", href: "/dashboard/approvals" },
+  "/dashboard/ap/aging": { label: "AP ageing", href: "/dashboard/ap/aging" },
+  "/dashboard/ap/payments/exceptions": { label: "Payment exceptions", href: "/dashboard/ap/payments/exceptions" },
+  "/dashboard/settings/ap-rules": { label: "Approval rules", href: "/dashboard/settings/ap-rules" },
+  "/dashboard/settings/organization/advanced": { label: "Advanced", href: "/dashboard/settings/organization/advanced" },
+};
+
+export function breadcrumbTrail(pathname: string, workspaceType?: string | null): Crumb[] {
+  const path = (pathname || "/dashboard").split("?")[0].replace(/\/+$/, "") || "/";
+
+  // 1. A detail route under a known parent.
+  for (const detail of DETAIL_PARENTS) {
+    if (path.startsWith(detail.prefix) && path.length > detail.prefix.length) {
+      const title = DETAIL_TITLES.find((t) => path.startsWith(t.prefix))?.label ?? "Detail";
+      return [{ label: detail.group }, detail.parent, { label: title }];
+    }
+  }
+
+  // 2. A rail destination: group heading → destination label.
+  const groups = navGroupsFor(workspaceType);
+  const current = activeHref(groups, path);
+  const owning = groups.find((group) => group.items.some((item) => item.href === current));
+  const item = owning?.items.find((entry) => entry.href === current);
+  if (owning && item) {
+    if (item.label === owning.heading) return [{ label: owning.heading, href: item.href }];
+    return [{ label: owning.heading }, { label: item.label, href: item.href }];
+  }
+
+  // 3. A dashboard surface that is not a rail destination.
+  const extra = EXTRA_DESTINATIONS[path];
+  if (extra) {
+    const owner = groups.find((group) =>
+      group.items.some((entry) => entry.href === current || entry.href.split("?")[0] === path),
+    );
+    return owner ? [{ label: owner.heading }, extra] : [extra];
+  }
+
+  return [{ label: "Overview", href: "/dashboard" }];
+}
