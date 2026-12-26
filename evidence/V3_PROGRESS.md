@@ -78,3 +78,13 @@ reads still fail, so the RECEIVED column truthfully shows Unavailable on the liv
 Remaining visual work not yet done: goods-receipt register, supplier profile, PO detail
 and creation, document workbench, invoice review/coding, matching, exceptions, approvals,
 the four reconciliation families.
+
+## 25 Dec third round (`0a05e5a`)
+
+Goods receipt register rebuilt to board PR-08 (heading + subtitle, three labelled
+controls, two summary cards from receipt lines only, four-column table with Open,
+pagination strip, bottom bar). Captured at 1440x900, heading read back, scored against
+boards-v2 page-28 panel: exact 28.59 %, meanAbsRGB 12.92, normalised 94.9 %.
+
+Gates: `tsc --noEmit` clean, `eslint` clean on the touched files, `npm test` 421/421,
+`npm run build` exit 0, 3142 restarted, route HTTP 200.
