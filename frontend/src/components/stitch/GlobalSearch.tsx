@@ -7,6 +7,9 @@ import { useState } from "react";
  * One search field for every dashboard page. Submitting routes to the Work
  * Queue with the query so results come from a real endpoint; the shell never
  * fakes a client-side search index.
+ *
+ * Approved geometry (board AP-01): 272×40 field, 28px icon tile, placeholder
+ * "Search this company" in `--v3-fg-muted`.
  */
 export function GlobalSearch({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
@@ -14,7 +17,7 @@ export function GlobalSearch({ initialQuery = "" }: { initialQuery?: string }) {
 
   return (
     <form
-      className="sk-search"
+      className="v3-search"
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
@@ -22,15 +25,16 @@ export function GlobalSearch({ initialQuery = "" }: { initialQuery?: string }) {
         router.push(q ? `/dashboard/work-queue?q=${encodeURIComponent(q)}` : "/dashboard/work-queue");
       }}
     >
-      <span className="sk-i">search</span>
+      <span className="v3-search-icon" aria-hidden="true">
+        <span className="sk-i sk-i-16">search</span>
+      </span>
       <input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search invoices, vendors, POs"
-        aria-label="Search invoices, vendors and POs"
+        placeholder="Search this company"
+        aria-label="Search this company"
       />
-      <span className="sk-kbd">⌘K</span>
     </form>
   );
 }

@@ -40,12 +40,26 @@ test("V3 Accounts Payable group owns Work Queue, Documents and Payments", () => 
   );
 });
 
-test("V3 Procurement group owns Suppliers, Purchase Orders and Goods Receipts", () => {
+test("V3 Procurement group owns Suppliers, Purchase orders and Goods receipts", () => {
   const procurement = NAV_GROUPS.find((g) => g.heading === "Procurement");
   assert.ok(procurement, "Procurement group exists");
   assert.deepEqual(
     procurement.items.map((i) => i.href),
     ["/dashboard/vendors", "/dashboard/purchase-orders", "/dashboard/purchase-orders?view=receipts"],
+  );
+  assert.deepEqual(
+    procurement.items.map((i) => i.label),
+    ["Suppliers", "Purchase orders", "Goods receipts"],
+    "the approved board labels are the display labels",
+  );
+});
+
+test("V3 Settings group carries the six approved children in order", () => {
+  const settings = NAV_GROUPS.find((g) => g.heading === "Settings");
+  assert.ok(settings, "Settings group exists");
+  assert.deepEqual(
+    settings.items.map((i) => i.label),
+    ["Company", "Team & access", "Accounting", "Integrations", "Billing", "My account"],
   );
 });
 
@@ -93,17 +107,22 @@ test("isActive keeps matching plain destinations (regression)", () => {
   assert.equal(isActive("/dashboard/vendors", "/dashboard/vendors/x"), true);
 });
 
-test("V3 Reconciliation group points at the canonical FreePi 2 SRI routes", () => {
+test("V3 Reconciliation group carries the five approved children", () => {
   const reconciliation = NAV_GROUPS.find((g) => g.heading === "Reconciliation");
   assert.ok(reconciliation, "Reconciliation group exists");
   assert.deepEqual(
-    reconciliation.items.map((i) => i.href),
-    [
-      "/dashboard/ap/reconciliation",
-      "/dashboard/ap/reconciliation/cases",
-      "/dashboard/ap/reconciliation/statements",
-      "/dashboard/ap/reconciliation/close",
-    ],
+    reconciliation.items.map((i) => i.label),
+    ["Overview", "Advances", "Credits & refunds", "Delivery vs invoice", "Statements & close"],
+  );
+  assert.equal(
+    reconciliation.items[0].href,
+    "/dashboard/ap/reconciliation",
+    "Overview is the reconciliation landing destination",
+  );
+  assert.equal(
+    reconciliation.items[4].href,
+    "/dashboard/ap/reconciliation/statements",
+    "Statements & close keeps its live destination",
   );
 });
 
@@ -112,6 +131,12 @@ test("the Reconciliation group is active from its own routes and from a case det
   assert.equal(activeHref(groups, "/dashboard/ap/reconciliation"), "/dashboard/ap/reconciliation");
   assert.equal(
     activeHref(groups, "/dashboard/ap/reconciliation/cases/abc-123"),
-    "/dashboard/ap/reconciliation/cases",
+    "/dashboard/ap/reconciliation",
+    "a case detail belongs to the Reconciliation overview destination",
+  );
+  assert.equal(
+    activeHref(groups, "/dashboard/ap/reconciliation/cases", "workflow=supplier_advances"),
+    "/dashboard/ap/reconciliation/cases?workflow=supplier_advances",
+    "the workflow query selects the approved child",
   );
 });

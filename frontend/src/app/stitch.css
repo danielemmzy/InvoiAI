@@ -12,9 +12,14 @@
    ───────────────────────────────────────────────────────────── */
 
 .sk-app {
+  /* V3 canonical tokens live in `src/styles/v3-tokens.css` and are the single
+     source of truth for colour, spacing, radius, elevation and control sizing.
+     The legacy `--sk-*` names below alias them so no second design system is
+     declared here. */
+
   /* surfaces */
-  --sk-surface-white: #ffffff;
-  --sk-page-bg: #f3f6fc;
+  --sk-surface-white: var(--v3-bg-surface);
+  --sk-page-bg: var(--v3-bg-page);
   --sk-surface-container-low: #f3f2ff;
   --sk-surface-container: #ececff;
   --sk-surface-container-high: #e5e6ff;
@@ -28,12 +33,12 @@
   --sk-on-surface-variant: #434655;
 
   /* brand */
-  --sk-primary: #0040db;
-  --sk-primary-container: #315cf6;
-  --sk-secondary: #294bdc;
+  --sk-primary: var(--v3-primary);
+  --sk-primary-container: var(--v3-primary);
+  --sk-secondary: var(--v3-primary);
   --sk-secondary-container: #4866f5;
-  --sk-surface-tint: #1a4ce8;
-  --sk-on-primary: #ffffff;
+  --sk-surface-tint: var(--v3-primary);
+  --sk-on-primary: var(--v3-fg-on-brand);
 
   /* borders */
   --sk-border-subtle: #dce3f7;
@@ -60,26 +65,26 @@
   /* desktop navigation revision — Kevin's Consistent Customer Desktop p2–4
      and Desktop Navigation Side by Side, measured on the 1140×720 artboard.
      One rail width, one header height, one highlight for the whole app. */
-  --sk-rail-w: 230px;
-  --sk-rail-bg: #0e1c36;
-  --sk-rail-ink: #dce6f8;
-  --sk-rail-label: #b7c6e3;
-  --sk-rail-active: #28467c;
-  --sk-rail-active-edge: #a8c1ff;
-  --sk-rail-pill: #1a3159;
+  --sk-rail-w: var(--v3-rail-w);
+  --sk-rail-bg: var(--v3-rail-bg);
+  --sk-rail-ink: var(--v3-rail-ink);
+  --sk-rail-label: var(--v3-rail-label);
+  --sk-rail-active: var(--v3-rail-active-bg);
+  --sk-rail-active-edge: var(--v3-rail-active-edge);
+  --sk-rail-pill: var(--v3-rail-card);
   --sk-rail-avatar: #395589;
   --sk-ink-strong: #142643;
   --sk-ink-value: #101a36;
   --sk-muted: #546484;
   --sk-muted-2: #506481;
-  --sk-accent: #234edc;
-  --sk-header-border: #dde5f2;
+  --sk-accent: var(--v3-primary);
+  --sk-header-border: var(--v3-border);
   --sk-field-bg: #f4f6fb;
   --sk-field-border: #dee6f3;
   /* screen-reading font: Manrope sets headings and figures, DM Sans the UI,
      IBM Plex Sans the tab and metric counters. */
-  --sk-font-display: "Manrope", "DM Sans", sans-serif;
-  --sk-font-mono-num: "IBM Plex Sans", "DM Sans", sans-serif;
+  --sk-font-display: var(--v3-font-display);
+  --sk-font-mono-num: var(--v3-font-num);
 
   /* spacing */
   --sk-xs: 4px;
@@ -94,7 +99,7 @@
   --sk-shadow-rail: 0 1px 8px 0 rgba(16, 21, 45, 0.06);
   --sk-shadow-head: 0 1px 8px 0 rgba(16, 21, 45, 0.04);
 
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--v3-font-ui);
   color: var(--sk-on-surface);
   background: var(--sk-page-bg);
   font-size: 14px;

@@ -3,15 +3,19 @@
 import Link from "next/link";
 import GlobalSearch from "./GlobalSearch";
 import ProfileMenu from "./ProfileMenu";
-import { initialsOf } from "./nav";
+import { NavBreadcrumbs } from "./Breadcrumbs";
 
 /**
- * Desktop header: one search field, one documents shortcut and the account
- * control. The workspace is shown in the sidebar only — never duplicated here.
+ * Canonical V3 header — one header for every authenticated screen.
  *
- * Geometry from Kevin's Desktop Navigation Side by Side revision: 64px white
- * bar with a `#dde5f2` bottom rule, a 302×38 search field at x=23 inside the
- * content area, a 38×38 shortcut and a 30×30 initials control on the right.
+ * Approved geometry (board AP-01, 1440×900):
+ *   68px white bar, 1px `--v3-border` rule
+ *   breadcrumb at 32px from the rail edge, 14px `--v3-fg-muted`
+ *   272×40 search field, 28px icon tile inside it
+ *   44×44 alerts tile + 44×44 team tile
+ *   `My account ⌄` pill, 40px tall
+ *
+ * The workspace identity stays in the rail; the header never duplicates it.
  */
 export function TopBar({
   userMenuOpen,
@@ -25,22 +29,35 @@ export function TopBar({
   userRole: string;
 }) {
   return (
-    <header className="sk-topbar">
-      <div className="sk-topbar-inner">
-        <GlobalSearch />
-        <div className="sk-topbar-right">
-          <Link href="/dashboard/history" className="sk-topbar-action" aria-label="Documents">
-            <span aria-hidden="true" className="sk-i sk-i-18">description</span>
+    <header className="v3-topbar">
+      <div className="v3-topbar-inner">
+        <NavBreadcrumbs />
+
+        <div className="v3-topbar-right">
+          <GlobalSearch />
+          <Link
+            href="/dashboard/work-queue?tab=exceptions"
+            className="v3-hdr-btn"
+            aria-label="Exceptions needing attention"
+          >
+            <span aria-hidden="true" className="sk-i sk-i-18">warning</span>
+          </Link>
+          <Link href="/dashboard/settings/organization-access" className="v3-hdr-btn v3-hdr-btn--mint" aria-label="Team & access">
+            <span aria-hidden="true" className="sk-i sk-i-18">groups</span>
           </Link>
           <div style={{ position: "relative" }}>
             <button
               type="button"
-              className="sk-topbar-avatar"
-              aria-label="Account menu"
+              className="v3-account"
+              aria-label={`My account, ${userName}`}
               aria-expanded={userMenuOpen}
+              aria-haspopup="menu"
               onClick={onToggleProfile}
             >
-              {initialsOf(userName) || "AP"}
+              <span>My account</span>
+              <span className="v3-account-caret" aria-hidden="true">
+                <span className="sk-i sk-i-16">expand_more</span>
+              </span>
             </button>
             {userMenuOpen ? <ProfileMenu userName={userName} userRole={userRole} onClose={onToggleProfile} /> : null}
           </div>

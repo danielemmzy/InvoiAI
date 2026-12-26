@@ -18,7 +18,18 @@
  * `docs/engineering/BATCH_U_SHELL_MIGRATION_REGISTER.md`.
  */
 export type NavItem = { label: string; href: string; icon: string; count?: number; tone?: "error" | "warning" };
-export type NavGroup = { heading: string; items: NavItem[] };
+/**
+ * A canonical navigation group.
+ *
+ * `heading` is the parent row label. When `items` has one entry whose label
+ * equals `heading`, the group renders as a single destination row (Overview,
+ * Reports). Otherwise the group renders as a collapsible parent row whose
+ * children are `items` — the approved V3 rail shape.
+ *
+ * `icon` is the icon of the parent row tile; each child may carry its own
+ * `icon` (children render label-only in the approved boards).
+ */
+export type NavGroup = { heading: string; icon?: string; items: NavItem[] };
 
 /**
  * V3 grouped navigation (approved 24 December 2026): Overview, then the
@@ -36,10 +47,12 @@ export type NavGroup = { heading: string; items: NavItem[] };
 export const NAV_GROUPS: NavGroup[] = [
   {
     heading: "Overview",
-    items: [{ label: "Overview", href: "/dashboard", icon: "dashboard" }],
+    icon: "home",
+    items: [{ label: "Overview", href: "/dashboard", icon: "home" }],
   },
   {
     heading: "Accounts Payable",
+    icon: "description",
     items: [
       { label: "Work Queue", href: "/dashboard/work-queue", icon: "assignment_late" },
       { label: "Documents", href: "/dashboard/history", icon: "folder_open" },
@@ -48,32 +61,39 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     heading: "Procurement",
+    icon: "inventory_2",
     items: [
       { label: "Suppliers", href: "/dashboard/vendors", icon: "domain" },
-      { label: "Purchase Orders", href: "/dashboard/purchase-orders", icon: "shopping_bag" },
-      { label: "Goods Receipts", href: "/dashboard/purchase-orders?view=receipts", icon: "local_shipping" },
+      { label: "Purchase orders", href: "/dashboard/purchase-orders", icon: "shopping_bag" },
+      { label: "Goods receipts", href: "/dashboard/purchase-orders?view=receipts", icon: "local_shipping" },
     ],
   },
   {
     heading: "Reconciliation",
+    icon: "swap_horiz",
     items: [
-      { label: "Reconciliation", href: "/dashboard/ap/reconciliation", icon: "hub" },
-      { label: "Cases", href: "/dashboard/ap/reconciliation/cases", icon: "rule" },
-      { label: "Statements", href: "/dashboard/ap/reconciliation/statements", icon: "description" },
-      { label: "Close checklist", href: "/dashboard/ap/reconciliation/close", icon: "fact_check" },
+      { label: "Overview", href: "/dashboard/ap/reconciliation", icon: "hub" },
+      { label: "Advances", href: "/dashboard/ap/reconciliation/cases?workflow=supplier_advances", icon: "south_west" },
+      { label: "Credits & refunds", href: "/dashboard/ap/reconciliation/cases?workflow=credits_and_refunds", icon: "redeem" },
+      { label: "Delivery vs invoice", href: "/dashboard/ap/reconciliation/cases?workflow=delivery_vs_invoice", icon: "local_shipping" },
+      { label: "Statements & close", href: "/dashboard/ap/reconciliation/statements", icon: "fact_check" },
     ],
   },
   {
     heading: "Reports",
-    items: [{ label: "AP insights", href: "/dashboard/insights", icon: "bar_chart" }],
+    icon: "bar_chart",
+    items: [{ label: "Reports", href: "/dashboard/insights", icon: "bar_chart" }],
   },
   {
     heading: "Settings",
+    icon: "settings",
     items: [
-      { label: "Settings hub", href: "/dashboard/settings", icon: "settings" },
-      { label: "Team", href: "/dashboard/settings/organization-access", icon: "group" },
-      { label: "Accounting integrations", href: "/dashboard/settings/accounting", icon: "sync_alt" },
-      { label: "Billing & Usage", href: "/dashboard/billing", icon: "credit_card" },
+      { label: "Company", href: "/dashboard/settings/organization", icon: "business" },
+      { label: "Team & access", href: "/dashboard/settings/organization-access", icon: "group" },
+      { label: "Accounting", href: "/dashboard/settings/accounting", icon: "account_balance" },
+      { label: "Integrations", href: "/dashboard/settings/intake", icon: "sync_alt" },
+      { label: "Billing", href: "/dashboard/billing", icon: "credit_card" },
+      { label: "My account", href: "/dashboard/settings", icon: "person" },
     ],
   },
 ];

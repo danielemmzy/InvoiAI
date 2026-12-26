@@ -2,7 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import "@/styles/v3-tokens.css";
 import "@/app/stitch.css";
+import "@/styles/v3-components.css";
+import "@/styles/v3-shell.css";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
 import { MobileBottomNav, MobileHeader, MobileNavDrawer } from "./MobileChrome";
@@ -15,10 +18,12 @@ import { MobileBottomNav, MobileHeader, MobileNavDrawer } from "./MobileChrome";
  *   TopBar (global search, reporting context, profile menu)
  *   MobileHeader / MobileNavDrawer / MobileBottomNav (one mobile design)
  *
- * Pages own their content; they never own a shell. Geometry comes from the
- * approved Stitch Work Queue frame (256px rail, 64px top bar at x=256,
- * 1720px canvas with 24px padding; 60px app bar and 64px bottom nav below
- * 1024px).
+ * Pages own their content; they never own a shell.
+ *
+ * Canonical V3 geometry (measured from the approved Premium V3 Screen Review
+ * boards at the 1440×900 reference viewport): 248px rail, 68px header, 32px
+ * content gutter, 60px mobile app bar and 64px bottom nav below 1024px.
+ * Every value comes from `src/styles/v3-tokens.css`.
  */
 export function StitchShell({
   children,
@@ -46,7 +51,8 @@ export function StitchShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const wsName = workspace?.name ?? "Workspace";
-  const wsEntity = workspace?.entity ?? "AP entity";
+  // The approved rail caption under the workspace name is "Current workspace".
+  const wsEntity = workspace?.entity ?? "Current workspace";
   const userName = user?.name ?? "AP Specialist";
   const userRole = user?.role ?? "AP Specialist";
 
@@ -77,7 +83,12 @@ export function StitchShell({
           onOpenDrawer={() => setDrawerOpen(true)}
         />
 
-        <main className="sk-main">{children}</main>
+        {/* Pages already render their own `.sk-canvas` frame; the shell
+            supplies the fixed header offset and the page background, and
+            `v3-shell.css` sets the canonical 32px gutter on `.sk-canvas`. */}
+        <main className="v3-main" id="main">
+          {children}
+        </main>
 
         <MobileBottomNav pathname={pathname} workspaceType={workspaceType} onMore={() => setDrawerOpen(true)} />
         <MobileNavDrawer

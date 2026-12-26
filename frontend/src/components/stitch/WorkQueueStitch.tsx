@@ -57,6 +57,19 @@ const PRIORITY_OPTIONS = [
   { value: "low", label: "Low" },
 ] as const;
 
+/** Approved board titles for the three Work Queue tabs (AP-01 / AP-03). */
+const TAB_TITLES: Record<string, string> = {
+  invoices: "Invoices",
+  exceptions: "Exceptions",
+  approvals: "Approvals",
+};
+
+const TAB_SUBTITLES: Record<string, string> = {
+  invoices: "Review invoices and track their approval progress.",
+  exceptions: "Resolve the exceptions that are holding invoices back.",
+  approvals: "Approve or return invoices that are waiting for a decision.",
+};
+
 const PAGE_SIZES = [50, 100, 250];
 // The reference Exceptions frame pages 8 rows at a time.
 const EXCEPTIONS_PAGE_SIZE = 8;
@@ -430,18 +443,16 @@ export default function WorkQueueStitch({
     <div className="sk-canvas sk-canvas--wq">
       <div className="sk-desktop-only" >
       <div className={`sk-page-head${tab === "invoices" ? "" : " sk-page-head--compact"}`}>
+        {/* Approved board AP-01 header: one title that names the owning tab,
+            one subtitle line and the single primary action. The CSV export
+            moves to the table's own footer bar, where the board shows it. */}
         <div className="sk-page-title">
-          <span className="sk-eyebrow">FINANCE WORKSPACE</span>
-          <h1 className="sk-headline-lg sk-wq-title">Work Queue</h1>
+          <h1 className="sk-headline-lg sk-wq-title">Work Queue · {TAB_TITLES[tab]}</h1>
+          <p className="sk-page-sub">{TAB_SUBTITLES[tab]}</p>
         </div>
         <div className="sk-page-actions">
-          <button type="button" className="sk-btn sk-btn--secondary" onClick={exportCsv}>
-            <span className="sk-i sk-i-18">file_download</span>
-            Export CSV
-          </button>
-          <Link href="/dashboard/receive-document" className="sk-btn sk-btn--primary">
-            <span className="sk-i sk-i-18">add</span>
-            Add Invoice
+          <Link href="/dashboard/upload" className="sk-btn sk-btn--primary">
+            Upload invoice
           </Link>
         </div>
       </div>
