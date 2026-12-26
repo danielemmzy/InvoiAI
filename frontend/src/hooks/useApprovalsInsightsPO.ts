@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { approvalsApi } from "@/api/approvals";
 import { apApi, apDashboardApi } from "@/api/ap";
@@ -179,6 +179,35 @@ export function usePurchaseOrderReceipts(purchaseOrderId: string | null, enabled
     queryFn: () => apApi.listMatchingReceipts(purchaseOrderId!),
     enabled: !!ws && !!purchaseOrderId && enabled,
     staleTime: 30_000,
+  });
+}
+
+/**
+ * Purchase-order detail and receipt evidence for a list of orders, so a register can state
+ * received progress from goods-receipt evidence instead of from invoice matching. The keys
+ * match `usePurchaseOrder` and `usePurchaseOrderReceipts`, so the two share cache entries.
+ */
+export function usePurchaseOrderDetails(ids: string[]) {
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ["purchase-order-detail", id, ws],
+      queryFn: () => purchaseOrdersApi.get(id),
+      enabled: !!ws && !!id,
+      staleTime: 30_000,
+    })),
+  });
+}
+
+export function usePurchaseOrderReceiptLists(ids: string[]) {
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ["purchase-order-receipts", id, ws],
+      queryFn: () => apApi.listMatchingReceipts(id),
+      enabled: !!ws && !!id,
+      staleTime: 30_000,
+    })),
   });
 }
 

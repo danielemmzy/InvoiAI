@@ -89,16 +89,16 @@ async function openDirectory(page: import("@playwright/test").Page) {
   });
 
   await page.goto("/dashboard/vendors", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: /Suppliers/i }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: /Supplier directory/i }).first()).toBeVisible({ timeout: 15_000 });
   // Clicks before hydration are dropped silently, so wait for the app to settle first.
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("button", { name: "Add Supplier Master" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Add supplier" })).toBeEnabled();
 }
 
 test("supplier modal moves focus inside, traps Tab and restores focus to the opener", async ({ page }) => {
   await openDirectory(page);
 
-  const opener = page.getByRole("button", { name: "Add Supplier Master" });
+  const opener = page.getByRole("button", { name: "Add supplier" });
   await opener.focus();
   await opener.click();
 

@@ -246,7 +246,7 @@ test("a receipt recorded on the PO detail page leaves the Hub aggregates fresh (
   // Record the receipt somewhere else entirely — the detail route, which never refetches the Hub
   // aggregate itself. Only a correct workspace-scoped invalidation can make the Hub fresh again.
   // Navigation is client-side so the TanStack cache survives, which is where staleness shows.
-  await page.getByRole("link", { name: "Inspect PO" }).first().click();
+  await page.getByRole("link", { name: "Open" }).first().click();
   await page.waitForURL("**/dashboard/purchase-orders/a", { timeout: 20_000 });
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /^Record receipt$/ }).first().click();

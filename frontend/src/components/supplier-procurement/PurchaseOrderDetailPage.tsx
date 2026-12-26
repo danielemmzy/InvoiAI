@@ -22,6 +22,7 @@ import { useReceiptAttempt } from "@/hooks/useReceiptAttempt";
 import { GoodsReceiptForm, buildReceiptLines } from "./GoodsReceiptForm";
 import { PurchaseOrderMobile } from "./PurchaseOrderMobile";
 import { PoLineItemsTable, computePoMetrics } from "./PurchaseOrderDetailViews";
+import { PurchaseOrderDetailBoard, ReceiptEvidenceBoard } from "./PurchaseOrderBoards";
 import {
   PoActivityCard,
   PoActivityRow,
@@ -207,6 +208,20 @@ function PurchaseOrderDetailInner() {
     go(`?evidence=${encodeURIComponent(receiptId || active[0]?.id || receipts[0].id)}`);
   }
 
+  // Linked invoice references come from the purchase order's own matched-invoice
+  // read; nothing is composed from the receipt when the read returned none.
+  const linkedInvoiceRefs: string[] = Array.isArray((orderData as { invoice_numbers?: unknown } | undefined)?.invoice_numbers)
+    ? ((orderData as { invoice_numbers?: string[] }).invoice_numbers ?? []).filter(Boolean)
+    : [];
+
+  function allocationLine(receipt: MatchingReceipt) {
+    const accepted = (receipt.lines ?? []).reduce((sum, l) => sum + Number(l.quantity_accepted ?? l.quantity_received ?? 0), 0);
+    const note = receipt.notes ? String(receipt.notes) : "";
+    const match = /allocated to ([A-Z0-9-]+)/i.exec(note);
+    if (match) return `${accepted} allocated to ${match[1]}`;
+    return `${accepted} accepted; allocation to an invoice is not returned by this read`;
+  }
+
   const showEmptyEvidence = stateParam === "no-receipts";
   const showEvidence = !showEmptyEvidence && evidenceParam !== null;
   const selectedReceipt = showEvidence
@@ -303,35 +318,37 @@ function PurchaseOrderDetailInner() {
     </p>
   ) : null;
 
-  // ── Page 38 / page 42: receipt evidence ───────────────────────────────────
+  // ── PR-10 Receipt evidence and details ────────────────────────────────────
   if (showEvidence || showEmptyEvidence) {
+    const receipt = selectedReceipt;
+    const receivedQty = receipt ? receiptUnits(receipt) : 0;
+    const acceptedQty = (receipt?.lines ?? []).reduce((sum, l) => sum + Number(l.quantity_accepted ?? l.quantity_received ?? 0), 0);
+    const rejectedQty = (receipt?.lines ?? []).reduce((sum, l) => sum + Number(l.quantity_rejected ?? 0), 0);
+    const evidenceName = receipt
+      ? (receipt as { delivery_note?: string | null; evidence_name?: string | null }).evidence_name
+        || (receipt.notes ? String(receipt.notes).split(" · ")[0].replace(/^Delivery note:\s*/, "") : null)
+      : null;
+    const voided = receipt ? isReceiptVoided(receipt.status) : false;
     return (
       <div className="sp-root">
-        <div className="hidden md:block min-h-[calc(100vh-64px)] bg-[#F3F6FC] px-6 py-6">
-          <div className="mx-auto w-full max-w-[980px] space-y-5">
-            <PoPageHeader
-              eyebrow={EYEBROW}
-              title={showEmptyEvidence ? "No receipts recorded" : "PO receipt evidence"}
-              subtitle={showEmptyEvidence
-                ? "An empty evidence list does not say the order is unreceived elsewhere."
-                : "Show the relationship between a receipt, each PO line and its supporting record."}
-              actions={<PoBackButton label={showEmptyEvidence ? "Back to purchase order" : "Close"} onClick={() => go("")} />}
-            />
-            {unresolvedBanner}
-            {showEmptyEvidence || !selectedReceipt ? (
-              <PoEmptyEvidenceState
-                title="No receipts in this view"
-                message="Only records returned for this purchase order appear here."
-              />
-            ) : (
-              <EvidenceBody
-                receipt={selectedReceipt}
-                receipts={receipts}
-                lines={lines}
-                onSelect={(id) => go(`?evidence=${encodeURIComponent(id)}`)}
-              />
-            )}
-          </div>
+        <div className="hidden md:block">
+          <ReceiptEvidenceBoard
+            grnNumber={receipt?.receipt_number || receipt?.id || "No receipt returned"}
+            poNumber={orderData?.po_number || "purchase order unavailable"}
+            receivedQty={receivedQty}
+            acceptedQty={acceptedQty}
+            rejectedQty={rejectedQty}
+            evidenceName={evidenceName}
+            allocatedText={receipt ? allocationLine(receipt) : "No receipt returned for this purchase order"}
+            onBack={() => go("")}
+            onVoid={() => setShowAudit(true)}
+            voidDisabled={!receipt || voided}
+            voidTitle={!receipt ? "No receipt is selected" : voided ? "This receipt is already voided" : "Voiding is handled with the receipt's auditor record"}
+            onOpenPurchaseOrder={() => go("")}
+            onOpenInvoice={() => { orderData?.id && openEvidence(receipt?.id); }}
+            invoiceDisabled={!receipt}
+            banners={<div className="space-y-4 empty:hidden mb-4">{unresolvedBanner}{successBanner}</div>}
+          />
         </div>
         <div className="md:hidden">
           <div className="px-4 pt-4 space-y-3 empty:hidden">{unresolvedBanner}{successBanner}</div>
@@ -356,56 +373,44 @@ function PurchaseOrderDetailInner() {
     );
   }
 
-  // ── Page 36: purchase order detail ────────────────────────────────────────
+  // ── PR-07D Purchase order detail ──────────────────────────────────────────
   return (
     <div className="sp-root">
-      <div className="hidden md:block min-h-[calc(100vh-64px)] bg-[#F3F6FC] px-6 py-6">
-        <div className="mx-auto w-full max-w-[980px] space-y-5">
-          <PoPageHeader
-            eyebrow={EYEBROW}
-            title="Purchase order detail"
-            subtitle="Keep order identity and received quantities visible before receipt actions."
-            actions={recordAction}
-          />
-          {denialNote}
-          {unresolvedBanner}
-          {successBanner}
-          {exportNote && <p role="status" className="sp-body-sm text-[#3E4863]">{exportNote}</p>}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <PoMetricCard icon="inventory_2" label="Ordered" value={`${metrics.unitsOrdered} units`} sub={`Across ${lines.length} line${lines.length === 1 ? "" : "s"}`} />
-            <PoMetricCard icon="check_circle" label="Received" value={`${metrics.unitsReceived} units`} sub={`${remainingUnits} still open`} />
-          </div>
-
-          <PoActivityCard title="Record and activity">
-            <PoActivityRow
-              title={orderData.po_number}
-              subtitle={`${vendorName} · ${orderValue}`}
-              trailing={<PoStatusPill label={status.label} tone={status.tone} />}
-            />
-            <PoActivityRow
-              title="Order lines"
-              subtitle={`${lines.length} line${lines.length === 1 ? "" : "s"} · compare receipt quantities`}
-              trailing={<PoRowAction onClick={() => setLinesOpen((v) => !v)} expanded={linesOpen} controls="po-order-lines" />}
-            />
-            <PoActivityRow
-              title="Receipt evidence"
-              subtitle={`${active.length} recorded receipt${active.length === 1 ? "" : "s"}`}
-              trailing={<PoRowAction onClick={() => openEvidence()} />}
-            />
-            <PoActivityRow
-              title="Audit history"
-              subtitle={isClosed ? "Closed order" : "View status changes"}
-              trailing={<PoRowAction onClick={() => setShowAudit(true)} />}
-            />
-          </PoActivityCard>
-
-          {linesOpen && (
-            <div id="po-order-lines">
-              <PoLineItemsTable order={orderData} lines={lines} />
+      <div className="hidden md:block">
+        <PurchaseOrderDetailBoard
+          poNumber={orderData.po_number}
+          vendorName={vendorName}
+          currency={orderData.currency ?? null}
+          amount={typeof orderData.amount === "number" ? orderData.amount : null}
+          statusLabel={status.label}
+          metrics={{
+            unitsOrdered: metrics.unitsOrdered,
+            unitsReceived: metrics.unitsReceived,
+            receivedValue: metrics.receivedValue,
+            receivedPriced: metrics.receivedPriced,
+          }}
+          linesCount={lines.length}
+          receipts={receipts}
+          linkedInvoices={linkedInvoiceRefs}
+          remainingText={remainingUnits > 0 ? `${remainingUnits} remaining` : "no open quantity"}
+          onEdit={() => go("?state=edit")}
+          onReviewAdvance={() => router.push(`/dashboard/ap/reconciliation/cases?po=${encodeURIComponent(poId)}`)}
+          onOpenReceipts={() => openEvidence()}
+          onRecordReceipt={() => {
+            if (attempt) { void reconcileAttempt(); return; }
+            router.push(`/dashboard/purchase-orders/${encodeURIComponent(poId)}/receipts/new`);
+          }}
+          recordDisabled={!canRecord || isClosed}
+          recordTitle={!canRecord ? "Recording a goods receipt needs the finance-manage permission in this workspace." : undefined}
+          banners={(
+            <div className="space-y-4 empty:hidden mb-4">
+              {denialNote}
+              {unresolvedBanner}
+              {successBanner}
+              {exportNote && <p role="status" className="sp-body-sm text-[#3E4863]">{exportNote}</p>}
             </div>
           )}
-        </div>
+        />
       </div>
 
       <div className="md:hidden">

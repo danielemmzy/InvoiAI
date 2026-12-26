@@ -16,6 +16,7 @@ import {
 } from "@/lib/goodsReceipts";
 import { clearReceiptAttempt, recordReceiptAttempt, type PendingReceiptAttempt } from "@/lib/receiptAttemptStore";
 import { errorDetail, errorStatus, moneyIn } from "./ui";
+import { BOARD_INPUT, BoardField } from "./BoardKit";
 
 export type ReceiptOutcomeCheck = "idle" | "checking" | "absent" | "unavailable";
 
@@ -152,7 +153,7 @@ export function GoodsReceiptForm({
    * under the workspace's own key instead of a second, competing attempt.
    */
   resumeAttempt?: PendingReceiptAttempt | null;
-  variant?: "modal" | "page";
+  variant?: "modal" | "page" | "board";
   /** Kept for callers that previously chose a modal density; the approved design has one. */
   modalStyle?: "detail" | "hub";
   onClose: () => void;
@@ -167,6 +168,11 @@ export function GoodsReceiptForm({
     ...resumedQuantities(resumeAttempt, lines),
   }));
   const [descriptions, setDescriptions] = useState<Record<string, string>>(() => Object.fromEntries(lines.map((l) => [l.key, l.description])));
+  // Accepted and rejected quantities are separate from the quantity received: an
+  // empty value means "accept the whole line", never a silent 100% acceptance of a
+  // different number than the operator sees.
+  const [acceptedRaw, setAcceptedRaw] = useState<Record<string, string>>({});
+  const [rejectedRaw, setRejectedRaw] = useState<Record<string, string>>({});
   // A resumed attempt keeps its own received_at: the date is part of the financial
   // effect, so a replay must not quietly move the receipt into another period.
   const [receiptDate, setReceiptDate] = useState(() => {
@@ -201,8 +207,11 @@ export function GoodsReceiptForm({
   // the idempotency key that makes a replay safe. Both survive a retry, a reload
   // and a reopened form, so a lost answer can be reconciled instead of guessed.
   const attemptRef = useRef(resumeAttempt?.reference ?? "");
+  // The reference shown on the board is fixed for this form instance, so the
+  // field never reads a ref while rendering.
+  const [receiptRef] = useState(() => resumeAttempt?.reference || newReceiptReference());
   useEffect(() => {
-    if (!attemptRef.current) attemptRef.current = newReceiptReference();
+    if (!attemptRef.current) attemptRef.current = receiptRef;
     if (!externalId.current) {
       externalId.current = resumeAttempt?.externalId
         || `grn-${order.id}-${attemptRef.current.slice(-8)}`;
@@ -234,6 +243,19 @@ export function GoodsReceiptForm({
 
   const isManual = lines.length === 1 && !lines[0].purchaseOrderLineId && lines[0].quantityOrdered === 0;
 
+  const acceptedOf = (key: string, received: number) => {
+    const raw = acceptedRaw[key];
+    if (raw === undefined || raw === "") return received;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : NaN;
+  };
+  const rejectedOf = (key: string) => {
+    const raw = rejectedRaw[key];
+    if (raw === undefined || raw === "") return 0;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : NaN;
+  };
+
   function validate(): { ok: boolean; fieldErrors: typeof errors; summary: string[] } {
     const fieldErrors: typeof errors = {};
     const summary: string[] = [];
@@ -256,6 +278,16 @@ export function GoodsReceiptForm({
           lineError = `${line.description}: cannot exceed the remaining ${Math.max(0, line.quantityOrdered - line.quantityReceived)} units`;
           break;
         }
+        const acc = acceptedOf(line.key, qty);
+        const rej = rejectedOf(line.key);
+        if (!Number.isFinite(acc) || !Number.isFinite(rej) || acc < 0 || rej < 0) {
+          lineError = "Accepted and rejected quantities must be zero or greater";
+          break;
+        }
+        if (Math.abs(acc + rej - qty) > 1e-9) {
+          lineError = `${line.description}: accepted plus rejected must equal the quantity received (${qty})`;
+          break;
+        }
       }
       if (isManual && qty > 0 && !(descriptions[line.key] || "").trim()) { lineError = "Line description is required"; break; }
     }
@@ -275,8 +307,8 @@ export function GoodsReceiptForm({
           sku: line.sku || null,
           quantity_ordered: line.quantityOrdered || null,
           quantity_received: qty,
-          quantity_accepted: qty,
-          quantity_rejected: 0,
+          quantity_accepted: acceptedOf(line.key, qty),
+          quantity_rejected: rejectedOf(line.key),
           unit_price: line.unitPrice || null,
         };
       })
@@ -473,6 +505,144 @@ export function GoodsReceiptForm({
   }
 
   const activeLines = lines.filter((line) => Math.max(0, line.quantityOrdered - line.quantityReceived) > 0);
+
+  // ── PR-09 board layout ────────────────────────────────────────────────────
+  // The approved panel is a two-column record form: the purchase order identity,
+  // the receipt reference, the date, the line, the quantities (received, accepted,
+  // rejected), the evidence and a note. The same state and the same submission
+  // safety as the modal variant drive it.
+  const [boardLineKey, setBoardLineKey] = useState<string>(() => lines[0]?.key ?? "");
+  const boardLine = lines.find((l) => l.key === boardLineKey) ?? lines[0];
+  const boardQty = boardLine ? Number(quantities[boardLine.key] || 0) : 0;
+
+  const boardBody = (
+    <form
+      id="grn-board-form"
+      className="space-y-4"
+      onSubmit={(e) => { e.preventDefault(); void submit(); }}
+      noValidate
+    >
+      {(submitError || summaryErrors.length > 0) && (
+        <div role="alert" className="px-3 py-2 rounded-lg bg-[#FDF1F2] border border-[#B4232F]/25 text-[#B4232F] text-[14px] leading-[20px]">
+          {submitError || summaryErrors[0]}
+        </div>
+      )}
+      {unconfirmed && (
+        <div role="alert" className="px-3 py-2 rounded-lg bg-[#FFF6E6] border border-[#8A5A0B]/20 text-[#8A5A0B] text-[14px] leading-[20px] flex items-center justify-between gap-3">
+          <span>
+            Receipt {unconfirmed.reference} has no authoritative outcome yet. Nothing more is submitted until the workspace shows what happened to it.
+          </span>
+          <button type="button" onClick={() => void reconcile()} disabled={submitting} className="shrink-0 h-[32px] px-3 rounded-lg border border-[#8A5A0B]/30 text-[13px] font-semibold">
+            Check receipt status
+          </button>
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-x-[16px] gap-y-[12px]">
+        <BoardField label="Purchase order">
+          <div className={`${BOARD_INPUT} flex items-center bg-[#F4F7FC] text-[#142643] tabular-nums truncate`}>{order.po_number} • {vendorName}</div>
+        </BoardField>
+        <BoardField label="Receipt reference">
+          <div className={`${BOARD_INPUT} flex items-center bg-[#F4F7FC] text-[#142643] tabular-nums`}>{receiptRef}</div>
+        </BoardField>
+
+        <BoardField label="Receipt date">
+          <input
+            className={`${BOARD_INPUT} ${errors.receiptDate ? "border-[#B4232F]" : ""}`}
+            type="date"
+            aria-label="Receipt date"
+            value={receiptDate}
+            aria-invalid={Boolean(errors.receiptDate)}
+            onChange={(e) => { setReceiptDate(e.target.value); if (errors.receiptDate) setErrors((p) => ({ ...p, receiptDate: undefined })); }}
+          />
+        </BoardField>
+        <BoardField label="PO line">
+          {lines.length > 1 ? (
+            <select className={BOARD_INPUT} aria-label="Purchase order line" value={boardLine?.key ?? ""} onChange={(e) => setBoardLineKey(e.target.value)}>
+              {lines.map((l) => (
+                <option key={l.key} value={l.key}>{l.description || "Line"} • ordered {l.quantityOrdered}</option>
+              ))}
+            </select>
+          ) : (
+            <div className={`${BOARD_INPUT} flex items-center bg-[#F4F7FC] text-[#142643] truncate`}>
+              {boardLine ? `${boardLine.description || "Line"} • ordered ${boardLine.quantityOrdered}` : "No order lines returned"}
+            </div>
+          )}
+        </BoardField>
+
+        <BoardField label="Remaining quantity">
+          <div className={`${BOARD_INPUT} flex items-center bg-[#F4F7FC] text-[#142643] tabular-nums`}>
+            {boardLine ? Math.max(0, boardLine.quantityOrdered - boardLine.quantityReceived) : "—"}
+          </div>
+        </BoardField>
+        <BoardField label="Received quantity">
+          <input
+            className={`${BOARD_INPUT} ${errors.lines ? "border-[#B4232F]" : ""}`}
+            type="number"
+            min={0}
+            step="any"
+            inputMode="decimal"
+            aria-label="Received quantity"
+            aria-invalid={Boolean(errors.lines)}
+            value={boardLine ? quantities[boardLine.key] ?? "" : ""}
+            onChange={(e) => { if (boardLine) setQty(boardLine.key, e.target.value); }}
+            placeholder="0"
+          />
+        </BoardField>
+
+        <BoardField label="Accepted quantity">
+          <input
+            className={`${BOARD_INPUT}`}
+            type="number"
+            min={0}
+            step="any"
+            inputMode="decimal"
+            aria-label="Accepted quantity"
+            value={boardLine ? acceptedRaw[boardLine.key] ?? String(boardQty) : ""}
+            onChange={(e) => { if (boardLine) setAcceptedRaw((p) => ({ ...p, [boardLine.key]: e.target.value })); }}
+            placeholder="Defaults to the quantity received"
+          />
+        </BoardField>
+        <BoardField label="Rejected quantity">
+          <input
+            className={`${BOARD_INPUT}`}
+            type="number"
+            min={0}
+            step="any"
+            inputMode="decimal"
+            aria-label="Rejected quantity"
+            value={boardLine ? rejectedRaw[boardLine.key] ?? "0" : ""}
+            onChange={(e) => { if (boardLine) setRejectedRaw((p) => ({ ...p, [boardLine.key]: e.target.value })); }}
+            placeholder="0"
+          />
+        </BoardField>
+
+        <BoardField label="Evidence">
+          <input
+            className={BOARD_INPUT}
+            aria-label="Evidence document name"
+            value={deliveryNote}
+            onChange={(e) => setDeliveryNote(e.target.value)}
+            placeholder="Delivery note file name"
+            maxLength={200}
+          />
+        </BoardField>
+        <BoardField label="Note">
+          <input
+            className={BOARD_INPUT}
+            aria-label="Receipt note"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Optional"
+            maxLength={500}
+          />
+        </BoardField>
+      </div>
+      <p className="text-[13px] leading-[20px] text-[#546484]">
+        Accepted plus rejected must equal the quantity received. Evidence names are recorded with the receipt note;
+        a file is attached by the document intake route, not here.
+      </p>
+    </form>
+  );
 
   const body = (
     <div className={variant === "modal" ? "px-5 pb-5 space-y-4 overflow-y-auto" : "space-y-4"}>
@@ -679,6 +849,7 @@ export function GoodsReceiptForm({
     </div>
   );
 
+  if (variant === "board") return boardBody;
   if (variant === "page") return body;
 
   return (
