@@ -2,8 +2,9 @@
 
 Recovery campaign: Product Owner override, 26 December 2026.
 Worktree `/home/developer/invoiai-v3-freepi3`, branch `feat/v3-frontend-particle1`.
-Base successor before this batch: `f0660cc`. Final corrected source successor: `5cb7bdd`
-(build `Nzh-ej_Ws4wLHRxsbsa28`). Onboarding / Batch 2 not started.
+Base successor before this batch: `f0660cc`. Corrected source successor: `5cb7bdd`
+(build `Nzh-ej_Ws4wLHRxsbsa28`). **Bounded closure successor: `abcf38a`** (build
+`CaOCP7vta3828XqmVA5mz200`) — see §10. Onboarding / Batch 2 not started.
 
 ## 1. Visual authority used
 
@@ -255,3 +256,119 @@ hold. No new backend contract, no production change, no public push.
 - Google Drive (private, owner only):
   `flowdrive:InvoiAI-V3-Batch1-auth-gallery-freePi3-2026-12-26-corrected`
   — file IDs in `DRIVE_LINKS_AUTH_BATCH1.md` beside this register.
+
+## 10. Bounded closure pass (26 December 2026)
+
+Bounded corrections only; no broad re-audit, no redesign of already-corrected screens.
+Successor: **`abcf38a`** · build `CaOCP7vta3828XqmVA5mz200` · captures 30/30 accepted.
+
+### 10.1 Canonical foundation re-synced
+
+FreePi 1 republished the Batch 1 canonical bundle (26 December, 12:41):
+the canonical icon registry (`components-v3/icons.tsx`, `ICON_REGISTRY`, `IconTile`,
+`V3Icon`), the icon-tile tokens, the mobile-shell tokens and the measured summary card.
+`frontend/src/components/v3/**` and `frontend/src/styles/v3-{tokens,components,shell}.css`
+are now byte-identical to that bundle again (14 files verified by diff). The auth surface
+imports nothing new from it; the update is additive (no `.v3-field` / `.v3-label` /
+`.v3-input` / `.v3-btn` selector changed).
+
+### 10.2 Desktop brand-panel rounded corners (approved PDF, measured)
+
+Measured on the corrected boards-v2 panels with sub-pixel edge fitting: the navy brand
+panel is rounded on **its own right edge as well as the card's left edge** — both curves
+fit **19.5 px in the 1204-wide panel (23 px at 1440)**. The implementation drew the card's
+left corners only and drew its right edge square.
+
+- `.au-card` radius 22 px → **23 px**
+- `.au-brand` gains its own **23 px** radius, so the brand panel's top-right and
+  bottom-right corners are rounded, as the board draws them.
+
+### 10.3 Mobile header / card overlap and geometry
+
+Measured on the approved mobile panels (native 312×660 / 312×664, scaled to 390×844):
+
+| Element | Reference | Before | Now |
+| --- | --- | --- | --- |
+| Navy header height | 79.5 px in panel → **102 px** | 78 px | 102 px |
+| Header corner radius | 7–8 px → **10 px** (top only) | 18 px, all corners | `10px 10px 0 0` |
+| Card overlap over the header | card top 62 px → **79 px** (23 px overlap) | none | `margin-top: -23px` |
+| Card gutter | ~11 px in panel → **10 px** | 12 px | 10 px |
+| Card radius | fits **23 px** | 18 px | 23 px |
+| Page bottom gap | 9 px in panel → **12 px** | 14 px | 12 px |
+
+The card must paint above the brand band: `.au-brand` is `position: relative`, so the
+card was being covered. `.au-form` is now `position: relative; z-index: 1` on mobile.
+
+### 10.4 OTP group (AUTH-03 / AUTH-06 / AUTH-08)
+
+The board draws six **33 px** cells (40 px at 1440) at **8 px** gaps inside the full-width
+bordered field, left-aligned — the group ends well short of the field's right edge.
+The implementation stretched 44 px cells at 3 px gaps.
+
+- desktop: cell **40 × 40**, gap **8 px** (`flex: none`), container 48 px tall
+- mobile: cell **40 × 35**, gap **8 px**, container ~42 px tall
+- 320 px fallback: **36 × 34**, gap **5 px** — verified no horizontal overflow
+
+### 10.5 Three stale-copy Playwright assertions
+
+`tests/e2e/b4-auth-recovery.spec.ts` updated to the approved V3 wording, functional
+assertions kept:
+
+1. reset-password heading `Set new password` → **`Set a new password`** (3 assertions)
+2. the MFA challenge no longer has a `Verify authenticator` disclosure step — AUTH-08
+   draws the code field and its Verify action on arrival; the click is gone
+3. the submit is **`Verify`** (was `Continue`) and completion is asserted on the real
+   `POST /auth/mfa/verify` call (was a `Continue to workspace` button that does not exist)
+
+Also corrected in the same spec: the code field is six cells, so the six digits are typed
+cell by cell and the full-width assertion measures the group against its field wrapper.
+No functional assertion was weakened: the submit is still disabled until six digits are
+entered, the verify call is still counted, and the layout assertions are unchanged.
+
+### 10.6 Measured result (aspect-preserving, settled frames)
+
+Reference panel boxes are the boards-v2 manifest panels (desktop 1204×753 → 1440×900;
+mobile 312×664/312×660 → 390×844). The prior figures in §5 were produced with a different
+mobile crop box, so only the *same-method* before/after is shown here.
+
+| Board | Desktop meanAbsRGB (before → now) | Mobile meanAbsRGB (before → now) |
+| --- | --- | --- |
+| AUTH-01 | 4.5 → 4.5 | 12.1 → **10.3** |
+| AUTH-02 | 4.1 → 4.1 | 7.8 → **6.9** |
+| AUTH-03 | 5.6 → 5.6 | 11.9 → **10.5** |
+| AUTH-04 | 4.4 → 4.4 | 7.4 → **6.4** |
+| AUTH-05 | 4.1 → 4.1 | 9.9 → **8.3** |
+| AUTH-06 | 6.1 → 6.1 | 11.6 → **10.6** |
+| AUTH-07 | 6.4 → 6.4 | 14.4 → **13.0** |
+| AUTH-08 | 5.7 → 5.7 | 11.0 → **10.4** |
+| AUTH-09 | 5.1 → 5.1 | 10.3 → **9.0** |
+| AUTH-10 | 5.0 → 5.0 | 8.6 → **8.3** |
+
+Every mobile score improved; no desktop score regressed.
+
+### 10.7 Functional differences preserved (not waived)
+
+- AUTH-03 / AUTH-06 / AUTH-07 / AUTH-08 primary actions stay **disabled** while the
+  condition for them is unmet (empty code, unticked acknowledgement).
+- AUTH-07 recovery codes are **real** (deterministic labelled fixture), where the board
+  masks them.
+- AUTH-06 keeps its **Reveal** control on the setup key (the secret must not be printed
+  without an explicit action).
+- AUTH-08 device-trust field stays disabled but drawn as the board draws it.
+- All MFA / AAL2 / step-up / OTP / non-enumerating reset behaviour is unchanged.
+
+### 10.8 Gates (closure successor `abcf38a`)
+
+- `npx tsc --noEmit` — exit 0
+- `npm run lint` — 0 errors, 46 warnings (unchanged baseline)
+- `npm test` — 328 / 328
+- `npm run build` — exit 0, BUILD_ID `CaOCP7vta3828XqmVA5mz200`
+- capture harness — **30 / 30 accepted**, 0 rejections, no overflow at 1440 / 390 / 320
+- focused Playwright (`particle1-auth`, `b4-auth-recovery`, `particle1-invitation`,
+  `particle1-onboarding`) — **56 / 56 passed** (was 53 passed / 3 failed)
+
+### 10.9 Private delivery
+
+- Export: `/home/developer/invoiai-v3-handoff/exports/batch1-auth-gallery-freePi3-20261226-closure/`
+- Project gallery: `artifacts/v3-visual/batch1-auth-gallery.html`
+- No public push, no production change, no new spending, no live provider call.

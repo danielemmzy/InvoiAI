@@ -8,17 +8,20 @@ Onboarding (Batch 2) not started.
 | Worktree | `/home/developer/invoiai-v3-freepi3` |
 | Branch | `feat/v3-frontend-particle1` |
 | Final source SHA | `5cb7bddc3aab12b5c30a1ce5f21b80302dd01cd9` |
+| Bounded closure successor | `abcf38a` (build `CaOCP7vta3828XqmVA5mz200`) — see V3_BATCH1_AUTH_REGISTER.md §10 |
 | Canonical foundation | FreePi 1 bundle `451dc4ea3d89205fb2f16d823b117229e0b3e4d9` (v3 components + v3 tokens/components/shell + canonical `.sk-i` icon registry) |
 | Production build | `Nzh-ej_Ws4wLHRxsbsa28` |
 | Final capture | `.scratch/v3vis/final/manifest.json` — 30/30 accepted, 0 rejections |
-| Private export | `/home/developer/invoiai-v3-handoff/exports/batch1-auth-gallery-freePi3-20261226-corrected/` |
+| Private export | `/home/developer/invoiai-v3-handoff/exports/batch1-auth-gallery-freePi3-20261226-closure/` |
 | Project gallery | `artifacts/v3-visual/batch1-auth-gallery.html` |
-| Google Drive (private) | `flowdrive:InvoiAI-V3-Batch1-auth-gallery-freePi3-2026-12-26-corrected` |
+| Earlier export (superseded) | `.../batch1-auth-gallery-freePi3-20261226-corrected/` |
+| Google Drive | not re-uploaded in the closure pass (no new spending, no live provider call) |
 
-Gates: tsc 0 · eslint 0 errors / 46 warnings · npm test 328/328 · build 0 ·
-capture 30/30 (settled, unique SHA-256, correct route/heading, no overflow at
-1440 / 390 / 320). Focused Playwright: 53 passed / 3 pre-existing stale
-`b4-auth-recovery` copy assertions (unchanged from base `b1b6a3d`).
+Gates (closure successor `abcf38a`): tsc 0 · eslint 0 errors / 46 warnings ·
+npm test 328/328 · build 0 (`CaOCP7vta3828XqmVA5mz200`) · capture 30/30
+(settled, unique SHA-256, correct route/heading, no overflow at 1440 / 390 / 320) ·
+focused Playwright **56/56** (the three stale `b4-auth-recovery` copy assertions
+were corrected to the approved V3 wording).
 
 Final measured scores (aspect-preserving, settled frames):
 
