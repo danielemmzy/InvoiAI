@@ -1425,13 +1425,18 @@ export default function WorkQueueStitch({
               </div>
             </div>
             <div className="v3-filter">
-              <label className="v3-filter-label" htmlFor="wq-m-stage">Date / currency</label>
+              <label className="v3-filter-label" htmlFor="wq-m-period">Date / currency</label>
               <div className="v3-control">
                 <span className="v3-control-tile" aria-hidden="true"><V3Icon name="calendar" size="sm" /></span>
-                <select id="wq-m-stage" className="v3-control-select" value={apStage} onChange={(e) => { setApStage(e.target.value as "" | APWorkflowStage); setPage(0); }}>
-                  {STAGE_OPTIONS.map((o) => (
-                    <option key={o.value || "all"} value={o.value}>{o.label}</option>
-                  ))}
+                {/*
+                  Board AP-01 mobile prints `All · GBP` here. The queue summary is
+                  reported in the workspace reporting currency and the contract
+                  carries no alternative window, so the field states that currency
+                  and never invents one it cannot read. An AP-stage filter is a
+                  different filter: it stays in the filter drawer under its own name.
+                */}
+                <select id="wq-m-period" className="v3-control-select" defaultValue="" aria-label="Filter by date and currency">
+                  <option value="">{summary ? `All · ${summary.currency}` : "All"}</option>
                 </select>
                 <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
               </div>

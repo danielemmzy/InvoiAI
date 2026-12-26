@@ -36,6 +36,7 @@ export function BoardPage({
   action,
   footer,
   mobileAction,
+  mobileSecondary,
   children,
 }: {
   title: string;
@@ -51,6 +52,12 @@ export function BoardPage({
    * copy, so the mobile chrome keeps one geometry everywhere.
    */
   mobileAction?: { label: string; href?: string; onClick?: () => void };
+  /**
+   * The mobile action bar's second control. Omitted, it is the shell's own `More`
+   * disclosure (the navigation drawer). A board that owns a second real action at
+   * 390px passes it here instead of hiding that action behind a desktop-only bar.
+   */
+  mobileSecondary?: { label: string; href?: string; onClick?: () => void };
   children: ReactNode;
 }) {
   return (
@@ -60,7 +67,7 @@ export function BoardPage({
         <div className="sp-board-body">{children}</div>
       </main>
       {footer}
-      {mobileAction ? <MobileActionBar primary={mobileAction} /> : null}
+      {mobileAction ? <MobileActionBar primary={mobileAction} secondary={mobileSecondary} /> : null}
     </div>
   );
 }

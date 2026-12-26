@@ -46,7 +46,13 @@ const EXTRA_DESTINATIONS: Record<string, Crumb> = {
   "/dashboard/design": { label: "Component reference", href: "/dashboard/design" },
 };
 
-export function breadcrumbTrail(pathname: string, workspaceType?: string | null): Crumb[] {
+export function breadcrumbTrail(
+  pathname: string,
+  workspaceType?: string | null,
+  /** The query string: a query-scoped destination (`?view=receipts` → Goods
+   *  receipts) is only the current crumb when its query matches. */
+  search?: string,
+): Crumb[] {
   const path = (pathname || "/dashboard").split("?")[0].replace(/\/+$/, "") || "/";
 
   // 1. A detail route under a known parent.
@@ -63,7 +69,7 @@ export function breadcrumbTrail(pathname: string, workspaceType?: string | null)
   // deeper route that is not itself a destination would otherwise be shown as
   // "Overview". Treat the bare Overview match as "no destination" and let the
   // extra-destination table name the surface.
-  const matched = activeHref(groups, path);
+  const matched = activeHref(groups, path, search);
   const current = matched === "/dashboard" && path !== "/dashboard" ? null : matched;
   const owning = groups.find((group) => group.items.some((item) => item.href === current));
   const item = owning?.items.find((entry) => entry.href === current);

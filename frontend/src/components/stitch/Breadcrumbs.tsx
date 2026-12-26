@@ -12,9 +12,9 @@ import { breadcrumbTrail } from "./breadcrumbs";
  * from the same navigation model the rail uses, so a route can never be
  * "current" in the rail and something else in the header.
  */
-export function NavBreadcrumbs() {
+export function NavBreadcrumbs({ search }: { search?: string }) {
   const pathname = usePathname() || "/dashboard";
-  const trail = breadcrumbTrail(pathname);
+  const trail = breadcrumbTrail(pathname, undefined, search);
 
   return (
     <nav className="v3-breadcrumbs" aria-label="Breadcrumb">

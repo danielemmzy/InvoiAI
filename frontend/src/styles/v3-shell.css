@@ -385,8 +385,13 @@
   .sk-app .v3-main {
     padding-top: calc(var(--v3-m-header-h) + var(--v3-m-crumb-h));
   }
+  /* The shell owns the mobile gutter: the legacy `.dash-body` wrapper must not
+     add a second inset inside it. Measured against the approved mobile panels,
+     the page h1 ink sits at y 132 below the 112px chrome — 13px of canvas
+     padding. */
+  .sk-app .sk-content.dash-body { padding: 0; }
   .sk-app .sk-canvas {
-    padding: 16px 16px
+    padding: 13px 16px
       calc(var(--v3-m-nav-h) + var(--v3-m-action-h) + 16px + env(safe-area-inset-bottom, 0px));
     gap: 12px;
   }
@@ -504,14 +509,15 @@
     z-index: 41;
   }
   .v3m-morebelow {
-    margin: 0 12px;
-    padding: 6px 10px;
+    /* approved panel: 21px strip, 16px inset, 4px above the action bar */
+    margin: 0 16px 4px;
+    padding: 3.5px 8px;
     border-radius: 8px 8px 0 0;
     background: var(--v3-m-strip-bg);
     color: var(--v3-fg-faint);
     font-family: var(--v3-font-ui);
     font-size: 11px;
-    line-height: 16px;
+    line-height: 14px;
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -520,8 +526,8 @@
   .v3m-actionbar {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 12px;
+    padding: 8px 16px;
     background: var(--v3-bg-surface);
     border-top: 1px solid var(--v3-border-soft);
   }
@@ -546,7 +552,7 @@
     color: var(--v3-fg-on-brand);
   }
   .v3m-action-secondary {
-    width: 100px;
+    width: 96px;
     flex-shrink: 0;
     background: var(--v3-bg-surface);
     color: var(--v3-fg-strong);

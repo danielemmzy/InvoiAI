@@ -84,6 +84,9 @@ export function GoodsReceiptCreatePage({ poId }: { poId: string }) {
         resumeAttempt={attempt}
         onClose={() => router.push(back)}
         onSuccess={(receipt) => {
+          // The evidence board must show the receipt the workspace just confirmed,
+          // never the receipt list cached before this attempt (30s staleness).
+          void receiptsQuery.refetch();
           router.push(`${back}?evidence=${encodeURIComponent(receipt.id)}`);
         }}
       />

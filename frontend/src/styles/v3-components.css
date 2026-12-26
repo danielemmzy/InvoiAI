@@ -306,11 +306,33 @@
 }
 @media (max-width: 1023px) {
   .v3-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .v3-summary-card { padding: 12px 12px 10px; gap: 8px; }
-  .v3-summary-card-figure { font-size: 24px; line-height: 28px; }
-  .v3-summary-card-head { gap: 8px; }
-  .v3-summary-card-title { font-size: 11px; line-height: 15px; }
-  .v3-summary-card .v3-icon-tile { width: 28px !important; height: 28px !important; border-radius: 9px !important; }
+  /* Measured from the approved mobile panels (AP-01, HOME-01): an 8px-inset
+     card with a 48px tile. The label and the note state their whole text and
+     wrap instead of ellipsing, and the figure wraps at its separator rather
+     than losing digits — a clipped amount is never acceptable. */
+  .v3-summary-card { padding: 8px 10px 10px; gap: 6px; }
+  .v3-summary-card-head { gap: 4px; align-items: flex-start; }
+  .v3-summary-card-title {
+    font-size: 12px;
+    line-height: 16px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .v3-summary-card-figure {
+    font-size: 24px;
+    line-height: 28px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .v3-summary-card-note {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .v3-summary-card .v3-icon-tile { width: 48px !important; height: 48px !important; border-radius: 14px !important; }
 }
 
 /* ── icon tile (canonical registry) ───────────────────────── */
@@ -474,6 +496,12 @@
   .v3-page { padding: 16px 16px 96px; }
   .v3-page-head { flex-direction: column; align-items: stretch; gap: var(--v3-space-3); padding-top: 4px; }
   .v3-page-title { font-size: 24px; line-height: 30px; }
+  /* Approved mobile filter controls are 40px with a 26px tile, and the field
+     text is 13px so a placeholder and a value are never cut. */
+  .v3-control { height: 40px; gap: 8px; padding: 0 8px; }
+  .v3-control-tile { width: 26px; height: 26px; border-radius: 7px; }
+  .v3-control-select,
+  .v3-control-input { font-size: 13px; line-height: 18px; }
   .v3-tabs { flex-direction: column; }
   .v3-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

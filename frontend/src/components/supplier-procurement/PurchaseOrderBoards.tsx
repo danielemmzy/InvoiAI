@@ -83,6 +83,10 @@ export function PurchaseOrderDetailBoard({
       title="Purchase order detail"
       subtitle="Review the record, related evidence and available actions."
       mobileAction={{ label: "Record goods receipt · HOLD", onClick: onRecordReceipt }}
+      // The desktop bar's `View receipt register` is the only route to a recorded
+      // receipt's evidence and audit record. At 390px that bar is hidden, so the
+      // same destination stays reachable as the shell's second control.
+      mobileSecondary={{ label: "Receipts", onClick: onOpenReceipts }}
       footer={
         <BoardActionBar>
           <BoardLinkAction onClick={onReviewAdvance}>Review supplier advance</BoardLinkAction>
@@ -163,6 +167,9 @@ export function ReceiptEvidenceBoard({
       title="Receipt evidence and details"
       subtitle="Review the record, related evidence and available actions."
       mobileAction={{ label: "Open linked invoice", onClick: onOpenInvoice }}
+      // At 390px the desktop action bar is hidden, so the receipt's audit record
+      // stays reachable through the shell's own secondary control.
+      mobileSecondary={{ label: "Audit", onClick: onVoid }}
       footer={
         <BoardActionBar>
           <BoardLinkAction onClick={onBack}>Back</BoardLinkAction>

@@ -317,6 +317,32 @@ function PurchaseOrderDetailInner() {
     </p>
   ) : null;
 
+  /**
+   * One audit record, reachable from the detail board and from the receipt
+   * evidence board's `Void receipt` control. It is rendered in both branches
+   * because a control that opens nothing is worse than no control.
+   */
+  const auditSummary = showAudit ? (
+    <div className="sp-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowAudit(false); }}>
+      <div role="dialog" aria-modal="true" aria-label="Audit history" className="sp-modal max-w-[560px]">
+        <div className="px-5 py-4 border-b border-[#E9EEF7] flex items-center justify-between">
+          <h2 className="sp-title-md text-[#151A32]">Purchase order audit history</h2>
+          <button type="button" aria-label="Close audit history" onClick={() => setShowAudit(false)} className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5D6886] hover:bg-[#F3F2FF]">
+            <Icon name="close" size={20} />
+          </button>
+        </div>
+        <div className="p-5 space-y-3 sp-body-sm">
+          <div className="flex justify-between gap-3"><span className="text-[#5D6886]">PO reference</span><span className="text-[#151A32] font-medium">{orderData.po_number}</span></div>
+          <div className="flex justify-between gap-3"><span className="text-[#5D6886]">Created</span><span className="text-[#151A32]">{fmtDateTime(orderData.created_at || null)}</span></div>
+          <div className="flex justify-between gap-3"><span className="text-[#5D6886]">Last updated</span><span className="text-[#151A32]">{fmtDateTime(orderData.updated_at || null)}</span></div>
+          <div className="flex justify-between gap-3"><span className="text-[#5D6886]">Status</span><span className="text-[#151A32]">{orderData.status || (orderData.is_open ? "open" : "closed")}</span></div>
+          <div className="flex justify-between gap-3"><span className="text-[#5D6886]">Recorded goods receipts</span><span className="text-[#151A32]">{active.length}</span></div>
+          <p className="pt-2 text-[#5D6886]">Full per-field audit history is not returned by the purchase-order API; this summary reflects available workspace record metadata.</p>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   // ── PR-10 Receipt evidence and details ────────────────────────────────────
   if (showEvidence || showEmptyEvidence) {
     const receipt = selectedReceipt;
@@ -345,11 +371,25 @@ function PurchaseOrderDetailInner() {
           onOpenPurchaseOrder={() => go("")}
           onOpenInvoice={() => { orderData?.id && openEvidence(receipt?.id); }}
           invoiceDisabled={!receipt}
-          banners={<div className="space-y-4 empty:hidden mb-4">{unresolvedBanner}{successBanner}</div>}
+          banners={(
+            <div className="space-y-4 empty:hidden mb-4">
+              {/* A voided receipt stays inspectable for audit and says so: its own
+                  record never counts toward received, remaining or fulfilment. */}
+              {voided && (
+                <p role="status" className="rounded-xl border border-[#B4232F]/25 bg-[#FDF1F2] px-4 py-3 sp-body-sm text-[#B4232F]">
+                  This receipt has been voided by the workspace. Its lines are shown for audit only and are excluded from
+                  received, remaining and fulfilment figures.
+                </p>
+              )}
+              {unresolvedBanner}
+              {successBanner}
+            </div>
+          )}
         />
         {formOpen && !isClosed && canRecord && (
           <GoodsReceiptForm key={orderData.id} order={orderData} vendorName={vendorName} receipts={receipts} resumeAttempt={attempt} onClose={() => setFormOpen(false)} onSuccess={handleSuccess} />
         )}
+        {auditSummary}
       </div>
     );
   }
@@ -398,26 +438,7 @@ function PurchaseOrderDetailInner() {
         <GoodsReceiptForm key={orderData.id} order={orderData} vendorName={vendorName} receipts={receipts} resumeAttempt={attempt} onClose={() => setFormOpen(false)} onSuccess={handleSuccess} />
       )}
 
-      {showAudit && (
-        <div className="sp-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowAudit(false); }}>
-          <div role="dialog" aria-modal="true" aria-label="Audit history" className="sp-modal max-w-[560px]">
-            <div className="px-5 py-4 border-b border-[#E9EEF7] flex items-center justify-between">
-              <h2 className="sp-title-md text-[#151A32]">Purchase order audit history</h2>
-              <button type="button" aria-label="Close audit history" onClick={() => setShowAudit(false)} className="w-9 h-9 rounded-lg flex items-center justify-center text-[#5D6886] hover:bg-[#F3F2FF]">
-                <Icon name="close" size={20} />
-              </button>
-            </div>
-            <div className="p-5 space-y-3 sp-body-sm">
-              <div className="flex justify-between gap-3"><span className="text-[#5D6886]">PO reference</span><span className="text-[#151A32] font-medium">{orderData.po_number}</span></div>
-              <div className="flex justify-between gap-3"><span className="text-[#5D6886]">Created</span><span className="text-[#151A32]">{fmtDateTime(orderData.created_at || null)}</span></div>
-              <div className="flex justify-between gap-3"><span className="text-[#5D6886]">Last updated</span><span className="text-[#151A32]">{fmtDateTime(orderData.updated_at || null)}</span></div>
-              <div className="flex justify-between gap-3"><span className="text-[#5D6886]">Status</span><span className="text-[#151A32]">{orderData.status || (orderData.is_open ? "open" : "closed")}</span></div>
-              <div className="flex justify-between gap-3"><span className="text-[#5D6886]">Recorded goods receipts</span><span className="text-[#151A32]">{active.length}</span></div>
-              <p className="pt-2 text-[#5D6886]">Full per-field audit history is not returned by the purchase-order API; this summary reflects available workspace record metadata.</p>
-            </div>
-          </div>
-        </div>
-      )}
+      {auditSummary}
     </div>
   );
 }

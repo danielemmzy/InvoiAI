@@ -31,6 +31,7 @@ export function Sidebar({
   workspaceEntity,
   onSwitchWorkspace,
   workspaceType,
+  search,
 }: {
   pathname: string;
   workspaceName: string;
@@ -38,12 +39,14 @@ export function Sidebar({
   onSwitchWorkspace?: () => void;
   /** "personal" renders the personal destination set; anything else is AP. */
   workspaceType?: string | null;
+  /** Query string, so `?view=receipts` highlights Goods receipts. */
+  search?: string;
   /** Kept for call-site compatibility; the account control lives in the header. */
   userName?: string;
   onProfileClick?: () => void;
 }) {
   const groups = navGroupsFor(workspaceType);
-  const current = activeHref(groups, pathname);
+  const current = activeHref(groups, pathname, search);
 
   return (
     <aside className="sk-rail v3-rail" aria-label="Primary navigation">

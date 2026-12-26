@@ -89,10 +89,10 @@
   --v3-icon-tile-rail-active-fg: #234ddb;
 
   /* ── mobile shell (measured from the 390px panels) ─────── */
-  --v3-m-header-h: 62px;
-  --v3-m-crumb-h: 47px;
+  --v3-m-header-h: 64px;
+  --v3-m-crumb-h: 48px;
   --v3-m-nav-h: 64px;
-  --v3-m-action-h: 87px;
+  --v3-m-action-h: 89px;
   --v3-m-field-h: 44px;
   --v3-m-radius: 10px;
   --v3-m-ink: #16263f;

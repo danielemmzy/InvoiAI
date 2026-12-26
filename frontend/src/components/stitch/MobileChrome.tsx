@@ -6,6 +6,9 @@ import WorkspaceSwitcher from "./WorkspaceSwitcher";
 import { navGroupsFor, mobileNavFor, activeHref, navIcon } from "./nav";
 import { V3Icon } from "@/components/v3/icons";
 
+/** Fired by a page's mobile action bar so the shell opens the navigation drawer. */
+export const OPEN_NAVIGATION_EVENT = "invoiai:open-navigation";
+
 /**
  * INVOIAI V3 — SHARED MOBILE SHELL (measured from the approved 390 panels)
  *
@@ -191,8 +194,15 @@ export function MobileActionBar({
   secondary?: { label: string; href?: string; onClick?: () => void };
 }) {
   if (!primary) return null;
+  // The shell's own `More` disclosure opens the navigation drawer. A board that
+  // owns a second real action passes it in as `secondary`.
   const second: { label: string; href?: string; onClick?: () => void } =
-    secondary ?? { label: "More", href: "#v3-navigation" };
+    secondary ?? {
+      label: "More",
+      onClick: () => {
+        if (typeof window !== "undefined") window.dispatchEvent(new Event(OPEN_NAVIGATION_EVENT));
+      },
+    };
   return (
     <div className="v3m-actionwrap">
       <div className="v3m-morebelow">More below · scroll content to see remaining sections</div>
@@ -228,6 +238,7 @@ export function MobileNavDrawer({
   workspaceEntity,
   onClose,
   workspaceType,
+  search,
   onSwitchWorkspace,
 }: {
   open: boolean;
@@ -236,6 +247,8 @@ export function MobileNavDrawer({
   workspaceEntity?: string;
   onClose: () => void;
   workspaceType?: string | null;
+  /** Query string, so a query-scoped destination is the current one. */
+  search?: string;
   onSwitchWorkspace?: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -268,7 +281,7 @@ export function MobileNavDrawer({
 
   if (!open) return null;
   const groups = navGroupsFor(workspaceType);
-  const current = activeHref(groups, pathname);
+  const current = activeHref(groups, pathname, search);
   return (
     <>
       <div className="sk-scrim" onClick={onClose} />

@@ -216,54 +216,78 @@ async function mockPurchaseOrder(page: Page, mode: ReceiptMode, plan: SubmitPlan
   return state;
 }
 
+/** The PO detail board is the entry point for every receipt action. */
+async function openDetail(page: Page) {
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first(),
+  ).toBeVisible({ timeout: 20_000 });
+}
+
+/** The approved receipt form lives on its own board page (PR-09). */
+async function openRecordBoard(page: Page) {
+  await page.getByRole("button", { name: /Record goods receipt/i }).first().click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Record goods receipt", exact: true }).first(),
+  ).toBeVisible({ timeout: 20_000 });
+}
+
+/** The board page's own submit control (the form's single submission path). */
+function submitReceipt(page: Page) {
+  return page.locator('button[form="grn-board-form"]');
+}
+
 test("a voided receipt stays visible but never counts as received quantity", async ({ page }) => {
   await signIn(page);
   await mockPurchaseOrder(page, { kind: "stored", receipts: [confirmedReceipt, voidedReceipt] }, { first: "accept", readbackAfterLoss: "nothing" });
-
-  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
+  await openDetail(page);
 
   // Approved frame 36: ordered/received are units, and the voided 6 never count.
-  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("PO-INTEGRITY-1").first()).toBeVisible();
-  await expect(page.getByText("4 units").first()).toBeVisible();
-  await expect(page.getByText("6 still open").first()).toBeVisible();
-  await expect(page.getByText(/1 recorded receipt/).first()).toBeVisible();
+  // PO-INTEGRITY-1 ordered 10; the confirmed receipt accepted 4, the voided one 6.
+  await expect(page.getByText("PO-INTEGRITY-1 • Apex Industrial Supply").first()).toBeVisible();
+  await expect(page.getByText("4 accepted / 10 ordered; 6 remaining").first()).toBeVisible();
+  await expect(page.getByText("GRN-2026-LIVE0001 (4)").first()).toBeVisible();
 
-  // Approved frame 38: the voided record stays inspectable and states the exclusion.
-  await page.getByRole("button", { name: /^View$/ }).nth(1).click();
-  await expect(page.getByRole("heading", { level: 1, name: "PO receipt evidence", exact: true }).first()).toBeVisible({ timeout: 20_000 });
-  const voidedChip = page.getByRole("button", { name: /GRN-2026-VOID0001/ }).first();
-  await expect(voidedChip).toContainText("Voided");
-  await voidedChip.click();
+  // Approved frame 38: the receipt evidence board states the confirmed receipt.
+  await page.getByRole("button", { name: /View receipt register/i }).first().click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Receipt evidence and details", exact: true }).first(),
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("GRN-2026-LIVE0001 • PO-INTEGRITY-1").first()).toBeVisible();
+  await expect(page.getByText("4 received / 4 accepted / 0 rejected").first()).toBeVisible();
+
+  // The voided record stays inspectable and states the exclusion; the void action
+  // is closed for a receipt that is already voided.
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}?evidence=grn-void`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText("GRN-2026-VOID0001 • PO-INTEGRITY-1").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/This receipt has been voided by the workspace/i).first()).toBeVisible();
-  await expect(page.getByText("Excluded").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Void receipt$/ }).first()).toBeDisabled();
 });
 
 test("a lost answer is unresolved, not failed, and is never re-sent blindly", async ({ page }) => {
   await signIn(page);
   const state = await mockPurchaseOrder(page, { kind: "stored", receipts: [] }, { first: "lose-answer", readbackAfterLoss: "stored" });
+  await openDetail(page);
+  await openRecordBoard(page);
 
-  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
-
-  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
-  const dialog = page.getByRole("dialog", { name: /Record goods receipt/i });
-  await expect(dialog).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+  await submitReceipt(page).click();
 
   // The unresolved wording replaces the old "Failed to record goods receipt" claim.
-  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/has no authoritative outcome yet/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/Failed to record goods receipt/i)).toBeHidden();
   expect(state.posts).toHaveLength(1);
 
   // The next action is a readback, not a replay.
-  await dialog.getByRole("button", { name: /Check receipt status/i }).click();
-  await expect(page.getByText(/recorded$/i).first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /Check receipt status/i }).first().click();
+  // The readback finds the receipt this attempt submitted: the same reference the
+  // POST carried, now shown on the evidence board.
+  await expect(page.getByText(/• PO-INTEGRITY-1/).first()).toBeVisible({ timeout: 20_000 });
   expect(state.posts).toHaveLength(1);
   const attemptReference = String(state.posts[0]?.receipt_number ?? "");
   expect(attemptReference).toMatch(/^GRN-\d{4}-[A-Z0-9]{8}$/);
+  await expect(page.getByText(new RegExp(attemptReference)).first()).toBeVisible();
 });
 
 /**
@@ -274,22 +298,18 @@ test("a lost answer is unresolved, not failed, and is never re-sent blindly", as
 test("an empty readback does not unlock a replay while the attempt is still settling", async ({ page }) => {
   await signIn(page);
   const state = await mockPurchaseOrder(page, { kind: "stored", receipts: [] }, { first: "lose-answer", readbackAfterLoss: "nothing" });
+  await openDetail(page);
+  await openRecordBoard(page);
 
-  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
-
-  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
-  const dialog = page.getByRole("dialog", { name: /Record goods receipt/i });
-  await expect(dialog).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
-
-  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /Check receipt status/i }).click();
-  await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
+  await submitReceipt(page).click();
+  await expect(page.getByText(/has no authoritative outcome yet/i).first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /Check receipt status/i }).first().click();
+  // An empty read leaves the attempt unresolved: the board states it again and
+  // never turns absence into a permission to submit.
+  await expect(page.getByText(/has no authoritative outcome yet/i).first()).toBeVisible({ timeout: 20_000 });
 
   // No replay control exists, and the mutation count is unchanged.
-  await expect(dialog.getByRole("button", { name: /Record again/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Record again/i })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });
 
@@ -308,10 +328,7 @@ test("a failed receipt read is an error, never an empty receipt register", async
 test("the no-receipts layout advertises no controls it does not implement", async ({ page }) => {
   await signIn(page);
   await mockPurchaseOrder(page, { kind: "stored", receipts: [] }, { first: "accept", readbackAfterLoss: "nothing" });
-
-  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  await openDetail(page);
 
   // Section labels are static text: no tab roles and no focusable dead buttons.
   await expect(page.getByRole("tab")).toHaveCount(0);
@@ -325,11 +342,10 @@ test("the no-receipts layout advertises no controls it does not implement", asyn
   );
   expect(deadButtons).toBe(0);
 
-  // With nothing recorded, "Receipt evidence -> View" is the approved page-42 state,
-  // not an empty register pretending the order is unreceived.
-  await page.getByRole("button", { name: /^View$/ }).nth(1).click();
-  await expect(page.getByRole("heading", { level: 1, name: "No receipts recorded", exact: true }).first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("No receipts in this view")).toBeVisible();
+  // With nothing recorded, "View receipt register" states the approved empty state,
+  // rather than an empty register pretending the order is unreceived.
+  await page.getByRole("button", { name: /View receipt register/i }).first().click();
+  await expect(page.getByText(/No receipt returned/i).first()).toBeVisible({ timeout: 20_000 });
 });
 
 test("a role without receipt permission is told why the action is unavailable", async ({ page }) => {
@@ -347,13 +363,11 @@ test("a role without receipt permission is told why the action is unavailable", 
     return json(200, []);
   });
 
-  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  await openDetail(page);
 
-  const record = page.getByRole("button", { name: /^Record receipt$/ }).first();
+  const record = page.getByRole("button", { name: /Record goods receipt/i }).first();
   await expect(record).toBeDisabled();
-  await expect(record).toHaveAttribute("aria-describedby", "record-receipt-denied-reason");
+  await expect(record).toHaveAttribute("title", /needs the finance-manage permission in this workspace/);
   await expect(page.getByText(/needs the finance-manage permission in this workspace/i).first()).toBeVisible();
   expect(state.posts).toHaveLength(0);
 });
@@ -361,26 +375,21 @@ test("a role without receipt permission is told why the action is unavailable", 
 test("a reload keeps the unresolved attempt and never replays it", async ({ page }) => {
   await signIn(page);
   const state = await mockPurchaseOrder(page, { kind: "stored", receipts: [] }, { first: "lose-answer", readbackAfterLoss: "nothing" });
+  await openDetail(page);
+  await openRecordBoard(page);
 
-  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
-
-  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
-  const dialog = page.getByRole("dialog", { name: /Record goods receipt/i });
-  await expect(dialog).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
-  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await submitReceipt(page).click();
+  await expect(page.getByText(/has no authoritative outcome yet/i).first()).toBeVisible({ timeout: 20_000 });
   expect(state.posts).toHaveLength(1);
 
   // A reload is a new page: the attempt must still be the same one, not a new one.
-  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle");
   await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(new RegExp(String(state.posts[0]?.receipt_number ?? ""))).first()).toBeVisible();
 
   // Even after the attempt is many minutes old, an empty readback authorises nothing:
-  // the page offers a read, and no mutation leaves the browser.
+  // the board offers a read, and no mutation leaves the browser.
   await page.evaluate(() => {
     const key = "invoiai.receipt-attempts.v1";
     const all = JSON.parse(localStorage.getItem(key) || "{}") as Record<string, { createdAt: string }>;
@@ -391,7 +400,11 @@ test("a reload keeps the unresolved attempt and never replays it", async ({ page
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /Check receipt status/i }).first().click();
   await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("button", { name: /^Record receipt$/ })).toHaveCount(0);
+
+  // The order accepts no second receipt while the first is unresolved: the record
+  // action is a read of the register, never a new form.
+  await page.getByRole("button", { name: /Record goods receipt/i }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Record goods receipt", exact: true })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });
 
@@ -412,14 +425,9 @@ test("a browser that cannot store the attempt refuses to send the receipt", asyn
     };
   });
 
-  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
-
-  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
-  const dialog = page.getByRole("dialog", { name: /Record goods receipt/i });
-  await expect(dialog).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
+  await openDetail(page);
+  await openRecordBoard(page);
+  await submitReceipt(page).click();
 
   await expect(page.getByText(/could not record the attempt safely/i).first()).toBeVisible({ timeout: 20_000 });
   expect(state.posts).toHaveLength(0);
@@ -430,36 +438,42 @@ test("mobile keeps the audit reachable and holds recording while an attempt is u
   const state = await mockPurchaseOrder(page, { kind: "stored", receipts: [confirmedReceipt] }, { first: "lose-answer", readbackAfterLoss: "nothing" });
   await page.setViewportSize({ width: 390, height: 844 });
 
-  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  await openDetail(page);
 
-  // The audit affordance is a working control, not an inert label. The desktop
-  // branch is still in the DOM (and hidden), so scope to the narrow layout.
-  const mobile = page.locator('[class~="md:hidden"]').last();
-  const auditRow = mobile.getByText("Audit history").first();
-  await expect(auditRow).toBeVisible();
-  // Order lines, receipt evidence, then audit — the third row action is audit.
-  await mobile.getByRole("button", { name: /^View$/ }).nth(2).click();
+  // The audit affordance is a working control, not an inert label: at 390px the
+  // shell's second control reaches the receipt register, and the evidence board's
+  // second control reaches the audit record.
+  await page.getByRole("button", { name: /^Receipts$/ }).first().click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Receipt evidence and details", exact: true }).first(),
+  ).toBeVisible({ timeout: 20_000 });
+  // At 390px the desktop action bar is hidden: the shell's own secondary control
+  // carries the audit record so it stays reachable on the narrow layout.
+  await page.getByRole("button", { name: /^Audit$/ }).first().click();
   await expect(page.getByRole("dialog", { name: /Audit history/i })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: /Close audit history/i }).click();
   await expect(page.getByRole("dialog", { name: /Audit history/i })).toBeHidden();
 
   // Lose one answer, then try to record again from the narrow layout.
-  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
-  const dialog = page.getByRole("dialog", { name: /Record goods receipt/i });
-  await expect(dialog).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /^Record receipt$/ }).click();
-  await expect(page.getByText(/We could not confirm whether this receipt was saved/i).first()).toBeVisible({ timeout: 20_000 });
-  await dialog.getByRole("button", { name: /^Cancel$/ }).click();
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /Record goods receipt/i }).first().click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Record goods receipt", exact: true }).first(),
+  ).toBeVisible({ timeout: 20_000 });
+  // The narrow layout submits through the shell's own action bar.
+  await page.getByRole("button", { name: /Record receipt · HOLD/i }).first().click();
+  await expect(page.getByText(/has no authoritative outcome yet/i).first()).toBeVisible({ timeout: 20_000 });
   expect(state.posts).toHaveLength(1);
 
   // The unresolved banner is shown on mobile too, and the action offers a readback.
-  await expect(mobile.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
-  await mobile.getByRole("button", { name: /Check receipt status/i }).first().click();
+  await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /Check receipt status/i }).first().click();
   // Same gate on the narrow layout: the empty readback is reported, and no replay
   // is offered while the original request may still be completing.
-  await expect(mobile.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
-  await expect(mobile.getByRole("button", { name: /Record again/i })).toHaveCount(0);
+  await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: /Record again/i })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });

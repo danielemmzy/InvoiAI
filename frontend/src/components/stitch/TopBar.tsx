@@ -23,16 +23,19 @@ export function TopBar({
   onToggleProfile,
   userName,
   userRole,
+  search,
 }: {
   userMenuOpen: boolean;
   onToggleProfile: () => void;
   userName: string;
   userRole: string;
+  /** Query string, so a query-scoped destination names the right crumb. */
+  search?: string;
 }) {
   return (
     <header className="v3-topbar">
       <div className="v3-topbar-inner">
-        <NavBreadcrumbs />
+        <NavBreadcrumbs search={search} />
 
         <div className="v3-topbar-right">
           <GlobalSearch />
