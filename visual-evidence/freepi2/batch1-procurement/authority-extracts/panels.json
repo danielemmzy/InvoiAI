@@ -1,0 +1,437 @@
+{
+  "source_pdf": "InvoiAI_V3_Premium_Screen_Review.pdf",
+  "source_pdf_sha256": "1feb7a4984bd841845194f9c733ed7ab11a121a53c48cb2b8ee3f4f9e5046fb7",
+  "source_pages": 51,
+  "desktop_frame": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "mobile_frame": {
+    "width": 390,
+    "height": 844,
+    "dpr": 1
+  },
+  "panels": {
+    "PR-01": {
+      "printed_code": "PR-01",
+      "printed_title": "Supplier directory",
+      "page": 23,
+      "position": "upper",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          117.0,
+          900.52,
+          664.2
+        ],
+        "file": "desktop/PR-01.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "0fb823675d874975968ddd82e8782ff6a86ddcb48c735d8753a7266f1cb1b34d"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          117.0,
+          1138.2,
+          606.52
+        ],
+        "file": "mobile/PR-01.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "33d1551f0af732cb9489cb6c69d4e5c65cbef6d26551fb036b55916e6103d0bc"
+      },
+      "owned_by_batch1": true
+    },
+    "PR-02": {
+      "printed_code": "PR-02",
+      "printed_title": "Create supplier",
+      "page": 23,
+      "position": "lower",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          741.0,
+          900.52,
+          1288.2
+        ],
+        "file": "desktop/PR-02.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "9025a79af43fce64ef944f4371f9278a8918efcc2fc7b2facf5fd443f2c94431"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          741.0,
+          1138.2,
+          1230.52
+        ],
+        "file": "mobile/PR-02.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "e6d148dcc46584f64d5f3883a71bea23f1a5e2efbf1672e4cd2f27e6213a624d"
+      },
+      "owned_by_batch1": true
+    },
+    "PR-03": {
+      "printed_code": "PR-03",
+      "printed_title": "Supplier profile",
+      "page": 24,
+      "position": "upper",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          117.0,
+          900.52,
+          664.2
+        ],
+        "file": "desktop/PR-03.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "4b7a86b697252ef1a1a9347d6d4f5c6d03de3c816886b659101aaa9ca61c6130"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          117.0,
+          1138.2,
+          606.52
+        ],
+        "file": "mobile/PR-03.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "5a19e878ec563355cdee377af12e677ec1817ba0db83e4d6e2ce850b4fde4922"
+      },
+      "owned_by_batch1": true
+    },
+    "PR-04": {
+      "printed_code": "PR-04",
+      "printed_title": "Edit supplier / status",
+      "page": 24,
+      "position": "lower",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          741.0,
+          900.52,
+          1288.2
+        ],
+        "file": "desktop/PR-04.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "ab05ab200bd926107553a997d1765401718380f86238a33964e55e24928f6c9c"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          741.0,
+          1138.2,
+          1230.52
+        ],
+        "file": "mobile/PR-04.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "98c017d48aa639cfe29bdb13185df75b12264d48458ed95d6324253e992e48e6"
+      },
+      "owned_by_batch1": true
+    },
+    "PR-05B": {
+      "printed_code": "PR-05B",
+      "printed_title": "Apply credit / history",
+      "page": 26,
+      "position": "upper",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          117.0,
+          900.52,
+          664.2
+        ],
+        "file": "desktop/PR-05B.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "eeac8bc5d0822bfbd0320ede98e9a0fbb59fc1c6c21bf3a637918bd2c5e4657a"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          117.0,
+          1138.2,
+          606.52
+        ],
+        "file": "mobile/PR-05B.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "3414c965f97cca90ef70f442784b9e295d81e1667643aa00ea9465f94694aa95"
+      },
+      "owned_by_batch1": false
+    },
+    "PR-06": {
+      "printed_code": "PR-06",
+      "printed_title": "Purchase order hub",
+      "page": 26,
+      "position": "lower",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          741.0,
+          900.52,
+          1288.2
+        ],
+        "file": "desktop/PR-06.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "db4598df81dea9238d0ec22f93eaf6ec7951b3bc2132055575eff34b6a89bf9e"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          741.0,
+          1138.2,
+          1230.52
+        ],
+        "file": "mobile/PR-06.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "d3c4071c296385e56bf4556013a0c8b220b0ce463ad9a1c2e0a2b3b0c7d49dd0"
+      },
+      "owned_by_batch1": true
+    },
+    "PR-07": {
+      "printed_code": "PR-07",
+      "printed_title": "Create or edit purchase order",
+      "page": 27,
+      "position": "upper",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          117.0,
+          900.52,
+          664.2
+        ],
+        "file": "desktop/PR-07.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "9353576e4c651c67a66efaedaf05462ca4d415cbdfbff50f16deb83c95b33f76"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          117.0,
+          1138.2,
+          606.52
+        ],
+        "file": "mobile/PR-07.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "bd4a61aac22c2d6290ce91d12f9a4a607894ddcecccbd1ef3156a82c1343dd48"
+      },
+      "owned_by_batch1": true
+    },
+    "PR-07D": {
+      "printed_code": "PR-07D",
+      "printed_title": "Purchase order detail",
+      "page": 27,
+      "position": "lower",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          741.0,
+          900.52,
+          1288.2
+        ],
+        "file": "desktop/PR-07D.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "0618d91e086b3e8ecdadc9e2f7918bab870b945343e43eba75627e7448ca5443"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          741.0,
+          1138.2,
+          1230.52
+        ],
+        "file": "mobile/PR-07D.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "3ade3be62e22c506ef248d65560f61024d045d13946afc3e6e829f5169b28847"
+      },
+      "owned_by_batch1": true
+    },
+    "PR-08": {
+      "printed_code": "PR-08",
+      "printed_title": "Goods receipt register",
+      "page": 28,
+      "position": "upper",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          117.0,
+          900.52,
+          664.2
+        ],
+        "file": "desktop/PR-08.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "3a38820b5229c0277c9f7c6c4c50066d3777d4def5420b31093523c719025f83"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          117.0,
+          1138.2,
+          606.52
+        ],
+        "file": "mobile/PR-08.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "3d3c88c2ddba589752db4335ca17c1d9f70bc3ef41a3ef9d3238f6467c9e17dc"
+      },
+      "owned_by_batch1": true
+    },
+    "PR-09": {
+      "printed_code": "PR-09",
+      "printed_title": "Record goods receipt",
+      "page": 28,
+      "position": "lower",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          741.0,
+          900.52,
+          1288.2
+        ],
+        "file": "desktop/PR-09.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "e04e7dcbc3aac2cee21d0ee467068b24d89bbff6c87d9d11899a0c40b7883d22"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          741.0,
+          1138.2,
+          1230.52
+        ],
+        "file": "mobile/PR-09.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "54a59bcfdad7ae7ec8e1f8da942b50f4295107e65c1ec850c59ade91fefdc106"
+      },
+      "owned_by_batch1": true
+    },
+    "PR-10": {
+      "printed_code": "PR-10",
+      "printed_title": "Receipt evidence and details",
+      "page": 29,
+      "position": "upper",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          117.0,
+          900.52,
+          664.2
+        ],
+        "file": "desktop/PR-10.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "d5aa8fc399c60d8ef6f245d4cf24104bc6093ffa120feacc9b1a633aea08ba7e"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          117.0,
+          1138.2,
+          606.52
+        ],
+        "file": "mobile/PR-10.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "fb77e1943615995cb8e867dee4aa04098d4d1006c5f9e4103f6d9aa10a0a6b9d"
+      },
+      "owned_by_batch1": true
+    },
+    "SRI-01": {
+      "printed_code": "SRI-01",
+      "printed_title": "Supplier reconciliation overview",
+      "page": 29,
+      "position": "lower",
+      "desktop": {
+        "rect_pt": [
+          25.0,
+          741.0,
+          900.52,
+          1288.2
+        ],
+        "file": "desktop/SRI-01.png",
+        "dimensions": [
+          1440,
+          900
+        ],
+        "sha256": "344420014ac5d7620115d9e83ee97226a87c8a83af0e7a1fd9d0022e6ce9ce12"
+      },
+      "mobile": {
+        "rect_pt": [
+          912.0,
+          741.0,
+          1138.2,
+          1230.52
+        ],
+        "file": "mobile/SRI-01.png",
+        "dimensions": [
+          390,
+          844
+        ],
+        "sha256": "607b03d83450c0d8391786d95a48e7565269bfee828eb11d9137c2bc63565751"
+      },
+      "owned_by_batch1": false
+    }
+  }
+}

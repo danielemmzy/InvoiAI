@@ -92,3 +92,4 @@ storageState*.json
 **/storageState*.json
 frontend/.scratch/
 .boards-private/
+visual-evidence/**/authority-extracts/**/*.png

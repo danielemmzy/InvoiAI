@@ -9,14 +9,14 @@ owner's readiness confirmation (see §5).
 
 | Field | Value |
 | --- | --- |
-| Source SHA | `3841c75` + this batch's working tree (canonical shell adopted from FreePi 1 `5d97cb4`) |
-| Frontend build | `hlP9mAjba0rvV0bdzId1R` |
-| Capture lane | `capture.mjs` (Playwright, 1440×900, DPR 1, reduced motion) |
-| Scorer | `score.py` (both sides normalised to 1440×900) |
+| Source SHA | `0b692f8` + this correction round's working tree (canonical shell adopted from FreePi 1) |
+| Frontend build | `zva852kHp6ChZ5t15RcVV` |
+| Capture lane | `capture.mjs` (Playwright, 1440×900 / 390×844 / 320×720, DPR 1, reduced motion) |
+| Scorer | `score.py --all-viewports` (desktop vs the desktop panel, `-m390` vs the mobile panel) |
 | Scores | `scores.json` |
-| Captures | `captures/PR-*.png` + `captures/manifest.json` (git-ignored) |
+| Captures | `captures/PR-*[.png|-m390.png|-m320.png]` + `captures/manifest.json` (git-ignored) |
 | Side-by-sides | `comparisons/PR-*-side-by-side.png` (git-ignored) |
-| Reference | `authority-extracts/boards-v2/` (PDF sha256 `1feb7a49…`) |
+| Reference | `authority-extracts/` (desktop 1440×900 + mobile 390×844, PDF sha256 `1feb7a49…`) — see `REFERENCE_MANIFEST.md` |
 
 ## 1. Canonical contract adopted
 
@@ -50,30 +50,30 @@ Scores compare the live frame against the approved panel (normalised to
 colour cannot inflate it. Data is fixture data, not the mock's copy, so the
 scores measure composition, not text identity.
 
-| Board | Approved title | Route | Panel | Exact | Content exact | Normalized |
-| --- | --- | --- | --- | --- | --- | --- |
-| PR-01 | Supplier directory | `/dashboard/vendors` | page 23 top | 72.2 % | 53.2 % | 91.8 % |
-| PR-02 | Create supplier | `/dashboard/vendors/new` | — (no panel) | n/a | n/a | n/a |
-| PR-03 | Supplier profile | `/dashboard/vendors/ven-101` | page 24 top | 85.5 % | 56.9 % | 90.7 % |
-| PR-04 | Edit supplier / status | `/dashboard/vendors/ven-101/edit` | — (no panel) | n/a | n/a | n/a |
-| PR-06 | Purchase order hub | `/dashboard/purchase-orders` | — (no panel) | n/a | n/a | n/a |
-| PR-07 | Create or edit purchase order | `/dashboard/purchase-orders/new` | page 27 top | 75.5 % | 53.1 % | 89.2 % |
-| PR-07D | Purchase order detail | `/dashboard/purchase-orders/po-100` | — (no panel) | n/a | n/a | n/a |
-| PR-08 | Goods receipt register | `/dashboard/purchase-orders?view=receipts` | page 28 top | 71.3 % | 43.9 % | 89.5 % |
-| PR-09 | Record goods receipt | `/dashboard/purchase-orders/po-100/receipts/new` | — (no panel) | n/a | n/a | n/a |
-| PR-10 | Receipt evidence and details | `/dashboard/purchase-orders/po-100?evidence=grn-01` | page 29 top | 86.1 % | 57.3 % | 89.9 % |
+| Board | Approved title | Route | Approved panel | Desktop exact | Content exact | Normalised | Mobile exact |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| PR-01 | Supplier directory | `/dashboard/vendors` | p23 upper | 83.47 % | 60.98 % | 92.47 % | 37.63 % |
+| PR-02 | Create supplier | `/dashboard/vendors/new` | p23 lower | 62.51 % | 55.59 % | 90.59 % | 48.92 % |
+| PR-03 | Supplier profile | `/dashboard/vendors/ven-101` | p24 upper | 85.26 % | 58.06 % | 90.43 % | 40.89 % |
+| PR-04 | Edit supplier / status | `/dashboard/vendors/ven-101/edit` | p24 lower | 89.19 % | 63.94 % | 91.28 % | 51.87 % |
+| PR-06 | Purchase order hub | `/dashboard/purchase-orders` | p26 lower | 74.07 % | 46.40 % | 91.49 % | 30.01 % |
+| PR-07 | Create or edit purchase order | `/dashboard/purchase-orders/new` | p27 upper | 75.93 % | 55.71 % | 89.75 % | 48.55 % |
+| PR-07D | Purchase order detail | `/dashboard/purchase-orders/po-100` | p27 lower | 86.50 % | 58.41 % | 89.83 % | 26.54 % |
+| PR-08 | Goods receipt register | `/dashboard/purchase-orders?view=receipts` | p28 upper | 77.19 % | 47.51 % | 90.92 % | 31.95 % |
+| PR-09 | Record goods receipt | `/dashboard/purchase-orders/po-100/receipts/new` | p28 lower | 80.17 % | 53.34 % | 88.71 % | 23.27 % |
+| PR-10 | Receipt evidence and details | `/dashboard/purchase-orders/po-100?evidence=grn-01` | p29 upper | 86.93 % | 59.59 % | 90.09 % | 21.96 % |
+
 
 Before this round the same lane measured (same panels):
 PR-01 37.8 %, PR-03 78.2 %, PR-07 46.5 %, PR-08 34.7 %, PR-10 81.4 %.
 
-### Boards with no approved panel
+### Every owned board has an approved panel
 
-`authority-extracts/boards-v2/crop-manifest.json` carries 49 board codes; the
-Procurement family in the approved PDF is PR-01, PR-03, PR-05, PR-05B, PR-07,
-PR-08 and PR-10 only. **PR-02, PR-04, PR-06, PR-07D and PR-09 have no panel in
-the PDF**, so a pixel score for them would be invented. They are built from the
-same family composition and the same measured geometry as the five that do have
-panels, and they are reported as `panel: not in the approved library`.
+The previous record (49-code manifest, "PR-02, PR-04, PR-06, PR-07D and PR-09 have no
+panel") was **wrong**. Each Premium V3 page prints two boards (upper and lower); the old
+mapping only read the upper one. All ten owned boards have an approved desktop frame and an
+approved mobile frame — see `REFERENCE_MANIFEST.md` for the verified printed codes, titles,
+page numbers and positions. No board is reported as "no panel" any more.
 
 ## 3. Corrections applied this round
 

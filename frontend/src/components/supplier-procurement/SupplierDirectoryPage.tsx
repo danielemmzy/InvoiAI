@@ -40,13 +40,15 @@ export function SupplierDirectoryPage() {
   };
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [riskLevel, setRiskLevel] = useState("");
+  // PR-01's approved filter row is Search / Status / Sort / Page size only, so
+  // the risk and currency filters are URL driven: `?risk=high&currency=GBP`
+  // keeps the capability without adding chrome the panel does not have.
+  const [riskLevel] = useState(searchParams.get("risk") || "");
   const [segment, setSegment] = useState<Segment>("all");
-  const [currency, setCurrency] = useState("");
+  const [currency] = useState(searchParams.get("currency") || "");
   const [sort, setSort] = useState<SortKey>("name");
   const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(1);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(stateParam === "add-supplier");
   const [statementVendor, setStatementVendor] = useState<{ id: string; name: string } | null>(null);
   const [documentsVendor, setDocumentsVendor] = useState<{ id: string; name: string } | null>(null);
@@ -68,7 +70,6 @@ export function SupplierDirectoryPage() {
   // A directory that is still loading, failed, or returned no readable list is not a
   // directory with zero active suppliers.
   const directoryReadable = !vendors.isLoading && !vendors.isError && Array.isArray(vendors.data);
-  const currencies = useMemo(() => Array.from(new Set(rows.map((r) => r.currency || r.typical_currency).filter(Boolean))) as string[], [rows]);
   const derivedStatement = stateParam === "statement" && selectedRow ? { id: selectedRow.id, name: selectedRow.name } : null;
   const derivedDocuments = stateParam === "documents" && selectedRow ? { id: selectedRow.id, name: selectedRow.name } : null;
   const effectiveStatement = statementVendor ?? derivedStatement;
@@ -93,7 +94,6 @@ export function SupplierDirectoryPage() {
   const currentPage = Math.min(page, pageCount);
   const pageStart = (currentPage - 1) * pageSize;
   const pageRows = filteredRows.slice(pageStart, pageStart + pageSize);
-  const activeFilterCount = (riskLevel ? 1 : 0) + (currency ? 1 : 0);
 
   function exportCsv() {
     setExportError(null);
@@ -122,11 +122,8 @@ export function SupplierDirectoryPage() {
       render: (row) => (
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate">{row.name}</span>
-          {row.is_preferred ? (
-            <span aria-label="Preferred supplier" title="Preferred supplier" className="text-[var(--v3-primary)]">
-              <Icon name="star" size={14} fill />
-            </span>
-          ) : null}
+          {/* Approved panel shows the name alone; a preferred supplier keeps the
+              flag on the supplier profile, not as a second mark in the cell. */}
         </span>
       ),
     },
@@ -154,7 +151,9 @@ export function SupplierDirectoryPage() {
     },
     {
       key: "open",
-      label: "Open",
+      // Approved panel: the row action is an `Open ›` control with no column
+      // heading above it, so the header cell stays empty.
+      label: "",
       align: "end",
       render: (row) => (
         <Link href={`/dashboard/vendors/${encodeURIComponent(row.id)}`} className="sp-row-open">
@@ -178,20 +177,9 @@ export function SupplierDirectoryPage() {
       title="Supplier directory"
       subtitle="Find and manage your suppliers."
       action={
-        <div className="flex items-center gap-[var(--v3-space-4)]">
-          <button
-            type="button"
-            onClick={() => setFiltersOpen((v) => !v)}
-            aria-expanded={filtersOpen}
-            className="sp-quiet-link"
-          >
-            {filtersOpen ? "Hide filters" : `More filters${activeFilterCount ? ` (${activeFilterCount})` : ""}`}
-          </button>
-          <BoardPrimaryAction onClick={() => router.push("/dashboard/vendors/new")}>
-            <Icon name="add" size={20} />
-            Add supplier
-          </BoardPrimaryAction>
-        </div>
+        <BoardPrimaryAction onClick={() => router.push("/dashboard/vendors/new")}>
+          Add supplier
+        </BoardPrimaryAction>
       }
       footer={exportBar}
     >
@@ -263,38 +251,6 @@ export function SupplierDirectoryPage() {
         </label>
       </div>
 
-      {filtersOpen && (
-        <div className="sp-filter-row sp-filter-row--extra">
-          <label className="v3-field">
-            <span className="v3-label">Risk</span>
-            <select
-              aria-label="Filter suppliers by risk"
-              className="v3-select"
-              value={riskLevel}
-              onChange={(e) => { setRiskLevel(e.target.value); setPage(1); }}
-            >
-              <option value="">All levels</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
-            </select>
-          </label>
-          <label className="v3-field">
-            <span className="v3-label">Currency</span>
-            <select
-              aria-label="Filter suppliers by currency"
-              className="v3-select"
-              value={currency}
-              onChange={(e) => { setCurrency(e.target.value); setPage(1); }}
-            >
-              <option value="">All currencies</option>
-              {currencies.map((code) => <option key={code} value={code}>{code}</option>)}
-            </select>
-          </label>
-        </div>
-      )}
-
       <BoardCardGrid>
         <BoardSummaryCard
           icon="group"
@@ -338,25 +294,29 @@ export function SupplierDirectoryPage() {
             caption="Supplier directory"
           />
 
+          {/* Approved panel: the pagination strip carries only the page
+              controls. The read state is disclosed below the strip on the same
+              axis when the directory could not be read, which is the only case
+              the panel does not cover and financial correctness requires. */}
           <div className="sp-pagination">
             <button type="button" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>‹ Previous</button>
             <span>Page {currentPage} of {pageCount}</span>
             <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)}>Next ›</button>
-            <span className="sp-pagination-count">
-              {vendors.isError
-                ? "Supplier count unavailable"
-                : <>Showing <strong>{filteredRows.length ? `${pageStart + 1}–${pageStart + pageRows.length}` : "0"}</strong> of {filteredRows.length} suppliers</>}
-            </span>
-            <button
-              type="button"
-              title="Refresh table"
-              aria-label="Refresh suppliers"
-              onClick={() => void vendors.refetch()}
-              className="sp-refresh"
-            >
-              <Icon name="refresh" size={18} className={vendors.isFetching ? "sp-spin" : ""} />
-            </button>
           </div>
+          {!directoryReadable && (
+            <p className="sp-board-note" role="status">
+              Supplier counts unavailable — the directory could not be read.
+              <button
+                type="button"
+                title="Refresh table"
+                aria-label="Refresh suppliers"
+                onClick={() => void vendors.refetch()}
+                className="sp-refresh"
+              >
+                <Icon name="refresh" size={18} className={vendors.isFetching ? "sp-spin" : ""} />
+              </button>
+            </p>
+          )}
         </>
       )}
 

@@ -133,17 +133,21 @@ export function BoardSecondaryAction({
   onClick,
   disabled,
   title,
+  note,
   type = "button",
 }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   title?: string;
+  /** The board's HOLD mark, when the action carries one. */
+  note?: string;
   type?: "button" | "submit";
 }) {
   return (
     <Button type={type} variant="secondary" onClick={onClick} disabled={disabled} title={title}>
-      {children}
+      <span>{children}</span>
+      {note ? <span className="sp-hold-note">{note}</span> : null}
     </Button>
   );
 }
@@ -167,9 +171,7 @@ export function BoardPrimaryAction({
   return (
     <Button type={type} variant="primary" onClick={onClick} disabled={disabled} title={title}>
       <span>{children}</span>
-      {note ? (
-        <span className="text-[11px] font-bold tracking-[0.04em] opacity-85">{note}</span>
-      ) : null}
+      {note ? <span className="sp-hold-note">{note}</span> : null}
     </Button>
   );
 }

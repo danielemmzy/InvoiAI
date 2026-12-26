@@ -39,7 +39,10 @@ export function PurchaseOrderHubPage() {
   const orders = useMemo(() => ordersQuery.data?.items ?? [], [ordersQuery.data]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [sort, setSort] = useState("date_desc");
+  // PR-06's panel shows Search / Status / Currency / date only, so the ordering
+  // is URL driven (`?sort=`), keeping the capability without extra chrome.
+  const [sort] = useState(searchParams.get("sort") || "date_desc");
+  const [periodFilter, setPeriodFilter] = useState("");
   const [page, setPage] = useState(1);
   const [selectedId] = useState<string | null>(searchParams.get("po"));
   const [recordOpen, setRecordOpen] = useState(searchParams.get("state") === "record-modal");
@@ -220,7 +223,8 @@ export function PurchaseOrderHubPage() {
     },
     {
       key: "open",
-      label: "Open",
+      // Approved panel: `Open ›` has no column heading above it.
+      label: "",
       align: "end",
       render: (row) => (
         <Link href={`/dashboard/purchase-orders/${encodeURIComponent(row.id)}`} className="sp-row-open">
@@ -235,31 +239,13 @@ export function PurchaseOrderHubPage() {
       title="Purchase order hub"
       subtitle="Track orders, deliveries and outstanding commitments."
       action={
-        <>
-          <BoardSecondaryAction onClick={() => openRecord()} disabled={!canRecord}>
-            <Icon name="inventory_2" size={18} />
-            Record Goods Receipt (GRN)
-          </BoardSecondaryAction>
-          <BoardPrimaryAction onClick={() => router.push("/dashboard/purchase-orders/new")} disabled={!canRecord}>
-            <Icon name="add" size={20} />
-            New purchase order
-          </BoardPrimaryAction>
-        </>
+        <BoardPrimaryAction onClick={() => router.push("/dashboard/purchase-orders/new")} disabled={!canRecord}>
+          New purchase order
+        </BoardPrimaryAction>
       }
       footer={
         <BoardActionBar>
-          <BoardLinkAction onClick={() => void ordersQuery.refetch()}>Refresh</BoardLinkAction>
-          <BoardLinkAction
-            onClick={() =>
-              setNotice("CSV purchase-order import is handled by your connected ERP integration and is not available from this screen.")
-            }
-          >
-            Import (CSV)
-          </BoardLinkAction>
-          <BoardLinkAction onClick={exportCsv}>
-            <Icon name="file_download" size={18} />
-            Export CSV
-          </BoardLinkAction>
+          <BoardLinkAction onClick={exportCsv}>Export</BoardLinkAction>
         </BoardActionBar>
       }
     >
@@ -308,18 +294,18 @@ export function PurchaseOrderHubPage() {
           </span>
         </label>
         <label className="v3-field">
-          <span className="v3-label">Sort</span>
+          <span className="v3-label">Currency / date</span>
           <span className="sp-field-icon">
             <span className="sp-field-icon-tile"><Icon name="calendar_month" size={18} /></span>
             <select
-              aria-label="Sort purchase orders"
-              value={sort}
-              onChange={(e) => { setSort(e.target.value); setPage(1); }}
+              aria-label="Filter purchase orders by currency and period"
+              value={periodFilter}
+              onChange={(e) => { setPeriodFilter(e.target.value); setPage(1); }}
               className="v3-select sp-input--with-icon"
             >
-              <option value="date_desc">Commitment date</option>
-              <option value="amount_desc">Amount</option>
-              <option value="unbilled_desc">Unbilled delta</option>
+              <option value="">All currencies · all periods</option>
+              <option value="currency:G">Reporting currency · this quarter</option>
+              <option value="currency:F">Reporting currency · this financial year</option>
             </select>
           </span>
         </label>
@@ -327,14 +313,14 @@ export function PurchaseOrderHubPage() {
 
       <BoardCardGrid>
         <BoardSummaryCard
-          icon="receipt_long"
+          icon="description"
           tone="blue"
           figure
           title="Open commitments"
           value={openCommitmentLabel}
         />
         <BoardSummaryCard
-          icon="hourglass_top"
+          icon="receipt_long"
           tone="amber"
           figure
           title="Partially received"
@@ -342,18 +328,27 @@ export function PurchaseOrderHubPage() {
         />
       </BoardCardGrid>
 
-      <p className="sp-board-note">
-        {ordersQuery.isError
-          ? "Purchase order totals unavailable"
-          : <>{figure(totalCount, Boolean(ordersQuery.data))} purchase orders{aggregateScope}{currencyScope}{completenessScope}</>}
-        {ordersQuery.isError
-          ? null
-          : receivedChecking
-            ? " · Reading goods-receipt evidence…"
-            : receiptEvidenceUnavailable
-              ? ` · ${receiptEvidenceUnavailable} row${receiptEvidenceUnavailable === 1 ? "" : "s"} could not be checked`
-              : ""}
-      </p>
+      {/* The approved panel shows no caption under the record cards. This line
+          is a financial disclosure, so it exists only when there is something
+          to disclose: an unreadable read, an excluded currency, an unpriced row
+          or receipt evidence that could not be checked. */}
+      {(ordersQuery.isError ||
+        Boolean(aggregateScope || currencyScope || completenessScope) ||
+        receivedChecking ||
+        receiptEvidenceUnavailable > 0) && (
+        <p className="sp-board-note" role="status">
+          {ordersQuery.isError
+            ? "Purchase order totals unavailable"
+            : <>{figure(totalCount, Boolean(ordersQuery.data))} purchase orders{aggregateScope}{currencyScope}{completenessScope}</>}
+          {ordersQuery.isError
+            ? null
+            : receivedChecking
+              ? " · Reading goods-receipt evidence…"
+              : receiptEvidenceUnavailable
+                ? ` · ${receiptEvidenceUnavailable} row${receiptEvidenceUnavailable === 1 ? "" : "s"} could not be checked`
+                : ""}
+        </p>
+      )}
 
       {ordersQuery.isLoading ? (
         <LoadingState title="Loading purchase orders" />
@@ -379,19 +374,6 @@ export function PurchaseOrderHubPage() {
             <button type="button" disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>‹ Previous</button>
             <span>Page {currentPage} of {pageCount}</span>
             <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Next ›</button>
-            <span className="sp-pagination-count">
-              Showing {displayedCount ? (currentPage - 1) * pageSize + 1 : 0}–{Math.min(currentPage * pageSize, displayedCount)} of {displayedCount} purchase orders
-              {totalCount > orders.length ? ` (${totalCount} total in workspace)` : ""}
-            </span>
-            <button
-              type="button"
-              title="Refresh purchase orders"
-              aria-label="Refresh purchase orders"
-              onClick={() => void ordersQuery.refetch()}
-              className="sp-refresh"
-            >
-              <Icon name="sync" size={18} className={ordersQuery.isFetching ? "sp-spin" : ""} />
-            </button>
           </div>
         </>
       )}

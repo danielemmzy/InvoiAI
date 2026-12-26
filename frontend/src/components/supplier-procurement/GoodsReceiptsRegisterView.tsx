@@ -8,7 +8,7 @@ import { apApi } from "@/api/ap";
 import type { PurchaseOrderRow } from "@/api/purchase-orders";
 import { receiptValue } from "@/lib/goodsReceipts";
 import { Icon, UNKNOWN_FIGURE, figure, titleCase } from "./ui";
-import { BoardActionBar, BoardCardGrid, BoardLinkAction, BoardPage, BoardPrimaryAction, BoardSummaryCard } from "./BoardKit";
+import { BoardActionBar, BoardCardGrid, BoardLinkAction, BoardPage, BoardSecondaryAction, BoardSummaryCard } from "./BoardKit";
 import { DataTable, EmptyState, ErrorState, LoadingState, StatusBadge, type Column } from "@/components/v3";
 
 interface RegisterReceipt extends MatchingReceipt {
@@ -123,8 +123,13 @@ export function GoodsReceiptsRegisterView({
     }
     return total;
   }
-  const acceptedUnits = receipts.length
-    ? receipts.reduce((sum, receipt) => sum + (acceptedUnitsFor(receipt) ?? 0), 0)
+  // Unknown is not zero: if any receipt's accepted quantity cannot be read the
+  // register total is unknown, never a partial sum presented as the total.
+  const acceptedPerReceipt = receipts.map(acceptedUnitsFor);
+  const acceptedUnits: number | null = receipts.length
+    ? acceptedPerReceipt.some((value) => value === null)
+      ? null
+      : acceptedPerReceipt.reduce<number>((sum, value) => sum + (value as number), 0)
     : 0;
 
   const now = new Date();
@@ -205,7 +210,8 @@ export function GoodsReceiptsRegisterView({
     },
     {
       key: "open",
-      label: "Open",
+      // Approved panel: `Open ›` has no column heading above it.
+      label: "",
       align: "end",
       render: (receipt) => (
         <Link
@@ -225,20 +231,15 @@ export function GoodsReceiptsRegisterView({
       title="Goods receipt register"
       subtitle="Track received goods and their linked purchase orders."
       action={
-        <BoardPrimaryAction onClick={onRecord}>
-          <Icon name="inventory_2" size={18} />
+        /* Approved panel shows this action as the quiet pill with the HOLD
+           mark beside it — receipt writing stays on its financial hold. */
+        <BoardSecondaryAction onClick={onRecord} note="· HOLD">
           Record goods receipt
-        </BoardPrimaryAction>
+        </BoardSecondaryAction>
       }
       footer={
         <BoardActionBar>
           <BoardLinkAction onClick={onViewOrders}>‹ Back to PO</BoardLinkAction>
-          <BoardLinkAction onClick={onViewVariance}>Matching variance rules</BoardLinkAction>
-          <BoardLinkAction onClick={() => { setRefreshTick((t) => t + 1); onRefresh(); }}>Refresh</BoardLinkAction>
-          <BoardLinkAction onClick={exportCsv}>
-            <Icon name="file_download" size={18} />
-            Export CSV
-          </BoardLinkAction>
         </BoardActionBar>
       }
     >
@@ -319,14 +320,21 @@ export function GoodsReceiptsRegisterView({
               ? UNKNOWN_FIGURE
               : acceptedUnits === null
                 ? UNKNOWN_FIGURE
-                : `${acceptedUnits} units`
+                // the panel states the unit qualifier: accepted units are never a
+                // cross-item total, so the figure is never read as one
+                : `${acceptedUnits} units (not cross-item total)`
           }
         />
       </BoardCardGrid>
 
-      <p className="sp-board-note">
-        {coverageLabel} · {figure(receipts.length, !unreadable)} GRNs in scope
-      </p>
+      {/* The approved panel carries no caption under the record cards. Coverage
+          is disclosed only when it is partial or unreadable, which is the case
+          the panel does not cover and financial correctness requires. */}
+      {(ordersError || receiptsError || receiptsPartial || scopeIncomplete) && (
+        <p className="sp-board-note" role="status">
+          {coverageLabel} · {figure(receipts.length, !unreadable)} GRNs in scope
+        </p>
+      )}
 
       {ordersLoading || loadingReceipts ? (
         <LoadingState title="Loading goods receipts" />
@@ -368,18 +376,6 @@ export function GoodsReceiptsRegisterView({
             <button type="button" disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>‹ Previous</button>
             <span>Page {currentPage} of {pageCount}</span>
             <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>Next ›</button>
-            <span className="sp-pagination-count">
-              Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} of {filtered.length} receipts ({receipts.length} in scope)
-            </span>
-            <button
-              type="button"
-              title="Refresh goods receipts"
-              aria-label="Refresh goods receipts"
-              onClick={() => setRefreshTick((t) => t + 1)}
-              className="sp-refresh"
-            >
-              <Icon name="refresh" size={18} className={loadingReceipts ? "sp-spin" : ""} />
-            </button>
           </div>
         </>
       )}
