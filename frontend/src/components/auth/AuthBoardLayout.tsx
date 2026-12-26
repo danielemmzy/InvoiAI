@@ -24,6 +24,10 @@ import { useState } from "react";
 import { TextField } from "@/components/v3";
 import "@/styles/v3-tokens.css";
 import "@/styles/v3-components.css";
+// Canonical V3 icon registry (Material Symbols Outlined via `.sk-i`). The
+// canonical v3 components use the same registry, but auth routes render
+// outside StitchShell, which is where the shell stylesheet is normally loaded.
+import "@/app/stitch.css";
 import "./auth-board.css";
 
 function CheckIcon() {

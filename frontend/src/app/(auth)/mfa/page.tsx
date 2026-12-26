@@ -247,7 +247,10 @@ function MfaPageContent() {
           ) : null}
 
           <div className="au-notice au-notice--tall" data-tone="warning">
-            <span>
+            <span className="au-notice-icon" aria-hidden="true">
+              <span className="sk-i sk-i-18">warning</span>
+            </span>
+            <span className="au-notice-copy">
               <strong>Keep recovery codes private</strong>
               <span>Store them somewhere safe before continuing.</span>
             </span>
@@ -266,7 +269,7 @@ function MfaPageContent() {
             </div>
           </div>
 
-          <div className="v3-field" style={{ marginTop: 18 }}>
+          <div className="v3-field" style={{ marginTop: 14 }}>
             <span className="v3-label">I saved my codes</span>
             <label className="au-check-row" htmlFor="recovery-ack">
               <input
@@ -380,10 +383,13 @@ function MfaPageContent() {
             </p>
           ) : null}
 
-          <div className="au-notice au-notice--compact" data-tone="info" style={{ marginTop: 17, marginBottom: 43 }}>
-            <span>
+          <div className="au-notice au-notice--banner" data-tone="info">
+            <span className="au-notice-icon" aria-hidden="true">
+              <span className="sk-i">description</span>
+            </span>
+            <span className="au-notice-copy">
               <strong>Scan the QR in your authenticator</strong>
-              Server-issued setup details
+              <span>Server-issued setup details</span>
             </span>
           </div>
 
@@ -401,7 +407,7 @@ function MfaPageContent() {
             />
           ) : null}
 
-          <div className="v3-field" style={{ marginTop: 20 }}>
+          <div className="v3-field" style={{ marginTop: 14 }}>
             <label htmlFor="totp-secret" className="v3-label">
               Setup key
             </label>
@@ -425,7 +431,7 @@ function MfaPageContent() {
             )}
           </div>
 
-          <div className="v3-field" style={{ marginTop: 18 }}>
+          <div className="v3-field" style={{ marginTop: 14 }}>
             <label htmlFor="authenticator-code" className="v3-label">
               6-digit app code
             </label>
@@ -448,7 +454,7 @@ function MfaPageContent() {
                 {busy ? "Preparing setup…" : "Start setup"}
               </Button>
             )}
-            <div className="au-link-stack" style={{ marginTop: 14 }}>
+            <div className="au-link-stack" style={{ marginTop: 20 }}>
               <button
                 type="button"
                 className="au-link"
@@ -525,7 +531,7 @@ function MfaPageContent() {
 
         {/* The board draws the device-trust field and states the contract limit
             itself: it is not offered unless a policy supports it. */}
-        <div className="v3-field" style={{ marginTop: 18 }}>
+        <div className="v3-field" style={{ marginTop: 14 }}>
           <label htmlFor="trust-device" className="v3-label">
             Trust device
           </label>

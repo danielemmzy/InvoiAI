@@ -432,7 +432,7 @@ function VerifyEmailContent() {
           placeholder="you@company.com"
         />
 
-        <div className="v3-field" style={{ marginTop: 18 }}>
+        <div className="v3-field" style={{ marginTop: 14 }}>
           <span className="v3-label" id="verify-code-label">
             Verification code
           </span>
@@ -501,7 +501,7 @@ function VerifyEmailContent() {
           ) : null}
         </div>
 
-        <div className="au-link-stack" style={{ marginTop: 6 }}>
+        <div className="au-link-stack" style={{ marginTop: 3 }}>
           <Link href="/signup" className="au-link">
             Change email
           </Link>
