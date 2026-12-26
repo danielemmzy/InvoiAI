@@ -1,0 +1,1089 @@
+/* ─────────────────────────────────────────────────────────────
+   InvoiAI V3 · authentication family surface (AUTH-01 … AUTH-10)
+
+   Geometry transcribed from the approved V3 Premium Screen Review
+   authentication boards (corrected boards-v2 extraction, panels
+   1204×756 desktop / 312×664 mobile, mapped onto the 1440×900 and
+   390×844 reference viewports).
+
+   Auth-only surface: these rules are scoped to the `.au-*` prefix and
+   never touch the authenticated dashboard shell. Colour, type scale,
+   radius, elevation, focus and control sizing come from the canonical
+   token file (`src/styles/v3-tokens.css`); the controls themselves are
+   the canonical primitives (`@/components/v3`) with the auth surface's
+   measured geometry applied below.
+   ───────────────────────────────────────────────────────────── */
+
+.au-page {
+  /* Auth surface aliases. Each is a canonical token except the three
+     marked `measured`: those are the values lifted from the approved
+     authentication boards and are recorded as token requests to the
+     token owner rather than declared as a second system. */
+  --au-page: #edf2fb;                        /* measured · auth board page */
+  --au-ink: var(--v3-navy);
+  --au-ink-soft: #5a6b83;                    /* measured · auth lede ink */
+  --au-muted: var(--v3-fg-faint);
+  --au-accent: var(--v3-primary);
+  --au-accent-strong: var(--v3-primary-hover);
+  --au-line: var(--v3-border);
+  --au-line-soft: var(--v3-border-soft);
+  --au-tint: var(--v3-bg-subtle);
+  --au-danger: var(--v3-rose);
+  --au-label-h: 17px;
+  --au-field-gap: 4px;
+
+  display: flex;
+  min-height: 100dvh;
+  padding: 39px 62px 42px 56px;
+  background: var(--au-page);
+  font-family: var(--v3-font-ui);
+  color: var(--au-ink);
+}
+
+.au-card {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 23px;
+  box-shadow: 0 1px 4px rgba(14, 28, 54, 0.06);
+}
+
+/* ── Brand panel ─────────────────────────────────────────── */
+
+.au-brand {
+  position: relative;
+  display: flex;
+  flex: 0 0 499px;
+  flex-direction: column;
+  width: 499px;
+  padding: 22px 36px 35px 30px;
+  overflow: hidden;
+  /* The approved board rounds the brand panel on its own right edge as well
+     as the card's left edge: both measure 19.5 px in the 1204-wide panel
+     (23 px at 1440). */
+  border-radius: 23px;
+  background: var(--au-ink);
+  color: #fff;
+}
+
+.au-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.au-logo-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--au-accent);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.au-logo-word {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.au-brand-eyebrow {
+  margin-top: 66px;
+  margin-left: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #7d9ef5;
+}
+
+.au-brand-headline {
+  margin-top: 19px;
+  margin-left: 7px;
+  font-size: 43px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.au-brand-headline span {
+  display: block;
+}
+
+.au-brand-sub {
+  margin-top: 18px;
+  margin-left: 7px;
+  font-size: 18.7px;
+  line-height: 1.4;
+  color: #9aa8bd;
+}
+
+.au-brand-foot {
+  margin-top: auto;
+  margin-left: 7px;
+  font-size: 15.6px;
+  font-weight: 600;
+  color: #e8eefb;
+}
+
+.au-brand-help {
+  display: none;
+}
+
+/* Two hairline rules above the tagline, as drawn on every board. The rule
+   brightens toward the right, so it is a gradient, not a flat stroke. */
+.au-brand-deco {
+  position: absolute;
+  right: 1px;
+  bottom: 82px;
+  left: 20px;
+  height: 120px;
+  pointer-events: none;
+}
+
+.au-brand-deco::before,
+.au-brand-deco::after {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(125, 158, 245, 0.14), rgba(125, 158, 245, 0.62));
+  content: "";
+  transform-origin: left center;
+}
+
+.au-brand-deco::before {
+  bottom: 19px;
+  transform: rotate(-12.6deg);
+}
+
+.au-brand-deco::after {
+  bottom: 0;
+  transform: rotate(-9.5deg);
+}
+
+/* Approved mock: stacked invoice-evidence card with the verified badge. */
+.au-mock {
+  position: relative;
+  width: 336px;
+  height: 214px;
+  margin-top: 55px;
+  margin-left: 52px;
+}
+
+.au-mock-back {
+  position: absolute;
+  top: 20px;
+  left: -22px;
+  width: 333px;
+  height: 214px;
+  border: 1px solid #23375c;
+  border-radius: 16px;
+  background: #16294a;
+}
+
+.au-mock-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: #f8f9ff;
+  box-shadow: 0 18px 40px rgba(4, 12, 28, 0.35);
+}
+
+.au-mock-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.au-mock-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #e5ecff;
+  color: var(--au-accent);
+}
+
+.au-mock-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.au-mock-title {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--au-ink);
+}
+
+.au-mock-note {
+  margin-top: 20px;
+  font-size: 15px;
+  color: #64748b;
+}
+
+.au-mock-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.au-mock-bars i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #dde5f0;
+}
+
+.au-mock-bars i:nth-child(1) { width: 190px; }
+.au-mock-bars i:nth-child(2) { width: 165px; }
+.au-mock-bars i:nth-child(3) { width: 128px; }
+
+.au-mock-badge {
+  position: absolute;
+  top: -12px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  border-radius: 15px;
+  background: #e6f6ec;
+  color: #0f7a4a;
+}
+
+.au-mock-badge svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ── Form column ─────────────────────────────────────────── */
+
+.au-form {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0 0 0 94px;
+  background: #fff;
+}
+
+.au-form-inner {
+  width: 620px;
+  max-width: 100%;
+  padding-top: 176.5px;
+  padding-bottom: 40px;
+}
+
+.au-form-inner[data-offset="tall"] { padding-top: 77px; }
+.au-form-inner[data-offset="low"] { padding-top: 77px; }
+
+.au-title {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--au-ink);
+}
+
+.au-lede {
+  margin-top: 7px;
+  font-size: 18.8px;
+  line-height: 1.4;
+  color: var(--au-ink-soft);
+}
+
+.au-title--sm + .au-lede {
+  margin-top: 17px;
+}
+
+.au-form-body {
+  padding-top: 26px;
+}
+
+/* ── Fields ──────────────────────────────────────────────── */
+
+/* ── Canonical field primitives, on the auth surface ───────
+   `.v3-field` / `.v3-label` / `.v3-input` / `.v3-validation` / `.v3-hint`
+   own the label wiring, the focus ring, the invalid treatment and the
+   error and hint rendering. Only the geometry the approved boards draw
+   differently is applied here: the fields are 48 px tall, white rather
+   than filled, and their labels are 14/600 in the heading ink.        */
+
+.au-page .v3-field {
+  gap: var(--au-field-gap);
+}
+
+.au-page .au-form-body > :is(.v3-field, .au-password-field) + :is(.v3-field, .au-password-field),
+.au-page .au-form-body > .au-name-grid + :is(.v3-field, .au-password-field),
+.au-page .au-form-body > :is(.v3-field, .au-password-field) + .au-name-grid {
+  margin-top: 14px;
+}
+
+.au-name-grid .v3-field + .v3-field {
+  margin-top: 0;
+}
+
+.au-page .v3-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: var(--au-label-h);
+  color: var(--au-ink);
+}
+
+.au-page .v3-input {
+  min-height: 48px;
+  padding: 0 16px;
+  background: var(--v3-bg-surface);
+  font-size: 15px;
+  color: var(--au-ink);
+}
+
+.au-page .v3-input::placeholder {
+  color: var(--au-muted);
+}
+
+.au-page .v3-input:disabled {
+  background: var(--au-tint);
+  color: var(--au-muted);
+  opacity: 1;
+}
+
+.au-page .v3-hint {
+  margin-top: 8px;
+}
+
+.au-label-note {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--au-muted);
+}
+
+.au-name-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* AUTH-01 draws the two-column name row slightly shorter than the full-width
+   fields, so the pair reads as one row. */
+.au-name-grid .v3-input {
+  min-height: 42px;
+}
+
+/* The approved password field carries a Show / Hide control inside it and an
+   optional action on the label row. Both are positioned against the canonical
+   `.v3-field` box rather than rebuilt as a second field implementation. */
+.au-password-field {
+  position: relative;
+}
+
+.au-password-field .v3-input {
+  padding-right: 64px;
+}
+
+.au-label-action {
+  position: absolute;
+  top: 0;
+  right: 0;
+  line-height: var(--au-label-h);
+}
+
+.au-input-action {
+  position: absolute;
+  top: calc(var(--au-label-h) + var(--au-field-gap));
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--au-accent);
+  cursor: pointer;
+}
+
+.au-label-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--au-accent);
+  text-decoration: none;
+}
+
+.au-label-link:hover {
+  text-decoration: underline;
+}
+
+/* Terms / acknowledgement row */
+.au-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  margin-top: 0;
+  padding: 0 14px;
+  border: 1px solid var(--au-line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--au-ink);
+  cursor: pointer;
+}
+
+.au-check-row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--au-accent);
+}
+
+/* OTP row: the approved board draws six 33 px cells (40 px at 1440) inside a
+   full-width bordered field, left-aligned — the group ends well short of the
+   field's right edge. */
+.au-otp {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 6px;
+  border: 1px solid var(--au-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.au-otp:focus-within {
+  border-color: var(--au-accent);
+  box-shadow: 0 0 0 3px rgba(35, 77, 219, 0.16);
+}
+
+.au-otp input {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--au-line-soft);
+  border-radius: 8px;
+  background: var(--au-tint);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--au-ink);
+  text-align: center;
+  outline: none;
+}
+
+.au-otp input:focus {
+  border-color: var(--au-accent);
+  background: #fff;
+}
+
+.au-otp input:disabled {
+  opacity: 0.6;
+}
+
+.au-otp-note {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--au-muted);
+}
+
+/* ── Actions ─────────────────────────────────────────────── */
+
+.au-actions {
+  margin-top: 27px;
+}
+
+/* The approved boards draw a 52 px full-width primary action and a 38 px
+   secondary one. Colour, radius, weight, hover, focus and the busy/disabled
+   treatment are the canonical `.v3-btn`'s; only the two heights differ. */
+.au-page .v3-btn.au-btn--primary {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 4px rgba(35, 77, 219, 0.20);
+}
+
+.au-page .v3-btn.au-btn--secondary {
+  width: 100%;
+  height: 38px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--au-ink);
+}
+
+.au-link-row {
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--au-accent);
+}
+
+.au-link-row a,
+.au-link {
+  font-weight: 700;
+  color: var(--au-accent);
+  text-decoration: none;
+}
+
+.au-link-row a:hover,
+.au-link:hover {
+  text-decoration: underline;
+}
+
+.au-link-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 21px;
+  font-size: 14px;
+}
+
+.au-link-stack .au-link {
+  font-weight: 700;
+}
+
+.au-link-quiet {
+  font-weight: 500;
+  color: var(--au-accent);
+  text-decoration: none;
+}
+
+/* ── Notices, callouts and state rows ────────────────────── */
+
+/* Inline notices carry the canonical semantic state colours; the auth surface
+   only sets the radius and their position inside the form. */
+.au-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--v3-radius-lg);
+  background: var(--v3-warning-bg);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--v3-warning-fg);
+}
+
+.au-notice[data-tone="error"] {
+  border-color: var(--v3-error-fg);
+  background: var(--v3-error-bg);
+  color: var(--v3-error-fg);
+}
+
+.au-notice[data-tone="info"] {
+  border-color: var(--v3-info-fg);
+  background: var(--v3-info-bg);
+  color: var(--v3-info-fg);
+}
+
+.au-notice[data-tone="success"] {
+  border-color: var(--v3-success-fg);
+  background: var(--v3-success-bg);
+  color: var(--v3-success-fg);
+}
+
+.au-notice strong {
+  display: block;
+  font-weight: 700;
+}
+
+.au-notice-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.au-notice-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--v3-radius-tile);
+  background: var(--v3-bg-surface);
+}
+
+.au-notice--banner {
+  align-items: flex-start;
+  gap: 13px;
+  margin-top: 0;
+  margin-bottom: 0;
+  min-height: 99px;
+  padding: 21px 18px 28px 13px;
+  border-radius: var(--v3-radius-xl);
+}
+
+.au-notice--banner[data-tone="info"] {
+  background: var(--v3-bg-hover);
+}
+
+.au-notice--banner .au-notice-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--v3-info-bg);
+  color: var(--v3-info-fg);
+}
+
+.au-notice--banner .au-notice-icon .sk-i { font-size: 24px; }
+
+.au-notice--banner strong {
+  color: var(--au-ink);
+  font-size: 14.3px;
+  line-height: 1.35;
+}
+
+.au-notice--tall strong {
+  color: var(--au-ink);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.au-notice--banner .au-notice-copy > span {
+  display: block;
+  margin-top: 11px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--au-ink-soft);
+}
+
+.au-notice--tall .au-notice-copy {
+  padding-top: 6px;
+}
+
+.au-notice--tall .au-notice-copy > span {
+  display: block;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--au-ink-soft);
+}
+
+.au-notice--tall .au-notice-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--v3-warning-fg) 7%, var(--v3-warning-bg));
+  color: var(--v3-warning-fg);
+}
+
+.au-notice--tall .au-notice-icon .sk-i { font-size: 18px; }
+
+.au-notice--tall {
+  gap: 13px;
+  min-height: 88px;
+  padding: 13px 16px 14px 11px;
+}
+
+.au-callout:first-child {
+  margin-top: 0;
+}
+
+/* AUTH-10 carries a long two-clause title; the board sets it on one line. */
+.au-title--sm {
+  font-size: 37px;
+}
+
+/* AUTH-10 identifies the two blocked-access reasons. The board draws the icon
+   tile on its own row with the title, and the explanatory body on the next
+   row starting at the card's own padding — not indented under the title. */
+.au-callout {
+  position: relative;
+  margin-top: 8px;
+  padding: 14px 16px 7px 15px;
+  border: 1px solid var(--au-line);
+  border-radius: var(--v3-radius-lg);
+  background: var(--v3-bg-surface);
+}
+
+.au-callout-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--v3-radius-tile);
+  background: var(--au-tint);
+  color: var(--au-ink-soft);
+}
+
+.au-callout-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.au-callout[data-tone="warning"] .au-callout-icon {
+  background: var(--v3-warning-bg);
+  color: var(--v3-warning-fg);
+}
+
+.au-callout[data-tone="danger"] .au-callout-icon {
+  background: var(--v3-error-bg);
+  color: var(--v3-error-fg);
+}
+
+.au-callout-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.au-callout strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--au-ink);
+}
+
+.au-callout-body {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--au-ink-soft);
+}
+
+.au-callout + .au-actions {
+  margin-top: 18px;
+}
+
+.au-codes {
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--au-line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--au-ink-soft);
+}
+
+.au-code-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--au-ink);
+}
+
+/* ── Mobile (approved 390 and 320 boards) ────────────────── */
+
+@media (max-width: 900px) {
+  .au-page {
+    display: flex;
+    flex-direction: column;
+    /* The approved mobile board leaves 9 px under the card in the 660-tall
+       panel (12 px at 844). */
+    padding: 0 0 12px;
+    background: var(--v3-bg-page);
+  }
+
+  .au-card {
+    flex: 1;
+  }
+
+  .au-card {
+    flex-direction: column;
+    overflow: visible;
+    border-radius: 23px;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Approved mobile header: the navy band measures 62 px in the 312-wide
+     panel (102 px at 390) and runs *behind* the card, which overlaps it by
+     17 px. Its corner radius is 8 px in the panel (10 px at 390). */
+  .au-brand {
+    flex: none;
+    width: 100%;
+    height: 102px;
+    padding: 0 14px 27px;
+    /* Rounded at the top only; its lower edge runs behind the card. */
+    border-radius: 10px 10px 0 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .au-brand-eyebrow,
+  .au-brand-headline,
+  .au-brand-sub,
+  .au-brand-foot,
+  .au-brand-deco,
+  .au-mock {
+    display: none;
+  }
+
+  .au-brand-logo {
+    gap: 13px;
+  }
+
+  .au-logo-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+
+  .au-logo-word {
+    position: relative;
+    top: 3px;
+    font-size: 28px;
+  }
+
+  .au-brand-help {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #e8eefb;
+    text-decoration: none;
+  }
+
+  .au-form {
+    /* Painted above the positioned brand band: the card's rounded top corners
+       sit on the navy, as the approved board draws them. */
+    position: relative;
+    z-index: 1;
+    margin: -23px 10px 0;
+    padding: 0;
+    border-radius: 23px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(14, 28, 54, 0.06);
+  }
+
+  .au-form-inner {
+    width: 100%;
+    padding: 27px 16px 30px;
+  }
+
+  .au-form-inner[data-offset="tall"],
+  .au-form-inner[data-offset="low"] {
+    padding-top: 27px;
+  }
+
+  .au-form-inner[data-offset="low"] .au-form-body {
+    padding-top: 21px;
+  }
+
+  .au-title {
+    font-size: 33px;
+    line-height: 1.16;
+    letter-spacing: -0.022em;
+  }
+
+  .au-title--sm {
+    font-size: 19.5px;
+  }
+
+  .au-title--sm + .au-lede {
+    margin-top: 21px;
+  }
+
+  .au-lede {
+    margin-top: 8px;
+    font-size: 14.8px;
+  }
+
+  .au-page .au-form-body > :is(.v3-field, .au-password-field) + :is(.v3-field, .au-password-field),
+  .au-page .au-form-body > .au-name-grid + :is(.v3-field, .au-password-field),
+  .au-page .au-form-body > :is(.v3-field, .au-password-field) + .au-name-grid {
+    margin-top: 13px;
+  }
+
+  .au-check-row {
+    height: 43px;
+  }
+
+  .au-check-row input {
+    width: 16px;
+    height: 16px;
+  }
+
+  .au-form-body {
+    margin-top: 0;
+    padding-top: 18px;
+  }
+
+  .au-actions {
+    margin-top: 20px;
+  }
+
+  .au-page .v3-input {
+    min-height: 43px;
+    font-size: 15px;
+  }
+
+  .au-input-action {
+    height: 43px;
+  }
+
+  .au-page .v3-btn.au-btn--primary {
+    height: 48px;
+  }
+
+  .au-name-grid {
+    gap: 10px;
+  }
+
+  .au-otp {
+    gap: 8px;
+    padding: 3px 6px;
+  }
+
+  .au-otp input {
+    width: 40px;
+    height: 35px;
+  }
+
+  .au-codes {
+    margin-top: 0;
+    padding: 4px 10px;
+  }
+
+  .au-code-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px 10px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .au-code-grid li code {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .au-form-inner {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .au-title {
+    font-size: 28px;
+  }
+
+  /* 320 px: six cells at the approved 40 px pitch would overflow, so the
+     fallback keeps the approved group left-aligned inside the field. */
+  .au-otp {
+    gap: 5px;
+    padding: 3px 5px;
+  }
+
+  .au-otp input {
+    width: 36px;
+    height: 34px;
+    font-size: 17px;
+  }
+}
+
+.au-rule-list {
+  display: block;
+  margin-top: 2px;
+}
+
+.au-rule-list > span {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--au-muted);
+}
+
+.au-rule-list > span[data-met="true"] {
+  color: #10603f;
+}
+
+.au-otp[data-invalid="true"] {
+  border-color: #c0392b;
+}
+
+.au-setup-qr {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin-top: 16px;
+  padding: 8px;
+  border: 1px solid var(--au-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.au-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* AUTH-06 / AUTH-07 draw a compact banner above the fields. */
+.au-notice--compact {
+  padding: 4px 14px;
+}
+
+.au-notice--compact strong {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.au-notice--compact span span,
+.au-notice--compact > span > span {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+/* AUTH-07 draws the recovery-code warning as a two-line callout block. */
+.au-notice--tall {
+  margin-top: 0;
+}
+
+/* AUTH-06 setup key: the Reveal control sits inside the field. */
+.au-secret-wrap {
+  position: relative;
+}
+
+.au-secret-wrap .v3-input {
+  padding-right: 78px;
+}
+
+.au-secret-wrap .au-input-action {
+  top: 0;
+  height: 48px;
+}
+
+/* AUTH-08 states the contract limit on device trust. The control is disabled —
+   it is not offered for this workspace — and the approved board draws it as a
+   white bordered field in the heading ink rather than a greyed field. */
+.au-page .v3-input.au-trust {
+  background: var(--v3-bg-surface);
+  color: var(--au-ink);
+  -webkit-text-fill-color: var(--au-ink);
+  opacity: 1;
+}

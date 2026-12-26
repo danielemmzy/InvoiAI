@@ -23,17 +23,9 @@ import Link from "next/link";
 import "@/app/stitch-features.css";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { authApi } from "@/api/auth";
-import {
-  AuthBanner,
-  AuthButton,
-  AuthCardLayout,
-  AuthChip,
-  AuthLinkButton,
-  AuthPasswordField,
-  AuthSpinner,
-  AuthStateCard,
-  BackToSignIn,
-} from "@/components/auth/AuthStitchLayout";
+import { AuthLinkButton, AuthStateCard } from "@/components/auth/AuthStitchLayout";
+import { Button } from "@/components/v3";
+import { AuthBoardHeading, AuthBoardLayout, AuthBoardPasswordField } from "@/components/auth/AuthBoardLayout";
 import { getErrorMessage } from "@/api/client";
 import { evaluatePassword, passwordFieldErrors, resetFailureState, type PasswordFieldErrors } from "@/lib/password-reset";
 
@@ -254,21 +246,23 @@ export default function ResetPasswordPage() {
 
   const rules = evaluatePassword(password);
 
+  /* Approved board AUTH-05 (Premium Screen Review p. 4, corrected boards-v2):
+     "Set a new password" on the same split composition as the rest of the
+     account family — the two password fields, the Reset password action and the
+     Request another link link. */
   return (
-    <AuthCardLayout
-      title="Set new password"
-      description="Enter a new password for your InvoiAI account."
-      footer={<BackToSignIn />}
-    >
-      <form onSubmit={submit} noValidate>
-        {/* 6aebdefe … Request Failed */}
+    <AuthBoardLayout>
+      <AuthBoardHeading title="Set a new password" lede="Secure access to your InvoiAI workspace." />
+
+      <form onSubmit={submit} noValidate className="au-form-body">
+        {/* Request Failed */}
         {failure === "retry" && (
-          <AuthBanner tone="error" span>
-            Unable to reset password. Please check your connection and try again.
-          </AuthBanner>
+          <p className="au-notice" data-tone="error" role="alert" style={{ marginBottom: 14, marginTop: 0 }}>
+            <span>Unable to reset password. Please check your connection and try again.</span>
+          </p>
         )}
 
-        <AuthPasswordField
+        <AuthBoardPasswordField
           id="new-password"
           label="New password"
           value={password}
@@ -281,38 +275,21 @@ export default function ResetPasswordPage() {
           placeholder="Enter new password"
           disabled={busy}
           error={fieldErrors.password}
-          labelAction={
-            password.length >= 8 && !fieldErrors.password ? (
-              <AuthChip tone="success" icon="check_circle">
-                Valid
-              </AuthChip>
+          hint={
+            showRules ? (
+              <span className="au-rule-list" aria-live="polite">
+                {rules.map((rule) => (
+                  <span key={rule.id} data-met={rule.met}>
+                    {rule.met ? "✓" : "○"} {rule.label}
+                    {rule.enforced ? "" : " (recommended)"}
+                  </span>
+                ))}
+              </span>
             ) : undefined
           }
         />
 
-        {/* 9e7c9318 … Password Requirements Visible */}
-        {showRules && (
-          <ul className="sfa-requirements" aria-live="polite">
-            {rules.map((rule) => (
-              <li key={rule.id} data-met={rule.met}>
-                <span
-                  aria-hidden="true"
-                  className="material-symbols-outlined"
-                  data-met={rule.met}
-                  style={rule.met ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                >
-                  {rule.met ? "check_circle" : "radio_button_unchecked"}
-                </span>
-                <span>
-                  {rule.label}
-                  {rule.enforced ? null : <span className="sfa-requirements-advice"> (recommended)</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <AuthPasswordField
+        <AuthBoardPasswordField
           id="confirm-password"
           label="Confirm password"
           value={confirm}
@@ -326,28 +303,18 @@ export default function ResetPasswordPage() {
           error={fieldErrors.confirm}
         />
 
-        <div className="pt-space-sm">
-          <AuthButton
-            type="submit"
-            variant="primary"
-            emphasis="title"
-            disabled={busy}
-            aria-busy={busy}
-            icon={failure === "retry" ? "refresh" : undefined}
-          >
-            {busy ? (
-              <>
-                <AuthSpinner />
-                <span>Resetting password…</span>
-              </>
-            ) : failure === "retry" ? (
-              "Retry"
-            ) : (
-              "Reset password"
-            )}
-          </AuthButton>
+        <div className="au-actions">
+          <Button type="submit" busy={busy} className="au-btn--primary">
+            {busy ? "Resetting password…" : failure === "retry" ? "Retry" : "Reset password"}
+          </Button>
         </div>
       </form>
-    </AuthCardLayout>
+
+      <div className="au-link-stack">
+        <Link href="/forgot-password" className="au-link">
+          Request another link
+        </Link>
+      </div>
+    </AuthBoardLayout>
   );
 }

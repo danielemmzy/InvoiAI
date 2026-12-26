@@ -1,14 +1,24 @@
 "use client";
+// MFA — /mfa
+//
+// Approved boards (Premium Screen Review p.4–6, corrected boards-v2):
+//   AUTH-06 Set up authenticator
+//   AUTH-07 Save recovery codes
+//   AUTH-08 Two-step verification
+//   AUTH-09 Recover access
+// Behaviour is unchanged: the real TOTP challenge, AAL2 enforcement,
+// enrollment, the recovery-code acknowledgement hold and the step-up window.
 
 import "@/app/stitch-features.css";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, ShieldCheck } from "lucide-react";
 import { authApi, type MfaFactor } from "@/api/auth";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { workspacesApi } from "@/api/workspaces";
 import { mfaQrImageSource } from "@/lib/mfa-qr";
+import { Button, TextField } from "@/components/v3";
+import { AuthBoardHeading, AuthBoardLayout } from "@/components/auth/AuthBoardLayout";
 
 type Enrollment = {
   factor_id: string;
@@ -18,12 +28,8 @@ type Enrollment = {
   uri: string | null;
 };
 
-const primaryButton =
-  "sf-focus inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary-container px-4 font-label-md text-label-md font-medium text-on-primary transition-all hover:bg-primary active:scale-[0.99] disabled:opacity-60";
-const secondaryButton =
-  "sf-focus inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface-white px-4 font-label-md text-label-md font-medium text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-60";
-const textInput =
-  "h-11 w-full rounded-lg border border-border-strong bg-surface-white pl-3.5 pr-3 font-body-md text-body-md text-on-surface placeholder:text-text-secondary focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/30";
+const primaryButton = "au-btn--primary";
+const secondaryButton = "au-btn--secondary";
 
 function MfaPageContent() {
   const router = useRouter();
@@ -37,6 +43,7 @@ function MfaPageContent() {
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [stepUpFresh, setStepUpFresh] = useState(false);
   const [recoveryAccess, setRecoveryAccess] = useState(false);
+  const [recoveryForm, setRecoveryForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -55,11 +62,23 @@ function MfaPageContent() {
   useEffect(() => {
     let active = true;
     authApi.mfaFactors()
-      .then((result) => {
+      .then(async (result) => {
         if (!active) return;
         setFactors(result.factors);
         setStepUpFresh(result.step_up_fresh);
-        setFactorId(result.factors.find((factor) => factor.status === "verified")?.id || "");
+        const verified = result.factors.find((factor) => factor.status === "verified" && factor.type === "totp");
+        setFactorId(verified?.id || "");
+        /* AUTH-08 draws the code field and the Verify action on arrival, so the
+           challenge is requested as soon as a verified authenticator is known.
+           The six-digit code is still the only thing that completes it. */
+        if (verified && new URLSearchParams(window.location.search).get("mode") !== "enroll") {
+          try {
+            const challenge = await authApi.mfaChallenge(verified.id);
+            if (active) setChallengeId(challenge.challenge_id);
+          } catch {
+            /* The Verify action retries the challenge; nothing is disclosed here. */
+          }
+        }
       })
       .catch((reason: unknown) => {
         if (active) setError(getErrorMessage(reason, "Could not load authenticator settings."));
@@ -134,6 +153,7 @@ function MfaPageContent() {
     try {
       await authApi.mfaRecovery(recoveryCode);
       setRecoveryAccess(true);
+      setRecoveryForm(false);
       setRecoveryCode("");
     } catch (reason) {
       setError(getErrorMessage(reason, "That recovery code is invalid or has already been used."));
@@ -197,295 +217,424 @@ function MfaPageContent() {
     }
   }
 
-  async function copyRecoveryCodes() {
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [revealSetup, setRevealSetup] = useState(false);
+
+  function downloadCodes() {
     if (!recoveryCodes) return;
-    try {
-      await navigator.clipboard.writeText(recoveryCodes.join("\n"));
-    } catch {
-      setError("Copy was unavailable. Select and copy the codes below.");
-    }
+    const blob = new Blob([recoveryCodes.join("\n") + "\n"], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "invoiai-recovery-codes.txt";
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
-  const beginChallengeForSelectedFactor = verifiedFactors.length > 0 && !challengeId && !enrollment;
+  const linkButton = { background: "none", border: 0, padding: 0, cursor: "pointer" } as const;
 
-  return (
-    <div className="flex min-h-screen flex-col bg-page-bg text-on-surface antialiased">
-      {/* Approved Stitch frame 392d127b — Enterprise Authentication · MFA Verification */}
-      <header className="flex items-center justify-between gap-4 border-b border-border-subtle bg-surface-white px-space-lg py-space-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-container text-on-primary">
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">account_balance</span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">
-              Invoi<span className="text-accent-confirmed">AI</span>
+  // ── AUTH-07 … Save recovery codes ─────────────────────────────────────────
+  if (recoveryCodes) {
+    return (
+      <AuthBoardLayout>
+        <AuthBoardHeading title="Save recovery codes" lede="Secure access to your InvoiAI workspace." />
+
+        <div className="au-form-body">
+          {error ? (
+            <p className="au-notice" data-tone="error" role="alert" style={{ marginTop: 0, marginBottom: 14 }}>
+              <span>{error}</span>
+            </p>
+          ) : null}
+
+          <div className="au-notice au-notice--tall" data-tone="warning">
+            <span className="au-notice-icon" aria-hidden="true">
+              <span className="sk-i sk-i-18">warning</span>
             </span>
-            <span className="hidden font-label-sm text-label-sm uppercase tracking-wider text-text-secondary sm:inline">Enterprise</span>
+            <span className="au-notice-copy">
+              <strong>Keep recovery codes private</strong>
+              <span>Store them somewhere safe before continuing.</span>
+            </span>
+          </div>
+
+          <div className="v3-field" style={{ marginTop: 14 }}>
+            <span className="v3-label">Recovery codes</span>
+            <div className="au-codes">
+              <ol className="au-code-grid">
+                {recoveryCodes.map((item) => (
+                  <li key={item}>
+                    <code>{item}</code>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          <div className="v3-field" style={{ marginTop: 14 }}>
+            <span className="v3-label">I saved my codes</span>
+            <label className="au-check-row" htmlFor="recovery-ack">
+              <input
+                id="recovery-ack"
+                type="checkbox"
+                checked={acknowledged}
+                onChange={(event) => setAcknowledged(event.target.checked)}
+              />
+              <span>I saved my recovery codes</span>
+            </label>
+          </div>
+
+          <div className="au-actions">
+            <Button
+              type="button"
+              disabled={busy || !acknowledged}
+              onClick={() => {
+                setRecoveryCodes(null);
+                setAcknowledged(false);
+                void continueToWorkspace();
+              }}
+              className={primaryButton}
+            >
+              {busy ? "Continuing…" : "Continue"}
+            </Button>
+            <Button type="button" variant="secondary" onClick={downloadCodes} className={secondaryButton}>
+              Download codes
+            </Button>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 font-label-md text-label-md text-text-secondary">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">help</span>
-            <span className="hidden sm:inline">Help &amp; Support</span>
+      </AuthBoardLayout>
+    );
+  }
+
+  // ── AUTH-09 … Recover access ──────────────────────────────────────────────
+  if (recoveryForm) {
+    return (
+      <AuthBoardLayout>
+        <AuthBoardHeading title="Recover access" lede="Secure access to your InvoiAI workspace." />
+
+        <form onSubmit={useRecoveryCode} className="au-form-body">
+          {error ? (
+            <p className="au-notice" data-tone="error" role="alert" style={{ marginTop: 0, marginBottom: 14 }}>
+              <span>{error}</span>
+            </p>
+          ) : null}
+
+          <div className="v3-field">
+            <TextField
+              id="recovery-code"
+              label="Recovery code"
+              type="text"
+              autoComplete="one-time-code"
+              placeholder="Enter one unused code"
+              value={recoveryCode}
+              onChange={(event) => setRecoveryCode(event.target.value)}
+            />
+          </div>
+
+          <div className="au-actions">
+            <Button type="submit" busy={busy} disabled={!recoveryCode.trim()} className={primaryButton}>
+              {busy ? "Verifying…" : "Verify recovery code"}
+            </Button>
+          </div>
+
+          <div className="au-link-stack">
+            <button
+              type="button"
+              className="au-link"
+              style={linkButton}
+              onClick={() => {
+                setRecoveryForm(false);
+                setError("");
+              }}
+            >
+              Back to authenticator
+            </button>
+          </div>
+
+          {recoveryAccess ? (
+            <>
+              <p className="v3-hint" style={{ marginTop: 20 }}>
+                Recovery access lasts five minutes. Add a replacement authenticator, then verify it.
+              </p>
+              <Button type="button" variant="secondary" disabled={busy} onClick={() => void startEnrollment()} className={secondaryButton}>
+                Add replacement authenticator
+              </Button>
+            </>
+          ) : null}
+        </form>
+      </AuthBoardLayout>
+    );
+  }
+
+  // ── AUTH-06 … Set up authenticator ────────────────────────────────────────
+  if (!loading && needsEnrollment) {
+    return (
+      <AuthBoardLayout>
+        <AuthBoardHeading title="Set up authenticator" lede="Secure access to your InvoiAI workspace." />
+
+        <form
+          onSubmit={(event) => {
+            if (!enrollment || !challengeId) return;
+            void verifyCode(event);
+          }}
+          className="au-form-body"
+        >
+          {error ? (
+            <p className="au-notice" data-tone="error" role="alert" style={{ marginTop: 0, marginBottom: 14 }}>
+              <span>{error}</span>
+            </p>
+          ) : null}
+
+          <div className="au-notice au-notice--banner" data-tone="info">
+            <span className="au-notice-icon" aria-hidden="true">
+              <span className="sk-i">description</span>
+            </span>
+            <span className="au-notice-copy">
+              <strong>Scan the QR in your authenticator</strong>
+              <span>Server-issued setup details</span>
+            </span>
+          </div>
+
+          {enrollment && revealSetup && enrollment.qr_code ? (
+            // The setup QR is a data URI returned by the enrollment contract;
+            // next/image cannot optimise an inline data URI and this is a
+            // one-time setup image. eslint-disable-next-line @next/next/no-img-element
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              alt="Authenticator setup QR code"
+              width={200}
+              height={200}
+              className="au-setup-qr"
+              src={mfaQrImageSource(enrollment.qr_code)}
+            />
+          ) : null}
+
+          <div className="v3-field" style={{ marginTop: 14 }}>
+            <label htmlFor="totp-secret" className="v3-label">
+              Setup key
+            </label>
+            {enrollment ? (
+              <div className="au-secret-wrap">
+                <input
+                  id="totp-secret"
+                  type="text"
+                  readOnly
+                  value={revealSetup ? enrollment.secret || "" : ""}
+                  placeholder="Reveal only on request"
+                  autoComplete="off"
+                  className="v3-input"
+                />
+                <button type="button" className="au-input-action" onClick={() => setRevealSetup((current) => !current)}>
+                  {revealSetup ? "Hide" : "Reveal"}
+                </button>
+              </div>
+            ) : (
+              <input id="totp-secret" type="text" readOnly value="" placeholder="Reveal only on request" className="v3-input" />
+            )}
+          </div>
+
+          <div className="v3-field" style={{ marginTop: 14 }}>
+            <label htmlFor="authenticator-code" className="v3-label">
+              6-digit app code
+            </label>
+            <OtpCells
+              id="authenticator-code"
+              value={code}
+              onChange={(next) => setCode(next)}
+              disabled={busy || !enrollment}
+              invalid={Boolean(error)}
+            />
+          </div>
+
+          <div className="au-actions">
+            {enrollment ? (
+              <Button type="submit" busy={busy} disabled={code.length !== 6 || !challengeId} className={primaryButton}>
+                {busy ? "Verifying…" : "Verify and enable"}
+              </Button>
+            ) : (
+              <Button type="button" busy={busy} onClick={() => void startEnrollment()} className={primaryButton}>
+                {busy ? "Preparing setup…" : "Start setup"}
+              </Button>
+            )}
+            <div className="au-link-stack" style={{ marginTop: 20 }}>
+              <button
+                type="button"
+                className="au-link"
+                style={linkButton}
+                onClick={() => {
+                  setEnrollment(null);
+                  setError("");
+                  setChallengeId(null);
+                  router.replace("/login");
+                }}
+              >
+                Set up later
+              </button>
+            </div>
+          </div>
+
+          {pendingFactors.length > 0 && !enrollment ? (
+            <div className="au-callout" data-tone="warning" style={{ marginTop: 18 }}>
+              <div className="au-callout-head">
+                <span className="au-callout-icon" aria-hidden="true">
+                  <span className="sk-i sk-i-18">description</span>
+                </span>
+                <strong>Setup was started earlier</strong>
+              </div>
+              <p className="au-callout-body">
+                The QR secret is no longer available. Remove the pending setup to create a new one.
+              </p>
+            </div>
+          ) : null}
+          {pendingFactors.map((factor) => (
+            <Button key={factor.id} type="button" variant="secondary" disabled={busy} onClick={() => void removeFactor(factor.id)} className={secondaryButton}>
+              Remove pending setup
+            </Button>
+          ))}
+        </form>
+      </AuthBoardLayout>
+    );
+  }
+
+  // ── AUTH-08 … Two-step verification ───────────────────────────────────────
+  return (
+    <AuthBoardLayout>
+      <AuthBoardHeading title="Two-step verification" lede="Secure access to your InvoiAI workspace." />
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!challengeId) {
+            void startChallenge();
+            return;
+          }
+          void verifyCode(event);
+        }}
+        className="au-form-body"
+      >
+        {error ? (
+          <p className="au-notice" data-tone="error" role="alert" style={{ marginTop: 0, marginBottom: 14 }}>
+            <span>{error}</span>
+          </p>
+        ) : null}
+
+        <div className="v3-field">
+          <label htmlFor="authenticator-code" className="v3-label">
+            Authenticator code
+          </label>
+          <OtpCells
+            id="authenticator-code"
+            value={code}
+            onChange={(next) => setCode(next)}
+            disabled={busy}
+            invalid={Boolean(error)}
+          />
+        </div>
+
+        {/* The board draws the device-trust field and states the contract limit
+            itself: it is not offered unless a policy supports it. */}
+        <div className="v3-field" style={{ marginTop: 14 }}>
+          <label htmlFor="trust-device" className="v3-label">
+            Trust device
+          </label>
+          <input
+            id="trust-device"
+            type="text"
+            readOnly
+            value="If supported by policy"
+            aria-describedby="trust-device-note"
+            className="v3-input au-trust"
+            disabled
+          />
+          <span id="trust-device-note" className="au-sr">
+            Not offered for this workspace.
           </span>
         </div>
-      </header>
 
-      <main className="flex flex-1 items-start justify-center p-space-lg">
-        <div className="w-full max-w-[520px]">
-          <section
-            aria-labelledby="mfa-title"
-            className="rounded-xl border border-border-subtle bg-surface-white p-space-xl shadow-[0_1px_2px_rgba(16,21,45,0.06)]"
-          >
-            <div className="mb-space-lg flex items-center gap-2.5 rounded-lg bg-surface-container-low px-3.5 py-2.5">
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-primary-container">lock</span>
-              <div className="min-w-0">
-                <p className="truncate font-title-sm text-title-sm text-on-surface">
-                  {needsEnrollment ? "Authenticator enrollment" : "Two-factor verification"}
-                </p>
-                <p className="truncate font-body-sm text-body-sm text-text-secondary">
-                  {needsEnrollment
-                    ? "Protect this workstation before your first workspace session."
-                    : "Enter the 6-digit code from your authenticator app to continue."}
-                </p>
-              </div>
-            </div>
-
-            <h1 id="mfa-title" className="mb-1 font-headline-md text-headline-md text-on-surface">
-              {needsEnrollment ? "Set up an authenticator" : "Verify it’s you"}
-            </h1>
-            <p className="mb-space-lg font-body-md text-body-md text-text-secondary">
-              {needsEnrollment
-                ? "Use any authenticator app to protect your workspace account."
-                : "Authenticators are enforced by institutional policy for finance roles."}
-            </p>
-
-            {loading ? (
-              <p role="status" className="font-body-md text-body-md text-text-secondary">Loading security settings…</p>
-            ) : null}
-            {error ? (
-              <p role="alert" className="mb-space-md rounded-lg bg-error-bg px-3.5 py-2.5 font-body-sm text-body-sm text-error-text">
-                {error}
-              </p>
-            ) : null}
-
-            {recoveryCodes ? (
-              <div className="flex flex-col gap-space-sm rounded-lg border border-border-subtle bg-surface-container-low p-space-md" role="status">
-                <strong className="font-title-sm text-title-sm text-on-surface">Save these recovery codes now</strong>
-                <p className="font-body-sm text-body-sm text-text-secondary">
-                  Each code works once. This list will not be shown again, and any previous codes have been replaced.
-                </p>
-                <ol className="grid grid-cols-2 gap-2 font-mono font-body-sm text-body-sm text-on-surface">
-                  {recoveryCodes.map((item) => <li key={item}><code>{item}</code></li>)}
-                </ol>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => void copyRecoveryCodes()} className={primaryButton}>
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">content_copy</span>
-                    Copy codes
-                  </button>
-                  <button type="button" onClick={() => { setRecoveryCodes(null); void continueToWorkspace(); }} className={secondaryButton}>
-                    I saved them
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            {!loading && !recoveryCodes && needsEnrollment && !enrollment ? (
-              <div className="flex flex-col gap-space-md">
-                {pendingFactors.length > 0 ? (
-                  <div className="flex flex-col gap-2 rounded-lg border border-warning-bg bg-warning-bg/40 p-space-md">
-                    <strong className="font-title-sm text-title-sm text-on-surface">Setup was started earlier</strong>
-                    <p className="font-body-sm text-body-sm text-text-secondary">
-                      The QR secret is no longer available. Remove the pending setup to create a new one.
-                    </p>
-                    {pendingFactors.map((factor) => (
-                      <button key={factor.id} type="button" disabled={busy} onClick={() => void removeFactor(factor.id)} className={secondaryButton}>
-                        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">delete</span>
-                        Remove pending setup
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-                <button type="button" disabled={busy || pendingFactors.length > 0} onClick={() => void startEnrollment()} className={primaryButton}>
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">key</span>
-                  Start setup
-                </button>
-              </div>
-            ) : null}
-
-            {!loading && !recoveryCodes && enrollment ? (
-              <div className="flex flex-col gap-space-md">
-                <p className="font-body-md text-body-md text-text-secondary">
-                  Scan this code with your authenticator app. You can also enter the setup key manually.
-                </p>
-                {enrollment.qr_code ? (
-                  // The setup QR is a data URI returned by the enrollment contract; next/image
-                  // cannot optimise an inline data URI and this is a one-time credential image.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    alt="Authenticator setup QR code"
-                    width={220}
-                    height={220}
-                    className="h-auto w-[220px] max-w-full rounded-xl border border-border-subtle bg-white p-2"
-                    src={mfaQrImageSource(enrollment.qr_code)}
-                  />
-                ) : null}
-                <div>
-                  <label htmlFor="totp-secret" className="mb-1 block font-title-sm text-title-sm text-on-surface">Setup key</label>
-                  <input id="totp-secret" type="text" readOnly value={enrollment.secret || ""} autoComplete="off" className={textInput} />
-                </div>
-                {!challengeId ? (
-                  <button type="button" disabled={busy} onClick={() => void startChallenge(enrollment.factor_id)} className={secondaryButton}>
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">verified_user</span>
-                    Retry verification setup
-                  </button>
-                ) : null}
-                <button type="button" onClick={() => { setEnrollment(null); setError(""); setChallengeId(null); }} className={secondaryButton}>
-                  Cancel setup
-                </button>
-                {challengeId ? <VerificationForm code={code} setCode={setCode} busy={busy} onSubmit={verifyCode} submitLabel="Verify authenticator" /> : null}
-              </div>
-            ) : null}
-
-            {!loading && !recoveryCodes && !needsEnrollment && !enrollment ? (
-              <div className="flex flex-col gap-space-md">
-                <div>
-                  <p className="mb-2 font-title-sm text-title-sm text-on-surface">Your authenticators</p>
-                  <ul className="divide-y divide-border-subtle rounded-lg border border-border-subtle">
-                    {verifiedFactors.map((factor) => (
-                      <li key={factor.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                        <span className="flex items-center gap-2 font-body-md text-body-md text-on-surface">
-                          <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-success-text">check_circle</span>
-                          {factor.friendly_name || "Authenticator app"}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`Remove ${factor.friendly_name || "authenticator"}`}
-                          disabled={busy || !stepUpFresh || verifiedFactors.length <= 1}
-                          onClick={() => void removeFactor(factor.id)}
-                          className="sf-focus flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-container-low disabled:opacity-50"
-                        >
-                          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">delete</span>
-                        </button>
-                      </li>
-                    ))}
-                    {pendingFactors.map((factor) => (
-                      <li key={factor.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                        <span className="font-body-md text-body-md text-text-secondary">Pending setup · {factor.friendly_name || "Authenticator app"}</span>
-                        <button type="button" disabled={busy} onClick={() => void removeFactor(factor.id)} className="sf-focus rounded-lg px-2 py-1 font-label-sm text-label-sm text-primary-container hover:bg-surface-container-low">
-                          Remove pending
-                        </button>
-                      </li>
-                    ))}
-                    {verifiedFactors.length === 0 && pendingFactors.length === 0 ? (
-                      <li className="px-3.5 py-3 font-body-sm text-body-sm text-text-secondary">No authenticator is enrolled on this account yet.</li>
-                    ) : null}
-                  </ul>
-                </div>
-
-                {beginChallengeForSelectedFactor ? (
-                  <div className="flex flex-col gap-3">
-                    <button type="button" disabled={busy || !factorId} onClick={() => void startChallenge()} className={primaryButton}>
-                      <span aria-hidden="true" className="material-symbols-outlined text-[18px]">verified_user</span>
-                      Verify authenticator
-                    </button>
-                    {recoveryAccess ? (
-                      <p role="status" className="font-body-sm text-body-sm text-text-secondary">
-                        Recovery access is active for five minutes. Add a replacement authenticator, then verify it.
-                      </p>
-                    ) : null}
-                    <form onSubmit={useRecoveryCode} className="flex flex-col gap-2">
-                      <div>
-                        <label htmlFor="recovery-code" className="mb-1 block font-title-sm text-title-sm text-on-surface">
-                          Lost your authenticator? Use a recovery code
-                        </label>
-                        <input
-                          id="recovery-code"
-                          type="text"
-                          autoComplete="one-time-code"
-                          value={recoveryCode}
-                          onChange={(event) => setRecoveryCode(event.target.value)}
-                          className={textInput}
-                        />
-                      </div>
-                      <button type="submit" disabled={busy || !recoveryCode.trim()} className={secondaryButton}>
-                        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">key</span>
-                        Use recovery code
-                      </button>
-                    </form>
-                    {recoveryAccess ? (
-                      <button type="button" disabled={busy} onClick={() => void startEnrollment()} className={secondaryButton}>
-                        Add replacement authenticator
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {challengeId ? <VerificationForm code={code} setCode={setCode} busy={busy} onSubmit={verifyCode} submitLabel="Continue" /> : null}
-                {stepUpFresh ? (
-                  <button type="button" disabled={busy} onClick={() => void regenerateCodes()} className={secondaryButton}>
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">autorenew</span>
-                    Replace recovery codes
-                  </button>
-                ) : null}
-                <p className="font-body-sm text-body-sm text-text-secondary">
-                  Sensitive organization changes require a recent authenticator check. That check expires after five minutes.
-                </p>
-              </div>
-            ) : null}
-
-            {!loading && !recoveryCodes && challengeId ? (
-              <p className="mt-2.5 font-body-sm text-body-sm text-text-secondary">
-                Enter the current code. Pasting from your authenticator is supported.
-              </p>
-            ) : null}
-            {!loading && !recoveryCodes && !needsEnrollment && !challengeId && stepUpFresh ? (
-              <button type="button" onClick={() => void continueToWorkspace()} className={`${secondaryButton} mt-3`}>
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">check</span>
-                Continue to workspace
-              </button>
-            ) : null}
-            {!loading && !recoveryCodes && !needsEnrollment && !challengeId && !stepUpFresh && verifiedFactors.length === 0 ? (
-              <button type="button" disabled={busy} onClick={() => void startEnrollment()} className={`${primaryButton} mt-3`}>
-                Set up authenticator
-              </button>
-            ) : null}
-
-            {/* Alternative methods are listed so the policy is visible; only TOTP and
-                recovery codes exist on the contract, so the rest are stated as unavailable. */}
-            <div className="mt-space-lg border-t border-border-subtle pt-space-md">
-              <p className="mb-2 font-label-sm text-label-sm uppercase tracking-wider text-text-secondary">Alternative verification methods</p>
-              <ul className="flex flex-col gap-1">
-                <li className="flex items-center justify-between gap-3 rounded-lg px-3 py-2">
-                  <span className="flex items-center gap-2 font-body-md text-body-md text-on-surface">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-text-secondary">usb</span>
-                    Hardware security key (WebAuthn / YubiKey)
-                  </span>
-                  <span className="font-label-sm text-label-sm text-text-secondary">Not enabled for this workspace</span>
-                </li>
-                <li className="flex items-center justify-between gap-3 rounded-lg px-3 py-2">
-                  <span className="flex items-center gap-2 font-body-md text-body-md text-on-surface">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-text-secondary">sms</span>
-                    SMS code
-                  </span>
-                  <span className="font-label-sm text-label-sm text-text-secondary">Not enabled for this workspace</span>
-                </li>
-                <li className="flex items-center justify-between gap-3 rounded-lg px-3 py-2">
-                  <span className="flex items-center gap-2 font-body-md text-body-md text-on-surface">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-text-secondary">key</span>
-                    Emergency recovery backup code
-                  </span>
-                  <span className="font-label-sm text-label-sm text-text-secondary">{beginChallengeForSelectedFactor ? "Available below" : "Shown during enrollment"}</span>
-                </li>
-              </ul>
-            </div>
-          </section>
-
-          <p className="mt-space-md text-center font-body-sm text-body-sm text-text-secondary">
-            Two-step verification protects financial actions in this workspace.
-          </p>
+        <div className="au-actions">
+          <Button type="submit" busy={busy} disabled={challengeId ? code.length !== 6 : false} className={primaryButton}>
+            {busy ? "Verifying…" : "Verify"}
+          </Button>
         </div>
-      </main>
+
+        <div className="au-link-stack">
+          <button
+            type="button"
+            className="au-link"
+            style={linkButton}
+            onClick={() => {
+              setRecoveryForm(true);
+              setError("");
+            }}
+          >
+            Use recovery code
+          </button>
+          <button type="button" className="au-link-quiet" style={linkButton} onClick={() => router.replace("/login")}>
+            Cancel
+          </button>
+        </div>
+
+        {recoveryAccess ? (
+          <p className="v3-hint" role="status" style={{ marginTop: 20 }}>
+            Recovery access is active for five minutes. Add a replacement authenticator, then verify it.
+          </p>
+        ) : null}
+        {stepUpFresh && verifiedFactors.length > 0 ? (
+          <div style={{ marginTop: 22 }}>
+            <Button type="button" variant="secondary" disabled={busy} onClick={() => void regenerateCodes()} className={secondaryButton}>
+              Replace recovery codes
+            </Button>
+          </div>
+        ) : null}
+        {pendingFactors.length > 0 ? (
+          <div style={{ marginTop: 14 }}>
+            {pendingFactors.map((factor) => (
+              <Button key={factor.id} type="button" variant="secondary" disabled={busy} onClick={() => void removeFactor(factor.id)} className={secondaryButton}>
+                Remove pending setup
+              </Button>
+            ))}
+          </div>
+        ) : null}
+      </form>
+    </AuthBoardLayout>
+  );
+}
+
+/** Six single-digit cells inside the approved full-width code field. */
+function OtpCells({
+  id,
+  value,
+  onChange,
+  disabled,
+  invalid,
+}: {
+  id: string;
+  value: string;
+  onChange: (next: string) => void;
+  disabled?: boolean;
+  invalid?: boolean;
+}) {
+  const digits = Array.from({ length: 6 }, (_, index) => value[index] ?? "");
+  return (
+    <div className="au-otp" role="group" aria-label="Six-digit code" data-invalid={invalid ? "true" : undefined}>
+      {digits.map((digit, index) => (
+        <input
+          key={index}
+          id={index === 0 ? id : `${id}-${index}`}
+          value={digit}
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={1}
+          autoComplete={index === 0 ? "one-time-code" : "off"}
+          aria-label={`Digit ${index + 1} of 6`}
+          placeholder="–"
+          disabled={disabled}
+          onChange={(event) => {
+            const next = digits.slice();
+            next[index] = event.target.value.replace(/\D/g, "").slice(-1);
+            onChange(next.join("").replace(/\D/g, "").slice(0, 6));
+          }}
+        />
+      ))}
     </div>
   );
 }
@@ -495,47 +644,5 @@ export default function MfaPage() {
     <Suspense fallback={<p role="status">Loading security settings…</p>}>
       <MfaPageContent />
     </Suspense>
-  );
-}
-
-function VerificationForm({
-  code,
-  setCode,
-  busy,
-  onSubmit,
-  submitLabel,
-}: {
-  code: string;
-  setCode: (value: string) => void;
-  busy: boolean;
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
-  submitLabel: string;
-}) {
-  return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-space-md">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="authenticator-code" className="font-title-sm text-title-sm text-on-surface">
-          Six-digit authenticator code
-        </label>
-        {/* 16px keeps iOS Safari from zooming the page on focus; the mono digits are
-            spaced so a six-digit code stays legible inside the 44px field on a phone. */}
-        <input
-          id="authenticator-code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          value={code}
-          onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-          required
-          minLength={6}
-          maxLength={6}
-          className={`${textInput} font-mono text-[16px] leading-[20px] tracking-[0.3em]`}
-        />
-      </div>
-      <button type="submit" className={primaryButton} disabled={busy || code.length !== 6}>
-        {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ShieldCheck size={16} aria-hidden="true" />}
-        {submitLabel}
-      </button>
-    </form>
   );
 }

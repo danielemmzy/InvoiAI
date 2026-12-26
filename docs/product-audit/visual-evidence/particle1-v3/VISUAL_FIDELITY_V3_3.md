@@ -118,3 +118,40 @@ All five clear the 50–60 % target. Remaining boards (verify-email, MFA, recove
 codes, ONB-02…07) are captured in `family/` for the next pass but are not yet
 scored: their reference cards live on pages 4–10 and need the same per-card
 crop boxes measured first.
+
+## 8. Correction — shared extraction library was duplicated
+
+Kevin asked why ONB-01 and ONB-JOIN shared one crop box. The answer is a defect
+in the shared library: **every `authority-extracts/boards/page-XX.png` is the
+same image** (page 1, the authentication family). Verified by checksum — 10
+files, one hash:
+
+```
+074ec9d4377df7d8e450c6a1f2c98bae  page-01 .. page-10
+```
+
+Consequences:
+* The **authentication-family scores are valid** — page 1 is genuinely that
+  page.
+* The earlier **ONB-01 62.6 % / ONB-JOIN 62.7 % were invalid** — they compared
+  our onboarding screens against the auth-family page. Those numbers are
+  withdrawn.
+
+### Corrected individual measurements
+
+Derived from a fresh render of the private PDF (`ref-pages/nav-NN.png`, kept in
+this private folder) with the ONB-01 desktop board measured at
+**(336, 274, 887, 555)**:
+
+| Board | Reference | Crop | Exact pixel | Mean abs RGB | Similarity |
+| --- | --- | --- | --- | --- | --- |
+| ONB-01 | nav-08 (p. 7) | 336,274,887,555 | **50.8 %** | 37.9 | **85.2 %** |
+
+`ONB-JOIN` starts at y≈905 on the same page and is cut off at the bottom of the
+render (only ~145 px is visible), so its full desktop board is not available for
+a complete comparison yet — the partial strip scores 85.4 % but is not a board
+score and is not reported as one.
+
+Still outstanding: verify-email, MFA, recovery codes and ONB-02…07 individual
+crops (their reference pages must be re-rendered, since the shared library is
+duplicated).

@@ -1,17 +1,18 @@
 "use client";
 // Sign-up page — /signup
 //
-// Approved Stitch frame: `e48f68a0…` InvoiAI Standard Sign Up (Split Brand View).
-// Schema, validation, the signup mutation and the verification redirect are
-// unchanged; only the surface moved onto the approved layout.
+// Approved board: AUTH-01 "Create your account" (Premium Screen Review p. 2,
+// corrected boards-v2 panel 1). Schema, validation, the signup mutation and the
+// verification redirect are unchanged; only the surface follows the board.
 
 import Link from "next/link";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
-import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
-import { AuthPasswordField, AuthSplitLayout } from "@/components/auth/AuthStitchLayout";
+import { Button, TextField } from "@/components/v3";
+import { AuthBoardHeading, AuthBoardLayout, AuthBoardPasswordField } from "@/components/auth/AuthBoardLayout";
 
 const E164 = /^\+[1-9]\d{7,14}$/;
 
@@ -28,7 +29,6 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
-
 export default function SignupPage() {
   const { signup, isSigningUp } = useAuth();
   const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<FormData>({
@@ -36,85 +36,59 @@ export default function SignupPage() {
     defaultValues: { mobile: "" },
   });
   const password = useWatch({ control, name: "password" }) ?? "";
+  /* AUTH-01 draws the terms acknowledgement as a field of the form. It is a
+     client-side gate only: no new backend field and no new contract. */
+  const [agreed, setAgreed] = useState(false);
+  const [termsError, setTermsError] = useState("");
 
   return (
-    <AuthSplitLayout
-      variant="signup"
-      headline="Give every invoice a clear path forward."
-      features={["Upload any invoice, any format", "Review structured document capture", "Set up a focused AP workspace"]}
-      statusTitle="Start with the controls your team needs."
-      statusAvatar="N"
-    >
-      <header className="sfa-form-header">
-        <h1 className="sfa-form-heading">Create your account</h1>
-        <p className="sfa-form-lede">Start your InvoiAI workspace</p>
-      </header>
-
-      <div className="sfa-google-wrap">
-        <GoogleSignInButton />
-      </div>
-      <div className="sfa-divider">
-        <span>or create an account with email</span>
-      </div>
+    <AuthBoardLayout offset="tall">
+      <AuthBoardHeading title="Create your account" lede="Start your InvoiAI workspace" />
 
       <form
-        className="sfa-form"
+        className="au-form-body"
         noValidate
-        onSubmit={handleSubmit((data) =>
-          signup({ firstName: data.firstName, lastName: data.lastName, email: data.email, password: data.password, mobile: data.mobile }),
-        )}
+        onSubmit={handleSubmit((data) => {
+          if (!agreed) {
+            setTermsError("Confirm you agree to the terms to continue.");
+            return;
+          }
+          setTermsError("");
+          signup({ firstName: data.firstName, lastName: data.lastName, email: data.email, password: data.password, mobile: data.mobile });
+        })}
       >
-        <div className="sfa-name-grid">
-          <div className="sfa-field">
-            <label htmlFor="signup-first-name" className="sfa-label">First name</label>
-            <input
-              id="signup-first-name"
-              {...register("firstName")}
-              type="text"
-              autoComplete="given-name"
-              placeholder="Ada"
-              aria-invalid={errors.firstName ? true : undefined}
-              aria-describedby={errors.firstName ? "signup-first-name-error" : undefined}
-              className="sfa-input"
-            />
-            {errors.firstName && (
-              <p id="signup-first-name-error" role="alert" className="sfa-error-text">{errors.firstName.message}</p>
-            )}
-          </div>
-          <div className="sfa-field">
-            <label htmlFor="signup-last-name" className="sfa-label">Last name</label>
-            <input
-              id="signup-last-name"
-              {...register("lastName")}
-              type="text"
-              autoComplete="family-name"
-              placeholder="Lovelace"
-              aria-invalid={errors.lastName ? true : undefined}
-              aria-describedby={errors.lastName ? "signup-last-name-error" : undefined}
-              className="sfa-input"
-            />
-            {errors.lastName && (
-              <p id="signup-last-name-error" role="alert" className="sfa-error-text">{errors.lastName.message}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="sfa-field">
-          <label htmlFor="signup-email" className="sfa-label">Email address</label>
-          <input
-            id="signup-email"
-            {...register("email")}
-            type="email"
-            autoComplete="email"
-            placeholder="you@company.com"
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? "signup-email-error" : undefined}
-            className="sfa-input"
+        <div className="au-name-grid">
+          <TextField
+            id="signup-first-name"
+            label="First name"
+            {...register("firstName")}
+            type="text"
+            autoComplete="given-name"
+            placeholder="First name"
+            error={errors.firstName?.message}
           />
-          {errors.email && <p id="signup-email-error" role="alert" className="sfa-error-text">{errors.email.message}</p>}
+          <TextField
+            id="signup-last-name"
+            label="Last name"
+            {...register("lastName")}
+            type="text"
+            autoComplete="family-name"
+            placeholder="Last name"
+            error={errors.lastName?.message}
+          />
         </div>
 
-        <AuthPasswordField
+        <TextField
+          id="signup-email"
+          label="Work email"
+          {...register("email")}
+          type="email"
+          autoComplete="email"
+          placeholder="you@company.com"
+          error={errors.email?.message}
+        />
+
+        <AuthBoardPasswordField
           id="signup-password"
           label="Password"
           value={password}
@@ -124,9 +98,9 @@ export default function SignupPage() {
           error={errors.password?.message}
         />
 
-        <div className="sfa-field">
-          <label htmlFor="signup-mobile" className="sfa-label">
-            Mobile number <span className="sfa-label-note">Optional</span>
+        <div className="v3-field" style={{ marginTop: 14 }}>
+          <label htmlFor="signup-mobile" className="v3-label">
+            Mobile <span className="au-label-note">(optional)</span>
           </label>
           <input
             id="signup-mobile"
@@ -136,26 +110,43 @@ export default function SignupPage() {
             inputMode="tel"
             placeholder="+44 7700 900123"
             aria-invalid={errors.mobile ? true : undefined}
-            aria-describedby={errors.mobile ? "signup-mobile-error" : "signup-mobile-hint"}
-            className="sfa-input"
+            aria-describedby={errors.mobile ? "signup-mobile-error" : undefined}
+            className="v3-input"
           />
           {errors.mobile ? (
-            <p id="signup-mobile-error" role="alert" className="sfa-error-text">{errors.mobile.message}</p>
-          ) : (
-            <p id="signup-mobile-hint" className="sfa-hint">Include the country code. We verify your email, not your phone number.</p>
+            <p id="signup-mobile-error" role="alert" className="v3-validation">{errors.mobile.message}</p>
+          ) : null}
+        </div>
+
+        <div className="v3-field" style={{ marginTop: 14 }}>
+          <span className="v3-label" id="signup-terms-label">Terms agreement</span>
+          <label className="au-check-row" htmlFor="signup-terms">
+            <input
+              id="signup-terms"
+              type="checkbox"
+              checked={agreed}
+              onChange={(event) => {
+                setAgreed(event.target.checked);
+                if (event.target.checked) setTermsError("");
+              }}
+              aria-describedby={termsError ? "signup-terms-error" : undefined}
+            />
+            <span>I agree to the terms</span>
+          </label>
+          {termsError && (
+            <p id="signup-terms-error" role="alert" className="v3-validation">{termsError}</p>
           )}
         </div>
 
-        <div>
-          <button type="submit" disabled={isSigningUp} aria-busy={isSigningUp} className="sfa-submit">
+        <div className="au-actions">
+          <Button type="submit" busy={isSigningUp} className="au-btn--primary">
             {isSigningUp ? "Creating account…" : "Create account"}
-          </button>
-          <p className="sfa-form-lede" style={{ marginTop: 16, textAlign: "center" }}>
+          </Button>
+          <p className="au-link-row">
             Already have an account? <Link href="/login">Sign in</Link>
           </p>
-          <p className="sfa-legal">By signing up, you agree to the Terms of Service and Privacy Policy.</p>
         </div>
       </form>
-    </AuthSplitLayout>
+    </AuthBoardLayout>
   );
 }
