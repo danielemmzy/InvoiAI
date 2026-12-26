@@ -1,10 +1,10 @@
 # V3 Batch 1 — canonical shell, component library and foundation boards
 
 **Owner:** FreePi 1. **Date:** 26 December 2026.
-**Source SHA:** `b718960211d4415920ef54d16ed670075b8b7edd` (branch `rehearsal/v3-3-final`,
-base `451dc4e`).
-**Build:** `-pJhk9ShORlV85jI2tv5c` (production, served at `http://localhost:3141`,
-backend `127.0.0.1:8897`, synthetic tenant A).
+**Source SHA:** `4836bbfde3edc88d8244c1a36640620e7d84256e` (branch `rehearsal/v3-3-final`,
+base `2c40314`).
+**Build:** `cSpdjghh5mqPrX7VsjzGM` (production, served at `http://localhost:3141`,
+backend `127.0.0.1:8897`, synthetic tenant A, `NEXT_PUBLIC_BACKEND_COMMIT=5fa15d7…`).
 **Evidence root (private):** `/home/developer/invoiai-v3-handoff/exports/batch1-freepi1-evidence/`.
 
 ---
@@ -100,9 +100,9 @@ and the URL back. Every row measured `rail right = 248`, `header bottom = 68`,
 
 Content gutter `32 / 36` on the three families that expose `.sk-canvas`.
 
-**Mobile:** 390×844 and 320×640 on `/dashboard`, `/dashboard/work-queue`,
-`/dashboard/settings/organization-access`, `/dashboard/design` — **eight captures,
-zero horizontal overflow**.
+**Mobile:** 390×844 on the six captured boards (6 captures) and a 320×640
+overflow proof on the same six routes — **zero horizontal overflow on all six**.
+AP-02 has no approved mobile proof panel (recorded as a note, not a rejection).
 
 ---
 
@@ -114,15 +114,12 @@ content pixels only. *rgb* = 1 − mean|ΔRGB|/255 over content pixels.
 
 | Board | Route | exact | content exact | rgb |
 | --- | --- | --- | --- | --- |
-| HOME-01 | `/dashboard` | 0.3794 | 0.3766 | 0.7100 |
-| AP-01 | `/dashboard/work-queue` | 0.3307 | 0.3712 | 0.8989 |
-| AP-03 | `/dashboard/approvals` | 0.4036 | 0.4589 | 0.9121 |
-| PR-01 | `/dashboard/vendors` | 0.2903 | 0.4200 | 0.8799 |
-| PR-06 | `/dashboard/purchase-orders` | 0.3243 | 0.3997 | 0.8597 |
-| SRI-01 | `/dashboard/ap/reconciliation` | 0.4401 | 0.3716 | 0.7171 |
-| SRI-01Q | `/dashboard/ap/reconciliation/cases` | 0.3241 | 0.4355 | 0.9119 |
-| SET-04 | `/dashboard/settings/organization` | 0.2824 | 0.5160 | 0.8763 |
-| SET-05 | `/dashboard/settings/organization-access` | 0.2542 | 0.4050 | 0.8829 |
+| HOME-01 | `/dashboard` | 0.4999 | 0.4575 | 0.8146 |
+| AP-01 | `/dashboard/work-queue` | 0.3407 | 0.3733 | 0.9028 |
+| AP-02 | `/dashboard/work-queue?view=exceptions` | 0.3391 | 0.3854 | 0.9071 |
+| AP-03 | `/dashboard/approvals` | 0.3854 | 0.4392 | 0.9173 |
+| SET-04 | `/dashboard/settings/organization` | 0.3022 | 0.5163 | 0.8750 |
+| SET-05 | `/dashboard/settings/organization-access` | 0.2196 | 0.4345 | 0.8958 |
 
 Similarity is **not** acceptance. Exact-pixel equality is bounded by the
 synthetic fixture set (2–4 records against the boards' illustrative 3–42 rows),
@@ -160,6 +157,25 @@ This also corrects a mapping error: the approved board for that route is
 *Member permissions and removal* are sub-flows of the same destination, and the
 invite flow lives in the modal the screen already owns.
 
+### Finished this pass — HOME-01, AP-02, AP-03
+
+* **HOME-01 /dashboard** now matches the approved board composition: dark navy
+  hero band with subtitle and `Open Work Queue` CTA; labelled Date range and
+  Currency filters; six canonical `SummaryCard`s in the approved order; the two
+  illustrative status charts (`Invoices by status`, `Balance by due band`); and
+  the approved footer action bar (`Review receipt gaps`, `View AP insights`,
+  `Upload invoice`) inside the 1440×900 fold. The honest below-fold sections
+  (aging snapshot, needs attention, reconciliation summary, plan usage, recent
+  documents) follow beneath it.
+* **AP-02 /dashboard/work-queue?view=exceptions** now draws the approved
+  composition: four labelled filters (Search · Severity · Type · Status), three
+  contract-backed summary cards (Open exceptions / High severity / In review),
+  the four-column exception table (Invoice · Exception · Supplier · Severity)
+  with a right-aligned `Review ›`, the cursor pager and `Clear filters`.
+* **AP-03 /dashboard/approvals** now reads **Work Queue · Approvals** with the
+  Work Queue tab strip (Approvals selected), Scope · Status · Search filters,
+  two summary cards and the approvals table.
+
 ### Still open (recorded, not claimed)
 
 | Board | Gap | Owner |
@@ -168,16 +184,15 @@ invite flow lives in the modal the screen already owns.
 | PR-06 | heading; hub composition | FreePi 2 |
 | SRI-01 | heading; overview composition | FreePi 2 |
 | SRI-01Q | heading; case list composition | FreePi 2 |
-| HOME-01 | heading now reads `Finance overview`; the dark hero band + six cards + two charts composition is still open | FreePi 1 |
-| AP-03 | heading `Approvals` vs board `Work Queue · Approvals`; approvals list composition | FreePi 2 |
-| SET-04 | settings form composition under the (now correct) heading | FreePi 1 |
-| SET-05 | 2-field / 4-column team table under the (now correct) heading | FreePi 1 |
+| AP-02 | board summary labels are illustrative (Blocking / Needs evidence / Unresolved mutation) — live cards state contract counts; board Assignee filter has no contract field → Status; no free-text queue search → Search filters the loaded page | FreePi 1 |
+| SET-04 | approved eight-field form is one card with the contract-backed fields only; Company type, Tax ID, Registration number, Locale, Time zone are not in the organization contract | FreePi 1 |
+| SET-05 | approved 2-field / 4-column team table vs the live member list, role controls and invitation modal | FreePi 1 |
 | WS-01 / WS-03 | workspace switch / manage screens are not yet these routes | FreePi 2 |
 | SRI-02R | deposit request screen not built | FreePi 2 |
 | SET-06 | approval rules screen not built | FreePi 2 |
 
 Register counts after merging this evidence:
-`98 total · 89 not started · 8 needs correction · 1 implemented and evidenced · 0 blockers`.
+`98 total · 88 not started · 7 needs correction · 3 implemented and evidenced · 0 blockers`.
 
 ---
 
@@ -186,10 +201,10 @@ Register counts after merging this evidence:
 | Gate | Result |
 | --- | --- |
 | `npx tsc --noEmit` | 0 errors |
-| `npm run lint` | 0 errors, 47 pre-existing warnings |
-| `node --test` (workQueueNavigation · screenIntegration · v3Navigation · v3Overview) | 43 / 43 |
-| `npm run build` | 0 (BUILD_ID `-pJhk9ShORlV85jI2tv5c`) |
-| Capture at 1440 / 390 / 320 | 18 screenshots, 0 overflow, 0 page errors |
+| `npm run lint` | 0 errors, 50 warnings |
+| `npm test` (full unit suite) | **572 / 572** |
+| `npm run build` | 0 (BUILD_ID `cSpdjghh5mqPrX7VsjzGM`) |
+| Capture at 1440 / 390 / 320 | 6 desktop + 6 mobile captures, 0 rejects, 0 overflow at 320 on all 6 routes, 0 page errors |
 
 Not re-run in this pass: the full browser cohort. One build window was used;
 no other agent's build was taken.
@@ -222,16 +237,16 @@ Folder `InvoiAI-V3-Batch1-gallery-freePi1-2026-12-26` on the connected private
 | Pixel-difference folder | https://drive.google.com/drive/folders/1IiZE5Y-FkZ18MYK7MzEcSR5yI1dz0IF2 |
 | Link index (all 18 screens) | https://drive.google.com/file/d/1FvQHH107qAqVP3rzd61wHXj9ogDy2m96/view |
 
-Every file in the folder carries the source SHA `b718960…`, build
-`-pJhk9ShORlV85jI2tv5c`, board IDs, routes, states and viewport information in
+Every file in the folder carries the source SHA `4836bbf…`, build
+`cSpdjghh5mqPrX7VsjzGM`, board IDs, routes, states and viewport information in
 `manifest.json` and in the gallery page itself.
 
 ---
 
 ## 10. Batch 1 candidate freeze
 
-**Candidate SHA:** `b718960211d4415920ef54d16ed670075b8b7edd` (branch
-`rehearsal/v3-3-final`). **Build:** `-pJhk9ShORlV85jI2tv5c`.
+**Candidate SHA:** `4836bbfde3edc88d8244c1a36640620e7d84256e` (branch
+`rehearsal/v3-3-final`). **Build:** `cSpdjghh5mqPrX7VsjzGM`.
 
 Other agents' successors reviewed at freeze time:
 
@@ -247,6 +262,10 @@ publication, no spend.
 
 ```bash
 cd /home/developer/invoiai-v3-freepi1/frontend && npx tsc --noEmit && npm run lint \
-  && node --test src/lib/workQueueNavigation.test.ts src/lib/screenIntegration.test.ts src/lib/v3Navigation.test.ts \
-  && npm run build
+  && npm test && npm run build
+cd /home/developer/invoiai-v3-freepi1/frontend && node scripts/v3/capture-batch1.mjs
+cd /home/developer/invoiai-v3-freepi1 && node scripts/v3/merge-evidence.mjs \
+  && node scripts/v3/build-gallery.mjs \
+  && rclone copy /home/developer/invoiai-v3-handoff/exports/batch1-gallery-freePi1-20261226 \
+       flowdrive:InvoiAI-V3-Batch1-gallery-freePi1-2026-12-26 --transfers 8 --update
 ```
