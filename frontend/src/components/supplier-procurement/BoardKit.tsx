@@ -77,12 +77,7 @@ export function BoardSummaryCard({
   const badged = TONE[tone];
   return (
     <div className={figure ? `sp-card--figure sp-card--figure--${badged}` : undefined}>
-      <SummaryCard
-        label={title}
-        value={value}
-        tone={badged}
-        icon={<span className="sk-i sk-i-18">{icon}</span>}
-      />
+      <SummaryCard label={title} value={value} tone={badged} icon={icon} />
     </div>
   );
 }
