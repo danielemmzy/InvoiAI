@@ -46,7 +46,7 @@
   min-width: 0;
   overflow: hidden;
   background: #fff;
-  border-radius: 22px;
+  border-radius: 23px;
   box-shadow: 0 1px 4px rgba(14, 28, 54, 0.06);
 }
 
@@ -60,6 +60,10 @@
   width: 499px;
   padding: 22px 36px 35px 30px;
   overflow: hidden;
+  /* The approved board rounds the brand panel on its own right edge as well
+     as the card's left edge: both measure 19.5 px in the 1204-wide panel
+     (23 px at 1440). */
+  border-radius: 23px;
   background: var(--au-ink);
   color: #fff;
 }
@@ -448,10 +452,12 @@
   accent-color: var(--au-accent);
 }
 
-/* OTP row: six boxes inside the full-width bordered field */
+/* OTP row: the approved board draws six 33 px cells (40 px at 1440) inside a
+   full-width bordered field, left-aligned — the group ends well short of the
+   field's right edge. */
 .au-otp {
   display: flex;
-  gap: 3px;
+  gap: 8px;
   width: 100%;
   padding: 3px 6px;
   border: 1px solid var(--au-line);
@@ -465,7 +471,8 @@
 }
 
 .au-otp input {
-  width: 44px;
+  flex: none;
+  width: 40px;
   height: 40px;
   border: 1px solid var(--au-line-soft);
   border-radius: 8px;
@@ -788,7 +795,9 @@
   .au-page {
     display: flex;
     flex-direction: column;
-    padding: 0 0 14px;
+    /* The approved mobile board leaves 9 px under the card in the 660-tall
+       panel (12 px at 844). */
+    padding: 0 0 12px;
     background: var(--v3-bg-page);
   }
 
@@ -799,17 +808,21 @@
   .au-card {
     flex-direction: column;
     overflow: visible;
-    border-radius: 18px;
+    border-radius: 23px;
     background: transparent;
     box-shadow: none;
   }
 
+  /* Approved mobile header: the navy band measures 62 px in the 312-wide
+     panel (102 px at 390) and runs *behind* the card, which overlaps it by
+     17 px. Its corner radius is 8 px in the panel (10 px at 390). */
   .au-brand {
     flex: none;
     width: 100%;
-    height: 78px;
-    padding: 0 16px;
-    border-radius: 18px;
+    height: 102px;
+    padding: 0 14px 27px;
+    /* Rounded at the top only; its lower edge runs behind the card. */
+    border-radius: 10px 10px 0 0;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -850,9 +863,13 @@
   }
 
   .au-form {
-    margin: 0 12px 0;
+    /* Painted above the positioned brand band: the card's rounded top corners
+       sit on the navy, as the approved board draws them. */
+    position: relative;
+    z-index: 1;
+    margin: -23px 10px 0;
     padding: 0;
-    border-radius: 18px;
+    border-radius: 23px;
     background: #fff;
     box-shadow: 0 1px 4px rgba(14, 28, 54, 0.06);
   }
@@ -932,12 +949,12 @@
   }
 
   .au-otp {
-    gap: 3px;
+    gap: 8px;
     padding: 3px 6px;
   }
 
   .au-otp input {
-    width: 44px;
+    width: 40px;
     height: 35px;
   }
 
@@ -968,12 +985,15 @@
     font-size: 28px;
   }
 
+  /* 320 px: six cells at the approved 40 px pitch would overflow, so the
+     fallback keeps the approved group left-aligned inside the field. */
   .au-otp {
-    gap: 3px;
+    gap: 5px;
+    padding: 3px 5px;
   }
 
   .au-otp input {
-    width: 39px;
+    width: 36px;
     height: 34px;
     font-size: 17px;
   }

@@ -121,11 +121,11 @@ test.describe("B4-AUTH-02 password reset recovery", () => {
     );
 
     await page.goto("/reset-password#access_token=recovery-token-for-test");
-    await expect(page.getByRole("heading", { name: "Set new password" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Set a new password" })).toBeVisible();
 
     // Mid-flow reload: the link is still valid, so the form must still be usable.
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Set new password" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Set a new password" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Invalid reset link" })).toHaveCount(0);
   });
 
@@ -179,7 +179,7 @@ test.describe("B4-AUTH-02 password reset recovery", () => {
     // A definitive 4xx refusal keeps the form and the recovery token usable for a
     // retry, and the failed request state labels the action Retry rather than Reset.
     await expect(page.getByText(/Unable to reset password/i)).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Set new password" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Set a new password" })).toBeVisible();
 
     await page.getByRole("button", { name: /^Retry$/ }).click();
     await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
@@ -419,6 +419,7 @@ test.describe("B4-AUTH-05 MFA code field on iPhone", () => {
 
   test("the authenticator code input is styled, full-width and never clipped, and MFA stays enforced", async ({ page }) => {
     let verified = false;
+    let verifyCalls = 0;
     await page.route("**/api/bff/**", async (route) => {
       const path = new URL(route.request().url()).pathname;
       const send = (body: unknown) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
@@ -431,26 +432,32 @@ test.describe("B4-AUTH-05 MFA code field on iPhone", () => {
       }
       if (path.endsWith("/auth/mfa/challenge")) return send({ challenge_id: "ch-1", expires_at: 4_000_000_000 });
       if (path.endsWith("/auth/mfa/verify")) {
+        verifyCalls += 1;
         verified = true;
         return send({ aal: "aal2", recovery_codes: null });
       }
       return send({});
     });
 
+    // AUTH-08 draws the code field and its Verify action on arrival, so the
+    // challenge is already live: no separate disclosure step to click through.
     await page.goto("/mfa");
-    await page.getByRole("button", { name: /Verify authenticator/i }).first().click();
 
     const input = page.locator("#authenticator-code");
     await expect(input).toBeVisible();
     const box = await input.evaluate((element) => {
       const rect = element.getBoundingClientRect();
+      // AUTH-08 draws six single-digit cells inside one full-width code field.
+      const group = element.closest(".au-otp")?.getBoundingClientRect();
+      const field = element.closest(".v3-field")?.getBoundingClientRect();
       const card = element.closest("section")?.getBoundingClientRect();
       return {
         left: rect.left,
         right: rect.right,
         width: rect.width,
+        groupWidth: group?.width ?? 0,
         cardWidth: card?.width ?? 0,
-        fieldWidth: element.parentElement?.getBoundingClientRect().width ?? 0,
+        fieldWidth: field?.width ?? element.parentElement?.getBoundingClientRect().width ?? 0,
         viewport: window.innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
@@ -459,20 +466,23 @@ test.describe("B4-AUTH-05 MFA code field on iPhone", () => {
     });
     expect(box.fontSize).toBeGreaterThanOrEqual(16); // iOS does not zoom on focus
     expect(box.border).toBeGreaterThan(0);
-    // It fills its own field wrapper (no intrinsic-width shrink) and fits inside the card.
-    expect(box.width).toBeGreaterThan(240);
-    expect(Math.abs(box.width - box.fieldWidth)).toBeLessThanOrEqual(1);
-    expect(box.width).toBeLessThanOrEqual(box.cardWidth);
+    // The code field fills its own field wrapper (no intrinsic-width shrink) and fits inside the card.
+    expect(box.groupWidth).toBeGreaterThan(240);
+    expect(Math.abs(box.groupWidth - box.fieldWidth)).toBeLessThanOrEqual(1);
+    expect(box.groupWidth).toBeLessThanOrEqual(box.cardWidth);
     expect(box.left).toBeGreaterThanOrEqual(0);
     expect(box.right).toBeLessThanOrEqual(box.viewport);
     expect(box.documentWidth).toBeLessThanOrEqual(box.viewport);
 
     // Enforcement is unchanged: nothing submits before six digits, and verification is a real call.
-    const submit = page.getByRole("button", { name: /^Continue$/ });
+    const submit = page.getByRole("button", { name: /^Verify$/ });
     await expect(submit).toBeDisabled();
-    await input.fill("123456");
+    const cells = page.locator(".au-otp input");
+    for (let digit = 0; digit < 6; digit += 1) {
+      await cells.nth(digit).fill(String(digit + 1));
+    }
     await expect(submit).toBeEnabled();
     await submit.click();
-    await expect(page.getByRole("button", { name: /Continue to workspace/i })).toBeVisible();
+    await expect.poll(() => verifyCalls).toBe(1);
   });
 });
