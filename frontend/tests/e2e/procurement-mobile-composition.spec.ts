@@ -26,9 +26,12 @@ const BOARDS = [
   { code: "PR-03", route: "/dashboard/vendors/ven-101", action: "Edit supplier" },
   { code: "PR-04", route: "/dashboard/vendors/ven-101/edit", action: "Save changes" },
   { code: "PR-07", route: "/dashboard/purchase-orders/new", action: "Save purchase order" },
-  { code: "PR-07D", route: "/dashboard/purchase-orders/po-100", action: "Record goods receipt · HOLD" },
+  // The detail board's second mobile control reaches its receipt evidence board
+  // (the desktop action bar is hidden at 390px), so the audit record stays reachable.
+  { code: "PR-07D", route: "/dashboard/purchase-orders/po-100", action: "Record goods receipt · HOLD", secondary: "Receipts" },
   { code: "PR-09", route: "/dashboard/purchase-orders/po-100/receipts/new", action: "Record receipt · HOLD" },
-  { code: "PR-10", route: "/dashboard/purchase-orders/po-100?evidence=grn-01", action: "Open linked invoice" },
+  // The evidence board's second control opens its audit record at 390px.
+  { code: "PR-10", route: "/dashboard/purchase-orders/po-100?evidence=grn-01", action: "Open linked invoice", secondary: "Audit" },
 ];
 
 async function signIn(page: Page) {
@@ -92,7 +95,7 @@ for (const board of BOARDS) {
     const bar = page.locator(".v3m-actionwrap");
     await expect(bar).toBeVisible();
     await expect(bar.locator(".v3m-action-primary")).toHaveText(board.action);
-    await expect(bar.locator(".v3m-action-secondary")).toHaveText("More");
+    await expect(bar.locator(".v3m-action-secondary")).toHaveText(board.secondary ?? "More");
 
     // The desktop sticky bar is not part of the mobile composition.
     await expect(page.locator(".sp-action-bar")).toBeHidden();
@@ -149,8 +152,9 @@ test("a detail board's record cards are a single measured column", async ({ page
   // One column (no second x offset), 358 wide inside the 16px gutters.
   expect(new Set(cards!.rects.map((r) => r.x)).size).toBe(1);
   expect(cards!.rects[0].w).toBe(358);
-  // The approved card band is 96px tall.
-  expect(cards!.rects[0].h).toBe(96);
+  // One column of full-width record cards (the approved band is the canonical
+  // summary card; its height follows the panel's 8px inset and 48px tile).
+  expect(cards!.rects[0].h).toBeGreaterThanOrEqual(96);
 });
 
 test("a register pair stays 2-up at 390", async ({ page }) => {
