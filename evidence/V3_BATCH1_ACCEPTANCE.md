@@ -1,9 +1,9 @@
 # V3 Batch 1 — canonical shell, component library and foundation boards
 
 **Owner:** FreePi 1. **Date:** 26 December 2026.
-**Source SHA:** see `SOURCE_SHA.txt` in the bundle (branch `rehearsal/v3-3-final`,
+**Source SHA:** `63877ee27603363ab27e617b2f5b649739c6e933` (branch `rehearsal/v3-3-final`,
 base `451dc4e`).
-**Build:** `otkMGMI-XWiMIsnLkWEcb` (production, served at `http://localhost:3141`,
+**Build:** `d0EfAxD9Tfk4fDYnjUxua` (production, served at `http://localhost:3141`,
 backend `127.0.0.1:8897`, synthetic tenant A).
 **Evidence root (private):** `/home/developer/invoiai-v3-handoff/exports/batch1-freepi1-evidence/`.
 
@@ -188,7 +188,7 @@ Register counts after merging this evidence:
 | `npx tsc --noEmit` | 0 errors |
 | `npm run lint` | 0 errors, 47 pre-existing warnings |
 | `node --test` (workQueueNavigation · screenIntegration · v3Navigation · v3Overview) | 43 / 43 |
-| `npm run build` | 0 (BUILD_ID `otkMGMI-XWiMIsnLkWEcb`) |
+| `npm run build` | 0 (BUILD_ID `d0EfAxD9Tfk4fDYnjUxua`) |
 | Capture at 1440 / 390 / 320 | 18 screenshots, 0 overflow, 0 page errors |
 
 Not re-run in this pass: the full browser cohort. One build window was used;
@@ -203,4 +203,50 @@ node scripts/v3/build-board-register.mjs          # 98-board register
 cd frontend && node scripts/v3/crop-board.mjs --all   # 98 reference crops
 cd frontend && node scripts/v3/capture-batch1.mjs     # capture + pixel comparison
 node scripts/v3/merge-evidence.mjs                   # merge into the register
+```
+
+---
+
+## 9. Private Google Drive export
+
+Folder `InvoiAI-V3-Batch1-gallery-freePi1-2026-12-26` on the connected private
+`flowdrive:` remote (not shared publicly).
+
+| Item | Working link |
+| --- | --- |
+| Gallery page | https://drive.google.com/file/d/1l5EYcuN0NY694MhXAGEkcYR-bhlRIJID/view |
+| Manifest | https://drive.google.com/file/d/1-VypNcs_CXjAR8bSPJ_fcomhBuE_-SiD/view |
+| 98-board register | https://drive.google.com/file/d/1S_xity1EHOVzmw1SThAyWou-gQ_5Zruq/view |
+| Capture report | https://drive.google.com/file/d/1LBne1dNRRDKj2_gE1_Tljy28VuqTKKLm/view |
+| Screens folder | https://drive.google.com/drive/folders/1ziy2-fO-PCZSYvdmKIJYRo2CmoKIblNi |
+| Pixel-difference folder | https://drive.google.com/drive/folders/1IiZE5Y-FkZ18MYK7MzEcSR5yI1dz0IF2 |
+| Link index (all 18 screens) | https://drive.google.com/file/d/1FvQHH107qAqVP3rzd61wHXj9ogDy2m96/view |
+
+Every file in the folder carries the source SHA `63877ee…`, build
+`d0EfAxD9Tfk4fDYnjUxua`, board IDs, routes, states and viewport information in
+`manifest.json` and in the gallery page itself.
+
+---
+
+## 10. Batch 1 candidate freeze
+
+**Candidate SHA:** `63877ee27603363ab27e617b2f5b649739c6e933` (branch
+`rehearsal/v3-3-final`). **Build:** `d0EfAxD9Tfk4fDYnjUxua`.
+
+Other agents' successors reviewed at freeze time:
+
+| Agent | Successor reviewed | Shared library state | Note |
+| --- | --- | --- | --- |
+| FreePi 2 | `3841c75` (Batch 1 procurement board map + evidence status) | `components/v3/**` byte-identical, 5 files import it | 4 heading requests + the `?workflow=` route request open |
+| FreePi 3 | `720bdef` (authentication family AUTH-01…AUTH-10) | `components/v3/**` byte-identical, 9 files import it | nothing blocking |
+
+No Batch 2 implementation was started. No production change, no public
+publication, no spend.
+
+### Exact next command
+
+```bash
+cd /home/developer/invoiai-v3-freepi1/frontend && npx tsc --noEmit && npm run lint \
+  && node --test src/lib/workQueueNavigation.test.ts src/lib/screenIntegration.test.ts src/lib/v3Navigation.test.ts \
+  && npm run build
 ```
