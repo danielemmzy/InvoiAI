@@ -59,7 +59,12 @@ export function breadcrumbTrail(pathname: string, workspaceType?: string | null)
 
   // 2. A rail destination: group heading → destination label.
   const groups = navGroupsFor(workspaceType);
-  const current = activeHref(groups, path);
+  // The Overview destination is the prefix of every dashboard route, so a
+  // deeper route that is not itself a destination would otherwise be shown as
+  // "Overview". Treat the bare Overview match as "no destination" and let the
+  // extra-destination table name the surface.
+  const matched = activeHref(groups, path);
+  const current = matched === "/dashboard" && path !== "/dashboard" ? null : matched;
   const owning = groups.find((group) => group.items.some((item) => item.href === current));
   const item = owning?.items.find((entry) => entry.href === current);
   if (owning && item) {
