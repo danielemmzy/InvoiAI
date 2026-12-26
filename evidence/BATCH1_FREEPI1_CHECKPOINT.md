@@ -9,8 +9,8 @@ the end of every pass.
 | --- | --- |
 | Worktree | `/home/developer/invoiai-v3-freepi1` |
 | Branch | `rehearsal/v3-3-final` |
-| Candidate SHA | **`503730a33a9a637b8e4713d8b4374039e19b90f2`** |
-| Build | `liJ7QgYTOmN6ilxxYdqME` (production, `http://localhost:3141`, backend 8897, tenant A) |
+| Candidate SHA | **`b718960211d4415920ef54d16ed670075b8b7edd`** |
+| Build | `-pJhk9ShORlV85jI2tv5c` (production, `http://localhost:3141`, backend 8897, tenant A) |
 | Gates | tsc 0 · lint 0 errors / 48 warnings · `node --test` 43/43 · build 0 |
 | Register | `98 total · 89 not started · 8 needs correction · 1 implemented and evidenced · 0 blockers` |
 | Evidence | `/home/developer/invoiai-v3-handoff/exports/batch1-freepi1-evidence/` |

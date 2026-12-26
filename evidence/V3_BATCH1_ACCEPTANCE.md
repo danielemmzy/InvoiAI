@@ -1,9 +1,9 @@
 # V3 Batch 1 — canonical shell, component library and foundation boards
 
 **Owner:** FreePi 1. **Date:** 26 December 2026.
-**Source SHA:** `503730a33a9a637b8e4713d8b4374039e19b90f2` (branch `rehearsal/v3-3-final`,
+**Source SHA:** `b718960211d4415920ef54d16ed670075b8b7edd` (branch `rehearsal/v3-3-final`,
 base `451dc4e`).
-**Build:** `liJ7QgYTOmN6ilxxYdqME` (production, served at `http://localhost:3141`,
+**Build:** `-pJhk9ShORlV85jI2tv5c` (production, served at `http://localhost:3141`,
 backend `127.0.0.1:8897`, synthetic tenant A).
 **Evidence root (private):** `/home/developer/invoiai-v3-handoff/exports/batch1-freepi1-evidence/`.
 
@@ -188,7 +188,7 @@ Register counts after merging this evidence:
 | `npx tsc --noEmit` | 0 errors |
 | `npm run lint` | 0 errors, 47 pre-existing warnings |
 | `node --test` (workQueueNavigation · screenIntegration · v3Navigation · v3Overview) | 43 / 43 |
-| `npm run build` | 0 (BUILD_ID `liJ7QgYTOmN6ilxxYdqME`) |
+| `npm run build` | 0 (BUILD_ID `-pJhk9ShORlV85jI2tv5c`) |
 | Capture at 1440 / 390 / 320 | 18 screenshots, 0 overflow, 0 page errors |
 
 Not re-run in this pass: the full browser cohort. One build window was used;
@@ -222,16 +222,16 @@ Folder `InvoiAI-V3-Batch1-gallery-freePi1-2026-12-26` on the connected private
 | Pixel-difference folder | https://drive.google.com/drive/folders/1IiZE5Y-FkZ18MYK7MzEcSR5yI1dz0IF2 |
 | Link index (all 18 screens) | https://drive.google.com/file/d/1FvQHH107qAqVP3rzd61wHXj9ogDy2m96/view |
 
-Every file in the folder carries the source SHA `503730a…`, build
-`liJ7QgYTOmN6ilxxYdqME`, board IDs, routes, states and viewport information in
+Every file in the folder carries the source SHA `b718960…`, build
+`-pJhk9ShORlV85jI2tv5c`, board IDs, routes, states and viewport information in
 `manifest.json` and in the gallery page itself.
 
 ---
 
 ## 10. Batch 1 candidate freeze
 
-**Candidate SHA:** `503730a33a9a637b8e4713d8b4374039e19b90f2` (branch
-`rehearsal/v3-3-final`). **Build:** `liJ7QgYTOmN6ilxxYdqME`.
+**Candidate SHA:** `b718960211d4415920ef54d16ed670075b8b7edd` (branch
+`rehearsal/v3-3-final`). **Build:** `-pJhk9ShORlV85jI2tv5c`.
 
 Other agents' successors reviewed at freeze time:
 
