@@ -1,16 +1,40 @@
 # FreePi 3 — Batch 1 authentication family — checkpoint
 
-Status: COMPLETE (Batch 1 / AUTH-01 … AUTH-10). Onboarding (Batch 2) not started.
-Commit 8f4fa1c on feat/v3-frontend-particle1. Build 2NjCK-y28ZGSnrvxSD3zh.
+Status: **COMPLETE (Batch 1 / AUTH-01 … AUTH-10), corrected successor delivered.**
+Onboarding (Batch 2) not started.
 
-Delivered
-- Canonical V3 foundation adopted verbatim from FreePi 1 (contract v3, 5d97cb4).
-- Auth primitives replaced by TextField / Button / ButtonLink + v3 tokens.
-- Aspect-preserving board comparison; mobile responsiveness verified separately.
-- 30 captures re-taken; all ten boards individually inspected.
-- Register: docs/product-audit/visual-evidence/particle1-v3/V3_BATCH1_AUTH_REGISTER.md
-- Handoff: /home/developer/invoiai-v3-handoff/contracts/V3_BATCH1_AUTH_DELIVERED_freepi3_to_freepi1.md
-- Export: /home/developer/invoiai-v3-handoff/exports/batch1-auth-gallery-freePi3-20261226/
-- Google Drive (private): InvoiAI-V3-Batch1-auth-gallery-freePi3-2026-12-26
+| Item | Value |
+| --- | --- |
+| Worktree | `/home/developer/invoiai-v3-freepi3` |
+| Branch | `feat/v3-frontend-particle1` |
+| Final source SHA | `5cb7bddc3aab12b5c30a1ce5f21b80302dd01cd9` |
+| Canonical foundation | FreePi 1 bundle `451dc4ea3d89205fb2f16d823b117229e0b3e4d9` (v3 components + v3 tokens/components/shell + canonical `.sk-i` icon registry) |
+| Production build | `Nzh-ej_Ws4wLHRxsbsa28` |
+| Final capture | `.scratch/v3vis/final/manifest.json` — 30/30 accepted, 0 rejections |
+| Private export | `/home/developer/invoiai-v3-handoff/exports/batch1-auth-gallery-freePi3-20261226-corrected/` |
+| Project gallery | `artifacts/v3-visual/batch1-auth-gallery.html` |
+| Google Drive (private) | `flowdrive:InvoiAI-V3-Batch1-auth-gallery-freePi3-2026-12-26-corrected` |
 
-Gates: tsc 0 · eslint 0 errors / 46 warnings · npm test 328/328 · build 0 · capture 30/30.
+Gates: tsc 0 · eslint 0 errors / 46 warnings · npm test 328/328 · build 0 ·
+capture 30/30 (settled, unique SHA-256, correct route/heading, no overflow at
+1440 / 390 / 320). Focused Playwright: 53 passed / 3 pre-existing stale
+`b4-auth-recovery` copy assertions (unchanged from base `b1b6a3d`).
+
+Final measured scores (aspect-preserving, settled frames):
+
+| Board | Desktop exact / meanAbsRGB | Mobile exact / meanAbsRGB |
+| --- | --- | --- |
+| AUTH-01 | 83.3% / 5.4 | 79.2% / 7.3 |
+| AUTH-02 | 85.8% / 4.7 | 85.8% / 5.3 |
+| AUTH-03 | 82.0% / 6.4 | 78.1% / 8.7 |
+| AUTH-04 | 86.0% / 5.0 | 86.9% / 4.8 |
+| AUTH-05 | 85.1% / 4.7 | 84.7% / 6.1 |
+| AUTH-06 | 78.0% / 6.8 | 68.9% / 8.8 |
+| AUTH-07 | 76.1% / 7.3 | 67.3% / 10.9 |
+| AUTH-08 | 82.8% / 6.5 | 78.5% / 9.2 |
+| AUTH-09 | 84.1% / 5.7 | 83.5% / 7.8 |
+| AUTH-10 | 84.1% / 5.8 | 82.1% / 6.9 |
+
+Delivered: all ten boards recaptured with the final canonical foundation;
+register updated with resolved discrepancies and deliberate functional
+differences; handoff written for FreePi 1 combined Batch 1 integration.

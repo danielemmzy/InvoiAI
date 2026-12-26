@@ -2,7 +2,8 @@
 
 Recovery campaign: Product Owner override, 26 December 2026.
 Worktree `/home/developer/invoiai-v3-freepi3`, branch `feat/v3-frontend-particle1`.
-Base successor before this batch: `f0660cc`. Batch 1 completion successor: on top of `720bdef`.
+Base successor before this batch: `f0660cc`. Final corrected source successor: `5cb7bdd`
+(build `Nzh-ej_Ws4wLHRxsbsa28`). Onboarding / Batch 2 not started.
 
 ## 1. Visual authority used
 
@@ -17,10 +18,14 @@ panel = second) and, on pages 2–10, two mobile boards.
 
 ## 2. Canonical foundation adopted (FreePi 1, contract v3)
 
-Source: `/home/developer/invoiai-v3-handoff/contracts/canonical-component-contract-v3.md`,
-SHA `5d97cb4fa3e97bf71b436e6a0b539a163934b9f4` (`frontend/src/components/v3/**`,
-`frontend/src/styles/v3-{tokens,components,shell}.css`). The files were taken
-verbatim from that commit and are not edited here.
+Source: the final FreePi 1 Batch 1 canonical bundle
+`/home/developer/invoiai-v3-handoff/contracts/batch1-canonical-bundle/`
+(source SHA `451dc4ea3d89205fb2f16d823b117229e0b3e4d9`), superseding the earlier
+`5d97cb4` adoption. `frontend/src/components/v3/**` and
+`frontend/src/styles/v3-{tokens,components,shell}.css` are byte-identical to that
+bundle and are not edited here. The canonical Material Symbols icon registry
+(`.sk-i` in `app/stitch.css`) is loaded by `AuthBoardLayout` because auth routes
+render outside `StitchShell`.
 
 | Imported | Use on the auth surface |
 | --- | --- |
@@ -86,31 +91,34 @@ next to the score; they differ by ≤1.6 % on every board.
 Mobile *responsiveness* is verified separately, not inferred from the panel
 comparison: DOM geometry at 390 and 320, zero horizontal overflow (below).
 
-## 5. Measured result (production build `2NjCK-y28ZGSnrvxSD3zh`)
+## 5. Measured result (final corrected build `Nzh-ej_Ws4wLHRxsbsa28`)
 
-Desktop 1440×900 DPR 2, mobile 390×844 DPR 2. `meanAbsRGB` is the discriminator;
-percentages are reported for completeness only.
+Implementation SHA `5cb7bddc3aab12b5c30a1ce5f21b80302dd01cd9`. Recaptured from the
+settled production build (fonts and images complete), 30 frames accepted with
+0 rejections. Desktop 1440×900 DPR 2; mobile 390×844 DPR 2; 320×700 DPR 2 also
+captured and verified (no horizontal overflow at any width). `meanAbsRGB` is the
+discriminator; percentages are reported for completeness only.
 
 | Board | Desktop exact | Desktop meanAbsRGB | Mobile exact | Mobile meanAbsRGB | Route heading | Overflow |
 | --- | --- | --- | --- | --- | --- | --- |
-| AUTH-01 | 78.8% | 5.8 | 63.8% | 12.9 | verified | none |
-| AUTH-02 | 83.3% | 4.8 | 44.4% | 11.3 | verified | none |
-| AUTH-03 | 78.5% | 6.6 | 39.7% | 15.4 | verified | none |
-| AUTH-04 | 83.9% | 5.0 | 37.5% | 11.8 | verified | none |
-| AUTH-05 | 82.5% | 4.7 | 43.5% | 12.7 | verified | none |
-| AUTH-06 | 76.0% | 7.0 | 38.8% | 15.4 | verified | none |
-| AUTH-07 | 73.1% | 7.3 | 41.1% | 20.7 | verified | none |
-| AUTH-08 | 79.6% | 6.7 | 40.6% | 15.8 | verified | none |
-| AUTH-09 | 81.4% | 5.6 | 33.5% | 14.2 | verified | none |
-| AUTH-10 | 80.7% | 7.1 | 40.0% | 25.2 | verified | none |
+| AUTH-01 | 83.3% | 5.4 | 79.2% | 7.3 | verified | none |
+| AUTH-02 | 85.8% | 4.7 | 85.8% | 5.3 | verified | none |
+| AUTH-03 | 82.0% | 6.4 | 78.1% | 8.7 | verified | none |
+| AUTH-04 | 86.0% | 5.0 | 86.9% | 4.8 | verified | none |
+| AUTH-05 | 85.1% | 4.7 | 84.7% | 6.1 | verified | none |
+| AUTH-06 | 78.0% | 6.8 | 68.9% | 8.8 | verified | none |
+| AUTH-07 | 76.1% | 7.3 | 67.3% | 10.9 | verified | none |
+| AUTH-08 | 82.8% | 6.5 | 78.5% | 9.2 | verified | none |
+| AUTH-09 | 84.1% | 5.7 | 83.5% | 7.8 | verified | none |
+| AUTH-10 | 84.1% | 5.8 | 82.1% | 6.9 | verified | none |
 
-Against the same comparison before this batch: exact-pixel equality rose on
-**all ten** boards (59.6–70.7 % → 73.1–83.9 %). Mean absolute error is lower on
-three, equal on one, and 0.1–1.6 higher on six — the canonical token swap moved
-a few large flat areas (page background, notice fills, field borders) by a few
-levels each, which raises the mean while leaving far more pixels byte-identical.
-The previous mobile figures were produced by the stretched comparison and are
-withdrawn; there is no valid mobile baseline to compare against.
+Compared with the earlier batch (`720bdef`): every desktop and mobile score is
+higher; mobile exact-pixel equality rose from the withdrawn stretched figures to
+67.3–86.9% and meanAbsRGB is 4.8–10.9. The final comparison uses the corrected
+reference panels: desktop crop 1204×753 scaled uniformly to 1440×900; mobile
+content crop 309×670 scaled uniformly to 390×844 (never stretched into a different
+aspect and never cropped to hide a discrepancy). The three remaining lower scores
+(AUTH-06/07) are the documented functional-authority differences below.
 
 ## 6. Discrepancies found by individual inspection and resolved
 
@@ -155,6 +163,44 @@ threshold). The following discrepancies were found and fixed:
     the 80 px brand bar 6 px down; the board draws it flush at 0. Card gutter
     7 px, mobile field pitch 10 px, mobile lede 14.2 px, actions margin 20 px.
 
+### 6.1 Final correction pass (26 December 2026)
+
+Every board was recaptured from settled frames (`document.fonts.ready`, all images
+complete) after the final canonical sync. The remaining visual corrections were:
+
+1. **Canonical foundation synced.** `components/v3/**`, `v3-tokens.css`,
+   `v3-components.css` and `v3-shell.css` now match FreePi 1's final Batch 1 bundle
+   byte-for-byte (`451dc4e`). The canonical Material Symbols registry (`.sk-i`) is
+   loaded on auth routes; the AUTH-10 callout icons no longer render as the raw
+   words "description"/"lock".
+2. **Mobile card and page colour.** The white form card now fills the remaining
+   viewport height; the mobile page uses the canonical `--v3-bg-page` (`#f2f6fb`)
+   while desktop keeps the measured auth alias (`#edf2fb`); the mobile card
+   gutter is 12 px (content width 334 px at 390).
+3. **Mobile header.** Header 78 px, logo mark 36 px, wordmark 28 px with a 13 px
+   gap and measured baseline offset, matching the reference header pixel-for-pixel
+   on the mark and wordmark bounds.
+4. **Desktop brand panel.** Logo mark/wordmark, eyebrow, headline, subline,
+   mock-invoice card and tagline now align to the measured reference bands
+   (wordmark 32 px, top padding 22 px, eyebrow/headline/subline gaps corrected).
+5. **Typography.** Mobile title 33 px with −0.022 em tracking (320 px: 28 px),
+   lede 14.8 px, AUTH-10 mobile title 19.5 px on one line with the measured larger
+   title-to-lede gap; desktop title restored to 46 px and AUTH-10 to 37 px.
+6. **Form rhythm and controls.** Mobile field pitch 13 px, inputs 43 px,
+   terms/acknowledgement row 43 px, primary 48 px with the measured shadow,
+   secondary gap 12 px, link/stack spacing corrected; desktop actions spacing
+   refined. AUTH-06 link spacing and AUTH-10 callout spacing corrected.
+7. **OTP cells.** 44×40 px desktop and 44×35 px mobile with 3 px gaps (43 px group
+   height on mobile); 320 px fallback 39×34 px with no overflow.
+8. **MFA/recovery banners.** AUTH-06 info banner and AUTH-07 warning banner have
+   the approved icon tiles (48×48 and 28×28), borderless tinted surfaces, exact
+   title/subtitle sizes and 99 px / 88 px heights; AUTH-07 recovery codes are
+   compacted into a 3×2 grid inside the measured 42 px box and no longer wrap.
+9. **Capture harness.** `tests/visual/capture-auth-boards-v3.mjs` now records
+   board, title, route/pathname, state, build, git SHA, viewport, DPR and SHA-256,
+   waits for fonts/images, and rejects wrong-route, wrong-heading, overflow,
+   duplicate and unsettled frames.
+
 ## 7. Deliberate differences (not waived, recorded)
 
 These are functional-authority differences, not styling errors. They were
@@ -169,31 +215,43 @@ checked against the board and kept truthful:
   the board masks them. The screen exists so a user can save real codes.
 - **Sample data.** Placeholders vs the board's filled-in sample values
   ("Daniel", "daniel@company.com", …) differ by nature.
-- **Mobile residual (meanAbsRGB 11.3–25.2)** is the reference panel's different
-  device aspect and its own tab-bar crop; the aspect-preserving fit removes the
-  stretch but not the 14 px height difference between the 312×664 panel and the
-  390×844 viewport.
+- **Remaining mobile residual (meanAbsRGB 4.8–10.9)** is now mainly the
+  functional-authority differences below (disabled primary actions, sample
+  data, real recovery codes) plus font rasterisation; the mobile comparison now
+  uses the settled build and an aspect-preserving 309×670 → 390×844 fit.
 
-## 8. Gates
+## 8. Gates (final corrected source)
 
 - `npx tsc --noEmit` — exit 0
-- `npx eslint .` — 0 errors, 46 warnings (identical to the frozen baseline)
+- `npm run lint` — 0 errors, 46 warnings (unchanged baseline)
 - `npm test` — 328 / 328 pass
-- `npx next build` — exit 0, BUILD_ID `2NjCK-y28ZGSnrvxSD3zh`
-- `tests/visual/capture-auth-boards-v3.mjs` — 30 / 30 frames accepted
-  (10 boards × desktop / mobile / 320), 0 rejections, no horizontal overflow at
-  any width.
+- `npm run build` — exit 0, BUILD_ID **`Nzh-ej_Ws4wLHRxsbsa28`**
+- `tests/visual/capture-auth-boards-v3.mjs` — **30 / 30 accepted**, 0 rejections
+  (`/home/developer/invoiai-v3-freepi3/.scratch/v3vis/final/manifest.json`),
+  settled frames, unique SHA-256 per frame, all routes/headings correct, no
+  horizontal overflow at 1440, 390 or 320.
+- Focused Playwright regression (`particle1-auth`, `b4-auth-recovery`,
+  `particle1-invitation`, `particle1-onboarding`, `PW_BASE_URL` production build):
+  **53 passed, 3 failed**. The three failures are pre-existing stale copy
+  assertions in `b4-auth-recovery.spec.ts` (it expects the pre-V3 heading "Set new
+  password" and a "Verify authenticator" button; the approved boards and the base
+  commit `b1b6a3d` already use "Set a new password" and "Verify"). They are not
+  regressions from this pass; no reset/MFA functional behaviour was changed.
 
 Functional behaviour preserved: zod schemas, `useAuth` mutations, the 401
 credential message, `?reason=session-expired`, OTP distribution and resend
 safeguards, one-shot reset-token custody, MFA challenge/enroll/verify/recovery
-handlers, AAL2 enforcement, step-up window, and the recovery-code
-acknowledgement hold. No new backend contract, no production change.
+handlers, AAL2 enforcement, step-up window, and the recovery-code acknowledgement
+hold. No new backend contract, no production change, no public push.
 
-## 9. Gallery
+## 9. Gallery and private delivery
 
+- Final private export:
+  `/home/developer/invoiai-v3-handoff/exports/batch1-auth-gallery-freePi3-20261226-corrected/`
+  — `screens/` (30 actual DPR 2 PNGs), `comparisons/` (10 desktop + 10 mobile
+  side-by-sides and difference maps), `scores.json`, `capture-manifest.json`,
+  `index.html`, this register and the handoff.
 - Project gallery: `artifacts/v3-visual/batch1-auth-gallery.html`
-- Agent Drive: `/invoiai-v3-batch1-auth/…`
 - Google Drive (private, owner only):
-  `flowdrive:InvoiAI-V3-Batch1-auth-gallery-freePi3-2026-12-26` — links in
-  `DRIVE_LINKS.md` beside this register.
+  `flowdrive:InvoiAI-V3-Batch1-auth-gallery-freePi3-2026-12-26-corrected`
+  — file IDs in `DRIVE_LINKS_AUTH_BATCH1.md` beside this register.
