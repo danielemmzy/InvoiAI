@@ -213,6 +213,7 @@ export default function SettingsOrgStitch() {
       <div className="w-full bg-page-bg min-h-screen">
         <div className="p-6 max-w-7xl w-full mx-auto">
           <SettingsPageHeader
+            title="Company details"
             crumbs={["Settings", "Organization"]}
             description="Manage your legal entity profile, reporting currency, fiscal calendar, and corporate address."
           />

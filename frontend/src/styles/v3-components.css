@@ -418,3 +418,74 @@
   .v3-tabs { flex-direction: column; }
   .v3-summary-grid { grid-template-columns: 1fr; }
 }
+
+/* ── executable component reference (/dashboard/design) ───────
+   Proof-page chrome only. Every value is a canonical token: no raw hex and no
+   arbitrary spacing, because the reference page must not diverge from the
+   system it documents. */
+.v3-ref-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v3-space-2);
+  margin-bottom: var(--v3-space-8);
+}
+.v3-ref-index-link {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--v3-space-3);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-surface);
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  text-decoration: none;
+}
+.v3-ref-index-link:hover { background: var(--v3-bg-hover); color: var(--v3-fg-strong); }
+.v3-ref-section {
+  margin-bottom: var(--v3-space-10);
+  scroll-margin-top: var(--v3-space-10);
+}
+.v3-ref-demo {
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-lg);
+  background: var(--v3-bg-surface);
+  padding: var(--v3-space-6);
+}
+.v3-ref-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v3-space-3);
+  margin-top: var(--v3-space-4);
+}
+.v3-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--v3-space-4);
+  margin-top: var(--v3-space-4);
+}
+.v3-ref-token {
+  display: flex;
+  align-items: center;
+  gap: var(--v3-space-3);
+  padding: var(--v3-space-3);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-surface);
+  font-size: var(--v3-fs-small);
+}
+.v3-ref-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--v3-radius);
+  border: 1px solid var(--v3-border);
+  flex: none;
+}
+.v3-ref-note {
+  margin-top: var(--v3-space-3);
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+}

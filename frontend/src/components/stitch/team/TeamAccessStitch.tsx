@@ -596,10 +596,10 @@ export default function TeamAccessStitch() {
           {/* Header — title block left, frame actions right, vertically centred */}
           <div className="mt-2 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
-              <h1 className="text-headline-lg font-headline-lg text-on-surface tracking-tight">Team, Access &amp; Approval Groups</h1>
+              {/* Board SET-05 (Team and access) wording, verbatim. */}
+              <h1 className="text-headline-lg font-headline-lg text-on-surface tracking-tight">Team and access</h1>
               <p className="mt-1 max-w-[470px] text-body-md font-body-md text-text-secondary">
-                Manage workspace members, role-based access permissions (RBAC), multi-tier approval group
-                pools, financial signing authority limits, and out-of-office delegation.
+                Search, filter and review the records in your workspace.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">

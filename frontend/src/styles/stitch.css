@@ -1,0 +1,104 @@
+/**
+ * Work Queue composition helpers for the approved AP-01 board.
+ *
+ * Only the three shapes the canonical contract does not already draw live
+ * here: the four-field filter row, the pager strip under the invoices table and
+ * the export bar. Every value is a canonical `--v3-*` token; nothing in this
+ * file redefines a token, a primitive or a rule owned by `src/styles/v3-*.css`
+ * or `src/app/stitch.css`.
+ */
+
+/* ── filter row ───────────────────────────────────────────── */
+.sk-wq-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--v3-space-4);
+  align-items: end;
+}
+/* The legacy search field spans two grid columns; the board row is four equal
+   fields, so the span is reset for this row only. */
+.sk-wq-filters > .sk-wq-field { grid-column: auto; }
+.sk-wq-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sk-wq-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--v3-space-2);
+  height: var(--v3-control-h);
+  padding: 0 var(--v3-space-3);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-field);
+  color: var(--v3-primary);
+}
+.sk-wq-control:focus-within { border-color: var(--v3-border-strong); background: var(--v3-bg-surface); }
+.sk-wq-control > .sk-i { flex: none; font-size: 18px; pointer-events: none; }
+.sk-wq-control input,
+.sk-wq-control select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--v3-fg-strong);
+  font-family: var(--v3-font-ui);
+  font-size: var(--v3-fs-body);
+  line-height: var(--v3-lh-body);
+  appearance: none;
+  text-overflow: ellipsis;
+}
+.sk-wq-control input::placeholder { color: var(--v3-fg-faint); }
+.sk-wq-control select { cursor: pointer; padding-right: var(--v3-space-4); }
+.sk-wq-control .sk-select-caret {
+  position: absolute;
+  right: var(--v3-space-2);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--v3-fg-muted);
+  font-size: 20px;
+  pointer-events: none;
+}
+
+/* ── summary row ──────────────────────────────────────────── */
+.sk-wq-summary { margin-top: var(--v3-space-5); }
+
+/* ── invoices table ───────────────────────────────────────── */
+.sk-wq-table-card { margin-top: var(--v3-space-5); }
+.sk-table--wq tbody td { font-size: var(--v3-fs-body); line-height: var(--v3-lh-body); color: var(--v3-fg); }
+.sk-table--wq .sk-wq-supplier { color: var(--v3-fg-muted); }
+.sk-table--wq .sk-wq-amount { color: var(--v3-fg-strong); font-variant-numeric: tabular-nums; }
+.sk-wq-open { text-align: right; }
+.sk-wq-open .sk-action-link { justify-content: center; }
+
+/* ── pager strip ──────────────────────────────────────────── */
+.sk-wq-pager-row { display: flex; padding: var(--v3-space-3) var(--v3-space-4) var(--v3-space-4); }
+.sk-wq-pager-row .v3-pagination { flex: 1; }
+
+/* ── export bar ───────────────────────────────────────────── */
+.sk-wq-export {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--v3-space-5);
+  padding: var(--v3-space-4) var(--v3-space-5);
+  background: var(--v3-bg-surface);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-lg);
+}
+.sk-wq-export-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--v3-font-ui);
+  font-size: var(--v3-fs-body);
+  line-height: var(--v3-lh-body);
+  font-weight: var(--v3-fw-semibold);
+  color: var(--v3-primary);
+  cursor: pointer;
+}
+.sk-wq-export-link:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .sk-wq-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

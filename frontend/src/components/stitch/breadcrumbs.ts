@@ -41,6 +41,9 @@ const EXTRA_DESTINATIONS: Record<string, Crumb> = {
   "/dashboard/ap/payments/exceptions": { label: "Payment exceptions", href: "/dashboard/ap/payments/exceptions" },
   "/dashboard/settings/ap-rules": { label: "Approval rules", href: "/dashboard/settings/ap-rules" },
   "/dashboard/settings/organization/advanced": { label: "Advanced", href: "/dashboard/settings/organization/advanced" },
+  // Executable component reference for the canonical V3 library. Not a product
+  // destination: it is the design-system proof page every agent imports from.
+  "/dashboard/design": { label: "Component reference", href: "/dashboard/design" },
 };
 
 export function breadcrumbTrail(pathname: string, workspaceType?: string | null): Crumb[] {

@@ -78,9 +78,16 @@ export default function SettingsSubNav({ active }: { active: SettingsSection }) 
 export function SettingsPageHeader({
   crumbs,
   description,
+  title = "General Settings",
 }: {
   crumbs: string[];
   description: string;
+  /**
+   * Page title. Defaults to the legacy wording for the settings screens the
+   * approved boards have not re-titled; a board-backed screen passes its own
+   * approved title (board SET-04 is "Company details").
+   */
+  title?: string;
 }) {
   return (
     <div className="mb-6">
@@ -92,7 +99,7 @@ export function SettingsPageHeader({
           </span>
         ))}
       </nav>
-      <h1 className="text-headline-md font-headline-md text-on-surface">General Settings</h1>
+      <h1 className="text-headline-md font-headline-md text-on-surface">{title}</h1>
       <p className="text-body-md font-body-md text-text-secondary mt-1">{description}</p>
     </div>
   );
