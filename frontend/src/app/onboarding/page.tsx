@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { authApi } from "@/api/auth";
 import { onboardingApi, workspacesApi, type OnboardingData } from "@/api/workspaces";
 import { countUniqueInviteSeats } from "@/lib/invitePreview";
@@ -273,6 +273,18 @@ export default function WorkspacePage() {
     if (!VOLUMES.some(([value]) => value === answers.monthly_invoice_volume)) return "Choose your monthly supplier-bill volume.";
     if (!ACCOUNTING.some(([value]) => value === answers.accounting_software)) return "Choose your accounting software.";
     return emailProblem(answers);
+  }
+
+  /* Approved board footer link: keep the current answers and leave the wizard.
+     The draft write is the same one the step transition uses, so nothing is
+     lost and nothing is claimed to be confirmed. */
+  async function saveAndExit() {
+    if (saving || submitting) return;
+    setSaving(true);
+    try { await persistDraft(step, { ...data, invite_emails: [...data.invite_emails] }); }
+    catch { setError("We couldn't save this step. Please try again."); setSaving(false); return; }
+    setSaving(false);
+    router.push("/workspace");
   }
 
   async function next() {
@@ -663,10 +675,10 @@ export default function WorkspacePage() {
           <p className="sfa-form-lede">Complete your workspace setup.</p>
         </header>
 
-        {/* Approved board ONB-01: STEP 1 OF 7 with the progress meter. */}
+        {/* Approved board ONB-01: STEP 1 OF 7 with the progress meter. The
+            board prints the step label only — no percentage. */}
         <div className={styles.progressHead} data-anchor="entry-step">
           <span>STEP 1 OF 7</span>
-          <span>14%</span>
         </div>
         <div className={styles.progressTrack}>
           <i
@@ -748,11 +760,18 @@ export default function WorkspacePage() {
   const totalShown = TOTAL_STEPS + 1;
   const percent = Math.round((shownStep / totalShown) * 100);
 
+  /* The approved boards ONB-02 … ONB-07 put the heading and its subtitle first
+     and the STEP n OF 7 meter directly under them, above the fields. The meter
+     prints the step label only — the board shows no percentage. */
   return shell(
     <>
+      <header className="sfa-form-header">
+        <h1 className="sfa-form-heading">{TITLES[step - 1]}</h1>
+        <p className="sfa-form-lede">Complete your workspace setup.</p>
+      </header>
+
       <div className={styles.progressHead}>
         <span>STEP {shownStep} OF {totalShown}</span>
-        <span>{percent}%</span>
       </div>
       <div className={styles.progressTrack}>
         <i
@@ -766,14 +785,9 @@ export default function WorkspacePage() {
         />
       </div>
 
-      <header className="sfa-form-header">
-        <h1 className="sfa-form-heading">{TITLES[step - 1]}</h1>
-        <p className="sfa-form-lede">Complete your workspace setup.</p>
-      </header>
-
       {/* ONB-02 — Your first company */}
       {step === 1 && (
-        <div className="sfa-form">
+        <div className={`sfa-form ${styles.companyGrid}`}>
           <div className="sfa-field">
             <label htmlFor="onb-name" className="sfa-label">Legal company name</label>
             <input id="onb-name" className="sfa-input" autoFocus value={data.name} maxLength={120}
@@ -787,13 +801,15 @@ export default function WorkspacePage() {
             <label htmlFor="onb-currency" className="sfa-label">Base currency</label>
             {select(data.currency, CURRENCIES.map((c) => [c, c] as [string, string]), (currency) => update("currency", currency), "onb-currency")}
           </div>
-          <ChoiceGroup legend="Company type" name="onb-type" value={data.business_type} options={BUSINESS_TYPES}
-            onChange={(v) => update("business_type", v as OnboardingData["business_type"])} />
           <div className="sfa-field">
             <label htmlFor="onb-industry" className="sfa-label">Industry</label>
             {select(data.industry, INDUSTRIES, (v) => update("industry", v), "onb-industry")}
           </div>
-          <p className="sfa-field-hint">Your country suggests a base currency. Invoices always keep their original currency.</p>
+          <div className={styles.spanTwo}>
+            <ChoiceGroup legend="Company type" name="onb-type" value={data.business_type} options={BUSINESS_TYPES}
+              onChange={(v) => update("business_type", v as OnboardingData["business_type"])} />
+          </div>
+          <p className={`sfa-field-hint ${styles.spanTwo}`}>Your country suggests a base currency. Invoices always keep their original currency.</p>
         </div>
       )}
 
@@ -917,23 +933,33 @@ export default function WorkspacePage() {
 
       {error && <AuthBanner tone="error">{error}</AuthBanner>}
 
-      <footer className={styles.actions} style={{ marginTop: 24 }}>
-        {step > 1
-          ? <button type="button" className={styles.quiet} onClick={() => setStep((c) => c - 1)} disabled={submitting || saving}>
-              <ArrowLeft size={16} /> Back
-            </button>
-          : <span />}
+      {/* Approved boards ONB-02 … ONB-07: one full-width primary action, then
+          the two quiet links centred beneath it (Back, Save and exit). */}
+      <footer className={styles.stepActions}>
         {step < TOTAL_STEPS
-          ? <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={next} disabled={saving || submitting}>
-              {saving ? <Loader2 size={16} className={styles.spin} /> : null} Continue <ArrowRight size={16} />
+          ? <button type="button" className="sfa-submit" onClick={next} disabled={saving || submitting}>
+              {saving ? <Loader2 size={16} className={styles.spin} /> : null} Continue
             </button>
           : completionUnresolved
-            ? <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={recheckCompletion} disabled={submitting || checking} data-anchor="completion-check">
+            ? <button type="button" className="sfa-submit" onClick={recheckCompletion} disabled={submitting || checking} data-anchor="completion-check">
                 {submitting || checking ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Check again
               </button>
-            : <button type="button" className="sfa-submit" style={{ width: "auto" }} onClick={finish} disabled={submitting || saving} data-anchor="completion-create">
+            : <button type="button" className="sfa-submit" onClick={finish} disabled={submitting || saving} data-anchor="completion-create">
                 {submitting ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Create company
               </button>}
+        <div className={styles.entryLinks}>
+          <button
+            type="button"
+            className={styles.textLink}
+            onClick={() => setStep((c) => Math.max(1, c - 1))}
+            disabled={step === 1 || submitting || saving}
+          >
+            Back
+          </button>
+          <button type="button" className={styles.textLink} onClick={() => void saveAndExit()} disabled={submitting || saving}>
+            Save and exit
+          </button>
+        </div>
       </footer>
       <p className={styles.saved}>{saving ? "Saving…" : "Your progress saves automatically"}</p>
     </>,
