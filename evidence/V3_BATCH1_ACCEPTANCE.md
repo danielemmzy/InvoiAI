@@ -343,9 +343,10 @@ cell group now spreads a pasted or autofilled six-digit code across the cells
 
 ### 11.1 Combined browser cohort — honest result
 
-The 326-test cohort was first run unchanged at `9eef576`: **215 passed / 111
-failed**. Every failure was triaged; none was a regression of the approved
-surfaces:
+The cohort (326 tests at `9eef576`, now **345** after the procurement mobile
+successor's 19 focused tests) was run at `9eef576` (**215 passed / 111 failed**)
+and again at `21d0b06` (**232 passed / 113 failed**). Every failure was triaged;
+none was a regression of the approved surfaces:
 
 * **57 tests were stale shell selectors** from the pre-V3 chrome
   (`header.sk-topbar`, `.sk-mobile-bar`, `.sk-bottom-nav`, `aside.sk-rail`) and
@@ -366,6 +367,12 @@ surfaces:
   - AP-02 / AP-03 board composition: `work-queue-stitch` (5),
     `approvals-authority` (3), `url-state-races` (2), `settings-states` (2),
     `local-safety` (2), `hermes-capture` (1), `particle1-invitation` (1).
+
+The focused authentication lane (FreePi 3's four specs) runs **54 / 56** on this
+merged build; the two differences from FreePi 3's own 56 / 56 are the OTP cell
+border assertion in `b4-auth-recovery` (the merged canonical stylesheet now
+wins over `.au-otp input { border }`) and one invitation assertion in
+`particle1-invitation`.
 
 These are recorded as an open reconciliation item. Nothing was skipped, deleted
 or weakened to make the count look better, and the cohort is **not** claimed as
