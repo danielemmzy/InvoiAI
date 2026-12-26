@@ -1,5 +1,17 @@
 # FreePi 2 — continuation checkpoint
 
+**Latest — Batch 1 mobile closure (SHA `0cd0985`, build `EKDSCHcGPButvGS2lFMHr`).**
+FreePi 1's corrected canonical bundle is consumed (no shell fork). Mobile
+compositions for PR-02/03/04/07/07D/09/10 are in; PR-03/07D desktop regressions
+corrected; controls re-assert 46px; `acceptedUnits()` mixed-unit safeguard added.
+Gates: tsc 0 · lint 0 err/74 warn · `npm test` 425/425 · build 0 · 30 frames, 0
+overflow, 0 clipped · `procurement-mobile-composition.spec.ts` 19/19.
+Evidence: `visual-evidence/freepi2/batch1-procurement/BATCH1_MOBILE_CLOSURE_EVIDENCE.md`.
+Handoff: `/home/developer/invoiai-v3-handoff/contracts/freepi2-batch1-mobile-closure-20261226/HANDOFF_TO_FREEPI1.md`.
+Still open: shell h1 125 vs panel 127 (FreePi 1), `?view=receipts` breadcrumb
+(FreePi 1 nav model), stale `po-receipt-integrity.spec.ts` labels.
+
+
 **Purpose:** recover exact implementation state after a context interruption. Update before every expensive command and at the end of every pass.
 
 **Last updated:** Batch 1 correction round (FreePi 2, base `0b692f8`) — the reference manifest is corrected (all ten panels exist), the register family matches its measured panels and the mobile layer is in; see `visual-evidence/freepi2/batch1-procurement/BATCH1_CORRECTION_EVIDENCE.md` and `BATCH1_CORRECTION_HANDOFF.md`.

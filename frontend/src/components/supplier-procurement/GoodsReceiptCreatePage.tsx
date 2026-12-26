@@ -45,6 +45,10 @@ export function GoodsReceiptCreatePage({ poId }: { poId: string }) {
     <BoardPage
       title="Record goods receipt"
       subtitle="Enter receipt quantities and review the evidence."
+      mobileAction={{
+        label: "Record receipt · HOLD",
+        onClick: () => (document.getElementById("grn-board-form") as HTMLFormElement | null)?.requestSubmit(),
+      }}
       footer={
         <BoardActionBar>
           <BoardSecondaryAction onClick={() => router.push(back)}>Cancel</BoardSecondaryAction>

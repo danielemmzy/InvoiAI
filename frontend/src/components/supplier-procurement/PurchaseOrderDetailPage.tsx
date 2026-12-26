@@ -20,7 +20,6 @@ import {
 import { clearReceiptAttempt } from "@/lib/receiptAttemptStore";
 import { useReceiptAttempt } from "@/hooks/useReceiptAttempt";
 import { GoodsReceiptForm, buildReceiptLines } from "./GoodsReceiptForm";
-import { PurchaseOrderMobile } from "./PurchaseOrderMobile";
 import { PoLineItemsTable, computePoMetrics } from "./PurchaseOrderDetailViews";
 import { PurchaseOrderDetailBoard, ReceiptEvidenceBoard } from "./PurchaseOrderBoards";
 import {
@@ -331,41 +330,23 @@ function PurchaseOrderDetailInner() {
     const voided = receipt ? isReceiptVoided(receipt.status) : false;
     return (
       <div className="sp-root">
-        <div className="hidden md:block">
-          <ReceiptEvidenceBoard
-            grnNumber={receipt?.receipt_number || receipt?.id || "No receipt returned"}
-            poNumber={orderData?.po_number || "purchase order unavailable"}
-            receivedQty={receivedQty}
-            acceptedQty={acceptedQty}
-            rejectedQty={rejectedQty}
-            evidenceName={evidenceName}
-            allocatedText={receipt ? allocationLine(receipt) : "No receipt returned for this purchase order"}
-            onBack={() => go("")}
-            onVoid={() => setShowAudit(true)}
-            voidDisabled={!receipt || voided}
-            voidTitle={!receipt ? "No receipt is selected" : voided ? "This receipt is already voided" : "Voiding is handled with the receipt's auditor record"}
-            onOpenPurchaseOrder={() => go("")}
-            onOpenInvoice={() => { orderData?.id && openEvidence(receipt?.id); }}
-            invoiceDisabled={!receipt}
-            banners={<div className="space-y-4 empty:hidden mb-4">{unresolvedBanner}{successBanner}</div>}
-          />
-        </div>
-        <div className="md:hidden">
-          <div className="px-4 pt-4 space-y-3 empty:hidden">{unresolvedBanner}{successBanner}</div>
-          <PurchaseOrderMobile
-            order={orderData}
-            vendorName={vendorName}
-            receipts={receipts}
-            lines={lines}
-            canRecord={canRecord}
-            status={status.label}
-            onRecord={requestRecord}
-            onEvidence={(id) => go(`?evidence=${encodeURIComponent(id ?? "")}`)}
-            onAudit={() => setShowAudit(true)}
-            evidenceId={selectedReceipt?.id}
-            onBack={() => go("")}
-          />
-        </div>
+        <ReceiptEvidenceBoard
+          grnNumber={receipt?.receipt_number || receipt?.id || "No receipt returned"}
+          poNumber={orderData?.po_number || "purchase order unavailable"}
+          receivedQty={receivedQty}
+          acceptedQty={acceptedQty}
+          rejectedQty={rejectedQty}
+          evidenceName={evidenceName}
+          allocatedText={receipt ? allocationLine(receipt) : "No receipt returned for this purchase order"}
+          onBack={() => go("")}
+          onVoid={() => setShowAudit(true)}
+          voidDisabled={!receipt || voided}
+          voidTitle={!receipt ? "No receipt is selected" : voided ? "This receipt is already voided" : "Voiding is handled with the receipt's auditor record"}
+          onOpenPurchaseOrder={() => go("")}
+          onOpenInvoice={() => { orderData?.id && openEvidence(receipt?.id); }}
+          invoiceDisabled={!receipt}
+          banners={<div className="space-y-4 empty:hidden mb-4">{unresolvedBanner}{successBanner}</div>}
+        />
         {formOpen && !isClosed && canRecord && (
           <GoodsReceiptForm key={orderData.id} order={orderData} vendorName={vendorName} receipts={receipts} resumeAttempt={attempt} onClose={() => setFormOpen(false)} onSuccess={handleSuccess} />
         )}
@@ -376,7 +357,7 @@ function PurchaseOrderDetailInner() {
   // ── PR-07D Purchase order detail ──────────────────────────────────────────
   return (
     <div className="sp-root">
-      <div className="hidden md:block">
+      <div>
         <PurchaseOrderDetailBoard
           poNumber={orderData.po_number}
           vendorName={vendorName}
@@ -410,22 +391,6 @@ function PurchaseOrderDetailInner() {
               {exportNote && <p role="status" className="sp-body-sm text-[#3E4863]">{exportNote}</p>}
             </div>
           )}
-        />
-      </div>
-
-      <div className="md:hidden">
-        <div className="px-4 pt-4 space-y-3 empty:hidden">{unresolvedBanner}{successBanner}</div>
-        <PurchaseOrderMobile
-          order={orderData}
-          vendorName={vendorName}
-          receipts={receipts}
-          lines={lines}
-          canRecord={canRecord && !isClosed}
-          status={status.label}
-          onRecord={requestRecord}
-          attemptHeld={Boolean(attempt)}
-          onEvidence={(id) => openEvidence(id)}
-          onAudit={() => setShowAudit(true)}
         />
       </div>
 

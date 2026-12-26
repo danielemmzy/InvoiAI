@@ -251,6 +251,7 @@ test("mobile chrome is the same shell: header, drawer and bottom navigation", as
   // outside that set (Suppliers) simply leaves none marked rather than
   // inventing a sixth item.
   await expect(page.locator(".v3m-bottomnav a")).toHaveCount(4);
+  await expect(page.locator(".v3m-bottomnav .v3m-navitem")).toHaveCount(5);
   await expect(page.locator('nav[aria-label="Mobile navigation"] a[aria-current="page"]')).toHaveCount(0);
   await page.goto("/dashboard/ap");
   await expect(page.locator('nav[aria-label="Mobile navigation"] a[aria-current="page"]')).toHaveCount(1);

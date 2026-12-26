@@ -9,8 +9,8 @@ owner's readiness confirmation (see §5).
 
 | Field | Value |
 | --- | --- |
-| Source SHA | `0b692f8` + this correction round's working tree (canonical shell adopted from FreePi 1) |
-| Frontend build | `zva852kHp6ChZ5t15RcVV` |
+| Source SHA | `0cd09855d997b4788746a3fca4937dd0f8b931d9` (`feat/v3-frontend-workflows`) |
+| Frontend build | `EKDSCHcGPButvGS2lFMHr` |
 | Capture lane | `capture.mjs` (Playwright, 1440×900 / 390×844 / 320×720, DPR 1, reduced motion) |
 | Scorer | `score.py --all-viewports` (desktop vs the desktop panel, `-m390` vs the mobile panel) |
 | Scores | `scores.json` |
@@ -52,16 +52,16 @@ scores measure composition, not text identity.
 
 | Board | Approved title | Route | Approved panel | Desktop exact | Content exact | Normalised | Mobile exact |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| PR-01 | Supplier directory | `/dashboard/vendors` | p23 upper | 83.47 % | 60.98 % | 92.47 % | 37.63 % |
-| PR-02 | Create supplier | `/dashboard/vendors/new` | p23 lower | 62.51 % | 55.59 % | 90.59 % | 48.92 % |
-| PR-03 | Supplier profile | `/dashboard/vendors/ven-101` | p24 upper | 85.26 % | 58.06 % | 90.43 % | 40.89 % |
-| PR-04 | Edit supplier / status | `/dashboard/vendors/ven-101/edit` | p24 lower | 89.19 % | 63.94 % | 91.28 % | 51.87 % |
-| PR-06 | Purchase order hub | `/dashboard/purchase-orders` | p26 lower | 74.07 % | 46.40 % | 91.49 % | 30.01 % |
-| PR-07 | Create or edit purchase order | `/dashboard/purchase-orders/new` | p27 upper | 75.93 % | 55.71 % | 89.75 % | 48.55 % |
-| PR-07D | Purchase order detail | `/dashboard/purchase-orders/po-100` | p27 lower | 86.50 % | 58.41 % | 89.83 % | 26.54 % |
-| PR-08 | Goods receipt register | `/dashboard/purchase-orders?view=receipts` | p28 upper | 77.19 % | 47.51 % | 90.92 % | 31.95 % |
-| PR-09 | Record goods receipt | `/dashboard/purchase-orders/po-100/receipts/new` | p28 lower | 80.17 % | 53.34 % | 88.71 % | 23.27 % |
-| PR-10 | Receipt evidence and details | `/dashboard/purchase-orders/po-100?evidence=grn-01` | p29 upper | 86.93 % | 59.59 % | 90.09 % | 21.96 % |
+| PR-01 | Supplier directory | `/dashboard/vendors` | p23 upper | 84.69 % | 62.05 % | 92.71 % | 56.90 % |
+| PR-02 | Create supplier | `/dashboard/vendors/new` | p23 lower | 85.49 % | 56.61 % | 91.22 % | 69.31 % |
+| PR-03 | Supplier profile | `/dashboard/vendors/ven-101` | p24 upper | 87.93 % | 61.23 % | 91.31 % | 64.96 % |
+| PR-04 | Edit supplier / status | `/dashboard/vendors/ven-101/edit` | p24 lower | 89.38 % | 64.06 % | 91.30 % | 69.48 % |
+| PR-06 | Purchase order hub | `/dashboard/purchase-orders` | p26 lower | 74.89 % | 47.42 % | 91.61 % | 54.49 % |
+| PR-07 | Create or edit purchase order | `/dashboard/purchase-orders/new` | p27 upper | 84.87 % | 56.85 % | 90.21 % | 69.08 % |
+| PR-07D | Purchase order detail | `/dashboard/purchase-orders/po-100` | p27 lower | 88.49 % | 60.31 % | 90.38 % | 64.40 % |
+| PR-08 | Goods receipt register | `/dashboard/purchase-orders?view=receipts` | p28 upper | 77.72 % | 47.89 % | 90.94 % | 51.37 % |
+| PR-09 | Record goods receipt | `/dashboard/purchase-orders/po-100/receipts/new` | p28 lower | 85.08 % | 54.04 % | 89.10 % | 64.89 % |
+| PR-10 | Receipt evidence and details | `/dashboard/purchase-orders/po-100?evidence=grn-01` | p29 upper | 88.50 % | 61.55 % | 90.57 % | 71.14 % |
 
 
 Before this round the same lane measured (same panels):
@@ -114,5 +114,5 @@ duplicating any synthetic supplier, PO or receipt mutation.
 | --- | --- |
 | `npx tsc --noEmit` | 0 errors |
 | `npm run lint` | 0 errors, 70 pre-existing warnings |
-| `npm test` | **421 / 421** (credit preserved) |
-| `npm run build` | exit 0, build `hlP9mAjba0rvV0bdzId1R` |
+| `npm test` | **425 / 425** (421 preserved + 4 acceptedUnits cases) |
+| `npm run build` | exit 0, build `EKDSCHcGPButvGS2lFMHr` |

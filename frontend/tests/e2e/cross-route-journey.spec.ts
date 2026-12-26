@@ -65,7 +65,7 @@ async function mockApi(page: Page) {
 async function expectShellInvariants(page: Page, route: string, active: string | null) {
   // Exactly one shell.
   await expect(page.locator('aside[aria-label="Primary navigation"]')).toHaveCount(1);
-  await expect(page.locator("header.sk-topbar")).toHaveCount(1);
+  await expect(page.locator("header.v3-topbar")).toHaveCount(1);
   await expect(page.locator(".sk-content.dash-body")).toHaveCount(1);
   await expect(page.locator('nav[aria-label="Mobile navigation"]')).toHaveCount(1);
   // No legacy chrome anywhere.
@@ -73,8 +73,8 @@ async function expectShellInvariants(page: Page, route: string, active: string |
   await expect(page.locator(".sidebar")).toHaveCount(0);
   await expect(page.locator(".dash-topbar")).toHaveCount(0);
   // One search field, one account menu in the chrome.
-  await expect(page.locator('header.sk-topbar input[type="search"]')).toHaveCount(1);
-  await expect(page.locator('header.sk-topbar button[aria-label="Account menu"]')).toHaveCount(1);
+  await expect(page.locator('header.v3-topbar input[type="search"]')).toHaveCount(1);
+  await expect(page.locator('header.v3-topbar button[aria-label="Account menu"]')).toHaveCount(1);
 
   // One workspace identity, stated once, on this route.
   await expect(page.locator('aside[aria-label="Primary navigation"]')).toContainText("Northwind Trading Ltd");
@@ -229,8 +229,8 @@ test("the mobile journey uses the one mobile composition end to end", async ({ p
   await mockApi(page);
 
   await page.goto("/dashboard/work-queue", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".sk-mobile-bar")).toBeVisible();
-  await expect(page.locator(".sk-bottom-nav")).toBeVisible();
+  await expect(page.locator(".v3m-header")).toBeVisible();
+  await expect(page.locator(".v3m-bottomnav")).toBeVisible();
   await expect(page.locator("aside.sk-rail")).toBeHidden();
 
   const steps = [
@@ -252,10 +252,10 @@ test("the mobile journey uses the one mobile composition end to end", async ({ p
     await expect(drawer).toBeHidden();
 
     // The mobile composition stays the one shell on every destination.
-    await expect(page.locator(".sk-mobile-bar")).toBeVisible();
-    await expect(page.locator(".sk-bottom-nav")).toBeVisible();
+    await expect(page.locator(".v3m-header")).toBeVisible();
+    await expect(page.locator(".v3m-bottomnav")).toBeVisible();
     await expect(page.locator("aside.sk-rail")).toBeHidden();
-    await expect(page.locator("header.sk-topbar")).toHaveCount(1);
+    await expect(page.locator("header.v3-topbar")).toHaveCount(1);
     await expect(page.locator("aside[aria-label=\"Primary navigation\"]")).toHaveCount(1);
 
     const overflow = await page.evaluate(

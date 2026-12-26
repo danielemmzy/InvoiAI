@@ -6,7 +6,7 @@ import { useQueries } from "@tanstack/react-query";
 import type { MatchingReceipt } from "@/api/ap";
 import { apApi } from "@/api/ap";
 import type { PurchaseOrderRow } from "@/api/purchase-orders";
-import { receiptValue } from "@/lib/goodsReceipts";
+import { acceptedUnits as acceptedUnitsOf, receiptValue } from "@/lib/goodsReceipts";
 import { Icon, UNKNOWN_FIGURE, figure, titleCase } from "./ui";
 import { BoardActionBar, BoardCardGrid, BoardLinkAction, BoardPage, BoardSecondaryAction, BoardSummaryCard } from "./BoardKit";
 import { DataTable, EmptyState, ErrorState, LoadingState, StatusBadge, type Column } from "@/components/v3";
@@ -109,20 +109,10 @@ export function GoodsReceiptsRegisterView({
   const orderIdsWithReceipt = new Set(receipts.map((r) => r.poId));
   const ordersWithoutReceipt = sourceOrders.filter((po) => !orderIdsWithReceipt.has(po.id)).length;
 
-  // Accepted units from receipt lines only (never from ordered or invoiced quantities).
-  function acceptedUnitsFor(receipt: MatchingReceipt): number | null {
-    const lines = receipt.lines ?? [];
-    if (!lines.length) return null;
-    let total = 0;
-    for (const line of lines) {
-      const accepted = line.quantity_accepted !== null && line.quantity_accepted !== undefined && line.quantity_accepted !== ""
-        ? Number(line.quantity_accepted)
-        : Number(line.quantity_received) - Number(line.quantity_rejected ?? 0);
-      if (!Number.isFinite(accepted) || accepted < 0) return null;
-      total += accepted;
-    }
-    return total;
-  }
+  // Accepted units from receipt lines only (never from ordered or invoiced
+  // quantities). The shared helper also refuses a mixed-unit sum and an
+  // unreadable split, so the total is unknown (`—`) rather than a partial number.
+  const acceptedUnitsFor = acceptedUnitsOf;
   // Unknown is not zero: if any receipt's accepted quantity cannot be read the
   // register total is unknown, never a partial sum presented as the total.
   const acceptedPerReceipt = receipts.map(acceptedUnitsFor);
@@ -242,6 +232,7 @@ export function GoodsReceiptsRegisterView({
           <BoardLinkAction onClick={onViewOrders}>‹ Back to PO</BoardLinkAction>
         </BoardActionBar>
       }
+      mobileAction={{ label: "Record goods receipt · HOLD", onClick: onRecord }}
     >
       {receiptsPartial && (
         <p role="status" className="sp-inline-alert">

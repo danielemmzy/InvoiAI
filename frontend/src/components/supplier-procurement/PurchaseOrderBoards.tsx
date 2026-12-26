@@ -82,6 +82,7 @@ export function PurchaseOrderDetailBoard({
     <BoardPage
       title="Purchase order detail"
       subtitle="Review the record, related evidence and available actions."
+      mobileAction={{ label: "Record goods receipt · HOLD", onClick: onRecordReceipt }}
       footer={
         <BoardActionBar>
           <BoardLinkAction onClick={onReviewAdvance}>Review supplier advance</BoardLinkAction>
@@ -161,6 +162,7 @@ export function ReceiptEvidenceBoard({
     <BoardPage
       title="Receipt evidence and details"
       subtitle="Review the record, related evidence and available actions."
+      mobileAction={{ label: "Open linked invoice", onClick: onOpenInvoice }}
       footer={
         <BoardActionBar>
           <BoardLinkAction onClick={onBack}>Back</BoardLinkAction>
