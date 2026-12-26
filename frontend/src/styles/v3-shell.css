@@ -558,6 +558,13 @@
     color: var(--v3-fg-strong);
     border: 1px solid var(--v3-border);
   }
+  /* Held action: visible, honest, and unable to dispatch a mutation. */
+  .v3m-action-primary:disabled,
+  .v3m-action-primary[aria-disabled="true"] {
+    background: var(--v3-bg-selected);
+    color: var(--v3-fg-muted);
+    cursor: not-allowed;
+  }
   .v3m-action-primary:focus-visible,
   .v3m-action-secondary:focus-visible { outline: var(--v3-focus-ring); outline-offset: 2px; }
 

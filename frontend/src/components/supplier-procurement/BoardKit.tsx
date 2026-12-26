@@ -51,7 +51,13 @@ export function BoardPage({
    * bar. It is the shared shell component (`v3m-actionwrap`), never a family
    * copy, so the mobile chrome keeps one geometry everywhere.
    */
-  mobileAction?: { label: string; href?: string; onClick?: () => void };
+  mobileAction?: {
+    label: string;
+    href?: string;
+    onClick?: () => void;
+    disabled?: boolean;
+    title?: string;
+  };
   /**
    * The mobile action bar's second control. Omitted, it is the shell's own `More`
    * disclosure (the navigation drawer). A board that owns a second real action at
@@ -139,7 +145,7 @@ export function BoardLinkAction({
   );
 }
 
-/** Secondary board action: white bordered button. */
+/** Secondary board action: white bordered button (the approved HOLD treatment). */
 export function BoardSecondaryAction({
   children,
   onClick,
@@ -147,6 +153,7 @@ export function BoardSecondaryAction({
   title,
   note,
   type = "button",
+  form,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -155,9 +162,18 @@ export function BoardSecondaryAction({
   /** The board's HOLD mark, when the action carries one. */
   note?: string;
   type?: "button" | "submit";
+  /** Associates a submit control with its form when it lives outside the form. */
+  form?: string;
 }) {
   return (
-    <Button type={type} variant="secondary" onClick={onClick} disabled={disabled} title={title}>
+    <Button
+      type={type}
+      variant="secondary"
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      form={form}
+    >
       <span>{children}</span>
       {note ? <span className="sp-hold-note">{note}</span> : null}
     </Button>

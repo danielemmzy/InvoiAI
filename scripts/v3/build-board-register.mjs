@@ -40,11 +40,13 @@ const DERIVED_LOWER_BOX = { x: 36, y: 1020, w: 1204, h: 752 };
 
 /** Batch 1 = the foundation proof boards (shell + first screen of each family). */
 const BATCH1 = new Set([
-  "HOME-01", "WS-01", "WS-03",
-  "AP-01", "AP-02", "AP-03",
-  "PR-01", "PR-06",
-  "SRI-01", "SRI-01Q", "SRI-02R",
-  "SET-04", "SET-05A", "SET-06",
+  // FreePi 3 — the authentication family (AUTH-01 … AUTH-10)
+  "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-05",
+  "AUTH-06", "AUTH-07", "AUTH-08", "AUTH-09", "AUTH-10",
+  // FreePi 1 — the foundation screens (HOME / AP / Settings)
+  "HOME-01", "AP-01", "AP-02", "AP-03", "SET-04", "SET-05",
+  // FreePi 2 — the procurement family (PR-01 … PR-10, PR-05 is Batch 2)
+  "PR-01", "PR-02", "PR-03", "PR-04", "PR-06", "PR-07", "PR-07D", "PR-08", "PR-09", "PR-10",
 ]);
 
 /** Batch 1 foundation boards whose composition FreePi 1 owns. */
@@ -60,6 +62,7 @@ const ownerFor = (code, family) =>
 
 const batchFor = (code, family) => {
   if (BATCH1.has(code)) return "Batch 1";
+  if (code === "SET-05A") return "Batch 2";
   if (family === "ACCOUNT" || family === "ONBOARDING") return "Batch 3";
   return "Batch 2";
 };
@@ -76,7 +79,25 @@ const ROUTES = {
   "AP-06": "/dashboard/upload/batch",
   "AP-07": "/dashboard/upload/batch",
   "PR-01": "/dashboard/vendors",
+  "PR-02": "/dashboard/vendors/new",
+  "PR-03": "/dashboard/vendors/[id]",
+  "PR-04": "/dashboard/vendors/[id]/edit",
   "PR-06": "/dashboard/purchase-orders",
+  "PR-07": "/dashboard/purchase-orders/new",
+  "PR-07D": "/dashboard/purchase-orders/[id]",
+  "PR-08": "/dashboard/purchase-orders?view=receipts",
+  "PR-09": "/dashboard/purchase-orders/[id]/receipts/new",
+  "PR-10": "/dashboard/purchase-orders/[id]?evidence=<grn>",
+  "AUTH-01": "/signup",
+  "AUTH-02": "/login",
+  "AUTH-03": "/verify-email",
+  "AUTH-04": "/forgot-password",
+  "AUTH-05": "/reset-password",
+  "AUTH-06": "/mfa",
+  "AUTH-07": "/mfa",
+  "AUTH-08": "/mfa",
+  "AUTH-09": "/mfa",
+  "AUTH-10": "/access-restricted",
   "REP-02": "/dashboard/ap/aging",
   "SET-01": "/dashboard/settings",
   "SET-02": "/dashboard/settings",

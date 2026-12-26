@@ -10,7 +10,6 @@ import { GoodsReceiptForm } from "./GoodsReceiptForm";
 import {
   BoardActionBar,
   BoardPage,
-  BoardPrimaryAction,
   BoardSecondaryAction,
 } from "./BoardKit";
 import { PurchaseOrderLoadingState, PurchaseOrderNotFoundState } from "./PurchaseOrderStates";
@@ -64,9 +63,12 @@ export function GoodsReceiptCreatePage({ poId }: { poId: string }) {
           >
             Save draft
           </BoardSecondaryAction>
-          <BoardPrimaryAction note="· HOLD">
-            <button type="submit" form="grn-board-form" className="disabled:cursor-not-allowed">Record receipt</button>
-          </BoardPrimaryAction>
+          {/* The approved PR-09 board draws the receipt action in the held/quiet
+              treatment. It is one real submit control associated with the form —
+              never a button nested inside another button. */}
+          <BoardSecondaryAction type="submit" form="grn-board-form" note="· HOLD">
+            Record receipt
+          </BoardSecondaryAction>
         </BoardActionBar>
       }
     >

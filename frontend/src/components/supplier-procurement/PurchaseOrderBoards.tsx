@@ -82,7 +82,12 @@ export function PurchaseOrderDetailBoard({
     <BoardPage
       title="Purchase order detail"
       subtitle="Review the record, related evidence and available actions."
-      mobileAction={{ label: "Record goods receipt · HOLD", onClick: onRecordReceipt }}
+      mobileAction={{
+        label: "Record goods receipt · HOLD",
+        onClick: onRecordReceipt,
+        disabled: recordDisabled,
+        title: recordTitle,
+      }}
       // The desktop bar's `View receipt register` is the only route to a recorded
       // receipt's evidence and audit record. At 390px that bar is hidden, so the
       // same destination stays reachable as the shell's second control.
@@ -92,9 +97,13 @@ export function PurchaseOrderDetailBoard({
           <BoardLinkAction onClick={onReviewAdvance}>Review supplier advance</BoardLinkAction>
           <BoardLinkAction onClick={onEdit}>Edit purchase order</BoardLinkAction>
           <BoardSecondaryAction onClick={onOpenReceipts}>View receipt register</BoardSecondaryAction>
-          <BoardPrimaryAction onClick={onRecordReceipt} disabled={recordDisabled} title={recordTitle} note="· HOLD">
+          {/* The approved PR-07D board draws the fourth control in the held/quiet
+              treatment, never as a cobalt primary. It stays disabled while the
+              attempt is unresolved or the permission is missing, so a held
+              action cannot dispatch a mutation. */}
+          <BoardSecondaryAction onClick={onRecordReceipt} disabled={recordDisabled} title={recordTitle} note="· HOLD">
             Record goods receipt
-          </BoardPrimaryAction>
+          </BoardSecondaryAction>
         </BoardActionBar>
       }
     >

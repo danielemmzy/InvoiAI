@@ -189,7 +189,14 @@ export function MobileActionBar({
   primary,
   secondary,
 }: {
-  primary?: { label: string; href?: string; onClick?: () => void };
+  primary?: {
+    label: string;
+    href?: string;
+    onClick?: () => void;
+    /** A held action stays visible but cannot dispatch (approved HOLD state). */
+    disabled?: boolean;
+    title?: string;
+  };
   /** The approved second control is always the `More` disclosure. */
   secondary?: { label: string; href?: string; onClick?: () => void };
 }) {
@@ -212,7 +219,13 @@ export function MobileActionBar({
             {primary.label}
           </Link>
         ) : (
-          <button type="button" className="v3m-action-primary" onClick={primary.onClick}>
+          <button
+            type="button"
+            className="v3m-action-primary"
+            onClick={primary.onClick}
+            disabled={primary.disabled}
+            title={primary.title}
+          >
             {primary.label}
           </button>
         )}
