@@ -31,7 +31,6 @@ import toast from "react-hot-toast";
 import { settingsApi } from "@/api/settings";
 import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
-import { Icon } from "@/components/stitch/payments/payment-ui";
 import { SectionNotice } from "@/components/stitch/settings/APRulesPanels";
 import { MobileActionBar } from "@/components/stitch/MobileChrome";
 import SettingsAccessGate from "@/components/stitch/settings/SettingsAccessGate";
@@ -48,14 +47,9 @@ const FIELD_LABEL = "text-title-sm font-title-sm text-on-surface";
 const INPUT =
   "h-11 px-3.5 bg-surface-white border border-border-strong rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition-all disabled:bg-page-bg disabled:text-text-secondary disabled:cursor-not-allowed";
 const SELECT = INPUT;
-const HINT = "text-body-sm font-body-sm text-text-secondary";
 const BUTTON_PRIMARY =
   "min-h-[44px] px-5 bg-primary-container hover:bg-primary text-on-primary rounded-lg text-label-md font-label-md font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed";
 
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
 
 /** Currencies the reference offers, plus anything the workspace actually reports. */
 const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD"];
@@ -72,12 +66,14 @@ type Draft = {
   currency: string;
   country: string;
   fiscalMonth: number;
+  taxId: string;
+  locale: string;
+  timezone: string;
 };
 
 export default function SettingsOrgStitch() {
   const workspaceId = useAppStore((state) => state.activeWorkspace?.id);
   const queryClient = useQueryClient();
-  const copyTimer = useRef<number | null>(null);
 
   const query = useQuery({
     queryKey: ["organization-settings", workspaceId],
@@ -103,7 +99,6 @@ export default function SettingsOrgStitch() {
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const draft: Draft | null = useMemo(() => {
     if (!query.data) return null;
@@ -112,13 +107,12 @@ export default function SettingsOrgStitch() {
       currency: query.data.settings.default_currency ?? query.data.organization.currency ?? "USD",
       country: query.data.organization.country ?? "US",
       fiscalMonth: query.data.settings.fiscal_year_start_month ?? 1,
+      taxId: query.data.organization.tax_id ?? "",
+      locale: query.data.settings.default_language ?? "",
+      timezone: query.data.settings.timezone ?? "",
       ...edits,
     };
   }, [query.data, edits]);
-
-  useEffect(() => () => {
-    if (copyTimer.current) window.clearTimeout(copyTimer.current);
-  }, []);
 
   /* The workspace a save belongs to is captured when it starts; a response
      that returns after the workspace changed is dropped. */
@@ -138,19 +132,6 @@ export default function SettingsOrgStitch() {
   const setField = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setEdits((current) => ({ ...current, [key]: value }));
 
-  const copyId = async () => {
-    const id = query.data?.organization.id;
-    if (!id) return;
-    try {
-      await navigator.clipboard.writeText(id);
-      setCopied(true);
-      if (copyTimer.current) window.clearTimeout(copyTimer.current);
-      copyTimer.current = window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      toast.error("Your browser blocked clipboard access. Copy the workspace ID manually.");
-    }
-  };
-
   const save = async () => {
     if (!draft) return;
     const errors = validateOrganizationDraft(draft);
@@ -166,8 +147,17 @@ export default function SettingsOrgStitch() {
     const submitted = draft;
     try {
       await settingsApi.update({
-        organization: { name: submitted.name.trim(), country: submitted.country },
-        settings: { default_currency: submitted.currency, fiscal_year_start_month: submitted.fiscalMonth },
+        organization: {
+          name: submitted.name.trim(),
+          country: submitted.country,
+          tax_id: submitted.taxId.trim() || null,
+        },
+        settings: {
+          default_currency: submitted.currency,
+          fiscal_year_start_month: submitted.fiscalMonth,
+          default_language: submitted.locale.trim(),
+          timezone: submitted.timezone.trim(),
+        },
       });
       // A response that lands after the workspace changed is not this
       // workspace's answer: drop it instead of clearing or announcing the
@@ -262,186 +252,205 @@ export default function SettingsOrgStitch() {
                   </div>
                 </>
               ) : (
+                /* Approved SET-04 composition: the eight labelled fields sit
+                    directly on the canvas in two columns, in the board's own
+                    order, and the footer bar carries the three actions. No
+                    card, no section headings, no second navigation. */
                 <form
                   id="set04-form"
-                  className="bg-surface-white border border-border-subtle rounded-xl shadow-sm overflow-hidden"
                   onSubmit={(event) => {
                     event.preventDefault();
                     void save();
                   }}
                 >
-                  <div className="px-6 py-5 border-b border-border-subtle flex items-center justify-between gap-4">
-                    <div>
-                      <h2 className="text-title-md font-title-md text-on-surface">Organization Settings</h2>
-                      <p className={`mt-0.5 ${HINT}`}>
-                        Core legal and financial configuration used across all AP ledgers and tax filings.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-6 flex flex-col gap-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div className="flex flex-col gap-1">
-                        <label className={FIELD_LABEL} htmlFor="legal-entity-name">
-                          Legal Entity Name
-                        </label>
-                        <input
-                          id="legal-entity-name"
-                          type="text"
-                          className={INPUT}
-                          value={draft.name}
-                          onChange={(event) => {
-                            setField("name", event.target.value);
-                            if (nameError) setNameError(null);
-                          }}
-                          aria-invalid={Boolean(nameError)}
-                          aria-describedby={nameError ? "legal-entity-error" : "legal-entity-hint"}
-                          disabled={!canUpdate}
-                          required
-                        />
-                        {nameError ? (
-                          <span id="legal-entity-error" role="alert" className="text-body-sm font-body-sm text-error-text">
-                            {nameError}
-                          </span>
-                        ) : (
-                          <span id="legal-entity-hint" className={HINT}>
-                            Appears on remittance advices and 1099/VAT exports.
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col gap-1">
-                        <span className={FIELD_LABEL}>Workspace ID</span>
-                        <div className="relative flex items-center">
-                          <input
-                            readOnly
-                            aria-label="Workspace ID"
-                            className="w-full h-11 pl-3.5 pr-12 bg-page-bg border border-border-subtle rounded-lg text-body-md font-body-md text-text-secondary tabular-nums cursor-default focus:outline-none"
-                            value={query.data?.organization.id ?? ""}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => void copyId()}
-                            aria-label="Copy Workspace ID"
-                            className="absolute right-0 w-11 h-11 flex items-center justify-center text-text-secondary hover:text-primary-container rounded-r-lg focus:outline-none focus:ring-2 focus:ring-primary-container"
-                          >
-                            <Icon name={copied ? "check" : "content_copy"} className="text-[18px]" />
-                          </button>
-                        </div>
-                        <span
-                          id="copy-feedback"
-                          role="status"
-                          className={`text-body-sm font-body-sm ${copied ? "text-success-text" : "text-text-secondary"}`}
-                        >
-                          {copied
-                            ? "Workspace ID copied to clipboard."
-                            : "Unique identifier for ERP & API integrations."}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                    <div className="flex flex-col gap-1">
+                      <label className={FIELD_LABEL} htmlFor="legal-company-name">
+                        Legal company name
+                      </label>
+                      <input
+                        id="legal-company-name"
+                        type="text"
+                        className={INPUT}
+                        value={draft.name}
+                        onChange={(event) => {
+                          setField("name", event.target.value);
+                          if (nameError) setNameError(null);
+                        }}
+                        aria-invalid={Boolean(nameError)}
+                        aria-describedby={nameError ? "legal-entity-error" : undefined}
+                        disabled={!canUpdate}
+                        required
+                      />
+                      {nameError ? (
+                        <span id="legal-entity-error" role="alert" className="text-body-sm font-body-sm text-error-text">
+                          {nameError}
                         </span>
-                      </div>
+                      ) : null}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div className="flex flex-col gap-1">
-                        <label className={FIELD_LABEL} htmlFor="reporting-currency">
-                          Default Reporting Currency
-                        </label>
-                        <select
-                          id="reporting-currency"
-                          className={SELECT}
-                          value={draft.currency}
-                          onChange={(event) => setField("currency", event.target.value)}
-                          disabled={!canUpdate}
-                        >
-                          {currencyOptions.map((code) => (
-                            <option key={code} value={code}>
-                              {code}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className={FIELD_LABEL} htmlFor="fiscal-year-start">
-                          Fiscal Year Start
-                        </label>
-                        <select
-                          id="fiscal-year-start"
-                          className={SELECT}
-                          value={draft.fiscalMonth}
-                          onChange={(event) => setField("fiscalMonth", Number(event.target.value))}
-                          disabled={!canUpdate}
-                        >
-                          {MONTHS.map((month, index) => (
-                            <option key={month} value={index + 1}>
-                              {month}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="border-t border-border-subtle" />
-
-                    <div className="flex flex-col gap-4">
-                      <div>
-                        <h3 className="text-title-sm font-title-sm text-on-surface">Primary Business Address</h3>
-                        <p className={`mt-0.5 ${HINT}`}>
-                          Registered headquarters for tax jurisdiction and vendor correspondence.
-                        </p>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="flex flex-col gap-1">
-                          <label className={FIELD_LABEL} htmlFor="address-country">
-                            Country
-                          </label>
-                          <select
-                            id="address-country"
-                            className={SELECT}
-                            value={draft.country}
-                            onChange={(event) => setField("country", event.target.value)}
-                            disabled={!canUpdate}
-                          >
-                            {countryOptions.map((option) => (
-                              <option key={option.code} value={option.code}>
-                                {option.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-
-                      <SectionNotice tone="neutral">
-                        Street, city, state and postal code are not part of the customer organization
-                        record yet, so they are not editable here. Country is the address field the AP
-                        contract actually stores.
-                      </SectionNotice>
-                    </div>
-                  </div>
-
-                  <div className="px-6 py-4 bg-page-bg border-t border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 text-body-sm font-body-sm text-text-secondary">
-                      <Icon name={saveError ? "error" : savedAt ? "check_circle" : "info"} className="text-[16px]" />
-                      <span role="status">
-                        {saveError
-                          ? saveError
-                          : savedAt
-                            ? `Saved at ${savedAt}.`
-                            : canUpdate
-                              ? "Changes apply to every AP ledger in this workspace."
-                              : "Read-only: your role cannot change organization settings."}
+                    {/* Company type and Registration number are not fields the
+                        workspace contract stores. The board's labels stay in
+                        place and the control states the absence instead of
+                        accepting typing that could never be saved. */}
+                    <div className="flex flex-col gap-1">
+                      <label className={FIELD_LABEL} htmlFor="company-type">
+                        Company type
+                      </label>
+                      <select
+                        id="company-type"
+                        className={SELECT}
+                        value=""
+                        disabled
+                        aria-describedby="company-type-hint"
+                      >
+                        <option value="">Not recorded in this workspace</option>
+                      </select>
+                      <span id="company-type-hint" className="sr-only">
+                        The workspace contract has no company type field.
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 sm:justify-end">
-                      <Link
-                        href="/dashboard/settings/organization/advanced"
-                        className="text-body-sm font-body-sm text-text-secondary hover:text-on-surface rounded focus:outline-none focus:ring-2 focus:ring-primary-container"
+
+                    <div className="flex flex-col gap-1">
+                      <label className={FIELD_LABEL} htmlFor="address-country">
+                        Country
+                      </label>
+                      <select
+                        id="address-country"
+                        className={SELECT}
+                        value={draft.country}
+                        onChange={(event) => setField("country", event.target.value)}
+                        disabled={!canUpdate}
                       >
-                        All workspace settings
-                      </Link>
-                      <button type="submit" className={BUTTON_PRIMARY} disabled={!canUpdate || saving}>
-                        {saving ? "Saving…" : "Save Organization Settings"}
-                      </button>
+                        {countryOptions.map((option) => (
+                          <option key={option.code} value={option.code}>
+                            {option.code}
+                          </option>
+                        ))}
+                      </select>
                     </div>
+
+                    <div className="flex flex-col gap-1">
+                      <label className={FIELD_LABEL} htmlFor="reporting-currency">
+                        Base currency
+                      </label>
+                      <select
+                        id="reporting-currency"
+                        className={SELECT}
+                        value={draft.currency}
+                        onChange={(event) => setField("currency", event.target.value)}
+                        disabled={!canUpdate}
+                      >
+                        {currencyOptions.map((code) => (
+                          <option key={code} value={code}>
+                            {code}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <label className={FIELD_LABEL} htmlFor="tax-id">
+                        Tax ID
+                      </label>
+                      <input
+                        id="tax-id"
+                        type="text"
+                        className={INPUT}
+                        placeholder="Optional"
+                        value={draft.taxId}
+                        onChange={(event) => setField("taxId", event.target.value)}
+                        disabled={!canUpdate}
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <label className={FIELD_LABEL} htmlFor="registration-number">
+                        Registration number
+                      </label>
+                      <input
+                        id="registration-number"
+                        type="text"
+                        className={INPUT}
+                        placeholder="Optional"
+                        value=""
+                        disabled
+                        aria-describedby="registration-number-hint"
+                      />
+                      <span id="registration-number-hint" className="sr-only">
+                        The workspace contract has no registration number field.
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <label className={FIELD_LABEL} htmlFor="locale">
+                        Locale
+                      </label>
+                      <input
+                        id="locale"
+                        type="text"
+                        className={INPUT}
+                        placeholder="en-GB"
+                        value={draft.locale}
+                        onChange={(event) => setField("locale", event.target.value)}
+                        disabled={!canUpdate}
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <label className={FIELD_LABEL} htmlFor="time-zone">
+                        Time zone
+                      </label>
+                      <input
+                        id="time-zone"
+                        type="text"
+                        className={INPUT}
+                        placeholder="Europe/London"
+                        value={draft.timezone}
+                        onChange={(event) => setField("timezone", event.target.value)}
+                        disabled={!canUpdate}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 rounded-xl border border-border-subtle bg-surface-white px-5 py-4">
+                    <span
+                      role="status"
+                      className={
+                        saveError
+                          ? "sm:mr-auto text-body-sm font-body-sm text-error-text"
+                          : "sr-only"
+                      }
+                    >
+                      {saveError
+                        ? saveError
+                        : savedAt
+                          ? `Saved at ${savedAt}.`
+                          : canUpdate
+                            ? "Changes apply to every AP ledger in this workspace."
+                            : "Read-only: your role cannot change organization settings."}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEdits({});
+                        setSaveError(null);
+                        setNameError(null);
+                      }}
+                      className="text-body-sm font-body-sm font-medium text-primary hover:text-primary-container rounded focus:outline-none focus:ring-2 focus:ring-primary-container self-start sm:self-auto"
+                    >
+                      Cancel
+                    </button>
+                    <Link
+                      href="/dashboard/settings"
+                      className="min-h-[44px] inline-flex items-center justify-center px-4 border border-border-strong rounded-lg text-body-sm font-body-sm text-on-surface hover:bg-page-bg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-container"
+                    >
+                      Manage companies
+                    </Link>
+                    <button type="submit" className={BUTTON_PRIMARY} disabled={!canUpdate || saving}>
+                      {saving ? "Saving\u2026" : "Save company settings"}
+                    </button>
                   </div>
                 </form>
               )}

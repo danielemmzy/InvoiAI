@@ -19,12 +19,19 @@ export interface OrganizationDraft {
   country: string;
   /** Fiscal year start month, 1–12. */
   fiscalMonth: number;
+  /** Optional tax registration id on the organization record (`organization.tax_id`). */
+  taxId: string;
+  /** Default workspace locale (`settings.default_language`). */
+  locale: string;
+  /** Workspace time zone (`settings.timezone`). */
+  timezone: string;
 }
 
 export type OrganizationField = keyof OrganizationDraft;
 export type FieldErrors = Partial<Record<OrganizationField, string>>;
 
 const CURRENCY = /^[A-Z]{3}$/;
+const LOCALE = /^[A-Za-z]{2}(-[A-Za-z]{2})?$/;
 
 /** Validate the editable fields against the contract's own limits. */
 export function validateOrganizationDraft(draft: OrganizationDraft): FieldErrors {
@@ -42,6 +49,21 @@ export function validateOrganizationDraft(draft: OrganizationDraft): FieldErrors
   if (!Number.isInteger(month) || month < 1 || month > 12) {
     errors.fiscalMonth = "The fiscal year starts in a month between 1 and 12.";
   }
+
+  // Optional on the contract: empty is valid, present values must fit it.
+  const taxId = draft.taxId.trim();
+  if (taxId.length > 64) errors.taxId = "The tax ID is longer than the 64-character limit.";
+
+  const locale = draft.locale.trim();
+  if (locale && !LOCALE.test(locale)) {
+    errors.locale = "Use a locale such as en-GB.";
+  }
+
+  const timezone = draft.timezone.trim();
+  if (!timezone) errors.timezone = "Enter the workspace time zone, for example Europe/London.";
+  else if (timezone.length > 64 || /\s/.test(timezone)) {
+    errors.timezone = "Use an IANA time zone name without spaces.";
+  }
   return errors;
 }
 
@@ -51,8 +73,18 @@ export function isValidOrganizationDraft(draft: OrganizationDraft): boolean {
 
 /** The shape `GET /organization-settings` returns, as far as this form reads it. */
 export interface OrganizationSettingsPayload {
-  organization?: { name?: string | null; country?: string | null; currency?: string | null } | null;
-  settings?: { default_currency?: string | null; fiscal_year_start_month?: number | null } | null;
+  organization?: {
+    name?: string | null;
+    country?: string | null;
+    currency?: string | null;
+    tax_id?: string | null;
+  } | null;
+  settings?: {
+    default_currency?: string | null;
+    fiscal_year_start_month?: number | null;
+    default_language?: string | null;
+    timezone?: string | null;
+  } | null;
 }
 
 /** The saved values as the server reports them; `null` when the payload is unusable. */
@@ -75,6 +107,9 @@ export function readOrganizationDraft(payload: unknown): OrganizationDraft | nul
     currency,
     country,
     fiscalMonth: Number.isFinite(month) ? month : 1,
+    taxId: typeof organization.tax_id === "string" ? organization.tax_id : "",
+    locale: typeof settings?.default_language === "string" ? settings.default_language : "",
+    timezone: typeof settings?.timezone === "string" ? settings.timezone : "",
   };
 }
 
@@ -85,6 +120,9 @@ function normalise(draft: OrganizationDraft): OrganizationDraft {
     currency: draft.currency.trim().toUpperCase(),
     country: draft.country.trim().toUpperCase(),
     fiscalMonth: draft.fiscalMonth,
+    taxId: draft.taxId.trim(),
+    locale: draft.locale.trim(),
+    timezone: draft.timezone.trim(),
   };
 }
 
@@ -93,7 +131,13 @@ export function hasUnsavedOrganizationChanges(draft: OrganizationDraft, baseline
   const a = normalise(draft);
   const b = normalise(baseline);
   return (
-    a.name !== b.name || a.currency !== b.currency || a.country !== b.country || a.fiscalMonth !== b.fiscalMonth
+    a.name !== b.name ||
+    a.currency !== b.currency ||
+    a.country !== b.country ||
+    a.fiscalMonth !== b.fiscalMonth ||
+    a.taxId !== b.taxId ||
+    a.locale !== b.locale ||
+    a.timezone !== b.timezone
   );
 }
 
@@ -122,6 +166,9 @@ export function confirmOrganizationSave(submitted: OrganizationDraft, readback: 
   if (want.currency !== got.currency) mismatched.push("currency");
   if (want.country !== got.country) mismatched.push("country");
   if (want.fiscalMonth !== got.fiscalMonth) mismatched.push("fiscalMonth");
+  if (want.taxId !== got.taxId) mismatched.push("taxId");
+  if (want.locale !== got.locale) mismatched.push("locale");
+  if (want.timezone !== got.timezone) mismatched.push("timezone");
   return { confirmed: mismatched.length === 0, mismatched, unreadable: false };
 }
 

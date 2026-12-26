@@ -31,7 +31,7 @@ import {
   type SodRule,
 } from "@/api/organizationAccess";
 import { Icon } from "@/components/stitch/payments/payment-ui";
-import { V3Icon } from "@/components/v3";
+import { Pagination, V3Icon } from "@/components/v3";
 import { MobileActionBar } from "@/components/stitch/MobileChrome";
 import { ModalShell } from "@/components/stitch/payments/payment-dialogs";
 import { useAppStore } from "@/store/useAppStore";
@@ -342,6 +342,13 @@ export default function TeamAccessStitch() {
       return matchesTerm && matchesRole;
     });
   }, [members, search, roleFilter]);
+
+  /* Board SET-05 pages the record table: `‹ Previous  Page 1 of N  Next ›`. */
+  const [teamPage, setTeamPage] = useState(0);
+  const TEAM_PAGE_SIZE = 10;
+  const teamPageCount = Math.max(1, Math.ceil(filtered.length / TEAM_PAGE_SIZE));
+  const safeTeamPage = Math.min(teamPage, teamPageCount - 1);
+  const pagedMembers = filtered.slice(safeTeamPage * TEAM_PAGE_SIZE, (safeTeamPage + 1) * TEAM_PAGE_SIZE);
 
   const selected = members.find((member) => member.id === selectedId) ?? filtered[0] ?? null;
 
@@ -743,140 +750,84 @@ export default function TeamAccessStitch() {
                 ) : !filtered.length ? (
                   <div className="p-8 text-body-md font-body-md text-text-secondary">No member matches that filter.</div>
                 ) : (
+                  // Board SET-05 record table: TEAM MEMBER | ROLE | STATUS | ACCESS
+                  // plus the row pill (Open for an active member, Inspect for an
+                  // invitation that is not active yet). Approval tier, group
+                  // membership and MFA live in the detail panel this row opens.
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[880px] table-fixed text-left border-collapse">
+                    <table className="w-full min-w-[720px] table-fixed text-left border-collapse">
                       <thead>
                         <tr className="h-11 bg-page-bg border-b border-border-subtle">
-                          <th className={`px-2 ${LABEL}`}>User Name &amp; Avatar</th>
-                          <th className={`w-[158px] px-2 ${LABEL}`}>Role</th>
-                          <th className={`w-[95px] px-2 ${LABEL}`}>Approval Limit Tier</th>
-                          <th className={`w-[115px] px-2 ${LABEL}`}>Group Membership</th>
-                          <th className={`w-[91px] px-2 ${LABEL}`}>MFA Status</th>
-                          <th className={`w-[116px] px-2 ${LABEL}`}>Status</th>
-                          <th className={`w-[56px] px-2 ${LABEL} text-right`}>Actions</th>
+                          <th className={`px-4 ${LABEL}`}>Team member</th>
+                          <th className={`w-[180px] px-4 ${LABEL}`}>Role</th>
+                          <th className={`w-[150px] px-4 ${LABEL}`}>Status</th>
+                          <th className={`w-[200px] px-4 ${LABEL}`}>Access</th>
+                          <th className={`w-[120px] px-4 ${LABEL} text-right`}>
+                            <span className="sr-only">Record actions</span>
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border-subtle">
-                        {filtered.map((member) => {
-                          const memberStatus = inboxStatusOf(member);
-                          const permissions = profilePermissions(member);
-                          const profile = profiles.find((item) => item.id === member.access_role_id) ?? profiles.find((item) => item.role_key === member.role);
-                          const isSelf = Boolean(member.invite_email && member.invite_email.toLowerCase() === (currentUserEmail ?? "").toLowerCase());
+                        {pagedMembers.map((member) => {
+                          const state = inboxStatusOf(member);
+                          const profile =
+                            profiles.find((item) => item.id === member.access_role_id) ??
+                            profiles.find((item) => item.role_key === member.role);
+                          const pending = state !== "active";
+                          const access = pending
+                            ? "Pending"
+                            : member.role === "owner" || member.role === "admin"
+                              ? "All permitted"
+                              : "Assigned role";
+                          const isSelf = Boolean(
+                            member.invite_email &&
+                              member.invite_email.toLowerCase() === (currentUserEmail ?? "").toLowerCase(),
+                          );
                           return (
                             <tr
                               key={member.id}
                               onClick={() => setSelectedId(member.id)}
-                              className={`h-[79px] cursor-pointer transition-colors ${selected?.id === member.id ? "bg-surface-container-low/60" : "hover:bg-surface-container-low"}`}
+                              className={`h-[68px] cursor-pointer transition-colors ${
+                                selected?.id === member.id ? "bg-surface-container-low/60" : "hover:bg-surface-container-low"
+                              }`}
                             >
-                              <td className="px-2">
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <span className="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-[13px] font-semibold flex items-center justify-center shrink-0">
-                                    {initials(personLabel(member))}
+                              <td className="px-4">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="text-body-md font-semibold text-on-surface truncate">
+                                    {personLabel(member)}
                                   </span>
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-body-md font-medium text-on-surface truncate">{personLabel(member)}</span>
-                                      {isSelf && (
-                                        <span className="inline-flex items-center h-[18px] px-2 rounded bg-primary-fixed text-on-primary-fixed-variant text-[10px] font-semibold uppercase">You</span>
-                                      )}
-                                    </div>
-                                    <div className="text-body-sm text-text-secondary truncate">
-                                      {member.department || "No department reported"}
-                                    </div>
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="px-2">
-                                <div className="text-body-md text-on-surface">{profile?.name ?? roleLabel(member.role)}</div>
-                                <div className="text-[11px] font-semibold uppercase tracking-wide text-text-secondary truncate max-w-[150px]">
-                                  {permissions.length ? permissions.slice(0, 2).join(", ") : NOT_REPORTED}
-                                </div>
-                              </td>
-                              <td className="px-2">
-                                <div className="flex flex-col gap-0.5 text-body-sm">
-                                  {authorityFor(member.id).length ? (
-                                    authorityFor(member.id).map((authority) => (
-                                      <span key={authority.id} className="text-on-surface tabular-nums">
-                                        {authority.approval_type === "invoice" ? "Invoice" : "Payment"}:{" "}
-                                        {money(authority.limit_amount, undefined) ?? NOT_REPORTED}
-                                      </span>
-                                    ))
-                                  ) : (
-                                    <span className="text-text-secondary">{money(member.spending_limit) ? `Bill: ${money(member.spending_limit)}` : "No authority set"}</span>
+                                  {isSelf && (
+                                    <span className="inline-flex items-center h-[18px] px-2 rounded bg-primary-fixed text-on-primary-fixed-variant text-[10px] font-semibold uppercase">
+                                      You
+                                    </span>
                                   )}
                                 </div>
                               </td>
-                              <td className="px-2">
-                                {/* The customer API has no approval-group membership read; the cell
-                                    says so rather than showing a pool name the service cannot confirm. */}
+                              <td className="px-4 text-body-md text-text-secondary truncate">
+                                {profile?.name ?? roleLabel(member.role)}
+                              </td>
+                              <td className="px-4">
                                 <span
-                                  title="Approval group membership is not exposed by the customer API"
-                                  className="inline-flex max-w-[100px] px-2 py-1 rounded bg-surface-container-high text-text-secondary text-[11px] leading-4"
+                                  className={`inline-flex items-center h-6 px-3 rounded-full text-[12px] font-semibold ${
+                                    state === "active"
+                                      ? "bg-success-surface text-success-text"
+                                      : "bg-warning-surface text-warning-text"
+                                  }`}
                                 >
-                                  Not reported
+                                  {state === "active" ? "Active" : state === "pending" ? "Invited" : state}
                                 </span>
                               </td>
-                              <td className="px-2">
-                                <span
-                                  title="Per-member MFA factors are enforced at the financial action, not reported per member"
-                                  className="inline-flex max-w-[84px] px-2 py-1 rounded bg-surface-container-high text-text-secondary text-[11px] leading-4"
+                              <td className="px-4 text-body-md text-text-secondary truncate">{access}</td>
+                              <td className="px-4 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedId(member.id)}
+                                  className="inline-flex items-center gap-1 h-8 px-3 rounded-full border border-border-subtle bg-page-bg text-body-sm font-semibold text-primary hover:bg-surface-container-low transition-colors focus:outline-none focus:ring-2 focus:ring-primary-container"
+                                  aria-label={`${pending ? "Inspect" : "Open"} ${personLabel(member)}`}
                                 >
-                                  Not reported
-                                </span>
-                              </td>
-                              <td className="px-2"><StatusPill status={memberStatus} /></td>
-                              <td className="px-2">
-                                <div className="relative flex justify-end" onClick={(event) => event.stopPropagation()}>
-                                  <button
-                                    type="button"
-                                    aria-label={`Actions for ${personLabel(member)}`}
-                                    aria-expanded={menuFor === member.id}
-                                    onClick={() => setMenuFor(menuFor === member.id ? null : member.id)}
-                                    className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-text-secondary hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary-container"
-                                  >
-                                    <Icon name="more_vert" className="text-[18px]" />
-                                  </button>
-                                  {menuFor === member.id && (
-                                    <div role="menu" aria-label={`Actions for ${personLabel(member)}`} className="absolute right-0 top-9 z-20 w-44 rounded-lg bg-surface-white border border-border-subtle shadow-lg py-1 text-left">
-                                      {memberStatus === "active" ? (
-                                        <button
-                                          type="button"
-                                          role="menuitem"
-                                          onClick={() => { setMenuFor(null); void removeMember(member); }}
-                                          disabled={readOnly || !can.remove || savingMarker === `${member.id}:remove`}
-                                          className="w-full px-3 py-2 text-left text-body-sm text-on-surface hover:bg-surface-container-low disabled:opacity-50 focus:outline-none focus:bg-surface-container-low"
-                                        >
-                                          {savingMarker === `${member.id}:remove` ? "Removing…" : "Remove access"}
-                                        </button>
-                                      ) : memberStatus === "pending" || memberStatus === "expired" ? (
-                                        <>
-                                          <button
-                                            type="button"
-                                            role="menuitem"
-                                            onClick={() => { setMenuFor(null); void invitationAction(member, "resend"); }}
-                                            disabled={readOnly || !can.invite || savingMarker === `${member.id}:resend`}
-                                            className="w-full px-3 py-2 text-left text-body-sm text-on-surface hover:bg-surface-container-low disabled:opacity-50 focus:outline-none focus:bg-surface-container-low"
-                                          >
-                                            {savingMarker === `${member.id}:resend` ? "Sending…" : "Resend invitation"}
-                                          </button>
-                                          {memberStatus === "pending" && (
-                                            <button
-                                              type="button"
-                                              role="menuitem"
-                                              onClick={() => { setMenuFor(null); void invitationAction(member, "cancel"); }}
-                                              disabled={readOnly || !can.invite || savingMarker === `${member.id}:cancel`}
-                                              className="w-full px-3 py-2 text-left text-body-sm text-error-text hover:bg-error-bg disabled:opacity-50 focus:outline-none focus:bg-error-bg"
-                                            >
-                                              {savingMarker === `${member.id}:cancel` ? "Cancelling…" : "Cancel invitation"}
-                                            </button>
-                                          )}
-                                        </>
-                                      ) : (
-                                        <span className="block px-3 py-2 text-body-sm text-text-secondary">No action available</span>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
+                                  {pending ? "Inspect" : "Open"}
+                                  <span aria-hidden="true" className="text-[14px] leading-none">›</span>
+                                </button>
                               </td>
                             </tr>
                           );
@@ -887,6 +838,12 @@ export default function TeamAccessStitch() {
                 )}
                 {status.members === "ok" && members.length > 0 && (
                   <div className="px-4 py-3 border-t border-border-subtle flex items-center justify-between text-body-sm font-body-sm text-text-secondary">
+                    <Pagination
+                      page={safeTeamPage + 1}
+                      pageCount={teamPageCount}
+                      onPrevious={() => setTeamPage(Math.max(0, safeTeamPage - 1))}
+                      onNext={() => setTeamPage(Math.min(teamPageCount - 1, safeTeamPage + 1))}
+                    />
                     <span>Showing {filtered.length} of {members.length} workspace members</span>
                     {seats && (
                       <span>
@@ -899,7 +856,7 @@ export default function TeamAccessStitch() {
               </section>
 
               {/* Member detail — frame right panel */}
-              <aside className="bg-surface-white rounded-xl shadow-sm p-4 flex flex-col gap-4">
+              <aside id="set05-member-detail" className="bg-surface-white rounded-xl shadow-sm p-4 flex flex-col gap-4">
                 {selected ? (
                   <>
                     <div className="flex items-start justify-between gap-2">
@@ -1039,6 +996,47 @@ export default function TeamAccessStitch() {
                         financial action, not from this list.
                       </p>
                     </div>
+
+                    {/* Member lifecycle controls. The approved board draws the
+                        record table only; these stay in the detail panel so an
+                        invitation can still be resent, cancelled or revoked. */}
+                    <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border-subtle">
+                      {inboxStatusOf(selected) === "pending" ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => void invitationAction(selected, "resend")}
+                            disabled={readOnly || !can.invite}
+                            className="h-9 px-3 rounded-lg bg-page-bg border border-border-subtle text-body-sm font-medium text-on-surface hover:bg-surface-container-low disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-container"
+                          >
+                            Resend invitation
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void invitationAction(selected, "cancel")}
+                            disabled={readOnly || !can.invite}
+                            className="h-9 px-3 rounded-lg bg-page-bg border border-border-subtle text-body-sm font-medium text-on-surface hover:bg-surface-container-low disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary-container"
+                          >
+                            Cancel invitation
+                          </button>
+                        </>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => void removeMember(selected)}
+                        disabled={
+                          readOnly ||
+                          selected.role === "owner" ||
+                          Boolean(
+                            selected.invite_email &&
+                              selected.invite_email.toLowerCase() === (currentUserEmail ?? "").toLowerCase(),
+                          )
+                        }
+                        className="h-9 px-3 rounded-lg border border-error-text/40 text-body-sm font-medium text-error-text hover:bg-error-bg disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-container"
+                      >
+                        Remove access
+                      </button>
+                    </div>
                   </>
                 ) : (
                   <p className="text-body-md font-body-md text-text-secondary">Select a member to see their access and authority.</p>
@@ -1168,6 +1166,32 @@ export default function TeamAccessStitch() {
                 drawing an event feed. Role, authority and delegation changes are recorded server-side.
               </p>
             </section>
+          )}
+
+          {/* Board SET-05 footer bar: the delegation link and the contextual
+              action for the record in hand. */}
+          {tab === "members" && (
+            <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 rounded-xl border border-border-subtle bg-surface-white px-5 py-4">
+              <button
+                type="button"
+                onClick={() => setTab("delegations")}
+                className="text-body-sm font-body-sm font-medium text-primary hover:text-primary-container self-start sm:self-auto rounded focus:outline-none focus:ring-2 focus:ring-primary-container"
+              >
+                View approval delegation
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!selected) return;
+                  setSelectedId(selected.id);
+                  document.getElementById("set05-member-detail")?.scrollIntoView({ block: "nearest" });
+                }}
+                disabled={!selected}
+                className="min-h-[44px] inline-flex items-center justify-center px-4 border border-border-strong rounded-lg text-body-sm font-body-sm text-on-surface hover:bg-page-bg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-container"
+              >
+                Manage selected member
+              </button>
+            </div>
           )}
         </div>
       </div>

@@ -12,13 +12,28 @@ import {
   type OrganizationDraft,
 } from "./settingsForm.ts";
 
-const draft: OrganizationDraft = { name: "Northwind Ltd", currency: "GBP", country: "GB", fiscalMonth: 4 };
+const draft: OrganizationDraft = {
+  name: "Northwind Ltd",
+  currency: "GBP",
+  country: "GB",
+  fiscalMonth: 4,
+  taxId: "GB123456789",
+  locale: "en-GB",
+  timezone: "Europe/London",
+};
 
 const payload = (over: Partial<OrganizationDraft> = {}) => ({
-  organization: { name: "Northwind Ltd", country: "GB", currency: "GBP", ...over, ...(over.name ? { name: over.name } : {}) },
+  organization: {
+    name: over.name ?? "Northwind Ltd",
+    country: over.country ?? "GB",
+    currency: over.currency ?? "GBP",
+    tax_id: over.taxId ?? "GB123456789",
+  },
   settings: {
     default_currency: over.currency ?? "GBP",
     fiscal_year_start_month: over.fiscalMonth ?? 4,
+    default_language: over.locale ?? "en-GB",
+    timezone: over.timezone ?? "Europe/London",
   },
 });
 
@@ -39,8 +54,16 @@ test("validation names each invalid field against the contract limits", () => {
 });
 
 test("an empty draft is never saved and reports every missing field", () => {
-  const errors = validateOrganizationDraft({ name: "", currency: "", country: "", fiscalMonth: 1 });
-  assert.deepEqual(Object.keys(errors).sort(), ["country", "currency", "name"]);
+  const errors = validateOrganizationDraft({
+    name: "",
+    currency: "",
+    country: "",
+    fiscalMonth: 1,
+    taxId: "",
+    locale: "",
+    timezone: "",
+  });
+  assert.deepEqual(Object.keys(errors).sort(), ["country", "currency", "name", "timezone"]);
   assert.equal(errors.fiscalMonth, undefined, "month 1 is valid");
 });
 
@@ -50,7 +73,15 @@ test("the server record is read without inventing missing values", () => {
 
   // A record with no currency and no settings does not default to USD.
   const bare = readOrganizationDraft({ organization: { name: "Bare" } });
-  assert.deepEqual(bare, { name: "Bare", currency: "", country: "", fiscalMonth: 1 });
+  assert.deepEqual(bare, {
+    name: "Bare",
+    currency: "",
+    country: "",
+    fiscalMonth: 1,
+    taxId: "",
+    locale: "",
+    timezone: "",
+  });
 
   assert.equal(readOrganizationDraft(null), null);
   assert.equal(readOrganizationDraft({}), null);
@@ -63,6 +94,8 @@ test("unsaved-change tracking ignores formatting noise", () => {
   assert.equal(hasUnsavedOrganizationChanges({ ...draft, currency: "gbp" }, draft), false);
   assert.equal(hasUnsavedOrganizationChanges({ ...draft, name: "Northwind PLC" }, draft), true);
   assert.equal(hasUnsavedOrganizationChanges({ ...draft, fiscalMonth: 1 }, draft), true);
+  assert.equal(hasUnsavedOrganizationChanges({ ...draft, locale: " en-GB " }, draft), false);
+  assert.equal(hasUnsavedOrganizationChanges({ ...draft, timezone: "Europe/Paris" }, draft), true);
 });
 
 test("a save is confirmed only when the readback carries the submitted values", () => {
@@ -75,8 +108,13 @@ test("a save is confirmed only when the readback carries the submitted values", 
 
 test("a readback that differs is unconfirmed and names the fields", () => {
   const result = confirmOrganizationSave(draft, {
-    organization: { name: "Northwind Ltd", country: "GB" },
-    settings: { default_currency: "USD", fiscal_year_start_month: 4 },
+    organization: { name: "Northwind Ltd", country: "GB", tax_id: "GB123456789" },
+    settings: {
+      default_currency: "USD",
+      fiscal_year_start_month: 4,
+      default_language: "en-GB",
+      timezone: "Europe/London",
+    },
   });
   assert.equal(result.confirmed, false);
   assert.deepEqual(result.mismatched, ["currency"]);
@@ -94,8 +132,13 @@ test("a save with no readable record back is never announced as saved", () => {
 
 test("formatting differences in the readback still confirm", () => {
   const result = confirmOrganizationSave(draft, {
-    organization: { name: "Northwind Ltd ", country: "gb", currency: "gbp" },
-    settings: { default_currency: "GBP", fiscal_year_start_month: 4 },
+    organization: { name: "Northwind Ltd ", country: "gb", currency: "gbp", tax_id: " GB123456789 " },
+    settings: {
+      default_currency: "GBP",
+      fiscal_year_start_month: 4,
+      default_language: "en-GB ",
+      timezone: "Europe/London",
+    },
   });
   assert.equal(result.confirmed, true);
 });

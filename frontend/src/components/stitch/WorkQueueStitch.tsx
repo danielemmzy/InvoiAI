@@ -257,7 +257,13 @@ export default function WorkQueueStitch({
   const exceptionQuery = useAPExceptionQueue({ limit: 1 }, true);
   // Urgency is a filtered total, not a count of the rows on this page.
   const highSeverityQuery = useAPExceptionQueue({ limit: 1, severity: "high" }, tab === "exceptions");
-  const inReviewQuery = useAPExceptionQueue({ limit: 1, status: "in_review" }, tab === "exceptions");
+  const criticalSeverityQuery = useAPExceptionQueue({ limit: 1, severity: "critical" }, tab === "exceptions");
+  const missingPoQuery = useAPExceptionQueue({ limit: 1, exception_type: "missing_po" }, tab === "exceptions");
+  const missingReceiptQuery = useAPExceptionQueue(
+    { limit: 1, exception_type: "missing_receipt" },
+    tab === "exceptions",
+  );
+  const escalatedQuery = useAPExceptionQueue({ limit: 1, status: "escalated" }, tab === "exceptions");
   const exceptionCursor = exceptionCursors[exceptionCursors.length - 1] ?? undefined;
   const exceptionListQuery = useAPExceptionQueue(
     {
@@ -315,18 +321,26 @@ export default function WorkQueueStitch({
     return new Date(a.initiated_at) < new Date(oldest) ? a.initiated_at : oldest;
   }, null);
   const activeApprovalRow = approvals.find((a) => a.step_id === activeApproval) ?? shownApprovals[0] ?? null;
-  const exceptionTotal = exceptionQuery.data?.page.total ?? exceptionQuery.data?.items.length ?? 0;
-  // Board AP-02 summary row: three contract-backed counts. The board's own
-  // labels (Blocking / Needs evidence / Unresolved mutation) name illustrative
-  // categories the queue contract does not carry, so the cards state the real
-  // ones and a missing count stays unavailable, never zero.
-  const exceptionOpenValue = exceptionQuery.data ? compact(exceptionTotal) : null;
-  const exceptionHighValue = highSeverityQuery.data
-    ? compact(highSeverityQuery.data.page.total ?? highSeverityQuery.data.items.length)
-    : null;
-  const exceptionInReviewValue = inReviewQuery.data
-    ? compact(inReviewQuery.data.page.total ?? inReviewQuery.data.items.length)
-    : null;
+  // Board AP-02 summary row — the approved labels, each bound to the queue
+  // contract with the rule written beside it (never an invented figure).
+  //   Blocking            severity high or critical
+  //   Needs evidence      exception type missing_po or missing_receipt
+  //   Unresolved mutation status escalated
+  // A count whose read failed renders the unavailable marker, never zero.
+  const queueTotal = (result: { page?: { total?: number }; items?: unknown[] } | undefined) => {
+    if (!result) return null;
+    const total = result.page?.total;
+    return typeof total === "number" ? total : Array.isArray(result.items) ? result.items.length : null;
+  };
+  const sumCounts = (...counts: (number | null)[]) =>
+    counts.some((c) => c === null) ? null : counts.reduce<number>((acc, c) => acc + (c ?? 0), 0);
+  const blockingCount = sumCounts(queueTotal(highSeverityQuery.data), queueTotal(criticalSeverityQuery.data));
+  const needsEvidenceCount = sumCounts(queueTotal(missingPoQuery.data), queueTotal(missingReceiptQuery.data));
+  const unresolvedMutationCount = queueTotal(escalatedQuery.data);
+  const exceptionBlockingValue = blockingCount === null ? null : compact(blockingCount);
+  const exceptionNeedsEvidenceValue = needsEvidenceCount === null ? null : compact(needsEvidenceCount);
+  const exceptionUnresolvedValue =
+    unresolvedMutationCount === null ? null : compact(unresolvedMutationCount);
   const exceptionPageCount = Math.max(
     1,
     Math.ceil((exceptionListQuery.data?.page.total ?? exceptionRows.length) / EXCEPTIONS_PAGE_SIZE),
@@ -825,26 +839,26 @@ export default function WorkQueueStitch({
             the unavailable marker, never zero. */}
         <div className="v3-summary-grid sk-wq-summary">
           <SummaryCard
-            label="Open exceptions"
-            value={exceptionOpenValue ?? undefined}
-            unavailable={exceptionOpenValue === null}
+            label="Blocking"
+            value={exceptionBlockingValue ?? undefined}
+            unavailable={exceptionBlockingValue === null}
             tone="error"
             icon="warning"
             href="/dashboard/work-queue?view=exceptions"
           />
           <SummaryCard
-            label="High severity"
-            value={exceptionHighValue ?? undefined}
-            unavailable={exceptionHighValue === null}
+            label="Needs evidence"
+            value={exceptionNeedsEvidenceValue ?? undefined}
+            unavailable={exceptionNeedsEvidenceValue === null}
             tone="warning"
-            icon="alerts"
+            icon="document"
             href="/dashboard/work-queue?view=exceptions"
           />
           <SummaryCard
-            label="In review"
-            value={exceptionInReviewValue ?? undefined}
-            unavailable={exceptionInReviewValue === null}
-            tone="info"
+            label="Unresolved mutation"
+            value={exceptionUnresolvedValue ?? undefined}
+            unavailable={exceptionUnresolvedValue === null}
+            tone="violet"
             icon="clock"
             href="/dashboard/work-queue?view=exceptions"
           />
@@ -983,14 +997,14 @@ export default function WorkQueueStitch({
               onNext={exceptionNext}
               busy={exceptionListQuery.isFetching}
             />
-            <button
-              type="button"
-              className="sk-wq-export-link"
-              onClick={resetExceptionFilters}
-            >
-              Clear filters
-            </button>
           </div>
+        </div>
+
+        {/* Board AP-02 footer bar: the single contextual action. */}
+        <div className="sk-wq-export">
+          <button type="button" className="sk-wq-export-link" onClick={resetExceptionFilters}>
+            Clear filters
+          </button>
         </div>
         </>
       ) : null}
