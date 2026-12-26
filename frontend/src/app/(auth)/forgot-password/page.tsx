@@ -17,6 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { authApi } from "@/api/auth";
 import { getErrorMessage } from "@/api/client";
+import { Button, TextField } from "@/components/v3";
 import { AuthBoardHeading, AuthBoardLayout } from "@/components/auth/AuthBoardLayout";
 
 const schema = z.object({
@@ -79,20 +80,20 @@ export default function ForgotPasswordPage() {
               reset link shortly.
             </span>
           </p>
-          <p className="au-hint" style={{ marginTop: 14 }}>
+          <p className="v3-hint" style={{ marginTop: 14 }}>
             The link expires, so use it when it arrives. You can request another one if it doesn&apos;t.
           </p>
           <div className="au-actions">
-            <button
+            <Button
               type="button"
-              className="au-submit"
+              className="au-btn--primary"
               onClick={() => {
                 setSent(false);
                 reset({ email: "" });
               }}
             >
               Send another link
-            </button>
+            </Button>
           </div>
           <p className="au-link-row">
             <Link href="/login">Back to sign in</Link>
@@ -100,26 +101,15 @@ export default function ForgotPasswordPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="au-form-body" noValidate>
-          <div className="au-field">
-            <label htmlFor="forgot-email" className="au-label">
-              Account email
-            </label>
-            <input
-              id="forgot-email"
-              {...register("email")}
-              type="email"
-              autoComplete="email"
-              placeholder="you@company.com"
-              aria-invalid={errors.email ? true : undefined}
-              aria-describedby={errors.email ? "forgot-email-error" : undefined}
-              className="au-input"
-            />
-            {errors.email ? (
-              <p id="forgot-email-error" role="alert" className="au-error">
-                {errors.email.message}
-              </p>
-            ) : null}
-          </div>
+          <TextField
+            id="forgot-email"
+            label="Account email"
+            {...register("email")}
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            error={errors.email?.message}
+          />
 
           {formError ? (
             <p className="au-notice" data-tone="error" role="alert">
@@ -128,9 +118,9 @@ export default function ForgotPasswordPage() {
           ) : null}
 
           <div className="au-actions">
-            <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="au-submit">
+            <Button type="submit" busy={isSubmitting} className="au-btn--primary">
               {isSubmitting ? "Sending reset link…" : "Send reset link"}
-            </button>
+            </Button>
           </div>
 
           <div className="au-link-stack">

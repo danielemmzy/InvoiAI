@@ -28,6 +28,7 @@ import {
   AuthLinkButton,
   AuthStateCard,
 } from "@/components/auth/AuthStitchLayout";
+import { Button, TextField } from "@/components/v3";
 import { AuthBoardHeading, AuthBoardLayout } from "@/components/auth/AuthBoardLayout";
 import {
   OTP_LENGTH,
@@ -417,27 +418,22 @@ function VerifyEmailContent() {
           </p>
         ) : null}
 
-        <div className="au-field">
-          <label htmlFor="verify-email" className="au-label">
-            Email address
-          </label>
-          <input
-            id="verify-email"
-            type="email"
-            name="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setNotice(null);
-            }}
-            placeholder="you@company.com"
-            className="au-input"
-          />
-        </div>
+        <TextField
+          id="verify-email"
+          label="Email address"
+          type="email"
+          name="email"
+          autoComplete="email"
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setNotice(null);
+          }}
+          placeholder="you@company.com"
+        />
 
-        <div className="au-field" style={{ marginTop: 18 }}>
-          <span className="au-label" id="verify-code-label">
+        <div className="v3-field" style={{ marginTop: 18 }}>
+          <span className="v3-label" id="verify-code-label">
             Verification code
           </span>
           <div role="group" aria-labelledby="verify-code-label" aria-describedby="otp-expiry" className="au-otp" data-invalid={invalidCode ? "true" : undefined}>
@@ -458,6 +454,7 @@ function VerifyEmailContent() {
                 autoComplete={index === 0 ? "one-time-code" : "off"}
                 aria-label={`Digit ${index + 1} of 6`}
                 aria-invalid={invalidCode ? true : undefined}
+                placeholder="–"
                 disabled={busy || locked}
               />
             ))}
@@ -470,36 +467,37 @@ function VerifyEmailContent() {
         <div className="au-actions">
           {/* a28548d3 … Verification in Progress */}
           {busy ? (
-            <button type="submit" disabled aria-busy={busy} className="au-submit">
+            <Button type="submit" busy className="au-btn--primary">
               Verifying…
-            </button>
+            </Button>
           ) : locked ? (
             /* 07dc82ce … Expired Verification Code */
-            <button
+            <Button
               type="button"
               onClick={() => void handleResendCode()}
-              disabled={resendBusy || cooldownLeft > 0}
-              aria-busy={resendBusy}
-              className="au-submit"
+              busy={resendBusy}
+              disabled={cooldownLeft > 0}
+              className="au-btn--primary"
             >
               {resendBusy ? "Sending…" : cooldownLeft > 0 ? `Resend in ${formatOtpCountdown(cooldownLeft)}` : "Resend code"}
-            </button>
+            </Button>
           ) : (
-            <button type="submit" disabled={!complete || !email.trim()} aria-busy={busy} className="au-submit">
+            <Button type="submit" busy={busy} disabled={!complete || !email.trim()} className="au-btn--primary">
               Verify email
-            </button>
+            </Button>
           )}
 
           {/* 2b135151 … Resend Code in Progress */}
           {!locked ? (
-            <button
+            <Button
               type="button"
+              variant="secondary"
               onClick={() => void handleResendCode()}
               disabled={!email.trim() || cooldownLeft > 0 || busy}
-              className="au-secondary"
+              className="au-btn--secondary"
             >
               {resendBusy ? "Sending new code…" : cooldownLeft > 0 ? `Resend in ${formatOtpCountdown(cooldownLeft)}` : "Resend code"}
-            </button>
+            </Button>
           ) : null}
         </div>
 

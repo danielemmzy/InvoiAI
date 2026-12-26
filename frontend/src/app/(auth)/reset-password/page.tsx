@@ -24,6 +24,7 @@ import "@/app/stitch-features.css";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { authApi } from "@/api/auth";
 import { AuthLinkButton, AuthStateCard } from "@/components/auth/AuthStitchLayout";
+import { Button } from "@/components/v3";
 import { AuthBoardHeading, AuthBoardLayout, AuthBoardPasswordField } from "@/components/auth/AuthBoardLayout";
 import { getErrorMessage } from "@/api/client";
 import { evaluatePassword, passwordFieldErrors, resetFailureState, type PasswordFieldErrors } from "@/lib/password-reset";
@@ -303,9 +304,9 @@ export default function ResetPasswordPage() {
         />
 
         <div className="au-actions">
-          <button type="submit" disabled={busy} aria-busy={busy} className="au-submit">
+          <Button type="submit" busy={busy} className="au-btn--primary">
             {busy ? "Resetting password…" : failure === "retry" ? "Retry" : "Reset password"}
-          </button>
+          </Button>
         </div>
       </form>
 

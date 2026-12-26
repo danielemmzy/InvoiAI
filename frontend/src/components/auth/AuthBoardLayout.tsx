@@ -10,12 +10,20 @@
  * header bar carrying the wordmark and the Help link, and the form card sits
  * directly below it, form-first and above the fold.
  *
- * Geometry lives in `auth-board.css`. Auth screens never render inside the
- * authenticated dashboard shell.
+ * This file owns the authentication *composition* only. Every control, field,
+ * button and state comes from FreePi 1's canonical component contract
+ * (`@/components/v3` + `src/styles/v3-tokens.css`). Auth screens never render
+ * inside the authenticated dashboard shell, so they import the token and
+ * component stylesheets directly instead of inheriting them from StitchShell.
+ *
+ * Geometry lives in `auth-board.css`.
  */
 
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { TextField } from "@/components/v3";
+import "@/styles/v3-tokens.css";
+import "@/styles/v3-components.css";
 import "./auth-board.css";
 
 function CheckIcon() {
@@ -121,7 +129,14 @@ export function AuthBoardHeading({
   );
 }
 
-/** Password input with the approved inline Show / Hide control. */
+/**
+ * Password field with the approved inline Show / Hide control.
+ *
+ * The label, the `aria-describedby` / `aria-invalid` wiring and the error and
+ * hint rendering are the canonical `TextField`'s. The board also places an
+ * action on the label row and a Show control inside the field; both are
+ * positioned by `auth-board.css` rather than re-implemented here.
+ */
 export function AuthBoardPasswordField({
   id,
   label,
@@ -142,55 +157,41 @@ export function AuthBoardPasswordField({
   autoComplete: "current-password" | "new-password";
   placeholder?: string;
   error?: string;
+  /** A plain string is wired through the canonical hint; a node (the live
+   *  password-rule checklist) is rendered beneath the field instead. */
   hint?: ReactNode;
   labelAction?: ReactNode;
   disabled?: boolean;
   onFocus?: () => void;
 }) {
   const [visible, setVisible] = useState(false);
-  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
-    <div className="au-field">
-      <div className="au-label-row">
-        <label htmlFor={id} className="au-label">
-          {label}
-        </label>
-        {labelAction}
-      </div>
-      <div className="au-input-wrap">
-        <input
-          id={id}
-          type={visible ? "text" : "password"}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          onFocus={onFocus}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          disabled={disabled}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className="au-input"
-        />
-        <button
-          type="button"
-          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-          aria-pressed={visible}
-          onClick={() => setVisible((current) => !current)}
-          disabled={disabled}
-          className="au-input-action"
-        >
-          {visible ? "Hide" : "Show"}
-        </button>
-      </div>
-      {error ? (
-        <p className="au-error" id={`${id}-error`} role="alert">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="au-hint">
-          {hint}
-        </p>
-      ) : null}
+    <div className="au-password-field">
+      {labelAction ? <span className="au-label-action">{labelAction}</span> : null}
+      <TextField
+        id={id}
+        label={label}
+        type={visible ? "text" : "password"}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onFocus={onFocus}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        disabled={disabled}
+        error={error}
+        hint={typeof hint === "string" ? hint : undefined}
+      />
+      {typeof hint !== "string" && hint ? hint : null}
+      <button
+        type="button"
+        aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+        aria-pressed={visible}
+        onClick={() => setVisible((current) => !current)}
+        disabled={disabled}
+        className="au-input-action"
+      >
+        {visible ? "Hide" : "Show"}
+      </button>
     </div>
   );
 }

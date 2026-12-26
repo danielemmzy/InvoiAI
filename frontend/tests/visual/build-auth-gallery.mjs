@@ -1,7 +1,7 @@
 // Build the Batch 1 authentication gallery page from the captured board frames.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
-const DIR = "/home/developer/invoiai-v3-freepi3/.scratch/v3vis/captured";
+const DIR = process.env.CAPTURE_DIR || "/home/developer/invoiai-v3-freepi3/.scratch/v3vis/final";
 const CMP = "/home/developer/invoiai-v3-freepi3/.scratch/v3vis/cmp";
 const OUT = "/home/developer/invoiai-v3-freepi3/.scratch/v3vis/gallery";
 mkdirSync(OUT, { recursive: true });
@@ -29,7 +29,7 @@ const cards = BOARDS.map(([id, title, route, page]) => {
   <header>
     <h2>${id} <span>${title}</span></h2>
     <p class="meta">Route <code>${route}</code> · board ${page} · desktop 1440×900 DPR 2 · mobile 390×844 DPR 2</p>
-    <p class="score">mean abs RGB ${s.meanAbsRGB ?? "–"} · exact pixel equality ${s.exactPixelEquality ?? "–"}% </p>
+    <p class="score">desktop: mean abs RGB ${s.desktop?.meanAbsRGB ?? "–"} · exact pixel equality ${s.desktop?.exactPixelEquality ?? "–"}% · mobile (aspect-preserving): mean abs RGB ${s.mobile?.meanAbsRGB ?? "–"} · exact pixel equality ${s.mobile?.exactPixelEquality ?? "–"}%</p>
   </header>
   <div class="pair">
     <figure><img alt="${id} desktop capture" src="${b64(`${DIR}/${id}-desktop.png`)}"><figcaption>Desktop 1440×900</figcaption></figure>
@@ -58,8 +58,10 @@ const html = `<!doctype html>
 </style></head>
 <body>
 <h1>V3 Batch 1 — authentication family gallery</h1>
-<p class="intro">Ten approved boards (AUTH-01 … AUTH-10) captured from the served production build.
-Desktop 1440×900 and mobile 390×844 at DPR 2. Reference: corrected boards-v2 panels only.</p>
+<p class="intro">Ten approved boards (AUTH-01 … AUTH-10) captured from the served production build
+on the canonical V3 tokens and component primitives (FreePi 1 contract v3).
+Desktop 1440×900 and mobile 390×844 at DPR 2. Reference: corrected boards-v2 panels only,
+compared aspect-preserving (the 312×664 mobile panel is never stretched to 390×844).</p>
 ${cards}
 </body></html>`;
 

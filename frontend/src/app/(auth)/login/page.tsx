@@ -14,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
 import { getErrorMessage } from "@/api/client";
+import { Button, TextField } from "@/components/v3";
 import { AuthBoardHeading, AuthBoardLayout, AuthBoardPasswordField } from "@/components/auth/AuthBoardLayout";
 
 const schema = z.object({
@@ -68,26 +69,15 @@ export default function LoginPage() {
       ) : null}
 
       <form onSubmit={handleSubmit(onSubmit)} className="au-form-body" noValidate>
-        <div className="au-field">
-          <label htmlFor="login-email" className="au-label">
-            Email
-          </label>
-          <input
-            id="login-email"
-            {...register("email")}
-            type="email"
-            autoComplete="email"
-            placeholder="you@company.com"
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? "login-email-error" : undefined}
-            className="au-input"
-          />
-          {errors.email && (
-            <p id="login-email-error" role="alert" className="au-error">
-              {errors.email.message}
-            </p>
-          )}
-        </div>
+        <TextField
+          id="login-email"
+          label="Email"
+          {...register("email")}
+          type="email"
+          autoComplete="email"
+          placeholder="you@company.com"
+          error={errors.email?.message}
+        />
 
         <AuthBoardPasswordField
           id="login-password"
@@ -111,9 +101,9 @@ export default function LoginPage() {
         ) : null}
 
         <div className="au-actions">
-          <button type="submit" disabled={isLoggingIn} aria-busy={isLoggingIn} className="au-submit">
+          <Button type="submit" busy={isLoggingIn} className="au-btn--primary">
             {isLoggingIn ? "Signing in…" : "Sign in"}
-          </button>
+          </Button>
           <p className="au-link-row">
             New to InvoiAI? <Link href="/signup">Create an account</Link>
           </p>

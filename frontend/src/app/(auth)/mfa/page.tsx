@@ -17,6 +17,7 @@ import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { workspacesApi } from "@/api/workspaces";
 import { mfaQrImageSource } from "@/lib/mfa-qr";
+import { Button, TextField } from "@/components/v3";
 import { AuthBoardHeading, AuthBoardLayout } from "@/components/auth/AuthBoardLayout";
 
 type Enrollment = {
@@ -27,8 +28,8 @@ type Enrollment = {
   uri: string | null;
 };
 
-const primaryButton = "au-submit";
-const secondaryButton = "au-secondary";
+const primaryButton = "au-btn--primary";
+const secondaryButton = "au-btn--secondary";
 
 function MfaPageContent() {
   const router = useRouter();
@@ -252,8 +253,8 @@ function MfaPageContent() {
             </span>
           </div>
 
-          <div className="au-field" style={{ marginTop: 14 }}>
-            <span className="au-label">Recovery codes</span>
+          <div className="v3-field" style={{ marginTop: 14 }}>
+            <span className="v3-label">Recovery codes</span>
             <div className="au-codes">
               <ol className="au-code-grid">
                 {recoveryCodes.map((item) => (
@@ -265,8 +266,8 @@ function MfaPageContent() {
             </div>
           </div>
 
-          <div className="au-field" style={{ marginTop: 18 }}>
-            <span className="au-label">I saved my codes</span>
+          <div className="v3-field" style={{ marginTop: 18 }}>
+            <span className="v3-label">I saved my codes</span>
             <label className="au-check-row" htmlFor="recovery-ack">
               <input
                 id="recovery-ack"
@@ -279,7 +280,7 @@ function MfaPageContent() {
           </div>
 
           <div className="au-actions">
-            <button
+            <Button
               type="button"
               disabled={busy || !acknowledged}
               onClick={() => {
@@ -290,10 +291,10 @@ function MfaPageContent() {
               className={primaryButton}
             >
               {busy ? "Continuing…" : "Continue"}
-            </button>
-            <button type="button" onClick={downloadCodes} className={secondaryButton}>
+            </Button>
+            <Button type="button" variant="secondary" onClick={downloadCodes} className={secondaryButton}>
               Download codes
-            </button>
+            </Button>
           </div>
         </div>
       </AuthBoardLayout>
@@ -313,25 +314,22 @@ function MfaPageContent() {
             </p>
           ) : null}
 
-          <div className="au-field">
-            <label htmlFor="recovery-code" className="au-label">
-              Recovery code
-            </label>
-            <input
+          <div className="v3-field">
+            <TextField
               id="recovery-code"
+              label="Recovery code"
               type="text"
               autoComplete="one-time-code"
               placeholder="Enter one unused code"
               value={recoveryCode}
               onChange={(event) => setRecoveryCode(event.target.value)}
-              className="au-input"
             />
           </div>
 
           <div className="au-actions">
-            <button type="submit" disabled={busy || !recoveryCode.trim()} className="au-submit">
+            <Button type="submit" busy={busy} disabled={!recoveryCode.trim()} className={primaryButton}>
               {busy ? "Verifying…" : "Verify recovery code"}
-            </button>
+            </Button>
           </div>
 
           <div className="au-link-stack">
@@ -348,12 +346,16 @@ function MfaPageContent() {
             </button>
           </div>
 
-          <p className="au-hint" style={{ marginTop: 20 }}>
-            Recovery access lasts five minutes. Add a replacement authenticator, then verify it.
-          </p>
-          <button type="button" disabled={busy} onClick={() => void startEnrollment()} className={secondaryButton}>
-            Add replacement authenticator
-          </button>
+          {recoveryAccess ? (
+            <>
+              <p className="v3-hint" style={{ marginTop: 20 }}>
+                Recovery access lasts five minutes. Add a replacement authenticator, then verify it.
+              </p>
+              <Button type="button" variant="secondary" disabled={busy} onClick={() => void startEnrollment()} className={secondaryButton}>
+                Add replacement authenticator
+              </Button>
+            </>
+          ) : null}
         </form>
       </AuthBoardLayout>
     );
@@ -399,12 +401,12 @@ function MfaPageContent() {
             />
           ) : null}
 
-          <div className="au-field" style={{ marginTop: 20 }}>
-            <label htmlFor="totp-secret" className="au-label">
+          <div className="v3-field" style={{ marginTop: 20 }}>
+            <label htmlFor="totp-secret" className="v3-label">
               Setup key
             </label>
             {enrollment ? (
-              <div className="au-input-wrap">
+              <div className="au-secret-wrap">
                 <input
                   id="totp-secret"
                   type="text"
@@ -412,19 +414,19 @@ function MfaPageContent() {
                   value={revealSetup ? enrollment.secret || "" : ""}
                   placeholder="Reveal only on request"
                   autoComplete="off"
-                  className="au-input"
+                  className="v3-input"
                 />
                 <button type="button" className="au-input-action" onClick={() => setRevealSetup((current) => !current)}>
                   {revealSetup ? "Hide" : "Reveal"}
                 </button>
               </div>
             ) : (
-              <input id="totp-secret" type="text" readOnly value="" placeholder="Reveal only on request" className="au-input" />
+              <input id="totp-secret" type="text" readOnly value="" placeholder="Reveal only on request" className="v3-input" />
             )}
           </div>
 
-          <div className="au-field" style={{ marginTop: 18 }}>
-            <label htmlFor="authenticator-code" className="au-label">
+          <div className="v3-field" style={{ marginTop: 18 }}>
+            <label htmlFor="authenticator-code" className="v3-label">
               6-digit app code
             </label>
             <OtpCells
@@ -438,13 +440,13 @@ function MfaPageContent() {
 
           <div className="au-actions">
             {enrollment ? (
-              <button type="submit" disabled={busy || code.length !== 6 || !challengeId} className={primaryButton}>
+              <Button type="submit" busy={busy} disabled={code.length !== 6 || !challengeId} className={primaryButton}>
                 {busy ? "Verifying…" : "Verify and enable"}
-              </button>
+              </Button>
             ) : (
-              <button type="button" disabled={busy} onClick={() => void startEnrollment()} className={primaryButton}>
+              <Button type="button" busy={busy} onClick={() => void startEnrollment()} className={primaryButton}>
                 {busy ? "Preparing setup…" : "Start setup"}
-              </button>
+              </Button>
             )}
             <div className="au-link-stack" style={{ marginTop: 14 }}>
               <button
@@ -464,20 +466,22 @@ function MfaPageContent() {
           </div>
 
           {pendingFactors.length > 0 && !enrollment ? (
-            <div className="au-callout" style={{ marginTop: 18 }}>
-              <span className="au-callout-icon" aria-hidden="true">
-                !
-              </span>
-              <span>
+            <div className="au-callout" data-tone="warning" style={{ marginTop: 18 }}>
+              <div className="au-callout-head">
+                <span className="au-callout-icon" aria-hidden="true">
+                  <span className="sk-i sk-i-18">description</span>
+                </span>
                 <strong>Setup was started earlier</strong>
-                <span>The QR secret is no longer available. Remove the pending setup to create a new one.</span>
-              </span>
+              </div>
+              <p className="au-callout-body">
+                The QR secret is no longer available. Remove the pending setup to create a new one.
+              </p>
             </div>
           ) : null}
           {pendingFactors.map((factor) => (
-            <button key={factor.id} type="button" disabled={busy} onClick={() => void removeFactor(factor.id)} className={secondaryButton}>
+            <Button key={factor.id} type="button" variant="secondary" disabled={busy} onClick={() => void removeFactor(factor.id)} className={secondaryButton}>
               Remove pending setup
-            </button>
+            </Button>
           ))}
         </form>
       </AuthBoardLayout>
@@ -506,8 +510,8 @@ function MfaPageContent() {
           </p>
         ) : null}
 
-        <div className="au-field">
-          <label htmlFor="authenticator-code" className="au-label">
+        <div className="v3-field">
+          <label htmlFor="authenticator-code" className="v3-label">
             Authenticator code
           </label>
           <OtpCells
@@ -521,18 +525,17 @@ function MfaPageContent() {
 
         {/* The board draws the device-trust field and states the contract limit
             itself: it is not offered unless a policy supports it. */}
-        <div className="au-field" style={{ marginTop: 18 }}>
-          <label htmlFor="trust-device" className="au-label">
+        <div className="v3-field" style={{ marginTop: 18 }}>
+          <label htmlFor="trust-device" className="v3-label">
             Trust device
           </label>
           <input
             id="trust-device"
             type="text"
             readOnly
-            value=""
-            placeholder="If supported by policy"
+            value="If supported by policy"
             aria-describedby="trust-device-note"
-            className="au-input"
+            className="v3-input au-trust"
             disabled
           />
           <span id="trust-device-note" className="au-sr">
@@ -541,9 +544,9 @@ function MfaPageContent() {
         </div>
 
         <div className="au-actions">
-          <button type="submit" disabled={busy || (challengeId ? code.length !== 6 : false)} className="au-submit">
+          <Button type="submit" busy={busy} disabled={challengeId ? code.length !== 6 : false} className={primaryButton}>
             {busy ? "Verifying…" : "Verify"}
-          </button>
+          </Button>
         </div>
 
         <div className="au-link-stack">
@@ -564,23 +567,23 @@ function MfaPageContent() {
         </div>
 
         {recoveryAccess ? (
-          <p className="au-hint" role="status" style={{ marginTop: 20 }}>
+          <p className="v3-hint" role="status" style={{ marginTop: 20 }}>
             Recovery access is active for five minutes. Add a replacement authenticator, then verify it.
           </p>
         ) : null}
         {stepUpFresh && verifiedFactors.length > 0 ? (
           <div style={{ marginTop: 22 }}>
-            <button type="button" disabled={busy} onClick={() => void regenerateCodes()} className={secondaryButton}>
+            <Button type="button" variant="secondary" disabled={busy} onClick={() => void regenerateCodes()} className={secondaryButton}>
               Replace recovery codes
-            </button>
+            </Button>
           </div>
         ) : null}
         {pendingFactors.length > 0 ? (
           <div style={{ marginTop: 14 }}>
             {pendingFactors.map((factor) => (
-              <button key={factor.id} type="button" disabled={busy} onClick={() => void removeFactor(factor.id)} className={secondaryButton}>
+              <Button key={factor.id} type="button" variant="secondary" disabled={busy} onClick={() => void removeFactor(factor.id)} className={secondaryButton}>
                 Remove pending setup
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}
@@ -617,6 +620,7 @@ function OtpCells({
           maxLength={1}
           autoComplete={index === 0 ? "one-time-code" : "off"}
           aria-label={`Digit ${index + 1} of 6`}
+          placeholder="–"
           disabled={disabled}
           onChange={(event) => {
             const next = digits.slice();

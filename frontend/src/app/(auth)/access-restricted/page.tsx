@@ -5,7 +5,7 @@
 // Review p. 6, corrected boards-v2 panel 2). No form fields: two factual
 // callouts and the two actions the board draws.
 
-import Link from "next/link";
+import { ButtonLink } from "@/components/v3";
 import { AuthBoardLayout } from "@/components/auth/AuthBoardLayout";
 
 export default function AccessRestrictedPage() {
@@ -18,32 +18,32 @@ export default function AccessRestrictedPage() {
 
       <div className="au-form-body">
         <div className="au-callout" data-tone="warning">
-          <span className="au-callout-icon" aria-hidden="true">
-            !
-          </span>
-          <span>
+          <div className="au-callout-head">
+            <span className="au-callout-icon" aria-hidden="true">
+              <span className="sk-i sk-i-18">description</span>
+            </span>
             <strong>Session expired</strong>
-            <span>Sign in again to continue where you left off</span>
-          </span>
+          </div>
+          <p className="au-callout-body">Sign in again to continue where you left off</p>
         </div>
 
         <div className="au-callout" data-tone="danger">
-          <span className="au-callout-icon" aria-hidden="true">
-            !
-          </span>
-          <span>
+          <div className="au-callout-head">
+            <span className="au-callout-icon" aria-hidden="true">
+              <span className="sk-i sk-i-18">lock</span>
+            </span>
             <strong>Restricted access</strong>
-            <span>Ask company administrator; no privileged data</span>
-          </span>
+          </div>
+          <p className="au-callout-body">Ask company administrator; no privileged data</p>
         </div>
 
         <div className="au-actions">
-          <Link href="/login" className="au-submit" style={{ textDecoration: "none" }}>
+          <ButtonLink href="/login" className="au-btn--primary">
             Sign in again
-          </Link>
-          <Link href="/login" className="au-secondary" style={{ textDecoration: "none" }}>
+          </ButtonLink>
+          <ButtonLink href="/login" variant="secondary" className="au-btn--secondary">
             Switch company
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     </AuthBoardLayout>

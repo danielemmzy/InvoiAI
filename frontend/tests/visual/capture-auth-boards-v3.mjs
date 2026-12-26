@@ -57,13 +57,16 @@ for (const board of BOARDS) {
       await page.addInitScript((seed) => localStorage.setItem("invoiai-store", JSON.stringify(seed)), STORE);
     }
     const verified = board.state === "challenge" || board.state === "recover" || board.state === "codes";
+    // AUTH-08 draws the challenge with no fresh step-up, so the board carries
+    // no recovery-code replacement affordance.
+    const stepUpFresh = board.state === "codes";
     await page.route("**/api/bff/**", (r) => {
       const path = new URL(r.request().url()).pathname;
       const json = (b) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(b) });
       if (path.endsWith("/workspaces")) return json([]);
       if (path.endsWith("/auth/mfa/factors")) {
         return json(verified
-          ? { factors: [{ id: "factor-1", type: "totp", friendly_name: "Authenticator", status: "verified" }], step_up_fresh: true }
+          ? { factors: [{ id: "factor-1", type: "totp", friendly_name: "Authenticator", status: "verified" }], step_up_fresh: stepUpFresh }
           : { factors: [], step_up_fresh: false });
       }
       if (path.endsWith("/auth/mfa/challenge")) return json({ challenge_id: "challenge-fixture" });
@@ -77,6 +80,12 @@ for (const board of BOARDS) {
     await page.goto(`${BASE}${board.route}`, { waitUntil: "networkidle" });
     await page.waitForTimeout(900);
 
+    if (board.state === "enroll") {
+      // AUTH-06 is the post-issue state: the setup key and the six-digit code
+      // field appear once the enrolment has been issued.
+      await page.getByRole("button", { name: /Start setup/i }).click();
+      await page.waitForTimeout(600);
+    }
     if (board.state === "codes") {
       await page.getByRole("button", { name: /Replace recovery codes/i }).click();
       await page.waitForTimeout(600);

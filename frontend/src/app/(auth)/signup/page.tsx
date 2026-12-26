@@ -11,6 +11,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/hooks/useAuth";
+import { Button, TextField } from "@/components/v3";
 import { AuthBoardHeading, AuthBoardLayout, AuthBoardPasswordField } from "@/components/auth/AuthBoardLayout";
 
 const E164 = /^\+[1-9]\d{7,14}$/;
@@ -57,54 +58,35 @@ export default function SignupPage() {
         })}
       >
         <div className="au-name-grid">
-          <div className="au-field">
-            <label htmlFor="signup-first-name" className="au-label">First name</label>
-            <input
-              id="signup-first-name"
-              {...register("firstName")}
-              type="text"
-              autoComplete="given-name"
-              placeholder="First name"
-              aria-invalid={errors.firstName ? true : undefined}
-              aria-describedby={errors.firstName ? "signup-first-name-error" : undefined}
-              className="au-input"
-            />
-            {errors.firstName && (
-              <p id="signup-first-name-error" role="alert" className="au-error">{errors.firstName.message}</p>
-            )}
-          </div>
-          <div className="au-field">
-            <label htmlFor="signup-last-name" className="au-label">Last name</label>
-            <input
-              id="signup-last-name"
-              {...register("lastName")}
-              type="text"
-              autoComplete="family-name"
-              placeholder="Last name"
-              aria-invalid={errors.lastName ? true : undefined}
-              aria-describedby={errors.lastName ? "signup-last-name-error" : undefined}
-              className="au-input"
-            />
-            {errors.lastName && (
-              <p id="signup-last-name-error" role="alert" className="au-error">{errors.lastName.message}</p>
-            )}
-          </div>
+          <TextField
+            id="signup-first-name"
+            label="First name"
+            {...register("firstName")}
+            type="text"
+            autoComplete="given-name"
+            placeholder="First name"
+            error={errors.firstName?.message}
+          />
+          <TextField
+            id="signup-last-name"
+            label="Last name"
+            {...register("lastName")}
+            type="text"
+            autoComplete="family-name"
+            placeholder="Last name"
+            error={errors.lastName?.message}
+          />
         </div>
 
-        <div className="au-field" style={{ marginTop: 14 }}>
-          <label htmlFor="signup-email" className="au-label">Work email</label>
-          <input
-            id="signup-email"
-            {...register("email")}
-            type="email"
-            autoComplete="email"
-            placeholder="you@company.com"
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? "signup-email-error" : undefined}
-            className="au-input"
-          />
-          {errors.email && <p id="signup-email-error" role="alert" className="au-error">{errors.email.message}</p>}
-        </div>
+        <TextField
+          id="signup-email"
+          label="Work email"
+          {...register("email")}
+          type="email"
+          autoComplete="email"
+          placeholder="you@company.com"
+          error={errors.email?.message}
+        />
 
         <AuthBoardPasswordField
           id="signup-password"
@@ -116,8 +98,8 @@ export default function SignupPage() {
           error={errors.password?.message}
         />
 
-        <div className="au-field" style={{ marginTop: 14 }}>
-          <label htmlFor="signup-mobile" className="au-label">
+        <div className="v3-field" style={{ marginTop: 14 }}>
+          <label htmlFor="signup-mobile" className="v3-label">
             Mobile <span className="au-label-note">(optional)</span>
           </label>
           <input
@@ -129,15 +111,15 @@ export default function SignupPage() {
             placeholder="+44 7700 900123"
             aria-invalid={errors.mobile ? true : undefined}
             aria-describedby={errors.mobile ? "signup-mobile-error" : undefined}
-            className="au-input"
+            className="v3-input"
           />
           {errors.mobile ? (
-            <p id="signup-mobile-error" role="alert" className="au-error">{errors.mobile.message}</p>
+            <p id="signup-mobile-error" role="alert" className="v3-validation">{errors.mobile.message}</p>
           ) : null}
         </div>
 
-        <div className="au-field" style={{ marginTop: 14 }}>
-          <span className="au-label" id="signup-terms-label">Terms agreement</span>
+        <div className="v3-field" style={{ marginTop: 14 }}>
+          <span className="v3-label" id="signup-terms-label">Terms agreement</span>
           <label className="au-check-row" htmlFor="signup-terms">
             <input
               id="signup-terms"
@@ -152,14 +134,14 @@ export default function SignupPage() {
             <span>I agree to the terms</span>
           </label>
           {termsError && (
-            <p id="signup-terms-error" role="alert" className="au-error">{termsError}</p>
+            <p id="signup-terms-error" role="alert" className="v3-validation">{termsError}</p>
           )}
         </div>
 
         <div className="au-actions">
-          <button type="submit" disabled={isSigningUp} aria-busy={isSigningUp} className="au-submit">
+          <Button type="submit" busy={isSigningUp} className="au-btn--primary">
             {isSigningUp ? "Creating account…" : "Create account"}
-          </button>
+          </Button>
           <p className="au-link-row">
             Already have an account? <Link href="/login">Sign in</Link>
           </p>
