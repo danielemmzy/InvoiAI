@@ -1,9 +1,9 @@
 # V3 Batch 1 — canonical shell, component library and foundation boards
 
 **Owner:** FreePi 1. **Date:** 26 December 2026.
-**Source SHA:** `63877ee27603363ab27e617b2f5b649739c6e933` (branch `rehearsal/v3-3-final`,
+**Source SHA:** `503730a33a9a637b8e4713d8b4374039e19b90f2` (branch `rehearsal/v3-3-final`,
 base `451dc4e`).
-**Build:** `d0EfAxD9Tfk4fDYnjUxua` (production, served at `http://localhost:3141`,
+**Build:** `liJ7QgYTOmN6ilxxYdqME` (production, served at `http://localhost:3141`,
 backend `127.0.0.1:8897`, synthetic tenant A).
 **Evidence root (private):** `/home/developer/invoiai-v3-handoff/exports/batch1-freepi1-evidence/`.
 
@@ -87,7 +87,7 @@ and the URL back. Every row measured `rail right = 248`, `header bottom = 68`,
 
 | Family | Board | Route | Heading read back | Rail | Header | Overflow |
 | --- | --- | --- | --- | --- | --- | --- |
-| Overview | HOME-01 | `/dashboard` | Workspace overview | 248 | 68 | 0 |
+| Overview | HOME-01 | `/dashboard` | Finance overview | 248 | 68 | 0 |
 | AP | AP-01 | `/dashboard/work-queue` | Work Queue · Invoices | 248 | 68 | 0 |
 | AP | AP-03 | `/dashboard/approvals` | Approvals | 248 | 68 | 0 |
 | Procurement | PR-01 | `/dashboard/vendors` | Suppliers Directory | 248 | 68 | 0 |
@@ -114,7 +114,7 @@ content pixels only. *rgb* = 1 − mean|ΔRGB|/255 over content pixels.
 
 | Board | Route | exact | content exact | rgb |
 | --- | --- | --- | --- | --- |
-| HOME-01 | `/dashboard` | 0.3821 | 0.3755 | 0.7130 |
+| HOME-01 | `/dashboard` | 0.3794 | 0.3766 | 0.7100 |
 | AP-01 | `/dashboard/work-queue` | 0.3307 | 0.3712 | 0.8989 |
 | AP-03 | `/dashboard/approvals` | 0.4036 | 0.4589 | 0.9121 |
 | PR-01 | `/dashboard/vendors` | 0.2903 | 0.4200 | 0.8799 |
@@ -168,8 +168,8 @@ invite flow lives in the modal the screen already owns.
 | PR-06 | heading; hub composition | FreePi 2 |
 | SRI-01 | heading; overview composition | FreePi 2 |
 | SRI-01Q | heading; case list composition | FreePi 2 |
-| HOME-01 | heading `Workspace overview` vs board `Finance overview`; overview composition | FreePi 1 / FreePi 2 |
-| AP-03 | approvals list composition | FreePi 2 |
+| HOME-01 | heading now reads `Finance overview`; the dark hero band + six cards + two charts composition is still open | FreePi 1 |
+| AP-03 | heading `Approvals` vs board `Work Queue · Approvals`; approvals list composition | FreePi 2 |
 | SET-04 | settings form composition under the (now correct) heading | FreePi 1 |
 | SET-05 | 2-field / 4-column team table under the (now correct) heading | FreePi 1 |
 | WS-01 / WS-03 | workspace switch / manage screens are not yet these routes | FreePi 2 |
@@ -188,7 +188,7 @@ Register counts after merging this evidence:
 | `npx tsc --noEmit` | 0 errors |
 | `npm run lint` | 0 errors, 47 pre-existing warnings |
 | `node --test` (workQueueNavigation · screenIntegration · v3Navigation · v3Overview) | 43 / 43 |
-| `npm run build` | 0 (BUILD_ID `d0EfAxD9Tfk4fDYnjUxua`) |
+| `npm run build` | 0 (BUILD_ID `liJ7QgYTOmN6ilxxYdqME`) |
 | Capture at 1440 / 390 / 320 | 18 screenshots, 0 overflow, 0 page errors |
 
 Not re-run in this pass: the full browser cohort. One build window was used;
@@ -222,16 +222,16 @@ Folder `InvoiAI-V3-Batch1-gallery-freePi1-2026-12-26` on the connected private
 | Pixel-difference folder | https://drive.google.com/drive/folders/1IiZE5Y-FkZ18MYK7MzEcSR5yI1dz0IF2 |
 | Link index (all 18 screens) | https://drive.google.com/file/d/1FvQHH107qAqVP3rzd61wHXj9ogDy2m96/view |
 
-Every file in the folder carries the source SHA `63877ee…`, build
-`d0EfAxD9Tfk4fDYnjUxua`, board IDs, routes, states and viewport information in
+Every file in the folder carries the source SHA `503730a…`, build
+`liJ7QgYTOmN6ilxxYdqME`, board IDs, routes, states and viewport information in
 `manifest.json` and in the gallery page itself.
 
 ---
 
 ## 10. Batch 1 candidate freeze
 
-**Candidate SHA:** `63877ee27603363ab27e617b2f5b649739c6e933` (branch
-`rehearsal/v3-3-final`). **Build:** `d0EfAxD9Tfk4fDYnjUxua`.
+**Candidate SHA:** `503730a33a9a637b8e4713d8b4374039e19b90f2` (branch
+`rehearsal/v3-3-final`). **Build:** `liJ7QgYTOmN6ilxxYdqME`.
 
 Other agents' successors reviewed at freeze time:
 
