@@ -42,8 +42,11 @@ const prManifest = JSON.parse(fs.readFileSync(path.join(PR_DIR, "manifest.json")
 const fp1 = JSON.parse(fs.readFileSync(path.join(FP1_DIR, "batch1-capture-report.json"), "utf8"));
 const authManifest = JSON.parse(fs.readFileSync(path.join(AUTH_DIR, "manifest.json"), "utf8"));
 
-const SOURCE_SHA = execFileSync("git", ["rev-parse", "HEAD"], { cwd: REPO, encoding: "utf8" }).trim();
+// The source the served build was made from — every lane records it.
+const SOURCE_SHA = prManifest.provenance?.sourceSha ?? execFileSync("git", ["rev-parse", "HEAD"], { cwd: REPO, encoding: "utf8" }).trim();
 const BUILD_ID = fs.readFileSync(path.join(REPO, "frontend/.next/BUILD_ID"), "utf8").trim();
+const laneSha = [prManifest.provenance?.sourceSha, fp1.sourceSha, authManifest.sha].filter(Boolean);
+if (new Set(laneSha).size > 1) console.warn("WARNING: lanes disagree on source sha", laneSha);
 
 /** boardId → record */
 const boards = new Map();

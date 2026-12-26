@@ -1,9 +1,9 @@
 # V3 Batch 1 — final combined integration and acceptance evidence
 
 **Owner:** FreePi 1 (combined integration). **Date:** 26 December 2026.
-**Integrated candidate:** `530235cea3be4be7d658fdb2db379ec7db5977f4`
+**Integrated candidate:** `39bfa183750f53c8e0689d746c4d99e28460b592` (the frame capture ran at `f2bc787`, which differs from it only by one e2e spec)
 (branch `rehearsal/v3-3-final`).
-**Production build:** `ztupZSL9cHZRIIlpf35eH`.
+**Production build:** `w7hGqZTdLLaV3YkjQr7U1`.
 
 ## 1. What was integrated
 
@@ -61,7 +61,7 @@ authoritative readback, workspace-scoped attempt identity and safe retries.
 | `npx tsc --noEmit` | 0 errors |
 | `npm run lint` | 0 errors, 69 warnings |
 | `npm test` | 598 / 598 |
-| `npm run build` | exit 0 → `ztupZSL9cHZRIIlpf35eH` |
+| `npm run build` | exit 0 → `w7hGqZTdLLaV3YkjQr7U1` |
 | `po-receipt-integrity.spec.ts` | 9 / 9 |
 | `shell-consistency.spec.ts` | 19 / 19 |
 | `procurement-mobile-composition.spec.ts` | see §6 (reconciliation note) |
