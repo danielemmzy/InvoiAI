@@ -82,7 +82,7 @@ test("an unreadable reconciliation answer is a failure state, never an empty inb
 
   // The shell is still there, so the customer can leave without a reload.
   await expect(page.locator('aside[aria-label="Primary navigation"]')).toHaveCount(1);
-  await expect(page.locator("header.sk-topbar")).toHaveCount(1);
+  await expect(page.locator("header.v3-topbar")).toHaveCount(1);
 });
 
 test("a document answer without a document is reported as unreadable", async ({ page }) => {
@@ -136,7 +136,7 @@ test("an unexpected render error keeps the shell and offers recovery", async ({ 
 
   // The single canonical shell is still mounted around the recovery surface.
   await expect(page.locator('aside[aria-label="Primary navigation"]')).toHaveCount(1);
-  await expect(page.locator("header.sk-topbar")).toHaveCount(1);
+  await expect(page.locator("header.v3-topbar")).toHaveCount(1);
   await expect(page.locator('nav[aria-label="Mobile navigation"]')).toHaveCount(1);
   await expect(page.locator(".dash-layout")).toHaveCount(0);
 

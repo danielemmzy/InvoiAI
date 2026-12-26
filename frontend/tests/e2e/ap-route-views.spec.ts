@@ -99,7 +99,7 @@ test.describe("Accounts Payable route views", () => {
     await seed(page);
     await page.goto("/dashboard/ap");
     await expect(page).toHaveURL(/\/dashboard\/ap$/);
-    await expect(page.locator("aside.sk-rail")).toContainText("InvoiAI");
+    await expect(page.locator("aside.v3-rail")).toContainText("InvoiAI");
     // The register is what Invoices has always opened: its filter row is present.
     await expect(page.getByLabel(/search/i).first()).toBeVisible();
   });
