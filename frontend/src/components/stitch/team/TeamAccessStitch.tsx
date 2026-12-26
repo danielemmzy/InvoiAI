@@ -18,7 +18,6 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
 import toast from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
 import { getErrorMessage } from "@/api/client";
@@ -32,6 +31,8 @@ import {
   type SodRule,
 } from "@/api/organizationAccess";
 import { Icon } from "@/components/stitch/payments/payment-ui";
+import { V3Icon } from "@/components/v3";
+import { MobileActionBar } from "@/components/stitch/MobileChrome";
 import { ModalShell } from "@/components/stitch/payments/payment-dialogs";
 import { useAppStore } from "@/store/useAppStore";
 import { invitationCreatedMessage } from "@/lib/teamAccess";
@@ -567,32 +568,10 @@ export default function TeamAccessStitch() {
 
   return (
     <div className="sf-frame">
+      {/* Approved SET-05 mobile contextual action bar: Invite teammate + More. */}
+      <MobileActionBar primary={{ label: "Invite teammate", onClick: () => setInviteOpen(true) }} />
       <div className="w-full bg-page-bg min-h-screen flex flex-col">
         <div className="px-6 pb-6 pt-0 w-full flex flex-col flex-1">
-          {/* Breadcrumb row, then the compliance meta row — matches the approved frame's stack */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 h-[18px] text-body-sm font-body-sm text-text-secondary">
-            <span>Administration</span>
-            <Icon name="chevron_right" className="text-[16px]" />
-            <Link href="/dashboard/settings" className="hover:text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container rounded">Settings</Link>
-            <Icon name="chevron_right" className="text-[16px]" />
-            <span className="text-title-sm font-title-sm text-primary-container">Team, Access &amp; Approval Groups</span>
-          </nav>
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 h-[18px] px-2.5 rounded-full bg-surface-container-high text-primary-container text-[11px] font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
-              Org: {workspaceLabel} • {status.members === "ok" ? `${activeMembers.length} Active Members` : "Membership not reported"}
-            </span>
-            <span className="inline-flex items-center gap-1 h-[18px] px-2.5 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-semibold">
-              <Icon name="verified_user" className="text-[13px]" /> RBAC &amp; SoD Enforced
-            </span>
-            {/* Per-member MFA is the financial step-up control, enforced at the action by the
-                auth service; this contract reports no per-member factor, so the badge states
-                the control without claiming a factor type. */}
-            <span className="inline-flex items-center gap-1 h-[18px] px-2.5 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-semibold">
-              <Icon name="shield_person" className="text-[13px]" /> MFA Enforced at Financial Action
-            </span>
-          </div>
-
           {/* Header — title block left, frame actions right, vertically centred */}
           <div className="mt-2 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
@@ -607,20 +586,9 @@ export default function TeamAccessStitch() {
                 type="button"
                 onClick={() => setInviteOpen(true)}
                 disabled={readOnly || seatBlocked || !can.invite}
-                className="inline-flex items-center justify-center gap-2 h-11 px-3.5 rounded-lg bg-surface-white text-on-surface text-[13px] font-semibold whitespace-nowrap shadow-sm hover:bg-surface-container-low transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2"
+                className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-primary-container text-on-primary text-[13px] font-semibold whitespace-nowrap shadow-sm hover:bg-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-container focus:ring-offset-2"
               >
-                <Icon name="person_add" className="text-[20px] text-secondary" /> Invite Workspace Member
-              </button>
-              {/* The approved frame's primary action is "Create Approval Group". The customer API
-                  exposes no approval-group contract, so the control stays in the frame's position
-                  and states that plainly instead of opening a form that cannot save. */}
-              <button
-                type="button"
-                disabled
-                title="Approval groups are not configurable through the customer API yet"
-                className="inline-flex items-center justify-center gap-2 h-11 px-3.5 rounded-lg bg-primary-container text-on-primary text-[13px] font-semibold whitespace-nowrap shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                <Icon name="add_moderator" className="text-[20px]" /> Create Approval Group
+                Invite teammate
               </button>
             </div>
           </div>
@@ -639,69 +607,6 @@ export default function TeamAccessStitch() {
               </button>
             </SectionNotice></div>
           )}
-
-          {/* Telemetry KPI cards — the approved frame's three-card row */}
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <KpiCard
-              label="Total Seats"
-              icon="group"
-              value={
-                status.seats === "loading"
-                  ? "—"
-                  : !seats
-                    ? NOT_REPORTED
-                    : seats.unlimited
-                      ? `${seats.used} Used · Unlimited`
-                      : `${seats.used} / ${seats.included ?? NOT_REPORTED} Allocated`
-              }
-              detail={
-                status.seats === "ok" && seats
-                  ? seats.unlimited
-                    ? "No seat ceiling on this plan"
-                    : `${seats.available ?? NOT_REPORTED} Available · ${seats.pending} pending invitation${seats.pending === 1 ? "" : "s"}`
-                  : status.seats === "denied" ? "Not visible to your role" : NOT_REPORTED
-              }
-            />
-            {/* The frame counts configured approval-group pools. No pool contract exists in the
-                customer API, so the card states that instead of counting something else. */}
-            <KpiCard
-              label="Approval Groups"
-              icon="account_tree"
-              value={
-                status.authorities === "loading"
-                  ? "—"
-                  : status.authorities === "ok"
-                    ? "Not configured"
-                    : NOT_REPORTED
-              }
-              detail={
-                status.authorities === "ok"
-                  ? "Pools are not exposed by this API · tier authority is per member"
-                  : status.authorities === "denied" ? "Not visible to your role" : NOT_REPORTED
-              }
-            />
-            <KpiCard
-              label="SoD Enforced Policies"
-              icon="verified"
-              tone={selfApprovalRule ? (selfApprovalRule.enabled ? "ok" : "warn") : "ok"}
-              value={
-                status.sod === "loading"
-                  ? "—"
-                  : status.sod === "ok"
-                    ? selfApprovalRule
-                      ? selfApprovalRule.enabled ? "Strict Separation of Duties Active" : "Separation of Duties Inactive"
-                      : `${sodRules.length} Rules`
-                    : NOT_REPORTED
-              }
-              detail={
-                status.sod === "ok"
-                  ? selfApprovalRule
-                    ? "Invoice creators strictly barred from self-approval"
-                    : "The creator split is disabled for this workspace"
-                  : status.sod === "denied" ? "Managed by the workspace owner" : NOT_REPORTED
-              }
-            />
-          </div>
 
           {/* Tabs + filters */}
           <div className="mt-[26px] flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -731,36 +636,92 @@ export default function TeamAccessStitch() {
                 </button>
               ))}
             </div>
-            {tab === "members" && (
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="relative w-[162px]">
-                  <Icon name="search" className="text-[18px] text-text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    aria-label="Filter members by name, email or department"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Filter members by n"
-                    className="h-10 w-full pl-9 pr-3 rounded-lg bg-surface-white shadow-sm text-xs text-on-surface placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary-container/40"
-                  />
-                </div>
-                <select
-                  aria-label="Filter by role"
-                  value={roleFilter}
-                  onChange={(event) => setRoleFilter(event.target.value)}
-                  className="h-10 w-[258px] px-3 rounded-lg bg-surface-white shadow-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container/40"
-                >
-                  <option value="">All Roles: Admin, AP, Approver</option>
-                  {[...new Set(members.map((member) => member.role))].map((role) => (
-                    <option key={role} value={role}>{roleLabel(role)}</option>
-                  ))}
-                </select>
-              </div>
-            )}
           </div>
 
           {tab === "members" && (
+            <div className="v3-filter-row mt-4" role="group" aria-label="Team filters">
+              <div className="v3-filter">
+                <label className="v3-filter-label" htmlFor="set05-search">Search</label>
+                <div className="v3-control">
+                  <span className="v3-control-tile" aria-hidden="true"><V3Icon name="search" size="sm" /></span>
+                  <input
+                    id="set05-search"
+                    className="v3-control-input"
+                    aria-label="Filter members by name, email or department"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Member email/name"
+                    type="search"
+                  />
+                </div>
+              </div>
+              <div className="v3-filter">
+                <label className="v3-filter-label" htmlFor="set05-role">Role / status</label>
+                <div className="v3-control">
+                  <span className="v3-control-tile" aria-hidden="true"><V3Icon name="filter" size="sm" /></span>
+                  <select
+                    id="set05-role"
+                    className="v3-control-select"
+                    aria-label="Filter by role"
+                    value={roleFilter}
+                    onChange={(event) => setRoleFilter(event.target.value)}
+                  >
+                    <option value="">All</option>
+                    {[...new Set(members.map((member) => member.role))].map((role) => (
+                      <option key={role} value={role}>{roleLabel(role)}</option>
+                    ))}
+                  </select>
+                  <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Approved MOBILE record presentation (SET-05 panel): a RECORDS band
+              over record cards that carry the member, the status pill and the
+              one-line role · state · access summary. */}
+          {tab === "members" && (
+            <div className="v3-mobile-records">
+              <div className="v3-records-band">RECORDS</div>
+              {status.members === "loading" ? (
+                <div className="v3-record-card"><div className="sk-skeleton" style={{ width: "55%", height: 14 }} /></div>
+              ) : accessDenied || membersFailed ? (
+                <div className="v3-record-card"><span className="v3-record-meta">The member list is unavailable until the notice above is resolved.</span></div>
+              ) : !filtered.length ? (
+                <div className="v3-record-card"><span className="v3-record-meta">No member matches that filter.</span></div>
+              ) : (
+                filtered.map((member) => {
+                  const state = inboxStatusOf(member);
+                  const profile = profiles.find((item) => item.id === member.access_role_id) ?? profiles.find((item) => item.role_key === member.role);
+                  const permissions = profilePermissions(member);
+                  return (
+                    <button
+                      key={member.id}
+                      type="button"
+                      className="v3-record-card"
+                      onClick={() => setSelectedId(member.id)}
+                    >
+                      <span className="v3-record-top">
+                        <span className="v3-record-name">{personLabel(member)}</span>
+                        <span className={`v3-status v3-status--${state === "active" ? "ok" : state === "pending" ? "neutral" : "warn"}`}>
+                          {state === "active" ? "Open" : state === "pending" ? "Inspect" : "Open"}
+                        </span>
+                      </span>
+                      <span className="v3-record-meta">
+                        {profile?.name ?? roleLabel(member.role)} ·{" "}
+                        {state === "active" ? "Active" : state === "pending" ? "Invited" : state} ·{" "}
+                        {permissions.length ? permissions.slice(0, 1).join(", ") : NOT_REPORTED}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          )}
+
+          {tab === "members" && (
             <div className="mt-[30px] grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_299px] gap-6 items-start">
-              <section className="bg-surface-white rounded-xl shadow-sm overflow-hidden">
+              <section className="v3-members-table bg-surface-white rounded-xl shadow-sm overflow-hidden">
                 {status.members === "loading" ? (
                   <div className="p-6 flex flex-col gap-3" aria-busy="true">
                     {[0, 1, 2, 3].map((key) => <div key={key} className="h-14 rounded-lg bg-surface-container-low sf-pulse" />)}

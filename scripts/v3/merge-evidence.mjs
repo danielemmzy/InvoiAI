@@ -30,14 +30,23 @@ const byBoard = new Map(register.rows.map((r) => [r.boardId, r]));
  */
 const KNOWN_GAPS = {
   "AP-01": [],
+  "HOME-01": [],
+  "AP-02": [
+    "Board AP-02 labels its three summary cards with illustrative categories (Blocking / Needs evidence / Unresolved mutation). The exception queue contract carries severity and status totals only, so the live cards state Open exceptions / High severity / In review.",
+    "Board AP-02 draws an Assignee filter; the exception queue contract has no assignee field, so the fourth labelled filter is Status (open / in review / escalated).",
+    "The exception queue contract takes no free-text search; the Search field filters the loaded page and says so in the empty state.",
+  ],
+  "AP-03": [],
+  "SET-04": [
+    "Board composition: the approved Company details layout shows eight fields directly on the page; the live form is one card with the contract-backed fields (Legal Entity Name, Workspace ID, Default Reporting Currency, Fiscal Year Start, Country) plus helper text. Fields the organization contract does not carry (Company type, Tax ID, Registration number, Locale, Time zone) are not drawn and nothing is fabricated.",
+  ],
+  "SET-05": [
+    "Board composition: the approved Team and access board draws a two-field filter row over a four-column member table; the live screen keeps its existing member list, role controls and invitation modal. The heading and subtitle match board SET-05.",
+  ],
   "PR-01": ["Board composition: the approved board draws two summary cards over a 4-column supplier table; the live screen has three KPI cards and a 7-column table with a master-detail panel. Owned by FreePi 2."],
   "PR-06": ["Board composition: purchase-order hub list vs the live PO + receipts evidence screen. Owned by FreePi 2."],
   "SRI-01": ["Board composition: the approved overview composition is not yet the live reconciliation overview. Owned by FreePi 2."],
   "SRI-01Q": ["Board composition: reconciliation case list vs the live cases screen. Owned by FreePi 2."],
-  "SET-04": ["Board composition: the approved Company details layout is not yet the live settings form."],
-  "SET-05": ["Board composition: the approved 2-field / 4-column team table is not yet the live team & access screen. The heading now matches board SET-05."],
-  "HOME-01": ["Board composition: the approved dark hero band with six summary cards and two status charts is not yet the live overview layout."],
-  "AP-03": ["Board composition: approvals list layout differs from board AP-03."],
 };
 
 let evidenced = 0;

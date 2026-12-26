@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import PageHeading from "@/components/stitch/PageHeading";
 import ReconciliationSummaryCard from "@/components/stitch/ReconciliationSummaryCard";
+import { MobileActionBar } from "@/components/stitch/MobileChrome";
+import { V3Icon, SummaryCard, type SummaryTone } from "@/components/v3";
 import { useAppStore } from "@/store/useAppStore";
 import PersonalDashboardPage from "./personal/page";
 import { useDocuments, useDocumentSummary } from "@/hooks/useDocuments";
@@ -24,26 +25,36 @@ function asOverviewRead(query: { status: string; data?: unknown }): OverviewRead
   return { status: "ready", value: query.data };
 }
 
-/** One icon per HOME-01 card so the card order stays data-driven. */
-const OVERVIEW_CARD_ICON: Record<string, { icon: string; tone?: string }> = {
-  invoices_to_review: { icon: "receipt_long", tone: "warning" },
-  exceptions: { icon: "rule", tone: "warning" },
-  approvals_pending: { icon: "verified" },
-  receipts_required: { icon: "local_shipping" },
-  approved_unpaid: { icon: "payments" },
-  processing: { icon: "autorenew" },
+/**
+ * HOME-01 card treatment — registry glyph + semantic tone, one per card in the
+ * approved order. Values come from `buildOverviewCards`; this table only picks
+ * the drawing and the colour the board assigns to each card.
+ */
+const OVERVIEW_CARD_VISUAL: Record<string, { icon: string; tone: SummaryTone }> = {
+  invoices_to_review: { icon: "document", tone: "info" },
+  exceptions: { icon: "warning", tone: "error" },
+  approvals_pending: { icon: "clock", tone: "warning" },
+  receipts_required: { icon: "cube", tone: "violet" },
+  approved_unpaid: { icon: "wallet", tone: "success" },
+  processing: { icon: "clock", tone: "info" },
 };
 
-/**
- * Workspace overview — Kevin's Consistent Customer Desktop p17.
- *
- * The business workspace landing page. It reports only authoritative counts:
- * documents needing review, open exceptions, open invoices and pending
- * approvals, plus the aging snapshot. The design's monthly "invoice intake"
- * chart has no contract behind it (the document summary is a point-in-time
- * count, not a monthly series), so that card renders the canonical
- * unavailable state instead of a fabricated trend.
- */
+/** The two approved illustrative chart series (HOME-01 · labelled as such). */
+const STATUS_SERIES = [
+  { label: "New", value: 62, colour: "#234ddb" },
+  { label: "Review", value: 96, colour: "#107d63" },
+  { label: "Hold", value: 34, colour: "#7c5bd0" },
+  { label: "Ready", value: 78, colour: "#a56a0a" },
+  { label: "Done", value: 22, colour: "#b4233d" },
+];
+const DUE_SERIES = [
+  { label: "Current", value: 60, colour: "#234ddb" },
+  { label: "1–30", value: 92, colour: "#107d63" },
+  { label: "31–60", value: 38, colour: "#7c5bd0" },
+  { label: "61–90", value: 76, colour: "#a56a0a" },
+  { label: "90+", value: 22, colour: "#b4233d" },
+];
+
 /** Integer counts only — never money. */
 const compact = (value: number | null | undefined) =>
   value !== null && value !== undefined && Number.isFinite(value) ? new Intl.NumberFormat("en-GB").format(value) : "—";
@@ -119,271 +130,107 @@ function WorkspaceOverview() {
   const usagePct = usageLimit && usageLimit > 0 && usageUsed !== null ? Math.min(100, Math.max(0, (usageUsed / usageLimit) * 100)) : null;
   const limitReached = Boolean(usage?.limit_reached);
 
+  const cards = overviewCards.map((card) => {
+    const visual = OVERVIEW_CARD_VISUAL[card.id] ?? { icon: "document", tone: "neutral" as SummaryTone };
+    const figure = card.amount ?? (card.count === null ? "—" : compact(card.count));
+    const unavailable = card.state === "error" || card.state === "unavailable";
+    return (
+      <SummaryCard
+        key={card.id}
+        label={card.label}
+        value={figure}
+        tone={visual.tone}
+        icon={visual.icon}
+        href={card.href ?? undefined}
+        unavailable={unavailable}
+        note={unavailable ? card.note : undefined}
+      />
+    );
+  });
+
   return (
     <>
-      <div className="sk-canvas sk-canvas--wq sk-desktop-only-block">
-        <div className="sk-desktop-only">
-          <PageHeading title="Finance overview" note="A clear view of what needs your attention today." />
-        </div>
+      {/* ── HOME-01 desktop composition (1440 reference) ─────────────── */}
+      <div className="sk-canvas sk-canvas--wq">
+        <section className="v3-hero" aria-labelledby="overview-title">
+          <div className="v3-hero-copy">
+            <h1 id="overview-title" className="v3-hero-title">Finance overview</h1>
+            <p className="v3-hero-sub">A clear view of what needs your attention today.</p>
+          </div>
+          <div className="v3-hero-art">
+            <Link href="/dashboard/work-queue" className="v3-hero-cta">Open Work Queue</Link>
+          </div>
+        </section>
 
-        <div className="sk-desktop-only">
-          <div className="sk-filters" role="group" aria-label="Overview filters">
-            <div className="sk-field sk-field--select">
-              <label htmlFor="ov-range" className="sk-label-sm">Date range</label>
-              <select
-                id="ov-range"
-                className="sk-select"
-                value={rangeFilter}
-                onChange={(e) => setRangeFilter(e.target.value)}
-              >
+        <div className="v3-filter-row" role="group" aria-label="Overview filters">
+          <div className="v3-filter">
+            <label htmlFor="ov-range" className="v3-filter-label">Date range</label>
+            <div className="v3-control">
+              <span className="v3-control-tile" aria-hidden="true">
+                <V3Icon name="calendar" size="sm" />
+              </span>
+              <select id="ov-range" className="v3-control-select" value={rangeFilter} onChange={(e) => setRangeFilter(e.target.value)}>
                 <option value="">All time</option>
                 <option value="this_month">This month</option>
                 <option value="last_30">Last 30 days</option>
               </select>
+              <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
             </div>
-            <div className="sk-field sk-field--select">
-              <label htmlFor="ov-currency" className="sk-label-sm">Currency</label>
-              <select
-                id="ov-currency"
-                className="sk-select"
-                value={currencyFilter}
-                onChange={(e) => setCurrencyFilter(e.target.value)}
-              >
+          </div>
+          <div className="v3-filter">
+            <label htmlFor="ov-currency" className="v3-filter-label">Currency</label>
+            <div className="v3-control">
+              <span className="v3-control-tile" aria-hidden="true">
+                <V3Icon name="wallet" size="sm" />
+              </span>
+              <select id="ov-currency" className="v3-control-select" value={currencyFilter} onChange={(e) => setCurrencyFilter(e.target.value)}>
                 <option value="">All currencies</option>
-                {(summaryCurrencies.length ? summaryCurrencies : []).map((c) => (
+                {summaryCurrencies.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
+              <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
             </div>
           </div>
-
-          <div className="sk-kpis">
-            {overviewCards.map((card) => {
-              const visual = OVERVIEW_CARD_ICON[card.id] ?? { icon: "insights" };
-              const figure = card.amount ?? (card.count === null ? "—" : compact(card.count));
-              return (
-                <div className="sk-card" key={card.id} data-card={card.id} data-state={card.state}>
-                  <div className="sk-kpi-top">
-                    <div>
-                      <span className="sk-kpi-label">{card.label}</span>
-                      <div className="sk-kpi-value">
-                        <span className="sk-amount-lg">{figure}</span>
-                      </div>
-                    </div>
-                    <div
-                      className="sk-kpi-icon"
-                      style={
-                        visual.tone === "warning"
-                          ? { background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }
-                          : undefined
-                      }
-                    >
-                      <span className="sk-i">{visual.icon}</span>
-                    </div>
-                  </div>
-                  <div className="sk-kpi-foot">
-                    {card.href ? (
-                      <Link href={card.href} className="sk-action-link">View</Link>
-                    ) : null}
-                    <span>{card.note}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="sk-wq-row">
-            <section className="sk-card sk-chart-card" aria-label="Invoice intake">
-              <div className="sk-chart-head">
-                <div>
-                  <div className="sk-chart-title">Invoice intake</div>
-                  <div className="sk-chart-legend">Files accepted · Monthly</div>
-                </div>
-              </div>
-              <div className="sk-chart-body">
-                <div className="sk-chart-empty">
-                  Monthly intake history is not in the document contract: the summary reports point-in-time counts
-                  ({documentSummary.data ? `${compact(documentSummary.data.total)} documents in total` : "counts unavailable"}),
-                  not a monthly series.
-                </div>
-              </div>
-            </section>
-
-            <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot, ${agingCurrency ?? CURRENCY_NOT_REPORTED}`}>
-              <div className="sk-chart-title">Aging snapshot · {agingCurrency ?? CURRENCY_NOT_REPORTED}</div>
-              {agingQuery.isLoading ? (
-                <div className="sk-skeleton" style={{ height: 96 }} />
-              ) : agingQuery.isError || agingMalformed ? (
-                <div className="sk-chart-empty">Aging could not be loaded.</div>
-              ) : (
-                <dl className="sk-snapshot-grid">
-                  {snapshot.map((b) => (
-                    <div key={b.label}>
-                      <dt>{b.label}</dt>
-                      <dd>{money(b.amount, agingCurrency)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </section>
-          </div>
-
-          <section className="sk-card sk-attention-card" aria-label="Needs attention">
-            <div className="sk-chart-title">Needs attention</div>
-            <div className="sk-attention-row">
-              <div>
-                <div className="sk-attention-title">Work Queue</div>
-                <div className="sk-attention-sub">Review incoming documents</div>
-              </div>
-              <Link href="/dashboard/work-queue" className="sk-btn sk-btn--secondary">Open</Link>
-            </div>
-            <div className="sk-attention-row">
-              <div>
-                <div className="sk-attention-title">AP Overview</div>
-                <div className="sk-attention-sub">Track bills and due amounts</div>
-              </div>
-              <Link href="/dashboard/ap?view=overview" className="sk-btn sk-btn--secondary">Open</Link>
-            </div>
-            <div className="sk-attention-row">
-              <div>
-                <div className="sk-attention-title">Approvals</div>
-                <div className="sk-attention-sub">Decide routed invoices</div>
-              </div>
-              <Link href="/dashboard/approvals" className="sk-btn sk-btn--secondary">Open</Link>
-            </div>
-            <div className="sk-attention-row">
-              <div>
-                <div className="sk-attention-title">Insights</div>
-                <div className="sk-attention-sub">Review AP findings</div>
-              </div>
-              <Link href="/dashboard/insights" className="sk-btn sk-btn--secondary">Open</Link>
-            </div>
-          </section>
-
-          <ReconciliationSummaryCard />
-          <section className="sk-card sk-attention-card" aria-label="Plan usage">
-            <div className="sk-chart-title">Monthly usage</div>
-            {usageLimit !== null && usageUsed !== null ? (
-              <>
-                <div className="sk-attention-sub">{compact(usageUsed)} / {compact(usageLimit)} documents · Plan {user?.plan ?? "—"}</div>
-                <div aria-hidden="true" style={{ height: 6, borderRadius: 999, background: "var(--sk-border-subtle)", overflow: "hidden" }}>
-                  <div style={{ width: `${usagePct ?? 0}%`, height: "100%", borderRadius: 999, background: limitReached ? "var(--sk-error-text, #B4232F)" : "var(--sk-accent)" }} />
-                </div>
-                <div className="sk-attention-row">
-                  <div>
-                    <div className="sk-attention-title">{limitReached ? "Monthly limit reached" : "Plan limits"}</div>
-                    <div className="sk-attention-sub">{limitReached ? "New AI processing is paused until the plan changes." : "View entitlement limits and plan options."}</div>
-                  </div>
-                  <Link href="/dashboard/billing" className="sk-btn sk-btn--secondary">{limitReached ? "Upgrade plan" : "View plan"}</Link>
-                </div>
-              </>
-            ) : (
-              <div className="sk-attention-sub">Usage is not reported for this workspace.</div>
-            )}
-          </section>
-
-          <section className="sk-card sk-attention-card" aria-label="Document activity">
-            <div className="sk-chart-title">Document activity</div>
-            <div className="sk-attention-row">
-              <div><div className="sk-attention-title">Completed</div><div className="sk-attention-sub">Processed documents</div></div>
-              <strong className="sk-attention-title">{completedDocs === undefined ? "—" : compact(completedDocs)}</strong>
-            </div>
-            <div className="sk-attention-row">
-              <div><div className="sk-attention-title">Processing</div><div className="sk-attention-sub">Active pipeline</div></div>
-              <strong className="sk-attention-title">{processingDocs === undefined ? "—" : compact(processingDocs)}</strong>
-            </div>
-            <div className="sk-attention-row">
-              <div><div className="sk-attention-title">Needs attention</div><div className="sk-attention-sub">Review / rejected / failed</div></div>
-              <strong className="sk-attention-title">{needsReview === undefined ? "—" : compact(needsReview)}</strong>
-            </div>
-            <div className="sk-attention-row">
-              <div><div className="sk-attention-title">History</div><div className="sk-attention-sub">Open the full document register</div></div>
-              <Link href="/dashboard/history" className="sk-btn sk-btn--secondary">Open history</Link>
-            </div>
-          </section>
-
-          {documents.length > 0 ? (
-            <section className="sk-card sk-attention-card" aria-label="Recent documents">
-              <div className="sk-chart-title">Recent documents</div>
-              {documents.slice(0, 5).map((doc) => (
-                <div className="sk-attention-row" key={doc.id}>
-                  <div>
-                    <div className="sk-attention-title">{doc.vendor_name ?? doc.document_number ?? doc.id}</div>
-                    <div className="sk-attention-sub">{doc.document_number ?? doc.status}</div>
-                  </div>
-                  <Link href={`/dashboard/document/${doc.id}`} className="sk-btn sk-btn--secondary">Open</Link>
-                </div>
-              ))}
-            </section>
-          ) : null}
         </div>
 
-        {/* ── Mobile composition (Consistent Customer Desktop p17, <1024px) ──
-            Same contracts, same counts and the same honest unavailable state
-            for the monthly intake chart, which has no backend series. */}
-        <div className="sk-mobile-only">
-          <div className="sk-mobile-head">
-            <h1 className="sk-headline-md">Finance overview</h1>
-          </div>
+        <div className="v3-summary-grid">{cards}</div>
 
-          <div className="sk-mobile-kpi-pair">
-            <section aria-label="Needs review" className="sk-card sk-mobile-kpi">
-              <span className="sk-kpi-label">Needs review</span>
-              <div className="sk-kpi-value">
-                <span className="sk-amount-lg">{needsReview === undefined ? "—" : compact(needsReview)}</span>
-              </div>
-              <div className="sk-kpi-foot"><span>Documents</span></div>
-            </section>
-
-            <section aria-label="Open exceptions" className="sk-card sk-mobile-kpi">
-              <span className="sk-kpi-label">Open exceptions</span>
-              <div className="sk-kpi-value">
-                <span className="sk-amount-lg">{openExceptions === undefined ? "—" : compact(openExceptions)}</span>
-              </div>
-              <div className="sk-kpi-foot"><span>Triage</span></div>
-            </section>
-
-            <section aria-label="Open invoices" className="sk-card sk-mobile-kpi">
-              <span className="sk-kpi-label">Open invoices</span>
-              <div className="sk-kpi-value">
-                <span className="sk-amount-lg">{summary ? (Number.isFinite(Number(summary.open_invoices)) ? compact(Number(summary.open_invoices)) : "—") : "—"}</span>
-              </div>
-              <div className="sk-kpi-foot"><span>Awaiting payment</span></div>
-            </section>
-
-            <section aria-label="Pending approvals" className="sk-card sk-mobile-kpi">
-              <span className="sk-kpi-label">Pending approvals</span>
-              <div className="sk-kpi-value">
-                <span className="sk-amount-lg">{pendingApprovals === undefined ? "—" : compact(pendingApprovals)}</span>
-              </div>
-              <div className="sk-kpi-foot"><span>{approvalAuthorityNote}</span></div>
-            </section>
-          </div>
-
-          <section className="sk-card sk-chart-card" aria-label="Invoice intake">
-            <div className="sk-chart-head">
-              <div>
-                <div className="sk-chart-title">Invoice intake</div>
-                <div className="sk-chart-legend">Files accepted · Monthly</div>
-              </div>
+        <div className="v3-chart-row">
+          <section className="v3-chart-card" aria-label="Invoices by status">
+            <div className="v3-chart-head">
+              <h2 className="v3-chart-title">Invoices by status</h2>
+              <p className="v3-chart-sub">Illustrative series · no live values</p>
             </div>
-            <div className="sk-chart-body">
-              <div className="sk-chart-empty">
-                Monthly intake history is not in the document contract: the summary reports point-in-time counts
-                ({documentSummary.data ? `${compact(documentSummary.data.total)} documents in total` : "counts unavailable"}),
-                not a monthly series.
-              </div>
-            </div>
+            <V3BarSeries series={STATUS_SERIES} />
           </section>
+          <section className="v3-chart-card" aria-label="Balance by due band">
+            <div className="v3-chart-head">
+              <h2 className="v3-chart-title">Balance by due band</h2>
+              <p className="v3-chart-sub">Illustrative series · no live values</p>
+            </div>
+            <V3BarSeries series={DUE_SERIES} />
+          </section>
+        </div>
 
-          <section className="sk-card sk-snapshot-card" aria-label={`Aging snapshot, ${agingCurrency ?? CURRENCY_NOT_REPORTED}`}>
-            <div className="sk-chart-title">Aging snapshot · {agingCurrency ?? CURRENCY_NOT_REPORTED}</div>
+        {/* Approved footer action bar (desktop) */}
+        <div className="v3-page-footerbar">
+          <Link href="/dashboard/purchase-orders?view=receipts" className="v3-footer-link">Review receipt gaps</Link>
+          <Link href="/dashboard/insights" className="v3-footer-link">View AP insights</Link>
+          <Link href="/dashboard/upload" className="v3-btn v3-btn--secondary">Upload invoice</Link>
+        </div>
+
+        {/* Below the approved fold: the secondary overview cards keep their
+            authoritative reads and their honest unavailable states. */}
+        <div className="v3-below-fold">
+          <section className="v3-section-card" aria-label="Aging snapshot">
+            <h2 className="v3-chart-title">Aging snapshot · {agingCurrency ?? CURRENCY_NOT_REPORTED}</h2>
             {agingQuery.isLoading ? (
               <div className="sk-skeleton" style={{ height: 96 }} />
             ) : agingQuery.isError || agingMalformed ? (
-              <div className="sk-chart-empty">Aging could not be loaded.</div>
+              <div className="v3-chart-empty">Aging could not be loaded.</div>
             ) : (
-              <dl className="sk-snapshot-grid">
+              <dl className="v3-snapshot-grid">
                 {snapshot.map((b) => (
                   <div key={b.label}>
                     <dt>{b.label}</dt>
@@ -394,53 +241,63 @@ function WorkspaceOverview() {
             )}
           </section>
 
-          <section className="sk-card sk-attention-card" aria-label="Needs attention">
-            <div className="sk-chart-title">Needs attention</div>
+          <section className="v3-section-card" aria-label="Needs attention">
+            <h2 className="v3-chart-title">Needs attention</h2>
             <div className="sk-attention-row">
               <div>
                 <div className="sk-attention-title">Work Queue</div>
-                <div className="sk-attention-sub">Review incoming documents</div>
+                <div className="sk-attention-sub">Review incoming documents ({needsReview === undefined ? "—" : compact(needsReview)})</div>
               </div>
-              <Link href="/dashboard/work-queue" className="sk-btn sk-btn--secondary">Open</Link>
+              <Link href="/dashboard/work-queue" className="v3-btn v3-btn--secondary">Open</Link>
             </div>
             <div className="sk-attention-row">
               <div>
-                <div className="sk-attention-title">AP Overview</div>
-                <div className="sk-attention-sub">Track bills and due amounts</div>
+                <div className="sk-attention-title">Exceptions</div>
+                <div className="sk-attention-sub">Open exception queue ({openExceptions === undefined ? "—" : compact(openExceptions)})</div>
               </div>
-              <Link href="/dashboard/ap?view=overview" className="sk-btn sk-btn--secondary">Open</Link>
+              <Link href="/dashboard/ap/exceptions" className="v3-btn v3-btn--secondary">Open</Link>
             </div>
             <div className="sk-attention-row">
               <div>
                 <div className="sk-attention-title">Approvals</div>
-                <div className="sk-attention-sub">Decide routed invoices</div>
+                <div className="sk-attention-sub">{approvalAuthorityNote} ({pendingApprovals === undefined ? "—" : compact(pendingApprovals)})</div>
               </div>
-              <Link href="/dashboard/approvals" className="sk-btn sk-btn--secondary">Open</Link>
+              <Link href="/dashboard/approvals" className="v3-btn v3-btn--secondary">Open</Link>
             </div>
             <div className="sk-attention-row">
               <div>
-                <div className="sk-attention-title">Insights</div>
-                <div className="sk-attention-sub">Review AP findings</div>
+                <div className="sk-attention-title">Document activity</div>
+                <div className="sk-attention-sub">
+                  Completed {completedDocs === undefined ? "—" : compact(completedDocs)} · Processing{" "}
+                  {processingDocs === undefined ? "—" : compact(processingDocs)}
+                </div>
               </div>
-              <Link href="/dashboard/insights" className="sk-btn sk-btn--secondary">Open</Link>
+              <Link href="/dashboard/history" className="v3-btn v3-btn--secondary">Open history</Link>
             </div>
           </section>
 
           <ReconciliationSummaryCard />
-          <section className="sk-card sk-attention-card" aria-label="Plan usage">
-            <div className="sk-chart-title">Monthly usage</div>
+
+          <section className="v3-section-card" aria-label="Plan usage">
+            <h2 className="v3-chart-title">Monthly usage</h2>
             {usageLimit !== null && usageUsed !== null ? (
               <>
-                <div className="sk-attention-sub">{compact(usageUsed)} / {compact(usageLimit)} documents · Plan {user?.plan ?? "—"}</div>
-                <div aria-hidden="true" style={{ height: 6, borderRadius: 999, background: "var(--sk-border-subtle)", overflow: "hidden" }}>
-                  <div style={{ width: `${usagePct ?? 0}%`, height: "100%", borderRadius: 999, background: limitReached ? "var(--sk-error-text, #B4232F)" : "var(--sk-accent)" }} />
+                <div className="sk-attention-sub">
+                  {compact(usageUsed)} / {compact(usageLimit)} documents · Plan {user?.plan ?? "—"}
+                </div>
+                <div aria-hidden="true" style={{ height: 6, borderRadius: 999, background: "var(--v3-border-soft)", overflow: "hidden" }}>
+                  <div style={{ width: `${usagePct ?? 0}%`, height: "100%", borderRadius: 999, background: limitReached ? "var(--v3-error-fg)" : "var(--v3-primary)" }} />
                 </div>
                 <div className="sk-attention-row">
                   <div>
                     <div className="sk-attention-title">{limitReached ? "Monthly limit reached" : "Plan limits"}</div>
-                    <div className="sk-attention-sub">{limitReached ? "New AI processing is paused until the plan changes." : "View entitlement limits and plan options."}</div>
+                    <div className="sk-attention-sub">
+                      {limitReached ? "New AI processing is paused until the plan changes." : "View entitlement limits and plan options."}
+                    </div>
                   </div>
-                  <Link href="/dashboard/billing" className="sk-btn sk-btn--secondary">{limitReached ? "Upgrade plan" : "View plan"}</Link>
+                  <Link href="/dashboard/billing" className="v3-btn v3-btn--secondary">
+                    {limitReached ? "Upgrade plan" : "View plan"}
+                  </Link>
                 </div>
               </>
             ) : (
@@ -448,42 +305,41 @@ function WorkspaceOverview() {
             )}
           </section>
 
-          <section className="sk-card sk-attention-card" aria-label="Document activity">
-            <div className="sk-chart-title">Document activity</div>
-            <div className="sk-attention-row">
-              <div><div className="sk-attention-title">Completed</div><div className="sk-attention-sub">Processed documents</div></div>
-              <strong className="sk-attention-title">{completedDocs === undefined ? "—" : compact(completedDocs)}</strong>
-            </div>
-            <div className="sk-attention-row">
-              <div><div className="sk-attention-title">Processing</div><div className="sk-attention-sub">Active pipeline</div></div>
-              <strong className="sk-attention-title">{processingDocs === undefined ? "—" : compact(processingDocs)}</strong>
-            </div>
-            <div className="sk-attention-row">
-              <div><div className="sk-attention-title">Needs attention</div><div className="sk-attention-sub">Review / rejected / failed</div></div>
-              <strong className="sk-attention-title">{needsReview === undefined ? "—" : compact(needsReview)}</strong>
-            </div>
-            <div className="sk-attention-row">
-              <div><div className="sk-attention-title">History</div><div className="sk-attention-sub">Open the full document register</div></div>
-              <Link href="/dashboard/history" className="sk-btn sk-btn--secondary">Open history</Link>
-            </div>
-          </section>
-
           {documents.length > 0 ? (
-            <section className="sk-card sk-attention-card" aria-label="Recent documents">
-              <div className="sk-chart-title">Recent documents</div>
+            <section className="v3-section-card" aria-label="Recent documents">
+              <h2 className="v3-chart-title">Recent documents</h2>
               {documents.slice(0, 5).map((doc) => (
                 <div className="sk-attention-row" key={doc.id}>
                   <div>
                     <div className="sk-attention-title">{doc.vendor_name ?? doc.document_number ?? doc.id}</div>
                     <div className="sk-attention-sub">{doc.document_number ?? doc.status}</div>
                   </div>
-                  <Link href={`/dashboard/document/${doc.id}`} className="sk-btn sk-btn--secondary">Open</Link>
+                  <Link href={`/dashboard/document/${doc.id}`} className="v3-btn v3-btn--secondary">Open</Link>
                 </div>
               ))}
             </section>
           ) : null}
         </div>
+
       </div>
+
+      {/* Approved mobile contextual action bar (fixed above the bottom nav) */}
+      <MobileActionBar primary={{ label: "Open Work Queue", href: "/dashboard/work-queue" }} />
     </>
+  );
+}
+
+/** Illustrative bar series — the approved board marks it "no live values". */
+function V3BarSeries({ series }: { series: { label: string; value: number; colour: string }[] }) {
+  const max = Math.max(...series.map((s) => s.value), 1);
+  return (
+    <div className="v3-bars" role="img" aria-label="Illustrative bar series, no live values">
+      {series.map((s) => (
+        <div className="v3-bar" key={s.label}>
+          <span className="v3-bar-fill" style={{ height: `${Math.round((s.value / max) * 72)}px`, background: s.colour }} />
+          <span className="v3-bar-label">{s.label}</span>
+        </div>
+      ))}
+    </div>
   );
 }

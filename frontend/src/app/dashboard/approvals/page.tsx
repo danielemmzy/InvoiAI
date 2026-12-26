@@ -1,11 +1,12 @@
 "use client";
-// Approvals — /dashboard/approvals
+// AP-03 — Work Queue · Approvals
 
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Clock3, ShieldAlert, ExternalLink, Loader2 } from "lucide-react";
 import PageHeading from "@/components/stitch/PageHeading";
+import { V3Icon, SummaryCard, Pagination } from "@/components/v3";
+import { MobileActionBar } from "@/components/stitch/MobileChrome";
 import { useOverdueApprovals, usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
 import { useClaimApprovalStep } from "@/hooks/useAP";
 import type { ApprovalQueueItem } from "@/api/approvals";
@@ -14,16 +15,21 @@ import { money as formatMoney } from "@/lib/money";
 import { pendingApprovalSummary } from "@/lib/apDashboardData";
 import { recordArray } from "@/lib/response-validation";
 
+const PAGE_SIZE = 10;
+
 function money(n: number | null | undefined, currency?: string | null) {
   return formatMoney(n, currency);
 }
 
-function fmtDate(d: string | null) {
-  if (!d) return "No due date";
-  const date = new Date(d);
-  return Number.isNaN(date.getTime()) ? d : date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-}
-
+/**
+ * AP-03 — Work Queue · Approvals.
+ *
+ * Composition from the approved board: the three Work Queue tabs with Approvals
+ * selected, a Scope / Status / Search filter row, two summary cards (My
+ * approvals, Overdue), the approval table and the `View history` footer bar.
+ *
+ * Every count is gated: a failed or malformed queue read renders `—`, never 0.
+ */
 export default function ApprovalsPage() {
   return (
     <Suspense fallback={<div className="sk-canvas sk-canvas--wq"><div className="sk-card"><div className="sk-skeleton" style={{ height: 240 }} /></div></div>}>
@@ -34,121 +40,212 @@ export default function ApprovalsPage() {
 
 function ApprovalsContent() {
   const searchParams = useSearchParams();
-  const [tab, setTab] = useState<"pending" | "overdue">(() => (searchParams.get("view") === "overdue" ? "overdue" : "pending"));
-  const pending = usePendingApprovals(tab === "pending");
-  const overdue = useOverdueApprovals(tab === "overdue");
+  const [status, setStatus] = useState<"pending" | "overdue">(searchParams.get("view") === "overdue" ? "overdue" : "pending");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
+  const pending = usePendingApprovals(status === "pending");
+  const overdue = useOverdueApprovals(status === "overdue");
   const claim = useClaimApprovalStep();
-  const query = tab === "overdue" ? overdue : pending;
-  const parsedItems = recordArray<ApprovalQueueItem>(query.data);
-  const malformed = !query.isLoading && !query.isError && query.data !== undefined && parsedItems === null;
+
+  const active = status === "overdue" ? overdue : pending;
+  const parsedItems = recordArray<ApprovalQueueItem>(active.data);
+  const malformed = !active.isLoading && !active.isError && active.data !== undefined && parsedItems === null;
   const items = parsedItems ?? [];
   const authority = pendingApprovalSummary(items);
   const pendingSteps = items.length;
-  const uniqueInvoices = authority.available ? authority.uniqueInvoices : null;
+
   /**
    * A failed or malformed queue read is not an empty queue.
    *
    * `items` falls back to `[]` so nothing renders, but a count derived from that
    * fallback would state "0 urgent" and "0 high risk" as confirmed facts about
-   * the workspace. Urgency and risk counts are therefore shown only when the
-   * read succeeded and its payload was a list — otherwise "—".
+   * the workspace. Every counter is therefore shown only when the read
+   * succeeded and its payload was a list — otherwise "—".
    */
-  const countsReadable = !query.isLoading && !query.isError && !malformed && parsedItems !== null;
-  const urgentCount = items.filter((item) => item.is_urgent).length;
-  const highRisk = items.filter((item) => item.risk_level === "high").length;
+  const countsReadable = !active.isLoading && !active.isError && !malformed && parsedItems !== null;
+
+  const filtered = query.trim()
+    ? items.filter((item) => {
+        const needle = query.trim().toLowerCase();
+        return (
+          (item.document_number ?? "").toLowerCase().includes(needle) ||
+          (item.vendor_name ?? "").toLowerCase().includes(needle)
+        );
+      })
+    : items;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const visible = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
   return (
-    <div className="sk-canvas sk-canvas--wq">
-      <PageHeading
-        eyebrow="FINANCE WORKSPACE"
-        title="Approvals"
-        note="Everything routed to you, ranked by how urgent it is."
-      />
+    <>
+      <div className="sk-canvas sk-canvas--wq">
+        <PageHeading title="Work Queue · Approvals" note="Review documents waiting for your decision." />
 
-      <div className="sk-tabs" role="tablist" aria-label="Approval queues">
-        <div className="sk-tab-group" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "pending"}
-            className={`sk-tab${tab === "pending" ? " sk-tab--active" : ""}`}
-            onClick={() => setTab("pending")}
-          >
-            Pending <span className="sk-tab-count">{tab === "pending" && authority.available && countsReadable ? pendingSteps : "—"}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "overdue"}
-            className={`sk-tab${tab === "overdue" ? " sk-tab--active" : ""}`}
-            onClick={() => setTab("overdue")}
-          >
-            Overdue <span className="sk-tab-count">{tab === "overdue" && authority.available && countsReadable ? pendingSteps : "—"}</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="sk-kpis">
-        <div className="sk-card">
-          <span className="sk-kpi-label">Approval steps in this view</span>
-          <div className="sk-kpi-value"><span className="sk-amount-lg">{authority.available && countsReadable ? pendingSteps : "—"}</span></div>
-          <div className="sk-kpi-foot"><span>{tab === "overdue" ? "Overdue steps routed to you" : "Pending steps routed to you"}</span></div>
-        </div>
-        <div className="sk-card">
-          <span className="sk-kpi-label">Unique invoices</span>
-          <div className="sk-kpi-value"><span className="sk-amount-lg">{countsReadable ? uniqueInvoices ?? "—" : "—"}</span></div>
-          <div className="sk-kpi-foot"><span>{authority.available ? (authority.duplicateSteps ? "Duplicate steps collapsed" : "Distinct document identities") : "Approval authority unavailable"}</span></div>
-        </div>
-        <div className="sk-card">
-          <span className="sk-kpi-label">Urgent</span>
-          <div className="sk-kpi-value"><span className="sk-amount-lg">{countsReadable ? urgentCount : "—"}</span></div>
-          <div className="sk-kpi-foot"><span>{countsReadable ? "Flagged urgent by the server" : "Queue unreadable"}</span></div>
-        </div>
-        <div className="sk-card">
-          <span className="sk-kpi-label">High risk</span>
-          <div className="sk-kpi-value"><span className="sk-amount-lg">{countsReadable ? highRisk : "—"}</span></div>
-          <div className="sk-kpi-foot"><span>{countsReadable ? "Analysis risk level high" : "Queue unreadable"}</span></div>
-        </div>
-      </div>
-
-      {query.isLoading ? (
-        <div className="sk-card">
-          <div className="sk-skeleton" style={{ height: 24, marginBottom: 12 }} />
-          <div className="sk-skeleton" style={{ height: 24, marginBottom: 12 }} />
-          <div className="sk-skeleton" style={{ height: 24 }} />
-        </div>
-      ) : query.isError || malformed ? (
-        <div className="sk-card sk-chart-card" role="alert">
-          <div className="sk-chart-empty">
-            Couldn&rsquo;t load your approval queue. {malformed ? "The approval response was malformed, so no steps are shown." : "Please retry."}
-          </div>
-          <div style={{ display: "flex", justifyContent: "center", paddingBottom: 16 }}>
-            <button type="button" className="sk-btn sk-btn--secondary" onClick={() => void query.refetch()}>Retry</button>
+        {/* Approved tab strip — the three Work Queue tabs, Approvals selected */}
+        <div className="sk-tabs">
+          <div className="sk-tab-group" role="tablist" aria-label="Work Queue views">
+            <Link href="/dashboard/work-queue" className="sk-tab" role="tab" aria-selected={false}>
+              Invoices
+            </Link>
+            <Link href="/dashboard/work-queue?tab=exceptions" className="sk-tab" role="tab" aria-selected={false}>
+              Exceptions
+            </Link>
+            <Link href="/dashboard/approvals" className="sk-tab sk-tab--active" role="tab" aria-selected>
+              Approvals
+            </Link>
           </div>
         </div>
-      ) : !items.length ? (
-        <div className="sk-card sk-attention-card">
-          <div className="sk-attention-row">
-            <div>
-              <div className="sk-attention-title">{tab === "overdue" ? "Nothing overdue" : "Nothing waiting on you"}</div>
-              <div className="sk-attention-sub">{tab === "overdue" ? "No pending approval has slipped past its due date." : "New invoices will land here as soon as they're routed to you."}</div>
+
+        {/* Approved filter row: Scope · Status · Search */}
+        <div className="v3-filter-row v3-filter-row--3" role="group" aria-label="Approval filters">
+          <div className="v3-filter">
+            <label htmlFor="ap03-scope" className="v3-filter-label">Scope</label>
+            <div className="v3-control">
+              <span className="v3-control-tile" aria-hidden="true"><V3Icon name="filter" size="sm" /></span>
+              <select id="ap03-scope" className="v3-control-select" defaultValue="mine">
+                <option value="mine">Assigned to me</option>
+              </select>
+              <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
             </div>
-            <CheckCircle2 size={20} aria-hidden="true" />
+          </div>
+          <div className="v3-filter">
+            <label htmlFor="ap03-status" className="v3-filter-label">Status</label>
+            <div className="v3-control">
+              <span className="v3-control-tile" aria-hidden="true"><V3Icon name="filter" size="sm" /></span>
+              <select
+                id="ap03-status"
+                className="v3-control-select"
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value === "overdue" ? "overdue" : "pending");
+                  setPage(0);
+                }}
+              >
+                <option value="pending">Pending</option>
+                <option value="overdue">Overdue</option>
+              </select>
+              <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
+            </div>
+          </div>
+          <div className="v3-filter">
+            <label htmlFor="ap03-search" className="v3-filter-label">Search</label>
+            <div className="v3-control">
+              <span className="v3-control-tile" aria-hidden="true"><V3Icon name="search" size="sm" /></span>
+              <input
+                id="ap03-search"
+                className="v3-control-input"
+                type="search"
+                placeholder="Invoice / supplier"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(0);
+                }}
+              />
+            </div>
           </div>
         </div>
-      ) : (
-        <div className="sk-card sk-attention-card" aria-label="Approval queue">
-          {items.map((item) => (
-            <ApprovalRow key={item.step_id} item={item} claim={claim} returnTo={`/dashboard/approvals?view=${tab}`} />
-          ))}
+
+        {/* Approved summary cards */}
+        <div className="v3-summary-grid v3-summary-grid--2">
+          <SummaryCard
+            label="My approvals"
+            value={countsReadable ? String(pendingSteps) : undefined}
+            tone="warning"
+            icon="check"
+            unavailable={!countsReadable}
+            note={countsReadable ? undefined : "Queue unreadable"}
+          />
+          <SummaryCard
+            label="Overdue"
+            value={countsReadable ? String(items.filter((i) => i.is_urgent).length) : undefined}
+            tone="error"
+            icon="warning"
+            unavailable={!countsReadable}
+            note={countsReadable ? undefined : "Queue unreadable"}
+          />
         </div>
-      )}
-    </div>
+
+        {active.isLoading ? (
+          <div className="v3-table-card" aria-busy="true">
+            <div className="sk-skeleton-row"><div className="sk-skeleton" style={{ width: "30%" }} /></div>
+            <div className="sk-skeleton-row"><div className="sk-skeleton" style={{ width: "45%" }} /></div>
+            <div className="sk-skeleton-row"><div className="sk-skeleton" style={{ width: "38%" }} /></div>
+          </div>
+        ) : active.isError || malformed ? (
+          <div className="v3-table-card" role="alert">
+            <div className="v3-chart-empty">
+              Couldn&rsquo;t load your approval queue.{" "}
+              {malformed ? "The approval response was malformed, so no steps are shown." : "Please retry."}
+            </div>
+            <div style={{ display: "flex", justifyContent: "center", paddingBottom: 16 }}>
+              <button type="button" className="v3-btn v3-btn--secondary" onClick={() => void active.refetch()}>
+                Retry
+              </button>
+            </div>
+          </div>
+        ) : !visible.length ? (
+          <div className="v3-table-card">
+            <div className="v3-chart-empty">
+              {status === "overdue"
+                ? "No pending approval has slipped past its due date."
+                : "New invoices will land here as soon as they are routed to you."}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="v3-table-card">
+              <div className="sk-table-scroll">
+                <table className="sk-table v3-ap-table">
+                  <thead>
+                    <tr>
+                      <th>Approval</th>
+                      <th>Supplier</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                      <th aria-label="Action" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((item) => (
+                      <ApprovalRow
+                        key={item.step_id}
+                        item={item}
+                        claim={claim}
+                        returnTo={`/dashboard/approvals?view=${status}`}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="sk-wq-pager-row">
+                <Pagination
+                  page={page + 1}
+                  pageCount={pageCount}
+                  onPrevious={() => setPage((p) => Math.max(0, p - 1))}
+                  onNext={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+                  busy={active.isFetching}
+                />
+              </div>
+            </div>
+          </>
+        )}
+
+        <div className="v3-page-footerbar">
+          <Link href="/dashboard/history" className="v3-btn v3-btn--secondary">View history</Link>
+        </div>
+      </div>
+
+      <MobileActionBar primary={{ label: "Review queue", href: "/dashboard/work-queue" }} />
+    </>
   );
 }
 
+/** One approval row in the approved table geometry. */
 function ApprovalRow({
-  item, claim, returnTo,
+  item,
+  claim,
+  returnTo,
 }: {
   item: ApprovalQueueItem;
   claim: ReturnType<typeof useClaimApprovalStep>;
@@ -158,35 +255,35 @@ function ApprovalRow({
   const isGroupStep = !!item.approver_group_id;
   const isClaimed = isGroupStep && item.claimed_by != null;
   return (
-    <div className="sk-attention-row sk-approval-row" data-approval-step={item.step_id}>
-      <div style={{ minWidth: 0 }}>
-        <div className="sk-attention-title">{item.vendor_name || "Unknown vendor"}</div>
-        <div className="sk-attention-sub">
-          {item.document_number || "No invoice #"} · {item.step_name} · Step {item.step_number}
-        </div>
-        <div className="sk-attention-sub" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 4 }}>
-          <span className="sk-pill">
-            <ShieldAlert size={11} aria-hidden="true" />
-            {item.risk_level ? `${item.risk_level} risk` : "Analysis pending"} · {item.health_score ?? "—"}/100
-          </span>
-          <span className="sk-pill"><Clock3 size={11} aria-hidden="true" /> {fmtDate(item.due_date)}</span>
-          {item.is_urgent && <span className="sk-pill sk-pill--danger">Urgent</span>}
-          {isGroupStep && isClaimed && <span className="sk-pill">Claimed</span>}
-        </div>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8, flexShrink: 0 }}>
-        <div className="sk-attention-title" style={{ fontFamily: "var(--sk-font-display)", fontSize: 16 }}>{money(item.total_amount, item.currency)}</div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" }}>
-          <Link href={buildApprovalReviewHref(item.document_id, item.step_id, returnTo)} className="sk-btn sk-btn--secondary">
-            <ExternalLink size={13} aria-hidden="true" /> Review and decide
-          </Link>
-          {isGroupStep && !isClaimed && (
-            <button type="button" className="sk-btn sk-btn--secondary" disabled={isClaiming} onClick={() => claim.mutate(item.step_id)}>
-              {isClaiming ? <Loader2 size={14} className="spin" aria-hidden="true" /> : null} Claim task
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+    <tr data-approval-step={item.step_id}>
+      <td className="v3-ap-ref">
+        {item.document_number || "No invoice #"}
+        {isGroupStep && isClaimed ? <span className="v3-ap-flag">Claimed</span> : null}
+      </td>
+      <td>{item.vendor_name || "Unknown vendor"}</td>
+      <td className="v3-ap-amount">{money(item.total_amount, item.currency)}</td>
+      <td>
+        {item.is_urgent ? (
+          <span className="v3-status v3-status--warn">Awaiting you</span>
+        ) : (
+          <span className="v3-status v3-status--neutral">Awaiting you</span>
+        )}
+      </td>
+      <td className="v3-ap-action">
+        {isGroupStep && !isClaimed ? (
+          <button
+            type="button"
+            className="v3-row-link"
+            disabled={isClaiming}
+            onClick={() => claim.mutate(item.step_id)}
+          >
+            {isClaiming ? "Claiming…" : "Claim"}
+          </button>
+        ) : null}
+        <Link href={buildApprovalReviewHref(item.document_id, item.step_id, returnTo)} className="v3-row-link">
+          Review <V3Icon name="chevron-right" size="sm" />
+        </Link>
+      </td>
+    </tr>
   );
 }

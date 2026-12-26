@@ -68,7 +68,9 @@ export function breadcrumbTrail(pathname: string, workspaceType?: string | null)
   const owning = groups.find((group) => group.items.some((item) => item.href === current));
   const item = owning?.items.find((entry) => entry.href === current);
   if (owning && item) {
-    if (item.label === owning.heading) return [{ label: owning.heading, href: item.href }];
+    // The approved boards always show two levels — `Overview / Overview` on
+    // HOME-01, `Reports / Reports` on REP-01. A destination that is its own
+    // group repeats its name; it never collapses to one crumb.
     return [{ label: owning.heading }, { label: item.label, href: item.href }];
   }
 

@@ -9,9 +9,12 @@
  * implementation detail.
  */
 export { PageHeader } from "./PageHeader";
+export { V3Icon, IconTile, ICON_REGISTRY, ICON_SIZE } from "./icons";
+export type { V3IconName, V3IconTone, V3IconSize, V3IconProps, V3IconTileProps } from "./icons";
 export { Button, ButtonLink } from "./Button";
 export { StatusBadge } from "./StatusBadge";
 export { SummaryCard } from "./SummaryCard";
+export type { SummaryTone } from "./SummaryCard";
 export { DataTable } from "./DataTable";
 export type { Column } from "./DataTable";
 export { SearchField, Tabs, Pagination, IconButton, SectionHeader } from "./Controls";

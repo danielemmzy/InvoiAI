@@ -68,6 +68,38 @@
   --v3-rail-tile: #e9efff;        /* icon tile on a rail row */
   --v3-rail-tile-quiet: #cddcf5;  /* icon tile on an idle row */
 
+  /* ── icon tiles (canonical registry, measured) ─────────── */
+  --v3-icon-tile-brand-bg: #e9efff;
+  --v3-icon-tile-brand-fg: #234ddb;
+  --v3-icon-tile-teal-bg: #e4f6f2;
+  --v3-icon-tile-teal-fg: #0d6b56;
+  --v3-icon-tile-amber-bg: #fff2d8;
+  --v3-icon-tile-amber-fg: #915608;
+  --v3-icon-tile-rose-bg: #fbe8ed;
+  --v3-icon-tile-rose-fg: #b4233d;
+  --v3-icon-tile-violet-bg: #f0ebff;
+  --v3-icon-tile-violet-fg: #6f49c8;
+  --v3-icon-tile-neutral-bg: #f4f6fb;
+  --v3-icon-tile-neutral-fg: #526680;
+  --v3-icon-tile-onbrand-bg: rgba(255, 255, 255, 0.22);
+  --v3-icon-tile-onbrand-fg: #ffffff;
+  --v3-icon-tile-rail-bg: #cddcf5;
+  --v3-icon-tile-rail-fg: #0e1c36;
+  --v3-icon-tile-rail-active-bg: #e9efff;
+  --v3-icon-tile-rail-active-fg: #234ddb;
+
+  /* ── mobile shell (measured from the 390px panels) ─────── */
+  --v3-m-header-h: 62px;
+  --v3-m-crumb-h: 47px;
+  --v3-m-nav-h: 64px;
+  --v3-m-action-h: 87px;
+  --v3-m-field-h: 44px;
+  --v3-m-radius: 10px;
+  --v3-m-ink: #16263f;
+  --v3-m-ink-muted: #526680;
+  --v3-m-pill-bg: #eef2fa;
+  --v3-m-strip-bg: #e9eef6;
+
   /* ── borders ──────────────────────────────────────────── */
   --v3-border: #dbe4f0;
   --v3-border-soft: #e8edf6;

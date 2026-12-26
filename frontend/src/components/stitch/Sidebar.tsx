@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import WorkspaceSwitcher from "./WorkspaceSwitcher";
-import { navGroupsFor, activeHref } from "./nav";
+import { navGroupsFor, activeHref, navIcon } from "./nav";
+import { IconTile } from "@/components/v3/icons";
 
 /**
  * Canonical V3 desktop sidebar — one rail for every authenticated screen.
@@ -49,7 +50,7 @@ export function Sidebar({
       <div className="v3-rail-head">
         <div className="v3-brand">
           <span className="v3-brand-tile" aria-hidden="true">
-            <span className="sk-i sk-i-18">account_balance</span>
+            I
           </span>
           <span className="v3-brand-name">InvoiAI</span>
         </div>
@@ -74,9 +75,7 @@ export function Sidebar({
                 className={`v3-nav-row${active ? " v3-nav-row--active" : ""}`}
                 aria-current={active ? "page" : undefined}
               >
-                <span className="v3-nav-tile" aria-hidden="true">
-                  <span className="sk-i sk-i-18">{group.icon ?? item.icon}</span>
-                </span>
+                <IconTile name={navIcon(group.icon ?? item.icon)} size={28} tone={active ? "railActive" : "railQuiet"} />
                 <span className="v3-nav-text">{group.heading}</span>
               </Link>
             );
@@ -92,9 +91,7 @@ export function Sidebar({
               {/* The approved rail draws no disclosure chevron: the open group
                   is signalled by its expanded children and the active pill. */}
               <summary className={`v3-nav-row v3-nav-row--parent${ownsCurrent ? " v3-nav-row--active" : ""}`}>
-                <span className="v3-nav-tile" aria-hidden="true">
-                  <span className="sk-i sk-i-18">{group.icon ?? group.items[0].icon}</span>
-                </span>
+                <IconTile name={navIcon(group.icon ?? group.items[0].icon)} size={28} tone={ownsCurrent ? "railActive" : "railQuiet"} />
                 <span className="v3-nav-text">{group.heading}</span>
               </summary>
               <div className="v3-nav-children" id={panelId}>

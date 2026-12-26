@@ -33,8 +33,9 @@ import { getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { Icon } from "@/components/stitch/payments/payment-ui";
 import { SectionNotice } from "@/components/stitch/settings/APRulesPanels";
+import { MobileActionBar } from "@/components/stitch/MobileChrome";
 import SettingsAccessGate from "@/components/stitch/settings/SettingsAccessGate";
-import SettingsSubNav, { SettingsPageHeader } from "@/components/stitch/settings/SettingsSubNav";
+
 import {
   SAVE_OUTCOME_MESSAGE,
   confirmOrganizationSave,
@@ -210,18 +211,29 @@ export default function SettingsOrgStitch() {
 
   return (
     <div className="sf-frame">
+      {/* Approved SET-04 mobile contextual action bar: save + More. */}
+      <MobileActionBar
+        primary={{
+          label: "Save company settings",
+          onClick: () => {
+            const form = document.getElementById("set04-form") as HTMLFormElement | null;
+            form?.requestSubmit();
+          },
+        }}
+      />
       <div className="w-full bg-page-bg min-h-screen">
         <div className="p-6 max-w-7xl w-full mx-auto">
-          <SettingsPageHeader
-            title="Company details"
-            crumbs={["Settings", "Organization"]}
-            description="Manage your legal entity profile, reporting currency, fiscal calendar, and corporate address."
-          />
+          {/* Approved SET-04 composition: the title block owns the canvas and
+              the rail already carries the Settings destinations, so there is no
+              second settings sub-navigation and no second breadcrumb row. */}
+          <header className="mb-6">
+            <h1 className="text-headline-lg font-headline-lg text-on-surface tracking-tight">Company details</h1>
+            <p className="mt-1 text-body-md font-body-md text-text-secondary">
+              Complete the details, then review your changes.
+            </p>
+          </header>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <SettingsSubNav active="general" />
-
-            <section className="col-span-12 lg:col-span-9 min-w-0 flex flex-col gap-6">
+          <section className="min-w-0 flex flex-col gap-6">
               {query.isLoading ? (
                 <div className="bg-surface-white border border-border-subtle rounded-xl p-6 shadow-sm flex flex-col gap-4">
                   <div className="h-6 w-56 rounded bg-surface-container-low" aria-hidden="true" />
@@ -251,6 +263,7 @@ export default function SettingsOrgStitch() {
                 </>
               ) : (
                 <form
+                  id="set04-form"
                   className="bg-surface-white border border-border-subtle rounded-xl shadow-sm overflow-hidden"
                   onSubmit={(event) => {
                     event.preventDefault();
@@ -433,7 +446,6 @@ export default function SettingsOrgStitch() {
                 </form>
               )}
             </section>
-          </div>
         </div>
       </div>
     </div>

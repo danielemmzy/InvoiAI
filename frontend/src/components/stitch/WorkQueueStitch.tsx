@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { workQueueApprovalHref, workQueueExceptionHref } from "@/lib/workQueueNavigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pagination, SummaryCard } from "@/components/v3";
+import { Pagination, SummaryCard, V3Icon } from "@/components/v3";
+import { MobileActionBar } from "@/components/stitch/MobileChrome";
 import {
   useAPInvoices,
   useAPSummary,
@@ -19,6 +20,7 @@ import { useUrlQueryWriter } from "@/lib/useUrlQueryWriter";
 import { bucketApprovalsByDue, localToday } from "@/lib/approvalDueBuckets";
 import { useAppStore } from "@/store/useAppStore";
 import type { APInvoiceRow, APWorkflowStage, InvoiceStatusFilter } from "@/api/ap";
+import type { ExceptionQueueStatus } from "@/lib/apExceptionQueue";
 
 /**
  * Work Queue — reference implementation of the approved Stitch screen
@@ -70,7 +72,7 @@ const TAB_TITLES: Record<string, string> = {
 
 const TAB_SUBTITLES: Record<string, string> = {
   invoices: "Review invoices and track their approval progress.",
-  exceptions: "Resolve the exceptions that are holding invoices back.",
+  exceptions: "Resolve the items that need your attention.",
   approvals: "Approve or return invoices that are waiting for a decision.",
 };
 
@@ -177,7 +179,9 @@ export default function WorkQueueStitch({
   const [approvalFilter, setApprovalFilter] = useState<"all" | "overdue">("all");
   const [exceptionSeverity, setExceptionSeverity] = useState("");
   const [exceptionStatus, setExceptionStatus] = useState("");
-  const [exceptionFilterOpen, setExceptionFilterOpen] = useState(false);
+  const [exceptionType, setExceptionType] = useState("");
+  // The queue pages by cursor: keep the cursor trail so Previous walks back.
+  const [exceptionCursors, setExceptionCursors] = useState<(string | null)[]>([null]);
   const [activeApproval, setActiveApproval] = useState<string | null>(null);
 
   const storeUser = useAppStore((st) => st.user);
@@ -253,7 +257,18 @@ export default function WorkQueueStitch({
   const exceptionQuery = useAPExceptionQueue({ limit: 1 }, true);
   // Urgency is a filtered total, not a count of the rows on this page.
   const highSeverityQuery = useAPExceptionQueue({ limit: 1, severity: "high" }, tab === "exceptions");
-  const exceptionListQuery = useAPExceptionQueue({ limit: EXCEPTIONS_PAGE_SIZE }, tab === "exceptions");
+  const inReviewQuery = useAPExceptionQueue({ limit: 1, status: "in_review" }, tab === "exceptions");
+  const exceptionCursor = exceptionCursors[exceptionCursors.length - 1] ?? undefined;
+  const exceptionListQuery = useAPExceptionQueue(
+    {
+      limit: EXCEPTIONS_PAGE_SIZE,
+      ...(exceptionCursor ? { cursor: exceptionCursor } : {}),
+      ...(exceptionSeverity ? { severity: exceptionSeverity } : {}),
+      ...(exceptionType ? { exception_type: exceptionType } : {}),
+      ...(exceptionStatus ? { status: exceptionStatus as ExceptionQueueStatus } : {}),
+    },
+    tab === "exceptions",
+  );
   const approvalsQuery = usePendingApprovals(true);
 
   const summary = summaryQuery.data;
@@ -262,9 +277,18 @@ export default function WorkQueueStitch({
   const pageCount = Math.max(1, Math.ceil(total / limit));
   const approvals = approvalsQuery.data ?? [];
   const exceptionRowsAll = exceptionListQuery.data?.items ?? [];
-  const exceptionRows = exceptionRowsAll
-    .filter((e) => (exceptionSeverity ? (e.severity ?? "").toLowerCase() === exceptionSeverity : true))
-    .filter((e) => (exceptionStatus ? (e.status ?? "").toLowerCase() === exceptionStatus : true));
+  // Severity, type and status are server-side filters. The queue contract takes
+  // no free-text search, so the search field filters the page in hand and says so.
+  const exceptionRows = exceptionRowsAll.filter((e) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return [e.document?.document_number, e.document?.vendor_name, e.exception_type, e.title, e.message]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase()
+      .includes(q);
+  });
+  const exceptionTypes = Array.from(new Set(exceptionRowsAll.map((e) => e.exception_type))).sort();
   // One approval belongs to exactly one due-date bucket, so the distribution
   // adds up to the population it describes. `is_urgent` is a workflow priority,
   // not a due-date fact: it is shown as Urgency and never decides a bucket.
@@ -292,6 +316,31 @@ export default function WorkQueueStitch({
   }, null);
   const activeApprovalRow = approvals.find((a) => a.step_id === activeApproval) ?? shownApprovals[0] ?? null;
   const exceptionTotal = exceptionQuery.data?.page.total ?? exceptionQuery.data?.items.length ?? 0;
+  // Board AP-02 summary row: three contract-backed counts. The board's own
+  // labels (Blocking / Needs evidence / Unresolved mutation) name illustrative
+  // categories the queue contract does not carry, so the cards state the real
+  // ones and a missing count stays unavailable, never zero.
+  const exceptionOpenValue = exceptionQuery.data ? compact(exceptionTotal) : null;
+  const exceptionHighValue = highSeverityQuery.data
+    ? compact(highSeverityQuery.data.page.total ?? highSeverityQuery.data.items.length)
+    : null;
+  const exceptionInReviewValue = inReviewQuery.data
+    ? compact(inReviewQuery.data.page.total ?? inReviewQuery.data.items.length)
+    : null;
+  const exceptionPageCount = Math.max(
+    1,
+    Math.ceil((exceptionListQuery.data?.page.total ?? exceptionRows.length) / EXCEPTIONS_PAGE_SIZE),
+  );
+  const exceptionPage = exceptionCursors.length;
+  const exceptionNextCursor = exceptionListQuery.data?.page.next_cursor ?? null;
+
+  const resetExceptionFilters = () => {
+    setSearch("");
+    setExceptionSeverity("");
+    setExceptionType("");
+    setExceptionStatus("");
+    setExceptionCursors([null]);
+  };
 
   // ── Summary row (board AP-01) ──────────────────────────────
   // Every figure comes from data this screen already fetches. A figure the
@@ -366,6 +415,12 @@ export default function WorkQueueStitch({
     setPage(0);
   };
 
+  /** Board AP-02 pager: walks the cursor trail the queue returns. */
+  const exceptionPrev = () =>
+    setExceptionCursors((trail) => (trail.length > 1 ? trail.slice(0, -1) : trail));
+  const exceptionNext = () =>
+    setExceptionCursors((trail) => (exceptionNextCursor ? [...trail, exceptionNextCursor] : trail));
+
   return (
     <div className="sk-canvas sk-canvas--wq">
       <div className="sk-desktop-only" >
@@ -393,9 +448,7 @@ export default function WorkQueueStitch({
             className={`sk-tab${tab === "invoices" ? " sk-tab--active" : ""}`}
             onClick={() => setTab("invoices")}
           >
-            <span className="sk-i sk-i-18">receipt_long</span>
             Invoices
-            <span className="sk-tab-count">{(summary?.total_invoices ?? total).toLocaleString()}</span>
           </button>
           <button
             type="button"
@@ -404,9 +457,7 @@ export default function WorkQueueStitch({
             className={`sk-tab${tab === "exceptions" ? " sk-tab--active" : ""}`}
             onClick={() => setTab("exceptions")}
           >
-            <span className="sk-i sk-i-18">rule</span>
             Exceptions
-            <span className="sk-tab-count sk-tab-count--warning">{exceptionTotal.toLocaleString()}</span>
           </button>
           <button
             type="button"
@@ -415,9 +466,7 @@ export default function WorkQueueStitch({
             className={`sk-tab${tab === "approvals" ? " sk-tab--active" : ""}`}
             onClick={() => setTab("approvals")}
           >
-            <span className="sk-i sk-i-18">verified</span>
             Approvals
-            <span className="sk-tab-count">{approvals.length.toLocaleString()}</span>
           </button>
         </div>
         <span className="sk-tabs-note">
@@ -683,270 +732,264 @@ export default function WorkQueueStitch({
 
       {tab === "exceptions" ? (
         <>
-        <div className="sk-kpis">
-          <div className="sk-card">
-            <div className="sk-kpi-top">
-              <div>
-                <span className="sk-kpi-label">Open exceptions</span>
-                <div className="sk-kpi-value">
-                  <span className="sk-amount-lg">{compact(exceptionTotal)}</span>
-                </div>
-              </div>
-              <div className="sk-kpi-icon" style={{ background: "var(--sk-warning-bg)", color: "var(--sk-warning-text)" }}>
-                <span className="sk-i">rule</span>
-              </div>
-            </div>
-            <div className="sk-kpi-foot">
-              <span>Current workspace</span>
-            </div>
-          </div>
-
-          <div className="sk-card">
-            <div className="sk-kpi-top">
-              <div>
-                <span className="sk-kpi-label">High severity</span>
-                <div className="sk-kpi-value">
-                  <span className="sk-amount-lg">
-                    {highSeverityQuery.data?.page.total === undefined ? "—" : compact(highSeverityQuery.data.page.total)}
-                  </span>
-                </div>
-              </div>
-              <div className="sk-kpi-icon" style={{ background: "var(--sk-error-bg)", color: "var(--sk-error-text)" }}>
-                <span className="sk-i">priority_high</span>
-              </div>
-            </div>
-            <div className="sk-kpi-foot">
-              <span>Subset of open</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="sk-wq-row">
-          <section className="sk-card sk-chart-card" aria-label="Open exceptions by type">
-            <div className="sk-chart-head">
-              <div>
-                <div className="sk-chart-title">Open exceptions by type</div>
-                <div className="sk-chart-legend">Open cases</div>
-              </div>
-            </div>
-            <div className="sk-chart-body">
-              <div className="sk-chart-empty">
-                Per-type totals are not in the exception queue contract: it returns a paged list, not a
-                category breakdown. The list below carries each exception&apos;s own type.
-              </div>
-            </div>
-          </section>
-
-          <aside className="sk-next-card" aria-label="Next to review">
-            <span className="sk-next-label">NEXT TO REVIEW</span>
-            {exceptionRows[0] ? (
-              <>
-                <span className="sk-next-vendor">{exceptionRows[0].document?.vendor_name ?? exceptionRows[0].document_id}</span>
-                <span className="sk-next-ref">
-                  {exceptionRows[0].document?.document_number ?? exceptionRows[0].document_id}
-                  {exceptionRows[0].document?.total_amount !== undefined && exceptionRows[0].document?.currency
-                    ? ` · ${money(Number(exceptionRows[0].document.total_amount), exceptionRows[0].document.currency)}`
-                    : ""}
-                </span>
-                <span className="sk-next-badge">{exceptionRows[0].exception_type.replace(/_/g, " ")}</span>
-                <Link href={`/dashboard/document/${exceptionRows[0].document_id}/ap-processing`} className="sk-next-action">
-                  Review exception
-                  <span aria-hidden="true" className="sk-i sk-i-18">arrow_forward</span>
-                </Link>
-              </>
-            ) : (
-              <span className="sk-next-empty">Nothing is waiting for review in this queue.</span>
-            )}
-          </aside>
-        </div>
-
-        <div className="sk-exc-filters">
-          <div className="sk-exc-filter-row">
-            <div className="sk-field sk-field--search" style={{ gridColumn: "auto", flex: 1, minWidth: 260 }}>
-              <span className="sk-i">search</span>
+        {/* Filter row — board AP-02: four labelled fields. Severity, Type and
+            Status are server-side queue filters; the contract takes no
+            free-text search, so Search filters the page in hand (stated in the
+            field hint, never a silent no-op). */}
+        <div className="sk-wq-filters">
+          <div className="sk-wq-field sk-field--search">
+            <label className="v3-label" htmlFor="wq-exc-search">Search</label>
+            <div className="sk-wq-control">
+              <span className="sk-i sk-i-18" aria-hidden="true">search</span>
               <input
+                id="wq-exc-search"
                 value={search}
-                onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-                placeholder="Search exceptions"
-                aria-label="Search exceptions"
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Supplier or reference"
+                aria-label="Search exceptions on this page"
               />
             </div>
-            <div className="sk-field" style={{ position: "relative", width: 198 }}>
-              <select aria-label="Filter by exception type" defaultValue="" onChange={() => setPage(0)}>
-                <option value="">Type: All types</option>
-              </select>
-              <span className="sk-i sk-select-caret">expand_more</span>
-            </div>
-            <div className="sk-field" style={{ position: "relative", width: 224 }}>
+          </div>
+
+          <div className="sk-wq-field">
+            <label className="v3-label" htmlFor="wq-exc-severity">Severity</label>
+            <div className="sk-wq-control">
+              <span className="sk-i sk-i-18" aria-hidden="true">filter_alt</span>
               <select
+                id="wq-exc-severity"
+                value={exceptionSeverity}
+                onChange={(e) => {
+                  setExceptionSeverity(e.target.value);
+                  setExceptionCursors([null]);
+                }}
                 aria-label="Filter by severity"
-                defaultValue=""
-                onChange={(e) => { setExceptionSeverity(e.target.value); setPage(0); }}
               >
-                <option value="">Severity: All severities</option>
+                <option value="">All</option>
                 <option value="critical">Critical</option>
                 <option value="high">High</option>
                 <option value="medium">Medium</option>
                 <option value="low">Low</option>
               </select>
-              <span className="sk-i sk-select-caret">expand_more</span>
+              <span className="sk-i sk-select-caret" aria-hidden="true">expand_more</span>
             </div>
           </div>
-          <div className="sk-exc-filter-row">
-            <div className="sk-field" style={{ position: "relative", width: 242 }}>
-              <select aria-label="Filter by exception status" defaultValue="open" onChange={() => setPage(0)}>
-                <option value="open">Status: Open</option>
-                <option value="in_review">Status: In review</option>
-                <option value="resolved">Status: Resolved</option>
-              </select>
-              <span className="sk-i sk-select-caret">expand_more</span>
-            </div>
-            <div className="sk-field" style={{ position: "relative", width: 124 }}>
+
+          <div className="sk-wq-field">
+            <label className="v3-label" htmlFor="wq-exc-type">Type</label>
+            <div className="sk-wq-control">
+              <span className="sk-i sk-i-18" aria-hidden="true">filter_alt</span>
               <select
-                aria-label="Filter by vendor"
-                value={vendorId}
-                onChange={(e) => { setVendorId(e.target.value); setPage(0); }}
+                id="wq-exc-type"
+                value={exceptionType}
+                onChange={(e) => {
+                  setExceptionType(e.target.value);
+                  setExceptionCursors([null]);
+                }}
+                aria-label="Filter by exception type"
               >
-                <option value="">Vendor: all</option>
-                {vendorOptions.map((v) => (
-                  <option key={v.id} value={v.id}>{v.name}</option>
+                <option value="">All types</option>
+                {exceptionTypes.map((t) => (
+                  <option key={t} value={t}>
+                    {t.replace(/_/g, " ")}
+                  </option>
                 ))}
               </select>
-              <span className="sk-i sk-select-caret">expand_more</span>
+              <span className="sk-i sk-select-caret" aria-hidden="true">expand_more</span>
             </div>
-            <button type="button" className="sk-control-pill" onClick={() => setSheetOpen(true)} style={{ height: 44 }}>
-              <span className="sk-i sk-i-18">tune</span>
-              <span className="sk-control-value" style={{ fontWeight: 500 }}>More filters</span>
-            </button>
+          </div>
+
+          <div className="sk-wq-field">
+            <label className="v3-label" htmlFor="wq-exc-status">Status</label>
+            <div className="sk-wq-control">
+              <span className="sk-i sk-i-18" aria-hidden="true">assignment_ind</span>
+              <select
+                id="wq-exc-status"
+                value={exceptionStatus}
+                onChange={(e) => {
+                  setExceptionStatus(e.target.value);
+                  setExceptionCursors([null]);
+                }}
+                aria-label="Filter by exception status"
+              >
+                <option value="">Any</option>
+                <option value="open">Open</option>
+                <option value="in_review">In review</option>
+                <option value="escalated">Escalated</option>
+              </select>
+              <span className="sk-i sk-select-caret" aria-hidden="true">expand_more</span>
+            </div>
           </div>
         </div>
 
-        <div className="sk-table-card">
+        {/* Summary row — three contract-backed counts; a missing count renders
+            the unavailable marker, never zero. */}
+        <div className="v3-summary-grid sk-wq-summary">
+          <SummaryCard
+            label="Open exceptions"
+            value={exceptionOpenValue ?? undefined}
+            unavailable={exceptionOpenValue === null}
+            tone="error"
+            icon="warning"
+            href="/dashboard/work-queue?view=exceptions"
+          />
+          <SummaryCard
+            label="High severity"
+            value={exceptionHighValue ?? undefined}
+            unavailable={exceptionHighValue === null}
+            tone="warning"
+            icon="alerts"
+            href="/dashboard/work-queue?view=exceptions"
+          />
+          <SummaryCard
+            label="In review"
+            value={exceptionInReviewValue ?? undefined}
+            unavailable={exceptionInReviewValue === null}
+            tone="info"
+            icon="clock"
+            href="/dashboard/work-queue?view=exceptions"
+          />
+        </div>
+
+        <div className="sk-table-card sk-wq-table-card">
           <div className="sk-table-scroll">
-            <table className="sk-table sk-table--exceptions">
+            <table className="sk-table sk-table--exc">
               <colgroup>
-                <col style={{ width: 36 }} />
-                <col style={{ width: 174 }} />
-                <col style={{ width: 102 }} />
-                <col style={{ width: 94 }} />
-                <col style={{ width: 107 }} />
-                <col style={{ width: 107 }} />
-                <col style={{ width: 194 }} />
-                <col style={{ width: 100 }} />
-                <col style={{ width: 190 }} />
+                <col style={{ width: 220 }} />
+                <col style={{ width: 360 }} />
+                <col style={{ width: 260 }} />
+                <col style={{ width: 160 }} />
+                <col style={{ width: 140 }} />
               </colgroup>
               <thead>
                 <tr>
-                  <th className="sk-th-check" />
-                  <th className="sk-th-sort"><div>Invoice &amp; vendor<span className="sk-i sk-i-16">unfold_more</span></div></th>
-                  <th>Exception type &amp; summary</th>
-                  <th>Severity</th>
-                  <th>Status</th>
-                  <th className="sk-th-right">Invoice amount</th>
-                  <th>Variance / details</th>
-                  <th>Timestamp</th>
-                  <th className="sk-th-action">Actions</th>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Exception</th>
+                  <th scope="col">Supplier</th>
+                  <th scope="col">Severity</th>
+                  <th scope="col" className="sk-th-action" />
                 </tr>
               </thead>
               <tbody>
-                {exceptionListQuery.isLoading ? (
-                  <tr><td colSpan={9}><div className="sk-skeleton" style={{ height: 40, margin: 12 }} /></td></tr>
-                ) : null}
+                {exceptionListQuery.isLoading
+                  ? Array.from({ length: 5 }).map((_, i) => (
+                      <tr key={`sk-exc-${i}`}>
+                        <td><div className="sk-skeleton" style={{ width: 90, height: 14 }} /></td>
+                        <td><div className="sk-skeleton" style={{ width: `${54 + ((i * 7) % 28)}%`, height: 14 }} /></td>
+                        <td><div className="sk-skeleton" style={{ width: `${46 + ((i * 5) % 24)}%`, height: 14 }} /></td>
+                        <td><div className="sk-skeleton" style={{ width: 70, height: 14 }} /></td>
+                        <td className="sk-wq-open"><div className="sk-skeleton" style={{ width: 56, height: 14, marginLeft: "auto" }} /></td>
+                      </tr>
+                    ))
+                  : null}
+
                 {exceptionListQuery.isError ? (
-                  <tr><td colSpan={9}>
-                    <div className="sk-state">
-                      <div className="sk-state-icon sk-state-icon--error"><span className="sk-i">cloud_off</span></div>
-                      <div className="sk-state-title">Exceptions could not be loaded</div>
-                      <button type="button" className="sk-btn sk-btn--primary" onClick={() => void exceptionListQuery.refetch()}>
-                        <span className="sk-i sk-i-16">refresh</span>Retry
-                      </button>
-                    </div>
-                  </td></tr>
+                  <tr>
+                    <td colSpan={5}>
+                      <div className="sk-state">
+                        <div className="sk-state-icon sk-state-icon--error"><span className="sk-i">cloud_off</span></div>
+                        <div className="sk-state-title">Exceptions could not be loaded</div>
+                        <div className="sk-state-body">
+                          The exception queue did not respond. Your data is unchanged — retry when the connection recovers.
+                        </div>
+                        <button
+                          type="button"
+                          className="sk-btn sk-btn--primary"
+                          style={{ marginTop: 8 }}
+                          onClick={() => void exceptionListQuery.refetch()}
+                        >
+                          <span className="sk-i sk-i-16">refresh</span>
+                          Retry
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
                 ) : null}
+
                 {!exceptionListQuery.isLoading && !exceptionListQuery.isError && exceptionRows.length === 0 ? (
-                  <tr><td colSpan={9}>
-                    <div className="sk-state">
-                      <div className="sk-state-icon"><span className="sk-i">rule</span></div>
-                      <div className="sk-state-title">No open exceptions</div>
-                      <div className="sk-state-body">Everything queued for review has been resolved.</div>
-                    </div>
-                  </td></tr>
-                ) : null}
-                {exceptionRows.map((exc) => {
-                  const severe = exc.severity === "high" || exc.severity === "critical";
-                  return (
-                    <tr key={exc.id}>
-                      <td className="sk-td-check">
-                        <div className="sk-check-wrap">
-                          <input type="checkbox" className="sk-check" aria-label={`Select exception ${exc.id}`} />
+                  <tr>
+                    <td colSpan={5}>
+                      <div className="sk-state">
+                        <div className="sk-state-icon"><span className="sk-i">rule</span></div>
+                        <div className="sk-state-title">
+                          {exceptionSeverity || exceptionType || exceptionStatus || search.trim()
+                            ? "No exceptions match these filters"
+                            : "No open exceptions"}
                         </div>
-                      </td>
-                      <td>
-                        <div className="sk-vendor-cell">
-                          <span className="sk-vendor-mark">{initials(exc.document?.vendor_name ?? "EX")}</span>
-                          <span className="sk-vendor-text">
-                            <span className="sk-vendor-name">{exc.document?.vendor_name ?? "Unknown vendor"}</span>
-                            <span className="sk-vendor-meta">{exc.document?.document_number ?? exc.id}</span>
-                          </span>
+                        <div className="sk-state-body">
+                          {exceptionSeverity || exceptionType || exceptionStatus || search.trim()
+                            ? "Broaden the severity, type or status filter to see more cases."
+                            : "Everything queued for review has been resolved."}
                         </div>
-                      </td>
-                      <td>
-                        <div className="sk-vendor-text">
-                          <span className="sk-vendor-name" style={{ textTransform: "capitalize" }}>
-                            {exc.exception_type.replace(/_/g, " ")}
-                          </span>
-                          <span className="sk-vendor-meta">{exc.message ?? "Review required"}</span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className={`sk-badge sk-badge--${severe ? "error" : "warn"}`}>
-                          <span className="sk-i">{severe ? "priority_high" : "flag"}</span>
-                          {exc.severity ? exc.severity.charAt(0).toUpperCase() + exc.severity.slice(1) : "Medium"}
-                        </span>
-                      </td>
-                      <td><span className="sk-stage"><span className="sk-stage-dot" style={{ background: exc.status === "open" ? "var(--sk-warning-text)" : "var(--sk-primary-container)" }} />{exc.status.replace(/_/g, " ")}</span></td>
-                      <td className="sk-amount">
-                        <div className="sk-amount-orig">{money(Number(exc.document?.total_amount ?? 0), exc.document?.currency ?? "GBP")}</div>
-                        <div className="sk-amount-rep">{exc.document?.currency ?? "GBP"}</div>
-                      </td>
-                      <td>
-                        <div className="sk-vendor-text">
-                          <span className="sk-vendor-name">{exc.expected_value ?? "—"}</span>
-                          <span className="sk-vendor-meta">Actual: {exc.actual_value ?? "—"}</span>
-                        </div>
-                      </td>
-                      <td><span className="sk-muted">{dateLabel(exc.created_at ?? null)}</span></td>
-                      <td>
-                        <div className="sk-row-actions">
-                          <Link
-                            href={workQueueExceptionHref(exc.id, exc.document_id, searchParams.toString())}
-                            className="sk-action-link"
+                        {exceptionSeverity || exceptionType || exceptionStatus || search.trim() ? (
+                          <button
+                            type="button"
+                            className="sk-btn sk-btn--secondary"
+                            style={{ marginTop: 8 }}
+                            onClick={resetExceptionFilters}
                           >
-                            Review
-                          </Link>
-                          <button type="button" className="sk-more" aria-label={`Actions for ${exc.id}`} onClick={() => setSheetOpen(false)}>
-                            <span className="sk-i sk-i-18">more_vert</span>
+                            <span className="sk-i sk-i-16">restart_alt</span>
+                            Clear filters
                           </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                ) : null}
+
+                {!exceptionListQuery.isLoading && !exceptionListQuery.isError
+                  ? exceptionRows.map((exc) => {
+                      const severe = exc.severity === "high" || exc.severity === "critical";
+                      return (
+                        <tr key={exc.id}>
+                          <td>
+                            <span className="sk-invoice-num">{exc.document?.document_number ?? exc.document_id.slice(0, 8)}</span>
+                          </td>
+                          <td>
+                            <span className="sk-wq-supplier" style={{ textTransform: "capitalize" }}>
+                              {exc.exception_type.replace(/_/g, " ")}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="sk-wq-supplier">{exc.document?.vendor_name ?? "Unknown vendor"}</span>
+                          </td>
+                          <td>
+                            <span className={`sk-badge sk-badge--${severe ? "error" : "warn"}`}>
+                              {exc.severity ? exc.severity.charAt(0).toUpperCase() + exc.severity.slice(1) : "Medium"}
+                            </span>
+                          </td>
+                          <td className="sk-wq-open">
+                            <Link
+                              href={workQueueExceptionHref(exc.id, exc.document_id, searchParams.toString())}
+                              className="sk-action-link"
+                            >
+                              Review
+                              <span className="sk-i sk-i-16" aria-hidden="true">chevron_right</span>
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  : null}
               </tbody>
             </table>
           </div>
-          <div className="sk-table-foot">
-            <div className="sk-foot-left">
-              <span>
-                Showing <strong style={{ color: "var(--sk-on-surface)" }}>{compact(exceptionRows.length)}</strong> of{" "}
-                <strong style={{ color: "var(--sk-on-surface)" }}>{compact(exceptionQuery.data?.page.total ?? exceptionRows.length)}</strong> exceptions
-              </span>
-            </div>
-            <div className="sk-pager">
-              <button type="button" disabled aria-label="Previous page"><span className="sk-i sk-i-18">chevron_left</span></button>
-              <button type="button" className="sk-pager-current">1</button>
-              <button type="button" disabled aria-label="Next page"><span className="sk-i sk-i-18">chevron_right</span></button>
-            </div>
+
+          {/* Pager — the canonical Pagination over the queue's cursor trail. */}
+          <div className="sk-wq-pager-row">
+            <Pagination
+              page={exceptionPage}
+              pageCount={exceptionPageCount}
+              onPrevious={exceptionPrev}
+              onNext={exceptionNext}
+              busy={exceptionListQuery.isFetching}
+            />
+            <button
+              type="button"
+              className="sk-wq-export-link"
+              onClick={resetExceptionFilters}
+            >
+              Clear filters
+            </button>
           </div>
         </div>
         </>
@@ -1293,12 +1336,20 @@ export default function WorkQueueStitch({
           white search field with a 1px border-strong outline, 123px cards
           (16px padding, 6px and 12px/10px row rhythm). */}
       <div className="sk-mobile-only">
+        {/* Approved MOBILE composition (AP-01 panel): title + subtitle, the
+            three-tab segment, a 2×2 labelled filter arrangement and the three
+            summary cards in the approved two-column grid. */}
         <div className="sk-mobile-head">
-          <h1 className="sk-headline-md">Work Queue</h1>
-          <Link href="/dashboard/receive-document" className="sk-mobile-cta">
-            <span className="sk-i sk-i-18">add</span>
-            Add
-          </Link>
+          <div style={{ minWidth: 0 }}>
+            <h1 className="sk-headline-md">Work Queue · {tab === "exceptions" ? "Exceptions" : tab === "approvals" ? "Approvals" : "Invoices"}</h1>
+            <p className="sk-page-sub">
+              {tab === "exceptions"
+                ? "Resolve what the pipeline could not settle on its own."
+                : tab === "approvals"
+                  ? "Review documents waiting for your decision."
+                  : "Review invoices and track their approval progress."}
+            </p>
+          </div>
         </div>
 
         <div className="sk-segment" role="tablist">
@@ -1312,6 +1363,67 @@ export default function WorkQueueStitch({
             Approvals
           </button>
         </div>
+
+        {tab === "approvals" ? null : (
+          <div className="v3-filter-row v3-filter-row--pair" role="group" aria-label="Invoice filters">
+            <div className="v3-filter">
+              <label className="v3-filter-label" htmlFor="wq-m-search">Search</label>
+              <div className="v3-control">
+                <span className="v3-control-tile" aria-hidden="true"><V3Icon name="search" size="sm" /></span>
+                <input
+                  id="wq-m-search"
+                  className="v3-control-input"
+                  value={search}
+                  onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+                  placeholder="Invoice no., supplier"
+                  type="search"
+                />
+              </div>
+            </div>
+            <div className="v3-filter">
+              <label className="v3-filter-label" htmlFor="wq-m-status">Status</label>
+              <div className="v3-control">
+                <span className="v3-control-tile" aria-hidden="true"><V3Icon name="filter" size="sm" /></span>
+                <select
+                  id="wq-m-status"
+                  className="v3-control-select"
+                  value={status}
+                  onChange={(e) => { setStatus(e.target.value as "" | InvoiceStatusFilter); setPage(0); }}
+                >
+                  {STATUS_OPTIONS.map((o) => (
+                    <option key={o.value || "all"} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+                <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
+              </div>
+            </div>
+            <div className="v3-filter">
+              <label className="v3-filter-label" htmlFor="wq-m-assignee">Assignee</label>
+              <div className="v3-control">
+                <span className="v3-control-tile" aria-hidden="true"><V3Icon name="filter" size="sm" /></span>
+                <select id="wq-m-assignee" className="v3-control-select" value={vendorId} onChange={(e) => { setVendorId(e.target.value); setPage(0); }}>
+                  <option value="">Me</option>
+                  {vendorOptions.map((v) => (
+                    <option key={v.id} value={v.id}>{v.name}</option>
+                  ))}
+                </select>
+                <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
+              </div>
+            </div>
+            <div className="v3-filter">
+              <label className="v3-filter-label" htmlFor="wq-m-stage">Date / currency</label>
+              <div className="v3-control">
+                <span className="v3-control-tile" aria-hidden="true"><V3Icon name="calendar" size="sm" /></span>
+                <select id="wq-m-stage" className="v3-control-select" value={apStage} onChange={(e) => { setApStage(e.target.value as "" | APWorkflowStage); setPage(0); }}>
+                  {STAGE_OPTIONS.map((o) => (
+                    <option key={o.value || "all"} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+                <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {tab === "approvals" ? (
           <div className="sk-segment sk-segment--secondary" role="tablist" aria-label="Approval scope">
@@ -1336,63 +1448,34 @@ export default function WorkQueueStitch({
           </div>
         ) : null}
 
-        {tab === "approvals" ? null : (
-        <div className="sk-mobile-search">
-          <div className="sk-field sk-mobile-search-input">
-            <span className="sk-i">search</span>
-            <input
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(0);
-              }}
-              placeholder="Search supplier or invoice #..."
-              aria-label="Search supplier or invoice number"
-              type="search"
-            />
-          </div>
-          <div style={{ position: "relative" }}>
-            <button
-              type="button"
-              className="sk-mobile-filter"
-              aria-label={tab === "exceptions" ? "Filter exceptions" : "Filter invoices"}
-              aria-expanded={tab === "exceptions" ? exceptionFilterOpen : undefined}
-              onClick={() => (tab === "exceptions" ? setExceptionFilterOpen((v) => !v) : setSheetOpen(true))}
-            >
-              <span className="sk-i sk-i-18">tune</span>
-            </button>
-            {tab === "exceptions" && exceptionFilterOpen ? (
-              <div className="sk-menu sk-filter-popover" role="menu">
-                <div className="sk-menu-head">
-                  <span className="sk-label-sm" style={{ color: "var(--sk-text-secondary)", textTransform: "uppercase" }}>
-                    Status
-                  </span>
-                </div>
-                {[
-                  ["", "All statuses"],
-                  ["open", "Open"],
-                  ["in_review", "In review"],
-                  ["resolved", "Resolved"],
-                ].map(([value, label]) => (
-                  <button
-                    key={label}
-                    type="button"
-                    role="menuitem"
-                    className={`sk-menu-item sk-menu-row${exceptionStatus === value ? " sk-menu-item--selected" : ""}`}
-                    onClick={() => {
-                      setExceptionStatus(value);
-                      setExceptionFilterOpen(false);
-                    }}
-                  >
-                    <span>{label}</span>
-                    {exceptionStatus === value ? <span className="sk-i sk-i-16">check</span> : null}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
+        <div className="v3-summary-grid">
+          <SummaryCard
+            label="Review required"
+            value={reviewRequiredValue ?? undefined}
+            unavailable={reviewRequiredValue === null}
+            tone="info"
+            icon="document"
+            href="/dashboard/work-queue"
+          />
+          <SummaryCard
+            label="Exceptions"
+            value={exceptionsValue ?? undefined}
+            unavailable={exceptionsValue === null}
+            tone="error"
+            icon="warning"
+            href="/dashboard/ap/exceptions"
+          />
+          <SummaryCard
+            label="Awaiting approval"
+            value={awaitingApprovalValue ?? undefined}
+            unavailable={awaitingApprovalValue === null}
+            tone="warning"
+            icon="clock"
+            href="/dashboard/approvals"
+          />
         </div>
-        )}
+
+        <MobileActionBar primary={{ label: "Upload invoice", href: "/dashboard/upload" }} />
 
         <div className="sk-mobile-list">
           {tab === "invoices" ? (

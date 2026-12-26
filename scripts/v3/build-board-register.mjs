@@ -47,11 +47,16 @@ const BATCH1 = new Set([
   "SET-04", "SET-05A", "SET-06",
 ]);
 
+/** Batch 1 foundation boards whose composition FreePi 1 owns. */
+const FREEPI1_BOARDS = new Set(["HOME-01", "AP-01", "AP-02", "AP-03", "SET-04", "SET-05"]);
+
 /** Owner of the screen. Auth / onboarding / staff admin are FreePi 3's. */
-const ownerFor = (family) =>
-  family === "ACCOUNT" || family === "ONBOARDING" || family === "STAFF ADMIN"
-    ? "FreePi 3"
-    : "FreePi 2";
+const ownerFor = (code, family) =>
+  FREEPI1_BOARDS.has(code)
+    ? "FreePi 1"
+    : family === "ACCOUNT" || family === "ONBOARDING" || family === "STAFF ADMIN"
+      ? "FreePi 3"
+      : "FreePi 2";
 
 const batchFor = (code, family) => {
   if (BATCH1.has(code)) return "Batch 1";
@@ -129,7 +134,7 @@ for (const page of authority.pages) {
       referenceViewport: "1440x900 (desktop)",
       mobileProofPanels: mobilePanels,
       route: ROUTES[code] ?? "",
-      owner: ownerFor(family),
+      owner: ownerFor(code, family),
       batch: batchFor(code, family),
       implementationStatus: "Not started",
       evidence: {
