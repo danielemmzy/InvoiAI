@@ -60,6 +60,16 @@ for (const shot of fp1.desktop) {
   for (const m of mobiles) {
     copy(m.screenshot, path.join(OUT, "screens/freepi1", path.basename(m.screenshot)));
   }
+  // The 320px narrow frame, written by scripts/v3/capture-narrow320.mjs beside
+  // the two approved viewports. Present only when it was captured from the same
+  // build; an absent frame stays absent rather than being substituted.
+  const narrows = [];
+  const narrowFile = path.join(FP1, "screens", `batch1-mobile320-${shot.board.toLowerCase()}.png`);
+  if (fs.existsSync(narrowFile)) {
+    const narrowTarget = path.join(OUT, "screens/freepi1", path.basename(narrowFile));
+    copy(narrowFile, narrowTarget);
+    narrows.push(rel(narrowTarget));
+  }
   boards.push({
     family: "FreePi 1",
     boardId: shot.board,
@@ -69,6 +79,7 @@ for (const shot of fp1.desktop) {
     reference: `references/${shot.board}.png`,
     desktop: rel(target),
     mobile: mobiles.map((m) => rel(path.join(OUT, "screens/freepi1", path.basename(m.screenshot)))),
+    narrow: narrows,
     sideBySide: shot.comparison?.sideBySide ? `comparisons/${shot.board}-desktop-side-by-side.png` : null,
     diff: shot.comparison?.diffImage ? `comparisons/${shot.board}-desktop-diff.png` : null,
     measurement: shot.comparison
