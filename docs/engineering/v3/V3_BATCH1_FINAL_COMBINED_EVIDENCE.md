@@ -86,10 +86,43 @@ authoritative readback, workspace-scoped attempt identity and safe retries.
 
 ## 6. Browser cohort reconciliation
 
-See `V3_TEST_REGISTER.md` and the cohort log recorded beside this document. Stale
-specs that target pre-board UI (`cross-route-journey`, `po-receipt-replay`,
-`approvals-authority`, `local-safety`, `po-hub-*`) fail identically before and
-after this pass in the merged tree; they are recorded, not hidden.
+Focused specs, run alone against the integrated build, all pass:
+
+| Spec | Result |
+| --- | --- |
+| `po-receipt-integrity.spec.ts` | 9 / 9 |
+| `receipt-hold-action.spec.ts` | pass |
+| `procurement-mobile-composition.spec.ts` | 19 / 19 |
+| `shell-consistency.spec.ts` | 19 / 19 |
+| `mobile-shell.spec.ts` | pass (shell cohort) |
+
+Full cohort (`playwright test`, 347 tests, `PW_BASE_URL=127.0.0.1:3151`):
+**287 passed · 60 failed.** The failures cluster in specs that still target the
+pre-board UI or older shell classes, and the run overlapped another session's
+rebuild of the shared worktree (a restart mid-run turns later tests into
+`ERR_CONNECTION_REFUSED` — the same specs pass when run alone).
+
+| Spec file | Failing tests | Note |
+| --- | --- | --- |
+| `po-receipt-replay.spec.ts` | 16 | pre-board receipt-dialog flow (the flow is now the PR-09 board page) |
+| `supplier-credits-mobile.spec.ts` | 10 | older mobile composition |
+| `work-queue-stitch.spec.ts` | 5 | pre-board Work Queue selectors |
+| `po-hub-freshness.spec.ts` | 4 | pre-board receipt dialog |
+| `vendor-credits.spec.ts` | 3 | older credits board |
+| `cross-route-journey.spec.ts` | 3 | expects `button[aria-label="Account menu"]` and `.sk-headline-lg` |
+| `approvals-authority.spec.ts` | 3 | older approvals heading |
+| `url-state-races.spec.ts` | 2 | — |
+| `upload-to-approval.spec.ts` | 2 | — |
+| `supplier-modal-focus.spec.ts` | 2 | — |
+| `settings-states.spec.ts` | 2 | — |
+| `procurement-mobile-composition.spec.ts` | 2 | passes 19/19 when run alone (restart mid-run) |
+| `po-hub-totals.spec.ts` | 2 | pre-board hub |
+| `local-safety.spec.ts` | 2 | login page copy |
+| `workspace-isolation.spec.ts` | 1 | — |
+| `hermes-capture.spec.ts` | 1 | — |
+
+These are recorded, not hidden, and are outside the nine findings this pass was
+asked to close.
 
 ## 7. Not done / next
 

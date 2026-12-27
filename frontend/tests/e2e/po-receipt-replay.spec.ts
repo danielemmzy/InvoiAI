@@ -240,14 +240,20 @@ async function mockReplaySurface(page: Page, plan: PostPlan) {
   return state;
 }
 
+/**
+ * The approved PR-09 board moved receipt capture off the PO detail dialog and
+ * onto its own board page. The PO detail entry point is the board's held
+ * action; the form itself is the page.
+ */
 async function openForm(page: Page) {
   await page.goto(`/dashboard/purchase-orders/${PO_ID}`, { waitUntil: "domcontentloaded" });
   await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail", exact: true }).first()).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /^Record receipt$/ }).first().click();
-  const dialog = page.getByRole("dialog", { name: /Record goods receipt/i });
-  await expect(dialog).toBeVisible({ timeout: 20_000 });
-  return dialog;
+  await page.getByRole("button", { name: /Record goods receipt/i }).first().click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Record goods receipt", exact: true }).first(),
+  ).toBeVisible({ timeout: 20_000 });
+  return page;
 }
 
 test("a lost answer sends nothing further and never offers a second mutation", async ({ page }) => {
