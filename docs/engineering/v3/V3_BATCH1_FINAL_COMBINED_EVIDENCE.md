@@ -131,3 +131,54 @@ asked to close.
   (their gallery frames are fixture-backed).
 * The mobile h1 is the shell's 24px; the approved panels print 26px. Recorded as
   a measured difference, not compensated locally.
+
+## 8. Closure pass (27 December 2026) — the browser cohort is green
+
+**Frozen build:** source `26662a53584c276621ccc86616f519774f8bab00`, build
+`An-9QwGehcKon09alyPbt`, working tree clean at build time. One build for the
+whole pass; nothing rebuilt while the cohort ran.
+`8af332c` follows it and changes only the gallery assembly script.
+
+| Gate | Result |
+| --- | --- |
+| `npx tsc --noEmit` | 0 errors |
+| `npx eslint .` | 0 errors, 69 warnings |
+| `npm test` | 598 / 598 |
+| `npm run build` | exit 0 → `An-9QwGehcKon09alyPbt` |
+| `playwright test` (full cohort, 38 specs) | **347 passed · 0 failed** |
+| `po-receipt-replay.spec.ts` | 19 / 19 (preserved) |
+| `procurement-mobile-composition.spec.ts` | 19 / 19 (preserved) |
+| Captures | 6 desktop 1440×900 · 6 mobile 390×844 · 6 narrow 320×640 · 0 rejected · 0 overflow |
+
+### What was fixed
+
+| # | Finding | Resolution |
+| --- | --- | --- |
+| 1 | Uncommitted supplier-profile and e2e corrections were lost mid-pass | Recovered and committed as `3b350ee`: open supplier credits are stated **per currency** and never summed across currencies, an unreadable amount makes the line unavailable, and an empty credit ledger is stated instead of blank |
+| 2 | Stale selectors on the AP/settings boards | `work-queue-stitch` reads the approved AP-01/AP-02 composition (title, three summary cards, exception columns, inline mobile filter row), `approvals-authority` reads the AP-03 `My approvals`/`Overdue` cards, `settings-states` reads the SET-05 `Invite teammate` control and the `5 of 5 seats used` seat line |
+| 3 | `workspace-isolation` could not reach the hub | The approved rail only expands the group owning the current route, so the spec opens the group and clicks `Purchase orders`; the hub assertions read `Open commitments` and the create action's permission state |
+| 4 | Stale queue search placeholder, login labels, receipt entry point | `url-state-races` types into `Invoice no., supplier`; `local-safety` uses the approved `Email`/`Password` labels; `po-hub-freshness` records through the PR-09 receipt board |
+| 5 | Stale shell selectors | `cross-route-journey` reads the `My account` pill, `main.v3-main` page frame, the rail group open state and the `Goods receipts` lane |
+| 6 | Mobile bottom navigation covered the submit control | The AP processing page frame now reserves the shell's own mobile navigation footprint; `upload-to-approval` and `hermes-capture` use the AP-03 `Review` row action |
+
+Every e2e change replaces a selector for a removed pre-board control with the
+approved board's own element, or with behaviour the approved board still
+carries. No financial assertion was weakened.
+
+### Corrected gallery
+
+`exports/batch1-gallery-corrected-freePi1-20261227` — 26 boards, 78 frames
+(desktop 1440×900, mobile 390×844, narrow 320×640 for the six FreePi 1 boards),
+`RECEIPTS.md` and the full `cohort-run.log` beside `manifest.json`.
+FreePi 1's frames are bound to source `26662a5` / build `An-9QwGehcKon09alyPbt`;
+the procurement and authentication frames remain their owning lanes' fixture
+captures and are never presented as authenticated acceptance.
+Published privately to the owner drive as
+`InvoiAI-V3-Batch1-gallery-corrected-freePi1-2026-12-27`.
+
+### Still open before Batch 2
+
+* Product Owner visual approval of the corrected gallery.
+* Authenticated runtime acceptance for the procurement and authentication boards.
+* The mobile h1 measured difference (shell 24px, approved panels 26px) is still
+  recorded, not compensated.
