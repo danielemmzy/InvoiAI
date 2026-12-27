@@ -45,6 +45,36 @@ function po(id: string, overrides: Partial<Row> = {}): Row {
 const workspaceA = "local-ws-a";
 const workspaceB = "local-ws-b";
 
+/** The approved rail only opens the group that owns the current route. */
+async function expandRailGroups(page: Page) {
+  await page
+    .locator('aside[aria-label="Primary navigation"] details')
+    .evaluateAll((nodes) => nodes.forEach((node) => ((node as HTMLDetailsElement).open = true)));
+}
+
+/** Back to the Hub through the rail — client-side, so the aggregate cache survives. */
+async function backToHub(page: Page) {
+  await expandRailGroups(page);
+  await page
+    .locator('aside[aria-label="Primary navigation"]')
+    .getByRole("link", { name: "Purchase orders", exact: true })
+    .click();
+  await page.waitForURL("**/dashboard/purchase-orders", { timeout: 20_000 });
+}
+
+/**
+ * The approved PR-09 board moved receipt capture off a hub dialog onto its own
+ * board page: hub row → purchase order detail → `Record goods receipt` → the
+ * receipt board. This walks that path for the first row.
+ */
+async function openReceiptBoard(page: Page) {
+  await page.getByRole("link", { name: "Open" }).first().click();
+  await page.waitForURL("**/dashboard/purchase-orders/a", { timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "Purchase order detail" }).first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: /Record goods receipt/i }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Record goods receipt", exact: true }).first()).toBeVisible({ timeout: 20_000 });
+}
+
 async function signIn(page: Page, workspace: string) {
   await page.context().addCookies([
     { name: "invoiai_bff_session", value: "local-only", url: "http://127.0.0.1:3100" },
@@ -173,13 +203,17 @@ test("a confirmed goods receipt refreshes hub aggregates without a page reload",
   });
   const requestsBefore = listRequests.length;
 
-  await page.getByRole("button", { name: /Record Goods Receipt \(GRN\)/ }).click();
-  await expect(page.getByRole("dialog", { name: /Record goods receipt/i })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /^Record receipt/i }).click();
+  await openReceiptBoard(page);
+  await page.getByRole("button", { name: /^Record receipt/ }).click();
+  // A confirmed receipt is named on the board the approved flow lands on.
+  await expect(page.getByText(/GRN-2026-0001|recorded/i).first()).toBeVisible({ timeout: 20_000 });
 
-  // Committed drops to £200 and matched rises to £100: the mutation's authoritative effect.
+  // Back on the Hub the aggregate is re-read: committed drops to £200 and the £300
+  // the server last confirmed is gone.
+  await backToHub(page);
   await expect(page.getByText("£200.00").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("£100.00").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("£300.00")).toHaveCount(0);
 
   // Refreshed by re-reading the aggregate, inside the same document (no full page reload).
   expect(listRequests.length).toBeGreaterThan(requestsBefore);
@@ -194,14 +228,14 @@ test("a failed goods receipt never produces a fabricated financial update", asyn
   await page.waitForLoadState("networkidle");
   await expect(page.getByText("£300.00").first()).toBeVisible({ timeout: 20_000 });
 
-  await page.getByRole("button", { name: /Record Goods Receipt \(GRN\)/ }).click();
-  await expect(page.getByRole("dialog", { name: /Record goods receipt/i })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: /^Record receipt/i }).click();
+  await openReceiptBoard(page);
+  await page.getByRole("button", { name: /^Record receipt/ }).click();
 
   // The failure is surfaced and the committed balance stays where the server last confirmed it.
   await expect(page.getByText("Receipt service unavailable").first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("£300.00").first()).toBeVisible();
-  await expect(page.getByText("£200.00")).toBeHidden();
+  await backToHub(page);
+  await expect(page.getByText("£300.00").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("£200.00")).toHaveCount(0);
 });
 
 test("switching workspace never shows the previous workspace's purchase orders", async ({ page }) => {
@@ -246,18 +280,12 @@ test("a receipt recorded on the PO detail page leaves the Hub aggregates fresh (
   // Record the receipt somewhere else entirely — the detail route, which never refetches the Hub
   // aggregate itself. Only a correct workspace-scoped invalidation can make the Hub fresh again.
   // Navigation is client-side so the TanStack cache survives, which is where staleness shows.
-  await page.getByRole("link", { name: "Open" }).first().click();
-  await page.waitForURL("**/dashboard/purchase-orders/a", { timeout: 20_000 });
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: /^Record receipt/ }).first().click();
-  const receiptDialog = page.getByRole("dialog", { name: /Record goods receipt/i });
-  await expect(receiptDialog).toBeVisible({ timeout: 20_000 });
-  await receiptDialog.getByRole("button", { name: /^Record receipt/i }).click();
+  await openReceiptBoard(page);
+  await page.getByRole("button", { name: /^Record receipt/ }).click();
   await expect(page.getByText(/GRN-2026-0001|recorded/i).first()).toBeVisible({ timeout: 20_000 });
 
   // Back to the Hub client-side, still inside the 30s stale window: a stale cache would show £300.
-  await page.getByRole("link", { name: /Purchase Orders/ }).first().click();
-  await page.waitForURL("**/dashboard/purchase-orders", { timeout: 20_000 });
+  await backToHub(page);
   await expect(page.getByText("£200.00").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("£100.00").first()).toBeVisible({ timeout: 20_000 });
 });
@@ -379,7 +407,7 @@ test("a delayed second page of workspace A can never land in workspace B", async
 
   // 8. No A permission state carries into B: A's `finance:manage` grant did not come across, so
   // B's record-receipt control stays disabled (it is always rendered, and fail-closed).
-  await expect(page.getByRole("button", { name: /Record Goods Receipt \(GRN\)/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "New purchase order" }).first()).toBeDisabled();
 
   // 10. Switch back safely: A's own records return, and B's do not.
   await page.getByRole("button", { name: /Workspace B|Workspace A|Local test workspace/ }).first().click();

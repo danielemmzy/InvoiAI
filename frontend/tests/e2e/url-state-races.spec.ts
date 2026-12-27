@@ -167,7 +167,7 @@ test.describe("URL-state races", () => {
     await page.goto("/dashboard/work-queue?view=invoices");
 
     // Type, then switch lane before the 250ms debounce fires.
-    await page.getByPlaceholder("Search vendor, invoice #, PO…").fill("apex");
+    await page.getByPlaceholder("Invoice no., supplier").first().fill("apex");
     await page.getByRole("tab", { name: /Exceptions/ }).click();
 
     await expect(page).toHaveURL(/view=exceptions/);
@@ -208,7 +208,7 @@ test.describe("URL-state races", () => {
   test("an external deep link replaces the lane and the search field follows it", async ({ page }) => {
     await seed(page);
     await page.goto("/dashboard/work-queue?view=invoices");
-    await page.getByPlaceholder("Search vendor, invoice #, PO…").fill("meridian");
+    await page.getByPlaceholder("Invoice no., supplier").first().fill("meridian");
     await expect(page).toHaveURL(/q=meridian/);
 
     // A same-route navigation from elsewhere: ?view=approvals (no q).
@@ -218,7 +218,7 @@ test.describe("URL-state races", () => {
 
     // Back to a bare invoices link: the field follows the address bar again.
     await page.goto("/dashboard/work-queue?view=invoices");
-    await expect(page.getByPlaceholder("Search vendor, invoice #, PO…")).toHaveValue("");
+    await expect(page.getByPlaceholder("Invoice no., supplier").first()).toHaveValue("");
   });
 
   test("the register status filter is URL state and the overdue dataset is requested and shown", async ({ page }) => {
