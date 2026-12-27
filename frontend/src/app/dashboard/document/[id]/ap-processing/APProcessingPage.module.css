@@ -109,6 +109,14 @@
   .readyPanel { align-items: flex-start; }
 }
 
+/* Below 1024px the shell's bottom navigation is fixed over the last 64px of the
+   viewport. The page frame reserves that footprint (the same one the shell's own
+   canvas reserves) so the last control — the submit panel's action — is never
+   underneath the navigation and never un-clickable. */
+@media (max-width: 1023px) {
+  .page { padding-bottom: calc(var(--v3-m-nav-h, 64px) + 16px + env(safe-area-inset-bottom, 0px)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::before, .page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }

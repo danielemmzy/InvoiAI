@@ -292,7 +292,7 @@ test("connected intake uploads with idempotency and opens the processing documen
   }
   await page.getByRole("button", { name: "Approve line coding", exact: true }).click();
   await page.getByRole("button", { name: "Submit for approval", exact: true }).click();
-  await page.getByRole("link", { name: "Review and decide" }).click();
+  await page.getByRole("link", { name: "Review" }).first().click();
   await page.getByRole("button", { name: "Approve", exact: true }).click();
   await page.getByRole("button", { name: "Confirm approval", exact: true }).click();
   await expect(page.getByText("approved", { exact: true }).first()).toBeVisible();

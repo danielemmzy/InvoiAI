@@ -154,7 +154,8 @@ test.describe("Upload-to-Approval journey", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Approvals" })).toBeVisible();
     await expect(page.getByText(/Apex Industrial Supply Co\. \(corrected\)/).first()).toBeVisible();
     await expect(page.getByText(/\$NaN/)).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Review and decide" })).toBeVisible();
+    // The approved AP-03 board labels the row action `Review`.
+    await expect(page.getByRole("link", { name: "Review" }).first()).toBeVisible();
   });
 
   test("submission is unreachable until matching and coding are both finished", async ({ page }) => {
