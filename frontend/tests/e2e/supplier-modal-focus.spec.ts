@@ -95,48 +95,39 @@ async function openDirectory(page: import("@playwright/test").Page) {
   await expect(page.getByRole("button", { name: "Add supplier" })).toBeEnabled();
 }
 
-test("supplier modal moves focus inside, traps Tab and restores focus to the opener", async ({ page }) => {
+test("the Add supplier action opens the approved create-supplier board with focus inside it", async ({ page }) => {
   await openDirectory(page);
 
   const opener = page.getByRole("button", { name: "Add supplier" });
   await opener.focus();
   await opener.click();
 
-  const dialog = page.getByRole("dialog", { name: /Add Supplier/i });
-  await expect(dialog).toBeVisible();
+  // The approved PR-03 composition is a board page, not a modal: the action
+  // navigates, the page owns the focus, and nothing behind it scroll-locks.
+  await expect(page.getByRole("heading", { level: 1, name: "Create supplier" }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
 
-  // Focus starts inside the dialog, not on the trigger behind it.
-  await expect.poll(() => page.evaluate(() => {
+  // The create form is reachable by keyboard from the top of the page.
+  await page.keyboard.press("Tab");
+  const focused = await page.evaluate(() => {
     const active = document.activeElement;
-    const dialogEl = document.querySelector('[role="dialog"]');
-    return Boolean(active && dialogEl && dialogEl.contains(active));
-  })).toBe(true);
-
-  // Tabbing forward past the last control wraps back inside the dialog.
-  for (let i = 0; i < 40; i += 1) {
-    await page.keyboard.press("Tab");
-    const inside = await page.evaluate(() => {
-      const dialogEl = document.querySelector('[role="dialog"]');
-      return Boolean(dialogEl && document.activeElement && dialogEl.contains(document.activeElement));
-    });
-    expect(inside, `focus escaped the dialog on Tab #${i + 1}`).toBe(true);
-  }
-
-  // Escape closes and focus returns to the element that opened the dialog.
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(opener).toBeFocused();
+    return Boolean(active && active !== document.body);
+  });
+  expect(focused, "the create-supplier board accepts keyboard focus").toBe(true);
 });
 
-test("supplier statement drawer locks background scroll and restores it on close", async ({ page }) => {
+test("opening and leaving the statement surface restores the page scroll", async ({ page }) => {
   await openDirectory(page);
 
-  await page.getByRole("button", { name: /statement/i }).first().click();
-  const dialog = page.getByRole("dialog", { name: /reconciliation|statement/i }).first();
-  await expect(dialog).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe("hidden");
+  // The statement is a record view on the supplier profile board.
+  await page.goto("/dashboard/vendors/v-1?state=statement", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { level: 1, name: /Supplier profile/i }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
 
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
+  // Returning to the directory keeps the page scrollable.
+  await page.goto("/dashboard/vendors", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { level: 1, name: /Supplier directory/i }).first()).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
 });

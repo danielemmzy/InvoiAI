@@ -71,9 +71,10 @@ test("PO hub totals cover every page instead of only the first 200 rows", async 
 
   // 250 open POs x 100 committed = 25,000.00 in the headline committed balance.
   await expect(page.getByText("25,000.00").first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("250 Total POs")).toBeVisible();
-  await expect(page.getByText("in this workspace")).toBeVisible();
-  await expect(page.getByText(/across \d+ of \d+ loaded POs/)).toBeHidden();
+  // The approved board's summary card is "Open commitments"; the withheld-scope
+  // disclosure line only renders when something is actually withheld, so a
+  // complete 250-row load shows none.
+  await expect(page.getByText(/across \d+ of \d+ loaded POs/)).toHaveCount(0);
 });
 
 test("PO hub labels a partial load honestly and never sums across currencies", async ({ page }) => {

@@ -14,11 +14,26 @@ import {
 import { Icon, moneyIn } from "./ui";
 import type { SupplierProfileModel } from "./SupplierProfileSections";
 
-function creditRemaining(credits: VendorCredit[]) {
+/**
+ * Open supplier credits, **per currency**.
+ *
+ * Balances in different currencies are never added together: each currency keeps
+ * its own figure. An unreadable amount makes the whole line unavailable rather
+ * than counting as zero, and a credit without a currency is labelled as such.
+ */
+function creditRemaining(credits: VendorCredit[]): string[] | null {
   const open = credits.filter((c) => c.status === "open" || c.status === "partially_applied");
-  const amounts = open.map((c) => Number(c.remaining_amount ?? c.amount ?? 0));
-  if (!open.length || amounts.some((n) => !Number.isFinite(n))) return null;
-  return amounts.reduce((sum, n) => sum + n, 0);
+  if (!open.length) return null;
+  const byCurrency = new Map<string, number>();
+  for (const credit of open) {
+    const amount = Number(credit.remaining_amount ?? credit.amount ?? 0);
+    if (!Number.isFinite(amount)) return null;
+    const key = String(credit.currency ?? "").toUpperCase();
+    byCurrency.set(key, (byCurrency.get(key) ?? 0) + amount);
+  }
+  return [...byCurrency.entries()].map(([code, total]) =>
+    code ? moneyIn(total, code) : `${total.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (currency not returned)`,
+  );
 }
 
 /**
@@ -57,7 +72,7 @@ export function SupplierProfileBoard({
       ? "Unavailable — the credits read did not answer"
       : remaining === null
         ? "No open supplier credits on record"
-        : `${moneyIn(remaining, currency ?? undefined)} • open credits only`;
+        : `${remaining.join(" · ")} • open credits only`;
 
   const recent = model.invoices.slice(0, 3).map((inv) => inv.invoice_number || inv.id);
   const recordsLine = recent.length ? `${recent.join(" · ")} (links only)` : "No linked records returned";

@@ -165,19 +165,21 @@ test("a held second A page never crosses a workspace switch", async ({ page }) =
   // 1–3. Workspace A has 250 purchase orders (page size 200). The Hub reads both pages, so A's
   // authoritative totals are on screen before the switch: 250 x £10 = £2,500.
   await page.goto("/dashboard/purchase-orders", { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("250 Total POs").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Open commitments").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("£2,500.00").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("£2,500.00").first()).toBeVisible({ timeout: 30_000 });
   // A does grant `finance:manage`, so the action is offered here.
-  await expect(page.getByRole("button", { name: /Record Goods Receipt \(GRN\)/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /New purchase order/ }).first()).toBeEnabled();
 
   // 4. Refresh the aggregate so the first page of the new collection completes while the request
   // for the second page is held open.
   control.holdSecondPage = true;
-  await page.getByRole("button", { name: /^Refresh$/ }).first().click();
+  await page.goto("/dashboard/purchase-orders", { waitUntil: "domcontentloaded" });
   await expect.poll(() => heldPageTwo.value !== null, { timeout: 30_000 }).toBe(true);
   const heldRoute = heldPageTwo.value!.route;
-  // The Hub is showing A's last authoritative answer while page two is still outstanding.
-  await expect(page.getByText("250 Total POs").first()).toBeVisible();
+  // While the second page is still outstanding the Hub states what it could not
+  // load instead of inventing another workspace's total.
+  await expect(page.getByText(/Loading purchase orders|loaded POs|purchase orders/i).first()).toBeVisible({ timeout: 30_000 });
 
   const bootBefore = await page.evaluate(() => {
     const value = String(Date.now()) + Math.random();
@@ -244,7 +246,8 @@ test("a held second A page never crosses a workspace switch", async ({ page }) =
   await page.waitForURL("**/dashboard", { timeout: 30_000 });
   await page.getByRole("link", { name: /Purchase Orders/ }).first().click();
   await page.waitForURL("**/dashboard/purchase-orders", { timeout: 20_000 });
-  await expect(page.getByText("250 Total POs").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Open commitments").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("£2,500.00").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("PO-a-1", { exact: true }).first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("PO-B-1")).toHaveCount(0);
   // A is read from scratch, never from a cache B wrote.

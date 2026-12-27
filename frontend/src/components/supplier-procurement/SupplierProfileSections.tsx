@@ -621,7 +621,19 @@ export function CreditsSection({ model }: { model: SupplierProfileModel }) {
       </section>
     );
   }
-  if (!credits.length) return null;
+  if (!credits.length) {
+    // An empty ledger is stated, never rendered as a silent blank or as a zero
+    // balance: the read returned no credit memos, which is a different fact.
+    return (
+      <section className="bg-white border border-[#DCE3F7] rounded-xl shadow-[0_1px_2px_rgba(16,21,45,0.06)] overflow-hidden" aria-label="Supplier credits">
+        <div className="px-6 py-4 border-b border-[#DCE3F7]"><h2 className="sp-title-md text-[#151A32]">Supplier Credits</h2></div>
+        <p role="status" className="px-6 py-4 sp-body-md text-[#5D6886]">
+          No credit memos have been returned for this supplier. That is the ledger read answering — it is not a
+          statement that the balance is zero.
+        </p>
+      </section>
+    );
+  }
   const openCredits = credits.filter((c) => ["open", "partially_applied"].includes(c.status));
   const openRemaining = summariseAmounts(openCredits, (c) => c.remaining_amount, (c) => c.currency);
   return (

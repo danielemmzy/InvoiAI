@@ -129,8 +129,10 @@ async function openMobileProfile(
     return json(200, []);
   });
 
-  await page.goto(`/dashboard/vendors/${vendorId}`, { waitUntil: "networkidle" });
-  await expect(page.getByRole("heading", { name: "Supplier", exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  // The approved PR-03 board renders at every width; the narrow credit ledger is
+  // the invoices tab's mobile composition.
+  await page.goto(`/dashboard/vendors/${vendorId}?tab=credits`, { waitUntil: "networkidle" });
+  await expect(page.getByRole("heading", { name: /Supplier/i }).first()).toBeVisible({ timeout: 20_000 });
   return state;
 }
 
@@ -185,7 +187,7 @@ test("a mobile credit can be applied through the canonical dialog, once", async 
   await signIn(page);
   const state = await openMobileProfile(page);
 
-  await page.getByRole("button", { name: /Apply credit CN-204 to a bill/i }).click();
+  await page.getByRole("button", { name: "Apply to bill" }).click();
   const dialog = page.getByRole("dialog", { name: "Apply vendor credit" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("combobox", { name: "Invoice" }).selectOption(invoiceId);
@@ -206,7 +208,7 @@ test("a mobile credit cancellation requires a reason before sending", async ({ p
   await signIn(page);
   const state = await openMobileProfile(page);
 
-  await page.getByRole("button", { name: /Cancel credit CN-204/i }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Cancel vendor credit" });
   await expect(dialog).toBeVisible();
   const confirm = dialog.getByRole("button", { name: "Cancel credit" });
@@ -223,8 +225,8 @@ test("a partly applied credit offers apply but not cancel", async ({ page }) => 
   await openMobileProfile(page, {
     credits: [credit({ remaining_amount: 120, status: "partially_applied" })],
   });
-  await expect(page.getByRole("button", { name: /Apply credit CN-204 to a bill/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Cancel credit CN-204/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Apply to bill" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel", exact: true })).toHaveCount(0);
 });
 
 test("recording a credit opens the canonical create dialog from the mobile profile", async ({ page }) => {
@@ -232,7 +234,7 @@ test("recording a credit opens the canonical create dialog from the mobile profi
   await signIn(page);
   await openMobileProfile(page);
 
-  await page.getByRole("button", { name: /Record supplier credit/i }).click();
+  await page.getByRole("button", { name: /Record Credit/i }).click();
   await expect(page.getByRole("dialog")).toBeVisible({ timeout: 10_000 });
 });
 
@@ -241,8 +243,8 @@ test("without finance manage permission the mobile credit actions are disabled",
   await signIn(page);
   await openMobileProfile(page, { permissions: ["finance:view", "vendors:view"] });
 
-  await expect(page.getByRole("button", { name: /Apply credit CN-204 to a bill/i })).toBeDisabled();
-  await expect(page.getByRole("button", { name: /Record supplier credit/i })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Apply to bill" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Record Credit/i })).toBeDisabled();
 });
 
 test("a credits read that fails is an error, never an empty credit list", async ({ page }) => {
