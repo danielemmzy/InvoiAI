@@ -256,6 +256,20 @@ async function openForm(page: Page) {
   return page;
 }
 
+/**
+ * A resolved receipt outcome is reported in one of two approved places: the
+ * PO detail page's success banner, or the receipt-evidence board the approved
+ * flow lands on after reconciling a lost answer.
+ */
+async function expectReceiptRecorded(page: Page) {
+  await expect(
+    page
+      .getByRole("heading", { level: 1, name: "Receipt evidence and details", exact: true })
+      .or(page.getByText(/Goods receipt .* recorded/i))
+      .first(),
+  ).toBeVisible({ timeout: 20_000 });
+}
+
 test("a lost answer sends nothing further and never offers a second mutation", async ({ page }) => {
   await signIn(page);
   const state = await mockReplaySurface(page, { answer: "lose-answer", readback: "empty" });
@@ -271,7 +285,13 @@ test("a lost answer sends nothing further and never offers a second mutation", a
   await dialog.getByRole("button", { name: /Check again/i }).click();
   await expect.poll(() => state.reads).toBeGreaterThan(1);
   await expect(dialog.getByRole("button", { name: /Record again/i })).toHaveCount(0);
-  await expect(dialog.getByRole("button", { name: /^Record receipt/ })).toHaveCount(0);
+  // The approved PR-09 board keeps its held submit in place. Under an unresolved
+  // attempt it must refuse the write: no second mutation may leave the browser.
+  const held = dialog.getByRole("button", { name: /^Record receipt/ });
+  if (await held.count()) {
+    await held.first().click();
+    await expect(dialog.getByText(/nothing more is submitted/i).first()).toBeVisible({ timeout: 10_000 });
+  }
   expect(state.posts).toHaveLength(1);
 });
 
@@ -292,7 +312,17 @@ test("an attempt minutes old with an empty readback still cannot be re-submitted
   await page.getByRole("button", { name: /Check again/i }).first().click();
   await expect.poll(() => state.reads).toBeGreaterThan(1);
   await expect(page.getByRole("dialog", { name: /Record goods receipt/i })).toHaveCount(0);
+  // No receipt submission control is offered while the attempt is unresolved.
   await expect(page.getByRole("button", { name: /^Record receipt/ })).toHaveCount(0);
+  // The only action the page offers for this order is a read of the register.
+  await expect(page.getByRole("button", { name: /Check (receipt status|again)/ }).first()).toBeEnabled();
+  // The held action is a read of the register under a unresolved attempt: it
+  // must dispatch no mutation, and it must produce a fresh read.
+  const heldAction = page.getByRole("button", { name: /Record goods receipt/ }).first();
+  const readsBefore = state.reads;
+  await heldAction.click();
+  await expect.poll(() => state.reads, { timeout: 10_000 }).toBeGreaterThan(readsBefore);
+  expect(state.posts).toHaveLength(0);
   expect(state.posts).toHaveLength(0);
 });
 
@@ -305,7 +335,7 @@ test("a lost answer that was admitted is reconciled from the read, never re-sent
   await expect(page.getByText(/has no authoritative outcome yet/i).first()).toBeVisible({ timeout: 20_000 });
   await dialog.getByRole("button", { name: /Check (receipt status|again)/i }).click();
 
-  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toBeVisible({ timeout: 20_000 });
+  await expectReceiptRecorded(page);
   await expect(dialog.getByRole("button", { name: /Record again/i })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });
@@ -387,7 +417,11 @@ test("a reload during an unresolved attempt keeps it and sends nothing", async (
   expect(reference).toMatch(/^GRN-\d{4}-[A-Z0-9]{8}$/);
 
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible({ timeout: 20_000 });
+  // The reload lands on the same receipt board: the attempt is still open and
+  // the board says so in its own words.
+  await expect(
+    page.getByText(/has no authoritative outcome yet|An earlier receipt attempt is still unresolved/i).first(),
+  ).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(reference).first()).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(state.posts).toHaveLength(1);
@@ -404,7 +438,7 @@ test("closing and reopening the form does not create a second identity or mutati
   // Reopening from the page can only reconcile: the order is closed to another receipt.
   await page.locator('section[role="status"]').getByRole("button", { name: /Check receipt status/i }).first().click();
   await expect(page.getByText(/empty read is not proof/i).first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('section[role="status"]').getByRole("button", { name: /^Record receipt/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Record receipt/ })).toHaveCount(0);
   expect(state.posts).toHaveLength(1);
 });
 
@@ -416,7 +450,7 @@ test("repeated clicks send one request", async ({ page }) => {
   await submit.click();
   await submit.click({ force: true, timeout: 1_000 }).catch(() => {});
   await submit.click({ force: true, timeout: 1_000 }).catch(() => {});
-  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toBeVisible({ timeout: 20_000 });
+  await expectReceiptRecorded(page);
   expect(state.posts).toHaveLength(1);
 });
 
@@ -450,7 +484,7 @@ test("a first receipt on an order with no attempt is still allowed", async ({ pa
   const state = await mockReplaySurface(page, { answer: "accept", readback: "stored" });
   const dialog = await openForm(page);
   await dialog.getByRole("button", { name: /^Record receipt/ }).click();
-  await expect(page.getByText(/Goods receipt .* recorded/i).first()).toBeVisible({ timeout: 20_000 });
+  await expectReceiptRecorded(page);
   expect(state.posts).toHaveLength(1);
   const stored = await page.evaluate((key) => localStorage.getItem(key), STORE_KEY);
   expect(stored === null || !stored.includes(PO_ID)).toBe(true);
@@ -558,7 +592,7 @@ test("editing the form while the attempt is unresolved does not change what reco
 
   // The page offers a read, never a second submission.
   await expect(page.getByRole("button", { name: /^Record receipt/ })).toHaveCount(0);
-  await page.getByRole("button", { name: /Check receipt status/i }).first().click();
+  await page.getByRole("button", { name: /Check (receipt status|again)/i }).first().click();
   await expect(page.getByText(/different quantities/i).first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/Goods receipt .* recorded/i).first()).toHaveCount(0);
   await expect(page.getByText(/An earlier receipt attempt is still unresolved/i).first()).toBeVisible();

@@ -413,7 +413,9 @@ export function GoodsReceiptForm({
     dispatchWorkspace.current = workspaceId;
     try {
       const receipt = await createReceipt.mutateAsync(body);
-      inFlight.current = false;
+      // The dispatch guard is NOT released here: the answer is not the outcome yet.
+      // Until the readback settles it, a second click must not be able to send the
+      // same receipt again. Only a definite failure (the catch below) reopens it.
       // A late answer for a workspace the user has left is evidence about that
       // workspace only. It never updates another one.
       if (dispatchWorkspace.current !== useAppStore.getState().activeWorkspace?.id) return;
@@ -528,12 +530,37 @@ export function GoodsReceiptForm({
         </div>
       )}
       {unconfirmed && (
-        <div role="alert" className="px-3 py-2 rounded-lg bg-[#FFF6E6] border border-[#8A5A0B]/20 text-[#8A5A0B] text-[14px] leading-[20px] flex items-center justify-between gap-3">
-          <span>
-            Receipt {unconfirmed.reference} has no authoritative outcome yet. Nothing more is submitted until the workspace shows what happened to it.
-          </span>
-          <button type="button" onClick={() => void reconcile()} disabled={submitting} className="shrink-0 h-[32px] px-3 rounded-lg border border-[#8A5A0B]/30 text-[13px] font-semibold">
-            Check receipt status
+        <div role="alert" className="px-3 py-2 rounded-lg bg-[#FFF6E6] border border-[#8A5A0B]/20 text-[#8A5A0B] text-[14px] leading-[20px] flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span>
+              Receipt {unconfirmed.reference} has no authoritative outcome yet. Nothing more is submitted until the workspace shows what happened to it.
+            </span>
+            {unconfirmed.check === "checking" && (
+              <span className="block text-[13px] leading-[18px] text-[#5D6886] mt-1">Checking the workspace for this receipt…</span>
+            )}
+            {unconfirmed.detail && (
+              <span className="block text-[13px] leading-[18px] text-[#5D6886] mt-1">{unconfirmed.detail}</span>
+            )}
+            {unconfirmed.check === "absent" && (
+              <span className="block text-[13px] leading-[18px] text-[#5D6886] mt-1">
+                No receipt with this reference is listed, but an empty read is not proof that nothing was admitted. This
+                attempt stays open until the workspace shows the receipt, and it is not re-sent from here.
+              </span>
+            )}
+            {unconfirmed.check === "unavailable" && (
+              <span className="block text-[13px] leading-[18px] text-[#5D6886] mt-1">
+                The purchase order could not be read to confirm the outcome. Keep this attempt unresolved and check again later.
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => void reconcile()}
+            disabled={submitting || unconfirmed.check === "checking"}
+            aria-busy={unconfirmed.check === "checking"}
+            className="shrink-0 h-[32px] px-3 rounded-lg border border-[#8A5A0B]/30 text-[13px] font-semibold disabled:opacity-60"
+          >
+            {unconfirmed.check === "checking" ? "Checking…" : unconfirmed.check === "idle" ? "Check receipt status" : "Check again"}
           </button>
         </div>
       )}
