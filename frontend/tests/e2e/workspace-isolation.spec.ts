@@ -30,6 +30,16 @@ type Row = {
   status: "open" | "partially_matched" | "matched";
 };
 
+/**
+ * The approved rail only opens the group that owns the current route. Opening a
+ * collapsed group is what a user does before clicking one of its children.
+ */
+async function expandRailGroups(page: Page) {
+  await page
+    .locator('aside[aria-label="Primary navigation"] details')
+    .evaluateAll((nodes) => nodes.forEach((node) => ((node as HTMLDetailsElement).open = true)));
+}
+
 function po(id: string, overrides: Partial<Row> = {}): Row {
   return {
     id,
@@ -167,7 +177,6 @@ test("a held second A page never crosses a workspace switch", async ({ page }) =
   await page.goto("/dashboard/purchase-orders", { waitUntil: "domcontentloaded" });
   await expect(page.getByText("Open commitments").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("£2,500.00").first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("£2,500.00").first()).toBeVisible({ timeout: 30_000 });
   // A does grant `finance:manage`, so the action is offered here.
   await expect(page.getByRole("button", { name: /New purchase order/ }).first()).toBeEnabled();
 
@@ -198,11 +207,14 @@ test("a held second A page never crosses a workspace switch", async ({ page }) =
   const bootAfter = await page.evaluate(() => (window as unknown as { __boot?: string }).__boot ?? null);
   expect(bootAfter).not.toBe(bootBefore);
 
-  // 6. Workspace B's own authoritative records and totals.
-  await page.getByRole("link", { name: /Purchase Orders/ }).first().click();
+  // 6. Workspace B's own authoritative records and totals. The approved rail
+  // only expands the group owning the current route, so open the Procurement
+  // group the way a user does before clicking its child.
+  await expandRailGroups(page);
+  await page.locator('aside[aria-label="Primary navigation"]').getByRole("link", { name: "Purchase orders", exact: true }).click();
   await page.waitForURL("**/dashboard/purchase-orders", { timeout: 20_000 });
   await expect(page.getByText("PO-B-1").first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("2 Total POs").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("PO-B-2").first()).toBeVisible({ timeout: 30_000 });
   // 500 + 250 in one currency.
   await expect(page.getByText("£750.00").first()).toBeVisible({ timeout: 30_000 });
 
@@ -228,12 +240,12 @@ test("a held second A page never crosses a workspace switch", async ({ page }) =
   await expect(page.getByText("PO-B-1").first()).toBeVisible();
   await expect(page.getByText("PO-a-1", { exact: true })).toHaveCount(0);
   await expect(page.getByText("PO-a-201", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("250 Total POs")).toHaveCount(0);
+  await expect(page.getByText("250 purchase orders")).toHaveCount(0);
   await expect(page.getByText("£2,000.00")).toHaveCount(0);
   await expect(page.getByText("£2,500.00")).toHaveCount(0);
   // B's narrower grant is what the page holds: A's `finance:manage` did not come across with the
-  // rows, so the record-receipt control stays disabled in B.
-  await expect(page.getByRole("button", { name: /Record Goods Receipt \(GRN\)/ })).toBeDisabled();
+  // rows, so the board's create action stays closed in B.
+  await expect(page.getByRole("button", { name: "New purchase order" }).first()).toBeDisabled();
 
   // 9. No cache contamination: B's reads are its own, and A issued nothing while B was active.
   expect(requestsByWorkspace[workspaceB] ?? 0).toBeGreaterThan(0);
@@ -244,7 +256,8 @@ test("a held second A page never crosses a workspace switch", async ({ page }) =
   await page.locator('aside[aria-label="Primary navigation"] button.sk-workspace--button').click();
   await page.getByRole("dialog", { name: "Switch workspace" }).getByRole("button", { name: /Workspace A/ }).click();
   await page.waitForURL("**/dashboard", { timeout: 30_000 });
-  await page.getByRole("link", { name: /Purchase Orders/ }).first().click();
+  await expandRailGroups(page);
+  await page.locator('aside[aria-label="Primary navigation"]').getByRole("link", { name: "Purchase orders", exact: true }).click();
   await page.waitForURL("**/dashboard/purchase-orders", { timeout: 20_000 });
   await expect(page.getByText("Open commitments").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("£2,500.00").first()).toBeVisible({ timeout: 30_000 });

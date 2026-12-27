@@ -106,8 +106,11 @@ async function mockApi(
   });
 }
 
+// The approved AP-03 board states its two counts in the canonical SummaryCard:
+// `My approvals` (the pending step count) and `Overdue` (the urgent steps). A
+// figure the read cannot support is the unavailable marker (`—`), never 0.
 const kpi = (page: Page, label: string) =>
-  page.locator(".sk-kpis .sk-card").filter({ hasText: label }).first().locator(".sk-amount-lg");
+  page.locator(".v3-summary-card").filter({ hasText: label }).first().locator(".v3-summary-card-figure");
 
 test("a failed approval read shows no confirmed urgency or risk counts", async ({ page }) => {
   await signIn(page);
@@ -116,11 +119,10 @@ test("a failed approval read shows no confirmed urgency or risk counts", async (
   await page.goto("/dashboard/approvals");
 
   await expect(page.getByRole("alert").filter({ hasText: "Couldn’t load your approval queue" }).first()).toBeVisible();
-  await expect(kpi(page, "Urgent")).toHaveText("—");
-  await expect(kpi(page, "High risk")).toHaveText("—");
-  await expect(kpi(page, "Approval steps in this view")).toHaveText("—");
-  await expect(kpi(page, "Unique invoices")).toHaveText("—");
-  await expect(page.locator(".sk-tab-count").first()).toHaveText("—");
+  await expect(kpi(page, "My approvals")).toHaveText("—");
+  await expect(kpi(page, "Overdue")).toHaveText("—");
+  // The card says why the figure is withheld rather than drawing a zero.
+  await expect(page.locator(".v3-summary-card").filter({ hasText: "My approvals" }).first()).toContainText("Queue unreadable");
 });
 
 test("a malformed approval payload shows no confirmed urgency or risk counts", async ({ page }) => {
@@ -130,9 +132,8 @@ test("a malformed approval payload shows no confirmed urgency or risk counts", a
   await page.goto("/dashboard/approvals");
 
   await expect(page.getByRole("alert").filter({ hasText: "The approval response was malformed" }).first()).toBeVisible();
-  await expect(kpi(page, "Urgent")).toHaveText("—");
-  await expect(kpi(page, "High risk")).toHaveText("—");
-  await expect(kpi(page, "Approval steps in this view")).toHaveText("—");
+  await expect(kpi(page, "My approvals")).toHaveText("—");
+  await expect(kpi(page, "Overdue")).toHaveText("—");
 });
 
 test("a healthy read reports real counts with duplicate steps collapsed", async ({ page }) => {
@@ -150,10 +151,11 @@ test("a healthy read reports real counts with duplicate steps collapsed", async 
 
   await page.goto("/dashboard/approvals");
 
-  await expect(kpi(page, "Approval steps in this view")).toHaveText("3");
-  await expect(kpi(page, "Unique invoices")).toHaveText("2");
-  await expect(kpi(page, "Urgent")).toHaveText("2");
-  await expect(kpi(page, "High risk")).toHaveText("2");
+  await expect(kpi(page, "My approvals")).toHaveText("3");
+  await expect(kpi(page, "Overdue")).toHaveText("2");
+  // Both steps of one invoice stay their own rows; the unique-invoice collapse is
+  // a unit guard (`pendingApprovalSummary`, src/lib/apDashboardData.test.ts).
+  await expect(page.locator("tbody tr")).toHaveCount(3);
 });
 
 test("a sparse summary does not crash Insights and reports no invented totals", async ({ page }) => {

@@ -128,7 +128,8 @@ test.describe("organization access states", () => {
     // Canonical Team, Access & Approval Groups screen (FreePi 1, approved frames
     // `3a22831e…` / `9ebbbbb5…`): a denied members read is a permission state, not a failure.
     await expect(page.getByText(/You don.t have permission to view this workspace.s team/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Invite Workspace Member" })).toBeDisabled();
+    // The approved SET-05 board names the action `Invite teammate`.
+    await expect(page.getByRole("button", { name: "Invite teammate" }).first()).toBeDisabled();
   });
 
   test("a failed read offers a retry that recovers", async ({ page }) => {
@@ -179,10 +180,10 @@ test.describe("organization access states", () => {
 
     await page.goto("/dashboard/settings/organization-access");
 
-    // The canonical screen states the seat position in its seat KPI ("0 Available") and
-    // keeps the invite control disabled while the allocation is full.
-    await expect(page.getByText(/0 Available/).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "Invite Workspace Member" })).toBeDisabled();
+    // The approved SET-05 board states the seat position in the team table footer
+    // ("5 of 5 seats used") and keeps the invite control closed while the allocation is full.
+    await expect(page.getByText(/5 of 5 seats used/).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Invite teammate" }).first()).toBeDisabled();
   });
 });
 

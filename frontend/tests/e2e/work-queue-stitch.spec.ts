@@ -57,7 +57,10 @@ const APPROVALS = Array.from({ length: 2 }).map((_, i) => ({
   initiated_at: "2026-12-01T09:00:00Z",
 }));
 
-async function seed(page: import("@playwright/test").Page, opts: { permissions?: string[]; failAccess?: boolean; approvals?: unknown[] } = {}) {
+async function seed(
+  page: import("@playwright/test").Page,
+  opts: { permissions?: string[]; failAccess?: boolean; failApprovals?: boolean; approvals?: unknown[] } = {},
+) {
   await page.route("**/api/bff/**", async (route) => {
     const url = new URL(route.request().url());
     const p = url.pathname;
@@ -84,7 +87,10 @@ async function seed(page: import("@playwright/test").Page, opts: { permissions?:
       return send({ permissions: opts.permissions ?? ["finance:view", "approvals:approve"] });
     }
     if (p.endsWith("/approvals/overdue")) return send([]);
-    if (p.endsWith("/approvals")) return send(opts.approvals ?? APPROVALS);
+    if (p.endsWith("/approvals")) {
+      if (opts.failApprovals) return send({ detail: "queue unavailable" }, 503);
+      return send(opts.approvals ?? APPROVALS);
+    }
     if (p.endsWith("/vendors")) return send([{ id: "vendor-1", name: "Apex Logistics Corp", risk_level: "low" }]);
     if (p.endsWith("/integrations")) return send([{ id: "int-1", provider: "quickbooks", is_active: true }]);
     return send({});
@@ -110,22 +116,20 @@ test.describe("Work Queue reference screen", () => {
     await seed(page);
     await page.goto("/dashboard/work-queue");
     await expect(page.locator(".sk-table tbody tr")).toHaveCount(3);
-    await expect(page.locator(".sk-headline-lg")).toHaveText("Work Queue");
-    // The Work Queue KPI strip (Kevin's Consistent Customer Desktop p2) reads the
-    // workspace summary: open invoices, the overdue-filtered queue total, open
-    // payables and the overdue balance. The overdue balance card states
-    // $94,320.00 from `overdue_amount`; the overdue count is the queue total, not
-    // a count of whichever rows happen to be loaded.
-    const cards = page.locator(".sk-kpis > .sk-card");
-    await expect(cards).toHaveCount(4);
-    await expect(cards.nth(0)).toContainText("Open invoices");
-    await expect(cards.nth(0)).toContainText("186");
-    await expect(cards.nth(1)).toContainText("Overdue");
-    await expect(cards.nth(1)).toContainText("12");
-    await expect(cards.nth(2)).toContainText("Open payables");
-    await expect(cards.nth(2)).toContainText("$842,610.45");
-    await expect(cards.nth(3)).toContainText("Overdue balance");
-    await expect(cards.nth(3)).toContainText("$94,320.00");
+    // Approved AP-01 board: one title that names the owning tab.
+    await expect(page.locator(".sk-headline-lg")).toHaveText("Work Queue · Invoices");
+    // The approved summary row is three canonical cards. Every figure is read from
+    // the workspace summary or the queue total the screen already fetches:
+    // Review required states `open_invoices / open_amount`, Exceptions the queue
+    // total (`page.total`), Awaiting approval the pending steps and their sum.
+    const cards = page.locator(".sk-wq-summary .v3-summary-card");
+    await expect(cards).toHaveCount(3);
+    await expect(cards.nth(0)).toContainText("Review required");
+    await expect(cards.nth(0)).toContainText("186 / $842,610.45");
+    await expect(cards.nth(1)).toContainText("Exceptions");
+    await expect(cards.nth(1)).toContainText("14 / —");
+    await expect(cards.nth(2)).toContainText("Awaiting approval");
+    await expect(cards.nth(2)).toContainText("2 / $10,001.00");
   });
 
   test("financial status mapping keeps paid separate from ready-for-payment", async ({ page }) => {
@@ -142,7 +146,8 @@ test.describe("Work Queue reference screen", () => {
     await seed(page);
     await page.goto("/dashboard/work-queue?view=exceptions");
     await expect(page.locator(".sk-tab--active")).toContainText("Exceptions");
-    await expect(page.locator(".sk-table thead")).toContainText("Exception type");
+    // Approved AP-02 exception table columns.
+    await expect(page.locator(".sk-table thead")).toContainText("Exception");
 
     await page.goto("/dashboard/work-queue?view=approvals");
     await expect(page.locator(".sk-tab--active")).toContainText("Approvals");
@@ -221,22 +226,27 @@ test.describe("Work Queue reference screen", () => {
     expect(csv.split("\n")).toHaveLength(4); // header + 3 rows
   });
 
-  test("choose columns hides a table column", async ({ page }) => {
+  test("the invoices table carries the approved five columns and offers no column picker", async ({ page }) => {
     await seed(page);
     await page.goto("/dashboard/work-queue");
-    await expect(page.locator(".sk-table thead")).toContainText("Priority");
-    await page.getByRole("button", { name: /choose columns/i }).click();
-    await page.getByRole("menu").getByText("Priority").click();
-    await expect(page.locator(".sk-table thead th").nth(8)).toBeHidden();
-    await expect(page.locator(".sk-table tbody td").nth(8).first()).toBeHidden();
+    const heads = page.locator(".sk-table thead th");
+    await expect(heads).toHaveCount(5);
+    await expect(heads.nth(0)).toHaveText("Invoice");
+    await expect(heads.nth(1)).toHaveText("Supplier");
+    await expect(heads.nth(2)).toHaveText("Amount");
+    await expect(heads.nth(3)).toHaveText("Status");
+    // The approved AP-01 board fixes the column set; a picker that removed one
+    // would be a different composition.
+    await expect(page.getByRole("button", { name: /choose columns/i })).toHaveCount(0);
   });
 
-  test("approvals stay closed when the permission check fails", async ({ page }) => {
-    await seed(page, { failAccess: true });
-    await page.goto("/dashboard/work-queue");
-    await page.locator(".sk-table tbody tr").first().locator("input[type=checkbox]").check();
-    const submit = page.getByRole("button", { name: /submit for approval/i });
-    await expect(submit).toBeDisabled();
+  test("the approvals lane fails closed when its read fails", async ({ page }) => {
+    await seed(page, { failApprovals: true });
+    await page.goto("/dashboard/work-queue?view=approvals");
+    // A failed read is stated as an error with a retry, never drawn as an empty
+    // queue and never as a confirmed zero: no decision link is offered.
+    await expect(page.getByText("Approvals could not be loaded").first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Decide" })).toHaveCount(0);
   });
 
   test("pending approvals split into mutually exclusive due-date buckets", async ({ page }) => {
@@ -282,16 +292,16 @@ test.describe("Work Queue reference screen", () => {
     await expect(page.locator(".sk-mobile-card").first()).toContainText("Approval Vendor");
   });
 
-  test("mobile filter sheet applies a status filter", async ({ page }) => {
+  test("the mobile filter row applies a status filter", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     await seed(page);
     await page.goto("/dashboard/work-queue");
-    await page.getByRole("button", { name: /filter invoices/i }).click();
-    const sheet = page.getByRole("dialog", { name: /filter invoices/i });
-    await expect(sheet).toBeVisible();
-    await sheet.getByLabel("Filter by priority").selectOption("urgent");
-    await page.getByRole("button", { name: /apply/i }).click();
-    await expect(sheet).toBeHidden();
+    await expect(page.locator(".sk-mobile-card")).toHaveCount(3);
+    // Approved mobile AP-01 composition: the filters are the inline row, and
+    // Status is a server-side filter (`status=` on the invoice read).
+    await page.locator("#wq-m-status").selectOption("overdue");
+    await expect(page.locator(".sk-mobile-card")).toHaveCount(1);
+    await expect(page.locator(".sk-mobile-card").first()).toContainText("Apex Logistics Corp");
   });
 
   test("mobile cards carry the AP stage badge from ap_status", async ({ page }) => {
