@@ -74,7 +74,7 @@ async function expectShellInvariants(page: Page, route: string, active: string |
   await expect(page.locator(".dash-topbar")).toHaveCount(0);
   // One search field, one account menu in the chrome.
   await expect(page.locator('header.v3-topbar input[type="search"]')).toHaveCount(1);
-  await expect(page.locator('header.v3-topbar button[aria-label="Account menu"]')).toHaveCount(1);
+  await expect(page.locator('header.v3-topbar button.v3-account[aria-label^="My account"]')).toHaveCount(1);
 
   // One workspace identity, stated once, on this route.
   await expect(page.locator('aside[aria-label="Primary navigation"]')).toContainText("Northwind Trading Ltd");
@@ -98,7 +98,7 @@ async function expectShellInvariants(page: Page, route: string, active: string |
 
   // Consistent background and typography across families (one token layer).
   const surface = await page.evaluate(() => {
-    const main = document.querySelector("main.sk-main") as HTMLElement | null;
+    const main = document.querySelector("main.v3-main") as HTMLElement | null;
     const app = document.querySelector(".sk-app") as HTMLElement | null;
     return {
       mainBg: main ? getComputedStyle(main).backgroundColor : null,
@@ -115,6 +115,12 @@ test("desktop journey keeps one shell, the right active menu and working back li
   await mockApi(page);
 
   const rail = () => page.locator('aside[aria-label="Primary navigation"]');
+  // The approved rail only expands the group that owns the current route, so a
+  // collapsed group is opened the way a user does before choosing its child.
+  const openRailGroups = () =>
+    rail()
+      .locator("details")
+      .evaluateAll((nodes) => nodes.forEach((node) => ((node as HTMLDetailsElement).open = true)));
 
   // Work Queue — the reference screen and the journey's start.
   await page.goto("/dashboard/work-queue", { waitUntil: "domcontentloaded" });
@@ -126,18 +132,18 @@ test("desktop journey keeps one shell, the right active menu and working back li
   const steps: { link?: string; via?: string; path: string; active: string | null; hard?: boolean; layoutBoundary?: boolean }[] = [
     { link: "Suppliers", path: "/dashboard/vendors", active: "Suppliers" },
     { via: "open-supplier", path: "/dashboard/vendors/v-overview", active: "Suppliers" },
-    { link: "Purchase Orders", path: "/dashboard/purchase-orders", active: "Purchase Orders" },
-    { via: "open-po", path: "/dashboard/purchase-orders/po-99412", active: "Purchase Orders" },
-    { via: "back-to-po-hub", path: "/dashboard/purchase-orders", active: "Purchase Orders" },
-    { via: "grn-register", path: "/dashboard/purchase-orders?view=receipts", active: "Purchase Orders", hard: true },
+    { link: "Purchase orders", path: "/dashboard/purchase-orders", active: "Purchase orders" },
+    { via: "open-po", path: "/dashboard/purchase-orders/po-99412", active: "Purchase orders" },
+    { via: "back-to-po-hub", path: "/dashboard/purchase-orders", active: "Purchase orders" },
+    { via: "grn-register", path: "/dashboard/purchase-orders?view=receipts", active: "Goods receipts", hard: true },
     { link: "Documents", path: "/dashboard/history", active: "Documents" },
     // The document workbench is owned by no sidebar destination; no menu item claims it.
     { via: "open-document", path: "/dashboard/document/d-linked-1", active: "Overview", hard: true },
     { link: "Documents", path: "/dashboard/history", active: "Documents" },
     { link: "Work Queue", path: "/dashboard/work-queue", active: "Work Queue" },
-    { link: "Settings hub", path: "/dashboard/settings", active: "Settings hub" },
-    { link: "Billing & Usage", path: "/dashboard/billing", active: "Billing & Usage" },
-    { link: "AP insights", path: "/dashboard/insights", active: "AP insights" },
+    { link: "My account", path: "/dashboard/settings", active: "My account" },
+    { link: "Billing", path: "/dashboard/billing", active: "Billing" },
+    { link: "Reports", path: "/dashboard/insights", active: "Reports" },
     // `/integrations` is an ordinary authenticated route that lives in its own route subtree
     // (`app/integrations/layout.tsx`), so crossing into it is a layout boundary: the canonical
     // shell is the same component, but React unmounts and remounts it. Every shell invariant below
@@ -149,6 +155,7 @@ test("desktop journey keeps one shell, the right active menu and working back li
 
   for (const step of steps) {
     if (step.link) {
+      await openRailGroups();
       await rail().getByRole("link", { name: step.link, exact: true }).click();
       await page.waitForURL(`**${step.path}`, { timeout: 20_000 });
     } else if (step.via === "open-supplier") {
@@ -210,7 +217,7 @@ test("a single shell mount does not duplicate the shared subscriptions", async (
   });
 
   await page.goto("/dashboard/work-queue", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".sk-headline-lg")).toHaveText("Work Queue", { timeout: 30_000 });
+  await expect(page.locator(".sk-headline-lg")).toHaveText("Work Queue · Invoices", { timeout: 30_000 });
   // Let the post-load queries settle so the counts describe one mount, not a race.
   await page.waitForTimeout(1500);
 
@@ -235,11 +242,11 @@ test("the mobile journey uses the one mobile composition end to end", async ({ p
 
   const steps = [
     { link: "Suppliers", path: "/dashboard/vendors" },
-    { link: "Purchase Orders", path: "/dashboard/purchase-orders" },
+    { link: "Purchase orders", path: "/dashboard/purchase-orders" },
     { link: "Documents", path: "/dashboard/history" },
     { link: "Work Queue", path: "/dashboard/work-queue" },
-    { link: "Settings hub", path: "/dashboard/settings" },
-    { link: "Billing & Usage", path: "/dashboard/billing" },
+    { link: "My account", path: "/dashboard/settings" },
+    { link: "Billing", path: "/dashboard/billing" },
   ];
 
   for (const step of steps) {
