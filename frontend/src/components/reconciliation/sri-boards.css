@@ -1,0 +1,193 @@
+/*
+ * Supplier Reconciliation Intelligence — family measurements.
+ *
+ * Composition only: every colour, radius and type value comes from the
+ * canonical `--v3-*` / `--sk-*` tokens. Nothing here declares a new visual
+ * language, a second button, or a competing card. The board geometry follows the
+ * approved panels: a two- or three-column card band, one 56px row card per
+ * table line, and the 76px action bar.
+ */
+
+/* ── dependency notice + synthetic marker ─────────────────────────────── */
+
+.sri-notice {
+  display: flex;
+  gap: var(--v3-space-3);
+  align-items: flex-start;
+  padding: var(--v3-space-3) var(--v3-space-4);
+  border: 1px solid var(--v3-border-warning, #f0d49a);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-warning-subtle, #fdf6e7);
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+}
+.sri-notice strong {
+  display: block;
+  font-weight: 600;
+}
+.sri-notice--neutral {
+  border-color: var(--v3-border);
+  background: var(--v3-bg-surface);
+}
+.sri-notice--error {
+  border-color: var(--v3-border-error, #f0b4b4);
+  background: var(--v3-bg-error-subtle, #fdeeee);
+}
+.sri-notice + .sri-notice {
+  margin-top: var(--v3-space-2);
+}
+
+.sri-synthetic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px dashed var(--v3-border-warning, #f0d49a);
+  border-radius: 999px;
+  background: var(--v3-bg-warning-subtle, #fdf6e7);
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  white-space: nowrap;
+}
+
+/* ── panel blocks on a detail board ───────────────────────────────────── */
+
+.sri-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.39fr);
+  gap: var(--v3-space-4);
+  align-items: start;
+}
+.sri-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v3-space-2);
+  padding: var(--v3-space-4);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-surface);
+  min-width: 0;
+}
+.sri-panel > h2 {
+  margin: 0;
+  font-size: var(--v3-fs-body);
+  line-height: var(--v3-lh-body);
+  font-weight: 600;
+  color: var(--v3-fg);
+}
+.sri-panel-note {
+  margin: 0;
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  color: var(--v3-fg-muted, #546484);
+  overflow-wrap: anywhere;
+}
+
+/* Definition rows: label left, value right, exact figures in tabular numerals. */
+.sri-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+.sri-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 148px) minmax(0, 1fr);
+  gap: var(--v3-space-3);
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--v3-border);
+}
+.sri-fact:first-child {
+  border-top: 0;
+}
+.sri-fact dt {
+  margin: 0;
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v3-fg-muted, #546484);
+}
+.sri-fact dd {
+  margin: 0;
+  font-size: var(--v3-fs-body);
+  line-height: var(--v3-lh-body);
+  color: var(--v3-fg);
+  overflow-wrap: anywhere;
+}
+.sri-fact dd.sri-figure {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* ── evidence + recommendation rows ───────────────────────────────────── */
+
+.sri-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v3-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sri-evidence li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid var(--v3-border);
+}
+.sri-evidence li:first-child {
+  border-top: 0;
+}
+.sri-evidence strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sri-evidence code {
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  color: var(--v3-fg-muted, #546484);
+  overflow-wrap: anywhere;
+}
+
+.sri-confidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+}
+
+/* ── disabled dependency action: still a real button, never a dead pill ── */
+
+.sri-board .v3-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── mobile: one column, full-width controls, nothing clipped ─────────── */
+
+@media (max-width: 1023px) {
+  .sri-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .sri-fact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .sri-notice {
+    flex-direction: column;
+  }
+  /* 320px: a long reference or hash must wrap rather than push the page wide. */
+  .sri-panel,
+  .sri-notice {
+    overflow-wrap: anywhere;
+  }
+}
