@@ -7,7 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Activity, AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Filter, Loader2, Search, Upload, X } from "lucide-react";
 import DocumentHistoryRow from "@/components/documents/DocumentHistoryRow";
 import { useDocuments, useDocumentSummary, useIndustries } from "@/hooks/useDocuments";
-import InvoiceHistory from "@/components/documents/InvoiceHistory";
+import InvoiceHistory, { InvoiceHistoryRegister } from "@/components/documents/InvoiceHistory";
 import { useAppStore } from "@/store/useAppStore";
 
 function HistoryContent() {
@@ -151,6 +151,7 @@ function HistoryRouter() {
   // ?view=documents (and the legacy industry/query filters) keeps the full
   // document register reachable; the default surface is AP invoice history.
   if (search.get("view") === "documents" || search.has("industry") || search.has("query")) return <HistoryContent />;
+  if (search.get("view") === "invoices") return <><InvoiceHistoryRegister key={`${workspaceId}:${search.toString()}`} /></>;
   return <><InvoiceHistory key={`${workspaceId}:${search.toString()}`} /></>;
 }
 

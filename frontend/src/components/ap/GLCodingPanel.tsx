@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { apApi } from "@/api/ap";
 import type { InvoiceCoding } from "@/api/ap";
 import { getErrorMessage } from "@/api/client";
+import { ApField } from "@/components/documents/APMatchingPanel";
 import { useAPActionAccess, useApproveCodings, useChartOfAccounts, useDocumentCodings } from "@/hooks/useAP";
 import { createAPActionGate } from "@/lib/ap-actions";
 
@@ -26,6 +27,10 @@ interface Props {
     gl_account_name?: string | null;
   }>;
   onCodingSaved: () => void;
+  /** Lets the AP-11 board action bar run the guarded coding confirmation. */
+  actionRef?: { current: (() => void) | null };
+  /** Advances the wizard after the service confirms the coding approval. */
+  onContinue?: () => void;
 }
 
 export default function GLCodingPanel({
@@ -35,6 +40,8 @@ export default function GLCodingPanel({
   glCodingStatus,
   lineItems,
   onCodingSaved,
+  actionRef,
+  onContinue,
 }: Props) {
   const access = useAPActionAccess();
   const accountsQuery = useChartOfAccounts();
@@ -111,21 +118,27 @@ export default function GLCodingPanel({
     await gate.current.run("coding:approve", async () => {
       try {
         const result = await approval.execute({ documentId: invoiceId });
-        if (result) onCodingSaved();
+        if (result) {
+          onCodingSaved();
+          onContinue?.();
+        }
       } catch {
         // The mutation reports the server error; the coding stays editable.
       }
     });
   };
 
+  useEffect(() => {
+    if (!actionRef) return;
+    actionRef.current = () => { void handleApproveCodings(); };
+    return () => { actionRef.current = null; };
+  });
+
   if (loadingAccounts) {
     return (
-      <section className="panel" style={{ padding: 22, borderRadius: 18 }}>
-        <div className="section-card-name" style={{ marginBottom: 18 }}>Assign GL accounts</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, color: "#6B6860" }}>
-          <Loader2 className="spin" size={18} /> Loading accounts and saved codings…
-        </div>
-      </section>
+      <div className="ap-wiz-form">
+        <p className="ap-wiz-notice" role="status"><Loader2 className="spin" size={16} /> Loading accounts and saved codings…</p>
+      </div>
     );
   }
 
@@ -146,156 +159,141 @@ export default function GLCodingPanel({
     }
   };
 
-  if (!isCodingPhase) return null;
-
   return (
-    <section className="panel" style={{ padding: 22, borderRadius: 18 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 18 }}>
-        <div>
-          <div className="section-card-name">Assign GL accounts</div>
-          <p style={{ margin: "4px 0 0", fontSize: 13, color: "#6B6860" }}>
-            Each line needs a postable account. Manual saves survive re-coding.{" "}
-            {accountOptions.length === 0 && <span style={{ color: "#C0392B" }}> No postable accounts — add them in Settings → Accounting first.</span>}
-          </p>
-        </div>
-      </div>
+    <div className="ap-wiz-form">
+      {!isCodingPhase ? (
+        <p className="ap-wiz-notice" role="status">
+          GL coding is not the active workflow step for this invoice; the saved coding is shown read-only.
+        </p>
+      ) : null}
+      <p className="ap-wiz-note">
+        Each line needs a postable account. Manual saves survive re-coding.{" "}
+        {accountOptions.length === 0 && <span style={{ color: "var(--v3-error-fg)" }}> No postable accounts — add them in Settings → Accounting first.</span>}
+      </p>
 
-      {lineItems.length === 0 && (
-        <div className="soft-notice">No line items found on this invoice.</div>
-      )}
+      {lineItems.length === 0 && <p className="ap-wiz-notice">No line items found on this invoice.</p>}
 
       {(accountsQuery.isError || codingsQuery.isError) && (
-        <div className="soft-notice" role="alert">
+        <p className="ap-wiz-notice ap-wiz-notice--error" role="alert">
           Could not load accounts or coding.{" "}
-          <button type="button" className="btn-quiet" onClick={() => { void accountsQuery.refetch(); void codingsQuery.refetch(); }}>Retry</button>
-        </div>
+          <button type="button" className="ap-wiz-back" onClick={() => { void accountsQuery.refetch(); void codingsQuery.refetch(); }}>Retry</button>
+        </p>
       )}
       {!access.isLoading && !access.canManage && (
-        <div className="soft-notice">Finance management permission is required to change or approve coding.</div>
+        <p className="ap-wiz-notice">Finance management permission is required to change or approve coding.</p>
       )}
       {(glCodingStatus === "approved" || approval.isSuccess) && (
-        <div className="soft-notice" role="status">Line coding approved. Submit for approval separately when the invoice is ready.</div>
+        <p className="ap-wiz-notice" role="status">Line coding approved. Submit for approval separately when the invoice is ready.</p>
       )}
       {approval.isError && (
-        <div className="soft-notice" role="alert">Coding approval was not confirmed. Check the invoice status before retrying.</div>
+        <p className="ap-wiz-notice ap-wiz-notice--error" role="alert">Coding approval was not confirmed. Check the invoice status before retrying.</p>
       )}
 
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", minWidth: 720, borderCollapse: "collapse", fontSize: 13 }}>
-          <thead>
-            <tr style={{ textAlign: "left", color: "#8B857C", fontSize: 10.5, textTransform: "uppercase", letterSpacing: ".08em" }}>
-              <th style={{ padding: "8px 10px", width: 60 }}>#</th>
-              <th style={{ padding: "8px 10px" }}>Description</th>
-              <th style={{ padding: "8px 10px", width: 100 }}>Amount</th>
-              <th style={{ padding: "8px 10px", width: 280 }}>GL Account</th>
-              <th style={{ padding: "8px 10px", width: 120, textAlign: "right" }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lineItems.map((line, idx) => {
-              const coding = codings[line.id];
-              const hasAccount = coding?.gl_account_id || line.gl_account_id;
-              const accountCode = coding?.account_code || line.gl_account_code;
-              const accountName = coding?.account_name || line.gl_account_name;
-              const confidence = coding?.confidence;
-              const source = coding?.source || (line.gl_account_id ? "manual" : "none");
-              const currentAccountId = coding?.gl_account_id || line.gl_account_id || "";
-              const currentAccountIsSelectable = postableAccounts.some((a) => a.id === currentAccountId);
+      {lineItems.map((line, index) => {
+        const coding = codings[line.id];
+        const hasAccount = coding?.gl_account_id || line.gl_account_id;
+        const accountCode = coding?.account_code || line.gl_account_code;
+        const accountName = coding?.account_name || line.gl_account_name;
+        const confidence = coding?.confidence;
+        const source = coding?.source || (line.gl_account_id ? "manual" : "none");
+        const currentAccountId = coding?.gl_account_id || line.gl_account_id || "";
+        const currentAccountIsSelectable = postableAccounts.some((a) => a.id === currentAccountId);
+        const suggestion = coding?.reasoning
+          || (accountCode ? `${accountCode} • ${accountName ?? "account from matched history"}` : "");
+        return (
+          <div key={line.id} className="ap-wiz-card" style={{ padding: 0, boxShadow: "none", border: "1px solid var(--v3-border)", background: "transparent" }}>
+            <div style={{ padding: "10px 14px 0", color: "var(--v3-fg-muted)", fontSize: "var(--v3-fs-caption)", fontWeight: 600 }}>
+              Line {index + 1}{line.description ? ` · ${line.description}` : ""}
+            </div>
+            <div className="ap-wiz-form" style={{ padding: 14 }}>
+              <ApField label="GL account" htmlFor={`gl-account-${line.id}`}>
+                <select
+                  id={`gl-account-${line.id}`}
+                  className="v3-select"
+                  value={currentAccountId}
+                  onChange={(event) => event.target.value && handleSave(line.id, event.target.value, line.amount ?? undefined)}
+                  disabled={!isCodingPhase || !access.canManage || saving === line.id || approving || accountOptions.length === 0}
+                >
+                  <option value="" disabled>
+                    {hasAccount ? "Inventory / returned account code" : "Inventory / returned account code"}
+                  </option>
+                  {hasAccount && !currentAccountIsSelectable && (
+                    <option value={currentAccountId} disabled>
+                      {accountCode || "Existing account"} — inactive or unavailable
+                    </option>
+                  )}
+                  {accountOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </ApField>
 
-              return (
-                <tr key={line.id} style={{ borderTop: "1px solid #EBE6DC" }}>
-                  <td style={{ padding: "11px 10px", fontVariantNumeric: "tabular-nums", fontWeight: 750 }}>{idx + 1}</td>
-                  <td style={{ padding: "11px 10px" }}>
-                    <div style={{ fontWeight: 500 }}>{line.description || "—"}</div>
-                    <div style={{ fontSize: 11, color: "#6B6860" }}>
-                      Qty: {line.quantity ?? "—"} × Unit: {formatAmount(line.unit_price)}
-                    </div>
-                  </td>
-                  <td style={{ padding: "11px 10px", fontVariantNumeric: "tabular-nums" }}>
-                    {formatAmount(line.amount)}
-                  </td>
-                  <td style={{ padding: "11px 10px" }}>
-                    {hasAccount && (
-                      <div>
-                        <div style={{ fontWeight: 600 }}>{accountCode}</div>
-                        <div style={{ fontSize: 12, color: "#6B6860" }}>{accountName}</div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 11 }}>
-                          <span className={`badge ${source === "manual" ? "badge-done" : source === "ai_suggested" ? "badge-info" : "badge-muted"}`}>
-                            {source === "manual" ? "Manual" : source === "ai_suggested" ? "AI" : source === "rule" ? "Rule" : source === "historical" ? "History" : source}
-                          </span>
-                          {confidence != null && (
-                            <span style={{ color: confidence >= 80 ? "#477453" : confidence >= 60 ? "#B7791F" : "#C0392B" }}>
-                              {confidence}% confidence
-                            </span>
-                          )}
-                        </div>
-                        {coding?.reasoning && (
-                          <div style={{ marginTop: 5, maxWidth: 420, fontSize: 11, color: "#6B6860" }}>
-                            {coding.reasoning}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    <select
-                        className="settings-control"
-                        style={{ width: "100%", maxWidth: 260 }}
-                        value={currentAccountId}
-                        onChange={(e) => e.target.value && handleSave(line.id, e.target.value, line.amount ?? undefined)}
-                        disabled={!access.canManage || saving === line.id || approving || accountOptions.length === 0}
-                        aria-label={`Select GL account for ${line.description || "line"}`}
-                      >
-                        <option value="" disabled>
-                          {hasAccount ? "— Choose a replacement —" : "— Select account —"}
-                        </option>
-                        {hasAccount && !currentAccountIsSelectable && (
-                          <option value={currentAccountId} disabled>
-                            {accountCode || "Existing account"} — inactive or unavailable
-                          </option>
-                        )}
-                        {accountOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                  </td>
-                  <td style={{ padding: "11px 10px", textAlign: "right", whiteSpace: "nowrap" }}>
-                    {hasAccount && currentAccountIsSelectable && (
-                        <button
-                          type="button"
-                          className="btn-quiet"
-                          style={{ minHeight: 0, padding: "6px 8px", marginRight: 6 }}
-                          onClick={() => handleCreateRule(line.id, currentAccountId, line.description || "")}
-                          disabled={!access.canManage || saving === line.id || approving}
-                          title="Save as coding rule for future similar lines"
-                        >
-                          <Sparkles size={14} /> Rule
-                        </button>
-                    )}
-                    {saving === line.id && <Loader2 className="spin" size={16} style={{ color: "#3F6B4A" }} />}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              <ApField label="Cost centre / department" htmlFor={`cost-centre-${line.id}`}>
+                <input
+                  id={`cost-centre-${line.id}`}
+                  className="v3-input"
+                  placeholder="Select if supported"
+                  value=""
+                  readOnly
+                  disabled
+                  title="Cost-centre allocation is not supported by the mounted coding contract."
+                />
+              </ApField>
+
+              <ApField label="Split / allocation amount" htmlFor={`allocation-${line.id}`}>
+                <input
+                  id={`allocation-${line.id}`}
+                  className="v3-input"
+                  value={formatAmount(line.amount)}
+                  placeholder="£12,000"
+                  readOnly
+                />
+              </ApField>
+
+              <ApField label="AI suggestion" htmlFor={`suggestion-${line.id}`}>
+                <input
+                  id={`suggestion-${line.id}`}
+                  className="v3-input"
+                  value={suggestion}
+                  placeholder="Inventory account • reason based on matched history"
+                  readOnly
+                />
+              </ApField>
+
+              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, minHeight: 24 }}>
+                {hasAccount && (
+                  <span className="ap-wiz-note">
+                    {source === "manual" ? "Manual" : source === "ai_suggested" ? "AI" : source === "rule" ? "Rule" : source === "historical" ? "History" : source}
+                    {confidence != null ? ` · ${confidence}% confidence` : ""}
+                  </span>
+                )}
+                {hasAccount && currentAccountIsSelectable && (
+                  <button
+                    type="button"
+                    className="ap-wiz-back"
+                    onClick={() => handleCreateRule(line.id, currentAccountId, line.description || "")}
+                    disabled={!access.canManage || saving === line.id || approving}
+                    title="Save as coding rule for future similar lines"
+                  >
+                    <Sparkles size={14} aria-hidden="true" /> Save coding rule
+                  </button>
+                )}
+                {saving === line.id && <Loader2 className="spin" size={16} style={{ color: "var(--v3-success-fg)" }} />}
+              </div>
+            </div>
+          </div>
+        );
+      })}
 
       {lineItems.length > 0 && (
-        <div style={{ marginTop: 16, padding: 16, background: "#F8FCF8", border: "1px solid #D6E6D8", borderRadius: 12 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-            <div style={{ fontSize: 13, color: allLinesCoded ? "#477453" : "#B7791F" }}>
-              <strong>{allLinesCoded ? "All lines coded" : `${codedLineCount} of ${lineItems.length} lines coded`}</strong>
-            </div>
-            {allLinesCoded && glCodingStatus !== "approved" && (
-              <button type="button" className="btn-primary" onClick={() => void handleApproveCodings()} disabled={!access.canManage || approving || !!saving}>
-                {approving ? <Loader2 className="spin" size={15} /> : null}
-                {approving ? "Approving…" : "Approve line coding"}
-              </button>
-            )}
-          </div>
-        </div>
+        <p className="ap-wiz-note" role="status">
+          <strong style={{ color: allLinesCoded ? "var(--v3-success-fg)" : "var(--v3-warning-fg)" }}>
+            {allLinesCoded ? "All lines coded" : `${codedLineCount} of ${lineItems.length} lines coded`}
+          </strong>
+        </p>
       )}
-    </section>
+    </div>
   );
 }

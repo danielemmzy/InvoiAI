@@ -1,0 +1,857 @@
+{
+  "generatedAt": "2026-12-28T16:08:56.279Z",
+  "authority": {
+    "pdfSha256": "1feb7a4984bd841845194f9c733ed7ab11a121a53c48cb2b8ee3f4f9e5046fb7",
+    "pdfPages": 51
+  },
+  "method": {
+    "normalise": "both frames resized to 512x320 (panel aspect) before comparison",
+    "exactPixelPct": "share of RGB triplets with L1 delta < 6",
+    "meanAbsRGB": "mean absolute difference over R,G,B channels"
+  },
+  "provenance": {
+    "sourceSha": "002fed29a805240f0ce4df31621270e2a16c8186",
+    "implementationTreeDirty": true,
+    "frontendBuildId": "kVeBCw5lPzo38pmKB0r2R"
+  },
+  "frameCount": 93,
+  "boards": [
+    {
+      "board": "AP-04",
+      "title": "Documents · intake history",
+      "page": 14,
+      "panel": 1,
+      "desktopRoute": "/dashboard/history",
+      "desktopHeading": "Documents · intake history",
+      "exactPixelPct": 75.8,
+      "meanAbsRGB": 6.07,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-05",
+      "title": "Upload and capture",
+      "page": 15,
+      "panel": 0,
+      "desktopRoute": "/dashboard/upload",
+      "desktopHeading": "Upload and capture",
+      "exactPixelPct": 77.2,
+      "meanAbsRGB": 6.49,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-05M",
+      "title": "Mobile capture review",
+      "page": 15,
+      "panel": 1,
+      "desktopRoute": "/dashboard/upload/capture",
+      "desktopHeading": "Mobile capture review",
+      "exactPixelPct": 85.3,
+      "meanAbsRGB": 5.39,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-06",
+      "title": "Batch ingestion and diagnostics",
+      "page": 16,
+      "panel": 0,
+      "desktopRoute": "/dashboard/upload/batch?ids=doc-b1,doc-b2,doc-b3,doc-b4&name=B-001",
+      "desktopHeading": "Batch ingestion and diagnostics",
+      "exactPixelPct": 72.4,
+      "meanAbsRGB": 8.43,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "board": "AP-07",
+      "title": "Processing / OCR wait",
+      "page": 16,
+      "panel": 1,
+      "desktopRoute": "/dashboard/document/doc-2",
+      "desktopHeading": "Processing / OCR wait",
+      "exactPixelPct": 80.3,
+      "meanAbsRGB": 6.35,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-08C",
+      "title": "Confirm document classification",
+      "page": 17,
+      "panel": 0,
+      "desktopRoute": "/dashboard/document/doc-1/classify",
+      "desktopHeading": "Confirm document classification",
+      "exactPixelPct": 61.1,
+      "meanAbsRGB": 10.71,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-08",
+      "title": "Document workbench · review",
+      "page": 17,
+      "panel": 1,
+      "desktopRoute": "/dashboard/document/doc-1",
+      "desktopHeading": "Document workbench · review",
+      "exactPixelPct": 56.7,
+      "meanAbsRGB": 11.74,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-09",
+      "title": "Manual keying / correction",
+      "page": 18,
+      "panel": 0,
+      "desktopRoute": "/dashboard/document/doc-1/manual",
+      "desktopHeading": "Manual keying / correction",
+      "exactPixelPct": 75.5,
+      "meanAbsRGB": 6.31,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-10",
+      "title": "Match invoice to PO / receipt",
+      "page": 18,
+      "panel": 1,
+      "desktopRoute": "/dashboard/document/doc-1/ap-processing?step=matching",
+      "desktopHeading": "Match invoice to PO / receipt",
+      "exactPixelPct": 61.6,
+      "meanAbsRGB": 9.91,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-11",
+      "title": "GL coding and allocation",
+      "page": 19,
+      "panel": 0,
+      "desktopRoute": "/dashboard/document/doc-1/ap-processing?step=coding",
+      "desktopHeading": "GL coding and allocation",
+      "exactPixelPct": 65.2,
+      "meanAbsRGB": 9.1,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-12",
+      "title": "Exception resolution",
+      "page": 19,
+      "panel": 1,
+      "desktopRoute": "/dashboard/ap/exceptions",
+      "desktopHeading": "Exception resolution",
+      "exactPixelPct": 65.1,
+      "meanAbsRGB": 8.04,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-13",
+      "title": "Review and submit to approval",
+      "page": 20,
+      "panel": 0,
+      "desktopRoute": "/dashboard/document/doc-1/ap-processing?step=approval",
+      "desktopHeading": "Review and submit to approval",
+      "exactPixelPct": 73.3,
+      "meanAbsRGB": 8.41,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-14",
+      "title": "Approval decision",
+      "page": 20,
+      "panel": 1,
+      "desktopRoute": "/dashboard/approvals",
+      "desktopHeading": "Approval decision",
+      "exactPixelPct": 80.3,
+      "meanAbsRGB": 5.5,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "AP-15",
+      "title": "Approval history",
+      "page": 21,
+      "panel": 0,
+      "desktopRoute": "/dashboard/document/doc-1/approval-history",
+      "desktopHeading": "Approval history",
+      "exactPixelPct": 83.1,
+      "meanAbsRGB": 5.48,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "PR-05",
+      "title": "Supplier credits register",
+      "page": 25,
+      "panel": 0,
+      "desktopRoute": "/dashboard/vendors/ven-101/credits",
+      "desktopHeading": "Supplier credits register",
+      "exactPixelPct": 63.4,
+      "meanAbsRGB": 7.96,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "PR-05A",
+      "title": "Record confirmed supplier credit",
+      "page": 25,
+      "panel": 1,
+      "desktopRoute": "/dashboard/vendors/ven-101/credits/new",
+      "desktopHeading": "Record confirmed supplier credit",
+      "exactPixelPct": 84.4,
+      "meanAbsRGB": 4.79,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "PR-05B",
+      "title": "Apply credit / history",
+      "page": 26,
+      "panel": 0,
+      "desktopRoute": "/dashboard/vendors/ven-101/credits/cr-1",
+      "desktopHeading": "Apply credit / history",
+      "exactPixelPct": 78.6,
+      "meanAbsRGB": 5.64,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "SRI-01",
+      "title": "Supplier reconciliation overview",
+      "page": 29,
+      "panel": 1,
+      "desktopRoute": "/dashboard/ap/reconciliation",
+      "desktopHeading": "Supplier reconciliation overview",
+      "exactPixelPct": 44.6,
+      "meanAbsRGB": 29.91,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "board": "SRI-01Q",
+      "title": "All reconciliation cases",
+      "page": 30,
+      "panel": 0,
+      "desktopRoute": "/dashboard/ap/reconciliation/cases",
+      "desktopHeading": "All reconciliation cases",
+      "exactPixelPct": 75.9,
+      "meanAbsRGB": 5.99,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "SRI-02",
+      "title": "Advances & pro forma requests",
+      "page": 30,
+      "panel": 1,
+      "desktopRoute": "/dashboard/ap/reconciliation/advances",
+      "desktopHeading": "Advances & pro forma requests",
+      "exactPixelPct": 74.2,
+      "meanAbsRGB": 7.39,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "board": "SRI-02R",
+      "title": "Review deposit request / record advance",
+      "page": 31,
+      "panel": 0,
+      "desktopRoute": "/dashboard/ap/reconciliation/advances/request/adv-001-atlas",
+      "desktopHeading": "Review deposit request / record advance",
+      "exactPixelPct": 59.4,
+      "meanAbsRGB": 11.08,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 5
+        },
+        {
+          "viewport": "-m320",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "board": "SRI-03",
+      "title": "Advance allocation case",
+      "page": 31,
+      "panel": 1,
+      "desktopRoute": "/dashboard/ap/reconciliation/advances/adv-001-atlas",
+      "desktopHeading": "Advance allocation case",
+      "exactPixelPct": 53.3,
+      "meanAbsRGB": 11.52,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 5
+        },
+        {
+          "viewport": "-m320",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "board": "SRI-04",
+      "title": "Expected credits & refunds",
+      "page": 32,
+      "panel": 0,
+      "desktopRoute": "/dashboard/ap/reconciliation/credits",
+      "desktopHeading": "Expected credits & refunds",
+      "exactPixelPct": 55.5,
+      "meanAbsRGB": 10.05,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "board": "SRI-05A",
+      "title": "Record a supplier claim",
+      "page": 32,
+      "panel": 1,
+      "desktopRoute": "/dashboard/ap/reconciliation/credits/new",
+      "desktopHeading": "Record a supplier claim",
+      "exactPixelPct": 66.3,
+      "meanAbsRGB": 8.47,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "board": "SRI-05",
+      "title": "Expected credit / refund case",
+      "page": 33,
+      "panel": 0,
+      "desktopRoute": "/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
+      "desktopHeading": "Expected credit / refund case",
+      "exactPixelPct": 40.7,
+      "meanAbsRGB": 12.98,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 5
+        },
+        {
+          "viewport": "-m320",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "board": "SRI-06",
+      "title": "Delivery versus invoicing",
+      "page": 33,
+      "panel": 1,
+      "desktopRoute": "/dashboard/ap/reconciliation/delivery",
+      "desktopHeading": "Delivery versus invoicing",
+      "exactPixelPct": 70.8,
+      "meanAbsRGB": 7.93,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "board": "SRI-07",
+      "title": "Delivery / invoice discrepancy case",
+      "page": 34,
+      "panel": 0,
+      "desktopRoute": "/dashboard/ap/reconciliation/delivery/grni-03-nova",
+      "desktopHeading": "Delivery / invoice discrepancy case",
+      "exactPixelPct": 55,
+      "meanAbsRGB": 11.57,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 5
+        },
+        {
+          "viewport": "-m320",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "board": "SRI-08",
+      "title": "Supplier statements",
+      "page": 34,
+      "panel": 1,
+      "desktopRoute": "/dashboard/ap/reconciliation/statements",
+      "desktopHeading": "Supplier statements",
+      "exactPixelPct": 64.3,
+      "meanAbsRGB": 8.23,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 2
+        },
+        {
+          "viewport": "-m320",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "board": "SRI-09",
+      "title": "Statement comparison case",
+      "page": 35,
+      "panel": 0,
+      "desktopRoute": "/dashboard/ap/reconciliation/statements/syn-stmt-atlas",
+      "desktopHeading": "Statement comparison case",
+      "exactPixelPct": 53.2,
+      "meanAbsRGB": 10.84,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 5
+        },
+        {
+          "viewport": "-m320",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "board": "SRI-10",
+      "title": "Month-end close checklist",
+      "page": 35,
+      "panel": 1,
+      "desktopRoute": "/dashboard/ap/reconciliation/close",
+      "desktopHeading": "Month-end close checklist",
+      "exactPixelPct": 64.4,
+      "meanAbsRGB": 10,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "board": "SRI-11",
+      "title": "Import reconciliation evidence",
+      "page": 36,
+      "panel": 0,
+      "desktopRoute": "/dashboard/ap/reconciliation/import",
+      "desktopHeading": "Import reconciliation evidence",
+      "exactPixelPct": 65.4,
+      "meanAbsRGB": 8.45,
+      "frames": 3,
+      "http200": true,
+      "zeroOverflow": true,
+      "clipped": [
+        {
+          "viewport": "desktop",
+          "count": 0
+        },
+        {
+          "viewport": "-m390",
+          "count": 0
+        },
+        {
+          "viewport": "-m320",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

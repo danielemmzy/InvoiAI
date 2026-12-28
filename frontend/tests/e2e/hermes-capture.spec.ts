@@ -268,13 +268,14 @@ test("connected intake uploads with idempotency and opens the processing documen
     await route.fulfill({ status: 202, json: state.fixture.document });
   });
   await page.goto("/dashboard/upload");
-  await expect(page.getByRole("heading", { name: "Invoice Intake Hub", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upload and capture", exact: true })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({ name: "Acme_INV_1048.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic upload fixture") });
   await page.getByRole("button", { name: "Upload 1 document", exact: true }).click();
   await expect(page).toHaveURL(`/dashboard/document/${id}`, { timeout: 30_000 });
   expect(uploadKey).toBeTruthy();
-  await expect(page.getByRole("heading", { name: "Extraction in progress" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Processing / OCR wait", exact: true })).toBeVisible();
   state.fixture.document.capture_status = "complete";
+  await page.goto(`/dashboard/document/${id}`);
   await page.getByRole("button", { name: "Edit / Correct fields" }).click();
   await page.getByLabel("Invoice Number", { exact: true }).fill("CONNECTED-CORRECTION");
   await page.getByRole("button", { name: "Save corrections", exact: true }).click();

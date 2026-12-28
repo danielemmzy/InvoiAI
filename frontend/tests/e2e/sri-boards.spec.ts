@@ -161,7 +161,7 @@ test("SRI-09: exact statement line comparison, a missing ledger row is not zero"
   await page.goto("/dashboard/ap/reconciliation/statements/syn-stmt-atlas");
 
   await expect(page.getByRole("heading", { name: "Statement comparison", level: 1 })).toBeVisible();
-  await expect(page.getByText("Matched").first()).toBeVisible();
+  await expect(page.getByText("Matched", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("GBP 400").first()).toBeVisible();
   await expect(page.getByText("Missing in ledger").first()).toBeVisible();
   await expect(page.getByText("No ledger row").first()).toBeVisible();

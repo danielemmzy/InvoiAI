@@ -75,9 +75,9 @@ test("B2-ROBUST history: wrong-typed invoice envelope is unreadable, never a sil
   // The exact recorded shape. Before the fix this threw `rows.map is not a function`.
   await answerWith(page, "**/api/bff/ap/dashboard/invoices*", { items: "nope", total: "many", data: 7, page: null });
 
-  await page.goto("/dashboard/history", { waitUntil: "domcontentloaded" });
+  await page.goto("/dashboard/history?view=invoices", { waitUntil: "domcontentloaded" });
 
-  await expect(page.getByRole("heading", { name: "Invoice History", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documents · intake history", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Unable to load invoices" })).toBeVisible();
   // The honest empty state must NOT be used for a payload that never said "none".
   await expect(page.getByRole("heading", { name: "No invoices available" })).toHaveCount(0);
@@ -90,7 +90,7 @@ test("B2-ROBUST history: a null invoice answer is unreadable, never an empty reg
   const crashes = collectCrashes(page);
   await answerWith(page, "**/api/bff/ap/dashboard/invoices*", null);
 
-  await page.goto("/dashboard/history", { waitUntil: "domcontentloaded" });
+  await page.goto("/dashboard/history?view=invoices", { waitUntil: "domcontentloaded" });
 
   await expect(page.getByRole("heading", { name: "Unable to load invoices" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "No invoices available" })).toHaveCount(0);
@@ -104,7 +104,7 @@ test("B2-ROBUST history: a real empty register still says so", async ({ page }) 
   // Control for the two checks above: this payload *does* make the empty claim.
   await answerWith(page, "**/api/bff/ap/dashboard/invoices*", { items: [], total: 0, limit: 10, offset: 0 });
 
-  await page.goto("/dashboard/history", { waitUntil: "domcontentloaded" });
+  await page.goto("/dashboard/history?view=invoices", { waitUntil: "domcontentloaded" });
 
   await expect(page.getByRole("heading", { name: "No invoices available" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Unable to load invoices" })).toHaveCount(0);
@@ -120,7 +120,7 @@ test("B2-ROBUST upload: a plan catalog of nulls keeps the intake hub usable", as
 
   await page.goto("/dashboard/upload", { waitUntil: "domcontentloaded" });
 
-  await expect(page.getByRole("heading", { name: "Invoice Intake Hub", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upload and capture", level: 1 })).toBeVisible();
   // The gate stays conservative — and says the limit is unknown instead of
   // presenting the fallback as the customer's plan entitlement.
   await expect(page.getByText(/Max 1 file\/batch \(plan limits unavailable\)/)).toBeVisible();

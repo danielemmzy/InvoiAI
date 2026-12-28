@@ -1,289 +1,271 @@
 "use client";
-// AP-03 — Work Queue · Approvals
 
-import { Suspense, useState } from "react";
-import Link from "next/link";
+// AP-14 — Approval decision · /dashboard/approvals
+//
+// Approved composition: the record fields and decision note above two evidence
+// cards, with the pinned action bar (Back / Reject / Return for correction /
+// Approve). The mounted approval queue reads, claim action and decision
+// mutation stay wired to this screen.
+
+import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import PageHeading from "@/components/stitch/PageHeading";
-import { V3Icon, SummaryCard, Pagination } from "@/components/v3";
-import { MobileActionBar } from "@/components/stitch/MobileChrome";
-import { useOverdueApprovals, usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
-import { useClaimApprovalStep } from "@/hooks/useAP";
+import { Loader2 } from "lucide-react";
 import type { ApprovalQueueItem } from "@/api/approvals";
-import { buildApprovalReviewHref } from "@/lib/approvalNavigation";
+import {
+  useDecideApproval,
+  useOverdueApprovals,
+  usePendingApprovals,
+} from "@/hooks/useApprovalsInsightsPO";
+import { useClaimApprovalStep } from "@/hooks/useAP";
 import { money as formatMoney } from "@/lib/money";
-import { pendingApprovalSummary } from "@/lib/apDashboardData";
 import { recordArray } from "@/lib/response-validation";
-
-const PAGE_SIZE = 10;
+import {
+  BoardActionBar,
+  BoardCardGrid,
+  BoardDangerAction,
+  BoardLinkAction,
+  BoardPage,
+  BoardPrimaryAction,
+  BoardSecondaryAction,
+} from "@/components/supplier-procurement/BoardKit";
+import {
+  AP_WIZARD_CSS,
+  ApEvidenceCard,
+  ApField,
+} from "@/components/documents/APMatchingPanel";
 
 function money(n: number | null | undefined, currency?: string | null) {
   return formatMoney(n, currency);
 }
 
-/**
- * AP-03 — Work Queue · Approvals.
- *
- * Composition from the approved board: the three Work Queue tabs with Approvals
- * selected, a Scope / Status / Search filter row, two summary cards (My
- * approvals, Overdue), the approval table and the `View history` footer bar.
- *
- * Every count is gated: a failed or malformed queue read renders `—`, never 0.
- */
+type PendingDecision = "approved" | "rejected" | "return";
+
 export default function ApprovalsPage() {
   return (
     <Suspense fallback={<div className="sk-canvas sk-canvas--wq"><div className="sk-card"><div className="sk-skeleton" style={{ height: 240 }} /></div></div>}>
-      <ApprovalsContent />
+      <ApprovalDecisionBoard />
     </Suspense>
   );
 }
 
-function ApprovalsContent() {
+function ApprovalDecisionBoard() {
   const searchParams = useSearchParams();
-  const [status, setStatus] = useState<"pending" | "overdue">(searchParams.get("view") === "overdue" ? "overdue" : "pending");
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(0);
-  const pending = usePendingApprovals(status === "pending");
-  const overdue = useOverdueApprovals(status === "overdue");
+  const pending = usePendingApprovals();
+  const overdue = useOverdueApprovals();
+  const decide = useDecideApproval();
   const claim = useClaimApprovalStep();
+  const [selectedStep, setSelectedStep] = useState("");
+  const [note, setNote] = useState("");
+  const [pendingDecision, setPendingDecision] = useState<PendingDecision | null>(null);
 
-  const active = status === "overdue" ? overdue : pending;
-  const parsedItems = recordArray<ApprovalQueueItem>(active.data);
-  const malformed = !active.isLoading && !active.isError && active.data !== undefined && parsedItems === null;
-  const items = parsedItems ?? [];
-  const authority = pendingApprovalSummary(items);
-  const pendingSteps = items.length;
+  const pendingRows = recordArray<ApprovalQueueItem>(pending.data);
+  const overdueRows = recordArray<ApprovalQueueItem>(overdue.data);
+  const malformed = (!pending.isLoading && !pending.isError && pending.data !== undefined && pendingRows === null)
+    || (!overdue.isLoading && !overdue.isError && overdue.data !== undefined && overdueRows === null);
+  const items = useMemo(() => {
+    const combined = [...(pendingRows ?? []), ...(overdueRows ?? [])];
+    return combined.filter((item, index, all) => all.findIndex((candidate) => candidate.step_id === item.step_id) === index);
+  }, [pendingRows, overdueRows]);
 
-  /**
-   * A failed or malformed queue read is not an empty queue.
-   *
-   * `items` falls back to `[]` so nothing renders, but a count derived from that
-   * fallback would state "0 urgent" and "0 high risk" as confirmed facts about
-   * the workspace. Every counter is therefore shown only when the read
-   * succeeded and its payload was a list — otherwise "—".
-   */
-  const countsReadable = !active.isLoading && !active.isError && !malformed && parsedItems !== null;
+  const requestedStep = selectedStep || searchParams.get("approvalStep") || "";
+  const selected = items.find((item) => item.step_id === requestedStep) ?? items[0] ?? null;
+  const loading = pending.isLoading || overdue.isLoading;
+  const failed = pending.isError || overdue.isError;
 
-  const filtered = query.trim()
-    ? items.filter((item) => {
-        const needle = query.trim().toLowerCase();
-        return (
-          (item.document_number ?? "").toLowerCase().includes(needle) ||
-          (item.vendor_name ?? "").toLowerCase().includes(needle)
-        );
-      })
-    : items;
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const visible = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+  const safeReturn = searchParams.get("returnTo");
+  const returnTarget = safeReturn?.startsWith("/dashboard/") ? safeReturn : "/dashboard/work-queue";
+
+  const isGroupStep = Boolean(selected?.approver_group_id);
+  const isClaimed = Boolean(isGroupStep && selected?.claimed_by);
+  const claimingThis = claim.isPending && claim.variables === selected?.step_id;
+  const deciding = decide.isPending;
+
+  const canConfirm = Boolean(selected) && !deciding && (
+    pendingDecision === "approved"
+      ? true
+      : pendingDecision === "return"
+        ? note.trim().length > 0
+        : note.trim().length > 0
+  );
+
+  async function commit(decision: PendingDecision) {
+    if (!selected || !canConfirm) return;
+    try {
+      const comment = decision === "return"
+        ? `Returned for correction: ${note.trim()}`
+        : note.trim() || undefined;
+      await decide.mutateAsync({
+        stepId: selected.step_id,
+        documentId: selected.document_id,
+        decision: decision === "approved" ? "approved" : "rejected",
+        comment,
+      });
+      setPendingDecision(null);
+      setNote("");
+    } catch {
+      // The mutation reports the failure; the note stays so it can be retried.
+    }
+  }
+
+  const confirmLabel = pendingDecision === "approved"
+    ? "Confirm approval"
+    : pendingDecision === "return"
+      ? "Confirm return"
+      : "Confirm rejection";
+
+  const footer = (
+    <BoardActionBar>
+      <BoardLinkAction href={returnTarget}>Back</BoardLinkAction>
+      <BoardDangerAction
+        onClick={() => setPendingDecision("rejected")}
+        disabled={!selected || deciding}
+      >
+        Reject
+      </BoardDangerAction>
+      <BoardSecondaryAction
+        onClick={() => setPendingDecision("return")}
+        disabled={!selected || deciding}
+      >
+        Return for correction
+      </BoardSecondaryAction>
+      <BoardPrimaryAction
+        onClick={() => setPendingDecision("approved")}
+        disabled={!selected || deciding}
+      >
+        Approve
+      </BoardPrimaryAction>
+    </BoardActionBar>
+  );
 
   return (
-    <>
-      <div className="sk-canvas sk-canvas--wq">
-        <PageHeading title="Work Queue · Approvals" note="Review documents waiting for your decision." />
+    <BoardPage
+      title="Approval decision"
+      subtitle="Review the record, related evidence and available actions."
+      footer={footer}
+      mobileAction={{ label: "Approve", onClick: () => setPendingDecision("approved"), disabled: !selected || deciding }}
+      mobileSecondary={{ label: "Back", href: returnTarget }}
+    >
+      <style>{AP_WIZARD_CSS}</style>
+      <div className="ap-wiz">
+        {failed || malformed ? (
+          <p className="ap-wiz-notice ap-wiz-notice--error" role="alert">
+            Couldn&rsquo;t load your approval queue.{" "}
+            {malformed ? "The approval response was malformed, so no steps are shown." : "Please retry."}{" "}
+            <button
+              type="button"
+              className="ap-wiz-back"
+              onClick={() => { void pending.refetch(); void overdue.refetch(); }}
+            >
+              Retry
+            </button>
+          </p>
+        ) : null}
+        {loading ? (
+          <p className="ap-wiz-notice" role="status"><Loader2 size={15} className="spin" /> Loading approval queue…</p>
+        ) : null}
+        {!loading && !failed && !malformed && items.length === 0 ? (
+          <p className="ap-wiz-notice" role="status">
+            New invoices will land here as soon as they are routed to you.
+          </p>
+        ) : null}
+        {selected && isGroupStep && !isClaimed ? (
+          <p className="ap-wiz-notice" role="status">
+            This group step must be claimed before it can be decided.{" "}
+            <button type="button" className="ap-wiz-back" disabled={claim.isPending} onClick={() => claim.mutate(selected.step_id)}>
+              {claimingThis ? "Claiming…" : "Claim approval"}
+            </button>
+          </p>
+        ) : null}
 
-        {/* Approved tab strip — the three Work Queue tabs, Approvals selected */}
-        <div className="sk-tabs">
-          <div className="sk-tab-group" role="tablist" aria-label="Work Queue views">
-            <Link href="/dashboard/work-queue" className="sk-tab" role="tab" aria-selected={false}>
-              Invoices
-            </Link>
-            <Link href="/dashboard/work-queue?tab=exceptions" className="sk-tab" role="tab" aria-selected={false}>
-              Exceptions
-            </Link>
-            <Link href="/dashboard/approvals" className="sk-tab sk-tab--active" role="tab" aria-selected>
-              Approvals
-            </Link>
-          </div>
-        </div>
-
-        {/* Approved filter row: Scope · Status · Search */}
-        <div className="v3-filter-row v3-filter-row--3" role="group" aria-label="Approval filters">
-          <div className="v3-filter">
-            <label htmlFor="ap03-scope" className="v3-filter-label">Scope</label>
-            <div className="v3-control">
-              <span className="v3-control-tile" aria-hidden="true"><V3Icon name="filter" size="sm" /></span>
-              <select id="ap03-scope" className="v3-control-select" defaultValue="mine">
-                <option value="mine">Assigned to me</option>
-              </select>
-              <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
-            </div>
-          </div>
-          <div className="v3-filter">
-            <label htmlFor="ap03-status" className="v3-filter-label">Status</label>
-            <div className="v3-control">
-              <span className="v3-control-tile" aria-hidden="true"><V3Icon name="filter" size="sm" /></span>
-              <select
-                id="ap03-status"
-                className="v3-control-select"
-                value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value === "overdue" ? "overdue" : "pending");
-                  setPage(0);
-                }}
-              >
-                <option value="pending">Pending</option>
-                <option value="overdue">Overdue</option>
-              </select>
-              <span className="v3-control-caret" aria-hidden="true"><V3Icon name="chevron-down" size="sm" /></span>
-            </div>
-          </div>
-          <div className="v3-filter">
-            <label htmlFor="ap03-search" className="v3-filter-label">Search</label>
-            <div className="v3-control">
-              <span className="v3-control-tile" aria-hidden="true"><V3Icon name="search" size="sm" /></span>
-              <input
-                id="ap03-search"
-                className="v3-control-input"
-                type="search"
-                placeholder="Invoice / supplier"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setPage(0);
-                }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Approved summary cards */}
-        <div className="v3-summary-grid v3-summary-grid--2">
-          <SummaryCard
-            label="My approvals"
-            value={countsReadable ? String(pendingSteps) : undefined}
-            tone="warning"
-            icon="check"
-            unavailable={!countsReadable}
-            note={countsReadable ? undefined : "Queue unreadable"}
-          />
-          <SummaryCard
-            label="Overdue"
-            value={countsReadable ? String(items.filter((i) => i.is_urgent).length) : undefined}
-            tone="error"
-            icon="warning"
-            unavailable={!countsReadable}
-            note={countsReadable ? undefined : "Queue unreadable"}
-          />
-        </div>
-
-        {active.isLoading ? (
-          <div className="v3-table-card" aria-busy="true">
-            <div className="sk-skeleton-row"><div className="sk-skeleton" style={{ width: "30%" }} /></div>
-            <div className="sk-skeleton-row"><div className="sk-skeleton" style={{ width: "45%" }} /></div>
-            <div className="sk-skeleton-row"><div className="sk-skeleton" style={{ width: "38%" }} /></div>
-          </div>
-        ) : active.isError || malformed ? (
-          <div className="v3-table-card" role="alert">
-            <div className="v3-chart-empty">
-              Couldn&rsquo;t load your approval queue.{" "}
-              {malformed ? "The approval response was malformed, so no steps are shown." : "Please retry."}
-            </div>
-            <div style={{ display: "flex", justifyContent: "center", paddingBottom: 16 }}>
-              <button type="button" className="v3-btn v3-btn--secondary" onClick={() => void active.refetch()}>
-                Retry
-              </button>
-            </div>
-          </div>
-        ) : !visible.length ? (
-          <div className="v3-table-card">
-            <div className="v3-chart-empty">
-              {status === "overdue"
-                ? "No pending approval has slipped past its due date."
-                : "New invoices will land here as soon as they are routed to you."}
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="v3-table-card">
-              <div className="sk-table-scroll">
-                <table className="sk-table v3-ap-table">
-                  <thead>
-                    <tr>
-                      <th>Approval</th>
-                      <th>Supplier</th>
-                      <th>Amount</th>
-                      <th>Status</th>
-                      <th aria-label="Action" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((item) => (
-                      <ApprovalRow
-                        key={item.step_id}
-                        item={item}
-                        claim={claim}
-                        returnTo={`/dashboard/approvals?view=${status}`}
-                      />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="sk-wq-pager-row">
-                <Pagination
-                  page={page + 1}
-                  pageCount={pageCount}
-                  onPrevious={() => setPage((p) => Math.max(0, p - 1))}
-                  onNext={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
-                  busy={active.isFetching}
+        <div className="ap-wiz-layout" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
+          <div className="ap-wiz-col">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "var(--v3-space-4)" }}>
+              <ApField label="Invoice / workflow version" htmlFor="ap-decision-invoice">
+                <input
+                  id="ap-decision-invoice"
+                  className="v3-input"
+                  value={selected ? `${selected.document_number || "No invoice #"} • server version` : ""}
+                  placeholder="INV-1001 • server version"
+                  readOnly
                 />
-              </div>
+              </ApField>
+              <ApField label="Decision note" htmlFor="ap-decision-note">
+                <textarea
+                  id="ap-decision-note"
+                  className="v3-textarea"
+                  rows={2}
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  placeholder="Explain rejection/return"
+                  disabled={!selected || deciding}
+                />
+              </ApField>
             </div>
-          </>
-        )}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "var(--v3-space-4)" }}>
+              <ApField label="Amount" htmlFor="ap-decision-amount">
+                <input
+                  id="ap-decision-amount"
+                  className="v3-input"
+                  value={selected && selected.total_amount != null
+                    ? `${money(selected.total_amount, selected.currency)} proposed if approved allocation`
+                    : ""}
+                  placeholder="GBP 9,000 proposed if approved allocation"
+                  readOnly
+                />
+              </ApField>
+              <div />
+            </div>
 
-        <div className="v3-page-footerbar">
-          <Link href="/dashboard/history" className="v3-btn v3-btn--secondary">View history</Link>
+            {pendingDecision ? (
+              <div className="ap-wiz-confirm" role="group" aria-label="Confirm approval decision">
+                <p>
+                  Confirm {pendingDecision === "approved" ? "approval" : pendingDecision === "return" ? "return for correction" : "rejection"} for this invoice?
+                </p>
+                <BoardSecondaryAction onClick={() => setPendingDecision(null)} disabled={deciding}>Cancel</BoardSecondaryAction>
+                <BoardPrimaryAction onClick={() => void commit(pendingDecision)} disabled={!canConfirm}>
+                  {deciding ? "Saving…" : confirmLabel}
+                </BoardPrimaryAction>
+              </div>
+            ) : null}
+
+            <BoardCardGrid>
+              <ApEvidenceCard icon="check" tone="brand" title="Approval evidence" note="Invoice, matching, GL and unresolved risk">
+                {selected ? (
+                  <p className="ap-wiz-note">
+                    {selected.step_name} · Step {selected.step_number} · {selected.vendor_name || "Unknown supplier"}
+                  </p>
+                ) : null}
+              </ApEvidenceCard>
+              <ApEvidenceCard icon="document" tone="violet" title="Workflow history" note="Current approver and prior events">
+                {selected ? (
+                  <p className="ap-wiz-note">
+                    {selected.document_number || "Invoice"} · {selected.workflow_id}
+                  </p>
+                ) : null}
+              </ApEvidenceCard>
+            </BoardCardGrid>
+
+            {items.length > 1 ? (
+              <details className="ap-wiz-card">
+                <summary className="ap-wiz-back">Approval queue ({items.length} steps)</summary>
+                <div className="ap-wiz-form" style={{ marginTop: 10 }}>
+                  {items.map((item) => (
+                    <button
+                      key={item.step_id}
+                      type="button"
+                      className="ap-wiz-back"
+                      style={{ textAlign: "left" }}
+                      onClick={() => { setSelectedStep(item.step_id); setPendingDecision(null); setNote(""); }}
+                    >
+                      {item.document_number || "No invoice #"} · {item.vendor_name || "Unknown vendor"} · {money(item.total_amount, item.currency)}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            ) : null}
+          </div>
         </div>
       </div>
-
-      <MobileActionBar primary={{ label: "Review queue", href: "/dashboard/work-queue" }} />
-    </>
-  );
-}
-
-/** One approval row in the approved table geometry. */
-function ApprovalRow({
-  item,
-  claim,
-  returnTo,
-}: {
-  item: ApprovalQueueItem;
-  claim: ReturnType<typeof useClaimApprovalStep>;
-  returnTo: string;
-}) {
-  const isClaiming = claim.isPending && claim.variables === item.step_id;
-  const isGroupStep = !!item.approver_group_id;
-  const isClaimed = isGroupStep && item.claimed_by != null;
-  return (
-    <tr data-approval-step={item.step_id}>
-      <td className="v3-ap-ref">
-        {item.document_number || "No invoice #"}
-        {isGroupStep && isClaimed ? <span className="v3-ap-flag">Claimed</span> : null}
-      </td>
-      <td>{item.vendor_name || "Unknown vendor"}</td>
-      <td className="v3-ap-amount">{money(item.total_amount, item.currency)}</td>
-      <td>
-        {item.is_urgent ? (
-          <span className="v3-status v3-status--warn">Awaiting you</span>
-        ) : (
-          <span className="v3-status v3-status--neutral">Awaiting you</span>
-        )}
-      </td>
-      <td className="v3-ap-action">
-        {isGroupStep && !isClaimed ? (
-          <button
-            type="button"
-            className="v3-row-link"
-            disabled={isClaiming}
-            onClick={() => claim.mutate(item.step_id)}
-          >
-            {isClaiming ? "Claiming…" : "Claim"}
-          </button>
-        ) : null}
-        <Link href={buildApprovalReviewHref(item.document_id, item.step_id, returnTo)} className="v3-row-link">
-          Review <V3Icon name="chevron-right" size="sm" />
-        </Link>
-      </td>
-    </tr>
+    </BoardPage>
   );
 }

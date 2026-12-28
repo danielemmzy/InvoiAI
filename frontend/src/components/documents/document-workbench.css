@@ -228,3 +228,166 @@
 @media (prefers-reduced-motion: reduce) {
   .hc-mobile-capture *, .hc-mobile-capture *::before, .hc-mobile-capture *::after { transition: none !important; }
 }
+
+/* ── AP-08 / AP-09 / AP-08C board geometry over the canonical kit ───────── */
+.dw-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.dw-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--v3-space-4);
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-surface);
+  overflow-x: auto;
+}
+.dw-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: var(--v3-radius-sm);
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  color: var(--v3-fg-muted);
+}
+.dw-step--active {
+  background: var(--v3-bg-subtle);
+  color: var(--v3-primary);
+  font-weight: var(--v3-fw-semibold);
+}
+.dw-step--done {
+  color: var(--v3-success-fg);
+}
+.dw-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--v3-radius-full, 999px);
+  background: var(--v3-bg-subtle);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: var(--v3-fw-semibold);
+}
+.dw-step--active .dw-step-number {
+  background: var(--v3-primary);
+  color: var(--v3-fg-on-primary, #fff);
+}
+.dw-step--done .dw-step-number {
+  background: var(--v3-success-bg, #effaf4);
+  color: var(--v3-success-fg);
+}
+.dw-review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: var(--v3-space-5);
+  align-items: start;
+}
+.dw-review-left,
+.dw-field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.dw-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--v3-space-2);
+  padding: var(--v3-space-4);
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-surface);
+  min-width: 0;
+}
+.dw-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--v3-primary);
+}
+.dw-panel-head h2 {
+  margin: 0;
+  font-size: var(--v3-fs-card-title);
+  line-height: var(--v3-lh-card-title);
+  font-weight: var(--v3-fw-semibold);
+  color: var(--v3-fg-strong);
+}
+.dw-panel-note {
+  margin: 0;
+  font-size: var(--v3-fs-small);
+  line-height: var(--v3-lh-small);
+  color: var(--v3-fg-muted);
+}
+.dw-preview-frame {
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius-sm);
+  background: var(--v3-bg-page);
+  min-height: 220px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dw-source {
+  width: 100%;
+}
+.dw-source img,
+.dw-source iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: var(--v3-bg-surface);
+}
+.dw-source img {
+  height: auto;
+  max-height: 520px;
+  object-fit: contain;
+}
+.dw-source iframe {
+  height: 420px;
+}
+.dw-select-input {
+  appearance: none;
+  padding-right: var(--v3-space-8);
+  background-image: linear-gradient(45deg, transparent 50%, var(--v3-fg-muted) 50%),
+    linear-gradient(135deg, var(--v3-fg-muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.ap-classify-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: var(--v3-space-5);
+  align-items: start;
+}
+.dw-mobile-only {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .dw-review-grid,
+  .ap-classify-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .dw-mobile-only {
+    display: flex;
+  }
+}

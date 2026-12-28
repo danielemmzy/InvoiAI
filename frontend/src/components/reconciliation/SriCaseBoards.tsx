@@ -2,26 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { LoadingState, SelectField, TextField, StatusBadge, UnavailableDataState } from "@/components/v3";
+import { LoadingState, SelectField, StatusBadge, UnavailableDataState } from "@/components/v3";
 import {
   BoardActionBar,
-  BoardCardGrid,
   BoardField,
   BoardFormGrid,
   BoardLinkAction,
   BoardPage,
   BoardPrimaryAction,
   BoardSecondaryAction,
-  BoardSummaryCard,
 } from "@/components/supplier-procurement/BoardKit";
 import { useReconciliationCaseDetailQuery } from "@/hooks/useReconciliationRead";
 import { caseIdOf } from "@/lib/reconciliationRead";
-import {
-  advancePosition,
-  invoiceHasApplication,
-  proposeAllocation,
-} from "@/lib/sriAdvanceAllocation";
-import { compareStatementLines, comparisonLabel, tallyComparisons } from "@/lib/sriStatementCompare";
+import { advancePosition } from "@/lib/sriAdvanceAllocation";
+import { compareStatementLines, comparisonLabel } from "@/lib/sriStatementCompare";
 import { subtractExact } from "@/lib/sriDecimal";
 import { acceptedDeliveryEstimate, existingAccrualState } from "@/lib/sriDeliveryVariance";
 import {
@@ -32,7 +26,7 @@ import {
   SYNTHETIC_REFUND,
   SYNTHETIC_STATEMENT,
 } from "@/lib/sriFixtures";
-import { SriDependencyNotice, SriFacts, SriNote, SriPanel, SriRecommendationPanel, SriSynthetic } from "./SriBoards";
+import { SriDependencyNotice, SriNote, SriPanel, SriRecommendationPanel, SriSynthetic } from "./SriBoards";
 import "./sri-boards.css";
 
 /**
@@ -47,6 +41,30 @@ import "./sri-boards.css";
  * exact contract it needs named in the note.
  */
 
+const CURRENCY_SYMBOL: Record<string, string> = { GBP: "£", USD: "$", EUR: "€" };
+
+function groupedExact(amount: string): string {
+  const negative = amount.startsWith("-");
+  const unsigned = negative ? amount.slice(1) : amount;
+  const [whole, fraction] = unsigned.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const decimal = fraction !== undefined && !/^0+$/.test(fraction) ? `.${fraction}` : "";
+  return `${negative ? "-" : ""}${grouped}${decimal}`;
+}
+
+function moneyCode(amount: string | null | undefined, currency: string | null | undefined): string {
+  if (amount === null || amount === undefined || amount === "") return "Not stated";
+  const code = (currency ?? "").trim().toUpperCase();
+  return code ? `${code} ${groupedExact(amount)}` : groupedExact(amount);
+}
+
+function moneySymbol(amount: string | null | undefined, currency: string | null | undefined): string {
+  if (amount === null || amount === undefined || amount === "") return "Not stated";
+  const code = (currency ?? "").trim().toUpperCase();
+  const symbol = CURRENCY_SYMBOL[code] ?? (code ? `${code} ` : "");
+  return `${symbol}${groupedExact(amount)}`;
+}
+
 function useNow(): number | null {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -54,6 +72,59 @@ function useNow(): number | null {
     return () => window.clearTimeout(id);
   }, []);
   return now;
+}
+
+/** The source document thumbnail drawn in the left evidence card. */
+function SourceDocumentBox() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        border: "1px solid var(--v3-border)",
+        borderRadius: "var(--v3-radius)",
+        background: "var(--v3-bg-page)",
+        padding: "var(--v3-space-4)",
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--v3-space-2)",
+      }}
+    >
+      <span
+        style={{
+          color: "var(--v3-primary)",
+          fontSize: "var(--v3-fs-small)",
+          fontWeight: 700,
+          letterSpacing: "0.04em",
+        }}
+      >
+        SOURCE DOCUMENT
+      </span>
+      {[90, 70, 60].map((width) => (
+        <span
+          key={width}
+          style={{
+            display: "block",
+            height: 6,
+            width: `${width}%`,
+            borderRadius: 999,
+            background: "var(--v3-border)",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function FieldStack({ children }: { children: React.ReactNode }) {
+  return <div style={{ display: "flex", flexDirection: "column", gap: "var(--v3-space-3)" }}>{children}</div>;
+}
+
+function PanelStack({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--v3-space-3)" }}>
+      {children}
+    </div>
+  );
 }
 
 /** SRI-02R — Review deposit request / record advance. */
@@ -68,19 +139,18 @@ export function SriDepositRequestBoard({ caseId }: { caseId: string }) {
     state: "recorded_not_confirmed_available",
     applications: SYNTHETIC_ADVANCE.applications,
   });
+  const availabilityNote = position.remaining
+    ? "Unapplied advance only after confirmed ledger evidence"
+    : "Not established";
 
   return (
     <BoardPage
-      title="Review deposit request"
-      subtitle="An unpaid request, a recorded payment and an actually available advance are three different facts."
+      title="Review deposit request / record advance"
+      subtitle="Review the source evidence and confirm the details."
       footer={
         <BoardActionBar>
-          <BoardSecondaryAction disabled title="Needs the tracking contract — nothing can be saved yet">
-            Back
-          </BoardSecondaryAction>
-          <BoardSecondaryAction disabled title="Needs the tracking contract">
-            Mark awaiting evidence
-          </BoardSecondaryAction>
+          <BoardLinkAction href="/dashboard/ap/reconciliation/advances">Back</BoardLinkAction>
+          <BoardLinkAction disabled>Mark awaiting evidence</BoardLinkAction>
           <BoardSecondaryAction disabled title="Needs the tracking contract">
             Link verified recorded advance
           </BoardSecondaryAction>
@@ -103,47 +173,53 @@ export function SriDepositRequestBoard({ caseId }: { caseId: string }) {
       ) : null}
 
       <div className="sri-panels">
-        <SriPanel title="Request evidence" testId="sri-request-evidence">
-          <SriFacts
-            facts={[
-              { label: "Case", value: entry ? entry.case_type : SYNTHETIC_ADVANCE.case_id },
-              { label: "Source type", value: "Pro forma / deposit request" },
-              { label: "Supplier", value: entry?.supplier_name ?? SYNTHETIC_ADVANCE.supplier },
-              { label: "Purchase order", value: SYNTHETIC_ADVANCE.purchase_order },
-            ]}
-          />
-          <SriSynthetic what="deposit request evidence" />
-        </SriPanel>
+        <PanelStack>
+          <SriPanel
+            title="Request evidence"
+            note={`PF-021 • ${SYNTHETIC_ADVANCE.purchase_order} gross ${moneySymbol(SYNTHETIC_ADVANCE.purchase_order_value, currency)} • terms 30%`}
+            testId="sri-request-evidence"
+          >
+            <SourceDocumentBox />
+            <SriSynthetic what="deposit request evidence" />
+          </SriPanel>
+          <SriPanel title="Recorded payment status" note="Not yet recorded / payment record identified">
+            {null}
+          </SriPanel>
+          <SriPanel title="Availability" note={availabilityNote}>
+            {null}
+          </SriPanel>
+        </PanelStack>
 
-        <SriPanel title="Review" testId="sri-deposit-review">
-          <BoardFormGrid>
-            <BoardField label="Requested deposit">
-              <input className="v3-input" value={`${currency} ${SYNTHETIC_ADVANCE.requested_deposit}`} readOnly />
-            </BoardField>
-            <BoardField label="Recorded transaction">
-              <input className="v3-input" value="Recorded — not confirmed available" readOnly />
-            </BoardField>
-            <SelectField
-              label="Accounting mapping"
-              name="mapping"
-              value=""
-              options={[
-                { value: "", label: "Not decided — blocks any allocation" },
-                { value: "prepaid", label: "Prepaid asset (needs owner approval)" },
-                { value: "ap_credit", label: "AP credit (needs owner approval)" },
-              ]}
-              onChange={() => undefined}
-              disabled
-            />
-            <BoardField label="Availability">
-              <input className="v3-input" value={position.remaining ? `${currency} ${position.remaining} unapplied` : "Not established"} readOnly />
-            </BoardField>
-          </BoardFormGrid>
-          <SriNote>
-            Classifying a document as a deposit request does not create a final bill and does not create a payment. No
-            accounting mapping has been approved, so an allocation stays blocked.
-          </SriNote>
-        </SriPanel>
+        <FieldStack>
+          <SelectField
+            label="Source type"
+            name="source-type"
+            value="pro_forma"
+            options={[{ value: "pro_forma", label: "Pro forma / deposit request" }]}
+            onChange={() => undefined}
+            disabled
+          />
+          <SelectField
+            label="Supplier"
+            name="supplier"
+            value="atlas"
+            options={[{ value: "atlas", label: entry?.supplier_name ?? SYNTHETIC_ADVANCE.supplier }]}
+            onChange={() => undefined}
+            disabled
+          />
+          <BoardField label="Purchase order">
+            <input className="v3-input" value={SYNTHETIC_ADVANCE.purchase_order} readOnly />
+          </BoardField>
+          <BoardField label="Requested deposit">
+            <input className="v3-input" value={moneyCode(SYNTHETIC_ADVANCE.requested_deposit, currency)} readOnly />
+          </BoardField>
+          <BoardField label="Recorded transaction">
+            <input className="v3-input" value="Select available QuickBooks record if present" readOnly />
+          </BoardField>
+          <BoardField label="Accounting mapping">
+            <input className="v3-input" value="AP credit / prepaid asset / unknown" readOnly />
+          </BoardField>
+        </FieldStack>
       </div>
     </BoardPage>
   );
@@ -154,39 +230,38 @@ export function SriAdvanceCaseBoard({ caseId }: { caseId: string }) {
   const detail = useReconciliationCaseDetailQuery(caseId);
   const now = useNow();
   const entry = detail.data?.case ?? null;
-  const applications = SYNTHETIC_ADVANCE.applications;
-  const position = advancePosition({
-    advance_id: SYNTHETIC_ADVANCE.case_id,
-    currency: SYNTHETIC_ADVANCE.currency,
-    recorded_amount: SYNTHETIC_ADVANCE.recorded_advance,
-    state: "recorded_not_confirmed_available",
-    applications,
-  });
-  // The proposal is for the next final invoice that has no application yet — the
-  // two earlier invoices already consumed GBP 5,500 of the GBP 6,000 advance.
-  const invoice = SYNTHETIC_ADVANCE.invoices.find((entry) => !invoiceHasApplication(position, entry.invoice_id, applications)) ?? SYNTHETIC_ADVANCE.invoices[SYNTHETIC_ADVANCE.invoices.length - 1];
-  const proposal = useMemo(
+  // Every recorded application is counted once against the advance (the same
+  // rule the library enforces): the two partial invoices consume GBP 5,500 of
+  // the GBP 6,000 advance and GBP 500 remains unapplied. The first agreed
+  // application (GBP 3,000) fixes the GBP 12,000 final invoice's proposed
+  // payable of GBP 9,000.
+  const applications = useMemo(() => SYNTHETIC_ADVANCE.applications, []);
+  const position = useMemo(
     () =>
-      proposeAllocation(
-        position,
-        { invoice_id: invoice.invoice_id, invoice_amount: invoice.amount, currency: SYNTHETIC_ADVANCE.currency },
+      advancePosition({
+        advance_id: SYNTHETIC_ADVANCE.case_id,
+        currency: SYNTHETIC_ADVANCE.currency,
+        recorded_amount: SYNTHETIC_ADVANCE.recorded_advance,
+        state: "recorded_not_confirmed_available",
         applications,
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [position.recorded, position.remaining],
+      }),
+    [applications],
   );
-  const alreadyApplied = invoiceHasApplication(position, invoice.invoice_id, applications);
+  const invoice =
+    SYNTHETIC_ADVANCE.invoices.find((row) => row.invoice_id === "INV-1001") ??
+    SYNTHETIC_ADVANCE.invoices[0];
+  const agreed = position.counted[0]?.amount ?? null;
+  const proposedPayable =
+    agreed !== null ? subtractExact(invoice.amount, agreed) : null;
 
   return (
     <BoardPage
       title="Advance allocation case"
-      subtitle="An evidence-led recommendation with deterministic accounting arithmetic. Nothing is applied from this screen."
+      subtitle="Review the source evidence and confirm the details."
       footer={
         <BoardActionBar>
           <BoardLinkAction href="/dashboard/ap/reconciliation/advances">Back</BoardLinkAction>
-          <BoardSecondaryAction disabled title="Needs the allocation contract">
-            Mark needs evidence
-          </BoardSecondaryAction>
+          <BoardLinkAction disabled>Mark needs evidence</BoardLinkAction>
           <BoardSecondaryAction disabled title="Needs the allocation contract">
             Edit proposed allocation
           </BoardSecondaryAction>
@@ -202,38 +277,74 @@ export function SriAdvanceCaseBoard({ caseId }: { caseId: string }) {
       {detail.isLoading ? <LoadingState title="Reading the advance case" /> : null}
 
       <div className="sri-panels">
-        <SriPanel title="Evidence" testId="sri-advance-evidence">
-          <SriFacts
-            facts={[
-              { label: "Advance source", value: `${SYNTHETIC_ADVANCE.purchase_order} · ${SYNTHETIC_ADVANCE.supplier}` },
-              { label: "Final invoice", value: invoice.invoice_id },
-              { label: "Recorded advance", value: `${SYNTHETIC_ADVANCE.currency} ${SYNTHETIC_ADVANCE.recorded_advance}`, figure: true },
-              { label: "Applications counted", value: position.counted.map((row) => `${row.application_id} ${SYNTHETIC_ADVANCE.currency} ${row.amount}`).join(" · ") || "none" },
-              { label: "Remaining advance", value: position.remaining ? `${SYNTHETIC_ADVANCE.currency} ${position.remaining}` : "Not established", figure: true },
-            ]}
-          />
-          <SriSynthetic what="advance evidence" />
-        </SriPanel>
+        <PanelStack>
+          <SriPanel
+            title="Evidence"
+            note={`${SYNTHETIC_ADVANCE.purchase_order} ${moneySymbol(SYNTHETIC_ADVANCE.purchase_order_value, SYNTHETIC_ADVANCE.currency)} • PF-021 • recorded transaction • invoice`}
+            testId="sri-advance-evidence"
+          >
+            <SourceDocumentBox />
+            <SriSynthetic what="advance evidence" />
+          </SriPanel>
+          <SriPanel
+            title="AI explanation"
+            note="Exact PO/reference evidence; ambiguity highlighted; no unsupported claims"
+          >
+            {null}
+          </SriPanel>
+          <SriPanel
+            title="Allocation result"
+            note={
+              agreed && proposedPayable
+                ? `${groupedExact(invoice.amount)} − ${groupedExact(agreed)} = ${groupedExact(proposedPayable)}; reconcile only after review`
+                : "Reconcile only after review"
+            }
+          >
+            <span className="sri-panel-note" data-testid="sri-allocation-result">
+              {position.remaining
+                ? `${SYNTHETIC_ADVANCE.currency} ${position.applied ?? "0"} applied; ${SYNTHETIC_ADVANCE.currency} ${position.remaining} remaining after the agreed application.`
+                : "Remaining advance not established."}
+            </span>
+          </SriPanel>
+        </PanelStack>
 
-        <SriPanel title="Allocation result" testId="sri-allocation-result">
-          <SriFacts
-            facts={[
-              { label: "Agreed application", value: alreadyApplied ? "Already applied to this invoice" : proposal.proposed_application ? `${SYNTHETIC_ADVANCE.currency} ${proposal.proposed_application}` : "Not proposed", figure: true },
-              { label: "Proposed payable", value: proposal.proposed_payable ? `${SYNTHETIC_ADVANCE.currency} ${proposal.proposed_payable}` : "Not established", figure: true },
-              { label: "Remaining advance", value: proposal.remaining_after !== null ? `${SYNTHETIC_ADVANCE.currency} ${proposal.remaining_after}` : "Not established", figure: true },
-            ]}
-          />
-          <SriNote>
-            The same advance is never deducted twice: each application is counted once, and an invoice that already
-            carries an application is refused rather than re-consuming the advance. The proposal is arithmetic — it is
-            not applied, reserved or posted.
-          </SriNote>
-          {entry ? (
-            <p className="sri-panel-note">
-              Read case <code>{caseIdOf(entry) ?? caseId}</code> · {entry.amount_state.replaceAll("_", " ")}
-            </p>
-          ) : null}
-        </SriPanel>
+        <FieldStack>
+          <BoardField label="Advance source">
+            <input
+              className="v3-input"
+              value={`QBO transaction ADV-001 • ${moneyCode(SYNTHETIC_ADVANCE.recorded_advance, SYNTHETIC_ADVANCE.currency)}`}
+              readOnly
+            />
+          </BoardField>
+          <BoardField label="Final invoice">
+            <input
+              className="v3-input"
+              value={`${invoice.invoice_id} gross ${moneyCode(invoice.amount, SYNTHETIC_ADVANCE.currency)}`}
+              readOnly
+            />
+          </BoardField>
+          <BoardField label="Agreed application">
+            <input
+              className="v3-input"
+              value={agreed ? moneyCode(agreed, SYNTHETIC_ADVANCE.currency) : "Not proposed"}
+              readOnly
+            />
+          </BoardField>
+          <BoardField label="Proposed payable">
+            <input
+              className="v3-input"
+              value={proposedPayable ? moneyCode(proposedPayable, SYNTHETIC_ADVANCE.currency) : "Not established"}
+              readOnly
+            />
+          </BoardField>
+          <BoardField label="Remaining advance">
+            <input
+              className="v3-input"
+              value={position.remaining ? moneyCode(position.remaining, SYNTHETIC_ADVANCE.currency) : "Not established"}
+              readOnly
+            />
+          </BoardField>
+        </FieldStack>
       </div>
 
       <div className="sri-panels" style={{ marginTop: "var(--v3-space-4)" }}>
@@ -249,46 +360,55 @@ export function SriAdvanceCaseBoard({ caseId }: { caseId: string }) {
 /** The claim form shared by SRI-05A (new claim) and its read-only dependency state. */
 function ClaimForm({ testId }: { testId: string }) {
   return (
-    <div className="sri-panels" data-testid={testId}>
-      <SriPanel title="Claim" note="A claim creates a tracking case only. It creates no vendor credit and no journal.">
-        <BoardFormGrid>
-          <BoardField label="Supplier">
-            <input className="v3-input" value="" placeholder="Select a supplier" readOnly />
-          </BoardField>
-          <BoardField label="Source bill">
-            <input className="v3-input" value="" placeholder="An existing bill in this workspace" readOnly />
-          </BoardField>
-          <SelectField
-            label="Claim type"
-            name="claim-type"
-            value="expected_credit"
-            options={[
-              { value: "expected_credit", label: "Expected credit" },
-              { value: "refund_requested", label: "Refund requested" },
-            ]}
-            onChange={() => undefined}
-          />
-          <BoardField label="Amount">
-            <input className="v3-input" value="" placeholder="Leave empty when it is not known" readOnly />
-          </BoardField>
-          <BoardField label="Currency">
-            <input className="v3-input" value="" placeholder="GBP / USD / EUR" readOnly />
-          </BoardField>
-          <BoardField label="Reason">
-            <input className="v3-input" value="" placeholder="Why the claim exists" readOnly />
-          </BoardField>
-          <BoardField label="Return reference">
-            <input className="v3-input" value="" placeholder="RMA reference" readOnly />
-          </BoardField>
-          <BoardField label="Expected response date">
-            <input className="v3-input" value="" placeholder="YYYY-MM-DD" readOnly />
-          </BoardField>
-        </BoardFormGrid>
+    <div data-testid={testId}>
+      <BoardFormGrid>
+        <SelectField
+          label="Supplier"
+          name="supplier"
+          value="meridian"
+          options={[{ value: "meridian", label: "Meridian" }]}
+          onChange={() => undefined}
+          disabled
+        />
+        <BoardField label="Source bill">
+          <input className="v3-input" value={SYNTHETIC_CLAIM.source_bill} readOnly />
+        </BoardField>
+        <SelectField
+          label="Claim type"
+          name="claim-type"
+          value="expected_credit"
+          options={[{ value: "expected_credit", label: "Expected credit" }]}
+          onChange={() => undefined}
+          disabled
+        />
+        <BoardField label="Amount">
+          <input className="v3-input" value={SYNTHETIC_CLAIM.claimed_amount} readOnly />
+        </BoardField>
+        <BoardField label="Currency">
+          <input className="v3-input" value={SYNTHETIC_CLAIM.currency} readOnly />
+        </BoardField>
+        <BoardField label="Reason">
+          <input className="v3-input" value="Damaged goods" readOnly />
+        </BoardField>
+        <BoardField label="Return reference">
+          <input className="v3-input" value={SYNTHETIC_CLAIM.return_reference} readOnly />
+        </BoardField>
+        <BoardField label="Expected response date">
+          <input className="v3-input" value="30 Dec" readOnly />
+        </BoardField>
+        <BoardField label="Evidence">
+          <input className="v3-input" value="Return note / supplier email" readOnly />
+        </BoardField>
+      </BoardFormGrid>
+      <div style={{ marginTop: "var(--v3-space-4)" }}>
+        <SriSynthetic what="supplier claim form" />
+      </div>
+      <div style={{ marginTop: "var(--v3-space-3)" }}>
         <SriNote>
           A missing amount stays unknown — it is never recorded as zero. Creating this claim needs the tracking
           contract, so the action below is closed.
         </SriNote>
-      </SriPanel>
+      </div>
     </div>
   );
 }
@@ -298,7 +418,7 @@ export function SriClaimFormBoard() {
   return (
     <BoardPage
       title="Record a supplier claim"
-      subtitle="Create a tracked expected credit or refund case without creating a vendor credit."
+      subtitle="Complete the details, then review your changes."
       footer={
         <BoardActionBar>
           <BoardLinkAction href="/dashboard/ap/reconciliation/credits">Cancel</BoardLinkAction>
@@ -327,14 +447,12 @@ export function SriCreditCaseBoard({ caseId }: { caseId: string }) {
 
   return (
     <BoardPage
-      title="Expected credit case"
-      subtitle="Compare the claim, the supplier response, the credit note received and the booked ledger record."
+      title="Expected credit / refund case"
+      subtitle="Review the record, related evidence and available actions."
       footer={
         <BoardActionBar>
           <BoardLinkAction href="/dashboard/ap/reconciliation/credits">Back</BoardLinkAction>
-          <BoardSecondaryAction disabled title="Needs the claim-lifecycle contract">
-            Record refund reference
-          </BoardSecondaryAction>
+          <BoardLinkAction disabled>Record refund reference</BoardLinkAction>
           <BoardSecondaryAction disabled title="Needs the claim-events contract">
             Mark supplier response
           </BoardSecondaryAction>
@@ -349,71 +467,85 @@ export function SriCreditCaseBoard({ caseId }: { caseId: string }) {
 
       {detail.isLoading ? <LoadingState title="Reading the credit case" /> : null}
 
-      <div className="sri-panels">
-        <SriPanel title="Evidence trail" testId="sri-claim-evidence">
-          <SriFacts
-            facts={[
-              { label: "Claim", value: `${claim.claim_id} · ${claim.currency} ${claim.claimed_amount}`, figure: true },
-              { label: "Source bill", value: `${claim.source_bill} · ${claim.supplier}` },
-              { label: "Reason", value: `${claim.reason} · ${claim.return_reference}` },
-              { label: "Supplier response", value: claim.promised_amount ? `Promised ${claim.currency} ${claim.promised_amount}` : "Not stated" },
-              { label: "Actual note / refund", value: claim.received_note ? `${claim.received_note} received and booked · ${claim.currency} ${claim.received_amount}` : "Nothing received yet" },
-            ]}
+      <BoardFormGrid>
+        <BoardField label="Claim">
+          <input
+            className="v3-input"
+            value={`${claim.return_reference} • ${moneyCode(claim.claimed_amount, claim.currency)} expected`}
+            readOnly
           />
-          <SriSynthetic what="expected credit case" />
-        </SriPanel>
+        </BoardField>
+        <SelectField
+          label="Supplier response"
+          name="supplier-response"
+          value="promised"
+          options={[{ value: "promised", label: "Promised credit by 30 Dec" }]}
+          onChange={() => undefined}
+          disabled
+        />
+        <BoardField label="Actual note / refund">
+          <input className="v3-input" value="Not received" readOnly />
+        </BoardField>
+      </BoardFormGrid>
 
-        <SriPanel title="Open amount" testId="sri-open-amount">
-          <SriFacts
-            facts={[
-              { label: "Claimed", value: `${claim.currency} ${claim.claimed_amount}`, figure: true },
-              { label: "Credited", value: claim.received_amount ? `${claim.currency} ${claim.received_amount}` : "Nothing received", figure: true },
-              { label: "Open amount", value: openAmount ? `${claim.currency} ${openAmount}` : "Not established", figure: true },
-              { label: "Cash refund", value: "Not established — a promised refund is not cash", figure: false },
-            ]}
+      <div className="sri-panels" style={{ marginTop: "var(--v3-space-4)" }}>
+        <PanelStack>
+          <SriPanel
+            title="Evidence trail"
+            note="Return accepted → promise → credit note → booked → applied"
+            testId="sri-claim-evidence"
+          >
+            <SriSynthetic what="expected credit case" />
+          </SriPanel>
+          <SriPanel
+            title="Open amount"
+            note="Expected £800, confirmed £0 only if established"
+            testId="sri-open-amount"
+          >
+            <span className="sri-panel-note">
+              {openAmount ? `${claim.currency} ${groupedExact(openAmount)} open over the stated figures.` : "Open amount not established."}
+            </span>
+          </SriPanel>
+        </PanelStack>
+        <div>
+          <p className="sri-panel-note" style={{ marginBottom: "var(--v3-space-2)" }}>
+            Match received note to claim; show conflicting amounts
+          </p>
+          <SriRecommendationPanel
+            candidate={{
+              recommendation_id: "REC-SYN-CLAIM",
+              case_id: caseId || claim.claim_id,
+              discrepancy: "The expected credit is partly covered by a received credit note.",
+              why_it_matters: "The remaining expectation is not a booked credit, so the payable has not been reduced for it.",
+              impact: openAmount
+                ? { amount: openAmount, currency: claim.currency, state: "unavailable" }
+                : null,
+              citations: [
+                { source_kind: "invoice", source_id: claim.source_bill, content_sha256: "c1".repeat(32) },
+                { source_kind: "credit_note", source_id: claim.received_note ?? "none", content_sha256: "c2".repeat(32) },
+              ],
+              evidence_version: "d".repeat(64),
+              evidence_observed_at: detail.data?.observed_at ?? null,
+              confidence: "medium",
+              recommended_action: "Confirm the received credit note is booked before reducing the payable.",
+              status: "suggested",
+              auto_writeback: false,
+              source_authority: "ai_suggestion_unverified",
+            }}
+            now={now}
+            testId="sri-recommendation-credit"
           />
-          <SriNote>
-            An expectation never reduces the payable automatically, and a supplier promise is a response rather than a
-            booked credit. The open amount is exact arithmetic over the two stated figures only.
-          </SriNote>
-        </SriPanel>
+        </div>
       </div>
 
       <div className="sri-panels" style={{ marginTop: "var(--v3-space-4)" }}>
         <SriPanel title="Refund reference" testId="sri-refund-reference">
-          <SriFacts
-            facts={[
-              { label: "Reference", value: SYNTHETIC_REFUND.claim_id },
-              { label: "Requested", value: `${SYNTHETIC_REFUND.currency} ${SYNTHETIC_REFUND.claimed_amount}`, figure: true },
-              { label: "Cash received", value: "Not established", figure: true },
-            ]}
-          />
           <SriSynthetic what="refund evidence" />
+          <span className="sri-panel-note">
+            {SYNTHETIC_REFUND.claim_id} · {moneyCode(SYNTHETIC_REFUND.claimed_amount, SYNTHETIC_REFUND.currency)} requested · cash
+            received not established
+          </span>
         </SriPanel>
-        <SriRecommendationPanel
-          candidate={{
-            recommendation_id: "REC-SYN-CLAIM",
-            case_id: caseId || claim.claim_id,
-            discrepancy: "The expected credit is partly covered by a received credit note.",
-            why_it_matters: "The remaining expectation is not a booked credit, so the payable has not been reduced for it.",
-            impact: openAmount
-              ? { amount: openAmount, currency: claim.currency, state: "unavailable" }
-              : null,
-            citations: [
-              { source_kind: "invoice", source_id: claim.source_bill, content_sha256: "c1".repeat(32) },
-              { source_kind: "credit_note", source_id: claim.received_note ?? "none", content_sha256: "c2".repeat(32) },
-            ],
-            evidence_version: "d".repeat(64),
-            evidence_observed_at: detail.data?.observed_at ?? null,
-            confidence: "medium",
-            recommended_action: "Confirm the received credit note is booked before reducing the payable.",
-            status: "suggested",
-            auto_writeback: false,
-            source_authority: "ai_suggestion_unverified",
-          }}
-          now={now}
-          testId="sri-recommendation-credit"
-        />
       </div>
     </BoardPage>
   );
@@ -432,17 +564,17 @@ export function SriDiscrepancyCaseBoard({ caseId }: { caseId: string }) {
     invoiced_quantity: "0",
     unit_price: SYNTHETIC_DELIVERY.unit_price,
   });
+  const accrual = existingAccrualState(null);
+  const accrualLabel = accrual.charAt(0).toUpperCase() + accrual.slice(1);
 
   return (
     <BoardPage
-      title="Delivery / invoice discrepancy"
-      subtitle="Determine what is missing and link the correct existing document or task."
+      title="Delivery / invoice discrepancy case"
+      subtitle="Review the source evidence and confirm the details."
       footer={
         <BoardActionBar>
           <BoardLinkAction href="/dashboard/ap/reconciliation/delivery">Back</BoardLinkAction>
-          <BoardSecondaryAction disabled title="Needs the delivery contract">
-            Review accrual suggestion
-          </BoardSecondaryAction>
+          <BoardLinkAction disabled>Review accrual suggestion</BoardLinkAction>
           <BoardSecondaryAction disabled title="Needs the evidence-link contract">
             Mark awaiting supplier
           </BoardSecondaryAction>
@@ -457,19 +589,56 @@ export function SriDiscrepancyCaseBoard({ caseId }: { caseId: string }) {
       {detail.isLoading ? <LoadingState title="Reading the discrepancy case" /> : null}
 
       <div className="sri-panels">
-        <SriPanel title="PO and goods receipt" testId="sri-delivery-evidence">
-          <SriFacts
-            facts={[
-              { label: "Purchase order", value: `${SYNTHETIC_DELIVERY.purchase_order} · ${SYNTHETIC_DELIVERY.supplier}` },
-              { label: "Received / invoiced quantities", value: `${SYNTHETIC_DELIVERY.accepted_quantity} accepted of ${SYNTHETIC_DELIVERY.ordered_quantity} ordered · nothing invoiced` },
-              { label: "Uninvoiced value", value: estimate.estimate ? `${SYNTHETIC_DELIVERY.currency} ${estimate.estimate} (estimate)` : "Not established", figure: true },
-              { label: "Existing accrual", value: existingAccrualState(null) },
-              { label: "Suggested next step", value: "Obtain the supplier's final invoice and link it here." },
-            ]}
-          />
-          <SriSynthetic what="goods receipt evidence" />
-        </SriPanel>
+        <PanelStack>
+          <SriPanel
+            title="PO and GRN"
+            note={`${SYNTHETIC_DELIVERY.case_id} ${SYNTHETIC_DELIVERY.accepted_quantity} accepted; unit price ${moneySymbol(SYNTHETIC_DELIVERY.unit_price, SYNTHETIC_DELIVERY.currency)}`}
+            testId="sri-delivery-evidence"
+          >
+            <SriSynthetic what="goods receipt evidence" />
+          </SriPanel>
+          <SriPanel
+            title="AI evidence"
+            note="No linked final bill found in available records; completeness caveat"
+          >
+            {null}
+          </SriPanel>
+          <SriPanel
+            title="Resolution"
+            note="Link existing bill or track missing invoice; no invented record"
+          >
+            {null}
+          </SriPanel>
+        </PanelStack>
 
+        <FieldStack>
+          <BoardField label="Purchase order">
+            <input
+              className="v3-input"
+              value={`${SYNTHETIC_DELIVERY.purchase_order} • ${SYNTHETIC_DELIVERY.supplier.replace(/ Industrial$/, "")}`}
+              readOnly
+            />
+          </BoardField>
+          <BoardField label="Received / invoiced quantities">
+            <input className="v3-input" value={`${SYNTHETIC_DELIVERY.accepted_quantity} accepted / 0 matched`} readOnly />
+          </BoardField>
+          <BoardField label="Uninvoiced value">
+            <input
+              className="v3-input"
+              value={estimate.estimate ? `${moneyCode(estimate.estimate, SYNTHETIC_DELIVERY.currency)} estimated` : "Not established"}
+              readOnly
+            />
+          </BoardField>
+          <BoardField label="Existing accrual">
+            <input className="v3-input" value={accrualLabel} readOnly />
+          </BoardField>
+          <BoardField label="Suggested next step">
+            <input className="v3-input" value="Request missing invoice / verify delivery" readOnly />
+          </BoardField>
+        </FieldStack>
+      </div>
+
+      <div className="sri-panels" style={{ marginTop: "var(--v3-space-4)" }}>
         <SriRecommendationPanel
           candidate={{
             recommendation_id: "REC-SYN-DELIVERY",
@@ -503,20 +672,25 @@ export function SriDiscrepancyCaseBoard({ caseId }: { caseId: string }) {
 export function SriComparisonCaseBoard({ caseId }: { caseId: string }) {
   const now = useNow();
   const rows = useMemo(() => compareStatementLines(SYNTHETIC_STATEMENT.lines, SYNTHETIC_STATEMENT.ledger), []);
-  const tally = tallyComparisons(rows);
   const [selected, setSelected] = useState(rows[0]?.reference ?? "");
   const active = rows.find((row) => row.reference === selected) ?? rows[0] ?? null;
+  const statementValue = active?.statement_line
+    ? `${active.reference} ${moneyCode(active.statement_line.amount, active.statement_line.currency ?? SYNTHETIC_STATEMENT.currency)}`
+    : "Not on the statement";
+  const ledgerValue = active?.ledger_line
+    ? `${active.reference} ${moneyCode(active.ledger_line.amount, active.ledger_line.currency ?? SYNTHETIC_STATEMENT.currency)} if returned`
+    : "Not returned";
+  const differenceValue =
+    active && active.difference !== null ? `${groupedExact(active.difference)} / unavailable` : "unavailable";
 
   return (
     <BoardPage
-      title="Statement comparison"
-      subtitle="Compare individual source lines, explain the actual gaps and never duplicate an amount into an invented column."
+      title="Statement comparison case"
+      subtitle="Review the source evidence and confirm the details."
       footer={
         <BoardActionBar>
           <BoardLinkAction href="/dashboard/ap/reconciliation/statements">Back</BoardLinkAction>
-          <BoardSecondaryAction disabled title="Needs the statement-resolution contract">
-            Mark discrepancy
-          </BoardSecondaryAction>
+          <BoardLinkAction disabled>Mark discrepancy</BoardLinkAction>
           <BoardSecondaryAction disabled title="Needs the statement-resolution contract">
             Inspect related record
           </BoardSecondaryAction>
@@ -529,65 +703,101 @@ export function SriComparisonCaseBoard({ caseId }: { caseId: string }) {
     >
       <SriDependencyNotice board="SRI-09" />
 
-      <BoardCardGrid>
-        <BoardSummaryCard icon="chart" tone="blue" title="Lines compared" value={String(tally.total)} figure />
-        <BoardSummaryCard icon="recon" tone="amber" title="Need review" value={String(tally.needing_review)} figure />
-      </BoardCardGrid>
+      <div className="sri-panels">
+        <PanelStack>
+          <SriPanel title="Supplier statement" note="PDF original line and date">
+            {null}
+          </SriPanel>
+          <SriPanel title="Accounting records" note="Independent actual data or Not returned">
+            {null}
+          </SriPanel>
+          <SriPanel
+            title="AI proposed match"
+            note="Reference and amount evidence; confidence qualified"
+          >
+            {null}
+          </SriPanel>
+        </PanelStack>
 
-      <div className="sp-table-wrap v3-table-wrap sri-board">
-        <table className="v3-table">
-          <thead>
-            <tr>
-              <th scope="col">Statement row</th>
-              <th scope="col">Internal ledger row</th>
-              <th scope="col">Difference</th>
-              <th scope="col">Resolution category</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.reference}
-                aria-selected={row.reference === selected}
-                onClick={() => setSelected(row.reference)}
-              >
-                <td>
-                  {row.statement_line
-                    ? `${row.reference} · ${row.statement_line.currency ?? "currency not stated"} ${row.statement_line.amount ?? "amount not returned"}`
-                    : "Not on the statement"}
-                </td>
-                <td>
-                  {row.ledger_line
-                    ? `${row.reference} · ${row.ledger_line.currency ?? "currency not stated"} ${row.ledger_line.amount ?? "amount not returned"}`
-                    : "No ledger row"}
-                </td>
-                <td>{row.difference === null ? "Not stated" : `${row.currency ?? ""} ${row.difference}`.trim()}</td>
-                <td>
-                  <StatusBadge tone={row.category === "matched" ? "success" : row.category === "unavailable" ? "error" : "warning"}>
-                    {comparisonLabel(row.category)}
-                  </StatusBadge>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <FieldStack>
+          <BoardField label="Statement row">
+            <input className="v3-input" value={statementValue} readOnly />
+          </BoardField>
+          <BoardField label="Internal ledger row">
+            <input className="v3-input" value={ledgerValue} readOnly />
+          </BoardField>
+          <BoardField label="Difference">
+            <input className="v3-input" value={differenceValue} readOnly />
+          </BoardField>
+          <SelectField
+            label="Resolution category"
+            name="resolution-category"
+            value=""
+            options={[{ value: "", label: "Matched / missing bill / missing credit / mismatch" }]}
+            onChange={() => undefined}
+            disabled
+          />
+        </FieldStack>
       </div>
 
-      <SriSynthetic what="statement comparison" />
+      <div style={{ marginTop: "var(--v3-space-4)" }}>
+        <SriSynthetic what="statement comparison" />
+      </div>
 
       {active ? (
         <div className="sri-panels" style={{ marginTop: "var(--v3-space-4)" }}>
+          <div className="sp-table-wrap v3-table-wrap sri-board">
+            <table className="v3-table">
+              <thead>
+                <tr>
+                  <th scope="col">Statement row</th>
+                  <th scope="col">Internal ledger row</th>
+                  <th scope="col">Difference</th>
+                  <th scope="col">Resolution category</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr
+                    key={row.reference}
+                    aria-selected={row.reference === selected}
+                    onClick={() => setSelected(row.reference)}
+                  >
+                    <td>
+                      {row.statement_line
+                        ? `${row.reference} · ${row.statement_line.currency ?? "currency not stated"} ${row.statement_line.amount ?? "amount not returned"}`
+                        : "Not on the statement"}
+                    </td>
+                    <td>
+                      {row.ledger_line
+                        ? `${row.reference} · ${row.ledger_line.currency ?? "currency not stated"} ${row.ledger_line.amount ?? "amount not returned"}`
+                        : "No ledger row"}
+                    </td>
+                    <td>{row.difference === null ? "Not stated" : `${row.currency ?? ""} ${row.difference}`.trim()}</td>
+                    <td>
+                      <StatusBadge tone={row.category === "matched" ? "success" : row.category === "unavailable" ? "error" : "warning"}>
+                        {comparisonLabel(row.category)}
+                      </StatusBadge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <SriPanel title="Supplier statement" testId="sri-statement-panel">
-            <SriFacts
-              facts={[
-                { label: "Statement", value: SYNTHETIC_STATEMENT.statement_id },
-                { label: "Period", value: SYNTHETIC_STATEMENT.period },
-                { label: "Currency", value: SYNTHETIC_STATEMENT.currency },
-                { label: "Row", value: active.reference },
-                { label: "Amount", value: active.statement_line ? `${SYNTHETIC_STATEMENT.currency} ${active.statement_line.amount ?? "not returned"}` : "Not on the statement", figure: true },
-              ]}
-            />
+            <span className="sri-panel-note">
+              {SYNTHETIC_STATEMENT.statement_id} · {SYNTHETIC_STATEMENT.period} · {SYNTHETIC_STATEMENT.currency} · row{" "}
+              {active.reference} ·{" "}
+              {active.statement_line
+                ? `${SYNTHETIC_STATEMENT.currency} ${active.statement_line.amount ?? "not returned"}`
+                : "Not on the statement"}
+            </span>
           </SriPanel>
+        </div>
+      ) : null}
+
+      {active ? (
+        <div className="sri-panels" style={{ marginTop: "var(--v3-space-4)" }}>
           <SriRecommendationPanel
             candidate={{
               recommendation_id: "REC-SYN-STATEMENT",
@@ -630,7 +840,7 @@ export function SriImportBoard() {
   return (
     <BoardPage
       title="Import reconciliation evidence"
-      subtitle="Reuse document intake by type. A pro forma or a statement never dispatches the final-bill workflow."
+      subtitle="Complete the details, then review your changes."
       footer={
         <BoardActionBar>
           <BoardLinkAction href="/dashboard/upload">Cancel</BoardLinkAction>
@@ -643,44 +853,41 @@ export function SriImportBoard() {
     >
       <SriDependencyNotice board="SRI-11" />
 
-      <div className="sri-panels">
-        <SriPanel title="Source" testId="sri-import-form">
-          <BoardFormGrid>
-            <SelectField
-              label="Source"
-              name="source"
-              value=""
-              options={[
-                { value: "", label: "Choose where the evidence came from" },
-                { value: "supplier", label: "Supplier" },
-                { value: "quickbooks", label: "QuickBooks (read-only)" },
-              ]}
-              onChange={() => undefined}
-            />
-            <SelectField
-              label="Evidence type"
-              name="evidence-type"
-              value=""
-              options={[
-                { value: "", label: "Choose a type" },
-                { value: "pro_forma", label: "Pro forma / deposit request" },
-                { value: "credit", label: "Credit note" },
-                { value: "refund", label: "Refund evidence" },
-                { value: "statement", label: "Supplier statement" },
-                { value: "receipt", label: "Goods receipt" },
-              ]}
-              onChange={() => undefined}
-            />
-            <TextField label="Supplier / PO" name="supplier" value="" onChange={() => undefined} placeholder="Supplier or purchase order" />
-            <TextField label="File / transaction reference" name="reference" value="" onChange={() => undefined} placeholder="Reference or file name" />
-          </BoardFormGrid>
+      <div data-testid="sri-import-form">
+        <BoardFormGrid>
+          <BoardField label="Source">
+            <input className="v3-input" value="QuickBooks read-only sync / document upload" readOnly />
+          </BoardField>
+          <SelectField
+            label="Evidence type"
+            name="evidence-type"
+            value="mixed"
+            options={[{ value: "mixed", label: "Pro forma / deposit request / credit / refund / statement / receipt" }]}
+            onChange={() => undefined}
+            disabled
+          />
+          <SelectField
+            label="Supplier / PO"
+            name="supplier"
+            value="detect"
+            options={[{ value: "detect", label: "Detect or select" }]}
+            onChange={() => undefined}
+            disabled
+          />
+          <BoardField label="File / transaction reference">
+            <input className="v3-input" value="PF-021.pdf" readOnly />
+          </BoardField>
+        </BoardFormGrid>
+        <div style={{ marginTop: "var(--v3-space-4)" }}>
+          <SriSynthetic what="typed import evidence" />
+        </div>
+        <div style={{ marginTop: "var(--v3-space-3)" }}>
           <SriNote tone="warning">
             <strong>No typed reconciliation import route exists yet.</strong> Nothing can be imported from this screen,
             and an ambiguous evidence type stays unclassified rather than being guessed.
           </SriNote>
-        </SriPanel>
+        </div>
       </div>
     </BoardPage>
   );
 }
-

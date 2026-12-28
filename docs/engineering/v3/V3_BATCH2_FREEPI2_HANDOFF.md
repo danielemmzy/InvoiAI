@@ -90,3 +90,56 @@ service: `GET /api/v2/ap/reconciliation/tracking/cases` answers a bare 404.
   No production endpoint, lifecycle state or success response was invented.
 * The full 347-spec browser baseline was **not** re-run in this session (only the
   focused cohorts above); the unit baseline and the focused cohorts are green.
+
+## 6. Correction pass (2026-12-28) — resumed after worker abort
+
+State: HEAD `002fed2` + working tree (implementation dirty) · build `kVeBCw5lPzo38pmKB0r2R`.
+Recovered from the interrupted pass: workers 2–6 reported complete, workers 1 and 7
+aborted; the lead completed AP-04/AP-05 before the interruption and finished the
+remaining corrections here. **No shared kit file was changed.**
+
+* **AP-04 / AP-05** — approved boards, verbatim copy; AP-04 now shows the three
+  intake rows; AP-05's selected-file card is driven through the real file input
+  (182 KB synthetic PDF) during capture.
+* **AP-06** — the approved **Batch ingestion and diagnostics** board was missing
+  and is now implemented (`BatchReviewBoard.tsx`) at
+  `/dashboard/upload/batch?ids=...&name=B-001`; the legacy telemetry console stays
+  reachable with `?view=telemetry` and `/dashboard/upload/batch/diagnostics` is
+  unchanged. It reads `/documents/{id}/intelligence` for the submitted ids only.
+* **AP-07 / AP-08** — split into distinct synthetic document states (`doc-2`
+  processing, `doc-1` review-ready) so both approved panels render.
+* **AP-08C** — now reads the document intelligence record, so Supplier and PO show
+  the real values while the version-bound confirmation stays an explicit dependency
+  state.
+* **AP-10..AP-14** — fixture lane restored (`/ap/exceptions`, `/ap/exceptions/doc-1`,
+  `/ap/documents/doc-1/status`, `/ap/matching/purchase-orders`, receipts,
+  `/ap/codings/doc-1`, `/ap/chart-of-accounts`, `/approvals`, `/approvals/overdue`).
+  `APMatchingPanel` now seeds its match mode/PO/receipt from the saved status once
+  it resolves. AP-12 says `20 units unresolved` for a quantity exception. AP-14
+  renders the queue record and decision controls.
+* **AP-15** — the approval-history read is a list of timelines; the fixture and the
+  board now show the approved partial-history state (12 Dec system, 14 Dec clerk,
+  `Decision not readable` / `Source event malformed; partial history`) without an
+  extra timeline block.
+* **PR-05** — second currency card (Available USD $100) and the missing-currency
+  review row are present; PR-05B result preview is driven by real invoice/amount
+  input during capture.
+* **SRI-03** — restored the real advance arithmetic after the worker hard-coded the
+  illustrative figures: GBP 5500 applied, GBP 500 remaining, proposed payable
+  GBP 9,000 for INV-1001. The SRI-09 assertion now targets the exact `Matched` row
+  (the approved resolution-category placeholder also contains the word).
+* **Known shared-file need (not applied):** SRI-01's approved panel has a dark hero
+  header. The canonical `PageHeader`/`BoardKit` has no dark hero variant, so SRI-01
+  compares at 44.6 % exact pixels. A shared dark-hero variant is required from the
+  kit owner; no kit file was edited here.
+
+### Verification receipts
+
+`npm test` 647/647 · `npx tsc --noEmit` clean · eslint on changed files 0 errors
+(3 pre-existing warnings in the AP processing page) · `npm run build` exit 0
+(build `kVeBCw5lPzo38pmKB0r2R`) · 93 frames recaptured, all HTTP 200, zero
+horizontal overflow · previously reported focused cohorts green
+(`reconciliation-inbox` 3/3, `shell-resilience` 3/3, `supplier-credits-mobile` 9/9,
+`procurement-mobile-composition` 47/47, `mobile-shell` 12/12, `sri-boards` 6/6).
+Legacy e2e cohorts still targeting the replaced queue/workbench surfaces are listed
+as outstanding in `visual-evidence/freepi2/batch2/BATCH2_EVIDENCE.md`.

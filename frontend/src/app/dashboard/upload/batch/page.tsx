@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PageLoading } from "@/components/ui/PageState";
 import BatchIngestionView from "@/components/documents/BatchIngestionView";
+import BatchReviewBoard from "@/components/documents/BatchReviewBoard";
 
 function BatchConsole() {
   const params = useSearchParams();
@@ -27,7 +28,9 @@ function BatchConsole() {
     </div>;
   }
 
-  return <BatchIngestionView ids={ids} batchName={name} />;
+  // The approved board is the default; the full telemetry console stays reachable.
+  if (params.get("view") === "telemetry") return <BatchIngestionView ids={ids} batchName={name} />;
+  return <BatchReviewBoard ids={ids} batchName={name} />;
 }
 
 export default function BatchPage() {

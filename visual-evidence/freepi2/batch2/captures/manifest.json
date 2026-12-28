@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-28T06:21:24.812Z",
-  "base": "http://127.0.0.1:3180",
+  "generatedAt": "2026-12-28T16:08:32.349Z",
+  "base": "http://127.0.0.1:3190",
   "provenance": {
-    "sourceSha": "cb9adcab10b55c1939439f574d82a75dd0cd3c96",
+    "sourceSha": "002fed29a805240f0ce4df31621270e2a16c8186",
     "implementationTreeDirty": true,
-    "frontendBuildId": "qgIRXahGxKIQl4iGzbIYj"
+    "frontendBuildId": "kVeBCw5lPzo38pmKB0r2R"
   },
   "boards": [
     {
@@ -18,17 +18,15 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/history",
-      "heading": "Invoice History",
+      "url": "http://127.0.0.1:3190/dashboard/history",
+      "heading": "Documents · intake history",
       "file": "AP-04.png",
-      "sha256": "89b1cb86e28d005c0b484e2b0b68612640ee19aa4aac17fb34936b197653baa0",
+      "sha256": "d889bcd8830004707324d3489a2f38404b549d1bc9974b56be182b3f216ed9db",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
       "bffCalls": [
-        "/ap/dashboard/invoices?sort_by=issue_date&sort_order=desc&limit=10&offset=0",
         "/integrations",
-        "/vendors",
         "/workspaces"
       ]
     },
@@ -43,17 +41,15 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/history",
-      "heading": "Invoice History",
+      "url": "http://127.0.0.1:3190/dashboard/history",
+      "heading": "Documents · intake history",
       "file": "AP-04-m390.png",
-      "sha256": "f8f271be4dd73b2cc59c1e794ebe6f8486b9e7b07bcf3496d6a6b48c9738ae1f",
+      "sha256": "f01d7f6b0b276128e4cda19e5af90e6aaf44cfb7f57f49ea571c31f96f1349d6",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
       "bffCalls": [
-        "/ap/dashboard/invoices?sort_by=issue_date&sort_order=desc&limit=10&offset=0",
         "/integrations",
-        "/vendors",
         "/workspaces"
       ]
     },
@@ -68,15 +64,37 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/history",
-      "heading": "Invoice History",
+      "url": "http://127.0.0.1:3190/dashboard/history",
+      "heading": "Documents · intake history",
       "file": "AP-04-m320.png",
-      "sha256": "fff94d3193e939dcfa5657ed4c2a726f0fe15b7fee9fc9b15d8c33fb2e39f0bf",
+      "sha256": "bda96d581de83cb76b5755c82b38c3bddbfcda6e286d152131e6353ce3f3cab1",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
       "bffCalls": [
-        "/ap/dashboard/invoices?sort_by=issue_date&sort_order=desc&limit=10&offset=0",
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-05",
+      "title": "Upload and capture",
+      "route": "/dashboard/upload",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/upload",
+      "heading": "Upload and capture",
+      "file": "AP-05.png",
+      "sha256": "64836373768a2f08390c8767d27928206c8578b7d264ca4f241e5b0bf11f8fcf",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
         "/integrations",
         "/vendors",
         "/workspaces"
@@ -87,50 +105,22 @@
       "title": "Upload and capture",
       "route": "/dashboard/upload",
       "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/upload",
-      "heading": "Invoice Intake Hub",
-      "file": "AP-05.png",
-      "sha256": "131ae9d2262f755ebf784eb8df96773f206737c7c5802fb3dcd94359d7200d7c",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/email-address",
-        "/billing/plans",
-        "/documents?offset=0&limit=20",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-05",
-      "title": "Upload and capture",
-      "route": "/dashboard/upload",
-      "viewport": {
         "width": 390,
         "height": 844,
         "dpr": 1,
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/upload",
-      "heading": "Invoice Upload & Intake",
+      "url": "http://127.0.0.1:3190/dashboard/upload",
+      "heading": "Upload and capture",
       "file": "AP-05-m390.png",
-      "sha256": "85e2a7eaa8090beede847cf8204f7f0d3aa20b667beb37b4574bb7ea47ba04ae",
+      "sha256": "bc564731b13164b7852bb043dc2118bc5a3834122f75125e132613d8415e95d0",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
       "bffCalls": [
-        "/ap/email-address",
-        "/billing/plans",
-        "/documents?offset=0&limit=20",
         "/integrations",
+        "/vendors",
         "/workspaces"
       ]
     },
@@ -145,18 +135,16 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/upload",
-      "heading": "Invoice Upload & Intake",
+      "url": "http://127.0.0.1:3190/dashboard/upload",
+      "heading": "Upload and capture",
       "file": "AP-05-m320.png",
-      "sha256": "510371e41c239858250dfb8e14658ec0ea4c39dd4637d7a0cdd5ab033a4cb340",
+      "sha256": "12247dee1d967f27da0f7afa3c0576e2d6e27cdd83c57351814d9a1ea1fd15a3",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
       "bffCalls": [
-        "/ap/email-address",
-        "/billing/plans",
-        "/documents?offset=0&limit=20",
         "/integrations",
+        "/vendors",
         "/workspaces"
       ]
     },
@@ -171,10 +159,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/upload/capture",
-      "heading": "Capture review",
+      "url": "http://127.0.0.1:3190/dashboard/upload/capture",
+      "heading": "Mobile capture review",
       "file": "AP-05M.png",
-      "sha256": "d209a714be56c2dbf2082ffc9efa17a34cf508673e0144356f01e29ee5a42fe6",
+      "sha256": "e9804f5b74b62d2f82e8106af7a89bde0ce7b719a8fe306a0b75a594cb679fce",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -194,10 +182,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/upload/capture",
-      "heading": "Capture review",
+      "url": "http://127.0.0.1:3190/dashboard/upload/capture",
+      "heading": "Mobile capture review",
       "file": "AP-05M-m390.png",
-      "sha256": "532deea0fb402609e8a1555c8a4ade4c6ddaebbaf372755f6dd82837488cd22d",
+      "sha256": "4f8e07b028734038a545a0f55f57a41f9f0295ce90ce53fb87da876cdbcf2ca6",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -217,10 +205,10 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/upload/capture",
-      "heading": "Capture review",
+      "url": "http://127.0.0.1:3190/dashboard/upload/capture",
+      "heading": "Mobile capture review",
       "file": "AP-05M-m320.png",
-      "sha256": "6875ab3a6cca033c7f26d51a0ee25c57c744dae801740e2514144ce2810527ec",
+      "sha256": "c3cdd36df9f403f663d0c9585bc667bd5e8b5f0945718cbbd4423c5973686f68",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -232,7 +220,7 @@
     {
       "code": "AP-06",
       "title": "Batch ingestion and diagnostics",
-      "route": "/dashboard/upload/batch/diagnostics",
+      "route": "/dashboard/upload/batch?ids=doc-b1,doc-b2,doc-b3,doc-b4&name=B-001",
       "viewport": {
         "width": 1440,
         "height": 900,
@@ -240,10 +228,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/upload/batch/diagnostics",
-      "heading": "No batch selected",
+      "url": "http://127.0.0.1:3190/dashboard/upload/batch?ids=doc-b1,doc-b2,doc-b3,doc-b4&name=B-001",
+      "heading": "Batch ingestion and diagnostics",
       "file": "AP-06.png",
-      "sha256": "8354bf80b763c7790575166b8fec5c666ae75f6abe2e4d6af9cc858cf66b6c53",
+      "sha256": "12c29228298004a74ea34c59210a515e8c9c262619631728e25b84d67453e4c0",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -255,7 +243,7 @@
     {
       "code": "AP-06",
       "title": "Batch ingestion and diagnostics",
-      "route": "/dashboard/upload/batch/diagnostics",
+      "route": "/dashboard/upload/batch?ids=doc-b1,doc-b2,doc-b3,doc-b4&name=B-001",
       "viewport": {
         "width": 390,
         "height": 844,
@@ -263,10 +251,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/upload/batch/diagnostics",
-      "heading": "No batch selected",
+      "url": "http://127.0.0.1:3190/dashboard/upload/batch?ids=doc-b1,doc-b2,doc-b3,doc-b4&name=B-001",
+      "heading": "Batch ingestion and diagnostics",
       "file": "AP-06-m390.png",
-      "sha256": "85c7ad74e548ab96ad983086d1f757cfd9d12b6712ab12fb174e9b3fbf60b7c2",
+      "sha256": "0d378c4571c0c11e1e7a058b65abafa1029c80afdfa9ed196b4ebee6c69d3479",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -278,7 +266,7 @@
     {
       "code": "AP-06",
       "title": "Batch ingestion and diagnostics",
-      "route": "/dashboard/upload/batch/diagnostics",
+      "route": "/dashboard/upload/batch?ids=doc-b1,doc-b2,doc-b3,doc-b4&name=B-001",
       "viewport": {
         "width": 320,
         "height": 720,
@@ -286,943 +274,916 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/upload/batch/diagnostics",
-      "heading": "No batch selected",
+      "url": "http://127.0.0.1:3190/dashboard/upload/batch?ids=doc-b1,doc-b2,doc-b3,doc-b4&name=B-001",
+      "heading": "Batch ingestion and diagnostics",
       "file": "AP-06-m320.png",
-      "sha256": "832cb52a1469e341048fa7a7aa3ea177a680cd37d770a681b175125b79f19642",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-07",
-      "title": "Processing / OCR wait",
-      "route": "/dashboard/document/doc-1",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1",
-      "heading": "Document Intelligence Workbench",
-      "file": "AP-07.png",
-      "sha256": "63f2beb917553c73475cfc61f55f6bfd71929aea9fec67ffc2f7549672847f32",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-07",
-      "title": "Processing / OCR wait",
-      "route": "/dashboard/document/doc-1",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1",
-      "heading": "doc-1 capture review",
-      "file": "AP-07-m390.png",
-      "sha256": "6904a7655ff2921d4f111381689e5e8af6456549c26cd27787fbd329bacb24f5",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-07",
-      "title": "Processing / OCR wait",
-      "route": "/dashboard/document/doc-1",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1",
-      "heading": "doc-1 capture review",
-      "file": "AP-07-m320.png",
-      "sha256": "37a0021ffbd23b07795fa72d5989e39dff3e1a3a6fd86fb0affdbf3e0c811459",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-08C",
-      "title": "Confirm document classification",
-      "route": "/dashboard/document/doc-1/classify",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/classify",
-      "heading": "Confirm document classification",
-      "file": "AP-08C.png",
-      "sha256": "f8822fa5d7455c03f1576621a112c5475a561c1beb34991c881304682e4a02ee",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-08C",
-      "title": "Confirm document classification",
-      "route": "/dashboard/document/doc-1/classify",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/classify",
-      "heading": "Confirm document classification",
-      "file": "AP-08C-m390.png",
-      "sha256": "4985d2848c51b8cdf6dc1f2f4b415e8652007eab70b3da151f7750372ce51544",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-08C",
-      "title": "Confirm document classification",
-      "route": "/dashboard/document/doc-1/classify",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/classify",
-      "heading": "Confirm document classification",
-      "file": "AP-08C-m320.png",
-      "sha256": "771670f524724b40f7223c0b5f833b38cae212db403ec77414187d6d5da79c2e",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-08",
-      "title": "Document workbench · review",
-      "route": "/dashboard/document/doc-1",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1",
-      "heading": "Document Intelligence Workbench",
-      "file": "AP-08.png",
-      "sha256": "63f2beb917553c73475cfc61f55f6bfd71929aea9fec67ffc2f7549672847f32",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-08",
-      "title": "Document workbench · review",
-      "route": "/dashboard/document/doc-1",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1",
-      "heading": "doc-1 capture review",
-      "file": "AP-08-m390.png",
-      "sha256": "6904a7655ff2921d4f111381689e5e8af6456549c26cd27787fbd329bacb24f5",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-08",
-      "title": "Document workbench · review",
-      "route": "/dashboard/document/doc-1",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1",
-      "heading": "doc-1 capture review",
-      "file": "AP-08-m320.png",
-      "sha256": "c0d530755a534410c3988e8a66ba416f5e160029ca34a4561c60fb59567b9abc",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-09",
-      "title": "Manual keying / correction",
-      "route": "/dashboard/document/doc-1/manual",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/manual",
-      "heading": "Manual Key-From-Image Extraction Workbench",
-      "file": "AP-09.png",
-      "sha256": "c932b7aa800f8554ea6b49be369ea9e9df4f829ebcd6cfafc3b869634826f5e3",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-09",
-      "title": "Manual keying / correction",
-      "route": "/dashboard/document/doc-1/manual",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/manual",
-      "heading": "Manual Key-From-Image Extraction Workbench",
-      "file": "AP-09-m390.png",
-      "sha256": "510b119095e25b8aef4adb232cc89d610cbfe68bed011ecd433a5da0be6d4f7c",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-09",
-      "title": "Manual keying / correction",
-      "route": "/dashboard/document/doc-1/manual",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/manual",
-      "heading": "Manual Key-From-Image Extraction Workbench",
-      "file": "AP-09-m320.png",
-      "sha256": "c0b6b649e275939497fce987768c8a91176594c7625cd0096685b4abe2fbe478",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-10",
-      "title": "Match invoice to PO / receipt",
-      "route": "/dashboard/document/doc-1/ap-processing?step=matching",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/ap-processing?step=matching",
-      "heading": "Atlas Electronics",
-      "file": "AP-10.png",
-      "sha256": "6e07eb747c86a1c2c2dedfbffb50b894afeb2132e14d167c2cb0713cf105c37b",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/documents/doc-1/status",
-        "/ap/exceptions/doc-1",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-10",
-      "title": "Match invoice to PO / receipt",
-      "route": "/dashboard/document/doc-1/ap-processing?step=matching",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/ap-processing?step=matching",
-      "heading": "Atlas Electronics",
-      "file": "AP-10-m390.png",
-      "sha256": "15bfa42f54a9db846e154812d0c6c7cb66e8dfdf09b85c90f5aef445a08c9bbe",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/documents/doc-1/status",
-        "/ap/exceptions/doc-1",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-10",
-      "title": "Match invoice to PO / receipt",
-      "route": "/dashboard/document/doc-1/ap-processing?step=matching",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/ap-processing?step=matching",
-      "heading": "Atlas Electronics",
-      "file": "AP-10-m320.png",
-      "sha256": "48b482833bd35680054e4b2f2b3db4b86f8780840147aa854b73552c80707c9e",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/documents/doc-1/status",
-        "/ap/exceptions/doc-1",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-11",
-      "title": "GL coding and allocation",
-      "route": "/dashboard/document/doc-1/ap-processing?step=coding",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/ap-processing?step=coding",
-      "heading": "Atlas Electronics",
-      "file": "AP-11.png",
-      "sha256": "be885ebb39e10b4a0ae79d166541effc67826774e7000466e84a60d3d945a770",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/documents/doc-1/status",
-        "/ap/exceptions/doc-1",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-11",
-      "title": "GL coding and allocation",
-      "route": "/dashboard/document/doc-1/ap-processing?step=coding",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/ap-processing?step=coding",
-      "heading": "Atlas Electronics",
-      "file": "AP-11-m390.png",
-      "sha256": "4b5fd7ac24ee74b2a4b7c712f1a6eea1ce4e17804e20dfb4f04e6127ba048fb4",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/documents/doc-1/status",
-        "/ap/exceptions/doc-1",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-11",
-      "title": "GL coding and allocation",
-      "route": "/dashboard/document/doc-1/ap-processing?step=coding",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/ap-processing?step=coding",
-      "heading": "Atlas Electronics",
-      "file": "AP-11-m320.png",
-      "sha256": "171a1e5dcda16b32532fc1312d88a6fa7744ed2b701995e69bc6736030e89600",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/documents/doc-1/status",
-        "/ap/exceptions/doc-1",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-12",
-      "title": "Exception resolution",
-      "route": "/dashboard/ap/exceptions",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/exceptions",
-      "heading": "AP Exceptions",
-      "file": "AP-12.png",
-      "sha256": "b48ec410541a767a0479a23eb7552a6e452f045273f68c928b971492453f90c1",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/exceptions",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-12",
-      "title": "Exception resolution",
-      "route": "/dashboard/ap/exceptions",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/exceptions",
-      "heading": "AP Exceptions",
-      "file": "AP-12-m390.png",
-      "sha256": "97a2aa2f19458cb72ee1a2b95e3cf0a96eeb497840df8622ef6ac0368e867f66",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/exceptions",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-12",
-      "title": "Exception resolution",
-      "route": "/dashboard/ap/exceptions",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/exceptions",
-      "heading": "AP Exceptions",
-      "file": "AP-12-m320.png",
-      "sha256": "18b47ffa2b3c42e91fb9a0fe1cc675fcb3e72b87c569fc9dc458fcb8bfcb4a52",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/exceptions",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-13",
-      "title": "Review and submit to approval",
-      "route": "/dashboard/document/doc-1/ap-processing?step=approval",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/ap-processing?step=approval",
-      "heading": "Atlas Electronics",
-      "file": "AP-13.png",
-      "sha256": "54e26453739811c67097124b2b7fcd185b931a22921fe5cb3721f66639a33041",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/documents/doc-1/status",
-        "/ap/exceptions/doc-1",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-13",
-      "title": "Review and submit to approval",
-      "route": "/dashboard/document/doc-1/ap-processing?step=approval",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/ap-processing?step=approval",
-      "heading": "Atlas Electronics",
-      "file": "AP-13-m390.png",
-      "sha256": "142eab08a74d046fac4eb8363095d8eb3dc50cc81d6edf782f3f08d2925d00a4",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/documents/doc-1/status",
-        "/ap/exceptions/doc-1",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-13",
-      "title": "Review and submit to approval",
-      "route": "/dashboard/document/doc-1/ap-processing?step=approval",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/ap-processing?step=approval",
-      "heading": "Atlas Electronics",
-      "file": "AP-13-m320.png",
-      "sha256": "76ddbae9cd5714b3cd659e89d589f2a2f7e07cab09ec0d313b307bc454e45e10",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/documents/doc-1/status",
-        "/ap/exceptions/doc-1",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-14",
-      "title": "Approval decision",
-      "route": "/dashboard/approvals",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/approvals",
-      "heading": "Work Queue · Approvals",
-      "file": "AP-14.png",
-      "sha256": "45880500490ce99d55cb1eebe06e661bfbc4bc7c140abbb488abe0dc752bcfc3",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/approvals",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-14",
-      "title": "Approval decision",
-      "route": "/dashboard/approvals",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/approvals",
-      "heading": "Work Queue · Approvals",
-      "file": "AP-14-m390.png",
-      "sha256": "f6d1e16fd39a1ba0bf87944dbd88e5f241230ad9b9a0494a3c683aa8af5aad02",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/approvals",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-14",
-      "title": "Approval decision",
-      "route": "/dashboard/approvals",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/approvals",
-      "heading": "Work Queue · Approvals",
-      "file": "AP-14-m320.png",
-      "sha256": "4e7734b915b53e516ba80d95ab37340b93c81e475519196789afb645dfa30f18",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/approvals",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-15",
-      "title": "Approval history",
-      "route": "/dashboard/document/doc-1/approval-history",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/approval-history",
-      "heading": "Approval history",
-      "file": "AP-15.png",
-      "sha256": "1dfbba147eb04d767674fd7376ca90fb1dcd050c2d15c8eddd5a1829492efcda",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-15",
-      "title": "Approval history",
-      "route": "/dashboard/document/doc-1/approval-history",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/approval-history",
-      "heading": "Approval history",
-      "file": "AP-15-m390.png",
-      "sha256": "de201b5b5ba895e6e5820fa363ebe7c761003ddfad29d286ebe0b869f822bfcf",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "AP-15",
-      "title": "Approval history",
-      "route": "/dashboard/document/doc-1/approval-history",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/document/doc-1/approval-history",
-      "heading": "Approval history",
-      "file": "AP-15-m320.png",
-      "sha256": "8b353271d015a0707b0c7cfb2b3e44ab670b0a67a7f67dab13eb2ce7cdae2a19",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "PR-05",
-      "title": "Supplier credits register",
-      "route": "/dashboard/vendors/ven-101/credits",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/vendors/ven-101/credits",
-      "heading": "Supplier credits register",
-      "file": "PR-05.png",
-      "sha256": "53e78d28e04c307dcf413caa853393ef4b4d734e86776ddc5bd58cd03331d217",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "PR-05",
-      "title": "Supplier credits register",
-      "route": "/dashboard/vendors/ven-101/credits",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/vendors/ven-101/credits",
-      "heading": "Supplier credits register",
-      "file": "PR-05-m390.png",
-      "sha256": "750700c8ad29bd2e13746b54b148ea9ad2f3ee2cd7a8d114cca08cdce14dc077",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "PR-05",
-      "title": "Supplier credits register",
-      "route": "/dashboard/vendors/ven-101/credits",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/vendors/ven-101/credits",
-      "heading": "Supplier credits register",
-      "file": "PR-05-m320.png",
-      "sha256": "4b2cae8f6de8f442f04e1a403f31708b8b21501d929d118ec9bce12c29e4722c",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "PR-05A",
-      "title": "Record confirmed supplier credit",
-      "route": "/dashboard/vendors/ven-101/credits/new",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/vendors/ven-101/credits/new",
-      "heading": "Record confirmed supplier credit",
-      "file": "PR-05A.png",
-      "sha256": "b13a8c46bfdd1a82bde8da1bf9055a6f3900b377fbb2e258f4fb95aa711b3911",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "PR-05A",
-      "title": "Record confirmed supplier credit",
-      "route": "/dashboard/vendors/ven-101/credits/new",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/vendors/ven-101/credits/new",
-      "heading": "Record confirmed supplier credit",
-      "file": "PR-05A-m390.png",
-      "sha256": "82a863e4ea2b8debf1e705cc8d2703bff3b4e20fab2270a37ef91517c9977066",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "PR-05A",
-      "title": "Record confirmed supplier credit",
-      "route": "/dashboard/vendors/ven-101/credits/new",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/vendors/ven-101/credits/new",
-      "heading": "Record confirmed supplier credit",
-      "file": "PR-05A-m320.png",
-      "sha256": "ce9bb8776874855fd950d8f9230ae474d7152d6b8eca845bf23f99308125cd43",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "PR-05B",
-      "title": "Apply credit / history",
-      "route": "/dashboard/vendors/ven-101/credits/cr-1",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/vendors/ven-101/credits/cr-1",
-      "heading": "Apply credit",
-      "file": "PR-05B.png",
-      "sha256": "6492ee09f633c707012ab32137ca9f4e16ea34d1233ad4e19a4f3cedbe80b152",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/dashboard/invoices?vendor_id=ven-101&currency=GBP&limit=25&offset=0",
-        "/ap/dashboard/invoices?vendor_id=ven-101&limit=25&offset=0",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "PR-05B",
-      "title": "Apply credit / history",
-      "route": "/dashboard/vendors/ven-101/credits/cr-1",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/vendors/ven-101/credits/cr-1",
-      "heading": "Apply credit",
-      "file": "PR-05B-m390.png",
-      "sha256": "18619f0b0a3deb49589a54befb3c9c47c58cb56442ac7cb21f0d1cbfcc404bc4",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/ap/dashboard/invoices?vendor_id=ven-101&currency=GBP&limit=25&offset=0",
-        "/ap/dashboard/invoices?vendor_id=ven-101&limit=25&offset=0",
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "PR-05B",
-      "title": "Apply credit / history",
-      "route": "/dashboard/vendors/ven-101/credits/cr-1",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/vendors/ven-101/credits/cr-1",
-      "heading": "Apply credit",
-      "file": "PR-05B-m320.png",
-      "sha256": "9dec64b7c7b3b022b9ed4815316c8c9d5905f4f18199e3c016499656ceb73476",
+      "sha256": "7de5da9378a8e7d8258b4ee7bfde200e7e9ddc419a404d1923d631043e35a4e8",
       "fixture": true,
       "overflow": 0,
       "clipped": [
-        "div.v3-summary-card-head"
+        "span.v3-summary-card-title"
       ],
       "bffCalls": [
-        "/ap/dashboard/invoices?vendor_id=ven-101&currency=GBP&limit=25&offset=0",
-        "/ap/dashboard/invoices?vendor_id=ven-101&limit=25&offset=0",
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-07",
+      "title": "Processing / OCR wait",
+      "route": "/dashboard/document/doc-2",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-2",
+      "heading": "Processing / OCR wait",
+      "file": "AP-07.png",
+      "sha256": "a3f70483ce06218216615a29104bda76ef8c83c0f5c1cf58370697c8492b57eb",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-07",
+      "title": "Processing / OCR wait",
+      "route": "/dashboard/document/doc-2",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-2",
+      "heading": "doc-2 capture review",
+      "file": "AP-07-m390.png",
+      "sha256": "4ee823884373dd389f41a83590548c364a9ee864085a3c989ea1df8e831e7594",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-07",
+      "title": "Processing / OCR wait",
+      "route": "/dashboard/document/doc-2",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-2",
+      "heading": "doc-2 capture review",
+      "file": "AP-07-m320.png",
+      "sha256": "b783ad7323debbf678ae6b706681b3e1c53f0fd077ac67252087fd382d605865",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-08C",
+      "title": "Confirm document classification",
+      "route": "/dashboard/document/doc-1/classify",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/classify",
+      "heading": "Confirm document classification",
+      "file": "AP-08C.png",
+      "sha256": "d8722e2bc425da784ea0eeed5abec72c1b0ccd37a5f6dc5f1edb02dc8cf040c3",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-08C",
+      "title": "Confirm document classification",
+      "route": "/dashboard/document/doc-1/classify",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/classify",
+      "heading": "Confirm document classification",
+      "file": "AP-08C-m390.png",
+      "sha256": "757d424e4d6b82e7c20c0e0245efe1813c25301cff25caf85066506a38f28ec4",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-08C",
+      "title": "Confirm document classification",
+      "route": "/dashboard/document/doc-1/classify",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/classify",
+      "heading": "Confirm document classification",
+      "file": "AP-08C-m320.png",
+      "sha256": "d414347089fba684db6d3811e90d95e389772dc3f4e34fbb355a21dca6a28711",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-08",
+      "title": "Document workbench · review",
+      "route": "/dashboard/document/doc-1",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1",
+      "heading": "Document workbench · review",
+      "file": "AP-08.png",
+      "sha256": "022d4c94e566d03ce84bd732da16e07213719afcca5c9d479d7ddfda23d4fc7c",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-08",
+      "title": "Document workbench · review",
+      "route": "/dashboard/document/doc-1",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1",
+      "heading": "doc-1 capture review",
+      "file": "AP-08-m390.png",
+      "sha256": "2f14c0855120d856b85581a0a02df91e82b8d1014446ed1764d77fc5a14e8dc1",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-08",
+      "title": "Document workbench · review",
+      "route": "/dashboard/document/doc-1",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1",
+      "heading": "doc-1 capture review",
+      "file": "AP-08-m320.png",
+      "sha256": "b31c01b443f48342a81d9df71eef1368ecd38aee2f1ff94f06d816d7aeb61bcd",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-09",
+      "title": "Manual keying / correction",
+      "route": "/dashboard/document/doc-1/manual",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/manual",
+      "heading": "Manual keying / correction",
+      "file": "AP-09.png",
+      "sha256": "93e566bb2e328659e6ec8ef5344caeeaac5cdcd50cde339c79b27420ad41c9e5",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-09",
+      "title": "Manual keying / correction",
+      "route": "/dashboard/document/doc-1/manual",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/manual",
+      "heading": "Manual keying / correction",
+      "file": "AP-09-m390.png",
+      "sha256": "4a54b11fa7b74ff55976d9aae3653e7258c31af849749b42564b9e571b576547",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-09",
+      "title": "Manual keying / correction",
+      "route": "/dashboard/document/doc-1/manual",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/manual",
+      "heading": "Manual keying / correction",
+      "file": "AP-09-m320.png",
+      "sha256": "7d943b34cee2c859bb3a3ff3bfa1a6a7a262eff8190ff227bd913f63c9b3f239",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-10",
+      "title": "Match invoice to PO / receipt",
+      "route": "/dashboard/document/doc-1/ap-processing?step=matching",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/ap-processing?step=matching",
+      "heading": "Match invoice to PO / receipt",
+      "file": "AP-10.png",
+      "sha256": "080b019bb7a46b8b81f77f8e3f08f515463bc82d5e1d41e209c005398b09f1de",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-10",
+      "title": "Match invoice to PO / receipt",
+      "route": "/dashboard/document/doc-1/ap-processing?step=matching",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/ap-processing?step=matching",
+      "heading": "Match invoice to PO / receipt",
+      "file": "AP-10-m390.png",
+      "sha256": "7ebb2c36969229f1d7fece641aec6b7e9e61c23bd678e2ce3af5c111863d4dcf",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-10",
+      "title": "Match invoice to PO / receipt",
+      "route": "/dashboard/document/doc-1/ap-processing?step=matching",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/ap-processing?step=matching",
+      "heading": "Match invoice to PO / receipt",
+      "file": "AP-10-m320.png",
+      "sha256": "83ac0b3abbfb73d6c423878c939301d66f08bb207f593ef8b7b452edaf299cd2",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-11",
+      "title": "GL coding and allocation",
+      "route": "/dashboard/document/doc-1/ap-processing?step=coding",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/ap-processing?step=coding",
+      "heading": "GL coding and allocation",
+      "file": "AP-11.png",
+      "sha256": "66457229e4d21b1b0702c0eb5d4f03430f96ad7c09541e8aa7dfa7777ce12b83",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-11",
+      "title": "GL coding and allocation",
+      "route": "/dashboard/document/doc-1/ap-processing?step=coding",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/ap-processing?step=coding",
+      "heading": "GL coding and allocation",
+      "file": "AP-11-m390.png",
+      "sha256": "07329b15954baefac28392f8ec83a65b646b196e0041b34a9c5b0fc08529eaf5",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-11",
+      "title": "GL coding and allocation",
+      "route": "/dashboard/document/doc-1/ap-processing?step=coding",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/ap-processing?step=coding",
+      "heading": "GL coding and allocation",
+      "file": "AP-11-m320.png",
+      "sha256": "cdf9e2afd5646f9d4bf8ce505ef4ac94c6be58fb28e2e724cf86ab452cce9ce5",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-12",
+      "title": "Exception resolution",
+      "route": "/dashboard/ap/exceptions",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/exceptions",
+      "heading": "Exception resolution",
+      "file": "AP-12.png",
+      "sha256": "959b8a68d6c7677ca28945d83b46ac9e522fb87f5320dc539f84bdff7f634544",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/auth/mfa/factors",
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-12",
+      "title": "Exception resolution",
+      "route": "/dashboard/ap/exceptions",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/exceptions",
+      "heading": "Exception resolution",
+      "file": "AP-12-m390.png",
+      "sha256": "00a7777bfbe58c090f49dd0d4c5fb2f1203eb16bcf9b9d54d5b7fa61924b8830",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/auth/mfa/factors",
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-12",
+      "title": "Exception resolution",
+      "route": "/dashboard/ap/exceptions",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/exceptions",
+      "heading": "Exception resolution",
+      "file": "AP-12-m320.png",
+      "sha256": "6d6ef47a32a1c3cf09c42e67918d0a3507fe75aa3d8dafe8e34adebea3d1f7d2",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/auth/mfa/factors",
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-13",
+      "title": "Review and submit to approval",
+      "route": "/dashboard/document/doc-1/ap-processing?step=approval",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/ap-processing?step=approval",
+      "heading": "Review and submit to approval",
+      "file": "AP-13.png",
+      "sha256": "badb7e7b5e3c5f970482ff8c460f7d59172f0ef060d410021637195cd4febf60",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-13",
+      "title": "Review and submit to approval",
+      "route": "/dashboard/document/doc-1/ap-processing?step=approval",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/ap-processing?step=approval",
+      "heading": "Review and submit to approval",
+      "file": "AP-13-m390.png",
+      "sha256": "a5428e151af8786b1335b5436690b7851ed147e486daecaa52600feb4ebad545",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-13",
+      "title": "Review and submit to approval",
+      "route": "/dashboard/document/doc-1/ap-processing?step=approval",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/ap-processing?step=approval",
+      "heading": "Review and submit to approval",
+      "file": "AP-13-m320.png",
+      "sha256": "f34486599aea72c52e09c5ee2986e38de325293596185147eeab019c450a682a",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-14",
+      "title": "Approval decision",
+      "route": "/dashboard/approvals",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/approvals",
+      "heading": "Approval decision",
+      "file": "AP-14.png",
+      "sha256": "e50b7efb1439b228d63d420efb0bfa3710ce31a075c2cf6057ad09269c7f6b2c",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-14",
+      "title": "Approval decision",
+      "route": "/dashboard/approvals",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/approvals",
+      "heading": "Approval decision",
+      "file": "AP-14-m390.png",
+      "sha256": "58e6ed7f41188d9e2cbd7f9a772bcbc7e1269c12fe995e55b98fe3225a878910",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-14",
+      "title": "Approval decision",
+      "route": "/dashboard/approvals",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/approvals",
+      "heading": "Approval decision",
+      "file": "AP-14-m320.png",
+      "sha256": "3a96c5d8aefae458462f1a2f4ef0d727dd11a51fbae7b07b3730859a6dd939fc",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-15",
+      "title": "Approval history",
+      "route": "/dashboard/document/doc-1/approval-history",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/approval-history",
+      "heading": "Approval history",
+      "file": "AP-15.png",
+      "sha256": "998d3b530b09514037700c49c5b7d05f3c763d4d1bf29d1c5ec7fdff21e16550",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-15",
+      "title": "Approval history",
+      "route": "/dashboard/document/doc-1/approval-history",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/approval-history",
+      "heading": "Approval history",
+      "file": "AP-15-m390.png",
+      "sha256": "e951761f9f825b9641de1d94f7aa6a5ca49de2717a2034b379019cfd70114a12",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "AP-15",
+      "title": "Approval history",
+      "route": "/dashboard/document/doc-1/approval-history",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/document/doc-1/approval-history",
+      "heading": "Approval history",
+      "file": "AP-15-m320.png",
+      "sha256": "a8cdc85028f164b6d228ec74ff67295861b3563d4da2a814a7bf8ef93c6c966b",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-05",
+      "title": "Supplier credits register",
+      "route": "/dashboard/vendors/ven-101/credits",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/vendors/ven-101/credits",
+      "heading": "Supplier credits register",
+      "file": "PR-05.png",
+      "sha256": "c0bff3742416a242221f1289e2e03a89c48b16d4fc2480264da5b3e27b5c824f",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-05",
+      "title": "Supplier credits register",
+      "route": "/dashboard/vendors/ven-101/credits",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/vendors/ven-101/credits",
+      "heading": "Supplier credits register",
+      "file": "PR-05-m390.png",
+      "sha256": "09f3bdd4dfbf6df000637c7fd367b27c8e09438ead8519a19bbbfbd0a8ea5701",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-05",
+      "title": "Supplier credits register",
+      "route": "/dashboard/vendors/ven-101/credits",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/vendors/ven-101/credits",
+      "heading": "Supplier credits register",
+      "file": "PR-05-m320.png",
+      "sha256": "ddba47c7e8f87e77f17bc4fad4ebe8752b84ccad34378d66206dbde98ef15c5d",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-05A",
+      "title": "Record confirmed supplier credit",
+      "route": "/dashboard/vendors/ven-101/credits/new",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/vendors/ven-101/credits/new",
+      "heading": "Record confirmed supplier credit",
+      "file": "PR-05A.png",
+      "sha256": "55dada8a87bfbe7344049366e3ca0e27a528264d355adb1197a830c881d7655e",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-05A",
+      "title": "Record confirmed supplier credit",
+      "route": "/dashboard/vendors/ven-101/credits/new",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/vendors/ven-101/credits/new",
+      "heading": "Record confirmed supplier credit",
+      "file": "PR-05A-m390.png",
+      "sha256": "82c261ab42b4b6c556e4690ea4840d24f44b96fc77be1738cbddae7159f26951",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-05A",
+      "title": "Record confirmed supplier credit",
+      "route": "/dashboard/vendors/ven-101/credits/new",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/vendors/ven-101/credits/new",
+      "heading": "Record confirmed supplier credit",
+      "file": "PR-05A-m320.png",
+      "sha256": "19ff1e308da7fce87ee586c9cd33cabd0e31361dae6f6572b1d2b6ef9e64ea24",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-05B",
+      "title": "Apply credit / history",
+      "route": "/dashboard/vendors/ven-101/credits/cr-1",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/vendors/ven-101/credits/cr-1",
+      "heading": "Apply credit / history",
+      "file": "PR-05B.png",
+      "sha256": "b787068c02d444bf55fe353ca4758bb90b723e349428e989bae6f2f77e64a619",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-05B",
+      "title": "Apply credit / history",
+      "route": "/dashboard/vendors/ven-101/credits/cr-1",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/vendors/ven-101/credits/cr-1",
+      "heading": "Apply credit / history",
+      "file": "PR-05B-m390.png",
+      "sha256": "c811bcb6ff803ca03bbf2c1edf23c7573dd7f5db0dbe5d4d791ec5e44993303e",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "PR-05B",
+      "title": "Apply credit / history",
+      "route": "/dashboard/vendors/ven-101/credits/cr-1",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/vendors/ven-101/credits/cr-1",
+      "heading": "Apply credit / history",
+      "file": "PR-05B-m320.png",
+      "sha256": "b9b2fbaaeffdbb87f91e243363b0807d4c13ae19cc522e1e91f87b197637026d",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
         "/integrations",
         "/workspaces"
       ]
@@ -1238,10 +1199,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation",
       "heading": "Supplier reconciliation overview",
       "file": "SRI-01.png",
-      "sha256": "db3343118e4a2d448de8864856fe2c667f03900de46848f50b691ed909402da8",
+      "sha256": "c18b16db92b61e3da7e78ed4f3140df4fa68ddf00c18ad1649e35bda0f6e0bb1",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1261,10 +1222,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation",
       "heading": "Supplier reconciliation overview",
       "file": "SRI-01-m390.png",
-      "sha256": "bea1f3bffe0f329790f092d3d2c883eea9cd26592a5ef910f66aae702581bbac",
+      "sha256": "555f7ba792d3775e27d5e249bce53604f55ff0f214da3dc464cbe4b279f21d7b",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1284,18 +1245,18 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation",
       "heading": "Supplier reconciliation overview",
       "file": "SRI-01-m320.png",
-      "sha256": "094345f6f5fd5b1b0ca2f50dd97e043be47f6072ea37e9548142cc5e59d5940b",
+      "sha256": "bf7aa18b0a0d0ad564f7c12a96bbaeab913aef3bc2ab7748be04eb5e98328a3f",
       "fixture": true,
       "overflow": 0,
       "clipped": [
         "div.sp-board-body",
-        "div.sp-card-grid",
-        "div.",
+        "div.v3-summary-grid",
         "div.sp-card--figure",
-        "article.v3-summary-card"
+        "article.v3-summary-card",
+        "span.v3-summary-card-title"
       ],
       "bffCalls": [
         "/integrations",
@@ -1313,10 +1274,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/cases",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/cases",
       "heading": "All reconciliation cases",
       "file": "SRI-01Q.png",
-      "sha256": "5b25ffa8c28e6c0e8a077ebb16036c59ee4a826bd58c17170bdb3723aad88c23",
+      "sha256": "3763c21711e2887ac04b9fa6a96fcdfdf02768dfa06a58d05c54acb682470ae3",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1336,10 +1297,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/cases",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/cases",
       "heading": "All reconciliation cases",
       "file": "SRI-01Q-m390.png",
-      "sha256": "a7cf69a4060e39da396436f6e92149b4b5c9dd187dd2f046dddbdeaa90158c2c",
+      "sha256": "425f0b3cd5945c0dc284468ef74a0874dd87d1faee2250a09dfefc3e14597914",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1359,10 +1320,10 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/cases",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/cases",
       "heading": "All reconciliation cases",
       "file": "SRI-01Q-m320.png",
-      "sha256": "05363920df77596e73b31a394170dcc34621db6250321726e1642933003948f6",
+      "sha256": "e8f354e43f4dcc8f65a2279b923cccf90fc7402468bf2f8c885039abc4a970f7",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1382,10 +1343,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/advances",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/advances",
       "heading": "Advances & pro forma requests",
       "file": "SRI-02.png",
-      "sha256": "29706a768befe05616a902a86cc50e7ba60a18cb94e36194baf4626cfc18296b",
+      "sha256": "a3aabde796366b82ab15d8b3ceb2d40c47b9b668915f5b9d7e337928996ca68d",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1405,10 +1366,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/advances",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/advances",
       "heading": "Advances & pro forma requests",
       "file": "SRI-02-m390.png",
-      "sha256": "ff244c0e0a9b1d91359203be4d3dad59e5af4884b82d8140e74c3c163978641d",
+      "sha256": "7f21ef9a45389e5d899921aa1aaee448b269ffe2930f711220f108d09984a00d",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1428,10 +1389,10 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/advances",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/advances",
       "heading": "Advances & pro forma requests",
       "file": "SRI-02-m320.png",
-      "sha256": "6bba3ba7e4c0b575f33af03bf9ae5b6519f643308122880b2631e539db27bce8",
+      "sha256": "47a51abb4322c561ccaa382f8276f4139a0a0a864cae90237008a181626286ab",
       "fixture": true,
       "overflow": 0,
       "clipped": [
@@ -1453,10 +1414,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/advances/request/adv-001-atlas",
-      "heading": "Review deposit request",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/advances/request/adv-001-atlas",
+      "heading": "Review deposit request / record advance",
       "file": "SRI-02R.png",
-      "sha256": "1a0ec708f8f30be5e07ad281ee17decfd2d56f9a1aa2af1230eddb2e66b11ad9",
+      "sha256": "87865c7092953bd9fb621536e8887e8d30fef255ae7509f8e81fbe42bae01021",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1476,18 +1437,18 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/advances/request/adv-001-atlas",
-      "heading": "Review deposit request",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/advances/request/adv-001-atlas",
+      "heading": "Review deposit request / record advance",
       "file": "SRI-02R-m390.png",
-      "sha256": "2a2cbf4be06508b23761cbf32591386adb88c5efe827e2e99f78ec551e4d2bf4",
+      "sha256": "f7cb473c92e7b22d820286dd77b7a89a2be35088d5ebb6428914788ca10d026f",
       "fixture": true,
       "overflow": 0,
       "clipped": [
         "main.sk-canvas",
         "div.sp-board-body",
         "div.sri-panels",
-        "section.sri-panel",
-        "span.sri-synthetic"
+        "div.",
+        "section.sri-panel"
       ],
       "bffCalls": [
         "/integrations",
@@ -1505,18 +1466,18 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/advances/request/adv-001-atlas",
-      "heading": "Review deposit request",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/advances/request/adv-001-atlas",
+      "heading": "Review deposit request / record advance",
       "file": "SRI-02R-m320.png",
-      "sha256": "2a046cdc2f382717c23c808df519159f3e99781e2682f10d2b846a809972c14e",
+      "sha256": "eb68825c00b62fa02a5860f3ae295feb72a1b593f5d4d6709c0095f3cb1ff48f",
       "fixture": true,
       "overflow": 0,
       "clipped": [
         "main.sk-canvas",
         "div.sp-board-body",
         "div.sri-panels",
-        "section.sri-panel",
-        "span.sri-synthetic"
+        "div.",
+        "section.sri-panel"
       ],
       "bffCalls": [
         "/integrations",
@@ -1534,10 +1495,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/advances/adv-001-atlas",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/advances/adv-001-atlas",
       "heading": "Advance allocation case",
       "file": "SRI-03.png",
-      "sha256": "0eb13ae1eba0630cdde756d321cda95c777e0e832c94c6045f453369c6d5b024",
+      "sha256": "6f5a50f51bfca0d286648d229c67e1dbc12a29d24d01d3cce2fbac3522b972bb",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1557,10 +1518,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/advances/adv-001-atlas",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/advances/adv-001-atlas",
       "heading": "Advance allocation case",
       "file": "SRI-03-m390.png",
-      "sha256": "063097064daf0daeb83790a7ef5869aaf902e62adfccb5baa00bbc4536a46d68",
+      "sha256": "5886d2c962c35cb824b0f51949151d97f488969b3eaa3e2ffddc7e54bc1c4e77",
       "fixture": true,
       "overflow": 0,
       "clipped": [
@@ -1586,207 +1547,17 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/advances/adv-001-atlas",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/advances/adv-001-atlas",
       "heading": "Advance allocation case",
       "file": "SRI-03-m320.png",
-      "sha256": "f8b5e82d3f71f456fd48f3365b7d842fdfff7ea393f81d1228b45f9d92c27574",
+      "sha256": "71acab1bafa8b4bb236b10680c56209efbbcf6fdc12e8fb1da44d1684b5d76f3",
       "fixture": true,
       "overflow": 0,
       "clipped": [
         "main.sk-canvas",
         "div.sp-board-body",
         "div.sri-panels",
-        "section.sri-panel",
-        "span.sri-synthetic"
-      ],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "SRI-04",
-      "title": "Expected credits & refunds",
-      "route": "/dashboard/ap/reconciliation/credits",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/credits",
-      "heading": "Expected credits & refunds",
-      "file": "SRI-04.png",
-      "sha256": "23666e9515fe12fa6c2f8d700ae2e99d6bf47ffa3f59914f1b18f784c9bac1d4",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "SRI-04",
-      "title": "Expected credits & refunds",
-      "route": "/dashboard/ap/reconciliation/credits",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/credits",
-      "heading": "Expected credits & refunds",
-      "file": "SRI-04-m390.png",
-      "sha256": "0741ad19c1ab6ff3faec19f238e2ff872753dc90693ba88f6b59820e8ab895cb",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "SRI-04",
-      "title": "Expected credits & refunds",
-      "route": "/dashboard/ap/reconciliation/credits",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/credits",
-      "heading": "Expected credits & refunds",
-      "file": "SRI-04-m320.png",
-      "sha256": "b395d6575cf5f324b489857697963b1da1e49fa9900fabe85d2945bd6da80333",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "SRI-05A",
-      "title": "Record a supplier claim",
-      "route": "/dashboard/ap/reconciliation/credits/new",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/credits/new",
-      "heading": "Record a supplier claim",
-      "file": "SRI-05A.png",
-      "sha256": "ec03fdf83251da7d17ebc1561e2dbf52be1dfe4e60416925d5a07127c0311a10",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "SRI-05A",
-      "title": "Record a supplier claim",
-      "route": "/dashboard/ap/reconciliation/credits/new",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/credits/new",
-      "heading": "Record a supplier claim",
-      "file": "SRI-05A-m390.png",
-      "sha256": "8e16830e704d5490972f84f9bb9b4191d7ddec94bcd2dffe2767d4ae32c1f155",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "SRI-05A",
-      "title": "Record a supplier claim",
-      "route": "/dashboard/ap/reconciliation/credits/new",
-      "viewport": {
-        "width": 320,
-        "height": 720,
-        "dpr": 1,
-        "suffix": "-m320"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/credits/new",
-      "heading": "Record a supplier claim",
-      "file": "SRI-05A-m320.png",
-      "sha256": "03368097b623c042fa023f39d7368372a241d35da7e45ab76ff7cdf2849600e1",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "SRI-05",
-      "title": "Expected credit / refund case",
-      "route": "/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
-      "viewport": {
-        "width": 1440,
-        "height": 900,
-        "dpr": 1,
-        "suffix": ""
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
-      "heading": "Expected credit case",
-      "file": "SRI-05.png",
-      "sha256": "6bf4af99d32d6a29f063fc1f51d85b5b07d6f15952e07be4ab607bce197ec40f",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [],
-      "bffCalls": [
-        "/integrations",
-        "/workspaces"
-      ]
-    },
-    {
-      "code": "SRI-05",
-      "title": "Expected credit / refund case",
-      "route": "/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
-      "viewport": {
-        "width": 390,
-        "height": 844,
-        "dpr": 1,
-        "suffix": "-m390"
-      },
-      "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
-      "heading": "Expected credit case",
-      "file": "SRI-05-m390.png",
-      "sha256": "36187da7d35c15a6ef026781ef83b45efebded9c8c9f2fe654df42099318dbe8",
-      "fixture": true,
-      "overflow": 0,
-      "clipped": [
-        "main.sk-canvas",
-        "div.sp-board-body",
-        "span.sri-synthetic",
-        "div.sri-panels",
+        "div.",
         "section.sri-panel"
       ],
       "bffCalls": [
@@ -1795,6 +1566,201 @@
       ]
     },
     {
+      "code": "SRI-04",
+      "title": "Expected credits & refunds",
+      "route": "/dashboard/ap/reconciliation/credits",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/credits",
+      "heading": "Expected credits & refunds",
+      "file": "SRI-04.png",
+      "sha256": "a02124c7f160bc765dee02830ddb3188e5b05c29763c6d303eb9b17aed05b2fd",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "SRI-04",
+      "title": "Expected credits & refunds",
+      "route": "/dashboard/ap/reconciliation/credits",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/credits",
+      "heading": "Expected credits & refunds",
+      "file": "SRI-04-m390.png",
+      "sha256": "f5a9eb0ffcdb929be0e16bfaa48e62775d83ffbb8fd42806d230b8cb9a75e44d",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "SRI-04",
+      "title": "Expected credits & refunds",
+      "route": "/dashboard/ap/reconciliation/credits",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/credits",
+      "heading": "Expected credits & refunds",
+      "file": "SRI-04-m320.png",
+      "sha256": "063b63d35398a24b27fed054b7500102e4a8785a9d46c73336a2f2b406a7b656",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "SRI-05A",
+      "title": "Record a supplier claim",
+      "route": "/dashboard/ap/reconciliation/credits/new",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/credits/new",
+      "heading": "Record a supplier claim",
+      "file": "SRI-05A.png",
+      "sha256": "5fc87cd2ebd4e8ffc27aa471a8bc46ce919958f0962262c769b022de90409037",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "SRI-05A",
+      "title": "Record a supplier claim",
+      "route": "/dashboard/ap/reconciliation/credits/new",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/credits/new",
+      "heading": "Record a supplier claim",
+      "file": "SRI-05A-m390.png",
+      "sha256": "95f14b50ae4ea2349a58f5011df82675b391bd116ffb1a7dce7b96a4aa18e428",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "SRI-05A",
+      "title": "Record a supplier claim",
+      "route": "/dashboard/ap/reconciliation/credits/new",
+      "viewport": {
+        "width": 320,
+        "height": 720,
+        "dpr": 1,
+        "suffix": "-m320"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/credits/new",
+      "heading": "Record a supplier claim",
+      "file": "SRI-05A-m320.png",
+      "sha256": "e4807ddbd532506688108997350d7e4b6c822fe6a63577a56257b60f58afd838",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [
+        "main.sk-canvas",
+        "div.sp-board-body",
+        "div.",
+        "div."
+      ],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "SRI-05",
+      "title": "Expected credit / refund case",
+      "route": "/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "suffix": ""
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
+      "heading": "Expected credit / refund case",
+      "file": "SRI-05.png",
+      "sha256": "9f8ce15dec119055663e97337201fed33138ed743f45a589f527496baa9902fc",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
+      "code": "SRI-05",
+      "title": "Expected credit / refund case",
+      "route": "/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "suffix": "-m390"
+      },
+      "httpStatus": 200,
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
+      "heading": "Expected credit / refund case",
+      "file": "SRI-05-m390.png",
+      "sha256": "b459b10262a6fa2feb514062175e136c09edbfa515436dee685d3eef63c2cfd4",
+      "fixture": true,
+      "overflow": 0,
+      "clipped": [
+        "main.sk-canvas",
+        "div.sp-board-body",
+        "div.sri-panels",
+        "span.sri-synthetic",
+        "div."
+      ],
+      "bffCalls": [
+        "/integrations",
+        "/workspaces"
+      ]
+    },
+    {
       "code": "SRI-05",
       "title": "Expected credit / refund case",
       "route": "/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
@@ -1805,18 +1771,18 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
-      "heading": "Expected credit case",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/credits/cr-exp-02-meridian",
+      "heading": "Expected credit / refund case",
       "file": "SRI-05-m320.png",
-      "sha256": "a05e4b62baab65999f2a9a978ec98afd6063e2a81181aaa80a59bdd4f4309803",
+      "sha256": "d3333f985942970af72f03bc2e3d6088950118b08847e5d094f82dc076054714",
       "fixture": true,
       "overflow": 0,
       "clipped": [
         "main.sk-canvas",
         "div.sp-board-body",
         "div.sri-panels",
-        "section.sri-panel",
-        "span.sri-synthetic"
+        "div.",
+        "section.sri-panel"
       ],
       "bffCalls": [
         "/integrations",
@@ -1834,10 +1800,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/delivery",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/delivery",
       "heading": "Delivery versus invoicing",
       "file": "SRI-06.png",
-      "sha256": "8a457a9240beec8be828eae624b0382e02d624e2490a290498cc3539429e2a57",
+      "sha256": "0b6584dd46f9205f3d5afef82a4e08b595c818c11fb669b8014dc3ae93a3dac3",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1857,10 +1823,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/delivery",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/delivery",
       "heading": "Delivery versus invoicing",
       "file": "SRI-06-m390.png",
-      "sha256": "6b148bb383db135e3ce4427afc0822a55db00a1196f0bbd663de47b3edeebcc9",
+      "sha256": "69bbabfe3a63999f5d4a1f7ca49fdee7e16cd92ad104916ea2e36e7e45e4d1a2",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1880,10 +1846,10 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/delivery",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/delivery",
       "heading": "Delivery versus invoicing",
       "file": "SRI-06-m320.png",
-      "sha256": "a046de5ff4fdc6e081cb1c2b418b2a765bea3c45a4968b4eb71f4d7fec9ce5c0",
+      "sha256": "cf40fcd6798a6dfb81e9323dc2e0f2a46987e16dc8eff875ad4a7b6c640e7ae9",
       "fixture": true,
       "overflow": 0,
       "clipped": [
@@ -1907,10 +1873,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/delivery/grni-03-nova",
-      "heading": "Delivery / invoice discrepancy",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/delivery/grni-03-nova",
+      "heading": "Delivery / invoice discrepancy case",
       "file": "SRI-07.png",
-      "sha256": "8b046dd91c3d55ac1a203be20d915c98542ba79e89eb757b34bcf426996ad60f",
+      "sha256": "b756542999db9a6be6e057292ea30d3e15959c0ffdf53876910002372d71a75f",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -1930,18 +1896,18 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/delivery/grni-03-nova",
-      "heading": "Delivery / invoice discrepancy",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/delivery/grni-03-nova",
+      "heading": "Delivery / invoice discrepancy case",
       "file": "SRI-07-m390.png",
-      "sha256": "5d997574f196b7b0b8cb639a1928e5a422ba949b01e12d0d612b1dbc900ca20a",
+      "sha256": "b748d698e56f9db14d18caf258abcaf3263b447e8dcdd66e6075a1494af75ddf",
       "fixture": true,
       "overflow": 0,
       "clipped": [
         "main.sk-canvas",
         "div.sp-board-body",
         "div.sri-panels",
-        "section.sri-panel",
-        "span.sri-synthetic"
+        "div.",
+        "section.sri-panel"
       ],
       "bffCalls": [
         "/integrations",
@@ -1959,18 +1925,18 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/delivery/grni-03-nova",
-      "heading": "Delivery / invoice discrepancy",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/delivery/grni-03-nova",
+      "heading": "Delivery / invoice discrepancy case",
       "file": "SRI-07-m320.png",
-      "sha256": "084600310204b63d49df5f4c3ea4cb900817cd7478839c425d114c4e7b38aa4d",
+      "sha256": "f33d83ed90473afdc91c910cc74a06e32d4cc62b96fb3ec9c69de2429577d7bd",
       "fixture": true,
       "overflow": 0,
       "clipped": [
         "main.sk-canvas",
         "div.sp-board-body",
         "div.sri-panels",
-        "section.sri-panel",
-        "span.sri-synthetic"
+        "div.",
+        "section.sri-panel"
       ],
       "bffCalls": [
         "/integrations",
@@ -1988,10 +1954,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/statements",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/statements",
       "heading": "Supplier statements",
       "file": "SRI-08.png",
-      "sha256": "42e07831204e92c9b91a1f381adab9d91c621b58db4d2d6be09f318db17134ee",
+      "sha256": "c01b68ea57d800bba37adc4cbfe433a4cd45ee3bbdd001f8bbb8400d3286ab4d",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -2011,13 +1977,16 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/statements",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/statements",
       "heading": "Supplier statements",
       "file": "SRI-08-m390.png",
-      "sha256": "cd5c0e9dc8bc32cbc48f4d4a9ca41eed2f7ff260e99310bd7653acdc59979535",
+      "sha256": "487d7ea202d69a3060872df27acdf8bf54bef17241909bec37cc7675b544aa67",
       "fixture": true,
       "overflow": 0,
-      "clipped": [],
+      "clipped": [
+        "div.sp-board-body",
+        "div.v3-state"
+      ],
       "bffCalls": [
         "/integrations",
         "/workspaces"
@@ -2034,13 +2003,19 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/statements",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/statements",
       "heading": "Supplier statements",
       "file": "SRI-08-m320.png",
-      "sha256": "a02107a8c3d7dbe491384d023c3b681914091a4b1caf94dc4b85d6d1e5ef82c0",
+      "sha256": "396c45483ae6f90f7078b204bc61492ff6b7dedddcf849b78b48300247f70cb0",
       "fixture": true,
       "overflow": 0,
-      "clipped": [],
+      "clipped": [
+        "main.sk-canvas",
+        "div.sp-board-body",
+        "span.v3-summary-card-title",
+        "span.v3-summary-card-title",
+        "span.v3-summary-card-title"
+      ],
       "bffCalls": [
         "/integrations",
         "/workspaces"
@@ -2057,10 +2032,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/statements/syn-stmt-atlas",
-      "heading": "Statement comparison",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/statements/syn-stmt-atlas",
+      "heading": "Statement comparison case",
       "file": "SRI-09.png",
-      "sha256": "8a5046218701432e07a21054de551208285057705c6fef64353a4e46eb972500",
+      "sha256": "3c2f3a8288e55c4482601f9b8319075069e7f8a283f74cc4afa815492003c02d",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -2080,10 +2055,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/statements/syn-stmt-atlas",
-      "heading": "Statement comparison",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/statements/syn-stmt-atlas",
+      "heading": "Statement comparison case",
       "file": "SRI-09-m390.png",
-      "sha256": "4af42fcd224165f8fa32084a8705a069a4dde9da0409be349651d375fc1b1428",
+      "sha256": "ea8f75d7bbbfb7863bf2bc8f4ec735e1931789faf46cdf58e17d93e5af04718c",
       "fixture": true,
       "overflow": 0,
       "clipped": [
@@ -2109,18 +2084,18 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/statements/syn-stmt-atlas",
-      "heading": "Statement comparison",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/statements/syn-stmt-atlas",
+      "heading": "Statement comparison case",
       "file": "SRI-09-m320.png",
-      "sha256": "5a582951d0fa08892c7d22b05af3c32b48b5d30c1002effa19b153fb020d189e",
+      "sha256": "5477a1ec32299dcc1df1b41f0ff059356eaa057ff0cff47690a1039ebfa4b7d6",
       "fixture": true,
       "overflow": 0,
       "clipped": [
         "main.sk-canvas",
         "div.sp-board-body",
-        "span.v3-summary-card-title",
-        "span.sri-synthetic",
-        "div.sri-panels"
+        "div.",
+        "div.sri-panels",
+        "section.sri-panel"
       ],
       "bffCalls": [
         "/integrations",
@@ -2138,10 +2113,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/close",
-      "heading": "Close checklist",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/close",
+      "heading": "Month-end close checklist",
       "file": "SRI-10.png",
-      "sha256": "534d06cff72293a13f801af837c34649aa4021cde85e06202bca3935cefcc8bf",
+      "sha256": "0d1cc34a091bb2ab2c3dc5e7e93a53d54bb0afad4b45ccb7baf468715b49e456",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -2161,10 +2136,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/close",
-      "heading": "Close checklist",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/close",
+      "heading": "Month-end close checklist",
       "file": "SRI-10-m390.png",
-      "sha256": "ff39506708936e02469059333930bca21af9d3081f4526d37cccb69f4fa09ffa",
+      "sha256": "23cfa1aa9b8f6d994e2f50faaa49387256b940600a2d7b1d15fd0ca2806ccb72",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -2184,13 +2159,16 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/close",
-      "heading": "Close checklist",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/close",
+      "heading": "Month-end close checklist",
       "file": "SRI-10-m320.png",
-      "sha256": "8b55a8b01125eb67636b32673116bafb776cb4ae813ef8daa4609173a0f579ba",
+      "sha256": "f5ddf1fd8978a3921acbb562799e0c9eca4fb0a92bcadd394579be523d65e51f",
       "fixture": true,
       "overflow": 0,
-      "clipped": [],
+      "clipped": [
+        "span.v3-summary-card-title",
+        "span.v3-summary-card-title"
+      ],
       "bffCalls": [
         "/integrations",
         "/workspaces"
@@ -2207,10 +2185,10 @@
         "suffix": ""
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/import",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/import",
       "heading": "Import reconciliation evidence",
       "file": "SRI-11.png",
-      "sha256": "bc0e98d324e3bcf44a2e324843465503a4c13de3aee1e67c454da7da76af870d",
+      "sha256": "0997ed56e8e00187cf803a3efc9c47e87ac1662cbbcb41f3314d4bb4dcaa3f0f",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -2230,10 +2208,10 @@
         "suffix": "-m390"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/import",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/import",
       "heading": "Import reconciliation evidence",
       "file": "SRI-11-m390.png",
-      "sha256": "c35342af8dfa54b78e45960513e09fab1bbb78eaf283ee1f14c74ea59080cae1",
+      "sha256": "0f462cc444a50d4c6fb43f45f25f9685214251c8cb1955825645268a822ce1ee",
       "fixture": true,
       "overflow": 0,
       "clipped": [],
@@ -2253,13 +2231,18 @@
         "suffix": "-m320"
       },
       "httpStatus": 200,
-      "url": "http://127.0.0.1:3180/dashboard/ap/reconciliation/import",
+      "url": "http://127.0.0.1:3190/dashboard/ap/reconciliation/import",
       "heading": "Import reconciliation evidence",
       "file": "SRI-11-m320.png",
-      "sha256": "8a0ee74f9a7391d112c951ead54f8964c080bc41343915ce436e38ff526bbf9a",
+      "sha256": "431436f665e1915b10395b26b8ba6e94b4e8a1e61c5f62b5cc6ad7a99054219d",
       "fixture": true,
       "overflow": 0,
-      "clipped": [],
+      "clipped": [
+        "main.sk-canvas",
+        "div.sp-board-body",
+        "div.",
+        "div."
+      ],
       "bffCalls": [
         "/integrations",
         "/workspaces"
