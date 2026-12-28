@@ -1,8 +1,8 @@
 # Batch 2 — board-level comparison (31 boards)
 
-Generated: 2026-12-28T16:08:56.279Z
+Generated: 2026-12-28T16:14:18.050Z
 
-Source SHA: `002fed29a805240f0ce4df31621270e2a16c8186` · build `kVeBCw5lPzo38pmKB0r2R` · implementation tree dirty: true
+Source SHA: `1e7d9c27d91289f8bb31e13c597bedb9de63c670` · build `kVeBCw5lPzo38pmKB0r2R` · implementation tree dirty: false
 
 Reference: Premium V3 Screen Review PDF sha256 `1feb7a4984bd841845194f9c733ed7ab11a121a53c48cb2b8ee3f4f9e5046fb7` (51 pages). Panel crops from `boards-v2` (1440 px wide).
 

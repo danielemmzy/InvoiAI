@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T16:08:56.279Z",
+  "generatedAt": "2026-12-28T16:14:18.050Z",
   "authority": {
     "pdfSha256": "1feb7a4984bd841845194f9c733ed7ab11a121a53c48cb2b8ee3f4f9e5046fb7",
     "pdfPages": 51
@@ -10,8 +10,8 @@
     "meanAbsRGB": "mean absolute difference over R,G,B channels"
   },
   "provenance": {
-    "sourceSha": "002fed29a805240f0ce4df31621270e2a16c8186",
-    "implementationTreeDirty": true,
+    "sourceSha": "1e7d9c27d91289f8bb31e13c597bedb9de63c670",
+    "implementationTreeDirty": false,
     "frontendBuildId": "kVeBCw5lPzo38pmKB0r2R"
   },
   "frameCount": 93,

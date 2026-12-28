@@ -1,13 +1,13 @@
 # Batch 2 — FreePi 2 evidence register (31 boards)
 
-Source SHA: `002fed29a805240f0ce4df31621270e2a16c8186` + working tree (implementation dirty: true) · build `kVeBCw5lPzo38pmKB0r2R`
+Implementation commit: `1e7d9c27d91289f8bb31e13c597bedb9de63c670` · implementation tree clean: true · build `kVeBCw5lPzo38pmKB0r2R`
 
 Method: deterministic fixture lane (`visual-evidence/freepi2/batch2/capture.mjs`), real components, BFF mocked in the browser; desktop 1440x900, mobile 390x844, narrow 320x720, DPR 1.
 Frames: 93 (31 boards x 3 viewports). All HTTP 200, zero horizontal overflow.
 
 Correction pass (this pass): AP-04/AP-05 approved boards completed by the lead; AP-06 approved batch board implemented; AP-07/AP-08 split into distinct processing and review states; AP-10/AP-11/AP-12/AP-13/AP-14 fixtures restored (exceptions, edits, status, approvals); AP-15 partial-history shape fixed; PR-05 USD card and missing-currency review row; SRI-03 real advance arithmetic preserved. No shared kit file was changed.
 
-| Board | Title | Route | Desktop h1 | 390 | 320 | overflow | dependency |
+| Board | Title | Route | Desktop h1 | 390 h1 | 320 h1 | overflow | dependency |
 |---|---|---|---|---|---|---|---|
 | AP-04 | Documents · intake history | `/dashboard/history` | Documents · intake history | Documents · intake history | Documents · intake history | 0 | mounted |
 | AP-05 | Upload and capture | `/dashboard/upload` | Upload and capture | Upload and capture | Upload and capture | 0 | mounted |
@@ -50,7 +50,7 @@ Correction pass (this pass): AP-04/AP-05 approved boards completed by the lead; 
 - `AP-05-m390.png` `bc564731b13164b7852bb043dc2118bc5a3834122f75125e132613d8415e95d0`
 - `AP-05-m320.png` `12247dee1d967f27da0f7afa3c0576e2d6e27cdd83c57351814d9a1ea1fd15a3`
 - `AP-05M.png` `e9804f5b74b62d2f82e8106af7a89bde0ce7b719a8fe306a0b75a594cb679fce`
-- `AP-05M-m390.png` `4f8e07b028734038a545a0f55f57a41f9f0295ce90ce53fb87da876cdbcf2ca6`
+- `AP-05M-m390.png` `7acd227eb49d60527d3cdfcf02c2287618838131255b5f501396fd37c8b5ae4d`
 - `AP-05M-m320.png` `c3cdd36df9f403f663d0c9585bc667bd5e8b5f0945718cbbd4423c5973686f68`
 - `AP-06.png` `12c29228298004a74ea34c59210a515e8c9c262619631728e25b84d67453e4c0`
 - `AP-06-m390.png` `0d378c4571c0c11e1e7a058b65abafa1029c80afdfa9ed196b4ebee6c69d3479`
@@ -67,20 +67,20 @@ Correction pass (this pass): AP-04/AP-05 approved boards completed by the lead; 
 - `AP-09.png` `93e566bb2e328659e6ec8ef5344caeeaac5cdcd50cde339c79b27420ad41c9e5`
 - `AP-09-m390.png` `4a54b11fa7b74ff55976d9aae3653e7258c31af849749b42564b9e571b576547`
 - `AP-09-m320.png` `7d943b34cee2c859bb3a3ff3bfa1a6a7a262eff8190ff227bd913f63c9b3f239`
-- `AP-10.png` `080b019bb7a46b8b81f77f8e3f08f515463bc82d5e1d41e209c005398b09f1de`
-- `AP-10-m390.png` `7ebb2c36969229f1d7fece641aec6b7e9e61c23bd678e2ce3af5c111863d4dcf`
+- `AP-10.png` `b02abe5f6dc92823fffe7bbc0b43de096a88b930e50db6e1297e5590895387d4`
+- `AP-10-m390.png` `4763adb7c5b4b7ff5cd43092532252ddbd0f8925c043677b5822fc54afe45e14`
 - `AP-10-m320.png` `83ac0b3abbfb73d6c423878c939301d66f08bb207f593ef8b7b452edaf299cd2`
 - `AP-11.png` `66457229e4d21b1b0702c0eb5d4f03430f96ad7c09541e8aa7dfa7777ce12b83`
-- `AP-11-m390.png` `07329b15954baefac28392f8ec83a65b646b196e0041b34a9c5b0fc08529eaf5`
-- `AP-11-m320.png` `cdf9e2afd5646f9d4bf8ce505ef4ac94c6be58fb28e2e724cf86ab452cce9ce5`
+- `AP-11-m390.png` `b1d2eaccf26fd5a0abbc55aa3d57adff5bc9576059500188180bcff2d711a76c`
+- `AP-11-m320.png` `01b534892fe419c8a65d1eead51ed8bf2697b5b98f4d6af79b60544ce73af25c`
 - `AP-12.png` `959b8a68d6c7677ca28945d83b46ac9e522fb87f5320dc539f84bdff7f634544`
-- `AP-12-m390.png` `00a7777bfbe58c090f49dd0d4c5fb2f1203eb16bcf9b9d54d5b7fa61924b8830`
+- `AP-12-m390.png` `8a6894c2f842a3d5fb13123e150f395f3bea298b0e69f6b5fa98b746ca24f626`
 - `AP-12-m320.png` `6d6ef47a32a1c3cf09c42e67918d0a3507fe75aa3d8dafe8e34adebea3d1f7d2`
 - `AP-13.png` `badb7e7b5e3c5f970482ff8c460f7d59172f0ef060d410021637195cd4febf60`
 - `AP-13-m390.png` `a5428e151af8786b1335b5436690b7851ed147e486daecaa52600feb4ebad545`
 - `AP-13-m320.png` `f34486599aea72c52e09c5ee2986e38de325293596185147eeab019c450a682a`
 - `AP-14.png` `e50b7efb1439b228d63d420efb0bfa3710ce31a075c2cf6057ad09269c7f6b2c`
-- `AP-14-m390.png` `58e6ed7f41188d9e2cbd7f9a772bcbc7e1269c12fe995e55b98fe3225a878910`
+- `AP-14-m390.png` `e4723fca4fb57558673e7d5a62d7cfdca5404b17aa5f743808cc133277df70be`
 - `AP-14-m320.png` `3a96c5d8aefae458462f1a2f4ef0d727dd11a51fbae7b07b3730859a6dd939fc`
 - `AP-15.png` `998d3b530b09514037700c49c5b7d05f3c763d4d1bf29d1c5ec7fdff21e16550`
 - `AP-15-m390.png` `e951761f9f825b9641de1d94f7aa6a5ca49de2717a2034b379019cfd70114a12`
@@ -89,10 +89,10 @@ Correction pass (this pass): AP-04/AP-05 approved boards completed by the lead; 
 - `PR-05-m390.png` `09f3bdd4dfbf6df000637c7fd367b27c8e09438ead8519a19bbbfbd0a8ea5701`
 - `PR-05-m320.png` `ddba47c7e8f87e77f17bc4fad4ebe8752b84ccad34378d66206dbde98ef15c5d`
 - `PR-05A.png` `55dada8a87bfbe7344049366e3ca0e27a528264d355adb1197a830c881d7655e`
-- `PR-05A-m390.png` `82c261ab42b4b6c556e4690ea4840d24f44b96fc77be1738cbddae7159f26951`
+- `PR-05A-m390.png` `2d4b4aacc5b99386513765a4e1ccde1b4c76cb9e2af77d3ad8872d2f07d2cf3a`
 - `PR-05A-m320.png` `19ff1e308da7fce87ee586c9cd33cabd0e31361dae6f6572b1d2b6ef9e64ea24`
 - `PR-05B.png` `b787068c02d444bf55fe353ca4758bb90b723e349428e989bae6f2f77e64a619`
-- `PR-05B-m390.png` `c811bcb6ff803ca03bbf2c1edf23c7573dd7f5db0dbe5d4d791ec5e44993303e`
+- `PR-05B-m390.png` `9d2d69b7b16389e4ecb3963618bb749948612f5427e764c961b960cb3f54719f`
 - `PR-05B-m320.png` `b9b2fbaaeffdbb87f91e243363b0807d4c13ae19cc522e1e91f87b197637026d`
 - `SRI-01.png` `c18b16db92b61e3da7e78ed4f3140df4fa68ddf00c18ad1649e35bda0f6e0bb1`
 - `SRI-01-m390.png` `555f7ba792d3775e27d5e249bce53604f55ff0f214da3dc464cbe4b279f21d7b`
@@ -105,7 +105,7 @@ Correction pass (this pass): AP-04/AP-05 approved boards completed by the lead; 
 - `SRI-02-m320.png` `47a51abb4322c561ccaa382f8276f4139a0a0a864cae90237008a181626286ab`
 - `SRI-02R.png` `87865c7092953bd9fb621536e8887e8d30fef255ae7509f8e81fbe42bae01021`
 - `SRI-02R-m390.png` `f7cb473c92e7b22d820286dd77b7a89a2be35088d5ebb6428914788ca10d026f`
-- `SRI-02R-m320.png` `eb68825c00b62fa02a5860f3ae295feb72a1b593f5d4d6709c0095f3cb1ff48f`
+- `SRI-02R-m320.png` `aeb85513b56b04e80186fc3c8d0f8363780be980a6d213609957b1c57e209353`
 - `SRI-03.png` `6f5a50f51bfca0d286648d229c67e1dbc12a29d24d01d3cce2fbac3522b972bb`
 - `SRI-03-m390.png` `5886d2c962c35cb824b0f51949151d97f488969b3eaa3e2ffddc7e54bc1c4e77`
 - `SRI-03-m320.png` `71acab1bafa8b4bb236b10680c56209efbbcf6fdc12e8fb1da44d1684b5d76f3`
@@ -139,7 +139,7 @@ Correction pass (this pass): AP-04/AP-05 approved boards completed by the lead; 
 
 ## Board-level comparison
 
-See `visual-evidence/freepi2/batch2/BOARD_COMPARISON.md` and `.json`. The reference is the approved Premium V3 Screen Review PDF (sha256 `1feb7a4984bd841845194f9c733ed7ab11a121a53c48cb2b8ee3f4f9e5046fb7`); cropped panels live in the git-ignored `refs/` folder and in the private handoff package.
+See `visual-evidence/freepi2/batch2/BOARD_COMPARISON.md` and `.json`. Mean exact-pixel score: 67.2% across the 31 desktop boards.
 
 Known differences: SRI-01 dark hero (needs a shared `BoardKit`/`v3` dark hero variant); dependency notices on unmounted contracts; read-driven values differ from the illustrative reference figures where the mounted contract cannot supply them; AP-06 is now on `/dashboard/upload/batch?ids=...&name=B-001` (legacy telemetry console remains at `?view=telemetry`; diagnostics route unchanged).
 
@@ -147,7 +147,7 @@ Known differences: SRI-01 dark hero (needs a shared `BoardKit`/`v3` dark hero va
 
 - `npm test` — 647/647 pass.
 - `npx tsc --noEmit` — clean.
-- `npx eslint` on changed files — 0 errors (3 pre-existing warnings in ap-processing page).
+- `npx eslint` on changed files — 0 errors (3 pre-existing warnings in the AP processing page).
 - `npm run build` — exit 0, BUILD_ID `kVeBCw5lPzo38pmKB0r2R`.
 - Previously reported focused cohorts re-run against the production build: `reconciliation-inbox` 3/3, `shell-resilience` 3/3, `supplier-credits-mobile` 9/9, `procurement-mobile-composition` 47/47, `mobile-shell` 12/12, `sri-boards` 6/6 — all pass after the SRI-03 arithmetic correction.
 - Known unaligned legacy e2e cohorts (pre-existing after the approved AP board replacements, not caused by this pass): `hermes-capture.spec.ts` (10), `ap-action-permissions.spec.ts` (4), `approvals-authority.spec.ts` (3). They target the replaced queue/workbench surfaces and need selector/scenario alignment by FreePi 1 / the next pass.
