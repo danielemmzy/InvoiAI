@@ -259,7 +259,6 @@ export function classifyRecommendationFailure(error: unknown): { kind: Recommend
   const data = shape?.response?.data as { detail?: unknown } | undefined;
   const detail = (data?.detail ?? null) as { code?: string; retryable?: boolean } | string | null;
   const code = typeof detail === "string" ? detail : (detail?.code ?? null);
-  const retryable = typeof detail === "object" && detail ? detail.retryable === true : false;
 
   if (code === "MFA_STEP_UP_REQUIRED" || status === 403 && code === "MFA_STEP_UP_REQUIRED") {
     return { kind: "mfa_required", retryable: false, message: "A fresh authenticator code is required before this action." };

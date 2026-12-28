@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 
-import { Button, DataTable, LoadingState, Pagination, SearchField, SelectField, StatusBadge, UnavailableDataState, type Column } from "@/components/v3";
+import { DataTable, LoadingState, Pagination, SearchField, SelectField, StatusBadge, UnavailableDataState, type Column } from "@/components/v3";
 import { BoardActionBar, BoardCardGrid, BoardPage, BoardLinkAction, BoardPrimaryAction, BoardSecondaryAction, BoardSummaryCard } from "@/components/supplier-procurement/BoardKit";
 import {
   useReconciliationCasesQuery,
@@ -17,7 +17,7 @@ import { SRI_DEPENDENCY_REGISTER, boardsWaitingOn } from "@/lib/sriDependency";
 import { advancePosition } from "@/lib/sriAdvanceAllocation";
 import { exposureMeasures } from "@/lib/sriDeliveryVariance";
 import { SYNTHETIC_ADVANCE } from "@/lib/sriFixtures";
-import { SriDependencyNotice, SriDependencyRegister, SriFacts, SriNote, SriPanel, SriSynthetic } from "./SriBoards";
+import { SriDependencyNotice, SriDependencyRegister, SriFacts, SriNote, SriPanel } from "./SriBoards";
 import "./sri-boards.css";
 
 /**

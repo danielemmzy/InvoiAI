@@ -24,7 +24,7 @@ import type {
 } from "@/api/reconciliation";
 import PageHeading from "@/components/stitch/PageHeading";
 import { money as formatMoney } from "@/lib/money";
-import styles from "./ReconciliationPage.module.css";
+import styles from "../ReconciliationPage.module.css";
 
 const LANE_LABEL: Record<ReconciliationLaneName, string> = {
   stripe_billing: "Stripe billing",
