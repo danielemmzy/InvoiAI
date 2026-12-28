@@ -47,6 +47,7 @@ export const SYNTHETIC_ADVANCE: SyntheticAdvanceCase = {
   invoices: [
     { invoice_id: "INV-1001", amount: "12000.00", accepted_quantity: "30", ordered_quantity: "50" },
     { invoice_id: "INV-1002", amount: "6000.00", accepted_quantity: "20", ordered_quantity: "50" },
+    { invoice_id: "INV-1003", amount: "6000.00", accepted_quantity: "10", ordered_quantity: "50" },
   ],
 };
 

@@ -162,7 +162,9 @@ export function SriAdvanceCaseBoard({ caseId }: { caseId: string }) {
     state: "recorded_not_confirmed_available",
     applications,
   });
-  const invoice = SYNTHETIC_ADVANCE.invoices[1];
+  // The proposal is for the next final invoice that has no application yet — the
+  // two earlier invoices already consumed GBP 5,500 of the GBP 6,000 advance.
+  const invoice = SYNTHETIC_ADVANCE.invoices.find((entry) => !invoiceHasApplication(position, entry.invoice_id, applications)) ?? SYNTHETIC_ADVANCE.invoices[SYNTHETIC_ADVANCE.invoices.length - 1];
   const proposal = useMemo(
     () =>
       proposeAllocation(

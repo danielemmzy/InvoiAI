@@ -72,7 +72,7 @@ test("an unreadable reconciliation answer is a failure state, never an empty inb
     body: JSON.stringify([]),
   }));
 
-  await page.goto("/dashboard/ap/reconciliation");
+  await page.goto("/dashboard/ap/reconciliation/inbox");
 
   const failure = page.getByRole("alert").filter({ hasText: "The inbox answer could not be read" });
   await expect(failure).toBeVisible();

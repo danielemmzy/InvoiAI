@@ -89,3 +89,46 @@ ADM-01 (staff sign in and MFA) is a staff-console board and is not part of the c
 | AUTH-08 | Two-step verification | 5 | lower | /mfa | challenge | implemented + evidenced |
 | AUTH-09 | Recover access | 6 | top | /mfa | recovery entry | implemented + evidenced |
 | AUTH-10 | Session expired / access restricted | 6 | lower | /access-restricted | default | implemented + evidenced |
+
+## Batch 2 — FreePi 2 (31 boards, 28 Dec 2026)
+
+Owner: FreePi 2, worktree `/home/developer/invoiai-v3-freepi2`, branch
+`feat/v3-frontend-workflows`, adopted Batch 1 baseline `26662a5`.
+
+| Board | Title | Route | Dependency state |
+| --- | --- | --- | --- |
+| AP-04 | Documents · intake history | /dashboard/history | mounted |
+| AP-05 | Upload and capture | /dashboard/upload | mounted |
+| AP-05M | Mobile capture review | /dashboard/upload/capture | mounted |
+| AP-06 | Batch ingestion and diagnostics | /dashboard/upload/batch/diagnostics | mounted |
+| AP-07 | Processing / OCR wait | /dashboard/document/[id] | mounted |
+| AP-08C | Confirm document classification | /dashboard/document/[id]/classify | **classification contract not mounted** — dependency-ready |
+| AP-08 | Document workbench · review | /dashboard/document/[id] | mounted |
+| AP-09 | Manual keying / correction | /dashboard/document/[id]/manual | mounted |
+| AP-10 | Match invoice to PO / receipt | /dashboard/document/[id]/ap-processing?step=matching | mounted |
+| AP-11 | GL coding and allocation | /dashboard/document/[id]/ap-processing?step=coding | mounted |
+| AP-12 | Exception resolution | /dashboard/ap/exceptions | mounted |
+| AP-13 | Review and submit to approval | /dashboard/document/[id]/ap-processing?step=approval | mounted |
+| AP-14 | Approval decision | /dashboard/approvals | mounted |
+| AP-15 | Approval history | /dashboard/document/[id]/approval-history | mounted |
+| PR-05 | Supplier credits register | /dashboard/vendors/[vendorId]/credits | mounted |
+| PR-05A | Record confirmed supplier credit | /dashboard/vendors/[vendorId]/credits/new | mounted |
+| PR-05B | Apply credit / history | /dashboard/vendors/[vendorId]/credits/[creditId] | mounted |
+| SRI-01 | Supplier reconciliation overview | /dashboard/ap/reconciliation | mounted (read contract v1) |
+| SRI-01Q | All reconciliation cases | /dashboard/ap/reconciliation/cases | mounted |
+| SRI-02 | Advances & pro forma requests | /dashboard/ap/reconciliation/advances | mounted |
+| SRI-02R | Review deposit request / record advance | /dashboard/ap/reconciliation/advances/request/[id] | **tracking contract frozen, not mounted** |
+| SRI-03 | Advance allocation case | /dashboard/ap/reconciliation/advances/[id] | **allocation contract not mounted** — exact arithmetic + synthetic label |
+| SRI-04 | Expected credits & refunds | /dashboard/ap/reconciliation/credits | read mounted; expected-credit lifecycle **not mounted** |
+| SRI-05A | Record a supplier claim | /dashboard/ap/reconciliation/credits/new | **claims contract not mounted** |
+| SRI-05 | Expected credit / refund case | /dashboard/ap/reconciliation/credits/[id] | **claim lifecycle not mounted** |
+| SRI-06 | Delivery versus invoicing | /dashboard/ap/reconciliation/delivery | mounted |
+| SRI-07 | Delivery / invoice discrepancy case | /dashboard/ap/reconciliation/delivery/[id] | read mounted; evidence-link **not mounted** |
+| SRI-08 | Supplier statements | /dashboard/ap/reconciliation/statements | read returns `unavailable`; import **not mounted** |
+| SRI-09 | Statement comparison case | /dashboard/ap/reconciliation/statements/[id] | **comparison contract not mounted** |
+| SRI-10 | Month-end close checklist | /dashboard/ap/reconciliation/close | read mounted; close-evidence **not mounted** |
+| SRI-11 | Import reconciliation evidence | /dashboard/ap/reconciliation/import | **no frozen contract exists** |
+
+Evidence: `visual-evidence/freepi2/batch2/BATCH2_EVIDENCE.md` (93 frames, 3 viewports,
+source SHA and build identity) and `docs/engineering/v3/V3_BATCH2_FREEPI2_HANDOFF.md`.
+The legacy FI-08 lane inbox is preserved at `/dashboard/ap/reconciliation/inbox`.
