@@ -130,8 +130,8 @@ export function ApInsightsBoard() {
       </div>
 
       <div className="v3-board-filter-notes">
-        <span className="v3-board-field-note" data-anchor="insights-vendor-currency">
-          Supplier currency: {vendorCurrencyLabel}
+        <span className="v3-board-field-note">
+          Supplier currency: <span data-anchor="insights-vendor-currency">{vendorCurrencyLabel}</span>
         </span>
         <span className="v3-board-field-note">Currency: {reportedCurrency ?? CURRENCY_NOT_REPORTED}</span>
       </div>

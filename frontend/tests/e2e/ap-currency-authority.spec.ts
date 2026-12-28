@@ -266,9 +266,12 @@ test.describe("AP reports currency labels follow the returned amounts", () => {
     await page.goto("/dashboard/ap/aging");
     await expect(page.locator('[data-anchor="aging-reporting-currency"]')).toContainText("Reporting currency EUR");
     await expect(page.getByText(/Reporting currency\s+USD/i)).toHaveCount(0);
-    // The figures and the label agree: 100 + 20 + 5 EUR.
-    await expect(page.getByText("€125.00").filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByText(/US\$125\.00/)).toHaveCount(0);
+    // The approved REP-02 board states one figure per ageing bucket in the
+    // ageing payload's own currency (100 / 20 / 5 EUR), never the summary's.
+    await expect(page.getByText(/€100\.00/).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText(/€20\.00/).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText(/€5\.00/).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText(/US\$100\.00/)).toHaveCount(0);
   });
 
   test("aging never borrows the summary currency when the aging answer reports none", async ({ page }) => {
@@ -279,7 +282,7 @@ test.describe("AP reports currency labels follow the returned amounts", () => {
     await page.goto("/dashboard/ap/aging");
     await expect(page.locator('[data-anchor="aging-reporting-currency"]')).toContainText("Reporting currency currency not reported");
     await expect(page.getByText(/Reporting currency\s+USD/i)).toHaveCount(0);
-    await expect(page.getByText(/125\.00 \(currency not reported\)/).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText(/100\.00 \(currency not reported\)/).filter({ visible: true }).first()).toBeVisible();
   });
 
   test("the insights vendor list is labelled with the vendors' returned currency, not the summary's", async ({ page }) => {
