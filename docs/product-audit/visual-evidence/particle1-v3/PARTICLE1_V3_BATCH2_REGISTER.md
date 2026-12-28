@@ -7,6 +7,62 @@ Frozen V3 ancestor (preserved): `95b308338cd16d3fb75e4079a9d5204fc20ebc5e`
 Mandatory authority: functional masterplan `3ee63f47…da8c`, premium visual review
 `1feb7a49…6fb7` (both byte-verified in this session).
 
+## Batch 2 board rebuild — closed
+
+Implementation SHA: **`cdbc133f6e4ca3be57dba8fc3b539c525323b270`** (`feat/v3-frontend-particle1`)
+Production build: **`6ZL0c7wbX1IE3s4mOQ6B2`** (served on `127.0.0.1:3178` for capture)
+
+ONB-01…ONB-07 and ONB-JOIN are rebuilt on the approved boards: the drawer is the
+shared `AuthBoardLayout` (`surface="onb"`, no fork), the brand panel is untouched,
+the wizard's own pieces (STEP n OF 7 rail, two-column field grid, summary rows,
+action stack) live in `src/app/onboarding/onb-board.css` on canonical tokens.
+`join.module.css` is retired — `/join` uses the same approved board surface.
+
+### Contracts preserved (unchanged by the visual rebuild)
+
+| Guarantee | Where | Verified by |
+| --- | --- | --- |
+| invitation token in `sessionStorage` only, stripped from the address bar, never in a request path | `src/app/join/page.tsx` | `particle1-invitation.spec.ts` (14) |
+| completion attempt written before dispatch, principal-bound, cleared only on an authoritative answer | `src/lib/onboardingCompletionAttempt.ts` | `onboardingCompletionAttempt.test.ts` (22), `particle1-completion-recovery.spec.ts` (14) |
+| invitation acceptance fence + exact-attempt identity, no membership-list inference | `src/lib/invitationAcceptance.ts` | `invitationAcceptance.test.ts` (13) |
+| board-only questions are disabled and never collected, never a permission | `onboarding/page.tsx` `BOARD_ONLY` | `particle1-onboarding.spec.ts` |
+| tenant isolation and idempotency (double-submit posts once) | unchanged | `particle1-onboarding.spec.ts` |
+
+### Board evidence (24 frames, text-only comparison)
+
+Private gallery for independent human inspection (no image opened in chat):
+`/home/developer/invoiai-v3-handoff/evidence/onboarding/batch2-v3/`
+
+* `index.html` — 24 captured frames + 16 approved reference panels + 16 side-by-side and
+  16 amplified-difference comparisons, bound to build `6ZL0c7wbX1IE3s4mOQ6B2`.
+* `manifest.json` — every frame's route, pathname, h1, step, viewport, DPR, sha256,
+  overflow/clipped/settled/duplicate flags. **24/24 accepted, 0 rejections, 24 unique sha256.**
+* `measurements.json` — 32 rows (desktop 1440 / tablet 768 / mobile 390 / mobile-320):
+  route ok, heading ok, step ok, overflow false, clipped 0, no rejection.
+* `scores.json` — aspect-preserving panel comparison (no model image input):
+  mean abs RGB 6.6, mean normalized similarity **97.4 %** across 16 panels.
+
+Tooling: `capture-onb-boards-v3.mjs`, `measure-onb-boards-v3.mjs`,
+`compare-onb-boards-v3.mjs`, `crop-onb-panels.mjs` (argument defaults fixed — it
+threw `ERR_INVALID_ARG_TYPE` when run with no args), `build-onb-gallery.mjs`.
+
+Recorded, not changed (shared `auth-board.css`, FreePi 1 owned): the approved mobile
+input height is 43 px and the approved secondary action is 38 px; both are the
+approved board geometry and are recorded per row in `measurements.json` (`controls44`).
+
+### Gates at `cdbc133`
+
+| Gate | Result |
+| --- | --- |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint .` | 0 errors / 67 warnings (0 warnings in touched files) |
+| `npm test` | **598 / 598** |
+| `npx next build` | exit 0, BUILD_ID `6ZL0c7wbX1IE3s4mOQ6B2` |
+| Focused Playwright: particle1-onboarding, particle1-invitation, particle1-completion-recovery, particle1-auth, b4-auth-recovery | **74 / 74 passed** |
+| Capture 24 frames | 24/24 accepted, 0 rejections |
+| DOM measure 32 rows | 32/32 ok, 0 rejected |
+| Header/package check in `measure-onb-boards-v3.mjs` | 0 overflow, 0 clipped |
+
 ## 0. Authority and scope
 
 * Kevin's release-critical finding (company-creation recovery) — closed.

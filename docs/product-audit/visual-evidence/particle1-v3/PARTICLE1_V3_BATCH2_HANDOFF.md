@@ -1,5 +1,26 @@
 # FreePi 3 / Particle 1 — Batch V3-2 published candidate
 
+## Batch 2 board rebuild — closed (FreePi 1 handoff)
+
+* Implementation SHA **`cdbc133f6e4ca3be57dba8fc3b539c525323b270`**, production build
+  **`6ZL0c7wbX1IE3s4mOQ6B2`** (`feat/v3-frontend-particle1`).
+* ONB-01…07 + ONB-JOIN rebuilt on the approved boards, on the shared
+  `AuthBoardLayout` (`surface="onb"`). `join.module.css` retired; the brand panel and
+  `AuthBoardLayout`'s existing geometry are untouched.
+* Private gallery (24 frames, 16 reference panels, 16 side-by-side, 16 difference,
+  `manifest.json`, `scores.json`, `measurements.json`, `index.html`):
+  `/home/developer/invoiai-v3-handoff/evidence/onboarding/batch2-v3/`
+* 24/24 accepted · 0 rejections · 24 unique sha256 · 32/32 measured rows ok ·
+  mean panel similarity 97.4 % (mean abs RGB 6.6).
+* Gates: tsc 0 · eslint 0 errors (67 warnings, 0 in touched files) · `npm test` **598/598** ·
+  next build exit 0 (`6ZL0c7wbX1IE3s4mOQ6B2`) · focused Playwright **74/74**
+  (onboarding, invitation, completion recovery, auth, auth recovery).
+* Tooling fix: `crop-onb-panels.mjs` threw `ERR_INVALID_ARG_TYPE` with no arguments —
+  it now defaults to the local reference pages and validates its inputs.
+* Recorded for FreePi 1 (shared `auth-board.css`): approved mobile input height 43 px and
+  secondary action 38 px remain as drawn; both are listed per row in `measurements.json`.
+* No shared file, security rule, tenant isolation or idempotency guarantee changed.
+
 Date: 2026-12-24
 Agent: FreePi 3 (Particle 1)
 Worktree: `/home/developer/invoiai-v3-freepi3`

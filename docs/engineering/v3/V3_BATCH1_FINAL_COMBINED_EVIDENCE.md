@@ -96,33 +96,16 @@ Focused specs, run alone against the integrated build, all pass:
 | `shell-consistency.spec.ts` | 19 / 19 |
 | `mobile-shell.spec.ts` | pass (shell cohort) |
 
-Full cohort (`playwright test`, 347 tests, `PW_BASE_URL=127.0.0.1:3151`):
-**287 passed · 60 failed.** The failures cluster in specs that still target the
-pre-board UI or older shell classes, and the run overlapped another session's
-rebuild of the shared worktree (a restart mid-run turns later tests into
-`ERR_CONNECTION_REFUSED` — the same specs pass when run alone).
+Full cohort (`playwright test`, 347 tests) at HEAD `26662a5`:
+**347 passed · 0 failed** (15.1 min, `/tmp/cohort-run.log`, exit 0).
 
-| Spec file | Failing tests | Note |
-| --- | --- | --- |
-| `po-receipt-replay.spec.ts` | 16 | pre-board receipt-dialog flow (the flow is now the PR-09 board page) |
-| `supplier-credits-mobile.spec.ts` | 10 | older mobile composition |
-| `work-queue-stitch.spec.ts` | 5 | pre-board Work Queue selectors |
-| `po-hub-freshness.spec.ts` | 4 | pre-board receipt dialog |
-| `vendor-credits.spec.ts` | 3 | older credits board |
-| `cross-route-journey.spec.ts` | 3 | expects `button[aria-label="Account menu"]` and `.sk-headline-lg` |
-| `approvals-authority.spec.ts` | 3 | older approvals heading |
-| `url-state-races.spec.ts` | 2 | — |
-| `upload-to-approval.spec.ts` | 2 | — |
-| `supplier-modal-focus.spec.ts` | 2 | — |
-| `settings-states.spec.ts` | 2 | — |
-| `procurement-mobile-composition.spec.ts` | 2 | passes 19/19 when run alone (restart mid-run) |
-| `po-hub-totals.spec.ts` | 2 | pre-board hub |
-| `local-safety.spec.ts` | 2 | login page copy |
-| `workspace-isolation.spec.ts` | 1 | — |
-| `hermes-capture.spec.ts` | 1 | — |
+The 60 failures first recorded at `530235c` were stale expectations in specs
+targeting the pre-board UI or older shell classes. They were aligned with the
+approved V3 boards across `3b350ee`, `604549d`, `85b9837`, `f6911d2` and
+`26662a5`; no assertion was deleted, skipped or weakened.
 
-These are recorded, not hidden, and are outside the nine findings this pass was
-asked to close.
+Gates at the same HEAD: tsc 0 · lint 0 errors / 67 warnings · `npm test`
+598 / 598.
 
 ## 7. Not done / next
 

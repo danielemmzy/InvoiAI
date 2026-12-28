@@ -21,6 +21,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2 } from "lucide-react";
 import { authApi } from "@/api/auth";
 import { onboardingApi, workspacesApi, type OnboardingData } from "@/api/workspaces";
+import { Button, SelectField, TextField, V3Icon } from "@/components/v3";
 import { countUniqueInviteSeats } from "@/lib/invitePreview";
 import { peekInvitationToken } from "@/lib/invitationAcceptance";
 import {
@@ -33,8 +34,10 @@ import {
 import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { useAppStore } from "@/store/useAppStore";
 import type { CompanySize } from "@/types/workspace";
-import { AuthBanner, AuthSplitLayout } from "@/components/auth/AuthStitchLayout";
+import { AuthBanner } from "@/components/auth/AuthStitchLayout";
+import { AuthBoardLayout } from "@/components/auth/AuthBoardLayout";
 import styles from "./workspace.module.css";
+import "./onb-board.css";
 
 const TOTAL_STEPS = 6;
 const COUNTRIES: [string, string][] = [
@@ -82,36 +85,56 @@ const TITLES = [
   "Review and create company",
 ];
 
-/** A real radio group styled as the approved choice chips. */
-function ChoiceGroup({
-  legend,
-  name,
-  value,
-  options,
-  onChange,
-}: {
-  legend: string;
-  name: string;
-  value: string;
-  options: [string, string][];
-  onChange: (value: string) => void;
-}) {
+/* The approved boards number seven stages (ONB-01 is step 1, so the six
+   persisted ONB-02…ONB-07 steps are steps 2…7) and the functional
+   specification addresses each one by slug. A slug that is not in this map
+   is not a stage. */
+const SHOWN_TOTAL = 7;
+const STEP_SLUGS: Record<string, number | "role" | "join"> = {
+  role: "role", join: "join",
+  company: 1, business: 2, software: 3, team: 4, security: 5, review: 6,
+};
+
+/* Board-drawn questions the contract cannot persist. Each one is rendered in
+   its approved position, disabled, and never becomes an answer or a
+   permission: `OnboardingComplete` carries exactly ten fields. */
+const BOARD_ONLY = {
+  tradingName: ["Set after your company exists"],
+  revenue: ["Under £100k", "£100k–£1m", "£1m–£10m", "£10m+", "Prefer not to say"],
+  purchaseOrders: ["Always", "Sometimes", "Never", "Not sure"],
+  provider: ["Choose after authorization"],
+  role: ["AP clerk", "Approver", "Auditor", "Admin"],
+};
+
+/* The approved boards keep every stage heading on one line: the long titles
+   ("Connect accounting software") shrink to the column while the short ones
+   keep the full heading size. Fit on the measured column width, no guesswork. */
+function fitTitle(text: string) {
+  const len = Math.max(1, text.length);
+  return {
+    "--onb-title-desktop": `${Math.min(46, 1163 / len).toFixed(1)}px`,
+    "--onb-title-mobile": `${Math.min(33, 650 / len).toFixed(1)}px`,
+    "--onb-title-narrow": `${Math.min(28, 500 / len).toFixed(1)}px`,
+  } as React.CSSProperties;
+}
+
+/** STEP n OF 7 — the approved rail, filled to the stage that is open. */
+function StepMeter({ step }: { step: number }) {
+  const percent = Math.round((step / SHOWN_TOTAL) * 100);
   return (
-    <fieldset className={styles.choices}>
-      <legend>{legend}</legend>
-      {options.map(([option, label]) => (
-        <label key={option} className={styles.choice}>
-          <input
-            type="radio"
-            name={name}
-            value={option}
-            checked={value === option}
-            onChange={() => onChange(option)}
-          />
-          {label}
-        </label>
-      ))}
-    </fieldset>
+    <>
+      <p className="onb-step">STEP {step} OF {SHOWN_TOTAL}</p>
+      <div className="onb-rail">
+        <i
+          style={{ width: `${percent}%` }}
+          role="progressbar"
+          aria-label="Onboarding progress"
+          aria-valuemin={0}
+          aria-valuemax={SHOWN_TOTAL}
+          aria-valuenow={step}
+        />
+      </div>
+    </>
   );
 }
 
@@ -134,9 +157,18 @@ export default function WorkspacePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [inviteText, setInviteText] = useState("");
-  const [mfaRead, setMfaRead] = useState<"idle" | "loading" | "ok" | "failed">("idle");
-  const [authenticator, setAuthenticator] = useState<"enrolled" | "none" | "unknown">("unknown");
+  /* The authenticator answer is keyed to the request that asked for it, so
+     "still reading" is derived instead of written: a result for an earlier
+     step or attempt can never be shown as the current one. */
+  const [mfaAnswer, setMfaAnswer] = useState<
+    { key: string; read: "ok" | "failed"; enrolled: "enrolled" | "none" | "unknown" } | null
+  >(null);
   const [mfaAttempt, setMfaAttempt] = useState(0);
+  const mfaRequestKey = `${step}:${mfaAttempt}`;
+  const mfaRead: "loading" | "ok" | "failed" =
+    mfaAnswer && mfaAnswer.key === mfaRequestKey ? mfaAnswer.read : "loading";
+  const authenticator: "enrolled" | "none" | "unknown" =
+    mfaAnswer && mfaAnswer.key === mfaRequestKey ? mfaAnswer.enrolled : "unknown";
   // Synchronous submission fence — React state is not a lock.
   const completionInFlight = useRef(false);
   const [completionUnresolved, setCompletionUnresolved] = useState(false);
@@ -147,6 +179,9 @@ export default function WorkspacePage() {
   const [checking, setChecking] = useState(false);
   const [resending, setResending] = useState(false);
   const [resolving, setResolving] = useState(false);
+  /* The approved mobile boards draw a "Scroll to complete all fields" note above
+     the pinned action stack. It is shown only when the form really does overflow. */
+  const [scrolls, setScrolls] = useState(false);
   // Guards every async landing against a stale identity or an unmounted screen.
   const sessionToken = useRef(0);
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
@@ -182,6 +217,12 @@ export default function WorkspacePage() {
         // A completely empty draft is a first visit: ONB-01 asks the one
         // question that decides where the visitor goes next.
         setShowEntry(!draft.completed && Object.keys(draft.data ?? {}).length === 0);
+        /* The functional specification addresses every stage by slug. The slug
+           opens that board; an unknown slug is not a stage and changes nothing. */
+        const requested = STEP_SLUGS[new URLSearchParams(window.location.search).get("step") ?? ""];
+        if (requested === "join") window.location.replace("/join");
+        else if (requested === "role") setShowEntry(true);
+        else if (typeof requested === "number") { setStep(requested); setShowEntry(false); }
         setLoaded(true);
       }).catch((error: unknown) => {
         if (!active) return;
@@ -221,15 +262,14 @@ export default function WorkspacePage() {
   useEffect(() => {
     if (step !== 5) return;
     let active = true;
-    setMfaRead("loading");
+    const key = `${step}:${mfaAttempt}`;
     authApi.mfaFactors()
       .then((result) => {
         if (!active) return;
         const verified = result.factors.some((factor) => factor.status === "verified" && factor.type === "totp");
-        setAuthenticator(verified ? "enrolled" : "none");
-        setMfaRead("ok");
+        setMfaAnswer({ key, read: "ok", enrolled: verified ? "enrolled" : "none" });
       })
-      .catch(() => { if (active) { setAuthenticator("unknown"); setMfaRead("failed"); } });
+      .catch(() => { if (active) setMfaAnswer({ key, read: "failed", enrolled: "unknown" }); });
     return () => { active = false; };
   }, [step, mfaAttempt]);
 
@@ -237,6 +277,18 @@ export default function WorkspacePage() {
     setData((current) => ({ ...current, [key]: value }));
     setError("");
   }
+
+  /* Measured, not assumed: the note is drawn only when the card really does
+     extend past the viewport. */
+  useEffect(() => {
+    const measure = () => setScrolls(document.documentElement.scrollHeight > window.innerHeight + 4);
+    const frame = window.requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", measure);
+    };
+  }, [step, showEntry, error, mfaRead, loading]);
 
   const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -371,6 +423,9 @@ export default function WorkspacePage() {
      reading, never by re-posting. This is what survives a reload or a return
      to this screen. */
   useEffect(() => {
+    // The durable attempt record lives in localStorage, so this is a one-shot
+    // read of an external store whose answer decides what this screen may do.
+    /* eslint-disable react-hooks/set-state-in-effect */
     // Bumping on mount and on unmount invalidates any reconciliation answer that
     // arrives after this screen is gone: a stale response must not land.
     sessionToken.current += 1;
@@ -393,6 +448,7 @@ export default function WorkspacePage() {
       void resolveUnresolvedAttempt(stored.attempt, token, { silentOnNotCreated: true })
         .finally(() => { if (sessionToken.current === token) setResolving(false); });
     }
+    /* eslint-enable react-hooks/set-state-in-effect */
     // The effect is keyed on the two inputs that make the stored attempt
     // readable; re-running it for every state it sets would restart the read.
     return () => { sessionToken.current += 1; };
@@ -565,16 +621,13 @@ export default function WorkspacePage() {
     }
   }
 
+  /* The approved ONB boards draw the same composition as the authentication
+     family: the brand panel on the left and a 620 px form column on the
+     right, `tall` so the heading sits where the board puts it. */
   const shell = (body: React.ReactNode) => (
-    <AuthSplitLayout
-      headline="Your finances. Under control."
-      subline="One workspace. One clear workflow."
-      features={["Invoice", "Evidence reviewed", "Evidence before decisions"]}
-      statusTitle="Workspace setup"
-      statusLine="InvoiAI"
-    >
+    <AuthBoardLayout offset="tall" surface="onb">
       {body}
-    </AuthSplitLayout>
+    </AuthBoardLayout>
   );
 
   if (loading || workspacesLoading) {
@@ -653,11 +706,6 @@ export default function WorkspacePage() {
     );
   }
 
-  const select = (value: string, options: [string, string][], onChange: (value: string) => void, id: string) => (
-    <select id={id} className="sfa-input" value={value} onChange={(event) => onChange(event.target.value)}>
-      {options.map(([option, label]) => <option key={option} value={option}>{label}</option>)}
-    </select>
-  );
 
   /* ONB-01 — “Tell us how you work”.
      The board also asks for a role preference, the number of companies and a
@@ -670,68 +718,54 @@ export default function WorkspacePage() {
   if (showEntry) {
     return shell(
       <>
-        <header className="sfa-form-header">
-          <h1 className="sfa-form-heading">Tell us how you work.</h1>
-          <p className="sfa-form-lede">Complete your workspace setup.</p>
+        <header>
+          <h1 className="au-title" style={fitTitle("Tell us how you work")}>Tell us how you work</h1>
+          <p className="au-lede">Complete your workspace setup.</p>
         </header>
 
-        {/* Approved board ONB-01: STEP 1 OF 7 with the progress meter. The
-            board prints the step label only — no percentage. */}
-        <div className={styles.progressHead} data-anchor="entry-step">
-          <span>STEP 1 OF 7</span>
-        </div>
-        <div className={styles.progressTrack}>
-          <i
-            className={styles.progressFill}
-            style={{ width: "14%" }}
-            role="progressbar"
-            aria-label="Onboarding progress"
-            aria-valuemin={0}
-            aria-valuemax={7}
-            aria-valuenow={1}
-          />
-        </div>
+        <StepMeter step={1} />
 
-        <div className={`sfa-form ${styles.entryForm}`}>
+        <div className="onb-form">
           {/* The board draws three dropdowns. Only the third has a contract:
               role and company count have no draft or completion field, so they
               are shown in the approved position but are not collected, and they
               never grant a permission. */}
-          <div className="sfa-field">
-            <label htmlFor="entry-role" className="sfa-label">Your role</label>
-            <select id="entry-role" className="sfa-input" disabled aria-describedby="entry-role-hint">
-              <option>Set later in company settings</option>
-            </select>
-            <p className={styles.fieldHint} id="entry-role-hint">
-              Role preferences are not recorded yet. Access is granted by your company, never by this answer.
-            </p>
-          </div>
-          <div className="sfa-field">
-            <label htmlFor="entry-count" className="sfa-label">How many companies?</label>
-            <select id="entry-count" className="sfa-input" disabled aria-describedby="entry-count-hint">
-              <option>Set by your memberships</option>
-            </select>
-            <p className={styles.fieldHint} id="entry-count-hint">
-              You can belong to as many companies as you are invited to.
-            </p>
-          </div>
-          <div className="sfa-field">
-            <label htmlFor="entry-need" className="sfa-label">What do you need?</label>
-            <select
-              id="entry-need"
-              className="sfa-input"
-              data-anchor="entry-need"
-              value={entryChoice}
-              onChange={(event) => setEntryChoice(event.target.value as "create" | "join")}
-            >
-              <option value="create">Create a company</option>
-              <option value="join">Join a company</option>
-            </select>
-          </div>
+          <SelectField
+            id="entry-role"
+            label="Your role"
+            disabled
+            value="role"
+            options={[{ value: "role", label: "Set by your company administrator" }]}
+          />
+          <SelectField
+            id="entry-count"
+            label="How many companies?"
+            disabled
+            value="memberships"
+            options={[{ value: "memberships", label: "Set by your memberships" }]}
+          />
+          <SelectField
+            id="entry-need"
+            label="What do you need?"
+            data-anchor="entry-need"
+            value={entryChoice}
+            onChange={(event) => setEntryChoice(event.target.value as "create" | "join")}
+            options={[
+              { value: "create", label: "Create a company" },
+              { value: "join", label: "Join a company" },
+            ]}
+          />
+        </div>
 
-          <button
+        <p className="au-sr">
+          A role answer is never a permission: access comes from your company. You can belong to as many
+          companies as you are invited to.
+        </p>
+
+        <div className="onb-actions">
+          <Button
             type="button"
-            className="sfa-submit"
+            className="au-btn--primary"
             data-anchor="entry-continue"
             onClick={() => {
               if (entryChoice === "join") router.push("/join");
@@ -739,13 +773,12 @@ export default function WorkspacePage() {
             }}
           >
             Continue
-          </button>
-
-          <div className={styles.entryLinks}>
-            <button type="button" className={styles.textLink} onClick={() => router.push("/workspace")}>
+          </Button>
+          <div className="onb-links">
+            <button type="button" className="onb-link" onClick={() => router.push("/workspace")}>
               Back
             </button>
-            <button type="button" className={styles.textLink} onClick={() => router.push("/workspace")}>
+            <button type="button" className="onb-link" onClick={() => router.push("/workspace")}>
               Save and exit
             </button>
           </div>
@@ -754,214 +787,440 @@ export default function WorkspacePage() {
     );
   }
 
-  /* The approved sequence is seven boards: ONB-01 is step 1, so the persisted
-     ONB-02…ONB-07 steps are steps 2…7 of the same journey. */
-  const shownStep = step + 1;
-  const totalShown = TOTAL_STEPS + 1;
-  const percent = Math.round((shownStep / totalShown) * 100);
 
-  /* The approved boards ONB-02 … ONB-07 put the heading and its subtitle first
-     and the STEP n OF 7 meter directly under them, above the fields. The meter
-     prints the step label only — the board shows no percentage. */
+  /* The approved sequence is seven boards: ONB-01 is step 1, so the persisted
+     ONB-02…ONB-07 steps are steps 2…7 of the same journey. The functional
+     specification addresses each stage by slug. */
+  const shownStep = step + 1;
+
+  /* ONB-04 — the approved board names the primary action after the software the
+     visitor chose. "Continue without connecting" is always available, so
+     skipping the connection is never buried. */
+  const connectLabel = data.accounting_software === "quickbooks"
+    ? "Connect QuickBooks"
+    : data.accounting_software === "xero"
+      ? "Connect Xero"
+      : data.accounting_software === "sage"
+        ? "Connect Sage"
+        : "Continue";
+
+  const invitedCount = data.invite_emails.filter(Boolean).length;
+  const softwareLabel = ACCOUNTING.find(([value]) => value === data.accounting_software)?.[1];
+  const sizeLabel = SIZE_CHOICES.find((choice) => choice.value === data.company_size)?.label ;
+
   return shell(
     <>
-      <header className="sfa-form-header">
-        <h1 className="sfa-form-heading">{TITLES[step - 1]}</h1>
-        <p className="sfa-form-lede">Complete your workspace setup.</p>
+      <header>
+        <h1 className="au-title" style={fitTitle(TITLES[step - 1])}>{TITLES[step - 1]}</h1>
+        <p className="au-lede">Complete your workspace setup.</p>
       </header>
 
-      <div className={styles.progressHead}>
-        <span>STEP {shownStep} OF {totalShown}</span>
-      </div>
-      <div className={styles.progressTrack}>
-        <i
-          className={styles.progressFill}
-          style={{ width: `${percent}%` }}
-          role="progressbar"
-          aria-label="Onboarding progress"
-          aria-valuemin={0}
-          aria-valuemax={totalShown}
-          aria-valuenow={shownStep}
-        />
-      </div>
+      <StepMeter step={shownStep} />
 
-      {/* ONB-02 — Your first company */}
+      {/* ONB-02 — Your first company. Two columns, as the board sets them. */}
       {step === 1 && (
-        <div className={`sfa-form ${styles.companyGrid}`}>
-          <div className="sfa-field">
-            <label htmlFor="onb-name" className="sfa-label">Legal company name</label>
-            <input id="onb-name" className="sfa-input" autoFocus value={data.name} maxLength={120}
-              onChange={(e) => update("name", e.target.value)} placeholder="Cedarline Consulting Ltd" />
+        <>
+          <div className="onb-form onb-grid">
+            <TextField
+              id="onb-name"
+              label="Legal company name"
+              autoFocus
+              value={data.name}
+              maxLength={120}
+              onChange={(event) => update("name", event.target.value)}
+              placeholder="Cedarline Consulting Ltd"
+            />
+            <TextField
+              id="onb-trading"
+              label="Trading name"
+              disabled
+              value=""
+              placeholder={BOARD_ONLY.tradingName[0]}
+            />
+            <SelectField
+              id="onb-country"
+              label="Country"
+              value={data.country}
+              onChange={(event) => setData((current) => ({
+                ...current,
+                country: event.target.value,
+                currency: COUNTRY_CURRENCY[event.target.value] || current.currency,
+              }))}
+              options={COUNTRIES.map(([value, label]) => ({ value, label }))}
+            />
+            <SelectField
+              id="onb-currency"
+              label="Base currency"
+              value={data.currency}
+              onChange={(event) => update("currency", event.target.value)}
+              options={CURRENCIES.map((code) => ({ value: code, label: code }))}
+            />
+            <SelectField
+              id="onb-type"
+              label="Company type"
+              value={data.business_type}
+              onChange={(event) => update("business_type", event.target.value as OnboardingData["business_type"])}
+              options={BUSINESS_TYPES.map(([value, label]) => ({ value, label }))}
+            />
+            <SelectField
+              id="onb-industry"
+              label="Industry"
+              value={data.industry}
+              onChange={(event) => update("industry", event.target.value)}
+              options={INDUSTRIES.map(([value, label]) => ({ value, label }))}
+            />
           </div>
-          <div className="sfa-field">
-            <label htmlFor="onb-country" className="sfa-label">Country</label>
-            {select(data.country, COUNTRIES, (country) => setData((current) => ({ ...current, country, currency: COUNTRY_CURRENCY[country] || current.currency })), "onb-country")}
-          </div>
-          <div className="sfa-field">
-            <label htmlFor="onb-currency" className="sfa-label">Base currency</label>
-            {select(data.currency, CURRENCIES.map((c) => [c, c] as [string, string]), (currency) => update("currency", currency), "onb-currency")}
-          </div>
-          <div className="sfa-field">
-            <label htmlFor="onb-industry" className="sfa-label">Industry</label>
-            {select(data.industry, INDUSTRIES, (v) => update("industry", v), "onb-industry")}
-          </div>
-          <div className={styles.spanTwo}>
-            <ChoiceGroup legend="Company type" name="onb-type" value={data.business_type} options={BUSINESS_TYPES}
-              onChange={(v) => update("business_type", v as OnboardingData["business_type"])} />
-          </div>
-          <p className={`sfa-field-hint ${styles.spanTwo}`}>Your country suggests a base currency. Invoices always keep their original currency.</p>
-        </div>
+          <p className="au-sr">
+            Your country suggests a base currency. Invoices always keep their original currency.
+            A trading name has no company record yet, so it is set after your company exists.
+          </p>
+        </>
       )}
 
-      {/* ONB-03 — Business size and activity */}
+      {/* ONB-03 — Business size and activity. */}
       {step === 2 && (
-        <div className="sfa-form">
-          <ChoiceGroup legend="Employees" name="onb-size" value={data.company_size}
-            options={SIZE_CHOICES.map((x) => [x.value, x.label] as [string, string])}
-            onChange={(v) => update("company_size", v as CompanySize)} />
-          <ChoiceGroup legend="Monthly supplier bills" name="onb-volume" value={data.monthly_invoice_volume}
-            options={VOLUMES}
-            onChange={(v) => update("monthly_invoice_volume", v as OnboardingData["monthly_invoice_volume"])} />
-          <p className="sfa-field-hint">These only shape your default views. Nothing here limits what you can process.</p>
-        </div>
+        <>
+          <div className="onb-form onb-grid">
+            <SelectField
+              id="onb-size"
+              label="Employees"
+              value={data.company_size}
+              onChange={(event) => update("company_size", event.target.value as CompanySize)}
+              options={SIZE_CHOICES.map((choice) => ({ value: choice.value, label: choice.label }))}
+            />
+            <SelectField
+              id="onb-revenue"
+              label="Annual business revenue"
+              disabled
+              value="unspecified"
+              options={[{ value: "unspecified", label: BOARD_ONLY.revenue.join(" / ") }]}
+            />
+            <SelectField
+              id="onb-volume"
+              label="Monthly supplier bills"
+              value={data.monthly_invoice_volume}
+              onChange={(event) => update("monthly_invoice_volume", event.target.value as OnboardingData["monthly_invoice_volume"])}
+              options={VOLUMES.map(([value, label]) => ({ value, label }))}
+            />
+            <SelectField
+              id="onb-po"
+              label="Use purchase orders?"
+              disabled
+              value="unspecified"
+              options={[{ value: "unspecified", label: BOARD_ONLY.purchaseOrders.join(" / ") }]}
+            />
+          </div>
+          <p className="au-sr">
+            These shape your default views and never limit what you can process. A revenue band and a
+            purchase-order habit have no company field yet, so they are not recorded.
+          </p>
+        </>
       )}
 
-      {/* ONB-04 — Connect accounting software */}
+      {/* ONB-04 — Connect accounting software. */}
       {step === 3 && (
-        <div className="sfa-form">
-          <ChoiceGroup legend="Accounting software" name="onb-accounting" value={data.accounting_software}
-            options={ACCOUNTING}
-            onChange={(v) => update("accounting_software", v as OnboardingData["accounting_software"])} />
-          {(data.accounting_software === "none" || data.accounting_software === "not_sure") && (
-            <p className="sfa-field-hint">That&apos;s fine. You can use manual accounts payable and connect software later.</p>
-          )}
-          {data.accounting_software === "sage" && (
-            <p className="sfa-field-hint">We&apos;ll verify your Sage product and edition during connection setup before enabling sync.</p>
-          )}
-        </div>
+        <>
+          <div className="onb-form">
+            <SelectField
+              id="onb-accounting"
+              label="Accounting software"
+              value={data.accounting_software}
+              onChange={(event) => update("accounting_software", event.target.value as OnboardingData["accounting_software"])}
+              options={ACCOUNTING.map(([value, label]) => ({ value, label }))}
+            />
+            <SelectField
+              id="onb-provider"
+              label="Provider company"
+              disabled
+              value="after-authorization"
+              options={[{ value: "after-authorization", label: BOARD_ONLY.provider[0] }]}
+            />
+          </div>
+          <p className="au-sr">
+            {data.accounting_software === "none" || data.accounting_software === "not_sure"
+              ? "That's fine. You can use manual accounts payable and connect software later."
+              : "The provider company is chosen during the connection itself, after you authorize it. Nothing is connected yet."}
+            {data.accounting_software === "sage"
+              ? " We verify your Sage product and edition before enabling sync."
+              : ""}
+          </p>
+        </>
       )}
 
       {/* ONB-05 — Who will work with you? */}
       {step === 4 && (
-        <div className="sfa-form">
-          <div className="sfa-field">
-            <label htmlFor="onb-invites" className="sfa-label">
-              Invite email <span className="sfa-label-note">Optional</span>
-            </label>
-            <textarea id="onb-invites" className="sfa-input" rows={3} value={inviteText}
-              onChange={(e) => {
-                setInviteText(e.target.value);
-                update("invite_emails", e.target.value.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean).slice(0, 10));
+        <>
+          <div className="onb-form">
+            <SelectField
+              id="onb-arrangement"
+              label="Working arrangement"
+              value={data.invite_emails.length > 0 ? "invite" : "solo"}
+              onChange={(event) => {
+                if (event.target.value === "solo") {
+                  setInviteText("");
+                  update("invite_emails", []);
+                }
               }}
-              placeholder="Add email addresses separated by commas" />
+              options={[
+                { value: "solo", label: "Just me" },
+                { value: "invite", label: "Invite teammates now" },
+              ]}
+            />
+            <TextField
+              id="onb-invite"
+              label="Invite email"
+              type="email"
+              value={inviteText}
+              onChange={(event) => {
+                setInviteText(event.target.value);
+                update("invite_emails", event.target.value.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean).slice(0, 10));
+              }}
+              placeholder="finance@company.com"
+            />
+            <SelectField
+              id="onb-role"
+              label="Role"
+              disabled
+              value="chosen-per-invite"
+              options={[{ value: "chosen-per-invite", label: `${BOARD_ONLY.role.join(" / ")} — set when each invitation is sent` }]}
+            />
+            <TextField
+              id="onb-approver"
+              label="Invoice approver email"
+              type="email"
+              value={data.approver_email}
+              onChange={(event) => update("approver_email", event.target.value)}
+              placeholder="approver@company.com"
+            />
           </div>
-          <div className="sfa-field">
-            <label htmlFor="onb-approver" className="sfa-label">
-              Who should approve invoices? <span className="sfa-label-note">Optional</span>
-            </label>
-            <input id="onb-approver" type="email" className="sfa-input" value={data.approver_email}
-              onChange={(e) => update("approver_email", e.target.value)} placeholder="approver@company.com" />
-          </div>
-          <p className="sfa-field-hint">
-            {countUniqueInviteSeats(ownerEmail, data.invite_emails, data.approver_email)} seat(s) would be used, including you.
-            No invitations are sent during setup — you can invite people later.
+          <p className="au-sr">
+            {countUniqueInviteSeats(ownerEmail, data.invite_emails, data.approver_email)} seat(s) would be used,
+            including you. No invitation is sent during setup — the invitations are sent after your company exists.
           </p>
-        </div>
+        </>
       )}
 
-      {/* ONB-06 — Secure your company */}
+      {/* ONB-06 — Secure your company. The two rows report the real state of the
+          authenticator and what the contract can actually prove about recovery
+          codes; neither row is an answer the visitor can set here. */}
       {step === 5 && (
-        <div className="sfa-form">
-          <div className={styles.statusRow}>
-            <strong>Authenticator status</strong>
-            <span className={styles.statusValue} data-anchor="authenticator-status">
-              {mfaRead === "ok"
-                ? (authenticator === "enrolled" ? "Enrolled" : "Not enrolled")
-                : mfaRead === "failed"
-                  ? "Couldn't check"
-                  : "Checking…"}
-            </span>
+        <>
+          <div className="onb-form">
+            <SelectField
+              id="onb-authenticator"
+              label="Authenticator status"
+              disabled
+              value="status"
+              options={[{
+                value: "status",
+                label: mfaRead === "ok"
+                  ? (authenticator === "enrolled" ? "Enrolled" : "Not enrolled")
+                  : mfaRead === "failed" ? "Couldn't check" : "Checking…",
+              }]}
+            />
+            <SelectField
+              id="onb-recovery"
+              label="Recovery status"
+              disabled
+              value="status"
+              options={[{ value: "status", label: "Unconfirmed" }]}
+            />
           </div>
-          <div className={styles.statusRow}>
-            <strong>Recovery status</strong>
-            <span className={styles.statusValue} data-anchor="recovery-status">
-              Unconfirmed
-            </span>
-          </div>
+          <span className="au-sr" data-anchor="authenticator-status" aria-live="polite">
+            {mfaRead === "ok"
+              ? (authenticator === "enrolled" ? "Enrolled" : "Not enrolled")
+              : mfaRead === "failed" ? "Couldn't check" : "Checking…"}
+          </span>
+          <span className="au-sr" data-anchor="recovery-status">Unconfirmed</span>
           {mfaRead === "failed" ? (
-            <p className="sfa-field-error" role="alert">
+            <p className="onb-hint" role="alert">
               We couldn&apos;t read your security settings. This is not a confirmation that two-step verification is off.
             </p>
           ) : null}
-          <a className="sfa-submit" href="/mfa?mode=enroll" style={{ textDecoration: "none" }}>
-            {mfaRead === "ok" && authenticator === "enrolled" ? "Manage authenticator" : "Set up authenticator"}
-          </a>
-          {mfaRead === "failed" ? (
-            <button type="button" className={styles.quiet} onClick={() => setMfaAttempt((n) => n + 1)}>
-              Check again
-            </button>
-          ) : null}
-          <p className="sfa-field-hint">
+          <p className="au-sr">
             Two-step verification protects financial actions. Recovery codes are shown once when you set up an
-            authenticator, and InvoiAI does not record whether you have stored them — so this screen reports them as
-            unconfirmed. You can re-issue them from your security settings.
+            authenticator, and InvoiAI does not record whether you stored them — so the status stays unconfirmed.
           </p>
-        </div>
+        </>
       )}
 
-      {/* ONB-07 — Review and create company */}
+      {/* ONB-07 — Review and create company. */}
       {step === 6 && (
-        <div className="sfa-form">
-          <div className={styles.statusRow}>
-            <strong>Company and currency</strong>
-            <span className={styles.statusValue}>{data.name || "Company name"} · {data.country} · {data.currency}</span>
+        <>
+          <div className="onb-summary">
+            <div className="onb-summary-row">
+              <span className="onb-summary-icon"><V3Icon name="company" size={19} /></span>
+              <span className="onb-summary-body">
+                <strong className="onb-summary-title">Company and currency</strong>
+                <span className="onb-summary-value">
+                  {data.name || "Company name"} / {data.country} / {data.currency}
+                </span>
+              </span>
+            </div>
+            <div className="onb-summary-row">
+              <span className="onb-summary-icon"><V3Icon name="team" size={19} /></span>
+              <span className="onb-summary-body">
+                <strong className="onb-summary-title">Profile</strong>
+                <span className="onb-summary-value">
+                  Owner · {sizeLabel ?? data.company_size} employees · {data.monthly_invoice_volume} bills
+                </span>
+              </span>
+            </div>
+            <div className="onb-summary-row">
+              <span className="onb-summary-icon"><V3Icon name="cube" size={19} /></span>
+              <span className="onb-summary-body">
+                <strong className="onb-summary-title">Connection and invitations</strong>
+                <span className="onb-summary-value">
+                  {data.accounting_software === "none" || data.accounting_software === "not_sure"
+                    ? "Manual workflow"
+                    : `${softwareLabel} pending`} · {invitedCount} invitation{invitedCount === 1 ? "" : "s"}
+                </span>
+              </span>
+            </div>
           </div>
-          <div className={styles.statusRow}>
-            <strong>Profile</strong>
-            <span className={styles.statusValue}>
-              {data.business_type.replaceAll("_", " ")} · {data.company_size} employees · {data.monthly_invoice_volume} bills
-            </span>
-          </div>
-          <div className={styles.statusRow}>
-            <strong>Connection and invitations</strong>
-            <span className={styles.statusValue}>
-              {data.accounting_software === "none" ? "Manual workflow" : data.accounting_software.replaceAll("_", " ")} · {data.invite_emails.length} invitation(s)
-            </span>
-          </div>
-        </div>
+          <p className="au-sr">
+            Creating the company is the only step that makes anything real. Nothing above is saved as a company until you press Create company.
+          </p>
+        </>
       )}
 
       {error && <AuthBanner tone="error">{error}</AuthBanner>}
 
-      {/* Approved boards ONB-02 … ONB-07: one full-width primary action, then
-          the two quiet links centred beneath it (Back, Save and exit). */}
-      <footer className={styles.stepActions}>
-        {step < TOTAL_STEPS
-          ? <button type="button" className="sfa-submit" onClick={next} disabled={saving || submitting}>
-              {saving ? <Loader2 size={16} className={styles.spin} /> : null} Continue
+      <div className="onb-actions">
+        <p className="onb-scroll-note" data-overflow={scrolls ? "true" : undefined}>
+          Scroll to complete all fields
+        </p>
+
+        {step === 3 ? (
+          <Button
+            type="button"
+            className="au-btn--primary"
+            data-anchor="onb-connect"
+            onClick={() => {
+              if (data.accounting_software === "quickbooks" || data.accounting_software === "xero" || data.accounting_software === "sage") {
+                router.push(`/integrations?provider=${data.accounting_software}`);
+              } else {
+                void next();
+              }
+            }}
+            disabled={saving || submitting}
+          >
+            {connectLabel}
+          </Button>
+        ) : step === 5 ? (
+          <Button
+            type="button"
+            className="au-btn--primary"
+            data-anchor="onb-mfa-enrol"
+            onClick={() => router.push("/mfa?mode=enroll")}
+          >
+            {authenticator === "enrolled" && mfaRead === "ok" ? "Manage authenticator" : "Set up authenticator"}
+          </Button>
+        ) : step < TOTAL_STEPS ? (
+          <Button type="button" className="au-btn--primary" onClick={() => void next()} busy={saving || submitting}>
+            Continue
+          </Button>
+        ) : completionUnresolved ? (
+          <Button
+            type="button"
+            className="au-btn--primary"
+            onClick={() => void recheckCompletion()}
+            busy={submitting || checking}
+            data-anchor="completion-check"
+          >
+            Check again
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            className="au-btn--primary"
+            onClick={() => void finish()}
+            busy={submitting || saving}
+            data-anchor="completion-create"
+          >
+            Create company
+          </Button>
+        )}
+
+        {step === 3 ? (
+          <Button type="button" variant="secondary" className="au-btn--secondary" onClick={() => void next()} busy={saving}>
+            Continue without connecting
+          </Button>
+        ) : null}
+
+        {step === 4 ? (
+          <Button
+            type="button"
+            variant="secondary"
+            className="au-btn--secondary"
+            onClick={() => {
+              update("invite_emails", []);
+              setInviteText("");
+            }}
+          >
+            Add another teammate
+          </Button>
+        ) : null}
+
+        {step === 5 ? (
+          <Button type="button" variant="secondary" className="au-btn--secondary" onClick={() => void next()} busy={saving || submitting}>
+            Continue
+          </Button>
+        ) : null}
+
+        {step === 6 ? (
+          <Button type="button" variant="secondary" className="au-btn--secondary" onClick={() => setStep(1)}>
+            Edit company
+          </Button>
+        ) : null}
+
+        <div className="onb-links">
+          {step === 6 ? (
+            <>
+              <button type="button" className="onb-link" onClick={() => setStep(2)}>Edit profile</button>
+              <button type="button" className="onb-link" onClick={() => setStep(4)}>Edit team</button>
+            </>
+          ) : null}
+          {step === 4 ? (
+            <button
+              type="button"
+              className="onb-link"
+              onClick={() => {
+                update("invite_emails", []);
+                setInviteText("");
+                void next();
+              }}
+              disabled={saving || submitting}
+            >
+              Skip for now
             </button>
-          : completionUnresolved
-            ? <button type="button" className="sfa-submit" onClick={recheckCompletion} disabled={submitting || checking} data-anchor="completion-check">
-                {submitting || checking ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Check again
-              </button>
-            : <button type="button" className="sfa-submit" onClick={finish} disabled={submitting || saving} data-anchor="completion-create">
-                {submitting ? <Loader2 size={17} className={styles.spin} /> : <Check size={17} />} Create company
-              </button>}
-        <div className={styles.entryLinks}>
+          ) : null}
+          {step === 5 && mfaRead === "failed" ? (
+            <button type="button" className="onb-link" onClick={() => setMfaAttempt((n) => n + 1)}>
+              Check again
+            </button>
+          ) : null}
           <button
             type="button"
-            className={styles.textLink}
-            onClick={() => setStep((c) => Math.max(1, c - 1))}
+            className="onb-link"
+            onClick={() => setStep((current) => Math.max(1, current - 1))}
             disabled={step === 1 || submitting || saving}
           >
             Back
           </button>
-          <button type="button" className={styles.textLink} onClick={() => void saveAndExit()} disabled={submitting || saving}>
+          <button
+            type="button"
+            className="onb-link"
+            onClick={() => void saveAndExit()}
+            disabled={submitting || saving}
+          >
             Save and exit
           </button>
         </div>
-      </footer>
-      <p className={styles.saved}>{saving ? "Saving…" : "Your progress saves automatically"}</p>
+        {/* Only while a save is in flight: the approved boards carry no idle
+            status line under the links. */}
+        {saving ? <p className="onb-saved" role="status">Saving…</p> : null}
+      </div>
     </>,
   );
 }
