@@ -52,18 +52,38 @@ const BATCH1 = new Set([
 /** Batch 1 foundation boards whose composition FreePi 1 owns. */
 const FREEPI1_BOARDS = new Set(["HOME-01", "AP-01", "AP-02", "AP-03", "SET-04", "SET-05"]);
 
+/** FreePi 1's 24 Batch 2 customer boards (workspace / payments / reports / settings / personal). */
+const FREEPI1_BATCH2 = new Set([
+  "WS-01", "WS-02", "WS-03",
+  "AP-16", "AP-17", "AP-18",
+  "REP-01", "REP-02",
+  "SET-01", "SET-02", "SET-03", "SET-05A", "SET-05B", "SET-06",
+  "SET-07", "SET-07A", "SET-07B", "SET-08", "SET-09", "SET-10",
+  "AN-01",
+  "PER-01", "PER-02", "PER-03",
+]);
+
+/** The 9 staff-console boards are separate from the 89 customer boards. */
+const isAdmin = (family) => family === "STAFF ADMIN";
+
 /** Owner of the screen. Auth / onboarding / staff admin are FreePi 3's. */
 const ownerFor = (code, family) =>
-  FREEPI1_BOARDS.has(code)
+  FREEPI1_BOARDS.has(code) || FREEPI1_BATCH2.has(code)
     ? "FreePi 1"
-    : family === "ACCOUNT" || family === "ONBOARDING" || family === "STAFF ADMIN"
+    : family === "ACCOUNT" || family === "ONBOARDING" || isAdmin(family)
       ? "FreePi 3"
       : "FreePi 2";
 
+/**
+ * Batch model (corrected 28 December 2026):
+ *   26 Batch 1 foundation boards
+ *   63 Batch 2 customer boards
+ *    9 separate admin boards (never counted inside Batch 2)
+ * Batch 3 is the integration of all 89 customer boards.
+ */
 const batchFor = (code, family) => {
+  if (isAdmin(family)) return "Admin (separate)";
   if (BATCH1.has(code)) return "Batch 1";
-  if (code === "SET-05A") return "Batch 2";
-  if (family === "ACCOUNT" || family === "ONBOARDING") return "Batch 3";
   return "Batch 2";
 };
 
@@ -98,18 +118,29 @@ const ROUTES = {
   "AUTH-08": "/mfa",
   "AUTH-09": "/mfa",
   "AUTH-10": "/access-restricted",
+  "WS-01": "/workspace",
+  "WS-02": "/workspace/checklist",
+  "WS-03": "/workspace/companies",
+  "AP-16": "/dashboard/ap/payments",
+  "AP-17": "/dashboard/ap/payments/review",
+  "AP-18": "/dashboard/ap/payments/exceptions",
+  "REP-01": "/dashboard/insights",
   "REP-02": "/dashboard/ap/aging",
   "SET-01": "/dashboard/settings",
-  "SET-02": "/dashboard/settings",
+  "SET-02": "/dashboard/settings/account",
+  "SET-03": "/dashboard/settings/security",
   "SET-04": "/dashboard/settings/organization",
   "SET-05": "/dashboard/settings/organization-access",
-  "SET-05A": "/dashboard/settings/organization-access",
+  "SET-05A": "/dashboard/settings/organization-access/invite",
+  "SET-05B": "/dashboard/settings/organization-access/member",
   "SET-06": "/dashboard/settings/ap-rules",
-  "SET-07": "/dashboard/settings/accounting",
+  "SET-07": "/dashboard/settings/integrations",
+  "SET-07A": "/dashboard/settings/integrations/connect",
+  "SET-07B": "/dashboard/settings/integrations/connection",
   "SET-08": "/dashboard/settings/accounting",
   "SET-09": "/dashboard/settings/intake",
   "SET-10": "/dashboard/billing",
-  "AN-01": "/dashboard/insights",
+  "AN-01": "/dashboard/analytics",
   "SRI-01": "/dashboard/ap/reconciliation",
   "SRI-01Q": "/dashboard/ap/reconciliation/cases",
   "PER-01": "/dashboard/personal",
@@ -205,10 +236,22 @@ const register = {
       admin: counters.admin,
       adminCodes: rows.filter((r) => r.scope === "admin").map((r) => r.boardId),
     },
+    batchModel: {
+      batch1: 26,
+      batch2Customer: 63,
+      adminSeparate: 9,
+      batch3: "integration of all 89 customer boards",
+      note: "26 Batch 1 + 63 Batch 2 customer + 9 separate admin = 98. Admin boards are never counted inside Batch 2.",
+    },
     batch1Codes: [...BATCH1].filter((c) => uniqueCodes.has(c)).sort(),
+    batch2Codes: [...FREEPI1_BATCH2].filter((c) => uniqueCodes.has(c)).sort(),
+    freepi1Batch2Codes: [...FREEPI1_BATCH2].filter((c) => uniqueCodes.has(c)).sort(),
   },
   counts: {
     total: rows.length,
+    batch1: rows.filter((r) => r.batch === "Batch 1").length,
+    batch2Customer: rows.filter((r) => r.batch === "Batch 2").length,
+    adminSeparate: rows.filter((r) => r.batch === "Admin (separate)").length,
     "Not started": rows.filter((r) => r.implementationStatus === "Not started").length,
     "In progress": 0,
     "Needs correction": 0,
@@ -263,6 +306,49 @@ md.push("Implementation status is a separate field from owner acceptance. A boar
 md.push("accepted because tests pass; only the Product Owner sets `Owner acceptance`.");
 md.push("");
 fs.writeFileSync(path.join(OUT, "visual-board-register-98.md"), md.join("\n"));
+
+// The repo register is the durable copy of the same corrected model.
+const docsIndex = process.argv.indexOf("--docs");
+if (docsIndex > -1) {
+  const docsPath = process.argv[docsIndex + 1];
+  const header = [
+    "# V3 visual register — 98-board shared board map",
+    "",
+    `Authority: **Premium V3 Screen Review** (51 pages, 98 unique boards), SHA-256`,
+    `\`${authority.authority.sha256}\`. Reference panels come from the corrected **boards-v2** extraction only`,
+    "(`/home/developer/invoiai-v3-handoff/authority-extracts/boards-v2/`). The older",
+    "`boards/` library was void: it held 51 byte-identical page-1 renders.",
+    "",
+    "Every content page carries **two desktop boards** (top panel = first board, lower",
+    "panel = second board) and, on pages 2–10 and 45, two mobile boards.",
+    "49 named pages × 2 = **98 unique boards**. Mobile panels are proofs and never inflate the count.",
+    "",
+    "## Batch model (corrected 28 December 2026)",
+    "",
+    "| Batch | Scope | Boards |",
+    "| --- | --- | --- |",
+    "| 1 | Foundation boards (Batch 1 frozen at `26662a5`) | **26** |",
+    "| 2 | Remaining customer boards | **63** |",
+    "| — | Staff admin boards (`ADM-01` … `ADM-09`), separate | **9** |",
+    "| 3 | Integration of all **89** customer boards | — |",
+    "",
+    "26 + 63 + 9 = 98. Admin boards are never counted inside Batch 2.",
+    "",
+    "## Batch 2 customer ownership",
+    "",
+    "| Owner | Boards |",
+    "| --- | --- |",
+    "| FreePi 1 | WS-01–03, AP-16–18, REP-01/02, SET-01/02/03/05A/05B/06/07/07A/07B/08/09/10, AN-01, PER-01–03 (24) |",
+    "| FreePi 2 | AP-04–15 (13), PR-05/05A/05B (3), SRI-01 … SRI-11 (14) + SRI-01Q/SRI-02R/05A = 31 |",
+    "| FreePi 3 | ONB-01 … ONB-07, ONB-JOIN (8) |",
+    "",
+    "## Board map",
+    "",
+  ];
+  const body = md.slice(md.indexOf("## Boards"));
+  fs.writeFileSync(docsPath, [...header, ...body].join("\n"));
+  console.log("docs register", docsPath);
+}
 
 console.log(JSON.stringify(register.counts, null, 1));
 console.log("codes", uniqueCodes.size, "rows", rows.length);

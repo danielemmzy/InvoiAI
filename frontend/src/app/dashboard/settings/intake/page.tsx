@@ -1,17 +1,6 @@
-"use client";
+import { IntakeSettingsBoard } from "@/components/boards/settings/SettingsAccountingBoards";
 
-// Invoice intake and email forwarding settings — /dashboard/settings/intake
-// Approved Stitch frame: 7a5a84fc (Security Policies & Ingestion).
-import { Suspense } from "react";
-import { PageLoading } from "@/components/ui/PageState";
-import IntakeSecuritySettings from "@/components/documents/IntakeSecuritySettings";
-
+/** SET-09 — Document intake settings. */
 export default function IntakeSettingsPage() {
-  return (
-    <>
-      <Suspense fallback={<PageLoading />}>
-        <IntakeSecuritySettings />
-      </Suspense>
-    </>
-  );
+  return <IntakeSettingsBoard />;
 }

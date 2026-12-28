@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import "@/styles/v3-tokens.css";
 import "@/app/stitch.css";
 import "@/styles/v3-components.css";
+import "@/styles/v3-boards.css";
 import "@/styles/v3-shell.css";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";

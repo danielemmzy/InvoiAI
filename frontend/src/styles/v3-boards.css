@@ -1,0 +1,234 @@
+/* ─────────────────────────────────────────────────────────────
+   INVOIAI V3 — BATCH 2 BOARD GEOMETRY
+
+   Measured from the Premium V3 Screen Review panels (1440×900
+   reference). Every value comes from `v3-tokens.css`; no raw hex.
+
+   Boards covered: WS-01…03, AP-16…18, REP-01/02, AN-01,
+   SET-01…10, PER-01…03.
+   ───────────────────────────────────────────────────────────── */
+
+.v3-board { gap: 16px; }
+.v3-board > * { min-width: 0; }
+
+/* ── panels ───────────────────────────────────────────────── */
+.v3-board-panel {
+  background: var(--v3-bg-surface);
+  border: 1px solid var(--v3-border-soft);
+  border-radius: var(--v3-radius-lg);
+  box-shadow: var(--v3-elevation-1);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.v3-board-panel--plain {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.v3-board-panel--center {
+  max-width: 700px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ── fields (approved form + read-out geometry) ───────────── */
+.v3-board-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 20px;
+}
+.v3-board-form-grid--single { grid-template-columns: minmax(0, 1fr); }
+.v3-board-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.v3-board-field-note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--v3-fg-muted);
+}
+.v3-board-input {
+  height: 44px;
+  width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-surface);
+  font-family: var(--v3-font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--v3-fg-strong);
+  outline: 0;
+  min-width: 0;
+}
+.v3-board-input::placeholder { color: var(--v3-fg-faint); }
+.v3-board-input:focus { border-color: var(--v3-primary); }
+.v3-board-input:disabled { background: var(--v3-bg-subtle); color: var(--v3-fg-muted); cursor: not-allowed; }
+.v3-board-select { appearance: none; cursor: pointer; }
+.v3-board-readout {
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--v3-border);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-surface);
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.v3-board-readout-value {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--v3-fg-strong);
+  overflow-wrap: anywhere;
+}
+.v3-board-readout[data-tone="positive"] { border-color: var(--v3-success-fg); }
+.v3-board-readout[data-tone="caution"] { border-color: var(--v3-amber); }
+
+/* ── records panel + pager strip ──────────────────────────── */
+.v3-records-panel { display: flex; flex-direction: column; }
+.v3-records-panel .v3-ap-table thead th:nth-child(n + 2) { width: auto; }
+.v3-records-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--v3-border-soft);
+  background: var(--v3-bg-surface);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--v3-fg-muted);
+}
+.v3-records-pager button {
+  border: 0;
+  background: transparent;
+  color: var(--v3-primary);
+  font-family: var(--v3-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+.v3-records-pager button:disabled { color: var(--v3-fg-faint); cursor: not-allowed; }
+
+/* ── footer action bar ────────────────────────────────────── */
+.v3-board-footer { margin-top: 4px; }
+.v3-board-footer-btn { height: 40px; }
+.v3-board-footer .v3-footer-link { margin-right: auto; }
+.v3-board-footer .v3-footer-link ~ .v3-footer-link { margin-right: 0; margin-left: 0; }
+
+/* ── company list (WS-01 / WS-03) ─────────────────────────── */
+.v3-company-list { display: flex; flex-direction: column; gap: 10px; }
+.v3-company-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--v3-border-soft);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-surface);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.v3-company-row[data-selected="true"] {
+  background: var(--v3-bg-selected);
+  border-color: var(--v3-border-strong);
+}
+.v3-company-row:focus-visible { outline: 2px solid var(--v3-primary); outline-offset: 1px; }
+.v3-company-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.v3-company-name {
+  font-family: var(--v3-font-display);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--v3-fg-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v3-company-meta { font-size: 12px; line-height: 16px; color: var(--v3-fg-muted); }
+.v3-company-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--v3-border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--v3-primary);
+}
+.v3-company-row[data-selected="true"] .v3-company-mark {
+  border-color: var(--v3-primary);
+  background: transparent;
+}
+
+/* ── checklist (WS-02) ────────────────────────────────────── */
+.v3-checklist { display: flex; flex-direction: column; gap: 10px; }
+.v3-checklist-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--v3-border-soft);
+  border-radius: var(--v3-radius);
+  background: var(--v3-bg-surface);
+}
+.v3-checklist-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--v3-bg-selected);
+  color: var(--v3-primary);
+  flex-shrink: 0;
+}
+.v3-checklist-mark--done { background: var(--v3-success-bg); color: var(--v3-success-fg); }
+.v3-checklist-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.v3-checklist-title { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--v3-fg-strong); }
+.v3-checklist-state { font-size: 12px; line-height: 16px; color: var(--v3-fg-muted); }
+.v3-checklist-action { font-size: 13px; font-weight: 700; color: var(--v3-primary); text-decoration: none; white-space: nowrap; }
+
+/* ── dependency notice (contract not mounted) ─────────────── */
+.v3-board-dependency {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--v3-radius);
+  border: 1px dashed var(--v3-border-strong);
+  background: var(--v3-bg-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--v3-fg-muted);
+}
+.v3-board-dependency strong { color: var(--v3-fg-strong); font-size: 13px; }
+
+/* ── record cards (mobile) ────────────────────────────────── */
+.v3-board-records-mobile { display: none; }
+
+@media (max-width: 1023px) {
+  .v3-board { gap: 14px; }
+  .v3-board-form-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .v3-board-panel { padding: 14px; }
+  .v3-board-panel--center { max-width: none; }
+  .v3-board-footer { display: flex; flex-wrap: wrap; gap: 12px; }
+  .v3-board-footer .v3-footer-link { margin-right: 0; }
+  .v3-board-records-mobile { display: flex; flex-direction: column; gap: 10px; }
+  .v3-records-pager { padding: 10px 12px; }
+}
+
+@media (max-width: 359px) {
+  .v3-board-panel { padding: 12px; }
+  .v3-board-input, .v3-board-readout { font-size: 16px; }
+}
+
+/* Small honesty notes under a board's filter row. */
+.v3-board-filter-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.v3-board-filter-notes .v3-board-field-note { margin: 0; }

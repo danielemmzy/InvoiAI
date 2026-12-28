@@ -1,15 +1,6 @@
-"use client";
+import { PaymentExceptionsBoard } from "@/components/boards/payments/PaymentBoards";
 
-import PaymentExceptionsStitch from "@/components/stitch/payments/PaymentExceptionsStitch";
-
-/**
- * Banking Exceptions & Blocked Beneficiaries — approved Stitch frame
- * `505a9bcd…`. Kept as its own route because the frame is a distinct screen
- * (export-halt banner, triage cards, diagnostic table), not a tab of the
- * payment instruction queue.
- *
- * The application shell is owned by `app/dashboard/layout.tsx`.
- */
+/** AP-18 — Payment exceptions. */
 export default function PaymentExceptionsPage() {
-  return <PaymentExceptionsStitch />;
+  return <PaymentExceptionsBoard />;
 }

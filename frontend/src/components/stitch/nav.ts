@@ -94,7 +94,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Company", href: "/dashboard/settings/organization", icon: "company" },
       { label: "Team & access", href: "/dashboard/settings/organization-access", icon: "team" },
       { label: "Accounting", href: "/dashboard/settings/accounting", icon: "wallet" },
-      { label: "Integrations", href: "/dashboard/settings/intake", icon: "recon" },
+      { label: "Integrations", href: "/dashboard/settings/integrations", icon: "recon" },
       { label: "Billing", href: "/dashboard/billing", icon: "wallet" },
       { label: "My account", href: "/dashboard/settings", icon: "team" },
     ],

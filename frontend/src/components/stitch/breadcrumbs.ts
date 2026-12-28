@@ -40,6 +40,15 @@ const EXTRA_DESTINATIONS: Record<string, Crumb> = {
   "/dashboard/ap/aging": { label: "AP ageing", href: "/dashboard/ap/aging" },
   "/dashboard/ap/payments/exceptions": { label: "Payment exceptions", href: "/dashboard/ap/payments/exceptions" },
   "/dashboard/settings/ap-rules": { label: "Approval rules", href: "/dashboard/settings/ap-rules" },
+  "/dashboard/settings/account": { label: "My account", href: "/dashboard/settings/account" },
+  "/dashboard/settings/security": { label: "My account", href: "/dashboard/settings/account" },
+  "/dashboard/settings/integrations": { label: "Integrations", href: "/dashboard/settings/integrations" },
+  "/dashboard/settings/integrations/connect": { label: "Integrations", href: "/dashboard/settings/integrations" },
+  "/dashboard/settings/integrations/connection": { label: "Integrations", href: "/dashboard/settings/integrations" },
+  "/dashboard/settings/organization-access/invite": { label: "Team & access", href: "/dashboard/settings/organization-access" },
+  "/dashboard/settings/organization-access/member": { label: "Team & access", href: "/dashboard/settings/organization-access" },
+  "/dashboard/analytics": { label: "Workspace analytics", href: "/dashboard/analytics" },
+  "/workspace": { label: "Workspace companies", href: "/workspace/companies" },
   "/dashboard/settings/organization/advanced": { label: "Advanced", href: "/dashboard/settings/organization/advanced" },
   // Executable component reference for the canonical V3 library. Not a product
   // destination: it is the design-system proof page every agent imports from.
@@ -54,6 +63,11 @@ export function breadcrumbTrail(
   search?: string,
 ): Crumb[] {
   const path = (pathname || "/dashboard").split("?")[0].replace(/\/+$/, "") || "/";
+
+  // Workspace surfaces (WS-01/02/03) sit under their own `Workspace / Companies` trail.
+  if (path === "/workspace" || path.startsWith("/workspace/")) {
+    return [{ label: "Workspace" }, { label: "Companies", href: "/workspace/companies" }];
+  }
 
   // 1. A detail route under a known parent.
   for (const detail of DETAIL_PARENTS) {

@@ -1,91 +1,137 @@
 # V3 visual register — 98-board shared board map
 
 Authority: **Premium V3 Screen Review** (51 pages, 98 unique boards), SHA-256
-`1feb7a4984bd841845194f9c733ed7ab11a121a53c48cb2b8ee3f4f9e5046fb7`.
-Reference panels come from the corrected **boards-v2** extraction only
+`1feb7a4984bd841845194f9c733ed7ab11a121a53c48cb2b8ee3f4f9e5046fb7`. Reference panels come from the corrected **boards-v2** extraction only
 (`/home/developer/invoiai-v3-handoff/authority-extracts/boards-v2/`). The older
 `boards/` library was void: it held 51 byte-identical page-1 renders.
 
 Every content page carries **two desktop boards** (top panel = first board, lower
 panel = second board) and, on pages 2–10 and 45, two mobile boards.
-49 named rows × 2 = **98 unique boards**.
+49 named pages × 2 = **98 unique boards**. Mobile panels are proofs and never inflate the count.
 
-## Ownership of this recovery campaign
+## Batch model (corrected 28 December 2026)
 
-| Batch | Scope | Owner | Boards |
-| --- | --- | --- | --- |
-| 1 | Authentication family — AUTH-01 … AUTH-10 (pages 2–6) | FreePi 3 | **10** |
-| 2 | Onboarding — ONB-01 … ONB-07, ONB-JOIN (pages 7–10) | FreePi 3 | 10 |
-| 3 | Remaining customer, staff and personal families | FreePi 1 / FreePi 2 | 78 |
+| Batch | Scope | Boards |
+| --- | --- | --- |
+| 1 | Foundation boards (Batch 1 frozen at `26662a5`) | **26** |
+| 2 | Remaining customer boards | **63** |
+| — | Staff admin boards (`ADM-01` … `ADM-09`), separate | **9** |
+| 3 | Integration of all **89** customer boards | — |
 
-Batch 1 owns **AUTH-01 … AUTH-10 only**. ONB-01 … ONB-07 and ONB-JOIN belong to Batch 2.
-ADM-01 (staff sign in and MFA) is a staff-console board and is not part of the customer authentication family.
+26 + 63 + 9 = 98. Admin boards are never counted inside Batch 2.
+
+## Batch 2 customer ownership
+
+| Owner | Boards |
+| --- | --- |
+| FreePi 1 | WS-01–03, AP-16–18, REP-01/02, SET-01/02/03/05A/05B/06/07/07A/07B/08/09/10, AN-01, PER-01–03 (24) |
+| FreePi 2 | AP-04–15 (13), PR-05/05A/05B (3), SRI-01 … SRI-11 (14) + SRI-01Q/SRI-02R/05A = 31 |
+| FreePi 3 | ONB-01 … ONB-07, ONB-JOIN (8) |
 
 ## Board map
 
-| Page | Board | Family | Title | Desktop panels | Mobile panels | Batch 1 status |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2 | AUTH-01 | ACCOUNT | Create your account | 2 | 2 | implemented + evidenced |
-| 3 | AUTH-03 | ACCOUNT | Verify your email | 2 | 2 | implemented + evidenced |
-| 4 | AUTH-05 | ACCOUNT | Set a new password | 2 | 2 | implemented + evidenced |
-| 5 | AUTH-07 | ACCOUNT | Save recovery codes | 2 | 2 | implemented + evidenced |
-| 6 | AUTH-09 | ACCOUNT | Recover access | 2 | 2 | implemented + evidenced |
-| 7 | ONB-01 | ONBOARDING | Tell us how you work | 2 | 2 | not started |
-| 8 | ONB-02 | ONBOARDING | Your first company | 2 | 2 | not started |
-| 9 | ONB-04 | ONBOARDING | Connect accounting software | 2 | 2 | not started |
-| 10 | ONB-06 | ONBOARDING | Secure your company | 2 | 2 | not started |
-| 11 | WS-01 | WORKSPACE | Switch or create company | 2 | 0 | not started |
-| 12 | WS-03 | WORKSPACE | Manage companies | 2 | 0 | not started |
-| 13 | AP-01 | ACCOUNTS PAYABLE | Work Queue · Invoices | 2 | 0 | not started |
-| 14 | AP-03 | ACCOUNTS PAYABLE | Work Queue · Approvals | 2 | 0 | not started |
-| 15 | AP-05 | ACCOUNTS PAYABLE | Upload and capture | 2 | 0 | not started |
-| 16 | AP-06 | ACCOUNTS PAYABLE | Batch ingestion and diagnostics | 2 | 0 | not started |
-| 17 | AP-08C | ACCOUNTS PAYABLE | Confirm document classification | 2 | 0 | not started |
-| 18 | AP-09 | ACCOUNTS PAYABLE | Manual keying / correction | 2 | 0 | not started |
-| 19 | AP-11 | ACCOUNTS PAYABLE | GL coding and allocation | 2 | 0 | not started |
-| 20 | AP-13 | ACCOUNTS PAYABLE | Review and submit to approval | 2 | 0 | not started |
-| 21 | AP-15 | ACCOUNTS PAYABLE | Approval history | 2 | 0 | not started |
-| 22 | AP-17 | ACCOUNTS PAYABLE | Payment review and confirmation | 2 | 0 | not started |
-| 23 | PR-01 | PROCUREMENT | Supplier directory | 2 | 0 | not started |
-| 24 | PR-03 | PROCUREMENT | Supplier profile | 2 | 0 | not started |
-| 25 | PR-05 | PROCUREMENT | Supplier credits register | 2 | 0 | not started |
-| 26 | PR-05B | PROCUREMENT | Apply credit / history | 2 | 0 | not started |
-| 27 | PR-07 | PROCUREMENT | Create or edit purchase order | 2 | 0 | not started |
-| 28 | PR-08 | PROCUREMENT | Goods receipt register | 2 | 0 | not started |
-| 29 | PR-10 | PROCUREMENT | Receipt evidence and details | 2 | 0 | not started |
-| 30 | SRI-01Q | RECONCILIATION | All reconciliation cases | 2 | 0 | not started |
-| 31 | SRI-02R | RECONCILIATION | Review deposit request / record advance | 2 | 0 | not started |
-| 32 | SRI-04 | RECONCILIATION | Expected credits & refunds | 2 | 0 | not started |
-| 33 | SRI-05 | RECONCILIATION | Expected credit / refund case | 2 | 0 | not started |
-| 34 | SRI-07 | RECONCILIATION | Delivery / invoice discrepancy case | 2 | 0 | not started |
-| 35 | SRI-09 | RECONCILIATION | Statement comparison case | 2 | 0 | not started |
-| 36 | SRI-11 | RECONCILIATION | Import reconciliation evidence | 2 | 0 | not started |
-| 37 | REP-02 | REPORTS | AP ageing | 2 | 0 | not started |
-| 38 | SET-02 | SETTINGS | My account | 2 | 0 | not started |
-| 39 | SET-04 | SETTINGS | Company details | 2 | 0 | not started |
-| 40 | SET-05A | SETTINGS | Invite teammates | 2 | 0 | not started |
-| 41 | SET-06 | SETTINGS | Approval rules and delegation | 2 | 0 | not started |
-| 42 | SET-07A | SETTINGS | Connect accounting company | 2 | 0 | not started |
-| 43 | SET-08 | SETTINGS | Chart of accounts | 2 | 0 | not started |
-| 44 | SET-10 | SETTINGS | Billing and usage | 2 | 0 | not started |
-| 45 | ADM-01 | STAFF ADMIN | Staff sign in and MFA | 1 | 2 | not started |
-| 46 | ADM-03 | STAFF ADMIN | Organizations and customers | 2 | 0 | not started |
-| 47 | ADM-05 | STAFF ADMIN | Billing and usage administration | 2 | 0 | not started |
-| 48 | ADM-07 | STAFF ADMIN | Staff access, audit and security | 2 | 0 | not started |
-| 49 | ADM-09 | STAFF ADMIN | Platform analytics | 2 | 0 | not started |
-| 50 | PER-02 | PERSONAL | Income, expenses and bills | 2 | 0 | not started |
+## Boards
 
-## Batch 1 detail
+| Board | Title | Panel | Page | Family | Scope | Owner | Batch | Route | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AUTH-01 | Create your account | top panel | 2 | ACCOUNT | customer | FreePi 3 | Batch 1 | /signup | Not started |
+| AUTH-02 | Sign in | lower panel | 2 | ACCOUNT | customer | FreePi 3 | Batch 1 | /login | Not started |
+| AUTH-03 | Verify your email | top panel | 3 | ACCOUNT | customer | FreePi 3 | Batch 1 | /verify-email | Not started |
+| AUTH-04 | Reset request | lower panel | 3 | ACCOUNT | customer | FreePi 3 | Batch 1 | /forgot-password | Not started |
+| AUTH-05 | Set a new password | top panel | 4 | ACCOUNT | customer | FreePi 3 | Batch 1 | /reset-password | Not started |
+| AUTH-06 | Set up authenticator | lower panel | 4 | ACCOUNT | customer | FreePi 3 | Batch 1 | /mfa | Not started |
+| AUTH-07 | Save recovery codes | top panel | 5 | ACCOUNT | customer | FreePi 3 | Batch 1 | /mfa | Not started |
+| AUTH-08 | Two-step verification | lower panel | 5 | ACCOUNT | customer | FreePi 3 | Batch 1 | /mfa | Not started |
+| AUTH-09 | Recover access | top panel | 6 | ACCOUNT | customer | FreePi 3 | Batch 1 | /mfa | Not started |
+| AUTH-10 | Session expired / access restricted | lower panel | 6 | ACCOUNT | customer | FreePi 3 | Batch 1 | /access-restricted | Not started |
+| ONB-01 | Tell us how you work | top panel | 7 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
+| ONB-JOIN | Join an invited company | lower panel | 7 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
+| ONB-02 | Your first company | top panel | 8 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
+| ONB-03 | Business size and activity | lower panel | 8 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
+| ONB-04 | Connect accounting software | top panel | 9 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
+| ONB-05 | Who will work with you? | lower panel | 9 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
+| ONB-06 | Secure your company | top panel | 10 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
+| ONB-07 | Review and create company | lower panel | 10 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
+| WS-01 | Switch or create company | top panel | 11 | WORKSPACE | customer | FreePi 1 | Batch 2 | /workspace | Not started |
+| WS-02 | First-run checklist | lower panel | 11 | WORKSPACE | customer | FreePi 1 | Batch 2 | /workspace/checklist | Not started |
+| WS-03 | Manage companies | top panel | 12 | WORKSPACE | customer | FreePi 1 | Batch 2 | /workspace/companies | Not started |
+| HOME-01 | Finance overview | lower panel | 12 | OVERVIEW | customer | FreePi 1 | Batch 1 | /dashboard | Not started |
+| AP-01 | Work Queue · Invoices | top panel | 13 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 1 | /dashboard/work-queue | Not started |
+| AP-02 | Work Queue · Exceptions | lower panel | 13 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 1 | /dashboard/ap/exceptions | Not started |
+| AP-03 | Work Queue · Approvals | top panel | 14 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 1 | /dashboard/approvals | Not started |
+| AP-04 | Documents · intake history | lower panel | 14 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/history | Not started |
+| AP-05 | Upload and capture | top panel | 15 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload | Not started |
+| AP-05M | Mobile capture review | lower panel | 15 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-06 | Batch ingestion and diagnostics | top panel | 16 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload/batch | Not started |
+| AP-07 | Processing / OCR wait | lower panel | 16 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload/batch | Not started |
+| AP-08C | Confirm document classification | top panel | 17 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-08 | Document workbench · review | lower panel | 17 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-09 | Manual keying / correction | top panel | 18 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-10 | Match invoice to PO / receipt | lower panel | 18 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-11 | GL coding and allocation | top panel | 19 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-12 | Exception resolution | lower panel | 19 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-13 | Review and submit to approval | top panel | 20 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-14 | Approval decision | lower panel | 20 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-15 | Approval history | top panel | 21 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-16 | Payments · approved invoices | lower panel | 21 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 2 | /dashboard/ap/payments | Not started |
+| AP-17 | Payment review and confirmation | top panel | 22 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 2 | /dashboard/ap/payments/review | Not started |
+| AP-18 | Payment exceptions | lower panel | 22 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 2 | /dashboard/ap/payments/exceptions | Not started |
+| PR-01 | Supplier directory | top panel | 23 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/vendors | Not started |
+| PR-02 | Create supplier | lower panel | 23 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/vendors/new | Not started |
+| PR-03 | Supplier profile | top panel | 24 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/vendors/[id] | Not started |
+| PR-04 | Edit supplier / status | lower panel | 24 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/vendors/[id]/edit | Not started |
+| PR-05 | Supplier credits register | top panel | 25 | PROCUREMENT | customer | FreePi 2 | Batch 2 | — | Not started |
+| PR-05A | Record confirmed supplier credit | lower panel | 25 | PROCUREMENT | customer | FreePi 2 | Batch 2 | — | Not started |
+| PR-05B | Apply credit / history | top panel | 26 | PROCUREMENT | customer | FreePi 2 | Batch 2 | — | Not started |
+| PR-06 | Purchase order hub | lower panel | 26 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders | Not started |
+| PR-07 | Create or edit purchase order | top panel | 27 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders/new | Not started |
+| PR-07D | Purchase order detail | lower panel | 27 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders/[id] | Not started |
+| PR-08 | Goods receipt register | top panel | 28 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders?view=receipts | Not started |
+| PR-09 | Record goods receipt | lower panel | 28 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders/[id]/receipts/new | Not started |
+| PR-10 | Receipt evidence and details | top panel | 29 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders/[id]?evidence=<grn> | Not started |
+| SRI-01 | Supplier reconciliation overview | lower panel | 29 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation | Not started |
+| SRI-01Q | All reconciliation cases | top panel | 30 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/cases | Not started |
+| SRI-02 | Advances & pro forma requests | lower panel | 30 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-02R | Review deposit request / record advance | top panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-03 | Advance allocation case | lower panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-04 | Expected credits & refunds | top panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-05A | Record a supplier claim | lower panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-05 | Expected credit / refund case | top panel | 33 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-06 | Delivery versus invoicing | lower panel | 33 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-07 | Delivery / invoice discrepancy case | top panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-08 | Supplier statements | lower panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-09 | Statement comparison case | top panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-10 | Month-end close checklist | lower panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-11 | Import reconciliation evidence | top panel | 36 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| REP-01 | AP insights | lower panel | 36 | REPORTS | customer | FreePi 1 | Batch 2 | /dashboard/insights | Not started |
+| REP-02 | AP ageing | top panel | 37 | REPORTS | customer | FreePi 1 | Batch 2 | /dashboard/ap/aging | Not started |
+| SET-01 | Settings hub | lower panel | 37 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings | Not started |
+| SET-02 | My account | top panel | 38 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/account | Not started |
+| SET-03 | Security and MFA | lower panel | 38 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/security | Not started |
+| SET-04 | Company details | top panel | 39 | SETTINGS | customer | FreePi 1 | Batch 1 | /dashboard/settings/organization | Not started |
+| SET-05 | Team and access | lower panel | 39 | SETTINGS | customer | FreePi 1 | Batch 1 | /dashboard/settings/organization-access | Not started |
+| SET-05A | Invite teammates | top panel | 40 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/organization-access/invite | Not started |
+| SET-05B | Member permissions and removal | lower panel | 40 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/organization-access/member | Not started |
+| SET-06 | Approval rules and delegation | top panel | 41 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/ap-rules | Not started |
+| SET-07 | Accounting integrations | lower panel | 41 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/integrations | Not started |
+| SET-07A | Connect accounting company | top panel | 42 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/integrations/connect | Not started |
+| SET-07B | Connection and sync details | lower panel | 42 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/integrations/connection | Not started |
+| SET-08 | Chart of accounts | top panel | 43 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/accounting | Not started |
+| SET-09 | Document intake settings | lower panel | 43 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings/intake | Not started |
+| SET-10 | Billing and usage | top panel | 44 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/billing | Not started |
+| AN-01 | Workspace analytics | lower panel | 44 | REPORTS | customer | FreePi 1 | Batch 2 | /dashboard/analytics | Not started |
+| ADM-01 | Staff sign in and MFA | top panel | 45 | STAFF ADMIN | admin | FreePi 3 | Admin (separate) | — | Not started |
+| ADM-02 | Operations dashboard | lower panel | 45 | STAFF ADMIN | admin | FreePi 3 | Admin (separate) | — | Not started |
+| ADM-03 | Organizations and customers | top panel | 46 | STAFF ADMIN | admin | FreePi 3 | Admin (separate) | — | Not started |
+| ADM-04 | Organization detail | lower panel | 46 | STAFF ADMIN | admin | FreePi 3 | Admin (separate) | — | Not started |
+| ADM-05 | Billing and usage administration | top panel | 47 | STAFF ADMIN | admin | FreePi 3 | Admin (separate) | — | Not started |
+| ADM-06 | Processing and integrations health | lower panel | 47 | STAFF ADMIN | admin | FreePi 3 | Admin (separate) | — | Not started |
+| ADM-07 | Staff access, audit and security | top panel | 48 | STAFF ADMIN | admin | FreePi 3 | Admin (separate) | — | Not started |
+| ADM-08 | Support and incident case | lower panel | 48 | STAFF ADMIN | admin | FreePi 3 | Admin (separate) | — | Not started |
+| ADM-09 | Platform analytics | top panel | 49 | STAFF ADMIN | admin | FreePi 3 | Admin (separate) | — | Not started |
+| PER-01 | Personal workspace overview | lower panel | 49 | PERSONAL | customer | FreePi 1 | Batch 2 | /dashboard/personal | Not started |
+| PER-02 | Income, expenses and bills | top panel | 50 | PERSONAL | customer | FreePi 1 | Batch 2 | /dashboard/personal/expenses | Not started |
+| PER-03 | Budget, goals and accounts | lower panel | 50 | PERSONAL | customer | FreePi 1 | Batch 2 | /dashboard/personal/budget | Not started |
 
-| Board | Title | PDF page | Panel | Route | State | Result |
-| --- | --- | --- | --- | --- | --- | --- |
-| AUTH-01 | Create your account | 2 | top | /signup | default | implemented + evidenced |
-| AUTH-02 | Sign in | 2 | lower | /login | default | implemented + evidenced |
-| AUTH-03 | Verify your email | 3 | top | /verify-email | code entry | implemented + evidenced |
-| AUTH-04 | Reset your password | 3 | lower | /forgot-password | default | implemented + evidenced |
-| AUTH-05 | Set a new password | 4 | top | /reset-password | default | implemented + evidenced |
-| AUTH-06 | Set up authenticator | 4 | lower | /mfa?mode=enroll | setup | implemented + evidenced |
-| AUTH-07 | Save recovery codes | 5 | top | /mfa | codes (fixture) | implemented + evidenced |
-| AUTH-08 | Two-step verification | 5 | lower | /mfa | challenge | implemented + evidenced |
-| AUTH-09 | Recover access | 6 | top | /mfa | recovery entry | implemented + evidenced |
-| AUTH-10 | Session expired / access restricted | 6 | lower | /access-restricted | default | implemented + evidenced |
+Implementation status is a separate field from owner acceptance. A board is not
+accepted because tests pass; only the Product Owner sets `Owner acceptance`.

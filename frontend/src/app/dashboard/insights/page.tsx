@@ -1,18 +1,6 @@
-"use client";
+import { ApInsightsBoard } from "@/components/boards/reports/ReportBoards";
 
-import InsightsStitch from "@/components/stitch/reports/InsightsStitch";
-
-/**
- * AP Insights route rendered inside the shared canonical shell, which owns the application chrome.
- * Layouts transcribed from the approved Stitch frames:
- *  - AP Insights - Loading & Generating Insights
- *  - AP Insights - Empty & Dismissed State
- *  - AP Insights - Load Failure & Retry State
- *  - Mobile AP Insights
- */
-
+/** REP-01 — AP insights. */
 export default function InsightsPage() {
-  return (
-      <InsightsStitch />
-  );
+  return <ApInsightsBoard />;
 }
