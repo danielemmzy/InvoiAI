@@ -373,8 +373,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .sp-board .v3-page-title {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: 26px;
+    line-height: 32px;
   }
   /* The approved mobile panel puts the h1 ink on y 127: the shell's own 16px
      mobile gutter, not the 28px desktop inset this family measured. */

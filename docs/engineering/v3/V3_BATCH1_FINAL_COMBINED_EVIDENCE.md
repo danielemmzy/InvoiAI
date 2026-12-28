@@ -180,5 +180,25 @@ Published privately to the owner drive as
 
 * Product Owner visual approval of the corrected gallery.
 * Authenticated runtime acceptance for the procurement and authentication boards.
-* The mobile h1 measured difference (shell 24px, approved panels 26px) is still
-  recorded, not compensated.
+* Procurement form boards now start 5px lower than the approved panel (199 vs
+  194): the shell chrome moved to the approved 64/48 and the page title to
+  26/32. Recorded, not compensated locally.
+
+### Mobile page title closure (28 December 2026)
+
+The last shell-owned type difference is closed: the mobile page title on the
+shell (`.sk-page-head .sk-wq-title`) and on the procurement boards
+(`.sp-board .v3-page-title`) now renders the approved 26px instead of 24px.
+Measured at 390×844 on a production build (`j1kepwff5F4KStgmCl79z`) with the
+procurement fixture lane: PR-01 and PR-02 h1 both `fs=26px`, box y 128, no
+horizontal overflow. PR-02 first form control stays 46px high on its 82px
+pitch.
+
+| Gate | Result |
+| --- | --- |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run lint` | 0 errors, 69 warnings |
+| `npm test` | 598 / 598 |
+| `npm run build` | exit 0 → `j1kepwff5F4KStgmCl79z` |
+| `procurement-mobile-composition` + `mobile-shell` | 54 passed / 1 flaked (card-grid race), passes alone 1.8s |
+
