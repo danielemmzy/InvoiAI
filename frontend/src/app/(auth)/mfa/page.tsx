@@ -13,7 +13,7 @@ import "@/app/stitch-features.css";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authApi, type MfaFactor } from "@/api/auth";
-import { getErrorMessage } from "@/api/client";
+import { consumePostLoginPath, getErrorMessage } from "@/api/client";
 import { useAppStore } from "@/store/useAppStore";
 import { workspacesApi } from "@/api/workspaces";
 import { mfaQrImageSource } from "@/lib/mfa-qr";
@@ -138,6 +138,10 @@ function MfaPageContent() {
         setRecoveryCodes(result.recovery_codes);
       } else {
         await loadFactors();
+        // The challenge is settled: continue to the screen the visitor came
+        // from, or to their workspace / onboarding when there is none. The
+        // approved AUTH-08 board draws no continue control of its own.
+        await continueToWorkspace();
       }
     } catch (reason) {
       setError(getErrorMessage(reason, "That authenticator code was not accepted."));
@@ -206,9 +210,12 @@ function MfaPageContent() {
 
       const mfaReturn = sessionStorage.getItem("invoiai:mfa-return-to");
       sessionStorage.removeItem("invoiai:mfa-return-to");
-      const next = mfaReturn && mfaReturn.startsWith("/") && !mfaReturn.startsWith("//") && !mfaReturn.startsWith("/mfa")
+      const safeMfaReturn = mfaReturn && mfaReturn.startsWith("/") && !mfaReturn.startsWith("//") && !mfaReturn.startsWith("/mfa")
         ? mfaReturn
-        : selected ? "/dashboard" : "/onboarding";
+        : null;
+      // A visitor who arrived from sign-in (an invitation link, a session that
+      // timed out) keeps that destination across the challenge too.
+      const next = safeMfaReturn || consumePostLoginPath() || (selected ? "/dashboard" : "/onboarding");
       router.replace(next);
     } catch (reason) {
       setError(getErrorMessage(reason, "Authenticator verified, but we could not load your workspace."));
