@@ -97,15 +97,19 @@ function BrandPanel() {
 
 export function AuthBoardLayout({
   offset,
+  surface,
   children,
 }: {
   /** Vertical position of the form column, as drawn on the boards:
-   *  `tall` (AUTH-01), `low` (AUTH-10), default for the rest. */
+   *  `tall` (AUTH-01 and ONB-01…07), `low` (AUTH-10), default for the rest. */
   offset?: "tall" | "low";
+  /** The onboarding boards share this brand panel but set their own form
+   *  column, so they carry their own `onb-*` classes beside the `au-*` ones. */
+  surface?: "onb";
   children: ReactNode;
 }) {
   return (
-    <div className="au-page">
+    <div className={surface ? `au-page onb-page` : "au-page"}>
       <main className="au-card">
         <BrandPanel />
         <section className="au-form">

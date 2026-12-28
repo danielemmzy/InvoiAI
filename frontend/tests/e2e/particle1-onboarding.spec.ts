@@ -148,25 +148,25 @@ test.describe("Particle 1 — onboarding family", () => {
     await mockApi(page, { step: 5, twoFactor: true });
     await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
     await expect(page.getByText("Authenticator status")).toBeVisible();
-    await expect(page.getByText("Enrolled")).toBeVisible();
+    await expect(page.locator('[data-anchor="authenticator-status"]')).toHaveText("Enrolled");
     await page.unrouteAll();
 
     await mockApi(page, { step: 5, twoFactor: false });
     await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
-    await expect(page.getByText("Not enrolled")).toBeVisible();
+    await expect(page.locator('[data-anchor="authenticator-status"]')).toHaveText("Not enrolled");
   });
 
-  test("the choice chips are a real radio group reachable by keyboard", async ({ page }) => {
+  test("the approved selects are reachable and keyboard operable", async ({ page }) => {
     await session(page);
     await mockApi(page, { step: 2 });
     await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
-    const group = page.getByRole("group", { name: "Employees" });
-    await expect(group).toBeVisible();
-    const radios = group.getByRole("radio");
-    expect(await radios.count()).toBeGreaterThan(1);
-    await radios.nth(2).focus();
+    const employees = page.getByLabel("Employees");
+    await expect(employees).toBeVisible();
+    expect(await employees.locator("option").count()).toBeGreaterThan(1);
+    const before = await employees.inputValue();
+    await employees.focus();
     await page.keyboard.press("ArrowDown");
-    expect(await radios.nth(2).isChecked() || await radios.nth(3).isChecked()).toBe(true);
+    expect(await employees.inputValue()).not.toBe(before);
   });
 
   test("320px keeps the setup usable with no horizontal scroll", async ({ page }) => {
@@ -293,7 +293,7 @@ test.describe("Particle 1 — ONB-01 entry and branching", () => {
   test("a fresh visitor sees the approved ONB-01 board", async ({ page }) => {
     await freshDraft(page);
     await page.goto("/onboarding?create=1", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tell us how you work.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tell us how you work");
     await expect(page.getByText("Complete your workspace setup.")).toBeVisible();
     await expect(page.getByText("STEP 1 OF 7")).toBeVisible();
     await expect(page.getByLabel("What do you need?")).toBeVisible();

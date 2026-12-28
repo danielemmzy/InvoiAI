@@ -22,7 +22,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { membersApi } from "@/api/members";
 import { workspacesApi } from "@/api/workspaces";
-import { AuthBanner, AuthSplitLayout } from "@/components/auth/AuthStitchLayout";
+import { AuthBanner } from "@/components/auth/AuthStitchLayout";
+import { AuthBoardLayout } from "@/components/auth/AuthBoardLayout";
+import { Button, ButtonLink, SelectField, TextField } from "@/components/v3";
 import {
   classifyInvitationRefusal,
   clearInvitationAttempt,
@@ -40,7 +42,7 @@ import {
 } from "@/lib/invitationAcceptance";
 import { useAppStore } from "@/store/useAppStore";
 import type { WorkspaceSummary } from "@/types/workspace";
-import styles from "./join.module.css";
+import "./../onboarding/onb-board.css";
 
 type Phase =
   | "checking"
@@ -53,6 +55,18 @@ type Phase =
   | "refused";
 
 const RETURN_KEY = ["invoiai", "return-after-login"].join(":");
+
+/** The approved ONB-JOIN board carries the first rail of the seven-stage flow. */
+const SHOWN_TOTAL = 7;
+
+function fitTitle(text: string) {
+  const len = Math.max(1, text.length);
+  return {
+    "--onb-title-desktop": `${Math.min(46, 1163 / len).toFixed(1)}px`,
+    "--onb-title-mobile": `${Math.min(33, 650 / len).toFixed(1)}px`,
+    "--onb-title-narrow": `${Math.min(28, 500 / len).toFixed(1)}px`,
+  } as React.CSSProperties;
+}
 
 export default function JoinPage() {
   const router = useRouter();
@@ -279,22 +293,36 @@ export default function JoinPage() {
     // The read runs once per principal, not on every render it causes.
   }, [userId]);
 
+  /* The approved ONB-JOIN board is drawn on the same composition as the
+     onboarding stages: the brand panel and a 620 px form column, with the
+     STEP 1 OF 7 rail — an invitation is a way into the first stage, not a
+     separate journey. */
   const shell = (body: React.ReactNode) => (
-    <AuthSplitLayout
-      headline="Your finances. Under control."
-      subline="One workspace. One clear workflow."
-      features={["Invoice", "Evidence reviewed", "Evidence before decisions"]}
-      statusTitle="Workspace setup"
-      statusLine="InvoiAI"
-    >
+    <AuthBoardLayout offset="tall" surface="onb">
       {body}
-    </AuthSplitLayout>
+    </AuthBoardLayout>
+  );
+
+  const meter = (
+    <>
+      <p className="onb-step">STEP 1 OF {SHOWN_TOTAL}</p>
+      <div className="onb-rail">
+        <i
+          style={{ width: `${Math.round((1 / SHOWN_TOTAL) * 100)}%` }}
+          role="progressbar"
+          aria-label="Onboarding progress"
+          aria-valuemin={0}
+          aria-valuemax={SHOWN_TOTAL}
+          aria-valuenow={1}
+        />
+      </div>
+    </>
   );
 
   if (phase === "checking") {
     return shell(
-      <div className={styles.status} role="status">
-        <Loader2 size={16} className={styles.spin} /> Checking your setup…
+      <div className="onb-saved" role="status">
+        <Loader2 size={16} className="onb-spin" /> Checking your setup…
       </div>,
     );
   }
@@ -305,23 +333,24 @@ export default function JoinPage() {
   if (!authenticated) {
     return shell(
       <>
-        <header className="sfa-form-header">
-          <h1 className="sfa-form-heading">Join an invited company</h1>
-          <p className="sfa-form-lede">Sign in to accept your invitation.</p>
+        <header>
+          <h1 className="au-title" style={fitTitle("Join an invited company")}>Join an invited company</h1>
+          <p className="au-lede">Sign in to accept your invitation.</p>
         </header>
-        <p className={styles.lede}>
+        {meter}
+        <p className="onb-hint">
           An invitation is tied to a person, so we need you signed in before it can be accepted. Your invitation
           is kept for this tab only.
         </p>
-        <Link className="sfa-submit" href="/login" style={{ textDecoration: "none", textAlign: "center" }}>
-          Sign in
-        </Link>
-        <Link className={styles.quiet} href="/signup" style={{ textDecoration: "none" }}>
-          Create an account
-        </Link>
-        <p className={styles.hint}>
-          New to InvoiAI? Create your account first — the invitation is applied as soon as you are signed in.
-        </p>
+        <div className="onb-actions">
+          <ButtonLink href="/login" className="au-btn--primary">Sign in</ButtonLink>
+          <ButtonLink href="/signup" variant="secondary" className="au-btn--secondary">
+            Create an account
+          </ButtonLink>
+          <div className="onb-links">
+            <Link className="onb-link" href="/onboarding?step=role">Create my own company instead</Link>
+          </div>
+        </div>
       </>,
     );
   }
@@ -330,92 +359,90 @@ export default function JoinPage() {
 
   return shell(
     <>
-      <header className="sfa-form-header">
-        <h1 className="sfa-form-heading">{heading}</h1>
-        <p className="sfa-form-lede">
+      <header>
+        <h1 className="au-title" style={fitTitle(heading)}>{heading}</h1>
+        <p className="au-lede">
           {phase === "accepted" ? "Opening your workspace…" : "Complete your workspace setup."}
         </p>
       </header>
 
+      {phase === "accepted" ? null : meter}
+
       {phase === "entry" || phase === "ready" ? (
         <form
-          className={`sfa-form ${styles.form}`}
+          className="onb-form"
           onSubmit={(event) => {
             event.preventDefault();
             void accept(token);
           }}
         >
-          {/* Approved board ONB-JOIN: an Invitation field, a role row that the
-              company administrator supplies, one primary action and one quiet
-              alternative. The role is shown exactly as the board words it — it
-              is not collected here and never grants access. */}
-          <div className="sfa-field">
-            <label htmlFor="join-token" className="sfa-label">Invitation</label>
-            <input
-              id="join-token"
-              className="sfa-input"
-              value={token}
-              onChange={(event) => setToken(event.target.value)}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="Open invitation link / enter supported code"
-              aria-describedby="join-token-hint"
-            />
-            <p className={styles.fieldHint} id="join-token-hint">
-              The code is used once and is not kept on this device after you join.
-            </p>
-          </div>
-          <div className="sfa-field">
-            <label htmlFor="join-role" className="sfa-label">Your role</label>
-            <input
-              id="join-role"
-              className="sfa-input"
-              value="Provided by company administrator"
-              readOnly
-              aria-readonly="true"
-            />
-          </div>
-          <button type="submit" className="sfa-submit" data-anchor="join-accept">
-            Accept invitation
-          </button>
-          <div className={styles.entryLinks}>
-            <Link className={styles.textLink} href="/onboarding?create=1">
-              Create my own company instead
-            </Link>
-          </div>
+          {/* Approved board ONB-JOIN: an Invitation field and a role row the
+              company administrator supplies. The role is shown exactly as the
+              board words it — it is not collected here and never grants
+              access. */}
+          <TextField
+            id="join-token"
+            label="Invitation"
+            value={token}
+            onChange={(event) => setToken(event.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="Open invitation link / enter supported code"
+          />
+          <p className="au-sr">The code is used once and is not kept on this device after you join.</p>
+          <SelectField
+            id="join-role"
+            label="Your role"
+            disabled
+            value="invited"
+            options={[{ value: "invited", label: "Provided by company administrator" }]}
+          />
         </form>
       ) : null}
 
       {phase === "accepting" ? (
-        <div className={styles.status} role="status" data-anchor="join-pending">
-          <Loader2 size={16} className={styles.spin} /> Checking your invitation…
-        </div>
+        <p className="onb-saved" role="status" data-anchor="join-pending">
+          <Loader2 size={16} className="onb-spin" /> Checking your invitation…
+        </p>
       ) : null}
 
       {message ? <AuthBanner tone={phase === "refused" ? "error" : "info"}>{message}</AuthBanner> : null}
 
-      {phase === "unresolved" ? (
-        <>
-          {/* Read-only. There is no authoritative way to settle an unresolved
-              acceptance yet, so the only honest action is to look at the
-              company list — never to send the invitation again. */}
-          <Link className="sfa-submit" href="/workspace" style={{ textDecoration: "none", textAlign: "center" }}>
+      <div className="onb-actions">
+        {phase === "entry" || phase === "ready" ? (
+          <Button
+            type="button"
+            className="au-btn--primary"
+            data-anchor="join-accept"
+            onClick={() => void accept(token)}
+          >
+            Accept invitation
+          </Button>
+        ) : null}
+
+        {phase === "unresolved" || phase === "later" ? (
+          /* Read-only. There is no authoritative way to settle an unresolved
+             acceptance yet, so the only honest action is to look at the
+             company list — never to send the invitation again. */
+          <ButtonLink href="/workspace" className="au-btn--primary">
             Open the company chooser <ArrowRight size={14} />
-          </Link>
-        </>
-      ) : null}
+          </ButtonLink>
+        ) : null}
 
-      {phase === "later" ? (
-        <Link className="sfa-submit" href="/workspace" style={{ textDecoration: "none", textAlign: "center" }}>
-          Open the company chooser <ArrowRight size={14} />
-        </Link>
-      ) : null}
+        {phase === "refused" ? (
+          <ButtonLink href="/dashboard" className="au-btn--primary">
+            Back to your workspace
+          </ButtonLink>
+        ) : null}
 
-      {phase === "refused" ? (
-        <Link className={styles.quiet} href="/dashboard" style={{ textDecoration: "none" }}>
-          Back to your workspace
-        </Link>
-      ) : null}
+        {phase === "accepted" ? null : (
+          <div className="onb-links">
+            <Link className="onb-link" href="/onboarding?step=role">
+              Create my own company instead
+            </Link>
+          </div>
+        )}
+      </div>
     </>,
   );
 }

@@ -1,0 +1,276 @@
+/* ─────────────────────────────────────────────────────────────
+   InvoiAI V3 · onboarding family (ONB-01 … ONB-07, ONB-JOIN)
+
+   Geometry transcribed from the approved V3 Premium Screen Review
+   onboarding boards (boards-v2 panels 1204×756 desktop / 312×664
+   mobile, mapped onto the 1440×900 and 390×844 reference viewports).
+
+   The composition, brand panel and form column are the authentication
+   board shell (`auth-board.css`) — the onboarding boards draw the same
+   brand panel as AUTH-01. Only the wizard's own pieces live here: the
+   STEP n OF 7 rail, the two-column field grid, the summary rows and the
+   action stack. Every colour, radius and control size comes from the
+   canonical token file; nothing here declares a second system.
+   ───────────────────────────────────────────────────────────── */
+
+.onb-page .au-title {
+  font-size: var(--onb-title-desktop, 46px);
+}
+
+.onb-step {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 25px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--au-accent);
+}
+
+/* The approved rail is 620 px wide (the full form column) and 8 px tall. */
+.onb-rail {
+  position: relative;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: #e9eef7;
+  overflow: hidden;
+}
+
+.onb-rail > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--au-accent);
+  transition: width 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onb-rail > i { transition: none; }
+}
+
+/* ── Fields ──────────────────────────────────────────────── */
+
+/* The approved boards set the field rows 40 px below the rail and pack
+   them with a 12 px label gap and an 18 px row pitch. */
+.onb-form {
+  margin-top: 16px;
+}
+
+.onb-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 13px 22px;
+}
+
+@media (min-width: 640px) {
+  .onb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .onb-span { grid-column: 1 / -1; }
+}
+
+/* The approved board draws every select with a single chevron, not the
+   platform arrow. */
+/* The approval draws every field at the same 48 px, select included. */
+.onb-page .v3-select {
+  min-height: 48px;
+  appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* A control the approved board draws but this contract cannot persist: shown in
+   its board position and never a permission. The board draws every field white,
+   so a control that is not offered keeps the board's own treatment and says why
+   inside the field rather than turning grey. */
+.onb-page .v3-input:disabled,
+.onb-page .v3-select:disabled {
+  background: var(--v3-bg-surface);
+  color: var(--au-ink-soft);
+  -webkit-text-fill-color: var(--au-ink-soft);
+  opacity: 1;
+}
+
+.onb-hint {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--au-ink-soft);
+}
+
+/* ── Review rows (ONB-07) ────────────────────────────────── */
+
+.onb-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.onb-summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 14px 18px;
+  border: 1px solid var(--au-line);
+  border-radius: var(--v3-radius-lg);
+  background: var(--v3-bg-surface);
+}
+
+.onb-summary-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--v3-radius-tile);
+  background: var(--au-tint);
+  color: var(--au-accent);
+}
+
+.onb-summary-icon .sk-i { font-size: 19px; }
+
+.onb-summary-body { min-width: 0; }
+
+.onb-summary-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--au-ink);
+}
+
+.onb-summary-value {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--au-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ── Actions ─────────────────────────────────────────────── */
+
+.onb-actions {
+  margin-top: 23px;
+}
+
+/* Approved board: the two quiet links sit centred, one under the other,
+   35 px below the primary action and 26 px apart. */
+.onb-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.onb-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--au-accent);
+  cursor: pointer;
+}
+
+.onb-link:hover:not(:disabled) { text-decoration: underline; }
+
+.onb-link:disabled {
+  color: var(--au-muted);
+  cursor: not-allowed;
+}
+
+.onb-link:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--v3-radius-sm);
+}
+
+.onb-status {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--au-ink-soft);
+  text-align: center;
+}
+
+/* The mobile board pins the action stack to the foot of the card, above a
+   "Scroll to complete all fields" note. */
+.onb-scroll-note {
+  display: none;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--au-ink-soft);
+  text-align: center;
+}
+
+.onb-saved {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--au-muted);
+  text-align: center;
+}
+
+.onb-spin { animation: onb-spin 900ms linear infinite; }
+
+@keyframes onb-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .onb-spin { animation: none; }
+}
+
+/* ── Mobile (approved 390 and 320 boards) ────────────────── */
+
+@media (max-width: 900px) {
+  .onb-page .au-title { font-size: var(--onb-title-mobile, 33px); }
+
+  .onb-step { margin-top: 17px; }
+
+  .onb-form { margin-top: 16px; }
+
+  .onb-actions {
+    position: sticky;
+    bottom: 0;
+    margin-top: 20px;
+    padding: 10px 0 4px;
+    background: #fff;
+  }
+
+  .onb-scroll-note[data-overflow="true"] { display: block; }
+
+  /* The approved mobile board keeps the links reachable under the pinned
+     action, so the stack stays one block. */
+  .onb-links { margin-top: 12px; gap: 4px; }
+
+  .onb-link { min-height: 22px; font-size: 13px; }
+}
+
+@media (max-width: 360px) {
+  .onb-page .au-title { font-size: var(--onb-title-narrow, 28px); }
+  .onb-link { font-size: 12.5px; }
+}
+
+/* ── Join (ONB-JOIN) ─────────────────────────────────────── */
+
+.onb-token-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.onb-token-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--au-ink);
+}
