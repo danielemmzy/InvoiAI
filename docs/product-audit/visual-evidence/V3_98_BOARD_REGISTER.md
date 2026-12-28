@@ -28,6 +28,14 @@ panel = second board) and, on pages 2–10 and 45, two mobile boards.
 | FreePi 2 | AP-04–15 (13), PR-05/05A/05B (3), SRI-01 … SRI-11 (14) + SRI-01Q/SRI-02R/05A = 31 |
 | FreePi 3 | ONB-01 … ONB-07, ONB-JOIN (8) |
 
+
+## Batch 2 status (28 December 2026)
+
+- FreePi 1 delivered 24 boards: WS-01–03, AP-16–18, REP-01/02, SET-01/02/03/05A/05B/06/07/07A/07B/08/09/10, AN-01, PER-01–03.
+- FreePi 2 delivered 31 boards at `002fed2`: AP-04–15 (13), PR-05/05A/05B (3), SRI-01…SRI-11 + SRI-01Q/SRI-02R/SRI-05A (15).
+- FreePi 3 owns ONB-01…ONB-07, ONB-JOIN (8).
+- Admin boards ADM-01…ADM-09 remain separate and are not part of Batch 2.
+
 ## Board map
 
 ## Boards

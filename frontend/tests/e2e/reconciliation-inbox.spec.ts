@@ -86,7 +86,7 @@ test("the reconciliation inbox renders evidence, coverage warnings and no resolu
     },
   }));
 
-  await page.goto("/dashboard/ap/reconciliation");
+  await page.goto("/dashboard/ap/reconciliation/inbox");
 
   await expect(page.getByRole("heading", { name: "AP reconciliation", level: 1 })).toBeVisible();
   await expect(page.getByText("Coverage is incomplete.").first()).toBeVisible();
@@ -120,7 +120,7 @@ test("an unavailable lane is reported as unavailable rather than empty", async (
     },
   }));
 
-  await page.goto("/dashboard/ap/reconciliation");
+  await page.goto("/dashboard/ap/reconciliation/inbox");
 
   await expect(page.getByText("Could not be read").first()).toBeVisible();
   await expect(page.getByText(/source_timeout/).first()).toBeVisible();
@@ -133,7 +133,7 @@ test("a failed read is an error state, never an empty successful inbox", async (
   await seedSession(page);
   await routeInbox(page, async () => ({ status: 503, body: { detail: "Reconciliation unavailable" } }));
 
-  await page.goto("/dashboard/ap/reconciliation");
+  await page.goto("/dashboard/ap/reconciliation/inbox");
 
   await expect(page.getByText("The inbox could not be read.").first()).toBeVisible();
   await expect(page.getByText(/This is not a report that everything reconciles/).first()).toBeVisible();

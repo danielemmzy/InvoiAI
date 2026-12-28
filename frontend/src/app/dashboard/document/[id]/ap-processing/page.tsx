@@ -22,6 +22,13 @@ import { useAppStore } from "@/store/useAppStore";
 import styles from "./APProcessingPage.module.css";
 
 const FINAL = new Set(["awaiting_approval", "approved", "rejected", "payment_ready", "paid", "reconciled"]);
+
+/** AP-10 / AP-11 / AP-13 step eyebrows. */
+const STEP_EYEBROW: Record<string, string> = {
+  matching: "Accounts payable · Match invoice to PO / receipt",
+  coding: "Accounts payable · GL coding and allocation",
+  approval: "Accounts payable · Review and submit to approval",
+};
 const STAGES = [
   { label: "OCR intake", states: ["received", "extracting"] },
   { label: "Validation", states: ["validating"] },
@@ -258,15 +265,20 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
 
   const safeReturn = searchParams.get("returnTo");
   const returnTarget = safeReturn?.startsWith("/dashboard/") ? safeReturn : "/dashboard/work-queue";
+  // AP-10 / AP-11 / AP-13 are the three step boards of this workflow. The
+  // approved route is the same page with `?step=` — the step only names which
+  // stage is in focus; it never changes what the workflow may do.
+  const stepParam = (searchParams.get("step") || "").toLowerCase();
+  const stepLabel = STEP_EYEBROW[stepParam] ?? null;
 
   return (
     <>
-      <main className={styles.page}>
+      <main className={styles.page} data-step={stepParam || undefined}>
         <header className={styles.header}>
           <Link className={styles.backLink} href={returnTarget}><ArrowRight size={15} aria-hidden="true" />Back to queue</Link>
           <div className={styles.invoiceHeading}>
             <div className={styles.invoiceTitle}>
-              <span className={styles.eyebrow}>Accounts payable · Invoice workflow</span>
+              <span className={styles.eyebrow}>{stepLabel ?? "Accounts payable · Invoice workflow"}</span>
               <h1>{invoiceDoc?.vendor_name || invoice?.vendor?.name || "Invoice"}</h1>
               <p>{invoiceDoc?.file_name || source?.file_name || `Invoice ${invoiceId.slice(0, 8)}`} · {money(invoiceDoc?.total_amount, invoiceDoc?.currency)}</p>
             </div>
