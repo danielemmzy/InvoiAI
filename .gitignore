@@ -109,3 +109,6 @@ frontend/.scratch/
 .boards-private/
 visual-evidence/**/authority-extracts/**/*.png
 __pycache__/
+
+# Private approved reference panels — never commit
+visual-evidence/**/refs/

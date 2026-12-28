@@ -37,8 +37,8 @@ async function historyFixture(page: Page, initialStatus = 200) {
 
 test("invoice history uses the approved register and restores results when search is cleared", async ({ page }) => {
   await historyFixture(page);
-  await page.goto("/dashboard/history");
-  await expect(page.getByRole("heading", { name: "Invoice History", exact: true })).toBeVisible();
+  await page.goto("/dashboard/history?view=invoices");
+  await expect(page.getByRole("heading", { name: "Documents · intake history", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open invoice" })).toHaveCount(10);
   await page.getByLabel("Search invoices", { exact: true }).fill("nothing-matches");
   await page.getByLabel("Search invoices", { exact: true }).press("Enter");
@@ -51,7 +51,7 @@ test("invoice history uses the approved register and restores results when searc
 
 test("invoice history sends status and date filters to the server and resets pagination", async ({ page }) => {
   const state = await historyFixture(page);
-  await page.goto("/dashboard/history");
+  await page.goto("/dashboard/history?view=invoices");
   // Wait for the first read to settle. Selecting a filter while the initial
   // fetch is still in flight makes "the last request" ambiguous, which is a
   // race in the test, not in the screen.
@@ -68,14 +68,14 @@ test("invoice history sends status and date filters to the server and resets pag
 
 test("invoice history permission denial is not an empty register", async ({ page }) => {
   await historyFixture(page, 403);
-  await page.goto("/dashboard/history");
+  await page.goto("/dashboard/history?view=invoices");
   await expect(page.getByRole("heading", { name: "Permission denied", exact: true })).toBeVisible();
   await expect(page.getByText("No invoices available", { exact: true })).toHaveCount(0);
 });
 
 test("invoice history retries a failed read without fabricating records", async ({ page }) => {
   const state = await historyFixture(page, 503);
-  await page.goto("/dashboard/history");
+  await page.goto("/dashboard/history?view=invoices");
   await expect(page.getByRole("heading", { name: "Unable to load invoices", exact: true })).toBeVisible();
   state.status = 200;
   await page.getByRole("button", { name: "Retry", exact: true }).click();
@@ -85,7 +85,7 @@ test("invoice history retries a failed read without fabricating records", async 
 test("invoice history distinguishes an empty workspace from filtered results", async ({ page }) => {
   const state = await historyFixture(page);
   state.items = [];
-  await page.goto("/dashboard/history");
+  await page.goto("/dashboard/history?view=invoices");
   await expect(page.getByRole("heading", { name: "No invoices available", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Add invoice", exact: true }).first()).toHaveAttribute("href", "/dashboard/upload");
 });

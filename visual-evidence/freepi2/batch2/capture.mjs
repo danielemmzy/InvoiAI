@@ -34,8 +34,8 @@ export const BOARDS = [
   { code: "AP-04", title: "Documents · intake history", route: "/dashboard/history" },
   { code: "AP-05", title: "Upload and capture", route: "/dashboard/upload" },
   { code: "AP-05M", title: "Mobile capture review", route: "/dashboard/upload/capture" },
-  { code: "AP-06", title: "Batch ingestion and diagnostics", route: "/dashboard/upload/batch/diagnostics" },
-  { code: "AP-07", title: "Processing / OCR wait", route: "/dashboard/document/doc-1" },
+  { code: "AP-06", title: "Batch ingestion and diagnostics", route: "/dashboard/upload/batch?ids=doc-b1,doc-b2,doc-b3,doc-b4&name=B-001" },
+  { code: "AP-07", title: "Processing / OCR wait", route: "/dashboard/document/doc-2" },
   { code: "AP-08C", title: "Confirm document classification", route: "/dashboard/document/doc-1/classify" },
   { code: "AP-08", title: "Document workbench · review", route: "/dashboard/document/doc-1" },
   { code: "AP-09", title: "Manual keying / correction", route: "/dashboard/document/doc-1/manual" },
@@ -145,6 +145,28 @@ async function run() {
           }, { timeout: 25_000 })
           .catch(() => {});
         await page.waitForTimeout(900);
+        if (board.code === "PR-05B") {
+          // Drive the real controls so the preview shows an actual typed amount and
+          // a chosen compatible invoice, never a fabricated default application.
+          const select = page.locator('select[name="credit-invoice"]').first();
+          if (await select.count()) {
+            const options = await select.locator("option").evaluateAll((els) => els.map((el) => el.value));
+            if (options.length > 1) await select.selectOption(options[1]);
+          }
+          const amount = page.locator('input[inputmode="decimal"]').first();
+          if (await amount.count()) await amount.fill("400");
+          await page.waitForTimeout(400);
+        }
+        if (board.code === "AP-05") {
+          // Drive the real intake control so the selected-file card shows a real
+          // file state (182 KB synthetic PDF), not an empty input.
+          const input = page.locator('input[type="file"]').first();
+          if (await input.count()) {
+            const buffer = Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(182 * 1024 - 9, 0x20)]);
+            await input.setInputFiles({ name: "invoice-1001.pdf", mimeType: "application/pdf", buffer });
+            await page.waitForTimeout(500);
+          }
+        }
       } catch (error) {
         seen.push(`NAVIGATION ERROR ${error.message}`);
       }

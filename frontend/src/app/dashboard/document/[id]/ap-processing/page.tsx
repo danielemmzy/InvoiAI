@@ -12,7 +12,21 @@ import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import { purchaseOrdersApi, type PurchaseOrderDetail } from "@/api/purchase-orders";
 import type { ApprovalQueueItem, DocumentApprovalTimeline } from "@/api/approvals";
 import GLCodingPanel from "@/components/ap/GLCodingPanel";
-import APMatchingPanel from "@/components/documents/APMatchingPanel";
+import APMatchingPanel, {
+  AP_WIZARD_CSS,
+  ApEvidenceCard,
+  ApField,
+  ApStepStrip,
+  sumQuantities,
+} from "@/components/documents/APMatchingPanel";
+import {
+  BoardActionBar,
+  BoardLinkAction,
+  BoardPage,
+  BoardPrimaryAction,
+  BoardSecondaryAction,
+} from "@/components/supplier-procurement/BoardKit";
+import { renderExact, subtractExact } from "@/lib/sriDecimal";
 import { useApprovalHistory, useOverdueApprovals, usePendingApprovals, useDecideApproval } from "@/hooks/useApprovalsInsightsPO";
 import { assessApprovalBinding, type ApprovalBindingVerdict } from "@/lib/approvalBinding";
 import { useAPActionAccess, useAPStatus, useAPWorkflowAction, useClaimApprovalStep } from "@/hooks/useAP";
@@ -123,6 +137,9 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
   const [exceptionsLoadFailed, setExceptionsLoadFailed] = useState(false);
   const [invoiceError, setInvoiceError] = useState(false);
   const [matchingOpen, setMatchingOpen] = useState(false);
+  const [approvalNote, setApprovalNote] = useState("");
+  const matchActionRef = useRef<(() => void) | null>(null);
+  const codingActionRef = useRef<(() => void) | null>(null);
   const loading = !status && statusQuery.isPending;
   const connectionIssue = statusQuery.isError;
   const statusAuthoritative = Boolean(status && statusQuery.isFetchedAfterMount && !connectionIssue);
@@ -270,6 +287,232 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
   // stage is in focus; it never changes what the workflow may do.
   const stepParam = (searchParams.get("step") || "").toLowerCase();
   const stepLabel = STEP_EYEBROW[stepParam] ?? null;
+
+  if (stepParam === "matching" || stepParam === "coding" || stepParam === "approval") {
+    const stepPath = (step: string) => `/dashboard/document/${invoiceId}/ap-processing?step=${step}`;
+    const stepIndex = stepParam === "matching" ? 2 : stepParam === "coding" ? 3 : 5;
+    const stepTitle = stepParam === "matching" ? "Match invoice to PO / receipt" : stepParam === "coding" ? "GL coding and allocation" : "Review and submit to approval";
+    const stepSubtitle = stepParam === "matching" ? "Compare the invoice with its purchase order and receipts." : stepParam === "coding" ? "Review accounts and allocate the invoice correctly." : "Check the document before sending it for approval.";
+    const vendorName = invoiceDoc?.vendor_name || invoice?.vendor?.name || "Invoice";
+    const invoiceNumber = invoiceIdentityNumber || invoiceDoc?.file_name || source?.file_name || invoiceId.slice(0, 8);
+    const ordered = sumQuantities(purchaseOrder?.lines?.map((line) => line.quantity_ordered));
+    const accepted = sumQuantities(selectedReceipt?.lines?.map((line) => line.quantity_accepted ?? line.quantity_received));
+    const invoiced = sumQuantities(lineItems.map((line) => line.quantity));
+    const compareNote = ordered || accepted || invoiced
+      ? `${ordered ?? "—"} ordered / ${accepted ?? "—"} accepted / ${invoiced ?? "—"} invoiced`
+      : "No purchase order or receipt quantities have been returned yet.";
+    const varianceException = openExceptions.find((item) => item.variance != null);
+    const varianceText = varianceException?.variance != null ? renderExact(varianceException.variance, invoiceDoc?.currency) : "—";
+    const matchLabel = status?.match_status ? status.match_status.replaceAll("_", " ") : "Needs review";
+    const matchResult = `${matchLabel.charAt(0).toUpperCase()}${matchLabel.slice(1)} • variance ${varianceText}`;
+    const allocated = sumQuantities(lineItems.filter((line) => line.gl_account_id).map((line) => line.amount));
+    const invoiceTotalExact = invoiceDoc?.total_amount != null ? String(invoiceDoc.total_amount) : null;
+    const difference = allocated && invoiceTotalExact ? subtractExact(invoiceTotalExact, allocated) : null;
+    const allocationNote = allocated && difference !== null
+      ? `Allocated ${renderExact(allocated, invoiceDoc?.currency)} • difference ${renderExact(difference, invoiceDoc?.currency)} shown only when known`
+      : "Allocated total and difference shown only when known";
+    const lineContext = lineItems.length
+      ? `${lineItems[0]?.description || `${lineItems.length} line item${lineItems.length === 1 ? "" : "s"}`} / ${money(invoiceDoc?.total_amount, invoiceDoc?.currency)} / ${invoiceDoc?.currency || "currency not stated"}`
+      : "No invoice lines returned";
+    const reviewed = Boolean(invoiceDoc) && !invoiceError;
+    const matched = status?.match_status === "matched" || status?.two_way_match_passed === true;
+    const coded = status?.gl_coding_status === "approved" || status?.gl_coding_status === "complete";
+    const exceptionsClear = openExceptions.length === 0;
+    const readinessNote = `Reviewed ${reviewed ? "✓" : "pending"} Matched ${matched ? "✓" : "pending"} Coded ${coded ? "✓" : "pending"} Exceptions clear ${exceptionsClear ? "✓" : `${openExceptions.length} open`}`;
+    const financialNote = invoiceDoc?.total_amount != null
+      ? `${money(invoiceDoc.total_amount, invoiceDoc.currency)} gross; approved credits/advances only; proposed payable separately`
+      : "Gross amount not returned; approved credits/advances only; proposed payable separately";
+    const supplierLine = invoiceDoc?.total_amount != null
+      ? `${vendorName} / ${invoiceNumber} / ${money(invoiceDoc.total_amount, invoiceDoc.currency)}`
+      : `${vendorName} / ${invoiceNumber} / amount not returned`;
+    const approverWorkflow = status?.processing_step
+      ? status.processing_step.replaceAll("_", " ")
+      : status?.ap_status
+        ? status.ap_status.replaceAll("_", " ")
+        : loading ? "Loading…" : "Returned from backend";
+    const blockingHref = openExceptions.length
+      ? `/dashboard/ap/exceptions?returnTo=${encodeURIComponent(stepPath("approval"))}&returnLabel=AP%20processing`
+      : !matched ? stepPath("matching")
+        : !coded ? stepPath("coding")
+          : null;
+
+    const previewBlock = (
+      <div className="ap-wiz-preview" data-preview-state={previewState.status}>
+        {previewState.status === "ready" ? (
+          previewState.kind === "pdf" && !canRenderPdfInline() ? (
+            <div className="ap-wiz-preview-actions" data-preview-status="external-viewer">
+              <span>This browser cannot display PDFs inline.</span>
+              <a href={previewState.url} target="_blank" rel="noopener noreferrer">Open invoice PDF</a>
+            </div>
+          ) : previewState.kind === "pdf" ? (
+            <iframe data-preview-kind="pdf" src={previewState.url} title={`Source invoice ${source?.file_name || "PDF"}`} />
+          ) : (
+            <img data-preview-kind={previewState.kind} src={previewState.url} alt={`Source invoice ${source?.file_name || "image"}`} />
+          )
+        ) : previewState.status === "loading" ? (
+          <p role="status"><Loader2 size={16} aria-hidden="true" /> Loading source preview…</p>
+        ) : previewState.status === "expired" ? (
+          <div className="ap-wiz-preview-actions" data-preview-status="expired">
+            <span>Document preview link expired.</span>
+            <button type="button" className="ap-wiz-back" onClick={preview.retry}>Retry preview</button>
+          </div>
+        ) : previewState.status === "invalid" ? (
+          <div className="ap-wiz-preview-actions" data-preview-status="invalid">
+            <span>{previewState.detail}</span>
+            <button type="button" className="ap-wiz-back" onClick={preview.retry}>Retry preview</button>
+          </div>
+        ) : previewState.status === "unavailable" ? (
+          <div className="ap-wiz-preview-actions" data-preview-status="unavailable">
+            <span>{previewState.detail}</span>
+            <button type="button" className="ap-wiz-back" onClick={preview.retry}>Retry preview</button>
+          </div>
+        ) : (
+          <p role="status">
+            {invoiceError
+              ? "Source document preview is unavailable. Open invoice review to retry loading the document."
+              : "No authorized source document is bound to this invoice."}
+          </p>
+        )}
+      </div>
+    );
+
+    const evidenceColumn = stepParam === "matching" ? (
+      <div className="ap-wiz-col">
+        <ApEvidenceCard icon="document" tone="brand" title="Invoice evidence" note={`${invoiceNumber} ${money(invoiceDoc?.total_amount, invoiceDoc?.currency)}`}>
+          {previewBlock}
+        </ApEvidenceCard>
+        <ApEvidenceCard icon="cube" tone="teal" title="PO and receipt compare" note={compareNote} />
+        {purchaseOrderError ? <p className="ap-wiz-notice" role="status">Purchase order details are unavailable for this user.</p> : null}
+        {receiptError ? <p className="ap-wiz-notice" role="status">Receipt evidence could not be loaded.</p> : null}
+        {!status?.purchase_order_id && !loading ? (
+          <p className="ap-wiz-notice">No purchase order or receipt is linked to this invoice yet. Choose a match type and reference on the right.</p>
+        ) : null}
+      </div>
+    ) : stepParam === "coding" ? (
+      <div className="ap-wiz-col">
+        <ApEvidenceCard icon="document" tone="brand" title="Document / line context" note={lineContext} />
+        <ApEvidenceCard icon="document" tone="teal" title="Allocation check" note={allocationNote} />
+      </div>
+    ) : (
+      <div className="ap-wiz-col">
+        <ApEvidenceCard icon="document" tone="teal" title="Readiness checklist" note={readinessNote} />
+        <ApEvidenceCard icon="document" tone="brand" title="Financial summary" note={financialNote} />
+      </div>
+    );
+
+    const rightColumn = stepParam === "matching" ? (
+      <div className="ap-wiz-col">
+        <APMatchingPanel
+          invoiceId={invoiceId}
+          vendorId={invoiceDoc?.vendor_id}
+          initialStatus={status}
+          redirectTo={stepPath("coding")}
+          onClose={() => undefined}
+          onSaved={(next) => { if (!isCurrentView()) return; queryClient.setQueryData(["ap-status", invoiceId, workspaceId], next); void refresh().catch(() => undefined); }}
+          embedded
+          actionRef={matchActionRef}
+          lineQuantities={lineItems.map((line) => line.quantity)}
+          matchResult={matchResult}
+        />
+        {!statusAuthoritative && !loading ? <p className="ap-wiz-notice" role="status">Workflow status is unavailable. Matching cannot be confirmed until the saved status is read.</p> : null}
+      </div>
+    ) : stepParam === "coding" ? (
+      <div className="ap-wiz-col">
+        <GLCodingPanel
+          invoiceId={invoiceId}
+          currency={invoiceDoc?.currency}
+          apStatus={apState || "coding"}
+          glCodingStatus={status?.gl_coding_status ?? null}
+          lineItems={lineItems}
+          onCodingSaved={() => { void refresh().catch(() => undefined); }}
+          actionRef={codingActionRef}
+          onContinue={() => router.push(stepPath("approval"))}
+        />
+        {!statusAuthoritative && !loading ? (
+          <p className="ap-wiz-notice" role="status">Workflow status is unavailable. Coding cannot be confirmed until the saved status is read.</p>
+        ) : null}
+      </div>
+    ) : (
+      <div className="ap-wiz-col">
+        <ApField label="Supplier / invoice / amount" htmlFor="ap-approval-supplier">
+          <input id="ap-approval-supplier" className="v3-input" value={supplierLine} placeholder="Atlas / INV-1001 / GBP 12,000" readOnly />
+        </ApField>
+        <ApField label="Approver / workflow" htmlFor="ap-approval-workflow">
+          <input id="ap-approval-workflow" className="v3-input" value={approverWorkflow} placeholder="Returned from backend" readOnly />
+        </ApField>
+        <ApField label="Note (optional)" htmlFor="ap-approval-note">
+          <input
+            id="ap-approval-note"
+            className="v3-input"
+            value={approvalNote}
+            onChange={(event) => setApprovalNote(event.target.value)}
+            placeholder="Reviewed against PO and receipt"
+          />
+        </ApField>
+        {readyToSubmit && !access.isLoading && !access.canManage ? (
+          <p className="ap-wiz-notice" role="status">Finance management permission is required to submit this invoice.</p>
+        ) : null}
+        {submission.isSuccess ? (
+          <p className="ap-wiz-notice" role="status">Submission recorded. The invoice status above confirms its approval workflow; payment remains a separate step.</p>
+        ) : null}
+        {submission.isError ? (
+          <p className="ap-wiz-notice ap-wiz-notice--error" role="alert">Submission was not confirmed. Check the invoice status before retrying.</p>
+        ) : null}
+      </div>
+    );
+
+    const footer = stepParam === "matching" ? (
+      <BoardActionBar>
+        <BoardLinkAction href={returnTarget}>Back</BoardLinkAction>
+        <BoardLinkAction onClick={() => document.getElementById("ap-match-purchase-order")?.focus()}>Change PO / receipt</BoardLinkAction>
+        <BoardSecondaryAction onClick={() => router.push(`/dashboard/ap/exceptions?returnTo=${encodeURIComponent(stepPath("matching"))}&returnLabel=AP%20processing`)}>Resolve discrepancy</BoardSecondaryAction>
+        <BoardPrimaryAction onClick={() => matchActionRef.current?.()} disabled={!access.canManage || !statusAuthoritative}>Confirm match and continue</BoardPrimaryAction>
+      </BoardActionBar>
+    ) : stepParam === "coding" ? (
+      <BoardActionBar>
+        <BoardLinkAction href={stepPath("matching")}>Back</BoardLinkAction>
+        <BoardSecondaryAction disabled title="Split allocation is not supported by the mounted coding contract.">Add allocation</BoardSecondaryAction>
+        <BoardPrimaryAction onClick={() => codingActionRef.current?.()} disabled={!access.canManage || !statusAuthoritative}>Confirm coding and continue</BoardPrimaryAction>
+      </BoardActionBar>
+    ) : (
+      <BoardActionBar>
+        <BoardLinkAction href={stepPath("coding")}>Back</BoardLinkAction>
+        <BoardSecondaryAction onClick={() => blockingHref && router.push(blockingHref)} disabled={!blockingHref}>Review blocking step</BoardSecondaryAction>
+        <BoardPrimaryAction
+          onClick={() => void submit()}
+          disabled={submitting || !readyToSubmit || !access.canManage || !statusAuthoritative}
+        >
+          {submitting ? "Submitting…" : "Submit for approval"}
+        </BoardPrimaryAction>
+      </BoardActionBar>
+    );
+
+    const mobileAction = stepParam === "matching"
+      ? { label: "Confirm match and continue", onClick: () => matchActionRef.current?.(), disabled: !access.canManage || !statusAuthoritative }
+      : stepParam === "coding"
+        ? { label: "Confirm coding and continue", onClick: () => codingActionRef.current?.(), disabled: !access.canManage || !statusAuthoritative }
+        : { label: "Submit for approval", onClick: () => void submit(), disabled: submitting || !readyToSubmit || !access.canManage || !statusAuthoritative };
+
+    return (
+      <BoardPage
+        title={stepTitle}
+        subtitle={stepSubtitle}
+        footer={footer}
+        mobileAction={mobileAction}
+        mobileSecondary={{ label: "Back", href: returnTarget }}
+      >
+        <style>{AP_WIZARD_CSS}</style>
+        <div className="ap-wiz">
+          <ApStepStrip current={stepIndex} />
+          {connectionIssue ? <p className="ap-wiz-notice ap-wiz-notice--error" role="status">Status refresh failed; retrying.</p> : null}
+          <div className="ap-wiz-layout">
+            {evidenceColumn}
+            {rightColumn}
+          </div>
+        </div>
+      </BoardPage>
+    );
+  }
 
   return (
     <>

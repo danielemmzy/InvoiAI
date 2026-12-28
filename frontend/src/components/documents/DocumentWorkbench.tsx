@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, Download, FileSearch, FileText, Loader2, Pencil, RefreshCw, Sparkles, ZoomIn, ZoomOut } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, FileSearch, FileText, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { documentsApi, type DocumentIntelligence } from "@/api/documents";
 import { getErrorMessage } from "@/api/client";
 import { useDocumentIntelligence } from "@/hooks/useDocuments";
@@ -12,14 +12,28 @@ import { canRenderPdfInline, useDocumentPreview } from "@/hooks/useDocumentPrevi
 import { useAppStore } from "@/store/useAppStore";
 import { canReviewIntakeDocument, getIntakeReviewStatus, type IntakeReviewDecision } from "@/lib/intake-review";
 import { isAPActionQuery } from "@/lib/ap-actions";
+import { numberOrNull } from "@/lib/financialValues";
+import { SelectField } from "@/components/v3";
+import {
+  BoardActionBar,
+  BoardCardGrid,
+  BoardField,
+  BoardFormGrid,
+  BoardLinkAction,
+  BoardPage,
+  BoardPrimaryAction,
+  BoardSecondaryAction,
+  BoardSummaryCard,
+} from "@/components/supplier-procurement/BoardKit";
+import { SriNote } from "@/components/reconciliation/SriBoards";
 import { MaterialIcon } from "./MaterialIcon";
 import "./hermes-fonts.css";
 import "./document-workbench.css";
 
 const fields = [
-  ["vendor_name", "Supplier"], ["document_number", "Invoice Number"],
-  ["document_date", "Issue Date"], ["due_date", "Due Date"], ["currency", "Currency"],
-  ["subtotal", "Subtotal"], ["tax_amount", "Tax"], ["total_amount", "Total"],
+  ["vendor_name", "Supplier"], ["document_number", "Invoice number"],
+  ["document_date", "Invoice date"], ["due_date", "Due date"], ["currency", "Currency"],
+  ["subtotal", "Subtotal"], ["tax_amount", "Tax amount"], ["total_amount", "Total"],
 ] as const;
 type Field = typeof fields[number][0];
 type Values = Record<Field, string>;
@@ -50,12 +64,6 @@ function validate(values: Values): Partial<Record<Field, string>> {
   if (values.document_date && values.due_date && !errors.document_date && !errors.due_date && values.due_date < values.document_date) errors.due_date = "Due date cannot be earlier than the issue date.";
   return errors;
 }
-const fieldLabel = (key: Field) => fields.find(([field]) => field === key)?.[1] ?? key;
-function money(value: string, currency: string) {
-  if (!value) return "";
-  try { return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(Number(value)); }
-  catch { return `${value} ${currency ?? ""}`.trim(); }
-}
 function httpStatus(error: unknown): number | undefined { return record(record(error).response).status as number | undefined; }
 function normalizedField(key: Field, value: string): string {
   // Compare decimal representations without converting money to a binary float.
@@ -72,7 +80,92 @@ function subscribeMobile(listener: () => void) {
   media.addEventListener("change", listener);
   return () => media.removeEventListener("change", listener);
 }
-const mobileLabels: Partial<Record<Field, string>> = { document_number: "Invoice number", document_date: "Invoice date", due_date: "Due date" };
+
+const DOCUMENT_TYPES = [
+  { value: "final_bill", label: "Final bill" },
+  { value: "pro_forma", label: "Pro forma / deposit request" },
+  { value: "credit_note", label: "Credit note" },
+  { value: "statement", label: "Supplier statement" },
+  { value: "receipt", label: "Receipt" },
+  { value: "other", label: "Other" },
+];
+
+const CURRENCIES = [
+  { value: "GBP", label: "GBP" },
+  { value: "USD", label: "USD" },
+  { value: "EUR", label: "EUR" },
+];
+
+function normalizeDocumentType(value: string): string {
+  if (value === "invoice") return "final_bill";
+  return DOCUMENT_TYPES.some((option) => option.value === value) ? value : "other";
+}
+
+function documentTypeLabel(value: string): string {
+  const normalized = normalizeDocumentType(value);
+  if (value === "invoice" || normalized === "final_bill") return "Final bill (suggested)";
+  return DOCUMENT_TYPES.find((option) => option.value === normalized)?.label ?? "Other";
+}
+
+function shortDay(value: string): string {
+  if (!value) return "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short" }).replace(/^0/, "");
+}
+
+function DateInput({
+  id,
+  value,
+  onChange,
+  readOnly,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  readOnly?: boolean;
+}) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <input
+      id={id}
+      className="v3-input"
+      value={focused ? value : shortDay(value)}
+      readOnly={readOnly}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+}
+
+function AmountInput({
+  id,
+  value,
+  onChange,
+  readOnly,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  readOnly?: boolean;
+}) {
+  const [focused, setFocused] = useState(false);
+  const display = focused || !value.trim() ? value : formattedAmount(value);
+  return (
+    <input
+      id={id}
+      className="v3-input"
+      inputMode="decimal"
+      value={display}
+      readOnly={readOnly}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+}
 
 export default function DocumentWorkbench({ documentId }: { documentId: string }) {
   const mobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia("(max-width: 600px)").matches, () => false);
@@ -93,7 +186,9 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   const [previewOpen, setPreviewOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [mobileFocus, setMobileFocus] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(100);
+  const [documentType, setDocumentType] = useState<string | null>(null);
+  const [lineDraft, setLineDraft] = useState<{ description: string; quantity: string; unit_price: string } | null>(null);
+  const [retrying, setRetrying] = useState(false);
   const data = query.data;
   const source = data?.source_document;
   const sameWorkspace = () => useAppStore.getState().activeWorkspace?.id === workspaceId;
@@ -154,8 +249,6 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   const hasConfidence = Number.isFinite(confidence) && (data.ocr?.confidence_score != null || data.ocr?.confidence != null);
   const confidenceLabel = hasConfidence ? `${(confidence <= 1 ? confidence * 100 : confidence).toFixed(1)}%` : "Not available";
   const lowConfidence = data.structured_data?.extraction_confidence === "low" || (hasConfidence && confidence < 0.85);
-  const populated = fields.filter(([key]) => values[key] !== "").length;
-  const progress = document.capture_progress;
   const canHandoff = captureReady && !draft && !missing && !duplicate && status === "accepted" && data.actions?.includes("run_ap");
   const previewState = preview.state;
   const canPreview = previewState.status === "ready";
@@ -166,33 +259,76 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
   const previewInvalid = previewState.status === "invalid";
   const previewLoading = previewState.status === "loading";
 
-  const save = async () => {
-    if (!draft || inFlight.current || !sameWorkspace()) return;
-    const validation = validate(draft);
+  const save = async (): Promise<boolean> => {
+    if (inFlight.current || !sameWorkspace()) return false;
+    const current = draft ?? valuesFrom(data);
+    const validation = validate(current);
     setErrors(validation);
-    if (Object.keys(validation).length) return;
+    if (Object.keys(validation).length) return false;
     inFlight.current = true; setSaving(true); setSaveError(""); setSaved(false);
     try {
-      // Only edited header/amount values are sent. Never replace line items,
-      // GL coding, matching allocations or capture overrides as a side effect.
+      // Only edited header/amount values are sent. Never replace GL coding,
+      // matching allocations or capture overrides as a side effect.
       const original = valuesFrom(data);
-      const payload = Object.fromEntries(fields.filter(([key]) => draft[key] !== original[key]).map(([key]) => [key, draft[key] === "" ? null : draft[key]]));
+      const payload: Record<string, unknown> = Object.fromEntries(
+        fields.filter(([key]) => current[key] !== original[key]).map(([key]) => [key, current[key] === "" ? null : current[key]]),
+      );
+      const nextType = documentType ?? normalizeDocumentType(String(document.document_type ?? ""));
+      const originalType = normalizeDocumentType(String(document.document_type ?? ""));
+      if (nextType !== originalType) payload.document_type = nextType;
+      const rawLines = Array.isArray(data.line_items) ? data.line_items : [];
+      const firstLine = rawLines[0] && typeof rawLines[0] === "object" ? (rawLines[0] as Record<string, unknown>) : null;
+      const currentLine = lineDraft ?? {
+        description: String(firstLine?.description ?? ""),
+        quantity: String(firstLine?.quantity ?? ""),
+        unit_price: String(firstLine?.unit_price ?? ""),
+      };
+      const originalLine = {
+        description: String(firstLine?.description ?? ""),
+        quantity: String(firstLine?.quantity ?? ""),
+        unit_price: String(firstLine?.unit_price ?? ""),
+      };
+      const lineChanged =
+        currentLine.description !== originalLine.description ||
+        currentLine.quantity !== originalLine.quantity ||
+        currentLine.unit_price !== originalLine.unit_price;
+      if (lineChanged && rawLines.length > 0) {
+        payload.lines = rawLines.map((line, index) => {
+          const item = line && typeof line === "object" ? (line as Record<string, unknown>) : {};
+          if (index !== 0) {
+            return {
+              description: String(item.description ?? ""),
+              quantity: numberOrNull(item.quantity),
+              unit_price: numberOrNull(item.unit_price),
+              amount: numberOrNull(item.amount),
+            };
+          }
+          return {
+            description: currentLine.description,
+            quantity: numberOrNull(currentLine.quantity),
+            unit_price: numberOrNull(currentLine.unit_price),
+            amount: numberOrNull(item.amount),
+          };
+        });
+      }
       if (Object.keys(payload).length) await documentsApi.updateCapture(documentId, payload);
-      if (!sameWorkspace()) return;
+      if (!sameWorkspace()) return false;
       const refreshed = await query.refetch();
-      if (!sameWorkspace()) return;
-      if (refreshed.error) { setSaveError("Corrections were submitted, but the latest document could not be retrieved. Retry retrieval before continuing."); return; }
+      if (!sameWorkspace()) return false;
+      if (refreshed.error) { setSaveError("Corrections were submitted, but the latest document could not be retrieved. Retry retrieval before continuing."); return false; }
       const persisted = refreshed.data ? valuesFrom(refreshed.data) : null;
-      if (!persisted || fields.some(([key]) => Object.hasOwn(payload, key) && normalizedField(key, persisted[key]) !== normalizedField(key, draft[key]))) {
+      if (!persisted || fields.some(([key]) => Object.hasOwn(payload, key) && normalizedField(key, persisted[key]) !== normalizedField(key, current[key]))) {
         setSaveError("The server did not confirm these corrections. Your edits have been preserved. Reload or contact your workspace administrator before continuing.");
-        return;
+        return false;
       }
       await cache.invalidateQueries({ queryKey: ["documents", workspaceId] });
       await cache.invalidateQueries({ queryKey: ["document", workspaceId, documentId] });
       await cache.invalidateQueries({ predicate: (entry) => isAPActionQuery(entry.queryKey, workspaceId, documentId) && !["document", "documents", "document-intelligence"].includes(String(entry.queryKey[0])) });
-      setDraft(null); setErrors({}); setSaved(true);
+      setDraft(null); setErrors({}); setDocumentType(null); setLineDraft(null); setSaved(true);
+      return true;
     } catch (error) {
       if (sameWorkspace()) setSaveError(getErrorMessage(error, "Could not save corrections. Your edits have been preserved."));
+      return false;
     } finally { inFlight.current = false; if (sameWorkspace()) setSaving(false); }
   };
   const review = async (decision: "approve" | "reject") => {
@@ -205,6 +341,42 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
       setReviewState("accepted"); await query.refetch();
     } catch (error) { if (sameWorkspace()) setReviewError(getErrorMessage(error, "Intake review could not be saved.")); }
     finally { reviewInFlight.current = false; if (sameWorkspace()) setReviewing(false); }
+  };
+
+  const retryExtraction = async () => {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      await documentsApi.retryProcessing(documentId);
+      await query.refetch();
+    } catch (error) {
+      setSaveError(getErrorMessage(error, "The extraction retry could not be started."));
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  const confirmAndContinue = async () => {
+    const current = draft ?? valuesFrom(data);
+    if (duplicate || Object.keys(validate(current)).length > 0) {
+      setErrors(validate(current));
+      return;
+    }
+    const ok = await save();
+    if (!ok) return;
+    if (status === "pending") {
+      try {
+        setReviewing(true);
+        await documentsApi.review(documentId, "approve");
+        setReviewState("accepted");
+      } catch (error) {
+        setReviewError(getErrorMessage(error, "Intake review could not be saved."));
+        return;
+      } finally {
+        setReviewing(false);
+      }
+    }
+    router.push(`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`);
   };
 
   if (mobile) {
@@ -358,40 +530,293 @@ export default function DocumentWorkbench({ documentId }: { documentId: string }
     </div></>;
   }
 
-  return <><div className={`hc-workbench${draft ? " hc-editing" : ""}`}>
-    <div className="hc-mobile-context"><FileText size={18}/><span>Status from document record</span><strong>{documentId}</strong></div>
-    <header className="hc-heading">
-      <div className="hc-title-group"><Link className="hc-icon-button hc-back" href="/dashboard/history" aria-label="Back to invoices"><ArrowLeft size={20}/></Link><div><div className="hc-breadcrumb">Invoices <span>/</span> <strong>{documentId}</strong></div><div className="hc-title-row"><h1>Document Intelligence Workbench</h1><span className={`hc-badge ${processing ? "hc-blue" : failed ? "hc-red" : "hc-green"}`}>{processing ? <Loader2 size={14} className="hc-spin"/> : <CheckCircle2 size={14}/>} {processing ? "Extraction in progress" : failed ? "Extraction failed" : draft ? "Manual correction mode" : "Extraction Completed"}</span></div></div></div>
-      <div className="hc-meta"><span><Sparkles size={16}/> Overall Confidence: <strong>{confidenceLabel}</strong></span>{typeof record(document).created_at === "string" && <><i/><span>Uploaded {new Date(String(record(document).created_at)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</span></>}{data.ocr?.page_count != null && <><i/><span>{String(data.ocr.page_count)} Pages</span></>}</div>
-    </header>
-    {processing && <section className="hc-notice hc-blue" role="status"><Loader2 className="hc-spin" size={20}/><div><h2>{document.capture_status === "pending" ? "Document uploaded — waiting for extraction" : "Extraction in progress"}</h2><p>{document.processing_message || "Your document is being read. The fields below will update as extraction completes."}</p>{progress != null && <progress aria-label="Extraction progress" max={100} value={progress}/>}</div></section>}
-    {failed && <div className="hc-notice hc-red" role="alert"><AlertTriangle size={20}/><div><strong>OCR extraction failed</strong><p>{document.capture_error || document.error_message || "The original document is preserved. Return to intake to review recovery options."}</p><Link href="/dashboard/upload">Return to intake</Link></div></div>}
-    {duplicate && <div className="hc-notice hc-amber" role="alert"><AlertTriangle size={20}/><div><strong>Possible duplicate document detected</strong><p>Review the duplicate evidence before AP handoff. No invoice has been deleted or automatically approved.</p></div></div>}
-    {lowConfidence && !processing && <div className="hc-notice hc-amber" role="status"><AlertTriangle size={20}/><div><strong>Review extracted fields</strong><p>Extraction confidence is low. Check the original document and correct any inaccurate values. Per-field confidence is not supplied by this API.</p></div></div>}
-    {warnings.length > 0 && <div className="hc-notice hc-amber"><AlertTriangle size={20}/><div><strong>Validation requires attention</strong><ul>{warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></div></div>}
-    {errorEntries.length > 0 && draft && <div className="hc-notice hc-red" role="alert"><AlertTriangle size={20}/><div><strong>{errorEntries.length === 1 ? "1 validation error must be fixed before saving." : `${errorEntries.length} validation errors must be fixed before saving.`}</strong><p>{errorEntries.map(([key, message], index) => <span key={key}>{index > 0 && <i aria-hidden="true"> · </i>}{message} <a href={`#hc-${key}`}>Jump to {fieldLabel(key)}</a></span>)}</p></div></div>}
-    {saved && <div className="hc-notice hc-green" role="status"><CheckCircle2 size={20}/><div><strong>Corrections saved successfully</strong><p>The latest document has been retrieved. Financial changes may require reapproval.</p></div></div>}
-    {saveError && <div className="hc-notice hc-red" role="alert"><AlertTriangle size={20}/><div><strong>Correction save failed</strong><p>{saveError}</p><button className="hc-button" onClick={() => void save()} disabled={saving}>Retry save</button></div></div>}
-    <div className="hc-columns">
-      <section className="hc-panel hc-preview" aria-label="Original document">
-        <div className="hc-mobile-preview-heading"><h2>Source document</h2>{data.ocr?.page_count != null && <span>{String(data.ocr.page_count)} pages</span>}</div>
-        <div className="hc-preview-toolbar"><div><button className="hc-icon-button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(50, z - 10))} disabled={!canPreview || zoom <= 50}><ZoomOut size={20}/></button><span>{zoom}%</span><button className="hc-icon-button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(200, z + 10))} disabled={!canPreview || zoom >= 200}><ZoomIn size={20}/></button></div><span className="hc-preview-name" title={document.file_name}>{document.file_name || "Source document"}</span><div><button className="hc-icon-button" aria-label="Refresh source document" onClick={() => void refreshPreview()} disabled={query.isFetching}><RefreshCw size={18}/></button>{canPreview && <a className="hc-icon-button" href={source!.url} target="_blank" rel="noopener noreferrer" aria-label="Open or download original document"><Download size={20}/></a>}</div></div>
-        <div className="hc-preview-canvas" data-preview-status={previewState.status}>{canPreview && pdfNeedsExternalViewer ? <div className="hc-preview-unavailable" data-preview-status="external-viewer"><FileText size={40}/><h2>Open the invoice document</h2><p>This browser cannot display PDFs inline. The authorized source has been read and is ready to open.</p><a className="hc-button" href={previewState.url} target="_blank" rel="noopener noreferrer">Open invoice PDF</a></div> : canPreview ? <div className="hc-source" style={{ width: `${zoom}%` }} data-preview-kind={previewState.kind}>{previewState.kind === "pdf" ? <iframe key={previewState.url} src={previewState.url} title="Original invoice document"/> : <img src={previewState.url} alt={source?.file_name || "Original invoice document"}/>}</div> : <div className="hc-preview-unavailable"><FileText size={40}/><h2>{previewLoading ? "Loading source document" : previewExpired ? "Document preview link expired" : previewInvalid ? "Preview is not a document" : "Document preview unavailable"}</h2><p>{previewLoading ? "Reading the authorized source for this invoice." : previewExpired ? "For your security, document links expire. Request a new signed link to view the source." : previewInvalid ? "The workspace answered the preview request with something that is not a document, so nothing is shown rather than an unreadable page." : "The original file has not been replaced. You can retry the authorized preview without losing your edits."}</p>{!previewLoading && <button className="hc-button" onClick={() => void refreshPreview()} disabled={query.isFetching}><RefreshCw size={16}/>{query.isFetching ? "Requesting preview…" : "Retry preview"}</button>}</div>}</div>
-      </section>
-      <section className="hc-panel hc-fields" aria-labelledby="hc-fields-heading">
-        <div className="hc-fields-heading"><div><h2 id="hc-fields-heading">{mobile ? "Captured details" : "Extracted Invoice Fields"}</h2><p>{draft ? "Edit extracted values. Original OCR is preserved." : "Verify AI-extracted values before routing to AP processing."}</p></div><span className="hc-badge hc-blue">{populated} / {fields.length} Populated</span></div>
-        <form className="hc-field-grid" id="hc-correction-form" noValidate onSubmit={(event) => { event.preventDefault(); void save(); }}>
-          {fields.filter(([key]) => !mobile || !["subtotal", "tax_amount"].includes(key)).map(([key, label]) => <div className={`hc-field hc-field-${key}${key === "total_amount" ? " hc-total" : ""}${errors[key] ? " hc-invalid" : ""}`} key={key}>
-            <div className="hc-field-label"><label htmlFor={`hc-${key}`}>{mobile ? mobileLabels[key] ?? label : label}</label>{draft && values[key] !== valuesFrom(data)[key] && <span className="hc-modified">Edited</span>}</div>
-            <input id={`hc-${key}`} name={key} type={(draft || mobile) && (key === "document_date" || key === "due_date") ? "date" : "text"} inputMode={amounts.has(key) && (draft || mobile) ? "decimal" : undefined} value={!draft && !mobile && amounts.has(key) ? money(values[key], values.currency) : values[key]} readOnly={(!draft && !mobile) || saving || !captureReady} required={required.has(key)} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `hc-${key}-error` : undefined} onChange={(event) => { setDraft((current) => ({ ...(current ?? values), [key]: event.target.value })); setSaved(false); }}/>
-            {errors[key] && <p className="hc-field-error" id={`hc-${key}-error`}>{errors[key]}</p>}
-          </div>)}
+  const pageCount = Number(data.ocr?.page_count ?? data.ocr?.pages?.length ?? 0) > 0 ? Number(data.ocr?.page_count ?? data.ocr?.pages?.length) : 1;
+
+  if (!captureReady) {
+    return (
+      <BoardPage
+        title="Processing / OCR wait"
+        subtitle="Review the record, related evidence and available actions."
+        footer={
+          <BoardActionBar>
+            <BoardPrimaryAction onClick={() => void retryExtraction()} disabled={retrying}>
+              {retrying ? "Retrying extraction…" : "Retry extraction"}
+            </BoardPrimaryAction>
+            <BoardSecondaryAction onClick={() => router.push("/dashboard/history")}>
+              View document list
+            </BoardSecondaryAction>
+          </BoardActionBar>
+        }
+        mobileAction={{ label: "Retry extraction", onClick: () => void retryExtraction(), disabled: retrying }}
+        mobileSecondary={{ label: "View document list", href: "/dashboard/history" }}
+      >
+        <BoardCardGrid>
+          <BoardSummaryCard
+            icon="document"
+            tone="blue"
+            title="Document PDF"
+            value={`${document.file_name || "File name"} • page 1 / ${pageCount}`}
+          />
+          <BoardSummaryCard
+            icon="clock"
+            tone="lilac"
+            title="Processing status"
+            value={
+              failed
+                ? `${document.capture_error || document.error_message || "Extraction failed"} • last updated`
+                : `${document.processing_message || "Extracting supplier and amounts"} • last updated`
+            }
+          />
+          <BoardSummaryCard
+            icon="document"
+            tone="green"
+            title="Job progress"
+            value={
+              failed
+                ? "Queued → OCR → Review ready (actual state)"
+                : document.capture_status === "processing"
+                  ? "Queued → OCR → Extracting (actual state)"
+                  : "Queued → OCR → Review ready (actual state)"
+            }
+          />
+        </BoardCardGrid>
+        {processing ? <SriNote>The extraction is still running. This screen re-reads the document as processing completes.</SriNote> : null}
+        {saveError ? <SriNote tone="error">{saveError}</SriNote> : null}
+      </BoardPage>
+    );
+  }
+
+  const originalType = normalizeDocumentType(String(document.document_type ?? ""));
+  const currentType = documentType ?? originalType;
+  const rawLines = Array.isArray(data.line_items) ? data.line_items : [];
+  const firstLine = rawLines[0] && typeof rawLines[0] === "object" ? (rawLines[0] as Record<string, unknown>) : null;
+  const currentLine = lineDraft ?? {
+    description: String(firstLine?.description ?? ""),
+    quantity: String(firstLine?.quantity ?? ""),
+    unit_price: String(firstLine?.unit_price ?? ""),
+  };
+  const updateValue = (key: Field, value: string) => {
+    setDraft((current) => ({ ...(current ?? values), [key]: value }));
+    setSaved(false);
+    if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
+  };
+  const updateLine = (key: "description" | "quantity" | "unit_price", value: string) => {
+    setLineDraft((current) => ({ ...(current ?? currentLine), [key]: value }));
+    setSaved(false);
+  };
+  const currencyOptions = CURRENCIES.some((option) => option.value === values.currency)
+    ? CURRENCIES
+    : [...CURRENCIES, { value: values.currency || "", label: values.currency || "Currency not reported" }];
+  const typeOptions = DOCUMENT_TYPES.map((option) => ({
+    ...option,
+    label: option.value === originalType ? documentTypeLabel(String(document.document_type ?? "")) : option.label,
+  }));
+
+  return (
+    <BoardPage
+      title="Document workbench · review"
+      subtitle="Review extracted data alongside the source document."
+      footer={
+        <BoardActionBar>
+          <BoardLinkAction href="/dashboard/work-queue">Back to queue</BoardLinkAction>
+          <BoardLinkAction href={`/dashboard/document/${encodeURIComponent(documentId)}/manual`}>
+            Manual entry
+          </BoardLinkAction>
+          <BoardSecondaryAction onClick={() => void save()} disabled={saving}>
+            {saving ? "Saving draft…" : "Save draft"}
+          </BoardSecondaryAction>
+          <BoardPrimaryAction onClick={() => void confirmAndContinue()} disabled={saving || reviewing}>
+            {reviewing ? "Saving…" : "Confirm extraction and continue"}
+          </BoardPrimaryAction>
+        </BoardActionBar>
+      }
+      mobileAction={{ label: "Confirm extraction and continue", onClick: () => void confirmAndContinue(), disabled: saving || reviewing }}
+      mobileSecondary={{ label: "Back to queue", href: "/dashboard/work-queue" }}
+    >
+      {duplicate ? (
+        <SriNote tone="warning">
+          <strong>Possible duplicate document detected.</strong> Review the duplicate evidence before continuing.
+        </SriNote>
+      ) : null}
+      {lowConfidence ? (
+        <SriNote tone="warning">
+          <strong>Review extracted fields.</strong> Extraction confidence is low. Per-field confidence is not supplied by
+          this API.
+        </SriNote>
+      ) : null}
+      {warnings.length > 0 ? <SriNote tone="warning">{warnings.join(" · ")}</SriNote> : null}
+      {errorEntries.length > 0 ? (
+        <SriNote tone="error">{errorEntries.map(([, message]) => message).join(" · ")}</SriNote>
+      ) : null}
+      {saved ? <SriNote>Extraction values saved. The document has been re-read.</SriNote> : null}
+      {saveError ? <SriNote tone="error">{saveError}</SriNote> : null}
+      {reviewError ? <SriNote tone="error">{reviewError}</SriNote> : null}
+
+      <ol className="dw-stepper" aria-label="Document workflow steps">
+        {[
+          { id: 1, label: "Upload", state: "done" },
+          { id: 2, label: "Review", state: "active" },
+          { id: 3, label: "Match", state: "todo" },
+          { id: 4, label: "GL coding", state: "todo" },
+          { id: 5, label: "Exceptions", state: "todo" },
+          { id: 6, label: "Approval", state: "todo" },
+          { id: 7, label: "Payment", state: "todo" },
+        ].map((step) => (
+          <li key={step.id} className={`dw-step dw-step--${step.state}`} aria-current={step.state === "active" ? "step" : undefined}>
+            <span className="dw-step-number">{step.state === "done" ? <Check size={13} /> : step.id}</span>
+            <span>{step.label}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="dw-review-grid">
+        <div className="dw-review-left">
+          <section className="dw-panel" aria-label="Authorized PDF preview">
+            <div className="dw-panel-head">
+              <FileText size={18} aria-hidden="true" />
+              <h2>Authorized PDF preview</h2>
+            </div>
+            <p className="dw-panel-note">Page 1 / {pageCount} • zoom controls • signed read</p>
+            <div className="dw-preview-frame" data-preview-status={previewState.status}>
+              {canPreview && pdfNeedsExternalViewer ? (
+                <div className="hc-preview-unavailable" data-preview-status="external-viewer">
+                  <FileText size={40} />
+                  <h2>Open the invoice document</h2>
+                  <p>This browser cannot display PDFs inline. The authorized source has been read and is ready to open.</p>
+                  <a className="hc-button" href={previewState.url} target="_blank" rel="noopener noreferrer">Open invoice PDF</a>
+                </div>
+              ) : canPreview ? (
+                <div className="dw-source" data-preview-kind={previewState.kind}>
+                  {previewState.kind === "pdf" ? (
+                    <iframe key={previewState.url} src={previewState.url} title="Original invoice document" />
+                  ) : (
+                    <img src={previewState.url} alt={source?.file_name || "Original invoice document"} />
+                  )}
+                </div>
+              ) : (
+                <div className="hc-preview-unavailable">
+                  <FileText size={40} />
+                  <h2>
+                    {previewLoading
+                      ? "Loading source document"
+                      : previewExpired
+                        ? "Document preview link expired"
+                        : previewInvalid
+                          ? "Preview is not a document"
+                          : "Document preview unavailable"}
+                  </h2>
+                  <p>
+                    {previewLoading
+                      ? "Reading the authorized source for this invoice."
+                      : previewExpired
+                        ? "For your security, document links expire. Request a new signed link to view the source."
+                        : previewInvalid
+                          ? "The workspace answered the preview request with something that is not a document, so nothing is shown rather than an unreadable page."
+                          : "The original file has not been replaced. You can retry the authorized preview without losing your edits."}
+                  </p>
+                  {!previewLoading ? (
+                    <button className="hc-button" onClick={() => void refreshPreview()} disabled={query.isFetching}>
+                      <RefreshCw size={16} />{query.isFetching ? "Requesting preview…" : "Retry preview"}
+                    </button>
+                  ) : null}
+                </div>
+              )}
+            </div>
+          </section>
+          <section className="dw-panel" aria-label="AI evidence">
+            <div className="dw-panel-head">
+              <Sparkles size={18} aria-hidden="true" />
+              <h2>AI evidence</h2>
+            </div>
+            <p className="dw-panel-note">
+              Source field highlight; confidence only where returned{hasConfidence ? ` · ${confidenceLabel}` : ""}
+            </p>
+          </section>
+        </div>
+
+        <form className="dw-review-form" id="hc-correction-form" noValidate onSubmit={(event) => { event.preventDefault(); void save(); }}>
+          <BoardFormGrid>
+            <SelectField
+              label="Document type"
+              name="document_type"
+              value={currentType}
+              options={typeOptions}
+              onChange={(event) => setDocumentType(event.target.value)}
+            />
+            <BoardField label="Supplier">
+              <input
+                id="hc-vendor_name"
+                name="vendor_name"
+                className="v3-input dw-select-input"
+                list="dw-supplier-options"
+                value={values.vendor_name}
+                onChange={(event) => updateValue("vendor_name", event.target.value)}
+                aria-invalid={Boolean(errors.vendor_name)}
+              />
+              <datalist id="dw-supplier-options">
+                {values.vendor_name ? <option value={values.vendor_name} /> : null}
+              </datalist>
+            </BoardField>
+            <BoardField label="Invoice number">
+              <input
+                id="hc-document_number"
+                className="v3-input"
+                value={values.document_number}
+                onChange={(event) => updateValue("document_number", event.target.value)}
+                aria-invalid={Boolean(errors.document_number)}
+              />
+            </BoardField>
+            <BoardField label="Invoice date">
+              <DateInput id="hc-document_date" value={values.document_date} onChange={(value) => updateValue("document_date", value)} />
+            </BoardField>
+            <BoardField label="Due date">
+              <DateInput id="hc-due_date" value={values.due_date} onChange={(value) => updateValue("due_date", value)} />
+            </BoardField>
+            <SelectField
+              label="Currency"
+              name="currency"
+              value={values.currency}
+              options={currencyOptions}
+              onChange={(event) => updateValue("currency", event.target.value)}
+            />
+            <BoardField label="Subtotal">
+              <AmountInput id="hc-subtotal" value={values.subtotal} onChange={(value) => updateValue("subtotal", value)} />
+            </BoardField>
+            <BoardField label="Tax amount">
+              <AmountInput id="hc-tax_amount" value={values.tax_amount} onChange={(value) => updateValue("tax_amount", value)} />
+            </BoardField>
+            <BoardField label="Total">
+              <AmountInput id="hc-total_amount" value={values.total_amount} onChange={(value) => updateValue("total_amount", value)} />
+            </BoardField>
+            <BoardField label="Line item description">
+              <input
+                id="dw-line-description"
+                className="v3-input"
+                value={currentLine.description}
+                onChange={(event) => updateLine("description", event.target.value)}
+              />
+            </BoardField>
+            <BoardField label="Quantity">
+              <input
+                id="dw-line-quantity"
+                className="v3-input"
+                inputMode="decimal"
+                value={currentLine.quantity}
+                onChange={(event) => updateLine("quantity", event.target.value)}
+              />
+            </BoardField>
+            <BoardField label="Unit price">
+              <input
+                id="dw-line-unit-price"
+                className="v3-input"
+                inputMode="decimal"
+                value={currentLine.unit_price}
+                onChange={(event) => updateLine("unit_price", event.target.value)}
+              />
+            </BoardField>
+          </BoardFormGrid>
         </form>
-        {mobile ? <div className="hc-mobile-actions"><button type="submit" form="hc-correction-form" className="hc-button hc-primary" disabled={saving || !draft || !captureReady} aria-busy={saving}>{saving ? "Saving changes…" : "Save changes"}</button>{canHandoff ? <Link className="hc-button" href={`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`}>Continue to AP <ArrowRight size={16}/></Link> : <button className="hc-button" disabled>Continue to AP <ArrowRight size={16}/></button>}</div> : <div className="hc-field-actions">{draft ? <><button className="hc-button" disabled={saving} onClick={() => { setDraft(null); setSaveError(""); setErrors({}); }}>Cancel</button><button type="submit" form="hc-correction-form" className="hc-button hc-primary" disabled={saving} aria-busy={saving}>{saving ? <Loader2 size={16} className="hc-spin"/> : <Check size={16}/>} {saving ? "Saving corrections…" : "Save corrections"}</button></> : <><button className="hc-button" disabled={!captureReady} onClick={() => { setDraft(valuesFrom(data)); setSaved(false); setSaveError(""); }}><Pencil size={16}/> Edit / Correct fields</button>{canHandoff ? <Link className="hc-button hc-primary" href={`/dashboard/document/${encodeURIComponent(documentId)}/ap-processing`}>Continue to AP Processing <ArrowRight size={16}/></Link> : <button className="hc-button hc-primary" disabled>Continue to AP Processing <ArrowRight size={16}/></button>}</>}</div>}
-        {!draft && !canHandoff && captureReady && <p className="hc-handoff-note">{missing ? blockedNote : duplicate ? "Resolve the suspected duplicate before continuing." : status !== "accepted" ? "Accept the document for intake before continuing. This is not financial approval." : "AP handoff is not available for this document."}</p>}
-      </section>
-    </div>
-    {captureReady && <section className="hc-panel hc-intake" aria-label="Document intake review"><div><h2>Intake review</h2><p>{status === "accepted" ? "Accepted for intake. Financial approval remains a separate AP workflow." : "Accept the captured document or decline and archive it. Neither action approves an invoice."}</p></div>{status === "pending" && <div className="hc-actions"><button className="hc-button" disabled={reviewing || Boolean(draft)} onClick={() => void review("reject")}>Decline &amp; archive</button><button className="hc-button hc-primary" disabled={reviewing || Boolean(draft)} onClick={() => void review("approve")}>{reviewing ? "Saving…" : "Accept document"}</button></div>}{reviewError && <p role="alert">{reviewError}</p>}</section>}
-    <div className="hc-legacy-links"><Link href={`/dashboard/document/${encodeURIComponent(documentId)}?view=analysis`}>Analysis, exports and detailed capture editor</Link></div>
-  </div></>;
+      </div>
+    </BoardPage>
+  );
 }

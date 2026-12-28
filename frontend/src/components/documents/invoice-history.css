@@ -6,3 +6,10 @@
 @media(prefers-reduced-motion:reduce){.hh-loading span{animation:none!important}}
 .hh-scope-note{font-size:12px;line-height:16px}
 .hh-active-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px solid #dce3f7;padding-top:12px}.hh-active-filters>span{font-size:11px;line-height:14px;letter-spacing:.44px;text-transform:uppercase;color:#5d6886;font-weight:600}.hh-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 10px;border:1px solid #bfcbff;border-radius:999px;background:#f7f9ff;color:#151a32;font:400 12px/16px 'DM Sans',sans-serif;cursor:pointer}.hh-chip:hover{border-color:#315cf6}.hh-chip:focus-visible{outline:2px solid #315cf6;outline-offset:1px}.hh-chip svg{color:#5d6886}
+/* AP-04 — Documents · intake history (approved board). */
+.hh-intake-filters{width:100%}
+.hh-doc-name{font-weight:var(--v3-fw-semibold);color:var(--v3-fg-strong);overflow-wrap:anywhere}
+.hh-cell-muted{color:var(--v3-fg-muted)}
+.hh-intake-filters .v3-select{padding-right:var(--v3-space-8)}
+@media(max-width:700px){.hh-intake-filters .v3-input,.hh-intake-filters .v3-select{min-height:40px}.hh-doc-name{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.hh-intake-filters *{transition:none!important}}

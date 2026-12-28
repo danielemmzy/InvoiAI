@@ -2,16 +2,294 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AlertCircle, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Filter, Inbox, Plus, RefreshCw, Search, ShieldAlert, X } from "lucide-react";
 import { useAPInvoices, useVendorsList } from "@/hooks/useAP";
+import { useDocuments } from "@/hooks/useDocuments";
 import { getErrorMessage } from "@/api/client";
 import PageHeading from "@/components/stitch/PageHeading";
+import { Button, ButtonLink, DataTable, EmptyState, ErrorState, LoadingState, StatusBadge, V3Icon, type Column } from "@/components/v3";
+import { BoardPage } from "@/components/supplier-procurement/BoardKit";
 import { countLabel, money } from "@/lib/money";
 import { recordArray } from "@/lib/response-validation";
 import type { APDashboardInvoiceFilters, APInvoiceRow, APWorkflowStage, InvoiceStatusFilter } from "@/api/ap";
+import type { HistoryItem } from "@/types";
 import "./document-workbench.css";
 import "./invoice-history.css";
+
+/* ── AP-04 — Documents · intake history ─────────────────────────────────── */
+
+type DocumentTypeFilter = "all" | "final_bill" | "deposit_request" | "statement" | "credit_note" | "receipt" | "pro_forma";
+type DocumentStatusFilter = "all" | "reviewed" | "review_required" | "ready" | "processing" | "failed";
+type DocumentDateFilter = "30d" | "90d" | "year" | "all";
+
+const DOCUMENT_TYPE_LABELS: Record<string, string> = {
+  final_bill: "Final bill",
+  invoice: "Final bill",
+  deposit_request: "Deposit request",
+  statement: "Supplier statement",
+  pro_forma: "Pro forma",
+  credit_note: "Credit note",
+  receipt: "Receipt",
+};
+
+function documentTypeKey(value?: string): string {
+  const key = String(value || "").toLowerCase();
+  if (key === "invoice") return "final_bill";
+  return key;
+}
+
+function documentTypeLabel(value?: string): string {
+  if (!value) return "—";
+  const key = String(value).toLowerCase();
+  return DOCUMENT_TYPE_LABELS[key] ?? String(value).replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function documentIsDuplicate(document: HistoryItem) {
+  return (document.validation_warnings || []).some((warning) => /duplicate|file hash matches previous/i.test(warning));
+}
+
+function documentStatus(document: HistoryItem): { key: Exclude<DocumentStatusFilter, "all">; label: string; tone: "success" | "warning" | "info" | "error" } {
+  if (documentIsDuplicate(document)) return { key: "review_required", label: "Review required", tone: "warning" };
+  if (document.capture_status === "failed" || document.status === "failed") return { key: "failed", label: "Failed", tone: "error" };
+  if (document.capture_status === "pending") return { key: "processing", label: "Queued", tone: "info" };
+  if (document.capture_status === "processing") return { key: "processing", label: "Processing", tone: "info" };
+  if (document.capture_status === "complete") {
+    return document.human_review_status === "accepted" || document.human_review_status === "approved"
+      ? { key: "reviewed", label: "Reviewed", tone: "success" }
+      : { key: "ready", label: "Ready", tone: "info" };
+  }
+  if (document.human_review_status === "accepted" || document.human_review_status === "approved") return { key: "reviewed", label: "Reviewed", tone: "success" };
+  if (document.status === "processed" || document.status === "completed") return { key: "ready", label: "Ready", tone: "info" };
+  return { key: "ready", label: "Ready", tone: "info" };
+}
+
+function dayMonth(value?: string | null): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+export default function InvoiceHistory() {
+  const [searchDraft, setSearchDraft] = useState("");
+  const [query, setQuery] = useState("");
+  const [typeFilter, setTypeFilter] = useState<DocumentTypeFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<DocumentStatusFilter>("all");
+  const [dateFilter, setDateFilter] = useState<DocumentDateFilter>("30d");
+
+  const documentsQuery = useDocuments(undefined, query || undefined);
+  const { documents, total, isLoading, isError, refetch, nextPage, prevPage, hasMore, hasPrev, offset, limit } = documentsQuery;
+
+  const filteredRows = useMemo(() => {
+    const latest = documents.reduce((max, doc) => {
+      const parsed = Date.parse(doc.created_at || "");
+      return Number.isFinite(parsed) && parsed > max ? parsed : max;
+    }, 0);
+    const cutoff =
+      dateFilter === "30d" ? latest - 30 * 24 * 60 * 60 * 1000
+      : dateFilter === "90d" ? latest - 90 * 24 * 60 * 60 * 1000
+      : dateFilter === "year" ? latest - 365 * 24 * 60 * 60 * 1000
+      : 0;
+
+    return documents.filter((doc) => {
+      if (typeFilter !== "all" && documentTypeKey(doc.document_type) !== typeFilter) return false;
+      if (statusFilter !== "all" && documentStatus(doc).key !== statusFilter) return false;
+      if (dateFilter !== "all" && cutoff > 0) {
+        const created = Date.parse(doc.created_at || "");
+        if (Number.isFinite(created) && created < cutoff) return false;
+      }
+      return true;
+    });
+  }, [documents, typeFilter, statusFilter, dateFilter]);
+
+  const hasFilters = Boolean(query.trim()) || typeFilter !== "all" || statusFilter !== "all" || dateFilter !== "30d";
+  const page = Math.floor(offset / Math.max(limit, 1)) + 1;
+  const pageCount = Math.max(1, Math.ceil((total || documents.length) / Math.max(limit, 1)));
+
+  const clearFilters = () => {
+    setSearchDraft("");
+    setQuery("");
+    setTypeFilter("all");
+    setStatusFilter("all");
+    setDateFilter("30d");
+  };
+
+  const columns: Column<HistoryItem>[] = [
+    {
+      key: "document",
+      label: "Document",
+      cellClassName: "v3-table-cell-strong",
+      render: (doc) => <span className="hh-doc-name">{doc.file_name}</span>,
+    },
+    {
+      key: "type",
+      label: "Type",
+      render: (doc) => <span className="hh-cell-muted">{documentTypeLabel(doc.document_type)}</span>,
+    },
+    {
+      key: "processing",
+      label: "Processing",
+      render: (doc) => {
+        const status = documentStatus(doc);
+        return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
+      },
+    },
+    {
+      key: "date",
+      label: "Date",
+      render: (doc) => <span className="hh-cell-muted">{dayMonth(doc.created_at || doc.document_date)}</span>,
+    },
+    {
+      key: "action",
+      label: "",
+      align: "end",
+      render: (doc) => (
+        <Link href={`/dashboard/document/${encodeURIComponent(doc.id)}`} className="sp-row-open">
+          Open<span aria-hidden="true"> ›</span>
+        </Link>
+      ),
+    },
+  ];
+
+  return (
+    <BoardPage
+      title="Documents · intake history"
+      subtitle="Track uploaded documents and processing status."
+      action={<ButtonLink href="/dashboard/upload">Upload documents</ButtonLink>}
+      mobileAction={{ label: "Upload documents", href: "/dashboard/upload" }}
+    >
+      <div className="sp-filter-row hh-intake-filters">
+        <form
+          className="v3-field"
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setQuery(searchDraft.trim());
+          }}
+        >
+          <label className="v3-label" htmlFor="hh-document-search">Search documents</label>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><V3Icon name="search" size="sm" /></span>
+            <input
+              id="hh-document-search"
+              className="v3-input sp-input--with-icon"
+              placeholder="Filename / reference"
+              aria-label="Search documents"
+              value={searchDraft}
+              onChange={(event) => {
+                setSearchDraft(event.target.value);
+                if (!event.target.value) setQuery("");
+              }}
+            />
+          </span>
+        </form>
+        <label className="v3-field">
+          <span className="v3-label">Type</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><V3Icon name="filter" size="sm" /></span>
+            <select
+              aria-label="Type"
+              className="v3-select sp-input--with-icon"
+              value={typeFilter}
+              onChange={(event) => setTypeFilter(event.target.value as DocumentTypeFilter)}
+            >
+              <option value="final_bill">Final bill</option>
+              <option value="deposit_request">Deposit request</option>
+              <option value="statement">Supplier statement</option>
+              <option value="pro_forma">Pro forma</option>
+              <option value="credit_note">Credit note</option>
+              <option value="receipt">Receipt</option>
+              <option value="all">All types</option>
+            </select>
+          </span>
+        </label>
+        <label className="v3-field">
+          <span className="v3-label">Status</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><V3Icon name="filter" size="sm" /></span>
+            <select
+              aria-label="Status"
+              className="v3-select sp-input--with-icon"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value as DocumentStatusFilter)}
+            >
+              <option value="all">All</option>
+              <option value="reviewed">Reviewed</option>
+              <option value="review_required">Review required</option>
+              <option value="ready">Ready</option>
+              <option value="processing">Processing</option>
+              <option value="failed">Failed</option>
+            </select>
+          </span>
+        </label>
+        <label className="v3-field">
+          <span className="v3-label">Date</span>
+          <span className="sp-field-icon">
+            <span className="sp-field-icon-tile"><V3Icon name="calendar" size="sm" /></span>
+            <select
+              aria-label="Date"
+              className="v3-select sp-input--with-icon"
+              value={dateFilter}
+              onChange={(event) => setDateFilter(event.target.value as DocumentDateFilter)}
+            >
+              <option value="30d">Last 30 days</option>
+              <option value="90d">Last 90 days</option>
+              <option value="year">This year</option>
+              <option value="all">All time</option>
+            </select>
+          </span>
+        </label>
+      </div>
+
+      {isLoading ? (
+        <LoadingState title="Loading documents" />
+      ) : isError ? (
+        <ErrorState
+          title="Unable to load documents"
+          body="The document history could not be retrieved. No records have been changed."
+          action={
+            <Button type="button" onClick={() => void refetch()}>
+              Retry
+            </Button>
+          }
+        />
+      ) : !filteredRows.length ? (
+        <EmptyState
+          title={hasFilters || documents.length > 0 ? "No documents match these filters" : "No documents yet"}
+          body={
+            hasFilters || documents.length > 0
+              ? "Try a different search or clear the current filters to restore your document history."
+              : "Upload your first invoice, receipt, or purchase order to get started."
+          }
+          action={
+            hasFilters || documents.length > 0 ? (
+              <button type="button" className="v3-btn v3-btn--primary" onClick={clearFilters}>Clear filters</button>
+            ) : (
+              <ButtonLink href="/dashboard/upload">Upload documents</ButtonLink>
+            )
+          }
+        />
+      ) : (
+        <>
+          <DataTable
+            columns={columns}
+            rows={filteredRows}
+            rowKey={(doc) => doc.id}
+            caption="Documents intake history"
+          />
+          <div className="sp-pagination">
+            <button type="button" disabled={!hasPrev} onClick={prevPage}>‹ Previous</button>
+            <span>Page {page} of {pageCount}</span>
+            <button type="button" disabled={!hasMore} onClick={nextPage}>Next ›</button>
+          </div>
+        </>
+      )}
+    </BoardPage>
+  );
+}
+
+/* ── Legacy AP invoice register (kept reachable at ?view=invoices) ──────── */
 
 const statuses: InvoiceStatusFilter[] = ["open", "overdue", "partially_paid", "paid", "rejected", "match_exception", "coding_exception", "awaiting_approval", "approved", "payment_ready"];
 const stages: APWorkflowStage[] = ["received", "extracting", "validating", "matching", "coding", "awaiting_approval", "approved", "syncing_to_erp", "payment_ready", "paid", "reconciled", "match_exception", "coding_exception", "rejected", "on_hold"];
@@ -26,7 +304,7 @@ function issueDate(value: string | null) {
   return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
-export default function InvoiceHistory() {
+export function InvoiceHistoryRegister() {
   const router = useRouter();
   const params = useSearchParams();
   const [search, setSearch] = useState(params.get("search") || "");
@@ -69,14 +347,19 @@ export default function InvoiceHistory() {
     if (!preservePage) next.delete("page");
     router.replace(next.size ? `/dashboard/history?${next}` : "/dashboard/history", { scroll: false });
   };
-  const reset = () => router.replace("/dashboard/history", { scroll: false });
+  const reset = () => {
+    const next = new URLSearchParams(params.toString());
+    ["search", "status", "ap_status", "vendor_id", "date_from", "date_to", "currency", "priority", "page"].forEach((key) => next.delete(key));
+    next.set("view", "invoices");
+    router.replace(`/dashboard/history?${next}`, { scroll: false });
+  };
   const currencies = Array.from(new Set([...currencyChoices, ...rows.map((row) => row.currency), filters.currency || "", filters.reporting_currency || ""])).filter(Boolean);
   const select = (name: string, key: string, options: Array<{ value: string; text: string }>, placeholder: string) => <label className="hh-select"><span className={advanced ? "" : "hh-sr-only"}>{name}</span><select aria-label={name} value={params.get(key) || ""} disabled={denied} onChange={(event) => update({ [key]: event.target.value })}><option value="">{placeholder}</option>{options.map((option) => <option value={option.value} key={option.value}>{option.text}</option>)}</select></label>;
 
   return <div className="hc-workbench hh-history">
-    <div className="hh-page-head"><PageHeading eyebrow="FINANCE WORKSPACE" title="Invoice History" note="Search and filter your invoice register" actions={!denied ? <Link className="hc-button hc-primary" href="/dashboard/upload"><Plus size={18}/>Add invoice</Link> : undefined} /></div>
+    <div className="hh-page-head"><PageHeading eyebrow="FINANCE WORKSPACE" title="Documents · intake history" note="Search and filter your invoice register" actions={!denied ? <Link className="hc-button hc-primary" href="/dashboard/upload"><Plus size={18}/>Add invoice</Link> : undefined} /></div>
     <section className={`hc-panel hh-filters${advanced ? " hh-expanded" : ""}`} aria-label="Invoice filters">
-      <div className="hh-filter-row"><form className="hh-search" onSubmit={(event) => { event.preventDefault(); update({ search: search.trim() }); }}><label className={advanced ? "hh-search-label" : "hh-sr-only"} htmlFor="hh-search">Search invoices</label><div><Search size={18}/><input id="hh-search" value={search} disabled={denied} placeholder="Search by vendor, invoice number…" onChange={(event) => setSearch(event.target.value)}/>{search && <button type="button" aria-label="Clear search" onClick={() => update({ search: "" })}><X size={15}/></button>}</div></form>
+      <div className="hh-filter-row"><form className="hh-search" onSubmit={(event) => { event.preventDefault(); update({ search: search.trim() }); }}><label className={advanced ? "hh-search-label" : "hh-sr-only"} htmlFor="hh-search">Search invoices</label><div><span aria-hidden="true" className="hh-search-icon"><Search size={18}/></span><input id="hh-search" value={search} disabled={denied} placeholder="Search by vendor, invoice number…" onChange={(event) => setSearch(event.target.value)}/>{search && <button type="button" aria-label="Clear search" onClick={() => update({ search: "" })}><X size={15}/></button>}</div></form>
         {select("Invoice status", "status", statuses.map((value) => ({ value, text: value === "paid" ? "Paid (customer-reported)" : label(value) })), "All Statuses")}
         {select("AP stage", "ap_status", stages.map((value) => ({ value, text: label(value) })), "All AP Stages")}
         {select("Vendor", "vendor_id", (Array.isArray(vendors.data) ? vendors.data : []).filter((vendor) => Boolean(vendor)).map((vendor) => ({ value: vendor.id, text: vendor.name })), "All Vendors")}
