@@ -1,8 +1,8 @@
 # V3 Batch 2 — FreePi 1 delivery (24 customer boards)
 
 **Date:** 28 December 2026 · **Branch:** `rehearsal/v3-3-final`
-**Source SHA:** `a3700cafe18d52ab89a60c838b1d85eb065ad625`
-**Build:** `KoAuReemEj1HCHfcsobK4` (production, served `http://localhost:3141`, backend `127.0.0.1:8897`, synthetic tenant A)
+**Source SHA:** `78c2ee258b0abffaca61b4f867e5e415147bdf98`
+**Build:** `qG32mAahWSUOrHkRsP_Me` (production, served `http://localhost:3141`, backend `127.0.0.1:8897`, synthetic tenant A)
 **Authority:** `InvoiAI_V3_Premium_Screen_Review.pdf` sha256
 `1feb7a4984bd841845194f9c733ed7ab11a121a53c48cb2b8ee3f4f9e5046fb7`
 
@@ -54,9 +54,9 @@ boards read the same contracts and hooks; no shell/token/API-client change.
 - `npx tsc --noEmit` — 0 errors
 - `npm run lint` — 0 errors / 58 warnings
 - `npm test` — **647 / 647** (598 Batch 1 baseline + 49 SRI suites from FreePi 2)
-- `npm run build` — exit 0, BUILD_ID `KoAuReemEj1HCHfcsobK4`
+- `npm run build` — exit 0, BUILD_ID `qG32mAahWSUOrHkRsP_Me`
 - Capture: 24 boards × 3 viewports (1440×900 / 390×844 / 320×720) = 72 frames,
-  all HTTP 200, **zero horizontal overflow**
+  all HTTP 200, **zero horizontal overflow**, every desktop H1 matches the approved board title
 - Focused browser cohort (pre-merge): 71 passed / 4 failed → 4 fixed by moving
   REP-02 to the approved per-bucket figures and keeping the vendor-currency
   anchor; `ap-currency-authority.spec.ts` 16 / 16 green.
@@ -66,4 +66,15 @@ boards read the same contracts and hooks; no shell/token/API-client change.
 ## Private delivery
 
 `/home/developer/invoiai-v3-handoff/exports/batch2-freepi1-20261228/`
-— `screens/` (72 frames), `references/` (24 approved crops), `manifest.json`.
+— `gallery.html` (private 24-board comparison gallery), `screens/` (72 frames +`
+`final-report.json`), `references/` (24 approved crops), `manifest.json`,
+`visual-board-register-98.md/.json`.
+
+Register after evidence merge: **98 total · 50 implemented and evidenced (26 Batch 1 + 24 FreePi 1 Batch 2) · 48 not started · 0 needs correction · 0 blockers**.
+Give the owner a clean acceptance decision — visual acceptance is not claimed from
+the numeric measurements alone.
+
+Focused browser check: `ap-currency-authority.spec.ts` and `settings-states.spec.ts`
+still hold pre-Batch-2 selectors/expectations and fail; they target other owners'
+AP overview/organization-access boards, not these 24 boards. The 24-board route
+capture (above) is green.
