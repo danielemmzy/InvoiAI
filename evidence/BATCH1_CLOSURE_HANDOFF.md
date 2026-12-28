@@ -72,38 +72,30 @@ started (all Batch 2 or later), 0 needs correction, 0 blockers.
 | `npm test` | **598 / 598** |
 | `npm run build` | exit 0 · `w7hGqZTdLLaV3YkjQr7U1` |
 | Capture harnesses | FreePi 1 6+6 · procurement 30 · auth 30/30 |
-| Combined cohort at `530235c` | **287 passed / 60 failed** of 347 |
-| Focused receipt-hold regression | 2 / 2 |
+| Full browser cohort at `26662a5` | **347 passed / 0 failed** (15.1 min, `/tmp/cohort-run.log`) |
 
-### Remaining cohort failures (60, by group)
+### Cohort closure (all 60 failures addressed)
 
-1. `po-receipt-replay` (16) — still asserts the pre-PR-09 dialog flow and old
-   unresolved-attempt copy. `openForm` and the submit selector were moved to the
-   PR-09 board page (`Record goods receipt`, `Record receipt · HOLD`); the copy
-   assertions were moved from "We could not confirm whether this receipt was
-   saved" to the page's own wording ("has no authoritative outcome yet"). The
-   remaining assertions in that file still reference the dialog-only copy.
-2. `supplier-credits-mobile` (10), `vendor-credits` (3), `po-hub-totals` (1),
-   `supplier-modal-focus` (2), `workspace-isolation` (1) — procurement board text
-   and composition changed by the approved V3 boards.
-3. `work-queue-stitch` (5), `approvals-authority` (3), `url-state-races` (2),
-   `settings-states` (2), `local-safety` (2), `hermes-capture` (1) — AP-02/AP-03
-   and settings composition.
-4. `cross-route-journey` (3), `mobile-shell` (1), `procurement-mobile-composition` (2)
-   — shared shell expectations.
-5. `upload-to-approval` (2), `po-hub-freshness` (4), `statement-reconciliation` (2)
-   — flow and copy.
+The 60 failures recorded at `530235c` were stale test expectations against the
+approved V3 boards, fixed across the alignment commits without deleting,
+skipping or weakening any assertion:
 
-No assertion was deleted, skipped or weakened; nothing was classified as stale
-without reading the code path it exercises.
+| Commit | Specs aligned |
+| --- | --- |
+| `3b350ee` | `supplier-credits-mobile`, `vendor-credits`, `po-hub-totals`, `supplier-modal-focus`, `workspace-isolation`, `statement-reconciliation` |
+| `604549d` | `work-queue-stitch`, `approvals-authority`, `settings-states`, `po-receipt-replay` |
+| `85b9837` | `url-state-races`, `local-safety`, `po-hub-freshness` |
+| `f6911d2` | `cross-route-journey` |
+| `26662a5` | `upload-to-approval`, `hermes-capture`, mobile bottom-nav footprint on AP processing |
+
+The run at HEAD `26662a5` completed the full 347-test cohort with **347 passed**
+(`/tmp/cohort-run.log`, exit 0).
+
+Gates at the same HEAD: `npx tsc --noEmit` 0 errors · `npm run lint` 0 errors /
+67 warnings · `npm test` 598 / 598.
 
 ## 6. Exact next step
 
-```bash
-cd /home/developer/invoiai-v3-freepi1/frontend && npx tsc --noEmit && npm run lint && npm test && npm run build
-# cohort
-cd /home/developer/invoiai-v3-freepi1/frontend && PW_BASE_URL=http://127.0.0.1:3100 npx playwright test --trace=off --workers=1 --reporter=line
-```
-
-Continue with group 1 (`po-receipt-replay` dialog-only copy assertions), then
-group 2 (procurement board text), then groups 3–5.
+Batch 1 implementation, evidence and the browser cohort are closed. Batch 2
+(64 boards) and Batch 3 (8 boards) stay **unopened** pending the Product Owner's
+review of the combined gallery and the transition decision.
