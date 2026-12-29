@@ -14,46 +14,7 @@ Still open: shell h1 125 vs panel 127 (FreePi 1), `?view=receipts` breadcrumb
 
 **Purpose:** recover exact implementation state after a context interruption. Update before every expensive command and at the end of every pass.
 
-**Last updated:** Batch 1 correction round (FreePi 2, base `0b692f8`) — the reference manifest is corrected (all ten panels exist), the register family matches its measured panels and the mobile layer is in; see `visual-evidence/freepi2/batch1-procurement/BATCH1_CORRECTION_EVIDENCE.md` and `BATCH1_CORRECTION_HANDOFF.md`.
-
-## Current work — Batch 1 correction (this worktree)
-
-| Item | Value |
-| --- | --- |
-| Worktree | `/home/developer/invoiai-v3-freepi2` (branch `feat/v3-frontend-workflows`) |
-| Base | `0b692f8` |
-| Build | `zva852kHp6ChZ5t15RcVV` |
-| Gates | tsc 0 · lint 0 err / 74 warn · `node --test` 421/421 · build exit 0 · 30 frames, 0 overflow, 0 clipped |
-| Authority | `InvoiAI_V3_Premium_Screen_Review.pdf` sha256 `1feb7a49…e5046fb7`, 51 pages, two boards per page |
-
-**Corrected:** the "five missing panels" record was wrong — PR-02 p23 lower, PR-04 p24 lower,
-PR-06 p26 lower, PR-07D p27 lower, PR-09 p28 lower all exist, each with a desktop 1440×900 and
-a mobile 390×844 frame. The 49-code manifest is retired.
-
-**Fixed by measurement:** table collapse (`display:block` + flex wrap), head-band/row geometry,
-pagination strip position, bottom-panel inset, filter control height, an invented `OPEN` column
-heading, pagination meta, PR-01 `More filters`/star/`+` icon, PR-06 second action + `Sort`
-filter (now `Currency / date`), PR-08 HOLD action and `(not cross-item total)` qualifier,
-goods-receipt accepted units now unknown-not-zero.
-
-**Blocked on FreePi 1 (shell):** mobile top chrome is ~22px taller than the approved mobile
-panels (menu button + two-line workspace vs wordmark + workspace pill), so every mobile board
-sits ~21px low; sidebar brand/workspace glyphs; PR-08 `?view=receipts` active nav.
-
-**Open (FreePi 2):** mobile composition for PR-02/03/04/07/07D/09/10; create-form fixture values.
-
-### Exact next executable action
-
-```bash
-cd /home/developer/invoiai-v3-freepi2/frontend
-for pid in $(ss -ltnp | grep ':3181' | grep -o 'pid=[0-9]*' | cut -d= -f2); do kill -9 $pid; done
-npm run build && (setsid nohup npx next start -H 127.0.0.1 -p 3181 > /tmp/fp2-server.log 2>&1 </dev/null &)
-cd /home/developer/invoiai-v3-freepi2
-node visual-evidence/freepi2/batch1-procurement/capture.mjs 3181
-/tmp/pdfenv/bin/python visual-evidence/freepi2/batch1-procurement/score.py --all-viewports
-node visual-evidence/freepi2/batch1-procurement/measure-dom.mjs 3181 PR-02
-/tmp/pdfenv/bin/python visual-evidence/freepi2/batch1-procurement/measure-panels.py PR-02
-```
+**Last updated:** Final Closure Protocol — residual currency, money-formatting, AP-processing preview and subledger-evidence findings closed; evidence re-bound to the final build. See `visual-evidence/freepi2/batch3/BATCH3_SUCCESSOR_HANDOFF.md`.
 
 ## Current work — Batch 3 successor
 
@@ -61,11 +22,12 @@ node visual-evidence/freepi2/batch1-procurement/measure-dom.mjs 3181 PR-02
 | --- | --- |
 | Worktree | `/tmp/freepi2-batch3` |
 | Branch | `feat/batch3-procurement-docs-freepi2` (base `5634128`, predecessor `58bc6ab`) |
-| Implementation SHA | **`ef45d1d44b2768ae11db1db7cbf71e790a44704f`** (financial corrections + manual-keying currency rule; evidence bound to it) |
+| Implementation SHA (app source) | **`779b107f804ebee1ac5c9e6e3654101a4dda85b0`** (Final Closure Protocol corrections) |
+| Implementation SHA (evidence-bound) | **`88cb6eb4e0dfbdc420373bece02b7ed9baf7c9c1`** (evidence runners only; manifest names it) |
 | Published remote SHA | `1ae654380ae79c51ab88aef3a2e7a2669a3c44f9` (evidence + matrix + handoff) |
-| Production build | `BUILD_ID JAQ7AFR93fBEnOh93tqj8` — proven served (static manifest 200 + id in rendered HTML) |
+| Production build | `BUILD_ID Svas7Bpl-PNw3tXnQDqi5` — proven served (static manifest 200 + id in rendered HTML) |
 | Canonical shell | FreePi 1 `8a01b14` — untouched; no shell/token/provider/permission/API-client change |
-| Gates | tsc 0 · lint 0 errors / 41 warnings · `node --test` **208/208** · build 0 · Playwright main lane **214/214** (at `ef45d1d4`, build `JAQ7AFR93fBEnOh93tqj8`) |
+| Gates | tsc 0 · lint 0 errors / 41 warnings · `node --test` **211/211** · build 0 · Playwright main lane **219 cases** (at `779b107`, build `Svas7Bpl-PNw3tXnQDqi5`; one full pass 218/219 with `hermes-batch-diagnostics:330` passing 18/18 in isolation) |
 | Evidence | `visual-evidence/freepi2/batch3/evidence/` (tracked frames + `manifest.json`), `screen-matrix.md` (rebuilt by `build-matrix.mjs`) |
 
 **Financial gate closed (RED at `58bc6ab`, GREEN at `1524384`):**
@@ -96,6 +58,7 @@ cd /tmp/freepi2-batch3 && node visual-evidence/freepi2/batch3/build-matrix.mjs
 assert a state the viewport does not show — scroll the asserted region into view first. The
 receipt form pre-fills remaining quantities, so the "validation error" case is an over-receipt.
 Headless Chromium has no PDF viewer; the app's authorised-file fallback is what a preview frame shows.
+
 
 ## Batch 2 (historical, closed at `5634128`)
 

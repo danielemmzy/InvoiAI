@@ -144,7 +144,7 @@ export function invoiceSvg(identity = INVOICE_PDF_IDENTITY) {
 <text x="720" y="232" font-size="11" font-weight="700" text-anchor="end" fill="#5D6886">AMOUNT</text>
 ${rows}
 <line x1="40" y1="610" x2="720" y2="610" stroke="#DCE3F7"/>
-<text x="600" y="644" font-size="13" font-weight="700" fill="#151A32">Total due</text>
+<text x="560" y="644" font-size="13" font-weight="700" text-anchor="end" fill="#151A32">Total due</text>
 <text x="720" y="644" font-size="16" font-weight="700" text-anchor="end" fill="#151A32">${esc(identity.currency)} ${esc(identity.total)}</text>
 <text x="40" y="690" font-size="12" fill="#5D6886">Purchase order ${esc(identity.purchaseOrder)}</text>
 <text x="40" y="710" font-size="12" fill="#5D6886">${esc(identity.remit)}</text>

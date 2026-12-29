@@ -3,8 +3,8 @@
 **Owner:** FreePi 2 · **Branch:** `feat/batch3-procurement-docs-freepi2` · **Worktree:** `/tmp/freepi2-batch3`
 **Base (Batch 2 successor):** `7dab8bd` implementation / `5634128` published
 **Batch 3 predecessor:** `ea20cf6` → `b73b59c` → `58bc6ab`
-**Successor (this package):** `1524384` (financial corrections) → `ef45d1d` (manual-keying currency rule + evidence runner/evidence) — manifest bound to `ef45d1d44b2768ae11db1db7cbf71e790a44704f`
-**Production build identity:** `JAQ7AFR93fBEnOh93tqj8`
+**Successor (this package):** `1524384` → `ef45d1d` → Final Closure Protocol `779b107` (residual currency / money-formatting / AP preview / subledger corrections) — manifest bound to `88cb6eb4e0dfbdc420373bece02b7ed9baf7c9c1`
+**Production build identity:** `Svas7Bpl-PNw3tXnQDqi5`
 
 This index is the entry point for independent review. Every claim below names the file
 that supports it.
@@ -20,6 +20,7 @@ that supports it.
 | Capture runner / job list | `visual-evidence/freepi2/batch3/capture-batch3-evidence.mjs`, `capture-batch3-jobs.mjs` | yes |
 | Reconciled screen + interaction-state matrix | `visual-evidence/freepi2/batch3/screen-matrix.md` (built by `build-matrix.mjs`) | yes |
 | RED evidence against the predecessor (`58bc6ab`) | `visual-evidence/freepi2/batch3/successor-red-evidence.sh` | yes |
+| RED evidence for the Final Closure Protocol corrections (`71bd03a`) | `visual-evidence/freepi2/batch3/closure-red-evidence.sh` | yes |
 | Successor handoff (integration contract) | `visual-evidence/freepi2/batch3/BATCH3_SUCCESSOR_HANDOFF.md` | yes |
 | Batch 2 correction frames (B2-C04, bound to `ea20cf6`) | `visual-evidence/freepi2/batch2/evidence/frames/*.png` | yes |
 | Batch 2 pass 7 handoff | `visual-evidence/freepi2/batch2/BATCH2_PASS7_HANDOFF.md` | yes |
@@ -47,10 +48,10 @@ that supports it.
 | --- | --- |
 | `npx tsc --noEmit` | exit 0 |
 | `npx eslint .` | exit 0 — 0 errors, 41 warnings (unchanged) |
-| `npm test` | **208/208** |
-| `npm run build` | exit 0, BUILD_ID `JAQ7AFR93fBEnOh93tqj8` |
-| Playwright main lane (production build) | **214/214** |
-| Evidence frames | **88/88 confirmed, 0 failed** (`evidence/manifest.json`) |
+| `npm test` | **211/211** |
+| `npm run build` | exit 0, BUILD_ID `Svas7Bpl-PNw3tXnQDqi5` |
+| Playwright main lane (production build) | **219 cases** (214 prior + 5 AP-processing preview cases) |
+| Evidence frames | **90/90 confirmed, 0 failed** (`evidence/manifest.json`) |
 | Screen matrix | `screen-matrix.md` (regenerate with `build-matrix.mjs`) |
 
 ## 5. What is still open (external only)
