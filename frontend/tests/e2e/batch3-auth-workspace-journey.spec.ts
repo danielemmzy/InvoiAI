@@ -199,9 +199,13 @@ test.describe("Batch 3 — sign in → workspace journey", () => {
   test("a step-up challenge returns to the exact protected screen that asked for it", async ({ page }) => {
     await signedIn(page);
     const api = await mockApi(page, { mfa: true, orgs: ["org-existing"], stepUpDetail: true });
-    // The protected screen answers 403 MFA_STEP_UP_REQUIRED once.
+    // The protected screen answers 403 MFA_STEP_UP_REQUIRED once. The refusal is
+    // spent after that: the screen the visitor returns to is the real one, so a
+    // second challenge cannot be what the assertion measures.
+    let challenged = false;
     await page.route("**/api/bff/ap/exceptions*", async (route) => {
-      if (route.request().method() === "GET") {
+      if (route.request().method() === "GET" && !challenged) {
+        challenged = true;
         return route.fulfill({
           status: 403,
           contentType: "application/json",
@@ -212,8 +216,8 @@ test.describe("Batch 3 — sign in → workspace journey", () => {
     });
     await page.goto("/dashboard/ap/exceptions", { waitUntil: "networkidle" });
     await completeMfaCode(page);
-    await page.unroute("**/api/bff/ap/exceptions*");
     await expect(page).toHaveURL(/\/dashboard\/ap\/exceptions/);
+    await page.unroute("**/api/bff/ap/exceptions*");
     expect(api.verify).toBe(1);
   });
 
