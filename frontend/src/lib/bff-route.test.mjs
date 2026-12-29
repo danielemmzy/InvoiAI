@@ -42,6 +42,39 @@ function handle(path, { method = "GET", cookie } = {}) {
   });
 }
 
+/**
+ * A POST to the BFF with an explicit request URL and Origin, so the CSRF
+ * boundary can be exercised exactly as the browser presents it.
+ */
+function postWithOrigin({
+  path = "auth/login",
+  url = `http://localhost/api/bff/${path}`,
+  origin,
+  headers: extra = {},
+  method = "POST",
+} = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    "X-Request-ID": REQUEST_ID,
+    ...extra,
+  };
+  if (origin) headers.Origin = origin;
+  return POST(
+    new Request(url, { method, headers, body: JSON.stringify({ email: "nobody@example.invalid", password: "x" }) }),
+    { params: Promise.resolve({ path: path.split("/") }) },
+  );
+}
+
+function withPublicOrigin(t, value) {
+  const previous = process.env.PUBLIC_APP_ORIGIN;
+  if (value === undefined) delete process.env.PUBLIC_APP_ORIGIN;
+  else process.env.PUBLIC_APP_ORIGIN = value;
+  t.after(() => {
+    if (previous === undefined) delete process.env.PUBLIC_APP_ORIGIN;
+    else process.env.PUBLIC_APP_ORIGIN = previous;
+  });
+}
+
 function mockBackend(t, ...responses) {
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, init) => {
@@ -148,6 +181,72 @@ for (const mode of ["automatic", "explicit"]) {
     }
   });
 }
+
+test("the configured public origin is accepted behind a TLS-terminating proxy", async (t) => {
+  withPublicOrigin(t, "https://preview.invoiai.online");
+  sessionCookie(t);
+  const calls = mockBackend(t, Response.json({ access_token: "a", refresh_token: "b", user_id: "u" }));
+  // Next.js sees the internal URL under TLS termination; the browser sends the
+  // public origin. The configured origin is the only reason this is accepted.
+  const response = await postWithOrigin({
+    url: "http://127.0.0.1:3155/api/bff/auth/login",
+    origin: "https://preview.invoiai.online",
+  });
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+});
+
+test("an unconfigured environment still refuses the public origin", async (t) => {
+  withPublicOrigin(t, undefined);
+  const calls = mockBackend(t, Response.json({}));
+  const response = await postWithOrigin({
+    url: "http://127.0.0.1:3155/api/bff/auth/login",
+    origin: "https://preview.invoiai.online",
+  });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).detail.code, "CSRF_REJECTED");
+  assert.equal(calls.length, 0);
+});
+
+test("a foreign origin is rejected even when the public origin is configured", async (t) => {
+  withPublicOrigin(t, "https://preview.invoiai.online");
+  const calls = mockBackend(t, Response.json({}));
+  const response = await postWithOrigin({
+    url: "http://127.0.0.1:3155/api/bff/auth/login",
+    origin: "https://preview.invoiai.online.evil.example",
+  });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).detail.code, "CSRF_REJECTED");
+  assert.equal(calls.length, 0);
+});
+
+test("forged Host and forwarding headers cannot bypass the CSRF guard", async (t) => {
+  withPublicOrigin(t, "https://preview.invoiai.online");
+  const calls = mockBackend(t, Response.json({}));
+  const response = await postWithOrigin({
+    url: "http://127.0.0.1:3155/api/bff/auth/login",
+    origin: "https://attacker.example",
+    headers: {
+      Host: "preview.invoiai.online",
+      "X-Forwarded-Host": "preview.invoiai.online",
+      "X-Forwarded-Proto": "https",
+      "X-Forwarded-Port": "443",
+      Referer: "https://preview.invoiai.online/login",
+    },
+  });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).detail.code, "CSRF_REJECTED");
+  assert.equal(calls.length, 0);
+});
+
+test("localhost keeps its same-origin behaviour with no configuration at all", async (t) => {
+  withPublicOrigin(t, undefined);
+  sessionCookie(t);
+  const calls = mockBackend(t, Response.json({ access_token: "a", refresh_token: "b", user_id: "u" }));
+  const response = await postWithOrigin({ origin: "http://localhost" });
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+});
 
 test("login validation relays correlation headers", async (t) => {
   mockBackend(t, upstreamError(422, "VALIDATION_ERROR"));

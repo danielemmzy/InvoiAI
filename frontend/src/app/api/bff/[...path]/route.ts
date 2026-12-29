@@ -181,6 +181,26 @@ function getSession(
 }
 
 /**
+ * The public origin this deployment is served from.
+ *
+ * Behind a TLS-terminating proxy the URL Next.js sees is the internal one
+ * (`http://127.0.0.1:3155/...`), so a browser `Origin` of
+ * `https://preview.invoiai.online` can never equal it and every sign-in would
+ * be refused as cross-site. Only an explicitly configured, exact origin is
+ * trusted. The value comes from `PUBLIC_APP_ORIGIN` and from nowhere else:
+ * `Host`, `X-Forwarded-Host`, `X-Forwarded-Proto` and `Referer` are never read
+ * here, so a forged header cannot widen the boundary. Unset, the guard behaves
+ * exactly as before and localhost / isolated tests keep their own same-origin
+ * behaviour.
+ */
+function configuredPublicOrigins(): string[] {
+  return (process.env.PUBLIC_APP_ORIGIN ?? "")
+    .split(",")
+    .map((value) => value.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+}
+
+/**
  * Same-origin BFF requests only.
  *
  * This gives us a useful CSRF boundary because the browser no longer
@@ -196,10 +216,18 @@ function isSameOrigin(
     return true;
   }
 
-  return (
-    origin ===
+  const normalized =
+    origin.trim().replace(/\/+$/, "");
+
+  if (
+    normalized ===
     new URL(request.url).origin
-  );
+  ) {
+    return true;
+  }
+
+  return configuredPublicOrigins()
+    .includes(normalized);
 }
 
 function assertCsrfSafe(
