@@ -130,10 +130,8 @@ export function SupplierCreatePage() {
       footer={
         <BoardActionBar>
           <BoardSecondaryAction onClick={() => router.push("/dashboard/vendors")} disabled={create.isPending}>Cancel</BoardSecondaryAction>
-          <BoardPrimaryAction onClick={() => undefined} disabled={create.isPending}>
-            <button type="submit" form="supplier-create-form" disabled={create.isPending} className="disabled:cursor-not-allowed">
-              {create.isPending ? "Creating…" : "Create supplier"}
-            </button>
+          <BoardPrimaryAction type="submit" form="supplier-create-form" disabled={create.isPending}>
+            {create.isPending ? "Creating…" : "Create supplier"}
           </BoardPrimaryAction>
         </BoardActionBar>
       }
@@ -307,10 +305,8 @@ export function SupplierEditPage({ vendorId }: { vendorId: string }) {
           ) : (
             <BoardDangerAction onClick={() => setBlockOpen(true)} disabled={busy}>Block supplier</BoardDangerAction>
           )}
-          <BoardPrimaryAction onClick={() => undefined} disabled={busy}>
-            <button type="submit" form="supplier-edit-form" disabled={busy} className="disabled:cursor-not-allowed">
-              {update.isPending ? "Saving…" : "Save changes"}
-            </button>
+          <BoardPrimaryAction type="submit" form="supplier-edit-form" disabled={busy}>
+            {update.isPending ? "Saving…" : "Save changes"}
           </BoardPrimaryAction>
         </BoardActionBar>
       }

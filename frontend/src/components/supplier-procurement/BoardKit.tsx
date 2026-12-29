@@ -188,6 +188,7 @@ export function BoardPrimaryAction({
   title,
   note,
   type = "button",
+  form,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -195,9 +196,23 @@ export function BoardPrimaryAction({
   title?: string;
   note?: string;
   type?: "button" | "submit";
+  /**
+   * Associates the primary control with its form when the action bar lives
+   * outside the `<form>`. Without this passthrough a board had to nest its own
+   * `<button>` inside this one, which is invalid HTML: the browser closes the
+   * outer button, and React reports the repaired tree as a hydration mismatch.
+   */
+  form?: string;
 }) {
   return (
-    <Button type={type} variant="primary" onClick={onClick} disabled={disabled} title={title}>
+    <Button
+      type={type}
+      variant="primary"
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      form={form}
+    >
       <span>{children}</span>
       {note ? <span className="sp-hold-note">{note}</span> : null}
     </Button>

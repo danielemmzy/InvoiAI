@@ -30,8 +30,8 @@ export function PurchaseOrderCreatePage() {
         <BoardActionBar>
           <BoardSecondaryAction onClick={() => router.push("/dashboard/purchase-orders")}>Cancel</BoardSecondaryAction>
           <BoardSecondaryAction disabled title="Line items are not part of the purchase-order create contract">Add line</BoardSecondaryAction>
-          <BoardPrimaryAction>
-            <button type="submit" form="po-create-form" className="disabled:cursor-not-allowed">Save purchase order</button>
+          <BoardPrimaryAction type="submit" form="po-create-form">
+            Save purchase order
           </BoardPrimaryAction>
         </BoardActionBar>
       }
