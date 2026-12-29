@@ -29,14 +29,46 @@ panel = second board) and, on pages 2–10 and 45, two mobile boards.
 | FreePi 3 | ONB-01 … ONB-07, ONB-JOIN (8) |
 
 
-## Batch 2 status (28 December 2026)
+## Batch 3 integration status (28 December 2026)
 
-- FreePi 1 delivered 24 boards: WS-01–03, AP-16–18, REP-01/02, SET-01/02/03/05A/05B/06/07/07A/07B/08/09/10, AN-01, PER-01–03 — evidenced at source
-  `78c2ee258b0abffaca61b4f867e5e415147bdf98`, build `qG32mAahWSUOrHkRsP_Me`, 72 frames (24 × 3 viewports), all HTTP 200, zero horizontal overflow.
-- FreePi 2 delivered 31 boards at `002fed2`: AP-04–15 (13), PR-05/05A/05B (3), SRI-01…SRI-11 + SRI-01Q/SRI-02R/SRI-05A (15).
-- FreePi 3 owns ONB-01…ONB-07, ONB-JOIN (8) — not yet integrated.
-- Admin boards ADM-01…ADM-09 remain separate and are not part of Batch 2.
-- Batch 1 closure statuses (26 boards at `26662a5`) are preserved.
+All **89 customer boards** are integrated on one canonical shell. Admin boards remain separate.
+
+- **Batch 1 (26 boards, closed at `26662a5`)** — statuses preserved: AUTH-01–10,
+  HOME-01, AP-01–03, SET-04/05, PR-01–04/06–10.
+- **FreePi 1 Batch 2 (24 boards)** — WS-01–03, AP-16–18, REP-01/02,
+  SET-01/02/03/05A/05B/06/07/07A/07B/08/09/10, AN-01, PER-01–03 — evidenced at source
+  `78c2ee258b0abffaca61b4f867e5e415147bdf98`, build `qG32mAahWSUOrHkRsP_Me`, 72 frames
+  (24 × 3 viewports), all HTTP 200, zero horizontal overflow. Corrected in the Batch 3 pass:
+  WS-01 popover (p11 top panel), REP-01 navigation, AP-16 loading/false-zero, the rail
+  workspace glyph, and the shared navy hero variant.
+- **FreePi 2 Batch 2 (31 boards)** — AP-04–15 (13), PR-05/05A/05B (3), SRI-01…SRI-11 +
+  SRI-01Q/SRI-02R/SRI-05A (15) — merged onto this shell; their evidence register is
+  `visual-evidence/freepi2/batch2/BATCH2_EVIDENCE.md` (93 frames) and the build-bound
+  successor set is `visual-evidence/freepi2/batch3/evidence/` (90 frames, build
+  `Svas7Bpl-PNw3tXnQDqi5`). The Final Closure successor `b2ce29b` is merged; no FreePi 2
+  workflow component was edited by FreePi 1.
+- **FreePi 3 Batch 2 (8 boards)** — ONB-01…ONB-07 at `/onboarding`, ONB-JOIN at `/join`;
+  merged at `de4eb88` from `bec4fe8` with the canonical shell, tokens and icons kept from
+  FreePi 1. Evidence: `PARTICLE1_V3_BATCH2_REGISTER.md`, `PARTICLE1_V3_ONBOARDING_EVIDENCE.md`.
+- **Admin boards ADM-01…ADM-09** remain separate and are never counted inside the customer 89.
+
+### Board dependency states (built on the approved panel, contract not mounted)
+
+A board is *implemented and evidenced* when it renders its approved composition and states
+honestly what the service did not return. These render an explicit dependency state rather
+than a value:
+
+| Board | Contract state |
+| --- | --- |
+| AP-08C | document classification confirmation (version-bound) — not mounted |
+| AP-15 | approval-history array read partly mounted |
+| SRI-02R, SRI-03, SRI-05A, SRI-05, SRI-07, SRI-09 | frozen tracking/claims contracts — not mounted |
+| SRI-04 | expected credit/refund read mounted; lifecycle not mounted |
+| SRI-08 | statement read unavailable |
+| SRI-10 | close checklist read only |
+| SRI-11 | no frozen route exists |
+
+No board in this register claims a mounted value it cannot read.
 
 ## Board map
 
@@ -52,14 +84,14 @@ panel = second board) and, on pages 2–10 and 45, two mobile boards.
 | AUTH-08 | Two-step verification | lower panel | 5 | ACCOUNT | customer | FreePi 3 | Batch 1 | /mfa | Implemented and evidenced |
 | AUTH-09 | Recover access | top panel | 6 | ACCOUNT | customer | FreePi 3 | Batch 1 | /mfa | Implemented and evidenced |
 | AUTH-10 | Session expired / access restricted | lower panel | 6 | ACCOUNT | customer | FreePi 3 | Batch 1 | /access-restricted | Implemented and evidenced |
-| ONB-01 | Tell us how you work | top panel | 7 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
-| ONB-JOIN | Join an invited company | lower panel | 7 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
-| ONB-02 | Your first company | top panel | 8 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
-| ONB-03 | Business size and activity | lower panel | 8 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
-| ONB-04 | Connect accounting software | top panel | 9 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
-| ONB-05 | Who will work with you? | lower panel | 9 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
-| ONB-06 | Secure your company | top panel | 10 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
-| ONB-07 | Review and create company | lower panel | 10 | ONBOARDING | customer | FreePi 3 | Batch 2 | — | Not started |
+| ONB-01 | Tell us how you work | top panel | 7 | ONBOARDING | customer | FreePi 3 | Batch 2 | /onboarding | Implemented and evidenced |
+| ONB-JOIN | Join an invited company | lower panel | 7 | ONBOARDING | customer | FreePi 3 | Batch 2 | /join | Implemented and evidenced |
+| ONB-02 | Your first company | top panel | 8 | ONBOARDING | customer | FreePi 3 | Batch 2 | /onboarding | Implemented and evidenced |
+| ONB-03 | Business size and activity | lower panel | 8 | ONBOARDING | customer | FreePi 3 | Batch 2 | /onboarding | Implemented and evidenced |
+| ONB-04 | Connect accounting software | top panel | 9 | ONBOARDING | customer | FreePi 3 | Batch 2 | /onboarding | Implemented and evidenced |
+| ONB-05 | Who will work with you? | lower panel | 9 | ONBOARDING | customer | FreePi 3 | Batch 2 | /onboarding | Implemented and evidenced |
+| ONB-06 | Secure your company | top panel | 10 | ONBOARDING | customer | FreePi 3 | Batch 2 | /onboarding | Implemented and evidenced |
+| ONB-07 | Review and create company | lower panel | 10 | ONBOARDING | customer | FreePi 3 | Batch 2 | /onboarding | Implemented and evidenced |
 | WS-01 | Switch or create company | top panel | 11 | WORKSPACE | customer | FreePi 1 | Batch 2 | /workspace | Implemented and evidenced |
 | WS-02 | First-run checklist | lower panel | 11 | WORKSPACE | customer | FreePi 1 | Batch 2 | /workspace/checklist | Implemented and evidenced |
 | WS-03 | Manage companies | top panel | 12 | WORKSPACE | customer | FreePi 1 | Batch 2 | /workspace/companies | Implemented and evidenced |
@@ -67,20 +99,20 @@ panel = second board) and, on pages 2–10 and 45, two mobile boards.
 | AP-01 | Work Queue · Invoices | top panel | 13 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 1 | /dashboard/work-queue | Implemented and evidenced |
 | AP-02 | Work Queue · Exceptions | lower panel | 13 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 1 | /dashboard/ap/exceptions | Implemented and evidenced |
 | AP-03 | Work Queue · Approvals | top panel | 14 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 1 | /dashboard/approvals | Implemented and evidenced |
-| AP-04 | Documents · intake history | lower panel | 14 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/history | Not started |
-| AP-05 | Upload and capture | top panel | 15 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload | Not started |
-| AP-05M | Mobile capture review | lower panel | 15 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
-| AP-06 | Batch ingestion and diagnostics | top panel | 16 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload/batch | Not started |
-| AP-07 | Processing / OCR wait | lower panel | 16 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload/batch | Not started |
-| AP-08C | Confirm document classification | top panel | 17 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
-| AP-08 | Document workbench · review | lower panel | 17 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
-| AP-09 | Manual keying / correction | top panel | 18 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
-| AP-10 | Match invoice to PO / receipt | lower panel | 18 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
-| AP-11 | GL coding and allocation | top panel | 19 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
-| AP-12 | Exception resolution | lower panel | 19 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
-| AP-13 | Review and submit to approval | top panel | 20 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
-| AP-14 | Approval decision | lower panel | 20 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
-| AP-15 | Approval history | top panel | 21 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | — | Not started |
+| AP-04 | Documents · intake history | lower panel | 14 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/history | Implemented and evidenced |
+| AP-05 | Upload and capture | top panel | 15 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload | Implemented and evidenced |
+| AP-05M | Mobile capture review | lower panel | 15 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload/capture | Implemented and evidenced |
+| AP-06 | Batch ingestion and diagnostics | top panel | 16 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload/batch | Implemented and evidenced |
+| AP-07 | Processing / OCR wait | lower panel | 16 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id] | Implemented and evidenced |
+| AP-08C | Confirm document classification | top panel | 17 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/classify | Implemented and evidenced |
+| AP-08 | Document workbench · review | lower panel | 17 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id] | Implemented and evidenced |
+| AP-09 | Manual keying / correction | top panel | 18 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/manual | Implemented and evidenced |
+| AP-10 | Match invoice to PO / receipt | lower panel | 18 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/ap-processing?step=matching | Implemented and evidenced |
+| AP-11 | GL coding and allocation | top panel | 19 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/ap-processing?step=coding | Implemented and evidenced |
+| AP-12 | Exception resolution | lower panel | 19 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/ap/exceptions | Implemented and evidenced |
+| AP-13 | Review and submit to approval | top panel | 20 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/ap-processing?step=approval | Implemented and evidenced |
+| AP-14 | Approval decision | lower panel | 20 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/approvals | Implemented and evidenced |
+| AP-15 | Approval history | top panel | 21 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/approval-history | Implemented and evidenced |
 | AP-16 | Payments · approved invoices | lower panel | 21 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 2 | /dashboard/ap/payments | Implemented and evidenced |
 | AP-17 | Payment review and confirmation | top panel | 22 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 2 | /dashboard/ap/payments/review | Implemented and evidenced |
 | AP-18 | Payment exceptions | lower panel | 22 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 2 | /dashboard/ap/payments/exceptions | Implemented and evidenced |
@@ -88,29 +120,29 @@ panel = second board) and, on pages 2–10 and 45, two mobile boards.
 | PR-02 | Create supplier | lower panel | 23 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/vendors/new | Implemented and evidenced |
 | PR-03 | Supplier profile | top panel | 24 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/vendors/[id] | Implemented and evidenced |
 | PR-04 | Edit supplier / status | lower panel | 24 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/vendors/[id]/edit | Implemented and evidenced |
-| PR-05 | Supplier credits register | top panel | 25 | PROCUREMENT | customer | FreePi 2 | Batch 2 | — | Not started |
-| PR-05A | Record confirmed supplier credit | lower panel | 25 | PROCUREMENT | customer | FreePi 2 | Batch 2 | — | Not started |
-| PR-05B | Apply credit / history | top panel | 26 | PROCUREMENT | customer | FreePi 2 | Batch 2 | — | Not started |
+| PR-05 | Supplier credits register | top panel | 25 | PROCUREMENT | customer | FreePi 2 | Batch 2 | /dashboard/vendors/[vendorId]/credits | Implemented and evidenced |
+| PR-05A | Record confirmed supplier credit | lower panel | 25 | PROCUREMENT | customer | FreePi 2 | Batch 2 | /dashboard/vendors/[vendorId]/credits/new | Implemented and evidenced |
+| PR-05B | Apply credit / history | top panel | 26 | PROCUREMENT | customer | FreePi 2 | Batch 2 | /dashboard/vendors/[vendorId]/credits/[creditId] | Implemented and evidenced |
 | PR-06 | Purchase order hub | lower panel | 26 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders | Implemented and evidenced |
 | PR-07 | Create or edit purchase order | top panel | 27 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders/new | Implemented and evidenced |
 | PR-07D | Purchase order detail | lower panel | 27 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders/[id] | Implemented and evidenced |
 | PR-08 | Goods receipt register | top panel | 28 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders?view=receipts | Implemented and evidenced |
 | PR-09 | Record goods receipt | lower panel | 28 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders/[id]/receipts/new | Implemented and evidenced |
 | PR-10 | Receipt evidence and details | top panel | 29 | PROCUREMENT | customer | FreePi 2 | Batch 1 | /dashboard/purchase-orders/[id]?evidence=<grn> | Implemented and evidenced |
-| SRI-01 | Supplier reconciliation overview | lower panel | 29 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation | Not started |
-| SRI-01Q | All reconciliation cases | top panel | 30 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/cases | Not started |
-| SRI-02 | Advances & pro forma requests | lower panel | 30 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-02R | Review deposit request / record advance | top panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-03 | Advance allocation case | lower panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-04 | Expected credits & refunds | top panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-05A | Record a supplier claim | lower panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-05 | Expected credit / refund case | top panel | 33 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-06 | Delivery versus invoicing | lower panel | 33 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-07 | Delivery / invoice discrepancy case | top panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-08 | Supplier statements | lower panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-09 | Statement comparison case | top panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-10 | Month-end close checklist | lower panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
-| SRI-11 | Import reconciliation evidence | top panel | 36 | RECONCILIATION | customer | FreePi 2 | Batch 2 | — | Not started |
+| SRI-01 | Supplier reconciliation overview | lower panel | 29 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation | Implemented and evidenced |
+| SRI-01Q | All reconciliation cases | top panel | 30 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/cases | Implemented and evidenced |
+| SRI-02 | Advances & pro forma requests | lower panel | 30 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/advances | Implemented and evidenced |
+| SRI-02R | Review deposit request / record advance | top panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/advances/request/[id] | Implemented and evidenced |
+| SRI-03 | Advance allocation case | lower panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/advances/[id] | Implemented and evidenced |
+| SRI-04 | Expected credits & refunds | top panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/credits | Implemented and evidenced |
+| SRI-05A | Record a supplier claim | lower panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/credits/new | Implemented and evidenced |
+| SRI-05 | Expected credit / refund case | top panel | 33 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/credits/[id] | Implemented and evidenced |
+| SRI-06 | Delivery versus invoicing | lower panel | 33 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/delivery | Implemented and evidenced |
+| SRI-07 | Delivery / invoice discrepancy case | top panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/delivery/[id] | Implemented and evidenced |
+| SRI-08 | Supplier statements | lower panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/statements | Implemented and evidenced |
+| SRI-09 | Statement comparison case | top panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/statements/[id] | Implemented and evidenced |
+| SRI-10 | Month-end close checklist | lower panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/close | Implemented and evidenced |
+| SRI-11 | Import reconciliation evidence | top panel | 36 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/import | Implemented and evidenced |
 | REP-01 | AP insights | lower panel | 36 | REPORTS | customer | FreePi 1 | Batch 2 | /dashboard/insights | Implemented and evidenced |
 | REP-02 | AP ageing | top panel | 37 | REPORTS | customer | FreePi 1 | Batch 2 | /dashboard/ap/aging | Implemented and evidenced |
 | SET-01 | Settings hub | lower panel | 37 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings | Implemented and evidenced |
@@ -146,10 +178,10 @@ panel = second board) and, on pages 2–10 and 45, two mobile boards.
 | Status | Boards |
 | --- | --- |
 | total | 98 |
-| Not started | 48 |
+| Not started | 9 (ADM-01…ADM-09 only — staff admin, out of customer scope) |
 | In progress | 0 |
 | Needs correction | 0 |
-| Implemented and evidenced | 50 |
+| Implemented and evidenced | 89 |
 | Genuine blocker | 0 |
 
 Implementation status is a separate field from owner acceptance. A board is not
