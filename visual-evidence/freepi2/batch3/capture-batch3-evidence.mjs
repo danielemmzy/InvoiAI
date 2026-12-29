@@ -28,14 +28,16 @@ import path from "node:path";
 import { makeHandler, WORKSPACE_ID } from "../harness/fixtures.mjs";
 import { DIALOGS, MOBILE, DESKTOP, PO_STATES, REBOUND, ROUTES, STATES } from "./capture-batch3-jobs.mjs";
 
-const require = createRequire("/tmp/freepi2-batch3/frontend/");
+// The evidence set is captured from whichever worktree holds it, so the repo root is
+// resolved from this file rather than a fixed worktree path.
+const REPO = path.resolve(import.meta.dirname, "../../..");
+const require = createRequire(path.join(REPO, "frontend/"));
 const { chromium } = require("@playwright/test");
 
 const port = process.argv[2] || "3131";
 const outDir = process.argv[3] || path.join(import.meta.dirname, "evidence");
 const framesDir = path.join(outDir, "frames");
 const BASE = `http://127.0.0.1:${port}`;
-const REPO = "/tmp/freepi2-batch3";
 
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 const fileSha = (file) => sha256(fs.readFileSync(file));
