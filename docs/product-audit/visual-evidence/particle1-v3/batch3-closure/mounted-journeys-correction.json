@@ -1,0 +1,1174 @@
+{
+  "base": "http://localhost:3141",
+  "backend": "http://127.0.0.1:8897",
+  "tenant": "A (synthetic)",
+  "at": "2026-12-29T09:36:51.168Z",
+  "journeys": 42,
+  "rendered": 40,
+  "notRedirectedToLogin": 40,
+  "withPageErrors": 0,
+  "rows": [
+    {
+      "board": "AUTH-02",
+      "route": "/login",
+      "journey": "synthetic sign-in (real password + real TOTP)",
+      "landed": "http://localhost:3141/dashboard",
+      "ok": true
+    },
+    {
+      "board": "HOME-01",
+      "route": "/dashboard",
+      "journey": "session survives a full reload",
+      "landed": "http://localhost:3141/dashboard",
+      "ok": true
+    },
+    {
+      "board": "HOME-01",
+      "route": "/dashboard",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard",
+      "heading": "Finance overview",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/exceptions/queue",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/dashboard/aging",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/approvals",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/dashboard/summary",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/documents/summary",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/overview",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/documents",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-01",
+      "route": "/dashboard/work-queue",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/work-queue",
+      "heading": "Work Queue · Invoices",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/vendors",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/exceptions/queue",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/dashboard/summary",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/approvals",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/dashboard/invoices",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-02",
+      "route": "/dashboard/ap/exceptions",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/exceptions",
+      "heading": "Exception resolution",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/action-access",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/exceptions",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/auth/mfa/factors",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-03",
+      "route": "/dashboard/approvals",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/approvals",
+      "heading": "Approval decision",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/approvals",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/approvals/overdue",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-04",
+      "route": "/dashboard/history",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/history",
+      "heading": "Documents · intake history",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/documents",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-05",
+      "route": "/dashboard/upload",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/upload",
+      "heading": "Upload and capture",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/billing/plans",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/vendors",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-05M",
+      "route": "/dashboard/upload/capture",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/upload/capture",
+      "heading": "Mobile capture review",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-06",
+      "route": "/dashboard/upload/batch",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/upload/batch",
+      "heading": "No batch selected",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-16",
+      "route": "/dashboard/ap/payments",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/payments",
+      "heading": "Payments · approved invoices",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/payments/queue",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-17",
+      "route": "/dashboard/ap/payments/review",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/payments/review",
+      "heading": "Payment review and confirmation",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/payments/queue",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AP-18",
+      "route": "/dashboard/ap/payments/exceptions",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/payments/exceptions",
+      "heading": "Payment exceptions",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/payments/queue",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "REP-01",
+      "route": "/dashboard/insights",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/insights",
+      "heading": "AP insights",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/dashboard/top-vendors",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/dashboard/summary",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "REP-02",
+      "route": "/dashboard/ap/aging",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/aging",
+      "heading": "AP ageing",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/dashboard/aging",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "AN-01",
+      "route": "/dashboard/analytics",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/analytics",
+      "heading": "Workspace analytics",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "PR-01",
+      "route": "/dashboard/vendors",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/vendors",
+      "heading": "Supplier directory",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/vendors",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "PR-02",
+      "route": "/dashboard/vendors/new",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/vendors/new",
+      "heading": "Create supplier",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "PR-06",
+      "route": "/dashboard/purchase-orders",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/purchase-orders",
+      "heading": "Purchase order hub",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/action-access",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/purchase-orders",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/purchase-orders/898692c2-1e4f-430f-8985-c777233fe1b2",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/matching/receipts/3339c2a8-8473-45cb-9dc9-8b0c27b06ab1",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/purchase-orders/3339c2a8-8473-45cb-9dc9-8b0c27b06ab1",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/purchase-orders/3e97173b-c638-44cf-bcc4-0d6473705346",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/purchase-orders/db817fda-c53b-405a-9198-38679bd18744",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/purchase-orders/517e1369-c224-4958-bb44-ae3eacf54ec2",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "PR-07",
+      "route": "/dashboard/purchase-orders/new",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/purchase-orders/new",
+      "heading": "Create or edit purchase order",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/vendors",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "PR-08",
+      "route": "/dashboard/purchase-orders?view=receipts",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/purchase-orders?view=receipts",
+      "heading": "Goods receipt register",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/purchase-orders",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/action-access",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/matching/receipts/572ce517-af20-47ae-89dd-036a74840582",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/matching/receipts/3339c2a8-8473-45cb-9dc9-8b0c27b06ab1",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/matching/receipts/3e97173b-c638-44cf-bcc4-0d6473705346",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/matching/receipts/51a26ef4-cbba-4b84-928f-50eea141ecb2",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/matching/receipts/7b689ce0-9592-46b9-82bc-c4449f5974cf",
+          "status": 500
+        },
+        {
+          "path": "/api/bff/ap/matching/receipts/517e1369-c224-4958-bb44-ae3eacf54ec2",
+          "status": 500
+        },
+        {
+          "path": "/api/bff/ap/matching/receipts/933a466c-6834-4181-bc8c-922cc29910ca",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/matching/receipts/db1004e8-7f11-4ce9-abf5-2301d6e9b436",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SRI-01",
+      "route": "/dashboard/ap/reconciliation",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/reconciliation",
+      "heading": "Supplier reconciliation overview",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/overview",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SRI-02",
+      "route": "/dashboard/ap/reconciliation/advances",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/reconciliation/advances",
+      "heading": "Advances & pro forma requests",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/cases",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/overview",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SRI-04",
+      "route": "/dashboard/ap/reconciliation/credits",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/reconciliation/credits",
+      "heading": "Expected credits & refunds",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/cases",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/overview",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SRI-06",
+      "route": "/dashboard/ap/reconciliation/delivery",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/reconciliation/delivery",
+      "heading": "Delivery versus invoicing",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/cases",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/overview",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SRI-08",
+      "route": "/dashboard/ap/reconciliation/statements",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/reconciliation/statements",
+      "heading": "Supplier statements",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/statements",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SRI-10",
+      "route": "/dashboard/ap/reconciliation/close",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/ap/reconciliation/close",
+      "heading": "Month-end close checklist",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/close-checklist",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-01",
+      "route": "/dashboard/settings",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/settings",
+      "heading": "Settings hub",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-02",
+      "route": "/dashboard/settings/account",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/settings/account",
+      "heading": "My account",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/organization-settings",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-03",
+      "route": "/dashboard/settings/security",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/settings/security",
+      "heading": "Security and MFA",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/auth/mfa/factors",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-04",
+      "route": "/dashboard/settings/organization",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/settings/organization",
+      "heading": "Company details",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/organization-settings",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-05",
+      "route": "/dashboard/settings/organization-access",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/settings/organization-access",
+      "heading": "Team and access",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/organization-access/roles",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/organization-settings",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/members",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/billing/seats",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/organization-access/authorities",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/organization-access/delegations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/organization-access/sod-rules",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-06",
+      "route": "/dashboard/settings/ap-rules",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/settings/ap-rules",
+      "heading": "Approval rules and delegation",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/groups",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/organization-access/delegations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/rules",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-07",
+      "route": "/dashboard/settings/integrations",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/settings/integrations",
+      "heading": "Accounting integrations",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-08",
+      "route": "/dashboard/settings/accounting",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/settings/accounting",
+      "heading": "Chart of accounts",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/chart-of-accounts",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-09",
+      "route": "/dashboard/settings/intake",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/settings/intake",
+      "heading": "Document intake settings",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/organization-settings",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "SET-10",
+      "route": "/dashboard/billing",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/billing",
+      "heading": "Billing and usage",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/billing/subscription",
+          "status": 403
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "PER-01",
+      "route": "/dashboard/personal",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/personal",
+      "heading": "Personal workspace overview",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/finance/recurring-items",
+          "status": 403
+        },
+        {
+          "path": "/api/bff/finance/summary",
+          "status": 403
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/finance/summary",
+          "status": 403
+        },
+        {
+          "path": "/api/bff/finance/recurring-items",
+          "status": 403
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "PER-02",
+      "route": "/dashboard/personal/expenses",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/personal/expenses",
+      "heading": "Income, expenses and bills",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/finance/transactions",
+          "status": 403
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/finance/transactions",
+          "status": 403
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "PER-03",
+      "route": "/dashboard/personal/budget",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/dashboard/personal/budget",
+      "heading": "Budget, goals and accounts",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/finance/goals",
+          "status": 500
+        },
+        {
+          "path": "/api/bff/finance/budget",
+          "status": 403
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/finance/goals",
+          "status": 500
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "WS-01",
+      "route": "/workspace",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/workspace",
+      "heading": "Finance overview",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/exceptions/queue",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/dashboard/aging",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/dashboard/summary",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/approvals",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/documents/summary",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/ap/reconciliation/overview",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/documents",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    },
+    {
+      "board": "WS-02",
+      "route": "/workspace/companies",
+      "document": 200,
+      "finalUrl": "http://localhost:3141/workspace/companies",
+      "heading": "Manage companies",
+      "canonicalShell": true,
+      "pageErrors": [],
+      "bff": [
+        {
+          "path": "/api/bff/workspaces",
+          "status": 200
+        },
+        {
+          "path": "/api/bff/integrations",
+          "status": 200
+        }
+      ],
+      "redirectToLogin": false
+    }
+  ]
+}
