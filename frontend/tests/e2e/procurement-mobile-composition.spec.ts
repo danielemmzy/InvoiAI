@@ -87,9 +87,14 @@ for (const board of BOARDS) {
     await open(page, board.route);
 
     // The corrected canonical mobile chrome, not the desktop shell.
-    await expect(page.locator(".v3m-header")).toBeVisible();
-    await expect(page.locator(".v3m-crumbbar")).toBeVisible();
-    await expect(page.locator(".v3m-bottomnav")).toBeVisible();
+    await expect(page.locator(".v3m-header").first()).toBeVisible();
+    await expect(page.locator(".v3m-crumbbar").first()).toBeVisible();
+    await expect(page.locator(".v3m-bottomnav").first()).toBeVisible();
+    // One shell, no second chrome: the shell's own search boundary can paint its
+    // fallback for a frame, so the count is settled rather than read mid-hydration.
+    await expect(page.locator(".v3m-header")).toHaveCount(1);
+    await expect(page.locator(".v3m-crumbbar")).toHaveCount(1);
+    await expect(page.locator(".v3m-bottomnav")).toHaveCount(1);
 
     // The page's primary action is the shell's fixed action bar (primary + More).
     const bar = page.locator(".v3m-actionwrap");
@@ -140,7 +145,10 @@ test("a detail board's record cards are a single measured column", async ({ page
   await open(page, "/dashboard/vendors/ven-101");
   // The board paints its shell before the profile read resolves, so the record band
   // this measurement is about is waited for rather than assumed present.
-  await page.waitForFunction(() => document.querySelectorAll(".sp-card-grid > *").length > 0, { timeout: 25_000 });
+  await page.waitForFunction(() => {
+    const card = document.querySelector(".sp-card-grid > *") as HTMLElement | null;
+    return Boolean(card && card.getBoundingClientRect().width > 0);
+  }, { timeout: 25_000 });
 
   const cards = await page.evaluate(() => {
     const grid = document.querySelector(".sp-card-grid") as HTMLElement | null;
@@ -178,7 +186,10 @@ test("form boards present one column of 46px controls", async ({ page }) => {
   await signIn(page);
   await mockApi(page);
   await open(page, "/dashboard/vendors/new");
-  await page.waitForFunction(() => document.querySelectorAll(".sp-form-grid .v3-field").length > 0, { timeout: 25_000 });
+  await page.waitForFunction(() => {
+    const field = document.querySelector(".sp-form-grid .v3-field") as HTMLElement | null;
+    return Boolean(field && field.getBoundingClientRect().width > 0);
+  }, { timeout: 25_000 });
 
   const fields = await page.evaluate(() =>
     Array.from(document.querySelectorAll(".sp-form-grid .v3-field")).slice(0, 4).map((f) => {

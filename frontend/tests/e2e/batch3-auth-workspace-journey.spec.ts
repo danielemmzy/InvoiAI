@@ -245,8 +245,8 @@ test.describe("Batch 3 — sign in → workspace journey", () => {
     await page.goto(joinUrl, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Accept invitation/ }).click();
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.locator(".v3m-header")).toBeVisible();
-    await expect(page.locator(".v3m-bottomnav")).toBeVisible();
+    await expect(page.locator(".v3m-header").first()).toBeVisible();
+    await expect(page.locator(".v3m-bottomnav").first()).toBeVisible();
     await expect(page.locator("aside.v3-rail")).toBeHidden();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

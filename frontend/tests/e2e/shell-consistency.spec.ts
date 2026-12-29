@@ -247,8 +247,8 @@ test("mobile chrome is the same shell: header, drawer and bottom navigation", as
   await page.goto("/dashboard/vendors/v-1");
   await expectCanonicalShell(page);
 
-  await expect(page.locator(".v3m-header")).toBeVisible();
-  await expect(page.locator(".v3m-bottomnav")).toBeVisible();
+  await expect(page.locator(".v3m-header").first()).toBeVisible();
+  await expect(page.locator(".v3m-bottomnav").first()).toBeVisible();
   await expect(page.locator("aside.v3-rail")).toBeHidden();
 
   // Five canonical destinations; the current one is marked, and a destination

@@ -238,8 +238,8 @@ test("the mobile journey uses the one mobile composition end to end", async ({ p
   await mockApi(page);
 
   await page.goto("/dashboard/work-queue", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".v3m-header")).toBeVisible();
-  await expect(page.locator(".v3m-bottomnav")).toBeVisible();
+  await expect(page.locator(".v3m-header").first()).toBeVisible();
+  await expect(page.locator(".v3m-bottomnav").first()).toBeVisible();
   await expect(page.locator("aside.v3-rail")).toBeHidden();
 
   const steps = [
@@ -261,8 +261,8 @@ test("the mobile journey uses the one mobile composition end to end", async ({ p
     await expect(drawer).toBeHidden();
 
     // The mobile composition stays the one shell on every destination.
-    await expect(page.locator(".v3m-header")).toBeVisible();
-    await expect(page.locator(".v3m-bottomnav")).toBeVisible();
+    await expect(page.locator(".v3m-header").first()).toBeVisible();
+    await expect(page.locator(".v3m-bottomnav").first()).toBeVisible();
     await expect(page.locator("aside.v3-rail")).toBeHidden();
     await expect(page.locator("header.v3-topbar")).toHaveCount(1);
     await expect(page.locator("aside[aria-label=\"Primary navigation\"]")).toHaveCount(1);
