@@ -75,52 +75,72 @@ async function uploadOneInvoice(page: Page) {
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 journey fixture"),
   });
-  await page.getByRole("button", { name: /^Upload (1 document|invoice)$/i }).click();
+  // Approved AP-05 board (Premium V3 Screen Review p15 top panel): one primary
+  // footer action, "Upload selected files".
+  await page.getByRole("button", { name: /^Upload selected files$/i }).click();
   await page.waitForURL(/\/dashboard\/document\/doc-journey/, { timeout: 30_000 });
 }
 
 /** Step 2 — the intake review decision, which is not financial approval. */
 async function acceptForIntake(page: Page) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const accept = page.getByRole("button", { name: "Accept document" });
-  // The narrow composition keeps the decision inside the review sheet, so open it first.
+  // Two approved compositions of the one AP-08 board: the narrow panel keeps the
+  // decision inside its review sheet (`Accept document`), the desktop panel carries
+  // it on the single primary action (`Confirm extraction and continue`).
   const sheetTrigger = page.locator('button[title="Open intake review"]');
-  await expect(accept.or(sheetTrigger).first()).toBeVisible({ timeout: 20_000 });
-  if ((await accept.count()) === 0) await sheetTrigger.first().click();
-  await accept.first().click();
-  await expect(page.getByText(/Accepted for intake/i).first()).toBeVisible();
+  const desktopPrimary = page.getByRole("button", { name: "Confirm extraction and continue" });
+  await expect(sheetTrigger.or(desktopPrimary).first()).toBeVisible({ timeout: 20_000 });
+  if ((await sheetTrigger.count()) > 0) {
+    await sheetTrigger.first().click();
+    await page.getByRole("button", { name: "Accept document" }).first().click();
+    await expect(page.getByText(/Accepted for intake/i).first()).toBeVisible();
+    return;
+  }
+  // The desktop primary validates the header it is about to save, and this
+  // extraction returned no invoice number or invoice date, so the reviewer keys
+  // them. Nothing here approves an invoice: it records the intake decision.
+  await page.getByLabel("Invoice number").first().fill("INV-2025-9001");
+  await page.getByLabel("Invoice date").first().fill("2026-10-12");
+  await page.getByRole("button", { name: "Confirm extraction and continue" }).first().click();
+  await page.waitForURL(/\/dashboard\/document\/doc-journey\/ap-processing/, { timeout: 30_000 });
 }
 
 /** Step 3 — match the invoice against a PO and a confirmed goods receipt. */
 async function matchThreeWay(page: Page) {
-  await page.goto("/dashboard/document/doc-journey/ap-processing");
+  // The approved AP-10 board is the matching STEP of the invoice workflow, so the
+  // journey enters it as a step: the pinned action bar is what confirms the match
+  // and carries the invoice on to coding.
+  await page.goto("/dashboard/document/doc-journey/ap-processing?step=matching");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("navigation", { name: /Invoice processing progress/i })).toBeVisible();
-  await page.getByRole("button", { name: "Review matching options" }).click();
-  await page.getByRole("button", { name: /3-way/i }).first().click();
-  await page.locator("#ap-matching-panel select").first().selectOption("po-99412");
+  // The approved AP-10 board (p18 lower panel) states the mode in a labelled
+  // `Match type` select; three-way is what unlocks the receipt field.
+  await page.getByLabel("Match type").selectOption("three_way");
+  await page.getByLabel("Purchase order", { exact: true }).selectOption("po-99412");
   // The receipt select only exists once a PO is chosen, and only offers confirmed receipts.
-  const receiptSelect = page.locator("#ap-matching-panel select").nth(1);
+  const receiptSelect = page.getByLabel("Receipt", { exact: true });
   await expect(receiptSelect).toBeVisible();
   await receiptSelect.selectOption("grn-4410");
-  await page.getByRole("button", { name: /Start 3-way match/i }).click();
-  // Matching is done only when the server's own status says coding is the current stage: the page
-  // renders the persisted answer, it never assumes the run it just sent succeeded.
-  await expect(page.getByText(/Every line needs a GL account/i).first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('select[aria-label^="Select GL account for"]')).toHaveCount(3);
+  await page.getByRole("button", { name: "Confirm match and continue" }).click();
+  // Matching is done only when the server's own answer moves the workflow on: the
+  // AP-10 board opens the GL coding step it was told to open, and the AP-11 coding
+  // board carries one labelled `GL account` select per invoice line it was given.
+  await page.waitForURL(/ap-processing\?step=coding/, { timeout: 15_000 });
+  await expect(page.locator('select[id^="gl-account-"]')).toHaveCount(3);
 }
 
 /** Step 4 — code every line, then approve the coding as its own step. */
 async function codeAndApprove(page: Page) {
-  const selects = page.locator('select[aria-label^="Select GL account for"]');
+  const selects = page.locator('select[id^="gl-account-"]');
   await expect(selects).toHaveCount(3);
   await selects.nth(0).selectOption("gl-6200");
   await expect(page.getByText(/1 of 3 lines coded/i)).toBeVisible();
   await selects.nth(1).selectOption("gl-6300");
   await selects.nth(2).selectOption("gl-1400");
   await expect(page.getByText(/All lines coded/i)).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: "Approve line coding" }).click();
-  await expect(page.getByText(/Ready for approval/i)).toBeVisible({ timeout: 15_000 });
+  // The AP-11 stage footer approves the coding and moves to the approval stage.
+  await page.getByRole("button", { name: "Confirm coding and continue" }).click();
+  await page.waitForURL(/ap-processing\?step=approval/, { timeout: 15_000 });
 }
 
 test.describe("Upload-to-Approval journey", () => {
@@ -129,7 +149,9 @@ test.describe("Upload-to-Approval journey", () => {
     await uploadOneInvoice(page);
 
     // Step 1 → 2: the document the upload created is the one the reviewer opens.
-    await expect(page.getByText("INV-2025-9001.pdf").first()).toBeVisible();
+    // The approved AP-08 board opens on the workbench for that document.
+    await expect(page.getByRole("heading", { level: 1, name: "Document workbench · review" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Document workflow steps" })).toBeVisible();
     await acceptForIntake(page);
 
     // Step 2 → 3: a correction is a keyed header edit with an attestation, and it survives the
@@ -138,10 +160,12 @@ test.describe("Upload-to-Approval journey", () => {
     await page.getByLabel(/Vendor \/ Supplier Entity/i).fill("Apex Industrial Supply Co. (corrected)");
     await page.getByLabel(/Invoice Number/i).fill("INV-2025-9001");
     await page.getByLabel(/^Total/i).fill("18450");
-    await page.getByRole("checkbox").first().check();
-    await page.getByRole("button", { name: /Commit Extraction/i }).click();
+    // The approved AP-09 board records the keyed correction with one primary action; it
+    // returns to the AP-08 review, which re-reads the document rather than trusting the edit.
+    await page.getByRole("button", { name: /Save and return to review/i }).click();
     await page.waitForURL(/\/dashboard\/document\/doc-journey$/, { timeout: 30_000 });
-    await expect(page.getByRole("textbox", { name: "Supplier" })).toHaveValue("Apex Industrial Supply Co. (corrected)");
+    // AP-08 states the supplier in a keyed header field with a supplier datalist.
+    await expect(page.getByLabel("Supplier")).toHaveValue("Apex Industrial Supply Co. (corrected)");
 
     // Step 3 → 4: matching is what makes coding reachable.
     await matchThreeWay(page);
@@ -151,11 +175,11 @@ test.describe("Upload-to-Approval journey", () => {
     await page.getByRole("button", { name: "Submit for approval" }).click();
     await page.waitForURL(/\/dashboard\/approvals/, { timeout: 30_000 });
     // The queue shows the corrected identity the workflow carried with it, and a real figure.
-    await expect(page.getByRole("heading", { level: 1, name: "Approvals" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Approval decision" })).toBeVisible();
     await expect(page.getByText(/Apex Industrial Supply Co\. \(corrected\)/).first()).toBeVisible();
     await expect(page.getByText(/\$NaN/)).toHaveCount(0);
-    // The approved AP-03 board labels the row action `Review`.
-    await expect(page.getByRole("link", { name: "Review" }).first()).toBeVisible();
+    // The approved AP-14 board carries the queue the submission landed in.
+    await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(/INV-2025-9001/);
   });
 
   test("submission is unreachable until matching and coding are both finished", async ({ page }) => {
@@ -172,7 +196,7 @@ test.describe("Upload-to-Approval journey", () => {
     // Matching alone still does not unlock it: GL coding is a separate, later stage.
     await matchThreeWay(page);
     await expect(page.getByRole("button", { name: "Submit for approval" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Approve line coding" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Confirm coding and continue" })).toBeVisible();
   });
 
   test("a refused submission is reported as unconfirmed and never shown as success", async ({ page }) => {

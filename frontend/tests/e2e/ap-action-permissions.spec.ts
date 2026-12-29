@@ -66,29 +66,38 @@ async function openExceptions(
   });
 
   await page.goto("/dashboard/ap/exceptions");
-  await expect(page.getByRole("heading", { name: "AP Exceptions", level: 1 }).first()).toBeVisible();
+  // Approved AP-12 board (Premium V3 Screen Review p19 lower panel) — the same
+  // route, titled as the approved panel titles it.
+  await expect(page.getByRole("heading", { name: "Exception resolution", level: 1 }).first()).toBeVisible();
 }
 
-async function openActionPanel(page: import("@playwright/test").Page) {
-  // The resolve/waive controls live inside a <details><summary> disclosure, not a button.
-  await page.getByText("Resolve / waive", { exact: true }).first().click();
+// The approved AP-12 board (Premium V3 Screen Review p19 lower panel) carries one
+// `Resolution` select — "Resolve after correction" / "Waive with reason" — a
+// `Reason / note` field and a pinned `Confirm resolution` action. These helpers
+// drive exactly those controls.
+async function chooseResolution(page: import("@playwright/test").Page, label: "Resolve after correction" | "Waive with reason") {
+  await page.getByLabel("Resolution").selectOption({ label });
 }
+const confirmResolution = (page: import("@playwright/test").Page) =>
+  page.getByRole("button", { name: "Confirm resolution" }).first();
+const reasonField = (page: import("@playwright/test").Page) => page.getByLabel("Reason / note");
 
 test("a reader without finance management permission cannot act on an exception", async ({ page }) => {
   await openExceptions(page, { permissions: ["finance:view"] });
 
   await expect(page.getByText("Finance management permission is required to resolve exceptions.").first()).toBeVisible();
-  await openActionPanel(page);
-  await expect(page.getByRole("button", { name: "Resolve after correction" }).first()).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Waive with reason" }).first()).toBeDisabled();
+  await chooseResolution(page, "Resolve after correction");
+  await expect(confirmResolution(page)).toBeDisabled();
 });
 
 test("waiving requires a fresh financial MFA check even for an approver", async ({ page }) => {
   await openExceptions(page, { permissions: ["finance:view", "approvals:approve"], stepUpFresh: false });
 
   await expect(page.getByText(/A fresh financial MFA check is required to waive an exception/).first()).toBeVisible();
-  await openActionPanel(page);
-  await expect(page.getByRole("button", { name: "Waive with reason" }).first()).toBeDisabled();
+  // The waive option itself is refused while the financial step-up is stale, so
+  // the action cannot even be selected — a stronger guarantee than a disabled submit.
+  await expect(page.getByLabel("Resolution").locator('option[value="waive"]')).toBeDisabled();
+  await expect(confirmResolution(page)).toBeDisabled();
 });
 
 test("an ineligible exception type is never waivable", async ({ page }) => {
@@ -98,8 +107,7 @@ test("an ineligible exception type is never waivable", async ({ page }) => {
     items: [exception({ exception_type: "gl_coding_required", title: "GL coding required" })],
   });
 
-  await openActionPanel(page);
-  await expect(page.getByRole("button", { name: "Waive with reason" })).toHaveCount(0);
+  await expect(page.getByLabel("Resolution").locator('option[value="waive"]')).toHaveCount(0);
   await expect(page.getByText("GL coding exceptions must be corrected with valid account coding; they cannot be waived.").first()).toBeVisible();
 });
 
@@ -111,16 +119,16 @@ test("an eligible waiver sends the trimmed reason and reports the server outcome
     onWaive: async (body) => { submitted = body; await new Promise((resolve) => setTimeout(resolve, 150)); },
   });
 
-  await openActionPanel(page);
-  const waive = page.getByRole("button", { name: "Waive with reason" }).first();
-  await expect(waive).toBeDisabled();
+  await chooseResolution(page, "Waive with reason");
+  const confirm = confirmResolution(page);
+  await expect(confirm).toBeDisabled();
 
-  await page.getByRole("textbox", { name: "Reason or resolution note" }).first().fill("short");
-  await expect(waive).toBeDisabled();
+  await reasonField(page).fill("short");
+  await expect(confirm).toBeDisabled();
 
-  await page.getByRole("textbox", { name: "Reason or resolution note" }).first().fill("  Supplier confirmed the price increase in writing.  ");
-  await expect(waive).toBeEnabled();
-  await waive.click();
+  await reasonField(page).fill("  Supplier confirmed the price increase in writing.  ");
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
 
   // The inline status and the toast both announce the outcome; either is sufficient evidence.
   await expect(page.getByRole("status").filter({ hasText: /Exception waived with a recorded reason/ }).first()).toBeVisible();

@@ -143,7 +143,9 @@ test("desktop journey keeps one shell, the right active menu and working back li
     { link: "Work Queue", path: "/dashboard/work-queue", active: "Work Queue" },
     { link: "My account", path: "/dashboard/settings", active: "My account" },
     { link: "Billing", path: "/dashboard/billing", active: "Billing" },
-    { link: "Reports", path: "/dashboard/insights", active: "Reports" },
+    // Approved REP-01 panel (p36): Reports is a group of three destinations, so
+    // the journey picks the child the board opens on.
+    { link: "AP insights", path: "/dashboard/insights", active: "AP insights" },
     // `/integrations` is an ordinary authenticated route that lives in its own route subtree
     // (`app/integrations/layout.tsx`), so crossing into it is a layout boundary: the canonical
     // shell is the same component, but React unmounts and remounts it. Every shell invariant below

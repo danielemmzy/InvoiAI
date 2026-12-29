@@ -67,59 +67,59 @@ export async function setupCapture(page: Page, options: { status?: number; proce
 test("capture workbench renders the approved field hierarchy and persists a correction", async ({ page }) => {
   const state = await setupCapture(page);
   await page.goto(`/dashboard/document/${id}`);
-  await expect(page.getByRole("heading", { name: "Document Intelligence Workbench" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Extracted Invoice Fields" })).toBeVisible();
+  // Approved AP-08 board (Premium V3 Screen Review p15 lower panel).
+  await expect(page.getByRole("heading", { level: 1, name: "Document workbench · review" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Document workflow steps" })).toBeVisible();
   await expect(page.getByLabel("Supplier", { exact: true })).toHaveValue("Acme Corp");
-  await page.getByRole("button", { name: "Edit / Correct fields" }).click();
-  await page.getByLabel("Invoice Number", { exact: true }).fill("INV-1048-CORRECTED");
-  await page.getByRole("button", { name: "Save corrections", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Corrections saved successfully" })).toBeVisible();
+  await page.getByLabel("Invoice number", { exact: true }).fill("INV-1048-CORRECTED");
+  // The board states the correction result as the document it re-read, never as
+  // the values it just sent.
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page.getByText("Extraction values saved. The document has been re-read.")).toBeVisible();
   expect(state.writes()).toBe(1);
   await page.reload();
-  await expect(page.getByLabel("Invoice Number", { exact: true })).toHaveValue("INV-1048-CORRECTED");
+  await expect(page.getByLabel("Invoice number", { exact: true })).toHaveValue("INV-1048-CORRECTED");
 });
 
 test("capture correction rejects invalid amounts without submitting", async ({ page }) => {
   const state = await setupCapture(page);
   await page.goto(`/dashboard/document/${id}`);
-  await page.getByRole("button", { name: "Edit / Correct fields" }).click();
   await page.getByLabel("Total", { exact: true }).fill("not-an-amount");
-  await page.getByRole("button", { name: "Save corrections", exact: true }).click();
-  await expect(page.getByLabel("Total", { exact: true })).toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  // An unreadable amount is refused on the board before any write is attempted.
+  await expect(page.getByRole("note").filter({ hasText: "Enter a non-negative amount" })).toBeVisible();
   expect(state.writes()).toBe(0);
-  await expect(page.getByRole("button", { name: "Continue to AP Processing" })).toHaveCount(0);
 });
 
 test("capture conflict preserves draft and does not report successful persistence", async ({ page }) => {
   const state = await setupCapture(page, { failSave: true });
   await page.goto(`/dashboard/document/${id}`);
-  await page.getByRole("button", { name: "Edit / Correct fields" }).click();
-  await page.getByLabel("Invoice Number", { exact: true }).fill("KEEP-MY-EDIT");
-  await page.getByRole("button", { name: "Save corrections", exact: true }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Correction save failed" })).toContainText("The document changed");
-  await expect(page.getByLabel("Invoice Number", { exact: true })).toHaveValue("KEEP-MY-EDIT");
+  await page.getByLabel("Invoice number", { exact: true }).fill("KEEP-MY-EDIT");
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page.getByRole("note").filter({ hasText: "The document changed" })).toBeVisible();
+  await expect(page.getByLabel("Invoice number", { exact: true })).toHaveValue("KEEP-MY-EDIT");
   expect(state.writes()).toBe(1);
-  await expect(page.getByText("Corrections saved successfully")).toHaveCount(0);
+  await expect(page.getByText("Extraction values saved. The document has been re-read.")).toHaveCount(0);
 });
 
 test("capture does not claim persistence when a successful response is not confirmed by the document readback", async ({ page }) => {
   await setupCapture(page, { ignoreSave: true });
   await page.goto(`/dashboard/document/${id}`);
-  await page.getByRole("button", { name: "Edit / Correct fields" }).click();
-  await page.getByLabel("Invoice Number", { exact: true }).fill("NOT-PERSISTED");
-  await page.getByRole("button", { name: "Save corrections", exact: true }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "The server did not confirm" })).toBeVisible();
-  await expect(page.getByLabel("Invoice Number", { exact: true })).toHaveValue("NOT-PERSISTED");
-  await expect(page.getByText("Corrections saved successfully")).toHaveCount(0);
+  await page.getByLabel("Invoice number", { exact: true }).fill("NOT-PERSISTED");
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page.getByRole("note").filter({ hasText: "The server did not confirm" })).toBeVisible();
+  await expect(page.getByLabel("Invoice number", { exact: true })).toHaveValue("NOT-PERSISTED");
+  await expect(page.getByText("Extraction values saved. The document has been re-read.")).toHaveCount(0);
 });
 
 test("capture processing polls until extracted values are available", async ({ page }) => {
   const state = await setupCapture(page, { processing: true });
   await page.goto(`/dashboard/document/${id}`);
-  await expect(page.getByRole("heading", { name: "Extraction in progress" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Edit / Correct fields" })).toBeDisabled();
+  await expect(page.getByRole("heading", { level: 1, name: "Processing / OCR wait" })).toBeVisible();
+  // The correction form is not offered at all while the extraction is running.
+  await expect(page.getByLabel("Invoice number", { exact: true })).toHaveCount(0);
   state.fixture.document.capture_status = "complete";
-  await expect(page.getByRole("button", { name: "Edit / Correct fields" })).toBeEnabled({ timeout: 10_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "Document workbench · review" })).toBeVisible({ timeout: 10_000 });
 });
 
 for (const [status, title] of [[404, "Document not found"], [503, "Document retrieval failed"], [403, "Permission denied"]] as const) {
@@ -143,9 +143,12 @@ test("intake acceptance is not financial approval and unlocks only an AP navigat
   const financialWrites: string[] = [];
   page.on("request", (request) => { if (request.method() === "POST" && /approve|decide|submit-for-approval/.test(new URL(request.url()).pathname)) financialWrites.push(request.url()); });
   await page.goto(`/dashboard/document/${id}`);
-  await expect(page.getByRole("button", { name: "Continue to AP Processing" })).toBeDisabled();
-  await page.getByRole("button", { name: "Accept document", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Continue to AP Processing" })).toHaveAttribute("href", `/dashboard/document/${id}/ap-processing`);
+  await expect(page.getByRole("heading", { level: 1, name: "Document workbench · review" })).toBeVisible();
+  // The board carries no financial control at all: its one primary records the intake
+  // decision, saves the header and opens the AP processing step.
+  await expect(page.getByRole("button", { name: /^(Approve|Pay|Release)/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Confirm extraction and continue", exact: true }).click();
+  await page.waitForURL(new RegExp(`/dashboard/document/${id}/ap-processing`), { timeout: 30_000 });
   expect(financialWrites).toEqual([]);
 });
 
@@ -153,8 +156,12 @@ test("suspected duplicate blocks AP handoff", async ({ page }) => {
   const state = await setupCapture(page);
   Object.assign(state.fixture.document, { validation_warnings: ["Document file hash matches previous document"], human_review_status: "accepted" });
   await page.goto(`/dashboard/document/${id}`);
-  await expect(page.getByRole("alert").filter({ hasText: "Possible duplicate" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Continue to AP Processing" })).toBeDisabled();
+  await expect(page.getByText(/Possible duplicate document detected/)).toBeVisible();
+  // The board refuses to carry a suspected duplicate into AP: the primary writes
+  // nothing and leaves the reviewer on the same screen.
+  await page.getByRole("button", { name: "Confirm extraction and continue", exact: true }).click();
+  expect(state.writes()).toBe(0);
+  await expect(page).toHaveURL(new RegExp(`/dashboard/document/${id}$`));
 });
 
 test("missing required fields cannot be handed off to AP", async ({ page }) => {
@@ -162,8 +169,11 @@ test("missing required fields cannot be handed off to AP", async ({ page }) => {
   state.fixture.document.document_number = "";
   state.fixture.document.human_review_status = "accepted";
   await page.goto(`/dashboard/document/${id}`);
-  await expect(page.getByText("Complete the required fields before continuing.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Continue to AP Processing" })).toBeDisabled();
+  await page.getByRole("button", { name: "Confirm extraction and continue", exact: true }).click();
+  // The missing header field is named, and nothing is written or handed over.
+  await expect(page.getByRole("note").filter({ hasText: "Invoice number is required." })).toBeVisible();
+  expect(state.writes()).toBe(0);
+  await expect(page).toHaveURL(new RegExp(`/dashboard/document/${id}$`));
 });
 
 test("mobile capture correction remains usable without horizontal page overflow", async ({ page }) => {
@@ -270,32 +280,38 @@ test("connected intake uploads with idempotency and opens the processing documen
   await page.goto("/dashboard/upload");
   await expect(page.getByRole("heading", { name: "Upload and capture", exact: true })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({ name: "Acme_INV_1048.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic upload fixture") });
-  await page.getByRole("button", { name: "Upload 1 document", exact: true }).click();
+  // Approved AP-05 board: one primary footer action.
+  await page.getByRole("button", { name: "Upload selected files", exact: true }).click();
   await expect(page).toHaveURL(`/dashboard/document/${id}`, { timeout: 30_000 });
   expect(uploadKey).toBeTruthy();
   await expect(page.getByRole("heading", { name: "Processing / OCR wait", exact: true })).toBeVisible();
   state.fixture.document.capture_status = "complete";
   await page.goto(`/dashboard/document/${id}`);
-  await page.getByRole("button", { name: "Edit / Correct fields" }).click();
-  await page.getByLabel("Invoice Number", { exact: true }).fill("CONNECTED-CORRECTION");
-  await page.getByRole("button", { name: "Save corrections", exact: true }).click();
-  await expect(page.getByText("Corrections saved successfully")).toBeVisible();
-  await page.getByRole("button", { name: "Accept document", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Continue to AP Processing" })).toBeVisible();
-  await page.getByRole("link", { name: "Continue to AP Processing" }).click();
-  await page.getByRole("button", { name: "Review matching options" }).click();
-  await page.getByRole("button", { name: "Non-PO", exact: true }).click();
-  await page.getByRole("button", { name: "Start non-PO AP", exact: true }).click();
+  await page.getByLabel("Invoice number", { exact: true }).fill("CONNECTED-CORRECTION");
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page.getByText("Extraction values saved. The document has been re-read.")).toBeVisible();
+  // One primary records the intake decision and opens the AP processing step.
+  await page.getByRole("button", { name: "Confirm extraction and continue", exact: true }).click();
+  await page.waitForURL(new RegExp(`/dashboard/document/${id}/ap-processing`), { timeout: 30_000 });
+  // AP-10 / AP-11 / AP-13 are the three step boards of that one workflow.
+  await page.goto(`/dashboard/document/${id}/ap-processing?step=matching`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByLabel("Match type").selectOption("non_po");
+  await page.getByRole("button", { name: "Confirm match and continue", exact: true }).click();
+  await page.waitForURL(/ap-processing\?step=coding/, { timeout: 15_000 });
   await expect.poll(() => dispatchKey, { timeout: 10_000 }).toBeTruthy();
   for (const line of state.fixture.line_items) {
-    await page.getByLabel(`Select GL account for ${line.description}`).selectOption(account.id);
-    await expect(page.getByLabel(`Select GL account for ${line.description}`)).toHaveValue(account.id);
+    await page.locator(`#gl-account-${line.id}`).selectOption(account.id);
   }
-  await page.getByRole("button", { name: "Approve line coding", exact: true }).click();
+  await expect(page.getByText("All lines coded")).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Confirm coding and continue", exact: true }).click();
+  await page.waitForURL(/ap-processing\?step=approval/, { timeout: 15_000 });
   await page.getByRole("button", { name: "Submit for approval", exact: true }).click();
-  await page.getByRole("link", { name: "Review" }).first().click();
+  await page.waitForURL(/\/dashboard\/approvals/, { timeout: 30_000 });
+  // The approved AP-14 board is one decision screen: it opens on the queue the
+  // submission landed in.
+  await expect(page.getByRole("heading", { level: 1, name: "Approval decision" })).toBeVisible();
   await page.getByRole("button", { name: "Approve", exact: true }).click();
   await page.getByRole("button", { name: "Confirm approval", exact: true }).click();
-  await expect(page.getByText("approved", { exact: true }).first()).toBeVisible();
-  expect(decisions).toBe(1);
+  await expect.poll(() => decisions, { timeout: 10_000 }).toBe(1);
 });

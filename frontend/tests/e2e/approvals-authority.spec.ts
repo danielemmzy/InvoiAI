@@ -106,34 +106,37 @@ async function mockApi(
   });
 }
 
-// The approved AP-03 board states its two counts in the canonical SummaryCard:
-// `My approvals` (the pending step count) and `Overdue` (the urgent steps). A
-// figure the read cannot support is the unavailable marker (`—`), never 0.
-const kpi = (page: Page, label: string) =>
-  page.locator(".v3-summary-card").filter({ hasText: label }).first().locator(".v3-summary-card-figure");
+// The approved AP-14 board (Premium V3 Screen Review p20 lower panel) is a
+// single decision screen: it states its queue size only through the
+// `Approval queue (N steps)` disclosure, and it draws that disclosure only when
+// there really are N readable steps. A read that failed or returned a shape it
+// cannot use must therefore show no queue count at all — never a confident 0.
+const queueSummary = (page: Page) => page.locator("details summary.ap-wiz-back", { hasText: /Approval queue \(/ });
+const stepButtons = (page: Page) => page.locator("details .ap-wiz-form button");
 
-test("a failed approval read shows no confirmed urgency or risk counts", async ({ page }) => {
+test("a failed approval read shows no confirmed queue count", async ({ page }) => {
   await signIn(page);
   await mockApi(page, { approvals: async () => ({ status: 503, body: { detail: "queue unavailable" } }) });
 
   await page.goto("/dashboard/approvals");
 
-  await expect(page.getByRole("alert").filter({ hasText: "Couldn’t load your approval queue" }).first()).toBeVisible();
-  await expect(kpi(page, "My approvals")).toHaveText("—");
-  await expect(kpi(page, "Overdue")).toHaveText("—");
-  // The card says why the figure is withheld rather than drawing a zero.
-  await expect(page.locator(".v3-summary-card").filter({ hasText: "My approvals" }).first()).toContainText("Queue unreadable");
+  await expect(page.getByRole("alert").filter({ hasText: "Couldn\u2019t load your approval queue" }).first()).toBeVisible();
+  // No count is claimed for a queue that could not be read.
+  await expect(queueSummary(page)).toHaveCount(0);
+  await expect(stepButtons(page)).toHaveCount(0);
+  // The board names the failure and offers a retry rather than drawing a zero.
+  await expect(page.getByRole("alert").filter({ hasText: "Couldn\u2019t load your approval queue" })).toContainText("Please retry");
 });
 
-test("a malformed approval payload shows no confirmed urgency or risk counts", async ({ page }) => {
+test("a malformed approval payload shows no confirmed queue count", async ({ page }) => {
   await signIn(page);
   await mockApi(page, { approvals: async () => ({ status: 200, body: { items: [] } }) });
 
   await page.goto("/dashboard/approvals");
 
   await expect(page.getByRole("alert").filter({ hasText: "The approval response was malformed" }).first()).toBeVisible();
-  await expect(kpi(page, "My approvals")).toHaveText("—");
-  await expect(kpi(page, "Overdue")).toHaveText("—");
+  await expect(queueSummary(page)).toHaveCount(0);
+  await expect(stepButtons(page)).toHaveCount(0);
 });
 
 test("a healthy read reports real counts with duplicate steps collapsed", async ({ page }) => {
@@ -151,12 +154,14 @@ test("a healthy read reports real counts with duplicate steps collapsed", async 
 
   await page.goto("/dashboard/approvals");
 
-  await expect(kpi(page, "My approvals")).toHaveText("3");
-  await expect(kpi(page, "Overdue")).toHaveText("2");
+  await expect(queueSummary(page)).toHaveText("Approval queue (3 steps)");
   // Both steps of one invoice stay their own rows; the unique-invoice collapse is
   // a unit guard (`pendingApprovalSummary`, src/lib/apDashboardData.test.ts).
-  await expect(page.locator("tbody tr")).toHaveCount(3);
+  await expect(stepButtons(page)).toHaveCount(3);
+  // The decision record for the selected step comes from that same queue read.
+  await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(/server version/);
 });
+
 
 test("a sparse summary does not crash Insights and reports no invented totals", async ({ page }) => {
   const pageErrors: string[] = [];

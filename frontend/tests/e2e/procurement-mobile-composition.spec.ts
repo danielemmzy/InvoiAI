@@ -138,6 +138,9 @@ test("a detail board's record cards are a single measured column", async ({ page
   await signIn(page);
   await mockApi(page);
   await open(page, "/dashboard/vendors/ven-101");
+  // The board paints its shell before the profile read resolves, so the record band
+  // this measurement is about is waited for rather than assumed present.
+  await page.waitForFunction(() => document.querySelectorAll(".sp-card-grid > *").length > 0, { timeout: 25_000 });
 
   const cards = await page.evaluate(() => {
     const grid = document.querySelector(".sp-card-grid") as HTMLElement | null;
@@ -175,6 +178,7 @@ test("form boards present one column of 46px controls", async ({ page }) => {
   await signIn(page);
   await mockApi(page);
   await open(page, "/dashboard/vendors/new");
+  await page.waitForFunction(() => document.querySelectorAll(".sp-form-grid .v3-field").length > 0, { timeout: 25_000 });
 
   const fields = await page.evaluate(() =>
     Array.from(document.querySelectorAll(".sp-form-grid .v3-field")).slice(0, 4).map((f) => {

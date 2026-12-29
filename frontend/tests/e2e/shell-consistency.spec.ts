@@ -128,7 +128,11 @@ const ROUTES: { route: string; active: string }[] = [
   { route: "/dashboard/purchase-orders/po-1", active: "Purchase orders" },
   { route: "/dashboard/upload", active: "Overview" },
   { route: "/dashboard/history", active: "Documents" },
-  { route: "/dashboard/insights", active: "Reports" },
+  // Approved REP-01 panel (p36): Reports opens onto three children, so the
+  // current destination is the AP insights child rather than the group row.
+  { route: "/dashboard/insights", active: "AP insights" },
+  { route: "/dashboard/ap/aging", active: "Ageing" },
+  { route: "/dashboard/analytics", active: "Workspace analytics" },
   { route: "/dashboard/settings", active: "My account" },
   { route: "/dashboard/settings/organization-access", active: "Team & access" },
   { route: "/dashboard/billing", active: "Billing" },

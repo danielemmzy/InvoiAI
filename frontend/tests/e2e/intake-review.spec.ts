@@ -81,8 +81,13 @@ async function openPendingIntakeDocument(page: import("@playwright/test").Page) 
     });
   });
 
+  // The approved AP-08 board states the intake decision in its review sheet on the
+  // narrow composition (the desktop panel carries it on its one primary action), so
+  // these contracts are read where the decision is actually stated.
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/dashboard/document/${documentId}`, { waitUntil: "domcontentloaded" });
-  await expect(page.getByText("Intake review", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: /Status from document record/ }).click();
+  await expect(page.getByRole("dialog", { name: "Intake review" })).toBeVisible({ timeout: 15_000 });
 }
 
 test("B07/B08: intake acceptance is separate from AP financial approval", async ({ page }) => {

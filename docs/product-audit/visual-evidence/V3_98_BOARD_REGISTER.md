@@ -104,7 +104,7 @@ No board in this register claims a mounted value it cannot read.
 | AP-05M | Mobile capture review | lower panel | 15 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload/capture | Implemented and evidenced |
 | AP-06 | Batch ingestion and diagnostics | top panel | 16 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/upload/batch | Implemented and evidenced |
 | AP-07 | Processing / OCR wait | lower panel | 16 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id] | Implemented and evidenced |
-| AP-08C | Confirm document classification | top panel | 17 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/classify | Implemented and evidenced |
+| AP-08C | Confirm document classification | top panel | 17 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/classify | Implemented and evidenced — contract not mounted (dependency state) |
 | AP-08 | Document workbench · review | lower panel | 17 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id] | Implemented and evidenced |
 | AP-09 | Manual keying / correction | top panel | 18 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/manual | Implemented and evidenced |
 | AP-10 | Match invoice to PO / receipt | lower panel | 18 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/ap-processing?step=matching | Implemented and evidenced |
@@ -112,7 +112,7 @@ No board in this register claims a mounted value it cannot read.
 | AP-12 | Exception resolution | lower panel | 19 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/ap/exceptions | Implemented and evidenced |
 | AP-13 | Review and submit to approval | top panel | 20 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/ap-processing?step=approval | Implemented and evidenced |
 | AP-14 | Approval decision | lower panel | 20 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/approvals | Implemented and evidenced |
-| AP-15 | Approval history | top panel | 21 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/approval-history | Implemented and evidenced |
+| AP-15 | Approval history | top panel | 21 | ACCOUNTS PAYABLE | customer | FreePi 2 | Batch 2 | /dashboard/document/[id]/approval-history | Implemented and evidenced — contract not mounted (dependency state) |
 | AP-16 | Payments · approved invoices | lower panel | 21 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 2 | /dashboard/ap/payments | Implemented and evidenced |
 | AP-17 | Payment review and confirmation | top panel | 22 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 2 | /dashboard/ap/payments/review | Implemented and evidenced |
 | AP-18 | Payment exceptions | lower panel | 22 | ACCOUNTS PAYABLE | customer | FreePi 1 | Batch 2 | /dashboard/ap/payments/exceptions | Implemented and evidenced |
@@ -132,17 +132,17 @@ No board in this register claims a mounted value it cannot read.
 | SRI-01 | Supplier reconciliation overview | lower panel | 29 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation | Implemented and evidenced |
 | SRI-01Q | All reconciliation cases | top panel | 30 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/cases | Implemented and evidenced |
 | SRI-02 | Advances & pro forma requests | lower panel | 30 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/advances | Implemented and evidenced |
-| SRI-02R | Review deposit request / record advance | top panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/advances/request/[id] | Implemented and evidenced |
-| SRI-03 | Advance allocation case | lower panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/advances/[id] | Implemented and evidenced |
-| SRI-04 | Expected credits & refunds | top panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/credits | Implemented and evidenced |
-| SRI-05A | Record a supplier claim | lower panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/credits/new | Implemented and evidenced |
-| SRI-05 | Expected credit / refund case | top panel | 33 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/credits/[id] | Implemented and evidenced |
+| SRI-02R | Review deposit request / record advance | top panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/advances/request/[id] | Implemented and evidenced — contract not mounted (dependency state) |
+| SRI-03 | Advance allocation case | lower panel | 31 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/advances/[id] | Implemented and evidenced — contract not mounted (dependency state) |
+| SRI-04 | Expected credits & refunds | top panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/credits | Implemented and evidenced — contract not mounted (dependency state) |
+| SRI-05A | Record a supplier claim | lower panel | 32 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/credits/new | Implemented and evidenced — contract not mounted (dependency state) |
+| SRI-05 | Expected credit / refund case | top panel | 33 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/credits/[id] | Implemented and evidenced — contract not mounted (dependency state) |
 | SRI-06 | Delivery versus invoicing | lower panel | 33 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/delivery | Implemented and evidenced |
-| SRI-07 | Delivery / invoice discrepancy case | top panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/delivery/[id] | Implemented and evidenced |
-| SRI-08 | Supplier statements | lower panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/statements | Implemented and evidenced |
-| SRI-09 | Statement comparison case | top panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/statements/[id] | Implemented and evidenced |
-| SRI-10 | Month-end close checklist | lower panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/close | Implemented and evidenced |
-| SRI-11 | Import reconciliation evidence | top panel | 36 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/import | Implemented and evidenced |
+| SRI-07 | Delivery / invoice discrepancy case | top panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/delivery/[id] | Implemented and evidenced — contract not mounted (dependency state) |
+| SRI-08 | Supplier statements | lower panel | 34 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/statements | Implemented and evidenced — contract not mounted (dependency state) |
+| SRI-09 | Statement comparison case | top panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/statements/[id] | Implemented and evidenced — contract not mounted (dependency state) |
+| SRI-10 | Month-end close checklist | lower panel | 35 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/close | Implemented and evidenced — contract not mounted (dependency state) |
+| SRI-11 | Import reconciliation evidence | top panel | 36 | RECONCILIATION | customer | FreePi 2 | Batch 2 | /dashboard/ap/reconciliation/import | Implemented and evidenced — contract not mounted (dependency state) |
 | REP-01 | AP insights | lower panel | 36 | REPORTS | customer | FreePi 1 | Batch 2 | /dashboard/insights | Implemented and evidenced |
 | REP-02 | AP ageing | top panel | 37 | REPORTS | customer | FreePi 1 | Batch 2 | /dashboard/ap/aging | Implemented and evidenced |
 | SET-01 | Settings hub | lower panel | 37 | SETTINGS | customer | FreePi 1 | Batch 2 | /dashboard/settings | Implemented and evidenced |
@@ -181,8 +181,17 @@ No board in this register claims a mounted value it cannot read.
 | Not started | 9 (ADM-01…ADM-09 only — staff admin, out of customer scope) |
 | In progress | 0 |
 | Needs correction | 0 |
-| Implemented and evidenced | 89 |
+| Implemented and evidenced | 77 |
+| Implemented and evidenced — contract not mounted (dependency state) | 12 |
 | Genuine blocker | 0 |
+
+77 + 12 = **89 customer boards**. 89 + 9 separate admin boards = **98**.
+
+A board whose backend contract is not mounted is **not** counted as accepted: it is
+built on the approved panel and states the dependency honestly, and it is listed in
+"Board dependency states" above. The 12 dependency-held boards are AP-08C, AP-15,
+SRI-02R, SRI-03, SRI-04, SRI-05, SRI-05A, SRI-07, SRI-08, SRI-09, SRI-10, SRI-11.
+Their acceptance is held by the mounted backend (`D1`–`D9`), not by this register.
 
 Implementation status is a separate field from owner acceptance. A board is not
 accepted because tests pass; only the Product Owner sets `Owner acceptance`.
