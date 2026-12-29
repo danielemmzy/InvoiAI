@@ -45,3 +45,27 @@ interrupted session without re-verification.
   `/finance/*` reads (permission, not a UI fault).
 - 500 on `/finance/goals` and on two of six `/ap/matching/receipts/{id}` ids.
 - Admin boards ADM-01…ADM-09 remain not started and separately owned.
+
+---
+
+## Correction successor (after the frozen build)
+
+Frozen acceptance build `WIfsoOCn1rx8YFfLf6Hx0` at source `c8a858f` is unchanged and
+remains the acceptance evidence. A minimal correction successor follows it:
+
+| | |
+| --- | --- |
+| Source | `79c58c5` (fix) · `1bae728` (documents) |
+| Build | `garrrleWEvzVuWDCR9jgl` |
+| Defect | React #418 on `/dashboard/vendors/new` and `/dashboard/purchase-orders/new` |
+| Cause | `BoardPrimaryAction` renders a `<button>`; the three boards pushed their own `<button type="submit" form="…">` through it. `<button><span><button>` is invalid HTML, the browser closes the outer button, and React reports the repaired tree as a hydration mismatch |
+| Correction | `BoardPrimaryAction` takes the `form` passthrough `BoardSecondaryAction` already had; the boards state their own submit type and form. Nothing suppressed, no gate weakened, no label or payload changed |
+| Gates at the successor | tsc clean · lint 0 errors / 58 warnings · unit **652/652** · Playwright **362/362** · mounted 40/40, **0 page errors** |
+
+Package: `.scratch/v3-batch3-final-closure.zip`, SHA-256
+`1c149ca8fb42cdab6ffea47f3dd4233aa729a884b8be7a43d4012f1dd1e5241d`,
+saved to Agent Drive at `/invoiai-v3-freepi1/v3-batch3-final-closure.zip`.
+Delta for review: `c8a858f..1bae728`, bundle
+`/invoiai-v3-freepi1/v3-batch3-correction-delta.bundle` (SHA-256
+`c0dad8a5157894af53ff1c1a8bcac71fab84bd455561cebc0645e832c6da1568`), patch
+`/invoiai-v3-freepi1/v3-batch3-correction-delta.patch`.
