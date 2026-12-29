@@ -167,6 +167,72 @@
   background: transparent;
 }
 
+/* ── WS-01 companies switcher popover (approved p11 top panel) ─────────── */
+.v3-switch-popover {
+  position: fixed;
+  top: 125px;
+  left: 16px;
+  z-index: 45;
+  width: 418px;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--v3-bg-surface);
+  border: 1px solid var(--v3-border-soft);
+  border-radius: var(--v3-radius-lg);
+  box-shadow: var(--v3-elevation-3);
+}
+.v3-switch-head { display: flex; flex-direction: column; gap: 4px; }
+.v3-switch-title {
+  margin: 0;
+  font-family: var(--v3-font-display);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--v3-fg-strong);
+}
+.v3-switch-sub { margin: 0; font-size: 12px; line-height: 16px; color: var(--v3-fg-muted); }
+.v3-switch-popover .v3-company-row--popover { padding: 10px 12px; }
+.v3-company-tile {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--v3-bg-selected);
+  color: var(--v3-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.v3-company-row--popover .v3-company-mark { width: 20px; height: 20px; border: 0; }
+.v3-company-row--popover[data-selected="true"] .v3-company-mark { color: var(--v3-primary); }
+.v3-company-row--popover[data-selected="false"] .v3-company-mark {
+  border: 1.5px solid var(--v3-border-strong);
+  border-radius: 50%;
+}
+.v3-switch-actions { display: flex; flex-direction: column; gap: 10px; }
+.v3-switch-btn { width: 100%; justify-content: center; height: 46px; }
+.v3-switch-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 0;
+}
+
+@media (max-width: 1023px) {
+  /* No room for an anchored popover: the narrow composition is the switcher
+     panel itself, so the Finance overview behind it is not drawn. */
+  .v3-ws01-behind { display: none; }
+  .v3-switch-popover {
+    position: static;
+    width: 100%;
+    max-width: none;
+    box-shadow: none;
+  }
+}
+
 /* ── checklist (WS-02) ────────────────────────────────────── */
 .v3-checklist { display: flex; flex-direction: column; gap: 10px; }
 .v3-checklist-row {

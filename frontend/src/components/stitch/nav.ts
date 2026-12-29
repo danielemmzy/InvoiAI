@@ -85,7 +85,13 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     heading: "Reports",
     icon: "chart",
-    items: [{ label: "Reports", href: "/dashboard/insights", icon: "chart" }],
+    // Approved REP-01 panel (Premium V3 Screen Review p36): the Reports group
+    // opens onto AP insights, Ageing and Workspace analytics.
+    items: [
+      { label: "AP insights", href: "/dashboard/insights", icon: "chart" },
+      { label: "Ageing", href: "/dashboard/ap/aging", icon: "calendar" },
+      { label: "Workspace analytics", href: "/dashboard/analytics", icon: "chart" },
+    ],
   },
   {
     heading: "Settings",

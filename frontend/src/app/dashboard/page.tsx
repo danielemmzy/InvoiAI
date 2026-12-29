@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import ReconciliationSummaryCard from "@/components/stitch/ReconciliationSummaryCard";
 import { MobileActionBar } from "@/components/stitch/MobileChrome";
+import { BoardHero } from "@/components/boards/BoardKit";
 import { V3Icon, SummaryCard, type SummaryTone } from "@/components/v3";
 import { useAppStore } from "@/store/useAppStore";
 import PersonalDashboardPage from "./personal/page";
@@ -152,15 +153,12 @@ function WorkspaceOverview() {
     <>
       {/* ── HOME-01 desktop composition (1440 reference) ─────────────── */}
       <div className="sk-canvas sk-canvas--wq">
-        <section className="v3-hero" aria-labelledby="overview-title">
-          <div className="v3-hero-copy">
-            <h1 id="overview-title" className="v3-hero-title">Finance overview</h1>
-            <p className="v3-hero-sub">A clear view of what needs your attention today.</p>
-          </div>
-          <div className="v3-hero-art">
-            <Link href="/dashboard/work-queue" className="v3-hero-cta">Open Work Queue</Link>
-          </div>
-        </section>
+        <BoardHero
+          title="Finance overview"
+          subtitle="A clear view of what needs your attention today."
+          titleId="overview-title"
+          action={{ label: "Open Work Queue", href: "/dashboard/work-queue" }}
+        />
 
         <div className="v3-filter-row" role="group" aria-label="Overview filters">
           <div className="v3-filter">

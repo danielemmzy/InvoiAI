@@ -26,6 +26,12 @@ export function WorkspaceSwitcher({
 
   const body = (
     <>
+      {/* The approved rail card carries the workspace glyph in a quiet inset
+          tile. The glyph comes from the canonical registry — never a Material
+          Symbols codepoint. */}
+      <span className="sk-workspace-tile" aria-hidden="true">
+        <V3Icon name="team" size="sm" />
+      </span>
       <div className="sk-workspace-text">
         <span className="sk-workspace-name" title={company}>{company}</span>
         <span className="sk-workspace-entity">{entity ?? "Current workspace"}</span>

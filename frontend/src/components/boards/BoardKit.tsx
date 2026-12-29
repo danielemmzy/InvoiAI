@@ -30,6 +30,57 @@ export function BoardPage({ children, id }: { children: ReactNode; id?: string }
   );
 }
 
+/**
+ * The approved navy hero band — HOME-01 and the SRI-01 overview
+ * (Premium V3 Screen Review p12 lower, p30 top panel).
+ *
+ * Measured composition: a rounded navy band, the copy block on the left
+ * (30/36 display title + 15/22 pale-blue subtitle) and a lighter navy inset on
+ * the right holding one primary call to action. 108px minimum height, 12px
+ * inset on the action side.
+ *
+ * Additive variant for any board that opens on a hero rather than a plain page
+ * head: the SRI overview boards (FreePi 2) render exactly this band, so they
+ * consume this instead of drawing their own. Copy and the destination are
+ * always the caller's — this kit owns the geometry and nothing else.
+ */
+export function BoardHero({
+  title,
+  subtitle,
+  action,
+  titleId = "v3-page-title",
+}: {
+  title: string;
+  subtitle?: string;
+  /** One primary action: a link destination, or an in-page handler. */
+  action?: { label: string } & ({ href: string } | { onClick: () => void });
+  titleId?: string;
+}) {
+  return (
+    <section className="v3-hero" aria-labelledby={titleId}>
+      <div className="v3-hero-copy">
+        <h1 className="v3-hero-title" id={titleId}>
+          {title}
+        </h1>
+        {subtitle ? <p className="v3-hero-sub">{subtitle}</p> : null}
+      </div>
+      {action ? (
+        <div className="v3-hero-art">
+          {"href" in action ? (
+            <Link href={action.href} className="v3-hero-cta">
+              {action.label}
+            </Link>
+          ) : (
+            <button type="button" className="v3-hero-cta" onClick={action.onClick}>
+              {action.label}
+            </button>
+          )}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 /** A white measured panel (form card, records card, centered action card). */
 export function BoardPanel({
   children,

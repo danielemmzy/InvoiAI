@@ -23,7 +23,7 @@ import Link from "next/link";
 import { usePaymentQueue } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
 import { money } from "@/lib/money";
-import { formatCurrencyTotals, isMixedCurrency, singleCurrency } from "@/lib/paymentCurrency";
+import { isMixedCurrency, pricedTotal, singleCurrency } from "@/lib/paymentCurrency";
 import { SummaryCard, type SummaryTone } from "@/components/v3";
 import {
   BoardFooter,
@@ -103,16 +103,30 @@ export function ApprovedInvoicesBoard() {
 
   const reportingCurrency = singleCurrency(filtered) || workspace?.currency || null;
   const mixed = isMixedCurrency(filtered);
-  const approvedUnpaid = mixed
-    ? formatCurrencyTotals(filtered, money, workspace?.currency)
-    : money(
-        filtered.reduce((sum, row) => sum + (typeof row.amount === "number" ? row.amount : 0), 0),
-        reportingCurrency,
-      );
-  const dueThisWeek = money(
-    filtered.filter((row) => withinDays(row.due_date, 7, now)).reduce((sum, row) => sum + (typeof row.amount === "number" ? row.amount : 0), 0),
-    reportingCurrency,
+  // A row with no readable amount is excluded and counted, never added as zero —
+  // otherwise the card silently understates the queue, and an unread queue reads
+  // as a confident "0.00". `pricedTotal` answers "—" when nothing could be priced.
+  const approvedUnpaid = pricedTotal(filtered, money, workspace?.currency);
+  const dueThisWeek = pricedTotal(
+    filtered.filter((row) => withinDays(row.due_date, 7, now)),
+    money,
+    workspace?.currency,
   );
+  // While the queue is being read the cards have no value to state; `—` is the
+  // unavailable marker, not a zero total.
+  const summaryUnavailable = queue.isLoading || queue.isError;
+  const approvedNote = [
+    mixed ? "Per currency — not combined" : "",
+    approvedUnpaid.note,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const dueNote = [
+    mixed ? "Per currency — not combined" : "",
+    dueThisWeek.note,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <BoardPage>
@@ -161,8 +175,22 @@ export function ApprovedInvoicesBoard() {
       </div>
 
       <div className="v3-summary-grid v3-summary-grid--2">
-        <SummaryCard label="Approved unpaid" value={approvedUnpaid} tone={"info" as SummaryTone} icon="wallet" unavailable={queue.isError} note={mixed ? "Per currency — not combined" : undefined} />
-        <SummaryCard label="Due this week" value={dueThisWeek} tone={"warning" as SummaryTone} icon="clock" unavailable={queue.isError} />
+        <SummaryCard
+          label="Approved unpaid"
+          value={approvedUnpaid.figure}
+          tone={"info" as SummaryTone}
+          icon="wallet"
+          unavailable={summaryUnavailable}
+          note={summaryUnavailable || !approvedNote ? undefined : approvedNote}
+        />
+        <SummaryCard
+          label="Due this week"
+          value={dueThisWeek.figure}
+          tone={"warning" as SummaryTone}
+          icon="clock"
+          unavailable={summaryUnavailable}
+          note={summaryUnavailable || !dueNote ? undefined : dueNote}
+        />
       </div>
 
       <RecordsPanel>

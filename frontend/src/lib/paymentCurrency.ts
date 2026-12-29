@@ -80,3 +80,43 @@ export function currencyScopeNote(rows: readonly AmountRow[]): string {
   const codes = totals.map((group) => group.currency).join(", ");
   return ` · ${totals.length} currencies (${codes}) totalled separately, never combined`;
 }
+
+export type PricedTotal = {
+  /** The formatted figure, or "—" when no row could be priced or there are no rows. */
+  figure: string;
+  /** Names the rows the figure left out; empty when every row was priced. */
+  note: string;
+  /** Rows excluded because their amount was missing or unreadable. */
+  unpriced: number;
+};
+
+/**
+ * A total that names the rows it could not price (AP-16 summary cards).
+ *
+ * `formatCurrencyTotals` answers "what is the sum"; the summary cards also need to
+ * say when the sum is not the whole queue. A row whose amount is missing or
+ * malformed is excluded and counted — it is never added as zero, which would
+ * silently understate the figure — and a set with no priced row at all renders
+ * "—" rather than a zero amount. Currency groups stay separate; nothing combines.
+ */
+export function pricedTotal(
+  rows: readonly AmountRow[],
+  format: (value: number, currency: string) => string,
+  fallbackCurrency?: string | null,
+): PricedTotal {
+  const totals = totalsByCurrency(rows, fallbackCurrency);
+  const unpriced = totals.reduce((sum, group) => sum + group.missing, 0);
+  const priced = totals.filter((group) => group.count > group.missing);
+  if (!priced.length) {
+    return {
+      figure: "—",
+      note: unpriced ? `${unpriced} row(s) with no readable amount` : "",
+      unpriced,
+    };
+  }
+  return {
+    figure: priced.map((group) => format(group.total, group.currency)).join(" + "),
+    note: unpriced ? `${unpriced} row(s) with no readable amount excluded` : "",
+    unpriced,
+  };
+}

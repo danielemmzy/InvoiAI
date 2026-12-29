@@ -70,8 +70,7 @@
   gap: 10px;
   color: #ffffff;
 }
-.sk-app .v3-rail .sk-workspace::before {
-  content: "\e7f4";
+.sk-app .v3-rail .sk-workspace-tile {
   width: 26px;
   height: 26px;
   border-radius: 8px;
@@ -81,9 +80,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Material Symbols Outlined";
-  font-size: 16px;
-  line-height: 1;
 }
 .sk-app .v3-rail .sk-workspace-text { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 1px; }
 .sk-app .v3-rail .sk-workspace-name {

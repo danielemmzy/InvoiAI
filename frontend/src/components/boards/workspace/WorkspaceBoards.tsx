@@ -37,7 +37,11 @@ import { V3Icon } from "@/components/v3";
 
 const formatCurrency = (code?: string | null) => (code && code.trim() ? code.toUpperCase() : "—");
 
-const roleLabel = (role?: string | null) => (role ? role.replace(/_/g, " ") : "role not reported");
+const roleLabel = (role?: string | null) => {
+  if (!role) return "role not reported";
+  const words = role.replace(/_/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
 
 type Company = {
   id: string;
@@ -77,6 +81,20 @@ function useCompanyRows(): {
   };
 }
 
+/**
+ * WS-01 — "Your companies" switcher panel.
+ *
+ * Approved panel (Premium V3 Screen Review p11, top panel): the companies
+ * switcher is a POPOVER anchored under the rail's workspace card, drawn over
+ * the Finance overview page — not an inline page card. The route renders the
+ * overview behind it (`app/workspace/page.tsx`) and this component supplies
+ * the anchored panel: title, search field, one row per company, then the
+ * full-width switch/create actions and the two footer links.
+ *
+ * Every row is a real `WorkspaceSummary` from `GET /workspaces`. Switching uses
+ * the shell's `useSwitchWorkspace`, which cancels in-flight queries, empties
+ * the cache and hard-navigates — no stale-tenant data can land in the new one.
+ */
 export function SwitchCompanyBoard() {
   const active = useAppStore((state) => state.activeWorkspace);
   const switchWorkspace = useSwitchWorkspace();
@@ -94,75 +112,80 @@ export function SwitchCompanyBoard() {
   }
 
   return (
-    <BoardPage>
-      <BoardPanel className="v3-board-panel--center" label="Your companies">
-        <div className="v3-page-head-text">
-          <h1 className="v3-page-title" id="v3-page-title">Your companies</h1>
-          <p className="v3-page-sub">Choose the company you want to work in</p>
+    <section className="v3-switch-popover" role="dialog" aria-modal="false" aria-labelledby="ws01-title">
+      <div className="v3-switch-head">
+        <h2 className="v3-switch-title" id="ws01-title">Your companies</h2>
+        <p className="v3-switch-sub">Choose the company you want to work in</p>
+      </div>
+
+      <FilterSearch
+        label="Find a company"
+        id="ws01-search"
+        value={search}
+        onChange={setSearch}
+        placeholder="Search by name"
+      />
+
+      {loading ? (
+        <p className="v3-board-field-note" role="status">Loading companies…</p>
+      ) : error ? (
+        <div role="alert" style={{ display: "grid", gap: 8 }}>
+          <p className="v3-board-field-note" style={{ margin: 0 }}>Your companies could not be loaded.</p>
+          <button type="button" className="v3-btn v3-btn--secondary" onClick={refetch}>Try again</button>
         </div>
-
-        <FilterSearch
-          label="Find a company"
-          id="ws01-search"
-          value={search}
-          onChange={setSearch}
-          placeholder="Search by name"
-        />
-
-        {loading ? (
-          <p className="v3-board-field-note" role="status">Loading companies…</p>
-        ) : error ? (
-          <div role="alert" style={{ display: "grid", gap: 8 }}>
-            <p className="v3-board-field-note" style={{ margin: 0 }}>Your companies could not be loaded.</p>
-            <button type="button" className="v3-btn v3-btn--secondary" onClick={refetch}>Try again</button>
-          </div>
-        ) : filtered.length === 0 ? (
-          <p className="v3-board-field-note" role="status">No company matches this search.</p>
-        ) : (
-          <div className="v3-company-list" role="radiogroup" aria-label="Companies">
-            {filtered.map((row) => {
-              const current = active?.id === row.id;
-              const picked = selected?.id === row.id;
-              return (
-                <button
-                  key={row.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={picked}
-                  className="v3-company-row"
-                  data-selected={picked ? "true" : "false"}
-                  onClick={() => setSelectedId(row.id)}
-                >
-                  <span className="v3-company-mark" aria-hidden="true">
-                    {current ? <V3Icon name="check" size="sm" /> : null}
+      ) : filtered.length === 0 ? (
+        <p className="v3-board-field-note" role="status">No company matches this search.</p>
+      ) : (
+        <div className="v3-company-list" role="radiogroup" aria-label="Companies">
+          {filtered.map((row) => {
+            const current = active?.id === row.id;
+            const picked = selected?.id === row.id;
+            return (
+              <button
+                key={row.id}
+                type="button"
+                role="radio"
+                aria-checked={picked}
+                className="v3-company-row v3-company-row--popover"
+                data-selected={picked ? "true" : "false"}
+                onClick={() => setSelectedId(row.id)}
+              >
+                <span className="v3-company-tile" aria-hidden="true">
+                  <V3Icon name="team" size="sm" />
+                </span>
+                <span className="v3-company-text">
+                  <span className="v3-company-name">{row.name}</span>
+                  <span className="v3-company-meta">
+                    {current ? "Active" : "Available"} • {roleLabel(row.role)} • {formatCurrency(row.currency)}
                   </span>
-                  <span className="v3-company-text">
-                    <span className="v3-company-name">{row.name}</span>
-                    <span className="v3-company-meta">
-                      {current ? "Active" : "Available"} • {roleLabel(row.role)} • {formatCurrency(row.currency)}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                </span>
+                <span className="v3-company-mark" aria-hidden="true">
+                  {picked ? <V3Icon name="check" size="sm" /> : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-        <BoardFooter>
+      <div className="v3-switch-actions">
+        <button
+          type="button"
+          className="v3-btn v3-btn--primary v3-switch-btn"
+          disabled={!selected}
+          onClick={doSwitch}
+        >
+          Switch to selected company
+        </button>
+        <Link href="/workspace?create=business" className="v3-btn v3-btn--secondary v3-switch-btn">
+          Create company
+        </Link>
+        <div className="v3-switch-links">
           <FooterLink href="/workspace/companies">Manage companies</FooterLink>
-          <Link href="/dashboard" className="v3-btn v3-btn--secondary v3-board-footer-btn">Cancel</Link>
-          <Link href="/workspace?create=business" className="v3-btn v3-btn--secondary v3-board-footer-btn">Create company</Link>
-          <button
-            type="button"
-            className="v3-btn v3-btn--primary v3-board-footer-btn"
-            disabled={!selected}
-            onClick={doSwitch}
-          >
-            Switch to selected company
-          </button>
-        </BoardFooter>
-      </BoardPanel>
-    </BoardPage>
+          <Link href="/dashboard" className="v3-footer-link">Cancel</Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
