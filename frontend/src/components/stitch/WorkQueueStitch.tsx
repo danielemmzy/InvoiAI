@@ -17,6 +17,7 @@ import {
 import "@/styles/stitch.css";
 import { usePendingApprovals } from "@/hooks/useApprovalsInsightsPO";
 import { useUrlQueryWriter } from "@/lib/useUrlQueryWriter";
+import { confirmedAggregate } from "@/lib/confirmedTotal";
 import { bucketApprovalsByDue, localToday } from "@/lib/approvalDueBuckets";
 import { useAppStore } from "@/store/useAppStore";
 import type { APInvoiceRow, APWorkflowStage, InvoiceStatusFilter } from "@/api/ap";
@@ -311,8 +312,10 @@ export default function WorkQueueStitch({
     ...(unknownDueApprovals > 0 ? [{ bucket: "No due date", count: unknownDueApprovals }] : []),
   ];
   const shownApprovals = approvalFilter === "overdue" ? dueBuckets.overdue : approvals;
-  const approvalsValue = approvals.reduce((sum, a) => sum + (a.total_amount ?? 0), 0);
-  const approvalCurrency = approvals[0]?.currency ?? summary?.currency ?? "GBP";
+  // Only a complete, finite, single-currency list may become a total. A missing
+  // amount is unknown (never a zero) and USD + GBP is never summed, so both
+  // readers below fall back to the unavailable marker.
+  const approvalsTotal = confirmedAggregate(approvals);
   // The contract exposes when each step was initiated, not a turnaround metric,
   // so the card reports the oldest pending request rather than inventing hours.
   const oldestInitiated = approvals.reduce<string | null>((oldest, a) => {
@@ -380,8 +383,8 @@ export default function WorkQueueStitch({
     : null;
   const exceptionsValue = exceptionCountForCard === null ? null : compact(exceptionCountForCard);
   const awaitingApprovalValue = approvalsQuery.data ? compact(approvals.length) : null;
-  const awaitingApprovalNote = approvalsQuery.data
-    ? confirmedNote(approvalsValue, approvalCurrency)
+  const awaitingApprovalNote = approvalsQuery.data && approvalsTotal
+    ? confirmedNote(approvalsTotal.amount, approvalsTotal.currency)
     : undefined;
 
   const activeFilters = [
@@ -1321,7 +1324,7 @@ export default function WorkQueueStitch({
               <span className="sk-stat-icon"><span className="sk-i">pending_actions</span></span>
               <div>
                 <span className="sk-kpi-label">Pending approval value</span>
-                <div className="sk-stat-value">{money(approvalsValue, approvalCurrency)}</div>
+                <div className="sk-stat-value">{approvalsTotal ? money(approvalsTotal.amount, approvalsTotal.currency) : "—"}</div>
               </div>
             </div>
             <div className="sk-stat">
