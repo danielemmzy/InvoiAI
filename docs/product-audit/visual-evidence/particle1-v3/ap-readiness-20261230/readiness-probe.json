@@ -1,0 +1,147 @@
+{
+  "base": "http://localhost:3155",
+  "label": "readiness",
+  "at": "2026-12-30T10:29:59.291Z",
+  "widths": [
+    {
+      "w": 1440,
+      "readiness": {
+        "status": 200,
+        "body": {
+          "currency": "USD",
+          "can_approve": true,
+          "can_manage_approval_setup": true,
+          "approval_ready": true,
+          "mfa_step_up_required": true,
+          "rules_configured": false,
+          "invoice": {
+            "configuration_status": "configured",
+            "workspace_authority_count": 1,
+            "caller_status": "ready",
+            "caller_authorities": [
+              {
+                "currency": "USD",
+                "limit_amount": "500.0",
+                "can_self_approve": false,
+                "effective_from": null,
+                "effective_until": null
+              }
+            ]
+          },
+          "payment": {
+            "configuration_status": "missing",
+            "workspace_authority_count": 0,
+            "caller_status": "missing_configuration",
+            "caller_authorities": []
+          }
+        }
+      },
+      "checklist": [
+        {
+          "step": "rules",
+          "text": "Set up approval rulesChoose how invoices are routed for approval in this workspace.Configu",
+          "link": "/dashboard/settings/ap-rules"
+        },
+        {
+          "step": "payment_authority",
+          "text": "Add payment approval authorityPayments need their own approval limits before they can be a",
+          "link": "/dashboard/settings/ap-rules"
+        }
+      ],
+      "screen": {
+        "decisions": [
+          {
+            "label": "Reject",
+            "disabled": true
+          },
+          {
+            "label": "Return for correction",
+            "disabled": true
+          },
+          {
+            "label": "Approve",
+            "disabled": true
+          },
+          {
+            "label": "Approve",
+            "disabled": true
+          }
+        ],
+        "notices": [
+          "Verify your authenticator again to approve an invoice. Your place in the queue is kept. Verify authenticator",
+          "Your approval limit: USD 500.0"
+        ]
+      }
+    },
+    {
+      "w": 390,
+      "readiness": {
+        "status": 200,
+        "body": {
+          "currency": "USD",
+          "can_approve": true,
+          "can_manage_approval_setup": true,
+          "approval_ready": true,
+          "mfa_step_up_required": true,
+          "rules_configured": false,
+          "invoice": {
+            "configuration_status": "configured",
+            "workspace_authority_count": 1,
+            "caller_status": "ready",
+            "caller_authorities": [
+              {
+                "currency": "USD",
+                "limit_amount": "500.0",
+                "can_self_approve": false,
+                "effective_from": null,
+                "effective_until": null
+              }
+            ]
+          },
+          "payment": {
+            "configuration_status": "missing",
+            "workspace_authority_count": 0,
+            "caller_status": "missing_configuration",
+            "caller_authorities": []
+          }
+        }
+      },
+      "checklist": [
+        {
+          "step": "rules",
+          "text": "Set up approval rulesChoose how invoices are routed for approval in this workspace.Configu",
+          "link": "/dashboard/settings/ap-rules"
+        },
+        {
+          "step": "payment_authority",
+          "text": "Add payment approval authorityPayments need their own approval limits before they can be a",
+          "link": "/dashboard/settings/ap-rules"
+        }
+      ],
+      "screen": {
+        "decisions": [
+          {
+            "label": "Reject",
+            "disabled": true
+          },
+          {
+            "label": "Return for correction",
+            "disabled": true
+          },
+          {
+            "label": "Approve",
+            "disabled": true
+          },
+          {
+            "label": "Approve",
+            "disabled": true
+          }
+        ],
+        "notices": [
+          "Verify your authenticator again to approve an invoice. Your place in the queue is kept. Verify authenticator",
+          "Your approval limit: USD 500.0"
+        ]
+      }
+    }
+  ]
+}
