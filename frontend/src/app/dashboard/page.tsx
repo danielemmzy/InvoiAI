@@ -18,6 +18,7 @@ import { finiteNumber, isRecord } from "@/lib/response-validation";
 import { pendingApprovalSummary, sumAging, validateAgingPayload } from "@/lib/apDashboardData";
 import { buildOverviewCards, type OverviewRead } from "@/lib/v3Overview";
 import { resolveReportRange } from "@/lib/reportsView";
+import { ApSetupChecklist } from "@/components/stitch/ap/ApSetupChecklist";
 
 /** The four overview reads as the launchpad model expects them. */
 function asOverviewRead(query: { status: string; data?: unknown }): OverviewRead<unknown> {
@@ -238,6 +239,10 @@ function WorkspaceOverview() {
               </dl>
             )}
           </section>
+
+          {/* AP setup checklist — only rendered while the workspace still needs
+              approval setup, driven by the authoritative readiness read. */}
+          <ApSetupChecklist />
 
           <section className="v3-section-card" aria-label="Needs attention">
             <h2 className="v3-chart-title">Needs attention</h2>

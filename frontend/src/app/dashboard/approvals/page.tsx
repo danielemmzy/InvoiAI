@@ -8,6 +8,7 @@
 // mutation stay wired to this screen.
 
 import { Suspense, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import type { ApprovalQueueItem } from "@/api/approvals";
@@ -15,8 +16,15 @@ import {
   useDecideApproval,
   useOverdueApprovals,
   usePendingApprovals,
+  useApprovalReadiness,
 } from "@/hooks/useApprovalsInsightsPO";
 import { useClaimApprovalStep } from "@/hooks/useAP";
+import {
+  approvalDecisionState,
+  authorityLabel,
+  decisionErrorCode,
+  decisionErrorGuidance,
+} from "@/lib/approvalReadiness";
 import { money as formatMoney } from "@/lib/money";
 import { recordArray } from "@/lib/response-validation";
 import {
@@ -51,9 +59,11 @@ export default function ApprovalsPage() {
 function ApprovalDecisionBoard() {
   const searchParams = useSearchParams();
   const pending = usePendingApprovals();
+  const readiness = useApprovalReadiness();
   const overdue = useOverdueApprovals();
   const decide = useDecideApproval();
   const claim = useClaimApprovalStep();
+  const [decisionFailure, setDecisionFailure] = useState<string | null>(null);
   const [selectedStep, setSelectedStep] = useState("");
   const [note, setNote] = useState("");
   const [pendingDecision, setPendingDecision] = useState<PendingDecision | null>(null);
@@ -80,7 +90,17 @@ function ApprovalDecisionBoard() {
   const claimingThis = claim.isPending && claim.variables === selected?.step_id;
   const deciding = decide.isPending;
 
-  const canConfirm = Boolean(selected) && !deciding && (
+  // Readiness is advisory. It shapes what the screen may say and offer; the
+  // decision route re-checks permission, authority and MFA freshness.
+  const readinessData = readiness.data ?? null;
+  const decisionState = approvalDecisionState(readinessData);
+  const authority = authorityLabel(readinessData?.invoice.caller_authorities);
+  const failure = decisionFailure ? decisionErrorGuidance(decisionFailure, {
+    canManage: readinessData?.can_manage_approval_setup === true,
+  }) : null;
+  const canDecide = Boolean(selected) && decisionState.allowed && !deciding;
+
+  const canConfirm = Boolean(selected) && decisionState.allowed && !deciding && (
     pendingDecision === "approved"
       ? true
       : pendingDecision === "return"
@@ -102,8 +122,20 @@ function ApprovalDecisionBoard() {
       });
       setPendingDecision(null);
       setNote("");
-    } catch {
-      // The mutation reports the failure; the note stays so it can be retried.
+      setDecisionFailure(null);
+    } catch (error) {
+      // The note stays so the same action can be retried, and the typed code
+      // decides the message. A conflict or an unavailable store means the
+      // screen must re-read authoritative state before another action.
+      const code = decisionErrorCode(error);
+      setDecisionFailure(code ?? "UNKNOWN");
+      const guidance = decisionErrorGuidance(code, { canManage: readinessData?.can_manage_approval_setup === true });
+      if (guidance.reload) {
+        void pending.refetch();
+        void overdue.refetch();
+        void readiness.refetch();
+      }
+      setPendingDecision(null);
     }
   }
 
@@ -118,19 +150,19 @@ function ApprovalDecisionBoard() {
       <BoardLinkAction href={returnTarget}>Back</BoardLinkAction>
       <BoardDangerAction
         onClick={() => setPendingDecision("rejected")}
-        disabled={!selected || deciding}
+        disabled={!canDecide}
       >
         Reject
       </BoardDangerAction>
       <BoardSecondaryAction
         onClick={() => setPendingDecision("return")}
-        disabled={!selected || deciding}
+        disabled={!canDecide}
       >
         Return for correction
       </BoardSecondaryAction>
       <BoardPrimaryAction
         onClick={() => setPendingDecision("approved")}
-        disabled={!selected || deciding}
+        disabled={!canDecide}
       >
         Approve
       </BoardPrimaryAction>
@@ -142,7 +174,7 @@ function ApprovalDecisionBoard() {
       title="Approval decision"
       subtitle="Review the record, related evidence and available actions."
       footer={footer}
-      mobileAction={{ label: "Approve", onClick: () => setPendingDecision("approved"), disabled: !selected || deciding }}
+      mobileAction={{ label: "Approve", onClick: () => setPendingDecision("approved"), disabled: !canDecide }}
       mobileSecondary={{ label: "Back", href: returnTarget }}
     >
       <style>{AP_WIZARD_CSS}</style>
@@ -167,6 +199,38 @@ function ApprovalDecisionBoard() {
           <p className="ap-wiz-notice" role="status">
             New invoices will land here as soon as they are routed to you.
           </p>
+        ) : null}
+        {/* Why the decision controls are closed, in the customer's words, with the
+            one place they can go: the rules area for a setup holder, the
+            authenticator for an expired step-up, an owner/admin otherwise. */}
+        {selected && !decisionState.allowed && decisionState.reason ? (
+          <p className="ap-wiz-notice" role="status">
+            {decisionState.reason}{" "}
+            {decisionState.href && decisionState.actionLabel ? (
+              <Link href={decisionState.href} className="ap-wiz-back">
+                {decisionState.actionLabel}
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
+        {selected && authority ? (
+          <p className="ap-wiz-notice" role="note">Your approval limit: {authority}</p>
+        ) : null}
+        {failure ? (
+          <div className="ap-wiz-notice ap-wiz-notice--error" role="alert">
+            <strong>{failure.title}.</strong> {failure.body}{" "}
+            {failure.href && failure.actionLabel ? (
+              <Link href={failure.href} className="ap-wiz-back">{failure.actionLabel}</Link>
+            ) : failure.actionLabel ? (
+              <button
+                type="button"
+                className="ap-wiz-back"
+                onClick={() => { void pending.refetch(); void overdue.refetch(); setDecisionFailure(null); }}
+              >
+                {failure.actionLabel}
+              </button>
+            ) : null}
+          </div>
         ) : null}
         {selected && isGroupStep && !isClaimed ? (
           <p className="ap-wiz-notice" role="status">

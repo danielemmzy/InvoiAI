@@ -1,4 +1,7 @@
 import { client } from "./client";
+import type { ApprovalReadiness } from "@/lib/approvalReadiness";
+
+export type { ApprovalReadiness } from "@/lib/approvalReadiness";
 
 export type ApprovalRecommendation = "auto_approve" | "review" | "reject";
 export type RiskLevel = "low" | "medium" | "high";
@@ -69,6 +72,8 @@ export interface DocumentApprovalTimeline {
 }
 
 export const approvalsApi = {
+  /** Read-only AP approval readiness (`GET /api/v2/approvals/readiness`). */
+  readiness: async () => (await client.get<ApprovalReadiness>("/approvals/readiness")).data,
   listPending: async () => (await client.get<ApprovalQueueItem[]>("/approvals")).data,
   listOverdue: async () => (await client.get<ApprovalQueueItem[]>("/approvals/overdue")).data,
   decide: async (stepId: string, decision: "approved" | "rejected", comment?: string) =>

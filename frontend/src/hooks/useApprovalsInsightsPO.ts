@@ -22,6 +22,21 @@ function invalidatePurchaseOrders(qc: ReturnType<typeof useQueryClient>, workspa
 
 /* ── Approvals ─────────────────────────────────────────────── */
 
+/**
+ * AP approval readiness. Read-only and advisory: it shapes what the screen may
+ * say and offer, and never decides that a particular invoice can be approved.
+ */
+export function useApprovalReadiness(enabled = true) {
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  return useQuery({
+    queryKey: ["approval-readiness", ws],
+    queryFn: approvalsApi.readiness,
+    enabled: !!ws && enabled,
+    staleTime: 10_000,
+    retry: false,
+  });
+}
+
 export function usePendingApprovals(enabled = true) {
   const ws = useAppStore((s) => s.activeWorkspace?.id);
   return useQuery({
@@ -51,6 +66,7 @@ export function useDecideApproval() {
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ["approvals-pending", ws] });
       qc.invalidateQueries({ queryKey: ["approvals-overdue", ws] });
+      qc.invalidateQueries({ queryKey: ["approval-readiness", ws] });
       qc.invalidateQueries({ queryKey: ["approval-history", vars.documentId, ws] });
       qc.invalidateQueries({ queryKey: ["ap-status", vars.documentId, ws] });
       qc.invalidateQueries({ queryKey: ["ap-invoices", ws] });
