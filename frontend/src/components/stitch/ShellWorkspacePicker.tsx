@@ -66,7 +66,12 @@ export function ShellWorkspacePicker({
             width: 320,
             maxWidth: "calc(100vw - 32px)",
             padding: 12,
-            boxShadow: "0 12px 28px rgba(16, 21, 45, 0.14)",
+            // The panel is the canonical elevated surface: an opaque card, so the
+            // page heading and filter bar behind it can never show through.
+            background: "var(--v3-bg-surface, #ffffff)",
+            border: "1px solid var(--v3-border-soft, #e4e9f7)",
+            borderRadius: "var(--v3-radius-lg, 16px)",
+            boxShadow: "0 18px 40px rgba(16, 21, 45, 0.18)",
             display: "flex",
             flexDirection: "column",
             gap: 8,

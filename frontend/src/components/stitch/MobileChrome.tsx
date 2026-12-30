@@ -212,7 +212,6 @@ export function MobileActionBar({
     };
   return (
     <div className="v3m-actionwrap">
-      <div className="v3m-morebelow">More below · scroll content to see remaining sections</div>
       <div className="v3m-actionbar">
         {primary.href ? (
           <Link href={primary.href} className="v3m-action-primary">

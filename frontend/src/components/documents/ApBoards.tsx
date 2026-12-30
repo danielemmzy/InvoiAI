@@ -250,7 +250,7 @@ export function ConfirmClassificationBoard({ documentId }: { documentId: string 
           <BoardSecondaryAction disabled title="Needs the classification contract">
             Mark needs review
           </BoardSecondaryAction>
-          <BoardPrimaryAction disabled title="No classification confirmation contract is mounted yet">
+          <BoardPrimaryAction disabled title="Classification confirmation is not available yet">
             Confirm classification
           </BoardPrimaryAction>
         </BoardActionBar>
@@ -258,7 +258,7 @@ export function ConfirmClassificationBoard({ documentId }: { documentId: string 
       mobileAction={{ label: "Back", href: `/dashboard/document/${documentId}` }}
     >
       <SriNote tone="warning">
-        <strong>No classification confirmation contract is mounted.</strong> The suggested type is shown as evidence
+        <strong>Classification confirmation is not available yet.</strong> The suggested type is shown as evidence
         only. Nothing is admitted to Accounts Payable from an OCR label, and a conflicting or unreadable type stays
         unresolved.
       </SriNote>
@@ -323,7 +323,7 @@ export function ConfirmClassificationBoard({ documentId }: { documentId: string 
             </BoardField>
             <SriNote>
               A confirmation needs a version-bound contract so it cannot overwrite a classification made from newer
-              evidence. Until that contract is mounted this control stays closed.
+              evidence. Until this is available, the control stays closed.
             </SriNote>
           </div>
         </div>

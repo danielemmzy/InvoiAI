@@ -1,0 +1,195 @@
+{
+  "base": "http://localhost:3155",
+  "label": "before",
+  "at": "2026-12-30T05:55:25.262Z",
+  "checks": [
+    {
+      "width": 1440,
+      "screen": "po-hub-kpi",
+      "cards": [
+        {
+          "label": "Open commitments",
+          "overlap": false,
+          "gapPx": 13,
+          "titleClipped": false,
+          "figure": "$2,990.00",
+          "figureClipped": false,
+          "cardRight": 835,
+          "titleRight": 487
+        },
+        {
+          "label": "Partially received",
+          "overlap": false,
+          "gapPx": 13,
+          "titleClipped": false,
+          "figure": "0 orders",
+          "figureClipped": false,
+          "cardRight": 1404,
+          "titleRight": 1038
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "screen": "workspace-switcher",
+      "panel": {
+        "background": "rgba(0, 0, 0, 0)",
+        "opacity": "1",
+        "zIndex": "61",
+        "top": 72,
+        "width": 320,
+        "topmostInsidePanel": true,
+        "topmostTag": "SPAN.sk-body-sm"
+      }
+    },
+    {
+      "width": 1440,
+      "screen": "workspace-switcher-escape",
+      "closedByEscape": true
+    },
+    {
+      "width": 390,
+      "screen": "po-hub-kpi",
+      "cards": [
+        {
+          "label": "Open commitments",
+          "overlap": true,
+          "gapPx": -3,
+          "titleClipped": false,
+          "figure": "$2,990.00",
+          "figureClipped": false,
+          "cardRight": 189,
+          "titleRight": 172
+        },
+        {
+          "label": "Partially received",
+          "overlap": true,
+          "gapPx": -3,
+          "titleClipped": false,
+          "figure": "0 orders",
+          "figureClipped": false,
+          "cardRight": 374,
+          "titleRight": 357
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "screen": "workspace-switcher",
+      "panel": null
+    },
+    {
+      "width": 390,
+      "screen": "workspace-switcher-escape",
+      "closedByEscape": true
+    },
+    {
+      "width": 390,
+      "screen": "mobile-nav-route",
+      "navRoute": "/dashboard/document/cbd802fb-e4b6-4358-8e74-65e16d4db907/ap-processing"
+    },
+    {
+      "width": 390,
+      "screen": "mobile-nav-ap",
+      "nav": [
+        {
+          "label": "Home",
+          "current": "page",
+          "cls": "v3m-navitem v3m-navitem--active"
+        },
+        {
+          "label": "AP",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "Procure",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "Recon",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "More",
+          "current": null,
+          "cls": "v3m-navitem"
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "screen": "po-hub-kpi",
+      "cards": [
+        {
+          "label": "Open commitments",
+          "overlap": true,
+          "gapPx": -3,
+          "titleClipped": true,
+          "figure": "$2,990.00",
+          "figureClipped": false,
+          "cardRight": 154,
+          "titleRight": 137
+        },
+        {
+          "label": "Partially received",
+          "overlap": true,
+          "gapPx": -3,
+          "titleClipped": false,
+          "figure": "0 orders",
+          "figureClipped": false,
+          "cardRight": 304,
+          "titleRight": 287
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "screen": "workspace-switcher",
+      "panel": null
+    },
+    {
+      "width": 320,
+      "screen": "workspace-switcher-escape",
+      "closedByEscape": true
+    },
+    {
+      "width": 320,
+      "screen": "mobile-nav-route",
+      "navRoute": "/dashboard/document/cbd802fb-e4b6-4358-8e74-65e16d4db907/ap-processing"
+    },
+    {
+      "width": 320,
+      "screen": "mobile-nav-ap",
+      "nav": [
+        {
+          "label": "Home",
+          "current": "page",
+          "cls": "v3m-navitem v3m-navitem--active"
+        },
+        {
+          "label": "AP",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "Procure",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "Recon",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "More",
+          "current": null,
+          "cls": "v3m-navitem"
+        }
+      ]
+    }
+  ]
+}

@@ -235,8 +235,13 @@
   box-shadow: var(--v3-elevation-1);
   min-width: 0;
 }
+/* The icon tile never shrinks and the label owns the remaining width, so a
+   long label wraps or ellipses beside the icon instead of under it. */
 .v3-summary-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v3-summary-card-head > :first-child { flex: 0 0 auto; }
 .v3-summary-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 13px;
   line-height: 18px;
   font-weight: var(--v3-fw-semibold);
@@ -311,7 +316,9 @@
      wrap instead of ellipsing, and the figure wraps at its separator rather
      than losing digits — a clipped amount is never acceptable. */
   .v3-summary-card { padding: 8px 10px 10px; gap: 6px; }
-  .v3-summary-card-head { gap: 4px; align-items: flex-start; }
+  /* Owner walkthrough: the mobile card is denser — a smaller tile and figure, and
+     a real gap so the label never touches the icon. */
+  .v3-summary-card-head { gap: 8px; align-items: flex-start; }
   .v3-summary-card-title {
     font-size: 12px;
     line-height: 16px;
@@ -320,8 +327,8 @@
     text-overflow: clip;
   }
   .v3-summary-card-figure {
-    font-size: 24px;
-    line-height: 28px;
+    font-size: 22px;
+    line-height: 26px;
     white-space: normal;
     overflow-wrap: break-word;
     overflow: visible;
@@ -332,7 +339,7 @@
     overflow: visible;
     text-overflow: clip;
   }
-  .v3-summary-card .v3-icon-tile { width: 48px !important; height: 48px !important; border-radius: 14px !important; }
+  .v3-summary-card .v3-icon-tile { width: 40px !important; height: 40px !important; border-radius: 12px !important; }
 }
 
 /* ── icon tile (canonical registry) ───────────────────────── */

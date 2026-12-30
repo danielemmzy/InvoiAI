@@ -84,19 +84,26 @@
 }
 .sp-board .sp-card--figure .v3-summary-card-head {
   align-items: flex-start;
-  gap: 0;
+  /* A real gap: the label sits beside the icon tile, never on it. */
+  gap: 12px;
 }
 .sp-board .sp-card--figure .v3-summary-card .v3-badge {
+  flex: 0 0 auto;
   width: 48px;
   height: 48px;
   border-radius: var(--v3-radius);
 }
+/* The label is a flow child of the head, not an absolutely placed line: at 320px
+   the old left:60px overlay sat on top of the tile and clipped the text. */
 .sp-board .sp-card--figure .v3-summary-card-title {
-  position: absolute;
-  left: 60px;
-  top: 15px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 3px;
   font-size: var(--v3-fs-card-title);
   line-height: var(--v3-lh-card-title);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 .sp-board .sp-card--figure .v3-summary-card-figure {
   font-family: var(--v3-font-display);
@@ -734,4 +741,29 @@
 .sp-board .sp-form-grid > * {
   min-width: 0;
   max-width: 100%;
+}
+
+/* Narrow phones: the figure card keeps its label readable beside the tile by
+   shrinking the tile a little and letting a long word wrap instead of spilling
+   past the card edge. */
+@media (max-width: 420px) {
+  .sp-board .sp-card--figure .v3-summary-card {
+    padding: 8px 12px 10px;
+  }
+  .sp-board .sp-card--figure .v3-summary-card .v3-badge {
+    width: 40px;
+    height: 40px;
+  }
+  .sp-board .sp-card--figure .v3-summary-card-head {
+    gap: 10px;
+  }
+  .sp-board .sp-card--figure .v3-summary-card-title {
+    font-size: 12px;
+    line-height: 16px;
+    overflow-wrap: anywhere;
+  }
+  .sp-board .sp-card--figure .v3-summary-card-figure {
+    font-size: 24px;
+    line-height: 30px;
+  }
 }

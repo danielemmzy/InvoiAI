@@ -1,0 +1,175 @@
+{
+  "base": "http://localhost:3155",
+  "label": "after2",
+  "at": "2026-12-30T06:08:38.087Z",
+  "checks": [
+    {
+      "width": 1440,
+      "screen": "po-hub-kpi",
+      "cards": [
+        {
+          "label": "Open commitments",
+          "overlap": false,
+          "gapPx": 12,
+          "titleClipped": false,
+          "figure": "$2,990.00",
+          "figureClipped": false,
+          "cardRight": 835,
+          "titleRight": 819
+        },
+        {
+          "label": "Partially received",
+          "overlap": false,
+          "gapPx": 12,
+          "titleClipped": false,
+          "figure": "—",
+          "figureClipped": false,
+          "cardRight": 1404,
+          "titleRight": 1388
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "screen": "workspace-switcher",
+      "panel": {
+        "background": "rgb(255, 255, 255)",
+        "opacity": "1",
+        "zIndex": "61",
+        "top": 72,
+        "width": 320,
+        "topmostInsidePanel": true,
+        "topmostTag": "SPAN.sk-body-sm"
+      }
+    },
+    {
+      "width": 1440,
+      "screen": "workspace-switcher-escape",
+      "closedByEscape": true
+    },
+    {
+      "width": 390,
+      "screen": "po-hub-kpi",
+      "cards": [
+        {
+          "label": "Open commitments",
+          "overlap": false,
+          "gapPx": 10,
+          "titleClipped": false,
+          "figure": "$2,990.00",
+          "figureClipped": false,
+          "cardRight": 189,
+          "titleRight": 150
+        },
+        {
+          "label": "Partially received",
+          "overlap": false,
+          "gapPx": 10,
+          "titleClipped": false,
+          "figure": "—",
+          "figureClipped": false,
+          "cardRight": 374,
+          "titleRight": 335
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "screen": "mobile-nav-route",
+      "navRoute": "/dashboard/document/cbd802fb-e4b6-4358-8e74-65e16d4db907/ap-processing"
+    },
+    {
+      "width": 390,
+      "screen": "mobile-nav-ap",
+      "nav": [
+        {
+          "label": "Home",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "AP",
+          "current": "page",
+          "cls": "v3m-navitem v3m-navitem--active"
+        },
+        {
+          "label": "Procure",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "Recon",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "More",
+          "current": null,
+          "cls": "v3m-navitem"
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "screen": "po-hub-kpi",
+      "cards": [
+        {
+          "label": "Open commitments",
+          "overlap": false,
+          "gapPx": 10,
+          "titleClipped": false,
+          "figure": "$2,990.00",
+          "figureClipped": false,
+          "cardRight": 154,
+          "titleRight": 115
+        },
+        {
+          "label": "Partially received",
+          "overlap": false,
+          "gapPx": 10,
+          "titleClipped": false,
+          "figure": "—",
+          "figureClipped": false,
+          "cardRight": 304,
+          "titleRight": 265
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "screen": "mobile-nav-route",
+      "navRoute": "/dashboard/document/cbd802fb-e4b6-4358-8e74-65e16d4db907/ap-processing"
+    },
+    {
+      "width": 320,
+      "screen": "mobile-nav-ap",
+      "nav": [
+        {
+          "label": "Home",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "AP",
+          "current": "page",
+          "cls": "v3m-navitem v3m-navitem--active"
+        },
+        {
+          "label": "Procure",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "Recon",
+          "current": null,
+          "cls": "v3m-navitem"
+        },
+        {
+          "label": "More",
+          "current": null,
+          "cls": "v3m-navitem"
+        }
+      ]
+    }
+  ]
+}

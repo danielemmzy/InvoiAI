@@ -368,16 +368,21 @@ export default function WorkQueueStitch({
   //                      list), so the money half is stated as unavailable.
   //   Awaiting approval — the pending-approval list this screen already loads,
   //                      summed in the workspace currency.
-  const reviewRequiredValue = summary
-    ? `${compact(summary.open_invoices)} / ${money(summary.open_amount, summary.currency)}`
-    : null;
+  // The headline figure is the count. A confirmed money total, when the contract
+  // actually returns one, is a smaller labelled note — never a slash pair, never
+  // a dash standing in for an amount, and never a zero the data did not state.
+  const confirmedNote = (amount: number, currency: string) =>
+    Number.isFinite(amount) ? `Confirmed ${money(amount, currency)}` : undefined;
+  const reviewRequiredValue = summary ? compact(summary.open_invoices) : null;
+  const reviewRequiredNote = summary ? confirmedNote(summary.open_amount, summary.currency) : undefined;
   const exceptionCountForCard = exceptionQuery.data
     ? (exceptionQuery.data.page.total ?? exceptionQuery.data.items.length)
     : null;
-  const exceptionsValue = exceptionCountForCard === null ? null : `${compact(exceptionCountForCard)} / —`;
-  const awaitingApprovalValue = approvalsQuery.data
-    ? `${compact(approvals.length)} / ${money(approvalsValue, approvalCurrency)}`
-    : null;
+  const exceptionsValue = exceptionCountForCard === null ? null : compact(exceptionCountForCard);
+  const awaitingApprovalValue = approvalsQuery.data ? compact(approvals.length) : null;
+  const awaitingApprovalNote = approvalsQuery.data
+    ? confirmedNote(approvalsValue, approvalCurrency)
+    : undefined;
 
   const activeFilters = [
     search.trim() ? { key: "search", label: `Search: ${search.trim()}`, clear: () => setSearch("") } : null,
@@ -569,6 +574,7 @@ export default function WorkQueueStitch({
           label="Review required"
           value={reviewRequiredValue ?? undefined}
           unavailable={reviewRequiredValue === null}
+          note={reviewRequiredNote}
           tone="info"
           icon="description"
           href="/dashboard/work-queue"
@@ -585,6 +591,7 @@ export default function WorkQueueStitch({
           label="Awaiting approval"
           value={awaitingApprovalValue ?? undefined}
           unavailable={awaitingApprovalValue === null}
+          note={awaitingApprovalNote}
           tone="warning"
           icon="schedule"
           href="/dashboard/approvals"

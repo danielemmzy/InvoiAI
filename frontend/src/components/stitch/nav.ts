@@ -212,6 +212,17 @@ const LEGACY_ROUTE_OWNERS: Record<string, string> = {
   "/dashboard/approvals": "/dashboard/work-queue",
 };
 
+/**
+ * Route families whose pages live under one destination that is not their URL
+ * parent. Every AP document screen (`/dashboard/document/<id>`, `/ap-processing`,
+ * `/manual`, `/classify`, `/approval-history`) belongs to the AP destination, so
+ * the mobile band highlights AP there instead of falling back to Overview —
+ * which previously made Home look current on a document screen.
+ */
+const ROUTE_FAMILY_OWNERS: Record<string, string> = {
+  "/dashboard/document": "/dashboard/work-queue",
+};
+
 export function activeHref(groups: NavGroup[], pathname: string, search?: string): string | null {
   const path = (pathname || "").split("?")[0].replace(/\/+$/, "") || "/";
   let best: string | null = null;
@@ -227,6 +238,13 @@ export function activeHref(groups: NavGroup[], pathname: string, search?: string
   if (best && best !== "/dashboard") return best;
   const owner = LEGACY_ROUTE_OWNERS[path];
   if (owner && groups.some((g) => g.items.some((i) => i.href === owner))) return owner;
+  const family = Object.keys(ROUTE_FAMILY_OWNERS).find(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+  );
+  if (family) {
+    const target = ROUTE_FAMILY_OWNERS[family];
+    if (groups.some((g) => g.items.some((i) => i.href === target))) return target;
+  }
   return best;
 }
 

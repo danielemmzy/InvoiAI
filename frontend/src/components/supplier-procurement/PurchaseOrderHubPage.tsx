@@ -325,7 +325,17 @@ export function PurchaseOrderHubPage() {
           tone="amber"
           figure
           title="Partially received"
-          value={ordersQuery.isError ? UNKNOWN_FIGURE : receivedChecking ? "…" : `${partialReceived} orders`}
+          // A count is only stated when every receipt row was actually checked.
+          // With rows that could not be read, "0 orders" would present an unknown
+          // as a confirmed zero, so the card shows the unavailable marker and the
+          // note below names how many rows are outstanding.
+          value={
+            ordersQuery.isError
+              ? UNKNOWN_FIGURE
+              : receivedChecking || receiptEvidenceUnavailable > 0
+                ? UNKNOWN_FIGURE
+                : `${partialReceived} orders`
+          }
         />
       </BoardCardGrid>
 
@@ -340,7 +350,7 @@ export function PurchaseOrderHubPage() {
         <p className="sp-board-note" role="status">
           {ordersQuery.isError
             ? "Purchase order totals unavailable"
-            : <>{figure(totalCount, Boolean(ordersQuery.data))} purchase orders{aggregateScope}{currencyScope}{completenessScope}</>}
+            : <>{figure(totalCount, Boolean(ordersQuery.data))} purchase orders{aggregateScope ? ` ${aggregateScope}` : ""}{currencyScope}{completenessScope}</>}
           {ordersQuery.isError
             ? null
             : receivedChecking

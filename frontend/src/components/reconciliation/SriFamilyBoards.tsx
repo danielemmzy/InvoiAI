@@ -38,7 +38,7 @@ import {
   type ReconciliationWorkflow,
 } from "@/api/reconciliationRead";
 import { SRI_DEPENDENCY_REGISTER, boardsWaitingOn } from "@/lib/sriDependency";
-import { SriDependencyNotice, SriDependencyRegister, SriNote } from "./SriBoards";
+import { SriDependencyNotice, SriNote } from "./SriBoards";
 import "./sri-boards.css";
 
 /**
@@ -380,17 +380,8 @@ export function SriOverviewBoard() {
             purchase-order commitment, and a currency is never converted to produce a combined figure.
           </SriNote>
 
-          <section className="sri-panel">
-            <h2>Contract register</h2>
-            <p className="sri-panel-note">
-              What each reconciliation board needs, who owns it, and whether it is mounted.
-            </p>
-            <SriDependencyRegister entries={SRI_DEPENDENCY_REGISTER} />
-            <p className="sri-panel-note">
-              {SRI_DEPENDENCY_REGISTER.length - waiting.length} of {SRI_DEPENDENCY_REGISTER.length} boards read the mounted
-              contract; {waiting.length} wait on a contract that is frozen but not mounted.
-            </p>
-          </section>
+          {/* The engineering dependency register stays in the code and in the
+              private evidence set; it is not a customer surface. */}
         </>
       )}
     </BoardPage>
@@ -1114,7 +1105,7 @@ export function SriStatementsBoard() {
           title="Supplier statements are not available"
           body={
             statements.data?.reason ??
-            "No authoritative supplier statement line source is mounted, so no statement list and no discrepancy is shown. This is not 'no discrepancies'."
+            "Supplier statement lines are not available yet, so no statement list and no discrepancy is shown. This is not 'no discrepancies'."
           }
         />
       ) : rows.length === 0 ? (
