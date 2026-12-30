@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  decisionFailureKind,
+  secondaryDecisionState,
   apSetupSteps,
   approvalDecisionState,
   decisionErrorGuidance,
@@ -30,7 +32,7 @@ const ready = (over: Partial<ApprovalReadiness> = {}): ApprovalReadiness => ({
 });
 
 test("a ready workspace shows no setup steps", () => {
-  assert.deepEqual(apSetupSteps(ready(), { isPaymentWorkspace: true }), []);
+  assert.deepEqual(apSetupSteps(ready(), { paymentsEnabled: true }), []);
 });
 
 test("rules_configured null is not read as false", () => {
@@ -47,7 +49,7 @@ test("payment setup appears only in a payments workspace", () => {
   });
   assert.deepEqual(apSetupSteps(missingPayment), []);
   assert.equal(
-    apSetupSteps(missingPayment, { isPaymentWorkspace: true }).some((s) => s.key === "payment_authority"),
+    apSetupSteps(missingPayment, { paymentsEnabled: true }).some((s) => s.key === "payment_authority"),
     true,
   );
 });
@@ -141,4 +143,40 @@ test("a generic 403 is never reported as missing approval rules", () => {
 test("the configure CTA on a configuration error follows setup permission", () => {
   assert.equal(decisionErrorGuidance("AP_APPROVAL_CONFIGURATION_MISSING", { canManage: true }).href, "/dashboard/settings/ap-rules");
   assert.equal(decisionErrorGuidance("AP_APPROVAL_CONFIGURATION_MISSING", { canManage: false }).href, null);
+});
+
+test("reject and return stay available without monetary approval authority", () => {
+  const noLimit = ready({
+    can_approve: true,
+    invoice: { configuration_status: "configured", workspace_authority_count: 1, caller_status: "no_authority", caller_authorities: [] },
+  });
+  assert.equal(approvalDecisionState(noLimit).allowed, false);
+  assert.equal(secondaryDecisionState(noLimit).allowed, true);
+});
+
+test("reject and return still require a fresh step-up and the permission", () => {
+  assert.equal(secondaryDecisionState(ready({ mfa_step_up_required: true })).allowed, false);
+  assert.equal(secondaryDecisionState(ready({ can_approve: false })).allowed, false);
+  assert.equal(secondaryDecisionState(ready()).allowed, true);
+});
+
+test("payment setup needs the authoritative payments capability", () => {
+  const missingPayment = ready({
+    payment: { configuration_status: "missing", workspace_authority_count: 0, caller_status: "missing_configuration", caller_authorities: [] },
+  });
+  assert.deepEqual(apSetupSteps(missingPayment), []);
+  assert.deepEqual(apSetupSteps(missingPayment, { paymentsEnabled: false }), []);
+  assert.equal(apSetupSteps(missingPayment, { paymentsEnabled: true }).some((s) => s.key === "payment_authority"), true);
+});
+
+test("a transport failure is never reported as a permission error", () => {
+  assert.equal(decisionFailureKind(new Error("socket hang up")), "network");
+  assert.equal(
+    decisionFailureKind({ response: { status: 403, data: {} } }),
+    "permission",
+  );
+  assert.equal(
+    decisionFailureKind({ response: { status: 409, data: { detail: { code: "AP_APPROVAL_ALREADY_DECIDED" } } } }),
+    "typed",
+  );
 });

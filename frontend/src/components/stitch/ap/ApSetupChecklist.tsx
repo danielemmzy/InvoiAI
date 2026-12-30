@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { apApi } from "@/api/ap";
 import { useApprovalReadiness } from "@/hooks/useApprovalsInsightsPO";
+import { useAppStore } from "@/store/useAppStore";
 import { apSetupSteps } from "@/lib/approvalReadiness";
 
 /**
@@ -14,9 +17,39 @@ import { apSetupSteps } from "@/lib/approvalReadiness";
  * caller who cannot is told who has to act instead of being handed a dead
  * control.
  */
-export function ApSetupChecklist({ isPaymentWorkspace = true }: { isPaymentWorkspace?: boolean }) {
+export function ApSetupChecklist() {
   const readiness = useApprovalReadiness();
-  const steps = apSetupSteps(readiness.data ?? null, { isPaymentWorkspace });
+  // Payment setup is offered only where the workspace has an authoritative
+  // payments capability — the caller's own `payments:authorize` grant — never
+  // from an assumption that every workspace takes payments.
+  const ws = useAppStore((s) => s.activeWorkspace?.id);
+  const access = useQuery({
+    queryKey: ["ap-action-access", ws],
+    queryFn: apApi.actionAccess,
+    enabled: !!ws,
+    staleTime: 30_000,
+    retry: false,
+  });
+  const paymentsEnabled = Array.isArray(access.data?.permissions)
+    && access.data.permissions.includes("payments:authorize");
+  const steps = apSetupSteps(readiness.data ?? null, { paymentsEnabled });
+  if (readiness.isLoading) {
+    return (
+      <section className="v3-section-card" aria-label="Accounts Payable setup">
+        <h2 className="v3-chart-title">Checking Accounts Payable setup…</h2>
+      </section>
+    );
+  }
+  if (readiness.isError) {
+    return (
+      <section className="v3-section-card" aria-label="Accounts Payable setup">
+        <h2 className="v3-chart-title">Accounts Payable setup could not be checked</h2>
+        <p className="sk-attention-sub">
+          Ask a workspace owner or admin to confirm your access to approval settings.
+        </p>
+      </section>
+    );
+  }
   if (steps.length === 0) return null;
 
   return (

@@ -59,7 +59,7 @@ const RULES_HREF = "/dashboard/settings/ap-rules";
  */
 export function apSetupSteps(
   readiness: ApprovalReadiness | null | undefined,
-  options: { isPaymentWorkspace?: boolean } = {},
+  options: { paymentsEnabled?: boolean } = {},
 ): SetupStep[] {
   if (!readiness) return [];
   const steps: SetupStep[] = [];
@@ -90,7 +90,10 @@ export function apSetupSteps(
     });
   }
 
-  if (options.isPaymentWorkspace && readiness.payment.configuration_status === "missing") {
+  // Payment setup is shown only when the workspace has an authoritative
+  // payments capability (the caller's own `payments:authorize` grant), never
+  // from an assumption about the workspace.
+  if (options.paymentsEnabled === true && readiness.payment.configuration_status === "missing") {
     steps.push({
       key: "payment_authority",
       title: "Add payment approval authority",
@@ -190,6 +193,37 @@ export function approvalDecisionState(
   return { allowed: true, block: "none", reason: null, href: null, actionLabel: null };
 }
 
+/**
+ * Reject and return-for-correction are not monetary approvals: they must stay
+ * available to a caller who has approval permission and a fresh step-up even
+ * when no approval limit covers them. The decision route still enforces the
+ * backend permission, the exact step and the MFA policy.
+ */
+export function secondaryDecisionState(
+  readiness: ApprovalReadiness | null | undefined,
+): { allowed: boolean; reason: string | null } {
+  if (!readiness) return { allowed: false, reason: null };
+  if (readiness.mfa_step_up_required) {
+    return {
+      allowed: false,
+      reason: "Verify your authenticator again to return or reject an invoice. Your place in the queue is kept.",
+    };
+  }
+  if (!readiness.can_approve) {
+    return { allowed: false, reason: "You do not have permission to act on approvals in this workspace." };
+  }
+  return { allowed: true, reason: null };
+}
+
+/** Guidance for a request that never reached the service. */
+export const NETWORK_FAILURE_GUIDANCE: ErrorGuidance = {
+  title: "Could not reach the approval service",
+  body: "Your note and this step were kept. Check your connection, then confirm again once the current state is known.",
+  reload: true,
+  href: null,
+  actionLabel: "Reload queue",
+};
+
 export interface ErrorGuidance {
   title: string;
   body: string;
@@ -288,6 +322,20 @@ export function decisionErrorCode(error: unknown): string | null {
     if (typeof code === "string") return code;
   }
   return null;
+}
+
+/**
+ * Classify a failed decision so a transport failure is never reported as a
+ * permission problem (and the other way round).
+ */
+export type DecisionFailureKind = "network" | "permission" | "typed";
+
+export function decisionFailureKind(error: unknown): DecisionFailureKind {
+  const response = (error as { response?: { status?: number } } | undefined)?.response;
+  if (!response) return "network";
+  const code = decisionErrorCode(error);
+  if (!code && (response.status === 403 || response.status === 401)) return "permission";
+  return "typed";
 }
 
 /** `£500.00 · USD` style label for the caller's own authority rows. */

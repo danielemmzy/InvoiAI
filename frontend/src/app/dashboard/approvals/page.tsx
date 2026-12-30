@@ -7,7 +7,7 @@
 // Approve). The mounted approval queue reads, claim action and decision
 // mutation stay wired to this screen.
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -24,7 +24,11 @@ import {
   authorityLabel,
   decisionErrorCode,
   decisionErrorGuidance,
+  decisionFailureKind,
+  NETWORK_FAILURE_GUIDANCE,
+  secondaryDecisionState,
 } from "@/lib/approvalReadiness";
+import { useAppStore } from "@/store/useAppStore";
 import { money as formatMoney } from "@/lib/money";
 import { recordArray } from "@/lib/response-validation";
 import {
@@ -49,9 +53,14 @@ function money(n: number | null | undefined, currency?: string | null) {
 type PendingDecision = "approved" | "rejected" | "return";
 
 export default function ApprovalsPage() {
+  const workspaceId = useAppStore((s) => s.activeWorkspace?.id) ?? "";
+  const userId = useAppStore((s) => s.user?.user_id) ?? "";
+  // Keyed on the exact workspace and user: a workspace or session change remounts
+  // the board, so no draft, selection or pending confirmation survives into
+  // another tenant.
   return (
     <Suspense fallback={<div className="sk-canvas sk-canvas--wq"><div className="sk-card"><div className="sk-skeleton" style={{ height: 240 }} /></div></div>}>
-      <ApprovalDecisionBoard />
+      <ApprovalDecisionBoard key={`${workspaceId}:${userId}`} />
     </Suspense>
   );
 }
@@ -63,10 +72,34 @@ function ApprovalDecisionBoard() {
   const overdue = useOverdueApprovals();
   const decide = useDecideApproval();
   const claim = useClaimApprovalStep();
+  const workspaceId = useAppStore((s) => s.activeWorkspace?.id) ?? "";
+  const userId = useAppStore((s) => s.user?.user_id) ?? "";
+  const attemptKey = `invoiai:approval-attempt:${workspaceId}:${userId}`;
   const [decisionFailure, setDecisionFailure] = useState<string | null>(null);
-  const [selectedStep, setSelectedStep] = useState("");
-  const [note, setNote] = useState("");
+  const [selectedStep, setSelectedStep] = useState(() => {
+    try {
+      const raw = typeof window === "undefined" ? null : sessionStorage.getItem(attemptKey);
+      return raw ? (JSON.parse(raw) as { stepId?: string }).stepId ?? "" : "";
+    } catch { return ""; }
+  });
+  const [note, setNote] = useState(() => {
+    try {
+      const raw = typeof window === "undefined" ? null : sessionStorage.getItem(attemptKey);
+      return raw ? (JSON.parse(raw) as { note?: string }).note ?? "" : "";
+    } catch { return ""; }
+  });
   const [pendingDecision, setPendingDecision] = useState<PendingDecision | null>(null);
+  const [readbackPending, setReadbackPending] = useState(false);
+
+  // The draft comment and the chosen step are kept per workspace/user/invoice.
+  useEffect(() => {
+    if (!workspaceId || !userId) return;
+    const stepId = selectedStep || searchParams.get("approvalStep") || "";
+    if (!stepId) return;
+    try {
+      sessionStorage.setItem(attemptKey, JSON.stringify({ stepId, note }));
+    } catch { /* ignore */ }
+  }, [attemptKey, workspaceId, userId, selectedStep, note, searchParams]);
 
   const pendingRows = recordArray<ApprovalQueueItem>(pending.data);
   const overdueRows = recordArray<ApprovalQueueItem>(overdue.data);
@@ -78,9 +111,17 @@ function ApprovalDecisionBoard() {
   }, [pendingRows, overdueRows]);
 
   const requestedStep = selectedStep || searchParams.get("approvalStep") || "";
-  const selected = items.find((item) => item.step_id === requestedStep) ?? items[0] ?? null;
+  // An explicitly requested or selected step is binding. If it is no longer in
+  // the queue the screen says so instead of quietly showing — and deciding — a
+  // different invoice.
   const loading = pending.isLoading || overdue.isLoading;
   const failed = pending.isError || overdue.isError;
+  const requestedMissing = Boolean(requestedStep) && !loading && !items.some((item) => item.step_id === requestedStep);
+  // With no explicit request the queue opens on its first row; once a step has
+  // been requested or chosen, that step is binding and never silently swapped.
+  const selected = requestedStep
+    ? items.find((item) => item.step_id === requestedStep) ?? null
+    : items[0] ?? null;
 
   const safeReturn = searchParams.get("returnTo");
   const returnTarget = safeReturn?.startsWith("/dashboard/") ? safeReturn : "/dashboard/work-queue";
@@ -95,10 +136,13 @@ function ApprovalDecisionBoard() {
   const readinessData = readiness.data ?? null;
   const decisionState = approvalDecisionState(readinessData);
   const authority = authorityLabel(readinessData?.invoice.caller_authorities);
-  const failure = decisionFailure ? decisionErrorGuidance(decisionFailure, {
-    canManage: readinessData?.can_manage_approval_setup === true,
-  }) : null;
-  const canDecide = Boolean(selected) && decisionState.allowed && !deciding;
+  const failure = !decisionFailure ? null : decisionFailure === "__network__"
+    ? NETWORK_FAILURE_GUIDANCE
+    : decisionErrorGuidance(decisionFailure, { canManage: readinessData?.can_manage_approval_setup === true });
+  const secondary = secondaryDecisionState(readinessData);
+  const locked = readbackPending || Boolean(decisionFailure);
+  const canDecide = Boolean(selected) && decisionState.allowed && !deciding && !locked;
+  const canRejectReturn = Boolean(selected) && secondary.allowed && !deciding && !locked;
 
   const canConfirm = Boolean(selected) && decisionState.allowed && !deciding && (
     pendingDecision === "approved"
@@ -124,18 +168,27 @@ function ApprovalDecisionBoard() {
       setNote("");
       setDecisionFailure(null);
     } catch (error) {
-      // The note stays so the same action can be retried, and the typed code
-      // decides the message. A conflict or an unavailable store means the
-      // screen must re-read authoritative state before another action.
+      // The note stays so the same action can be retried. The typed code (or a
+      // transport failure, which is never reported as a permission problem)
+      // decides the message. Actions stay locked until the authoritative read
+      // has actually come back for this exact step.
       const code = decisionErrorCode(error);
-      setDecisionFailure(code ?? "UNKNOWN");
-      const guidance = decisionErrorGuidance(code, { canManage: readinessData?.can_manage_approval_setup === true });
-      if (guidance.reload) {
-        void pending.refetch();
-        void overdue.refetch();
-        void readiness.refetch();
-      }
+      const kind = decisionFailureKind(error);
+      const guidance = kind === "network"
+        ? NETWORK_FAILURE_GUIDANCE
+        : decisionErrorGuidance(code, { canManage: readinessData?.can_manage_approval_setup === true });
+      setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
       setPendingDecision(null);
+      if (guidance.reload) {
+        setReadbackPending(true);
+        try {
+          await Promise.all([pending.refetch(), overdue.refetch(), readiness.refetch()]);
+          // Only a successful read that still resolves this step unlocks it.
+          setReadbackPending(false);
+        } catch {
+          setReadbackPending(false);
+        }
+      }
     }
   }
 
@@ -150,13 +203,13 @@ function ApprovalDecisionBoard() {
       <BoardLinkAction href={returnTarget}>Back</BoardLinkAction>
       <BoardDangerAction
         onClick={() => setPendingDecision("rejected")}
-        disabled={!canDecide}
+        disabled={!canRejectReturn}
       >
         Reject
       </BoardDangerAction>
       <BoardSecondaryAction
         onClick={() => setPendingDecision("return")}
-        disabled={!canDecide}
+        disabled={!canRejectReturn}
       >
         Return for correction
       </BoardSecondaryAction>
@@ -203,6 +256,21 @@ function ApprovalDecisionBoard() {
         {/* Why the decision controls are closed, in the customer's words, with the
             one place they can go: the rules area for a setup holder, the
             authenticator for an expired step-up, an owner/admin otherwise. */}
+        {requestedMissing ? (
+          <p className="ap-wiz-notice ap-wiz-notice--error" role="status">
+            That approval step is no longer in your queue — it was already decided or has moved on.{" "}
+            <button
+              type="button"
+              className="ap-wiz-back"
+              onClick={() => { void pending.refetch(); void overdue.refetch(); }}
+            >
+              Reload queue
+            </button>
+          </p>
+        ) : null}
+        {readbackPending ? (
+          <p className="ap-wiz-notice" role="status">Checking the current state of this step…</p>
+        ) : null}
         {selected && !decisionState.allowed && decisionState.reason ? (
           <p className="ap-wiz-notice" role="status">
             {decisionState.reason}{" "}
