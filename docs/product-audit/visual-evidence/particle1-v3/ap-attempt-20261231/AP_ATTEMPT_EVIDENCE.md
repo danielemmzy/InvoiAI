@@ -112,3 +112,115 @@ at 3155.
   read-only "Invoice / workflow version" input clips its placeholder at 320px
   (`overflow: 0` on the page overall). It is recorded here, not restyled.
 - Backend acceptance of the readiness contract stays with Kevin.
+
+---
+
+## Pass 2 — READY-03 closure and READY-04 (31 Dec 2026, continued)
+
+Continues the immutable-attempt pass. All work is on `rehearsal/v3-3-final`;
+nothing was reset, recloned or merged to main.
+
+### READY-03 — what was closed or hardened
+
+| Requirement | Where | Proof |
+| --- | --- | --- |
+| Dispatch/uncertainty record written **before** the POST | `approvalAttempt.recordDispatch` + the commit path | unit `approvalAttempt.test.ts`; browser `a lost response does not unlock the controls` |
+| Synchronous duplicate fence | `claimDispatch` (module-level set, checked and written synchronously) | unit; browser `a rapid double click dispatches exactly one decision` |
+| Lock restored across reload, navigation, A→B→A, MFA | `dispatchRead` + the reconcile effect keyed on the step | browser `a lost response stays locked across a reload…`, `an unresolved attempt keeps its lock across another step and back`, `setup → exact draft → MFA refusal` |
+| **Fail closed on a storage error** | `recordStore.readable()` + `dispatchStoreReadable` + `dispatchUnreadable` in the board | unit `an unreadable store is not the same as an empty one`; browser `a browser that cannot read its decision records stays closed` |
+| Authoritative exact workflow/step/version + final outcome before retry | `classifyStepReadback` (document, workflow, step, decision, active workflow, current stage) | unit `approvalReadback.test.ts`; browser stale-version / already-decided / malformed-history cases |
+| Per-step drafts, never another invoice's note | `readDraft` keyed by step + the exact `selectedStepId` guard | unit `a note belongs to one exact step…`; browser `an explicit URL step never inherits another step's draft` |
+| Reject/Return separate from a monetary approval limit | `secondaryDecisionState` | unit `approvalReadiness.test.ts`; browser `setup → …` |
+
+A storage that could not be read used to look exactly like a storage that had
+nothing in it, so the lock could silently fail open. The record store now
+answers `readable()`, and the board holds the decision controls closed when the
+dispatch store cannot be read.
+
+### Shared state persistence (drafts, selections, return locations)
+
+`src/lib/safeState.ts` is the one policy for browser-persisted screen state:
+
+- a persisted record is bound to the workspace and user that wrote it (the
+  callers already key on `workspaceId:userId`);
+- a step selection or note untouched past the 30-minute idle window is **not**
+  restored (`safeStateFresh`), so an abandoned screen does not reopen its state
+  by itself;
+- nothing that looks like a credential (password, OTP, token, secret, permission)
+  is ever written (`containsForbiddenKey`);
+- an **unresolved financial attempt is not covered by the idle window**: the
+  dispatch records never expire and never unlock on their own — only an
+  authoritative readback of the exact step settles them (unit
+  `an unresolved dispatch record is never aged out and never unlocks by itself`);
+- logout already drops this user's drafts (`clearDraftsForUser`, unchanged) and
+  keeps the unresolved dispatch records, which is correct — they are the record
+  of a write that may already have happened.
+
+### READY-04 — what was closed
+
+1. **Readiness is validated on Home as well as approvals.** `ApSetupChecklist`
+   (dashboard Home) runs the same `readApprovalReadiness` body contract as the
+   decision screen: a body that is not the contract is reported as *could not be
+   checked*, never "no rules configured".
+2. **Unknown statuses are refused.** `CALLER_STATUSES` / `CONFIGURATION_STATUSES`
+   are exact sets; an unknown `caller_status` or `configuration_status` makes the
+   whole readiness read *not known*, and `approval_ready` must be a real boolean
+   (no silent `false`).
+3. **Real authorised settings destinations.** A limit gap sends the operator to
+   `/dashboard/settings/organization-access` (`Set up approval limits`), which is
+   where a limit can actually be set; a rules gap or the decision error CTA points
+   at `/dashboard/settings/ap-rules`. Both routes exist and are authorised.
+4. **Unsupported selections in `SettingsGovernanceBoard` are fixed against the
+   published contract:**
+   - `approver_role` was `finance_lead`, which is not an `OrgRole` the routing
+     engine can resolve (`OrgRole(approver_role)` would raise). It is now
+     `finance_manager`, and the option label matches.
+   - a threshold currency other than the workspace currency cannot be stored on
+     this contract (there is no currency column). Only the workspace currency is
+     offered, and the select shows the workspace's own currency once it loads.
+   - a named approver must be a real workspace member and a group must be a real
+     approval group; an unsupported selection is refused with the reason, never
+     saved as `null`.
+5. **320px invoice identity.** The two field rows now stack to one column below
+   560px (`ap-wiz-grid-2`), so `SYN-INV-B-7301 • server version` is fully readable
+   at 320px (measured, not clipped). Notices use the compact phone padding
+   (8/10px) below 560px.
+
+### Focused regression (this pass only — no broad re-run)
+
+| Gate | Result |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npm run lint` (changed files) | 0 errors |
+| Focused unit (readiness, attempt, readback, binding, apSelection, response-validation, recordStore, safeState) | **83/83** |
+| Focused browser: `approval-attempt` (15), `approvals-authority` (4), `approval-identity` (5) | **24/24** |
+| `npm run build` | exit 0 |
+| Captures | 12 frames, 0 horizontal overflow, 0 page errors |
+
+The focused browser lane ran against the production build on
+`http://127.0.0.1:3155`.
+
+### Contained synthetic journey (actual runtime, `:8897`)
+
+`tests/contained/approval-decision.contained.mjs` on the contained runtime:
+
+- tenant B signs in with a real TOTP code and lands on `/dashboard`;
+- `/dashboard/settings/organization-access` shows the approval authority surface;
+- a real approval rule is created through `/dashboard/settings/ap-rules` and is
+  stored with `approver_role: finance_manager`;
+- readiness answers `rules_configured: true`, `invoice.caller_status: ready`,
+  `approval_ready: true`.
+
+The **decision stage is blocked on one backend fixture**: `GET /api/v2/approvals`
+for tenant B is empty, so there is no synthetic pending step that is not the
+owner's `SYN-INV-A-1002` (never touched). Tenant A's synthetic factor was deleted
+(`mfa_enrolled: false`) and its MFA verify answers `401 AUTHENTICATION_FAILED`.
+The exact ask is in
+`/home/developer/invoiai-v3-handoff/contracts/ap-ready-closure-20261231/FREEBUFF_BACKEND_DEPENDENCY.md`.
+
+### Not done
+
+- The owner's `SYN-INV-A-1002` pending invoice was not read, decided or replayed.
+- No production, no shared `:8812`, no live provider, no spending.
+- The read-only "Amount" input still clips its long placeholder text at 320px
+  (page overflow is 0). It is not the invoice identity and was not restyled.

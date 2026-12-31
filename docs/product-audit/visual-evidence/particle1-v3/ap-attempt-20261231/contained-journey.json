@@ -1,0 +1,60 @@
+{
+  "base": "http://localhost:3141",
+  "tenant": "B",
+  "started_at": "2026-12-31T08:17:26.596Z",
+  "steps": [
+    {
+      "name": "tenant-login",
+      "detail": {
+        "landed": "http://localhost:3141/dashboard",
+        "mfa": "real TOTP"
+      },
+      "at": "2026-12-31T08:17:35.697Z"
+    },
+    {
+      "name": "authority-destination",
+      "detail": {
+        "url": "http://localhost:3141/dashboard/settings/organization-access",
+        "shows_approval_authority": true
+      },
+      "at": "2026-12-31T08:17:38.473Z"
+    },
+    {
+      "name": "rule-created",
+      "detail": {
+        "status": 200,
+        "name": "Contained journey rule 2026-12-31T08:17:40",
+        "saved": true,
+        "approver_type": "role",
+        "approver_role": "finance_manager"
+      },
+      "at": "2026-12-31T08:17:44.150Z"
+    },
+    {
+      "name": "readiness",
+      "detail": {
+        "rules_configured": true,
+        "can_approve": true,
+        "invoice_status": "ready",
+        "approval_ready": true,
+        "mfa_step_up_required": false
+      },
+      "at": "2026-12-31T08:17:46.072Z"
+    },
+    {
+      "name": "synthetic-pending",
+      "detail": {
+        "queue_status": 200,
+        "queue_size": 0,
+        "found": false,
+        "document": null,
+        "step_id": null
+      },
+      "at": "2026-12-31T08:17:46.502Z"
+    }
+  ],
+  "decided": [],
+  "blocked": "no synthetic pending approval step on the contained runtime — backend fixture required (never the owner's SYN-INV-A-1002)",
+  "finished_at": "2026-12-31T08:17:46.515Z",
+  "outcome": "COMPLETED_WITH_DECISION_STAGE_BLOCKED"
+}
