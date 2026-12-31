@@ -1,0 +1,150 @@
+{
+  "base": "http://127.0.0.1:3155",
+  "captured_at": "2026-12-31T05:58:10.629Z",
+  "receipts": [
+    {
+      "slug": "setup",
+      "viewport": "1440x900",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-setup-1440.png",
+      "sha256": "5e4988e7840a8b0a5e27a55565baa8db418a453f1bf7e9364375bb233b4ffdeb",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 900,
+      "page_errors": []
+    },
+    {
+      "slug": "confirm",
+      "viewport": "1440x900",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-confirm-1440.png",
+      "sha256": "f85422583cb5e689b931b3d0e5c05ea37cc4dbe674b23140aa87c5dab2eb0603",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 900,
+      "page_errors": []
+    },
+    {
+      "slug": "locked",
+      "viewport": "1440x900",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-locked-1440.png",
+      "sha256": "57cb2ffc6ebc4cd1d521114e5a5ba9dcaf9174a666f047c0321efd1c8c04b0ea",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 900,
+      "page_errors": []
+    },
+    {
+      "slug": "missing",
+      "viewport": "1440x900",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-missing-1440.png",
+      "sha256": "335049b921f0981ee48ee8351956cc9f94eb73e2b7392c581397cb4702d6c4dd",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 900,
+      "page_errors": []
+    },
+    {
+      "slug": "setup",
+      "viewport": "390x844",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-setup-390.png",
+      "sha256": "f54536988c0c2e5b2748d9081b289c8cd0749cad035c0a24b56409fb66e851a1",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 898,
+      "page_errors": []
+    },
+    {
+      "slug": "confirm",
+      "viewport": "390x844",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-confirm-390.png",
+      "sha256": "46c7e0cb230f8c4ed92ac9759090f61bee227c41838a1ca8c8549ebe037f9214",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 1008,
+      "page_errors": []
+    },
+    {
+      "slug": "locked",
+      "viewport": "390x844",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-locked-390.png",
+      "sha256": "41d4bffdd9763771ebdddb2f573e8bcd4b82346748fe76b348df799c05fd4c85",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 1046,
+      "page_errors": []
+    },
+    {
+      "slug": "missing",
+      "viewport": "390x844",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-missing-390.png",
+      "sha256": "3a9ca0f8cf9873408b4ece795d1d4b7deee67c423a460f41221119a66c95c1a9",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 888,
+      "page_errors": []
+    },
+    {
+      "slug": "setup",
+      "viewport": "320x720",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-setup-320.png",
+      "sha256": "4e2de03620fc4a262cc03600ab7ebfb97df810e4a0427269f6450b26e28df2de",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 932,
+      "page_errors": []
+    },
+    {
+      "slug": "confirm",
+      "viewport": "320x720",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-confirm-320.png",
+      "sha256": "a0091dd64680dc1a0fc4e7c56a3b882f3118a6d4e27fb8bb6c7f003cd11c9181",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 1024,
+      "page_errors": []
+    },
+    {
+      "slug": "locked",
+      "viewport": "320x720",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-locked-320.png",
+      "sha256": "5366b860130db6fdabce1c9499a1b06250ee8dd3eb909c19aebb53ac06896da0",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 1062,
+      "page_errors": []
+    },
+    {
+      "slug": "missing",
+      "viewport": "320x720",
+      "route": "/dashboard/approvals?approvalStep=syn-step-7301",
+      "fixture": "SYN-INV-B-7301",
+      "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-missing-320.png",
+      "sha256": "4cec4b3b4952b3bc142c9efbeeb49a5a1eaf095e3ec56b6676e555b41186e7e6",
+      "heading": "Approval decision",
+      "horizontal_overflow_px": 0,
+      "document_height": 844,
+      "page_errors": []
+    }
+  ]
+}
