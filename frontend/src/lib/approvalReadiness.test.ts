@@ -75,7 +75,9 @@ test("a missing invoice authority is distinct from a caller without authority", 
   );
   assert.equal(notConfigured.allowed, false);
   assert.equal(notConfigured.block, "not_configured");
-  assert.equal(notConfigured.actionLabel, "Configure approval rules");
+  assert.equal(notConfigured.actionLabel, "Set up approval limits");
+  // A limit gap is fixed on the authority screen, not the rules screen.
+  assert.equal(notConfigured.href, "/dashboard/settings/organization-access");
 
   const noAuthority = approvalDecisionState(
     ready({
@@ -85,6 +87,7 @@ test("a missing invoice authority is distinct from a caller without authority", 
   );
   assert.equal(noAuthority.block, "no_authority");
   assert.match(noAuthority.reason ?? "", /set or raise your limit/i);
+  assert.equal(noAuthority.href, "/dashboard/settings/organization-access");
 });
 
 test("an expired MFA step-up blocks approval with its own reason and destination", () => {
@@ -97,8 +100,9 @@ test("an expired MFA step-up blocks approval with its own reason and destination
 });
 
 test("every setup link is a screen that can actually do the work", () => {
-  // Approval limits and tier authority live in the AP rules authority editor;
-  // the security settings page only reports whether a factor is enrolled.
+  // Rules live on the rules screen; approval limits and tier authority live on
+  // the Team, Access & Approval Groups screen. A link that only opens a rules
+  // page would not be able to set a limit.
   const steps = apSetupSteps(
     ready({
       rules_configured: false,
@@ -108,14 +112,20 @@ test("every setup link is a screen that can actually do the work", () => {
     { paymentsEnabled: true },
   );
   assert.equal(steps.length, 3);
-  for (const step of steps) assert.equal(step.href, "/dashboard/settings/ap-rules");
+  const byKey = Object.fromEntries(steps.map((step) => [step.key, step]));
+  assert.equal(byKey.rules.href, "/dashboard/settings/ap-rules");
+  assert.equal(byKey.invoice_authority.href, "/dashboard/settings/organization-access");
+  assert.equal(byKey.payment_authority.href, "/dashboard/settings/organization-access");
   for (const code of [
     "AP_APPROVAL_CONFIGURATION_MISSING",
     "AP_APPROVAL_AUTHORITY_INSUFFICIENT",
     "MFA_STEP_UP_REQUIRED",
   ]) {
     const href = decisionErrorGuidance(code, { canManage: true }).href;
-    assert.ok(href === "/dashboard/settings/ap-rules" || href === "/mfa?step_up=1", href ?? "null");
+    assert.ok(
+      href === "/dashboard/settings/organization-access" || href === "/mfa?step_up=1",
+      href ?? "null",
+    );
   }
 });
 
@@ -167,7 +177,7 @@ test("a generic 403 is never reported as missing approval rules", () => {
 });
 
 test("the configure CTA on a configuration error follows setup permission", () => {
-  assert.equal(decisionErrorGuidance("AP_APPROVAL_CONFIGURATION_MISSING", { canManage: true }).href, "/dashboard/settings/ap-rules");
+  assert.equal(decisionErrorGuidance("AP_APPROVAL_CONFIGURATION_MISSING", { canManage: true }).href, "/dashboard/settings/organization-access");
   assert.equal(decisionErrorGuidance("AP_APPROVAL_CONFIGURATION_MISSING", { canManage: false }).href, null);
 });
 
@@ -218,6 +228,16 @@ test("a readiness body that is not the published shape is not an answer", () => 
   assert.equal(readApprovalReadiness({ ...broken, can_approve: "yes" }), null);
   assert.equal(readApprovalReadiness({ ...broken, mfa_step_up_required: undefined }), null);
   assert.equal(readApprovalReadiness({ ...broken, payment: [] }), null);
+  // An unknown status would fall through every branch and read as "ready".
+  assert.equal(
+    readApprovalReadiness({ ...broken, invoice: { ...broken.invoice, caller_status: "allowed" } }),
+    null,
+  );
+  assert.equal(
+    readApprovalReadiness({ ...broken, invoice: { ...broken.invoice, configuration_status: "maybe" } }),
+    null,
+  );
+  assert.equal(readApprovalReadiness({ ...broken, approval_ready: "true" }), null);
 
   // A valid body reads back as the typed record, with the authority rows
   // normalised so every field the label touches is present.

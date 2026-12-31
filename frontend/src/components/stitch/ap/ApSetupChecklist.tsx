@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apApi } from "@/api/ap";
 import { useApprovalReadiness } from "@/hooks/useApprovalsInsightsPO";
 import { useAppStore } from "@/store/useAppStore";
-import { apSetupSteps } from "@/lib/approvalReadiness";
+import { apSetupSteps, readApprovalReadiness } from "@/lib/approvalReadiness";
 
 /**
  * AP setup checklist — shown after a business workspace is created and whenever
@@ -32,7 +32,12 @@ export function ApSetupChecklist() {
   });
   const paymentsEnabled = Array.isArray(access.data?.permissions)
     && access.data.permissions.includes("payments:authorize");
-  const steps = apSetupSteps(readiness.data ?? null, { paymentsEnabled });
+  // The same published-shape check the decision screen uses: a body that is
+  // not the readiness contract is "not known", never "no rules configured".
+  const parsedReadiness = readApprovalReadiness(readiness.data);
+  const unreadable = !readiness.isLoading && !readiness.isError
+    && readiness.data !== undefined && parsedReadiness === null;
+  const steps = apSetupSteps(parsedReadiness, { paymentsEnabled });
   if (readiness.isLoading) {
     return (
       <section className="v3-section-card" aria-label="Accounts Payable setup">
@@ -40,7 +45,7 @@ export function ApSetupChecklist() {
       </section>
     );
   }
-  if (readiness.isError) {
+  if (readiness.isError || unreadable) {
     return (
       <section className="v3-section-card" aria-label="Accounts Payable setup">
         <h2 className="v3-chart-title">Accounts Payable setup could not be checked</h2>

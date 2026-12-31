@@ -150,7 +150,7 @@ for (const viewport of VIEWPORTS) {
       slug: "setup",
       route: `/dashboard/approvals?approvalStep=${STEP_ID}`,
       prepare: async (page) => {
-        await page.getByRole("link", { name: "Configure approval rules" }).waitFor();
+        await page.getByRole("link", { name: "Set up approval limits" }).waitFor();
       },
     },
     {

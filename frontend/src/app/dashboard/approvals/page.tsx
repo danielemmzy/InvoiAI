@@ -15,7 +15,7 @@
 // and keeps the controls locked until the record says it is still awaiting a
 // decision.
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -41,10 +41,22 @@ import {
   attemptProblem,
   attemptProblemText,
   buildAttempt,
+  claimDispatch,
+  clearDispatch,
   decisionPayload,
+  dispatchKey,
+  dispatchStoreReadable,
   readAttempt,
+  readDraft,
+  readStepDispatches,
+  recordDispatch,
+  recordVersion,
+  releaseDispatch,
   saveAttempt,
+  saveDraft,
+  updateDispatchState,
   type ApprovalAttempt,
+  type ApprovalDispatch,
   type AttemptAction,
   type AttemptRecord,
 } from "@/lib/approvalAttempt";
@@ -56,6 +68,7 @@ import {
 import { useAppStore } from "@/store/useAppStore";
 import { money as formatMoney } from "@/lib/money";
 import { recordArray } from "@/lib/response-validation";
+import { SAFE_STATE_IDLE_MS } from "@/lib/safeState";
 import {
   BoardActionBar,
   BoardCardGrid,
@@ -75,6 +88,15 @@ function money(n: number | null | undefined, currency?: string | null) {
   return formatMoney(n, currency);
 }
 
+function approvalStorage() {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return null;
+    return window.localStorage;
+  } catch {
+    return null; // blocked by the browser or a policy: nothing can be remembered
+  }
+}
+
 function recordOf(item: ApprovalQueueItem): AttemptRecord {
   return {
     stepId: item.step_id,
@@ -85,8 +107,19 @@ function recordOf(item: ApprovalQueueItem): AttemptRecord {
     currency: item.currency,
     initiatedAt: item.initiated_at,
     orgId: item.org_id,
+    documentNumber: item.document_number,
+    vendorName: item.vendor_name,
+    stepName: item.step_name,
+    dueDate: item.due_date,
+    documentType: item.document_type,
+    riskLevel: item.risk_level,
+    healthScore: item.health_score,
+    recommendation: item.recommendation,
   };
 }
+
+/** What the fresh queue says about the exact step that was despatched. */
+type QueueVerdict = "same" | "changed" | "absent" | "unreadable";
 
 /** The readback that resolved a decision, and the exact step it resolved. */
 interface ScopedReadback extends StepReadback {
@@ -119,11 +152,14 @@ function ApprovalDecisionBoard() {
   const userId = useAppStore((s) => s.user?.user_id) ?? "";
 
   const urlStep = searchParams.get("approvalStep") ?? "";
-  // The attempt kept for this workspace and user — the exact step and draft the
-  // operator was on before a settings or MFA round trip.
+  // The step this workspace and user were last on, before a settings or MFA
+  // round trip. The draft itself is kept per step, separately.
   const restored = useMemo<ApprovalAttempt | null>(() => {
-    if (typeof window === "undefined") return null;
-    return readAttempt(window.sessionStorage, workspaceId, userId);
+    const store = approvalStorage();
+    if (!store) return null;
+    // Restored for this exact workspace and user, and only while it is fresh:
+    // an untouched selection past the idle window does not reopen by itself.
+    return readAttempt(store, workspaceId, userId, { maxAgeMs: SAFE_STATE_IDLE_MS });
   }, [workspaceId, userId]);
 
   // An explicit request in the URL outranks the stored selection, and the stored
@@ -131,7 +167,6 @@ function ApprovalDecisionBoard() {
   // never silently swapped for another invoice.
   const [chosenStepId, setChosenStepId] = useState(() => (urlStep ? "" : restored?.stepId || ""));
   const [pinnedStepId, setPinnedStepId] = useState("");
-  const [note, setNote] = useState(() => restored?.comment ?? "");
   // The immutable confirmation that is open. Nothing is despatched without it,
   // and it is only despatched while it still matches the record on screen.
   const [confirmation, setConfirmation] = useState<ApprovalAttempt | null>(null);
@@ -139,6 +174,11 @@ function ApprovalDecisionBoard() {
   const [readback, setReadback] = useState<ScopedReadback | null>(null);
   const [readbackPending, setReadbackPending] = useState(false);
   const [bindingRefusal, setBindingRefusal] = useState<{ stepId: string; text: string } | null>(null);
+  // The note typed for one exact step. A note is never carried across steps.
+  const [noteState, setNoteState] = useState<{ stepId: string; text: string }>({ stepId: "", text: "" });
+  // Bumped whenever a dispatch record changes, so the lock re-renders.
+  const [dispatchTick, setDispatchTick] = useState(0);
+  const reconciledRef = useRef("");
 
   const pendingRows = recordArray<ApprovalQueueItem>(pending.data);
   const overdueRows = recordArray<ApprovalQueueItem>(overdue.data);
@@ -171,6 +211,53 @@ function ApprovalDecisionBoard() {
   }, [pinnedStepId, urlStep, chosenStepId, loading, failed, malformed, items]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  // ── The note belongs to the exact step on screen ──────────────────────────
+  // A URL step, a queue click or a refetch never inherits the note written for
+  // a different step: the draft is read for this step only.
+  const selectedStepId = selected?.step_id ?? "";
+  const storedDraft = useMemo(() => {
+    const store = approvalStorage();
+    if (!store || !workspaceId || !userId || !selectedStepId) return "";
+    return readDraft(store, workspaceId, userId, selectedStepId, { maxAgeMs: SAFE_STATE_IDLE_MS });
+  }, [workspaceId, userId, selectedStepId]);
+  const note = selectedStepId && noteState.stepId === selectedStepId ? noteState.text : storedDraft;
+  function setNote(text: string) {
+    if (!selectedStepId) return;
+    setNoteState({ stepId: selectedStepId, text });
+    const store = approvalStorage();
+    if (store && workspaceId && userId) {
+      saveDraft(store, { workspaceId, userId, stepId: selectedStepId, text });
+    }
+  }
+
+  // ── Unresolved dispatches recorded for this exact step ────────
+  // A decision that may already have been written stays locked until the
+  // approval record says what happened to it — across a reload, a step switch,
+  // an MFA round trip or a restart.
+  const dispatchRead = useMemo<{ readable: boolean; records: ApprovalDispatch[] }>(() => {
+    // `dispatchTick` is bumped after every dispatch record change, so the read
+    // happens again; the guard keeps it a real read of the store.
+    if (dispatchTick < 0) return { readable: false, records: [] };
+    const store = approvalStorage();
+    // A storage that is blocked or whose blob cannot be parsed cannot prove that
+    // nothing is outstanding: that is "not known", and the controls stay shut.
+    if (!store || !dispatchStoreReadable(store)) return { readable: false, records: [] };
+    if (!workspaceId || !userId || !selectedStepId || !selected) return { readable: true, records: [] };
+    return {
+      readable: true,
+      records: readStepDispatches(store, {
+        workspaceId,
+        userId,
+        documentId: selected.document_id,
+        workflowId: selected.workflow_id,
+        stepId: selected.step_id,
+      }),
+    };
+  }, [workspaceId, userId, selectedStepId, selected, dispatchTick]);
+  const unsettled = dispatchRead.records;
+  const dispatchUnreadable = !dispatchRead.readable;
+  const unresolved = unsettled.length > 0 || dispatchUnreadable;
+
   const safeReturn = searchParams.get("returnTo");
   const returnTarget = safeReturn?.startsWith("/dashboard/") ? safeReturn : "/dashboard/work-queue";
 
@@ -196,11 +283,13 @@ function ApprovalDecisionBoard() {
     ? bindingRefusal
     : null;
   // The controls stay locked while a readback is in flight, while the record
-  // says this step is decided, missing or unreadable, and while the last
-  // despatched attempt no longer matches the record on screen.
+  // says this step is decided, missing or unreadable, and while an unresolved
+  // dispatch for this exact step has not been reconciled yet.
   const lockActive = readbackPending
     || Boolean(readbackForThisStep && !readbackUnlocks(readbackForThisStep))
-    || Boolean(refusalForThisStep);
+    || Boolean(refusalForThisStep)
+    || unresolved
+    || dispatchUnreadable;
 
   const canDecide = Boolean(selected) && decisionState.allowed && !deciding && !lockActive;
   const canRejectReturn = Boolean(selected) && secondary.allowed && !deciding && !lockActive;
@@ -218,11 +307,12 @@ function ApprovalDecisionBoard() {
     && !lockActive
     && (confirmation?.action === "approved" || (confirmation?.comment.trim().length ?? 0) > 0);
 
-  // Keep the exact step and draft through a settings or MFA round trip.
+  // Keep the exact step through a settings or MFA round trip. The draft itself
+  // lives per step; this record only says which step the operator was on.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!workspaceId || !userId || !selected) return;
-    saveAttempt(window.sessionStorage, buildAttempt({
+    const store = approvalStorage();
+    if (!store || !workspaceId || !userId || !selected) return;
+    saveAttempt(store, buildAttempt({
       workspaceId,
       userId,
       record: recordOf(selected),
@@ -243,7 +333,6 @@ function ApprovalDecisionBoard() {
       comment: note,
     });
     setConfirmation(snapshot);
-    if (typeof window !== "undefined") saveAttempt(window.sessionStorage, snapshot);
   }
 
   function chooseStep(stepId: string) {
@@ -252,7 +341,8 @@ function ApprovalDecisionBoard() {
     setReadback(null);
     setBindingRefusal(null);
     setDecisionFailure(null);
-    setNote("");
+    // The note is not touched here: each step keeps its own draft, so moving to
+    // another step can never hand it the note written for this one.
     // Keep the choice in the URL so a reload or an MFA round trip returns to the
     // same step rather than to whichever row happens to be first.
     const params = new URLSearchParams(Array.from(searchParams.entries()));
@@ -274,30 +364,109 @@ function ApprovalDecisionBoard() {
   }
 
   /**
-   * Re-read the approval record for this invoice and classify exactly this step.
-   * Nothing else settles the question: not a background queue refetch, and not
-   * another row appearing in the queue.
+   * Re-read the approval record for this invoice and classify exactly this step
+   * in its exact workflow. Nothing else settles the question: not a background
+   * queue refetch, and not another row appearing in the queue.
    */
-  async function readbackStep(documentId: string, stepId: string): Promise<ScopedReadback> {
+  async function readbackStep(
+    documentId: string,
+    workflowId: string,
+    stepId: string,
+  ): Promise<ScopedReadback> {
+    const context = { documentId, workflowId, stepId };
     try {
       const timeline = await approvalsApi.getHistory(documentId);
-      return { ...classifyStepReadback(timeline, stepId), stepId };
+      return { ...classifyStepReadback(timeline, context), stepId };
     } catch {
       // A readback that never arrived answers nothing, and keeps the lock.
-      return { ...classifyStepReadback(null, stepId), stepId };
+      return { ...classifyStepReadback(null, context), stepId };
     }
   }
 
-  async function reloadQueue() {
+  /** What the freshly read queue says about the exact step that was despatched. */
+  function inspectFreshQueue(
+    stepId: string,
+    expectedVersion: string,
+    results: unknown[],
+  ): QueueVerdict {
+    if (results.some((result) => (result as { isError?: boolean }).isError === true)) return "unreadable";
+    const rows: unknown[] = [];
+    for (const result of results) {
+      const data = (result as { data?: unknown }).data;
+      const parsed = recordArray<ApprovalQueueItem>(data);
+      if (parsed === null) return "unreadable";
+      rows.push(...parsed);
+    }
+    const live = rows.find(
+      (candidate) => (candidate as ApprovalQueueItem).step_id === stepId,
+    ) as ApprovalQueueItem | undefined;
+    if (!live) return "absent";
+    return recordVersion(recordOf(live)) === expectedVersion ? "same" : "changed";
+  }
+
+  /**
+   * Settle the recorded dispatch against the authoritative record, then against
+   * the fresh queue. A record is cleared only when the outcome is actually
+   * known: pending, missing or decided. An unreadable answer keeps it locked.
+   */
+  async function reconcileDispatch(step: ApprovalQueueItem, bound: { version: string }): Promise<void> {
+    const store = approvalStorage();
+    const scope = {
+      workspaceId,
+      userId,
+      documentId: step.document_id,
+      workflowId: step.workflow_id,
+      stepId: step.step_id,
+    };
     setReadbackPending(true);
-    const scoped = selected ? await readbackStep(selected.document_id, selected.step_id) : null;
-    void pending.refetch();
-    void overdue.refetch();
-    void readiness.refetch();
+    const scoped = await readbackStep(step.document_id, step.workflow_id, step.step_id);
+    // The fresh queue is inspected for this exact row; readiness is re-read for
+    // the same reason (a limit, a step-up or a permission may have moved).
+    const [freshPending, freshOverdue] = await Promise.all([pending.refetch(), overdue.refetch()]);
+    await readiness.refetch();
+    const fresh = [freshPending, freshOverdue];
     setReadback(scoped);
+
+    const outcomeKnown = readbackUnlocks(scoped) || scoped.state === "decided" || scoped.state === "missing";
+    if (outcomeKnown) {
+      const verdict = inspectFreshQueue(step.step_id, bound.version, fresh);
+      // A pending step that the fresh queue no longer lists disagrees with the
+      // record: nothing is settled yet, and the lock stays.
+      const settled = scoped.state !== "pending" || verdict === "same" || verdict === "changed";
+      if (store && settled) {
+        for (const record of readStepDispatches(store, scope)) {
+          clearDispatch(store, dispatchKey(record));
+        }
+        reconciledRef.current = "";
+        setDispatchTick((tick) => tick + 1);
+      }
+    }
+    setReadbackPending(false);
+  }
+
+  /* Restore the lock. An unresolved dispatch recorded for this exact step is
+     reconciled against the record as soon as the step is on screen again —
+     after a reload, a navigation, an invoice switch or an MFA round trip.
+     Nothing about it is trusted from the browser: the lock only lifts when the
+     approval record says what happened. */
+  useEffect(() => {
+    if (!selected || unsettled.length === 0) return;
+    const key = `${workspaceId}:${userId}:${selected.step_id}`;
+    if (reconciledRef.current === key) return;
+    reconciledRef.current = key;
+    void reconcileDispatch(selected, { version: unsettled[0].version });
+    // The unresolved dispatch for this step is the only trigger: the readback
+    // itself runs once per step and is not a render dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, unsettled, workspaceId, userId]);
+
+  async function reloadQueue() {
+    if (!selected) return;
+    await reconcileDispatch(selected, {
+      version: recordVersion(recordOf(selected)),
+    });
     setDecisionFailure(null);
     setBindingRefusal(null);
-    setReadbackPending(false);
   }
 
   async function commit(bound: ApprovalAttempt) {
@@ -318,13 +487,36 @@ function ApprovalDecisionBoard() {
       setBindingRefusal({ stepId: bound.stepId, text: attemptProblemText(problem) });
       return;
     }
+
+    // One synchronous claim: two clicks in the same tick cannot both dispatch.
+    const key = dispatchKey(bound);
+    if (!claimDispatch(key)) return;
+
+    // The attempt is recorded before the request leaves the browser. If it
+    // cannot be recorded it is not sent: an attempt the browser could not
+    // remember is exactly the one that could be duplicated.
+    const store = approvalStorage();
+    if (!store || !recordDispatch(store, bound)) {
+      releaseDispatch(key);
+      setConfirmation(null);
+      setBindingRefusal({
+        stepId: bound.stepId,
+        text: "This browser could not record the decision, so nothing was sent. Allow site storage or free some space, then confirm again.",
+      });
+      return;
+    }
+    setDispatchTick((tick) => tick + 1);
+
+    const step = selected;
     try {
       await decide.mutateAsync(decisionPayload(bound));
-      setConfirmation(null);
-      setNote("");
-      setDecisionFailure(null);
-      setReadback(null);
+      updateDispatchState(store, key, "confirmed");
       setBindingRefusal(null);
+      setDecisionFailure(null);
+      // The response alone does not unlock the step: the record has to confirm
+      // what happened to this exact step.
+      await reconcileDispatch(step, bound);
+      setConfirmation(null);
     } catch (error) {
       // The note stays so the same action can be retried, and the typed code (or
       // a transport failure, which is never reported as a permission problem)
@@ -332,12 +524,12 @@ function ApprovalDecisionBoard() {
       // this invoice has actually been read back for this exact step.
       const code = decisionErrorCode(error);
       const kind = decisionFailureKind(error);
+      updateDispatchState(store, key, "unknown");
       setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
       setConfirmation(null);
-      setReadbackPending(true);
-      const scoped = await readbackStep(bound.documentId, bound.stepId);
-      setReadback(scoped);
-      setReadbackPending(false);
+      await reconcileDispatch(step, bound);
+    } finally {
+      releaseDispatch(key);
     }
   }
 
@@ -413,6 +605,11 @@ function ApprovalDecisionBoard() {
             </button>
           </p>
         ) : null}
+        {dispatchUnreadable ? (
+          <p className="ap-wiz-notice ap-wiz-notice--error" role="alert">
+            This browser could not read its decision records, so the controls stay closed. Allow site storage, then reload.
+          </p>
+        ) : null}
         {readbackPending ? (
           <p className="ap-wiz-notice" role="status">Checking the current state of this step…</p>
         ) : null}
@@ -421,7 +618,12 @@ function ApprovalDecisionBoard() {
             className={`ap-wiz-notice${readbackUnlocks(readbackForThisStep) ? "" : " ap-wiz-notice--error"}`}
             role={readbackUnlocks(readbackForThisStep) ? "status" : "alert"}
           >
-            {readbackForThisStep.detail}
+            {readbackForThisStep.detail}{" "}
+            {!readbackUnlocks(readbackForThisStep) ? (
+              <button type="button" className="ap-wiz-back" onClick={() => void reloadQueue()}>
+                Check again
+              </button>
+            ) : null}
           </p>
         ) : null}
         {refusalForThisStep ? (
@@ -474,7 +676,7 @@ function ApprovalDecisionBoard() {
 
         <div className="ap-wiz-layout" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
           <div className="ap-wiz-col">
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "var(--v3-space-4)" }}>
+            <div className="ap-wiz-grid-2">
               <ApField label="Invoice / workflow version" htmlFor="ap-decision-invoice">
                 <input
                   id="ap-decision-invoice"
@@ -496,7 +698,7 @@ function ApprovalDecisionBoard() {
                 />
               </ApField>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "var(--v3-space-4)" }}>
+            <div className="ap-wiz-grid-2">
               <ApField label="Amount" htmlFor="ap-decision-amount">
                 <input
                   id="ap-decision-amount"

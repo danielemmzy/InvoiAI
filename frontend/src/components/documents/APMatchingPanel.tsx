@@ -197,9 +197,20 @@ export const AP_WIZARD_CSS = `
   border: 1px solid var(--v3-border); border-radius: var(--v3-radius); background: var(--v3-bg-subtle);
 }
 .ap-wiz-confirm p { flex: 1 1 100%; margin: 0; font-size: var(--v3-fs-small); color: var(--v3-fg-strong); }
+/* Two field columns on a wide screen; one below on a narrow one, so the
+   invoice identity is readable in full at 320px instead of clipping. */
+.ap-wiz-grid-2 {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--v3-space-4); min-width: 0;
+}
 @media (max-width: 1023px) {
   .ap-wiz-layout { grid-template-columns: minmax(0, 1fr); }
   .ap-wiz-steps { padding: 8px 10px; }
+}
+@media (max-width: 560px) {
+  .ap-wiz-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  /* Notices stay compact on a phone: less chrome, the words still fit. */
+  .ap-wiz-notice { padding: 8px 10px; }
 }
 `;
 

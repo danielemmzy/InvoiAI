@@ -15,6 +15,7 @@ import { persist } from "zustand/middleware";
 import { User } from "@/types";
 import type { WorkspaceSummary } from "@/types/workspace";
 import { advanceSessionEpoch } from "@/lib/request-context";
+import { clearDraftsForUser } from "@/lib/approvalAttempt";
 
 interface AppState {
   user: User | null;
@@ -44,7 +45,7 @@ interface AppState {
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       isAuthenticated: false,
       sidebarOpen: true,
@@ -81,6 +82,18 @@ export const useAppStore = create<AppState>()(
 
       logout: () => {
         if (typeof window !== "undefined") {
+          // A draft note belongs to the user who typed it: signing out drops it.
+          // An unresolved decision record is kept — it is the record of a write
+          // that may already have happened, and it must stay locked until the
+          // approval record is read back.
+          const { activeWorkspace, user } = get();
+          if (activeWorkspace?.id && user?.user_id) {
+            try {
+              clearDraftsForUser(window.localStorage, activeWorkspace.id, user.user_id);
+            } catch {
+              /* a blocked storage keeps its own copy; nothing here is a credential */
+            }
+          }
           advanceSessionEpoch(localStorage);
           localStorage.removeItem("invoiai-store");
           localStorage.removeItem("active_workspace_id");

@@ -50,6 +50,13 @@ export interface SetupStep {
 }
 
 const RULES_HREF = "/dashboard/settings/ap-rules";
+/**
+ * Approval authority (limits and tiers) is managed on the Team, Access &
+ * Approval Groups screen — not on the rules page. A limit gap sends the operator
+ * to the screen that can actually set a limit.
+ */
+const AUTHORITY_HREF = "/dashboard/settings/organization-access";
+const AUTHORITY_LABEL = "Set up approval limits";
 
 /**
  * Read a readiness body defensively. Anything that is not the published shape —
@@ -72,11 +79,18 @@ function readAuthorityLimit(value: unknown): AuthorityLimit | null {
   };
 }
 
+const CALLER_STATUSES = new Set<string>(["ready", "no_authority", "missing_configuration"]);
+const CONFIGURATION_STATUSES = new Set<string>(["configured", "missing"]);
+
 function readTypeReadiness(value: unknown): TypeReadiness | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const type = value as Record<string, unknown>;
-  if (typeof type.caller_status !== "string") return null;
-  if (typeof type.configuration_status !== "string") return null;
+  // An unknown status is not a status: the screen would read it as "ready" by
+  // falling through every branch, so it is refused here instead.
+  if (typeof type.caller_status !== "string" || !CALLER_STATUSES.has(type.caller_status)) return null;
+  if (typeof type.configuration_status !== "string" || !CONFIGURATION_STATUSES.has(type.configuration_status)) {
+    return null;
+  }
   const authorities = type.caller_authorities;
   // The authority rows are rendered straight into the limit label, so a
   // non-list or a malformed row is a half-answer: not known, never a crash.
@@ -109,11 +123,14 @@ export function readApprovalReadiness(value: unknown): ApprovalReadiness | null 
   if (typeof candidate.mfa_step_up_required !== "boolean") return null;
   const rules = candidate.rules_configured;
   if (rules !== null && rules !== undefined && typeof rules !== "boolean") return null;
+  // Every flag the screen reads must be present and boolean; a missing or
+  // string "true" is an unanswered read, never a permission.
+  if (typeof candidate.approval_ready !== "boolean") return null;
   return {
     currency: typeof candidate.currency === "string" ? candidate.currency : null,
     can_approve: candidate.can_approve,
     can_manage_approval_setup: candidate.can_manage_approval_setup,
-    approval_ready: candidate.approval_ready === true,
+    approval_ready: candidate.approval_ready,
     mfa_step_up_required: candidate.mfa_step_up_required,
     rules_configured: typeof rules === "boolean" ? rules : null,
     invoice,
@@ -155,8 +172,8 @@ export function apSetupSteps(
       body: canManage
         ? "Nobody can approve an invoice until an approval limit is set for this workspace."
         : `No invoice approval limits are set yet. ${contact}`,
-      href: canManage ? RULES_HREF : null,
-      actionLabel: canManage ? "Configure approval rules" : null,
+      href: canManage ? AUTHORITY_HREF : null,
+      actionLabel: canManage ? AUTHORITY_LABEL : null,
     });
   }
 
@@ -170,8 +187,8 @@ export function apSetupSteps(
       body: canManage
         ? "Payments need their own approval limits before they can be approved."
         : `No payment approval limits are set yet. ${contact}`,
-      href: canManage ? RULES_HREF : null,
-      actionLabel: canManage ? "Configure approval rules" : null,
+      href: canManage ? AUTHORITY_HREF : null,
+      actionLabel: canManage ? AUTHORITY_LABEL : null,
     });
   }
 
@@ -200,8 +217,10 @@ export function approvalDecisionState(
   options: { loading?: boolean } = {},
 ): DecisionState {
   const target = readiness;
-  const href = target?.can_manage_approval_setup ? RULES_HREF : null;
-  const configureLabel = href ? "Configure approval rules" : null;
+  // A missing or insufficient limit is fixed on the authority screen, not the
+  // rules screen: that is where an approval limit is actually set.
+  const href = target?.can_manage_approval_setup ? AUTHORITY_HREF : null;
+  const configureLabel = href ? AUTHORITY_LABEL : null;
   const permissionAllowed = clearance?.canApprove ?? target?.can_approve ?? false;
 
   if (!target) {
@@ -329,7 +348,7 @@ export function decisionErrorGuidance(
   options: { canManage?: boolean } = {},
 ): ErrorGuidance {
   const canManage = options.canManage === true;
-  const rulesHref = canManage ? RULES_HREF : null;
+  const authorityHref = canManage ? AUTHORITY_HREF : null;
   switch (code) {
     case "AP_APPROVAL_CONFIGURATION_MISSING":
       return {
@@ -338,16 +357,16 @@ export function decisionErrorGuidance(
           ? "No approval limit is set for invoices in this workspace yet."
           : "No approval limit is set for invoices in this workspace yet. Ask a workspace owner or admin to set it up.",
         reload: true,
-        href: rulesHref,
-        actionLabel: rulesHref ? "Configure approval rules" : null,
+        href: authorityHref,
+        actionLabel: authorityHref ? AUTHORITY_LABEL : null,
       };
     case "AP_APPROVAL_AUTHORITY_INSUFFICIENT":
       return {
         title: "This invoice is outside your approval limit",
         body: "Your approval limit does not cover this amount or currency. Ask a workspace owner or admin to set or raise your limit.",
         reload: true,
-        href: rulesHref,
-        actionLabel: rulesHref ? "Configure approval rules" : null,
+        href: authorityHref,
+        actionLabel: authorityHref ? AUTHORITY_LABEL : null,
       };
     case "AP_APPROVAL_SOD_DENIED":
       return {

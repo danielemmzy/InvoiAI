@@ -15,7 +15,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { organizationAccessApi } from "@/api/organizationAccess";
-import { useApprovalGroups, useApprovalRules, useCreateApprovalRule } from "@/hooks/useAP";
+import { useApprovalGroups, useApprovalRules, useCreateApprovalRule, useOrgMembers } from "@/hooks/useAP";
 import { useAppStore } from "@/store/useAppStore";
 import {
   BoardFooter,
@@ -35,7 +35,7 @@ const CURRENCIES = [
 ];
 
 const APPROVER_OPTIONS = [
-  { value: "role", label: "Finance lead (role)" },
+  { value: "role", label: "Finance manager (role)" },
   { value: "group", label: "Approval group" },
   { value: "user", label: "Named approver" },
 ];
@@ -46,13 +46,39 @@ export default function ApprovalRulesBoard() {
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState(workspace?.currency ?? "GBP");
   const [approverType, setApproverType] = useState("role");
+  const [approverGroupId, setApproverGroupId] = useState("");
+  const [approverUserId, setApproverUserId] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
   const rules = useApprovalRules();
   const groups = useApprovalGroups();
+  const members = useOrgMembers();
   const create = useCreateApprovalRule();
+
+  // The approval-rule contract carries no currency column: a threshold is in the
+  // workspace currency. Offering another currency would save one thing and
+  // display another, so the workspace currency is the only option.
+  const workspaceCurrency = (workspace?.currency ?? "").toUpperCase();
+  const currencyOptions = workspaceCurrency
+    ? [{ value: workspaceCurrency, label: workspaceCurrency }]
+    : CURRENCIES;
+  // The workspace may load after this screen mounts. Until it does, the select
+  // must not show a currency the contract cannot hold: the value shown is the
+  // workspace's own currency as soon as it is known.
+  const currencyValue = currencyOptions.some((option) => option.value === currency)
+    ? currency
+    : workspaceCurrency;
+  const groupOptions = (Array.isArray(groups.data) ? groups.data : [])
+    .filter((group) => Boolean(group?.id))
+    .map((group) => ({ value: group.id, label: group.name || group.id }));
+  const memberOptions = (Array.isArray(members.data) ? members.data : [])
+    .filter((member) => Boolean(member?.user_id))
+    .map((member) => ({
+      value: member.user_id,
+      label: member.invite_email || member.user_id,
+    }));
   const delegations = useQuery({
     queryKey: ["org-access", "delegations"],
     queryFn: organizationAccessApi.delegations,
@@ -67,6 +93,20 @@ export default function ApprovalRulesBoard() {
     const numeric = Number(amount);
     if (!trimmed) return setMessage("Enter a rule name.");
     if (!Number.isFinite(numeric) || numeric < 0) return setMessage("Enter a threshold amount of zero or more.");
+    // Only selections the contract can actually hold are sent. An unsupported
+    // selection is refused with the reason, never saved as nothing.
+    if (!workspaceCurrency) {
+      return setMessage("The workspace currency is unavailable, so the threshold currency cannot be confirmed. Reload the workspace and try again.");
+    }
+    if (currencyValue !== workspaceCurrency) {
+      return setMessage(`Approval thresholds are saved in the workspace currency (${workspaceCurrency}); a rule in ${currencyValue || "another currency"} cannot be stored on this contract.`);
+    }
+    if (approverType === "group" && !groupOptions.some((option) => option.value === approverGroupId)) {
+      return setMessage("Choose an approval group that exists on this contract, or use a role.");
+    }
+    if (approverType === "user" && !memberOptions.some((option) => option.value === approverUserId)) {
+      return setMessage("Choose a named approver who is a member of this workspace, or use a role.");
+    }
     const payload = {
       name: trimmed,
       description: null,
@@ -86,9 +126,11 @@ export default function ApprovalRulesBoard() {
       step_name: "Approval",
       execution_mode: "sequential" as const,
       approver_type: approverType as "role" | "group" | "user",
-      approver_id: null,
-      approver_role: approverType === "role" ? "finance_lead" : null,
-      approver_group_id: null,
+      approver_id: approverType === "user" ? approverUserId : null,
+      // `approver_role` is an organization role on the contract: it must be one
+      // the routing engine can resolve, never a free label.
+      approver_role: approverType === "role" ? "finance_manager" : null,
+      approver_group_id: approverType === "group" ? approverGroupId : null,
       conditions: null,
       actions: null,
     };
@@ -111,8 +153,26 @@ export default function ApprovalRulesBoard() {
         <FormGrid>
           <BoardInput label="Rule name" id="rule-name" value={name} onChange={setName} placeholder="High-value approvals" />
           <BoardInput label="Threshold amount" id="rule-amount" value={amount} onChange={setAmount} placeholder="5,000" type="number" />
-          <BoardSelect label="Threshold currency" id="rule-currency" value={currency} onChange={setCurrency} options={CURRENCIES} />
+          <BoardSelect label="Threshold currency" id="rule-currency" value={currencyValue} onChange={setCurrency} options={currencyOptions} />
           <BoardSelect label="Approver role or group" id="rule-approver" value={approverType} onChange={setApproverType} options={APPROVER_OPTIONS} />
+          {approverType === "group" ? (
+            <BoardSelect
+              label="Approval group"
+              id="rule-approver-group"
+              value={approverGroupId}
+              onChange={setApproverGroupId}
+              options={groupOptions.length ? groupOptions : [{ value: "", label: "No approval groups on this contract" }]}
+            />
+          ) : null}
+          {approverType === "user" ? (
+            <BoardSelect
+              label="Named approver"
+              id="rule-approver-user"
+              value={approverUserId}
+              onChange={setApproverUserId}
+              options={memberOptions.length ? memberOptions : [{ value: "", label: "No workspace members returned" }]}
+            />
+          ) : null}
           <BoardInput label="Delegation start" id="rule-start" value={start} onChange={setStart} placeholder="Optional" />
           <BoardInput label="Delegation end" id="rule-end" value={end} onChange={setEnd} placeholder="Optional" />
         </FormGrid>

@@ -96,6 +96,7 @@ const timeline = (steps: unknown[], history: unknown[] = []) => [
   {
     workflow: {
       id: "syn-wf-7301",
+      document_id: DOC_ID,
       status: "pending",
       workflow_type: "bill",
       execution_mode: "sequential",
@@ -229,8 +230,8 @@ test("setup → exact draft → MFA refusal → same draft → explicit decision
   await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
 
   // ── setup: the one real settings surface that configures approval limits.
-  const setupLink = page.getByRole("link", { name: "Configure approval rules" });
-  await expect(setupLink).toHaveAttribute("href", "/dashboard/settings/ap-rules");
+  const setupLink = page.getByRole("link", { name: "Set up approval limits" });
+  await expect(setupLink).toHaveAttribute("href", "/dashboard/settings/organization-access");
   // Approve is closed by the missing authority; Reject/Return stay open.
   await expect(approveButton(page)).toBeDisabled();
   await expect(rejectButton(page)).toBeEnabled();
@@ -319,24 +320,23 @@ test("a tenant switch drops the draft and the bound step", async ({ page }) => {
   // The other tenant's screen shows no draft and no bound step from the first.
   await expect(noteField(page)).toHaveValue("");
   await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(/SYN-INV-B-7301|^$/);
-  const stored = await page.evaluate(() => {
-    const out: Record<string, string | null> = {};
-    for (let i = 0; i < sessionStorage.length; i += 1) {
-      const key = sessionStorage.key(i);
-      if (key && key.startsWith("invoiai:approval-attempt:")) out[key] = sessionStorage.getItem(key);
-    }
-    return out;
-  });
-  // Each tenant keeps its own attempt: the second workspace never inherits the
-  // first one's draft, and the first one's draft is not overwritten by it.
-  for (const key of Object.keys(stored)) {
-    expect(key).toMatch(/^invoiai:approval-attempt:[^:]+:[^:]+$/);
+  const stored = await page.evaluate(() => ({
+    drafts: JSON.parse(localStorage.getItem("invoiai.approval-drafts.v1") ?? "{}"),
+  }));
+  // Each tenant keeps its own draft: the second workspace never inherits the
+  // first one's, and the first one's draft is not overwritten by it.
+  for (const key of Object.keys(stored.drafts)) {
+    expect(key).toMatch(/^[^/]+\/[^/]+\/[^/]+$/);
   }
-  const second = stored[`invoiai:approval-attempt:${OTHER_WORKSPACE.id}:syn-user-${OTHER_WORKSPACE.id}`];
-  if (second) expect(JSON.parse(second).comment).not.toMatch(/workspace one only/);
-  // The first tenant's attempt is still its own.
-  const first = stored[`invoiai:approval-attempt:${WORKSPACE.id}:syn-user-${WORKSPACE.id}`];
-  expect(first, "the first workspace kept its own draft").toBeTruthy();
+  const secondDrafts = Object.entries(stored.drafts as Record<string, { text: string }>)
+    .filter(([key]) => key.includes(OTHER_WORKSPACE.id));
+  for (const [, draft] of secondDrafts) {
+    expect(draft.text).not.toMatch(/workspace one only/);
+  }
+  const firstDraft = (stored.drafts as Record<string, { text: string }>)[
+    `${WORKSPACE.id}/syn-user-${WORKSPACE.id}/${STEP_ID}`
+  ];
+  expect(firstDraft?.text, "the first workspace kept its own draft").toBe("Draft that belongs to workspace one only.");
 });
 
 test("a lost response does not unlock the controls", async ({ page }) => {
@@ -443,6 +443,155 @@ test("an already-decided refusal is reported as decided and never replayed", asy
   expect(decisions.length).toBe(1);
 });
 
+test("a lost response stays locked across a reload until the record answers", async ({ page }) => {
+  const decisions = countDecisions(page);
+  let recordReadable = false;
+  await signIn(page);
+  await mockApi(page, {
+    decide: () => ({ status: 0, body: null, abort: true }),
+    // While the record cannot be read, the unresolved attempt stays locked.
+    history: () => recordReadable
+      ? { status: 200, body: timeline([historyStep()]) }
+      : { status: 503, body: { detail: { code: "AP_APPROVAL_SERVICE_UNAVAILABLE" } } },
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("Approve after the bank details were confirmed.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(page.getByRole("group", { name: "Confirm approval decision" })).toHaveCount(0);
+  expect(decisions.length).toBe(1);
+
+  // A reload must not unlock the step on its own: the unresolved attempt is
+  // restored from the store and stays locked until the record says something.
+  await page.reload();
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(rejectButton(page)).toBeDisabled();
+  await expect(noteField(page)).toHaveValue("Approve after the bank details were confirmed.");
+  expect(decisions.length).toBe(1);
+
+  // The record answers and the operator checks again: only then is it decided
+  // again, and never replayed.
+  recordReadable = true;
+  await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.getByText(/still awaiting a decision/i)).toBeVisible();
+  await expect(approveButton(page)).toBeEnabled();
+  expect(decisions.length).toBe(1);
+});
+
+test("an unresolved attempt keeps its lock across another step and back (A to B to A)", async ({ page }) => {
+  const decisions = countDecisions(page);
+  const OTHER_STEP = "syn-step-7302";
+  const OTHER_DOC = "syn-doc-7302";
+  await signIn(page);
+  await mockApi(page, {
+    queue: () => [
+      stepRow(),
+      stepRow({ step_id: OTHER_STEP, document_id: OTHER_DOC, document_number: "SYN-INV-B-7302" }),
+    ],
+    decide: () => ({ status: 0, body: null, abort: true }),
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("Step A note.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+  await expect(page.getByText(/Could not reach the approval service/i)).toBeVisible();
+
+  // Move to the other step: its own note is its own, and it can be decided.
+  await page.goto(`/dashboard/approvals?approvalStep=${OTHER_STEP}`);
+  await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(/SYN-INV-B-7302/);
+  await expect(noteField(page)).toHaveValue("");
+  await expect(approveButton(page)).toBeEnabled();
+
+  // Back to A: the unresolved attempt still locks it until the record answers.
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(noteField(page)).toHaveValue("Step A note.");
+  await expect(page.getByText(/still awaiting a decision/i)).toBeVisible();
+  await expect(page.getByRole("group", { name: "Confirm approval decision" })).toHaveCount(0);
+  expect(decisions.length).toBe(1);
+});
+
+test("a malformed approval record keeps the step locked", async ({ page }) => {
+  const decisions = countDecisions(page);
+  await signIn(page);
+  await mockApi(page, {
+    decide: () => ({ status: 503, body: { detail: { code: "AP_APPROVAL_SERVICE_UNAVAILABLE" } } }),
+    // The record came back without its history: a decision could be in the part
+    // that is missing, so nothing is settled.
+    history: () => {
+      const body = timeline([historyStep()]);
+      delete (body[0] as Record<string, unknown>).history;
+      return { status: 200, body };
+    },
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await approveButton(page).click();
+  await confirmButton(page).click();
+
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(rejectButton(page)).toBeDisabled();
+  await expect(returnButton(page)).toBeDisabled();
+  expect(decisions.length).toBe(1);
+});
+
+test("a rapid double click dispatches exactly one decision", async ({ page }) => {
+  const decisions = countDecisions(page);
+  await signIn(page);
+  await mockApi(page, {
+    decide: () => ({ status: 200, body: { ok: true } }),
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await approveButton(page).click();
+  await expect(confirmButton(page)).toBeEnabled();
+
+  // Two clicks in the same task: React state has not re-rendered in between, so
+  // both handlers run with the same open confirmation. Only one may dispatch.
+  await page.evaluate(() => {
+    const button = Array.from(document.querySelectorAll("button"))
+      .find((candidate) => /^Confirm approval$/.test(candidate.textContent?.trim() ?? ""));
+    button?.click();
+    button?.click();
+  });
+
+  await expect.poll(() => decisions.length).toBe(1);
+  // Let any second request surface before asserting there was none.
+  await page.waitForTimeout(500);
+  expect(decisions.length).toBe(1);
+  expect(decisions[0].body).toMatchObject({ decision: "approved" });
+});
+
+test("an explicit URL step never inherits another step's draft", async ({ page }) => {
+  const OTHER_STEP = "syn-step-7302";
+  const OTHER_DOC = "syn-doc-7302";
+  await signIn(page);
+  await mockApi(page, {
+    queue: () => [
+      stepRow(),
+      stepRow({ step_id: OTHER_STEP, document_id: OTHER_DOC, document_number: "SYN-INV-B-7302" }),
+    ],
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("Only for step one.");
+
+  // Open the other step explicitly: it starts empty, not with step one's note.
+  await page.goto(`/dashboard/approvals?approvalStep=${OTHER_STEP}`);
+  await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(/SYN-INV-B-7302/);
+  await expect(noteField(page)).toHaveValue("");
+
+  // Back to the first step: its own note is still its own.
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(noteField(page)).toHaveValue("Only for step one.");
+});
+
 test("the decision board fits a 320px viewport without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await signIn(page);
@@ -451,4 +600,67 @@ test("the decision board fits a 320px viewport without horizontal overflow", asy
   await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(new RegExp(DOC_NUMBER));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("a browser that cannot read its decision records stays closed", async ({ page }) => {
+  const decisions = countDecisions(page);
+  await signIn(page);
+  await mockApi(page);
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(new RegExp(DOC_NUMBER));
+
+  // A store that cannot be parsed cannot prove that nothing is outstanding.
+  await page.evaluate(() => {
+    localStorage.setItem("invoiai.approval-dispatches.v1", "{not json");
+  });
+  await page.reload();
+
+  await expect(page.getByText(/could not read its decision records/i)).toBeVisible();
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(rejectButton(page)).toBeDisabled();
+  await expect(returnButton(page)).toBeDisabled();
+  expect(decisions.length).toBe(0);
+});
+
+test("the 320px invoice identity is readable in full and the notices stay compact", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await signIn(page);
+  await mockApi(page, {
+    // A notice is on screen, so its own geometry is measured too.
+    readiness: readiness({
+      invoice: {
+        configuration_status: "configured",
+        workspace_authority_count: 1,
+        caller_status: "no_authority",
+        caller_authorities: [],
+      },
+    }),
+  });
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+
+  const identity = page.getByLabel("Invoice / workflow version");
+  await expect(identity).toHaveValue(new RegExp(DOC_NUMBER));
+
+  // The invoice identity is shown on its own full-width line: nothing of it is
+  // clipped by the field, and it is not squeezed into a half column.
+  const clipped = await identity.evaluate((el) => (el as HTMLInputElement).scrollWidth - (el as HTMLInputElement).clientWidth);
+  expect(clipped).toBeLessThanOrEqual(1);
+  const identityBox = await identity.boundingBox();
+  const noteBox = await noteField(page).boundingBox();
+  expect(identityBox && noteBox).toBeTruthy();
+  expect(Math.abs((identityBox!.x) - (noteBox!.x))).toBeLessThanOrEqual(2);
+  expect(identityBox!.width).toBeGreaterThan(230);
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+
+  // The notice is compact: no padding bigger than the phone's own spacing.
+  const notice = page.locator(".ap-wiz-notice").first();
+  const padding = await notice.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { top: parseFloat(style.paddingTop), left: parseFloat(style.paddingLeft) };
+  });
+  expect(padding.top).toBeLessThanOrEqual(8);
+  expect(padding.left).toBeLessThanOrEqual(10);
 });

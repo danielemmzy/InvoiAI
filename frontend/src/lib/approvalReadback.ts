@@ -5,7 +5,8 @@
  * unlock because a background refetch happened to bring back a queue that no
  * longer lists the step, or because a different row took its place. The only
  * thing that resolves the uncertainty is a *successful* read of the approval
- * record for that invoice, inspected for that exact step.
+ * record for that exact invoice, inspected for that exact step and that exact
+ * workflow.
  *
  * The four outcomes are kept apart on purpose, because they mean different
  * things to the operator:
@@ -14,7 +15,14 @@
  *                  made again
  *   decided      — the step already carries a decision; never replayed
  *   missing      — the step is not part of the record at all; nothing to retry
- *   unavailable  — the record could not be read; the controls stay locked
+ *   unavailable  — the record could not be read, or what came back does not
+ *                  agree with itself; the controls stay locked
+ *
+ * Everything the decision route enforces on the step is checked here too: the
+ * step must belong to the exact workflow and document, its decision must be an
+ * explicit pending decision, the workflow must be active and this step must be
+ * in the current stage, and the history must be complete. A missing, malformed
+ * or contradictory answer is never converted into permission to retry.
  */
 
 import type { DocumentApprovalTimeline } from "@/api/approvals";
@@ -34,6 +42,13 @@ export interface StepReadback {
   detail: string;
 }
 
+/** The exact step being resolved: a document, a workflow and a step. */
+export interface StepReadbackContext {
+  documentId: string;
+  workflowId: string;
+  stepId: string;
+}
+
 const DETAIL: Record<Exclude<StepReadbackState, "decided">, string> = {
   pending:
     "Your decision was not recorded. This step is still awaiting a decision — you can make it again.",
@@ -45,9 +60,94 @@ const DETAIL: Record<Exclude<StepReadbackState, "decided">, string> = {
 
 const DECISION_ACTIONS = new Set(["decision", "decision_recorded", "decided"]);
 
-function asTimeline(value: unknown): DocumentApprovalTimeline[] | null {
+/** The workflow statuses in which a step can still be decided. */
+const ACTIVE_WORKFLOW_STATUS = new Set(["pending", "in_review", "escalated"]);
+/** The workflow statuses that mean the workflow is over. */
+const CLOSED_WORKFLOW_STATUS = new Set(["approved", "rejected", "cancelled", "expired"]);
+
+interface RawWorkflow {
+  id?: unknown;
+  status?: unknown;
+  document_id?: unknown;
+  current_stage?: unknown;
+  [key: string]: unknown;
+}
+
+interface RawStep {
+  id?: unknown;
+  workflow_id?: unknown;
+  stage_number?: unknown;
+  decision?: unknown;
+  decided_at?: unknown;
+  [key: string]: unknown;
+}
+
+interface RawHistoryEvent {
+  step_id?: unknown;
+  action?: unknown;
+  new_status?: unknown;
+  created_at?: unknown;
+  [key: string]: unknown;
+}
+
+interface TimelineEntry {
+  workflow: RawWorkflow;
+  steps: RawStep[];
+  history: RawHistoryEvent[];
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+/**
+ * Accept only a complete timeline entry: a workflow object, a step list and a
+ * history list. A missing `history` is not "no history" — it is a read that did
+ * not come back whole, and a decision event could be sitting in the part that
+ * is missing.
+ */
+function readTimeline(value: unknown): TimelineEntry[] | null {
   if (!Array.isArray(value)) return null;
-  return value as DocumentApprovalTimeline[];
+  const entries: TimelineEntry[] = [];
+  for (const raw of value) {
+    if (!isPlainObject(raw)) return null;
+    const workflow = raw.workflow;
+    if (!isPlainObject(workflow)) return null;
+    if (typeof workflow.id !== "string" || !workflow.id) return null;
+    if (!Array.isArray(raw.steps)) return null;
+    if (!Array.isArray(raw.history)) return null;
+    entries.push({
+      workflow: workflow as RawWorkflow,
+      steps: raw.steps as RawStep[],
+      history: raw.history as RawHistoryEvent[],
+    });
+  }
+  return entries;
+}
+
+function unavailable(): StepReadback {
+  return { state: "unavailable", decision: null, decidedAt: null, detail: DETAIL.unavailable };
+}
+
+function missing(): StepReadback {
+  return { state: "missing", decision: null, decidedAt: null, detail: DETAIL.missing };
+}
+
+function pending(): StepReadback {
+  return { state: "pending", decision: null, decidedAt: null, detail: DETAIL.pending };
+}
+
+function decided(decision: string | null, decidedAt: string | null, named: string | null): StepReadback {
+  const label = (named ?? decision ?? "").toLowerCase();
+  return {
+    state: "decided",
+    decision,
+    decidedAt,
+    detail:
+      label === "approved"
+        ? "This step was already approved. The decision was not repeated and the current state is shown."
+        : "This step was already decided. The decision was not repeated and the current state is shown.",
+  };
 }
 
 /**
@@ -55,66 +155,115 @@ function asTimeline(value: unknown): DocumentApprovalTimeline[] | null {
  *
  * `timeline` is the raw history read, so an unreadable shape is reported as
  * `unavailable` rather than being treated as "no decision exists".
+ *
+ * The two-argument form exists for callers that only have a step id; the screen
+ * uses the context form so the document, workflow and step are all checked.
  */
 export function classifyStepReadback(
   timeline: unknown,
-  stepId: string,
+  context: StepReadbackContext | string,
 ): StepReadback {
-  if (!stepId) {
-    return { state: "unavailable", decision: null, decidedAt: null, detail: DETAIL.unavailable };
-  }
-  const workflows = asTimeline(timeline);
-  if (!workflows) {
-    return { state: "unavailable", decision: null, decidedAt: null, detail: DETAIL.unavailable };
-  }
+  const ctx: StepReadbackContext =
+    typeof context === "string"
+      ? { documentId: "", workflowId: "", stepId: context }
+      : context;
+  const stepId = ctx.stepId;
+  if (!stepId) return unavailable();
 
-  let sawStep = false;
-  for (const workflow of workflows) {
-    if (!workflow || typeof workflow !== "object") continue;
-    const steps = Array.isArray(workflow.steps) ? workflow.steps : [];
-    for (const step of steps) {
-      if (!step || step.id !== stepId) continue;
-      sawStep = true;
-      const decision = step.decision ?? null;
-      if (decision) {
-        return {
-          state: "decided",
-          decision,
-          decidedAt: step.decided_at ?? null,
-          detail:
-            decision === "approved"
-              ? "This step was already approved. The decision was not repeated and the current state is shown."
-              : "This step was already decided. The decision was not repeated and the current state is shown.",
-        };
-      }
-      // A recorded history event for this step settles it even when the step
-      // row itself has not been refreshed. The engine records a decision under
-      // the `decision` action; escalation and delegation are not decisions.
-      const events = Array.isArray(workflow.history) ? workflow.history : [];
-      const decidedEvent = events.find(
-        (event) =>
-          event &&
-          event.step_id === stepId &&
-          typeof event.action === "string" &&
-          DECISION_ACTIONS.has(event.action.toLowerCase()),
-      );
-      if (decidedEvent) {
-        return {
-          state: "decided",
-          decision: decidedEvent.new_status ?? null,
-          decidedAt: decidedEvent.created_at ?? null,
-          detail:
-            "This step was already decided. The decision was not repeated and the current state is shown.",
-        };
-      }
-      return { state: "pending", decision: null, decidedAt: null, detail: DETAIL.pending };
+  const entries = readTimeline(timeline);
+  if (!entries) return unavailable();
+
+  // A document can carry more than one workflow (bill and payment). Only the
+  // workflow that owns this exact step can settle it.
+  const owning = entries.filter((entry) =>
+    entry.steps.some((step) => isPlainObject(step) && step.id === stepId),
+  );
+  if (owning.length === 0) {
+    // No workflow in the record names this step. If a workflow id was given and
+    // that workflow is in the record, the step has left it: missing, not
+    // pending. If the workflow itself is absent the whole picture is unclear.
+    if (ctx.workflowId && !entries.some((entry) => entry.workflow.id === ctx.workflowId)) {
+      return unavailable();
+    }
+    return missing();
+  }
+  if (owning.length > 1) {
+    // Two workflows claim the same step: contradictory, so nothing is settled.
+    return unavailable();
+  }
+  const entry = owning[0];
+  const workflowId = typeof entry.workflow.id === "string" ? entry.workflow.id : "";
+
+  if (ctx.workflowId && workflowId !== ctx.workflowId) return unavailable();
+
+  // The document the workflow belongs to, when the record states it. A response
+  // that names another document is not this invoice's record.
+  if (ctx.documentId) {
+    const documentId = entry.workflow.document_id;
+    if (typeof documentId === "string" && documentId && documentId !== ctx.documentId) {
+      return unavailable();
     }
   }
 
-  if (sawStep) {
-    return { state: "pending", decision: null, decidedAt: null, detail: DETAIL.pending };
+  const step = entry.steps.find((candidate) => isPlainObject(candidate) && candidate.id === stepId);
+  if (!step) return missing();
+
+  // The step must name its own workflow, and its decision must be an explicit
+  // pending or a recorded decision — never absent.
+  if (typeof step.workflow_id === "string" && step.workflow_id && step.workflow_id !== workflowId) {
+    return unavailable();
   }
-  return { state: "missing", decision: null, decidedAt: null, detail: DETAIL.missing };
+  if (!("decision" in step)) return unavailable();
+
+  const decisionValue = step.decision;
+  if (decisionValue !== null && decisionValue !== undefined && typeof decisionValue === "string") {
+    const at = typeof step.decided_at === "string" ? step.decided_at : null;
+    return decided(decisionValue, at, decisionValue);
+  }
+  if (decisionValue !== null) {
+    // Absent or of the wrong type: the record did not say, so it is not pending.
+    return unavailable();
+  }
+
+  // An explicit pending decision. A complete history must agree with it: a
+  // decision event for this step settles it, whatever the step row says.
+  let decidedEvent: RawHistoryEvent | null = null;
+  for (const event of entry.history) {
+    if (!isPlainObject(event)) return unavailable();
+    if (event.step_id !== stepId) continue;
+    if (typeof event.action !== "string") return unavailable();
+    if (!DECISION_ACTIONS.has(event.action.toLowerCase())) continue;
+    if (decidedEvent) {
+      // Two decision events for one pending step: contradictory.
+      return unavailable();
+    }
+    decidedEvent = event;
+  }
+  if (decidedEvent) {
+    const newStatus = typeof decidedEvent.new_status === "string" ? decidedEvent.new_status : null;
+    const at = typeof decidedEvent.created_at === "string" ? decidedEvent.created_at : null;
+    return decided(newStatus, at, newStatus);
+  }
+
+  // The workflow must still be active, and this step must be in the active
+  // stage — exactly what the decision route requires before it accepts a vote.
+  const status = typeof entry.workflow.status === "string" ? entry.workflow.status.toLowerCase() : "";
+  if (CLOSED_WORKFLOW_STATUS.has(status)) {
+    // The workflow is over while this step claims to be pending: the record
+    // disagrees with itself.
+    return unavailable();
+  }
+  if (!ACTIVE_WORKFLOW_STATUS.has(status)) return unavailable();
+
+  const currentStage = entry.workflow.current_stage;
+  const stepStage = step.stage_number;
+  if (typeof currentStage !== "number" || typeof stepStage !== "number") return unavailable();
+  if (stepStage !== currentStage) {
+    // Not this step's turn: it is still in the record but cannot be decided.
+    return unavailable();
+  }
+
+  return pending();
 }
 
 /**
@@ -124,3 +273,13 @@ export function classifyStepReadback(
 export function readbackUnlocks(readback: StepReadback | null | undefined): boolean {
   return readback?.state === "pending";
 }
+
+/** The same classifier, in the typed shape the approvals API returns. */
+export function readStepReadback(
+  timeline: unknown,
+  context: StepReadbackContext,
+): StepReadback {
+  return classifyStepReadback(timeline, context);
+}
+
+export type { DocumentApprovalTimeline };

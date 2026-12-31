@@ -20,6 +20,7 @@ const timeline = (steps: unknown[], history: unknown[] = []) => [
   {
     workflow: {
       id: "wf-1",
+      document_id: "doc-1",
       status: "pending",
       workflow_type: "bill",
       execution_mode: "sequential",
@@ -33,8 +34,11 @@ const timeline = (steps: unknown[], history: unknown[] = []) => [
   },
 ];
 
+/** The exact document, workflow and step the screen is bound to. */
+const context = { documentId: "doc-1", workflowId: "wf-1", stepId: "step-1" };
+
 test("a step still awaiting a decision is the only state that unlocks the controls", () => {
-  const readback = classifyStepReadback(timeline([step()]), "step-1");
+  const readback = classifyStepReadback(timeline([step()]), context);
   assert.equal(readback.state, "pending");
   assert.equal(readbackUnlocks(readback), true);
   assert.match(readback.detail, /not recorded/);
@@ -102,4 +106,69 @@ test("a failed readback leaves the question open rather than answering it", () =
   // A rejected promise is passed through the same classifier as an unreadable
   // body: both mean "we do not know", and both keep the decision locked.
   assert.equal(readbackUnlocks(classifyStepReadback(new Error("network"), "step-1")), false);
+});
+
+test("the exact workflow, document and step must all agree before a pending answer counts", () => {
+  // The context form: the wrong workflow, the wrong document or a workflow that
+  // is not in the record never settles the step.
+  assert.equal(classifyStepReadback(timeline([step()]), context).state, "pending");
+  assert.equal(
+    classifyStepReadback(timeline([step()]), { ...context, workflowId: "wf-other" }).state,
+    "unavailable",
+  );
+  assert.equal(
+    classifyStepReadback(timeline([step()]), { ...context, documentId: "doc-other" }).state,
+    "unavailable",
+  );
+  // The step names a different workflow than the workflow that carries it.
+  assert.equal(
+    classifyStepReadback(timeline([step({ workflow_id: "wf-2" })]), context).state,
+    "unavailable",
+  );
+  // Two workflows claiming the same step is contradictory.
+  const both = [...timeline([step()]), ...timeline([step()])];
+  assert.equal(classifyStepReadback(both, context).state, "unavailable");
+});
+
+test("an incomplete or contradictory record stays locked", () => {
+  // No history at all: a decision event could be in the part that is missing.
+  const noHistory = timeline([step()]);
+  delete (noHistory[0] as Record<string, unknown>).history;
+  assert.equal(classifyStepReadback(noHistory, context).state, "unavailable");
+
+  // The step row carries no decision field at all.
+  const noDecision = step();
+  delete (noDecision as Record<string, unknown>).decision;
+  assert.equal(classifyStepReadback(timeline([noDecision]), context).state, "unavailable");
+
+  // A workflow that is over while this step claims to be pending.
+  const closed = timeline([step()]);
+  (closed[0].workflow as Record<string, unknown>).status = "cancelled";
+  assert.equal(classifyStepReadback(closed, context).state, "unavailable");
+
+  // A step in another stage is not this step's turn.
+  assert.equal(
+    classifyStepReadback(timeline([step({ stage_number: 2 })]), context).state,
+    "unavailable",
+  );
+
+  // Two decision events for one pending step contradict each other.
+  const event = (id: string) => ({
+    id,
+    workflow_id: "wf-1",
+    step_id: "step-1",
+    org_id: "ws-1",
+    actor_id: "user-2",
+    action: "decision",
+    old_status: "pending",
+    new_status: "approved",
+    metadata: {},
+    created_at: "2026-12-02T10:00:00Z",
+  });
+  assert.equal(classifyStepReadback(timeline([step()], [event("ev-1"), event("ev-2")]), context).state, "unavailable");
+
+  // A workflow in review is still active, so the step can be decided.
+  const inReview = timeline([step()]);
+  (inReview[0].workflow as Record<string, unknown>).status = "in_review";
+  assert.equal(classifyStepReadback(inReview, context).state, "pending");
 });

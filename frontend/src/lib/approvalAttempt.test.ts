@@ -3,6 +3,18 @@ import test from "node:test";
 
 import {
   attemptProblem,
+  claimDispatch,
+  clearDispatch,
+  clearDraftsForUser,
+  dispatchKey,
+  isDispatchInFlight,
+  readDispatch,
+  readDraft,
+  readStepDispatches,
+  recordDispatch,
+  releaseDispatch,
+  saveDraft,
+  updateDispatchState,
   attemptProblemText,
   attemptStorageKey,
   buildAttempt,
@@ -161,4 +173,143 @@ test("return keeps the draft comment verbatim; an approval sends the plain note"
     decision: "rejected",
     comment: undefined,
   });
+});
+
+/* ── READY-03: unresolved dispatch state, per-step drafts, duplicate guard ── */
+
+function recordingStorage(): AttemptStorage & { failWrites: boolean } {
+  const map = new Map<string, string>();
+  const storage = {
+    failWrites: false,
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (storage.failWrites) throw new Error("QuotaExceededError");
+      map.set(key, value);
+    },
+    removeItem: (key: string) => { map.delete(key); },
+  };
+  return storage;
+}
+
+test("the attempt is recorded as dispatched before the request and survives the record keyed by tenant, user, invoice, workflow, step and version", () => {
+  const storage = recordingStorage();
+  const attempt = bound();
+  assert.equal(recordDispatch(storage, attempt, "2026-12-31T09:00:00Z"), true);
+
+  const key = dispatchKey(attempt);
+  const record = readDispatch(storage, key);
+  assert.ok(record);
+  assert.equal(record.state, "dispatched");
+  assert.equal(record.dispatchedAt, "2026-12-31T09:00:00Z");
+  assert.equal(record.stepId, "step-1");
+  assert.equal(record.version, attempt.version);
+
+  // Found by step, whatever version the record was bound to.
+  const forStep = readStepDispatches(storage, {
+    workspaceId: "ws-1",
+    userId: "user-1",
+    documentId: "doc-1",
+    workflowId: "wf-1",
+    stepId: "step-1",
+  });
+  assert.equal(forStep.length, 1);
+
+  // Another tenant, user, invoice, workflow or step reads nothing.
+  const elsewhere = (scope: Record<string, string>) =>
+    readStepDispatches(storage, {
+      workspaceId: "ws-1",
+      userId: "user-1",
+      documentId: "doc-1",
+      workflowId: "wf-1",
+      stepId: "step-1",
+      ...scope,
+    });
+  assert.equal(elsewhere({ workspaceId: "ws-2" }).length, 0);
+  assert.equal(elsewhere({ userId: "user-2" }).length, 0);
+  assert.equal(elsewhere({ documentId: "doc-2" }).length, 0);
+  assert.equal(elsewhere({ workflowId: "wf-2" }).length, 0);
+  assert.equal(elsewhere({ stepId: "step-2" }).length, 0);
+
+  // The state moves, the dispatch time does not.
+  assert.equal(updateDispatchState(storage, key, "unknown", "2026-12-31T09:00:05Z"), true);
+  assert.equal(readDispatch(storage, key)?.state, "unknown");
+  assert.equal(readDispatch(storage, key)?.dispatchedAt, "2026-12-31T09:00:00Z");
+  assert.equal(updateDispatchState(storage, key, "confirmed", "2026-12-31T09:00:06Z"), true);
+  assert.equal(readDispatch(storage, key)?.state, "confirmed");
+
+  // Cleared only after reconciliation.
+  clearDispatch(storage, key);
+  assert.equal(readDispatch(storage, key), null);
+});
+
+test("a storage that refuses the write fails closed: no record, and the caller is told", () => {
+  const storage = recordingStorage();
+  storage.failWrites = true;
+  assert.equal(recordDispatch(storage, bound()), false);
+  // Nothing phantom is served back from a memory cache after a refused write.
+  assert.equal(readDispatch(storage, dispatchKey(bound())), null);
+});
+
+test("a rapid second dispatch for the same attempt is refused synchronously", () => {
+  const attempt = bound();
+  const key = dispatchKey(attempt);
+  assert.equal(isDispatchInFlight(key), false);
+  assert.equal(claimDispatch(key), true);
+  assert.equal(claimDispatch(key), false);
+  assert.equal(isDispatchInFlight(key), true);
+  releaseDispatch(key);
+  assert.equal(claimDispatch(key), true);
+  releaseDispatch(key);
+});
+
+test("a note belongs to one exact step and is never inherited by another", () => {
+  const storage = recordingStorage();
+  saveDraft(storage, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: "missing PO number" });
+  assert.equal(readDraft(storage, "ws-1", "user-1", "step-1"), "missing PO number");
+
+  // The next step starts empty: the earlier note does not follow it.
+  assert.equal(readDraft(storage, "ws-1", "user-1", "step-2"), "");
+  saveDraft(storage, { workspaceId: "ws-1", userId: "user-1", stepId: "step-2", text: "wrong supplier" });
+  assert.equal(readDraft(storage, "ws-1", "user-1", "step-2"), "wrong supplier");
+  // The first step kept its own note.
+  assert.equal(readDraft(storage, "ws-1", "user-1", "step-1"), "missing PO number");
+
+  // Another tenant or user reads nothing.
+  assert.equal(readDraft(storage, "ws-2", "user-1", "step-1"), "");
+  assert.equal(readDraft(storage, "ws-1", "user-2", "step-1"), "");
+
+  // Signing out drops this user's drafts and nobody else's.
+  saveDraft(storage, { workspaceId: "ws-1", userId: "user-2", stepId: "step-1", text: "their note" });
+  clearDraftsForUser(storage, "ws-1", "user-1");
+  assert.equal(readDraft(storage, "ws-1", "user-1", "step-1"), "");
+  assert.equal(readDraft(storage, "ws-1", "user-1", "step-2"), "");
+  assert.equal(readDraft(storage, "ws-1", "user-2", "step-1"), "their note");
+});
+
+test("the record version carries every displayed decision-relevant field", () => {
+  const shown = {
+    ...record(),
+    documentNumber: "INV-1041",
+    vendorName: "Apex Logistics",
+    stepName: "AP approval",
+    dueDate: "2026-12-20T00:00:00Z",
+    documentType: "invoice",
+    riskLevel: "low",
+    healthScore: 88,
+    recommendation: "approve",
+  };
+  const base = recordVersion(shown);
+  for (const change of [
+    { documentNumber: "INV-1042" },
+    { vendorName: "Apex Logistics Ltd" },
+    { stepName: "Finance approval" },
+    { dueDate: "2026-12-21T00:00:00Z" },
+    { documentType: "credit_note" },
+    { riskLevel: "high" },
+    { healthScore: 41 },
+    { recommendation: "reject" },
+  ]) {
+    assert.notEqual(recordVersion({ ...shown, ...change }), base, JSON.stringify(change));
+  }
+  assert.equal(recordVersion(shown), base);
 });
