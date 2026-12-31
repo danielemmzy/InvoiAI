@@ -6,6 +6,7 @@ import {
   apSetupSteps,
   approvalDecisionState,
   decisionErrorGuidance,
+  readApprovalReadiness,
   type ApprovalReadiness,
 } from "./approvalReadiness.ts";
 
@@ -90,7 +91,32 @@ test("an expired MFA step-up blocks approval with its own reason and destination
   const state = approvalDecisionState(ready({ mfa_step_up_required: true }));
   assert.equal(state.allowed, false);
   assert.equal(state.block, "mfa");
-  assert.equal(state.href, "/dashboard/settings/security");
+  // The step-up challenge itself, not a read-only status page that cannot verify.
+  assert.equal(state.href, "/mfa?step_up=1");
+  assert.equal(decisionErrorGuidance("MFA_STEP_UP_REQUIRED").href, "/mfa?step_up=1");
+});
+
+test("every setup link is a screen that can actually do the work", () => {
+  // Approval limits and tier authority live in the AP rules authority editor;
+  // the security settings page only reports whether a factor is enrolled.
+  const steps = apSetupSteps(
+    ready({
+      rules_configured: false,
+      invoice: { configuration_status: "missing", workspace_authority_count: 0, caller_status: "missing_configuration", caller_authorities: [] },
+      payment: { configuration_status: "missing", workspace_authority_count: 0, caller_status: "missing_configuration", caller_authorities: [] },
+    }),
+    { paymentsEnabled: true },
+  );
+  assert.equal(steps.length, 3);
+  for (const step of steps) assert.equal(step.href, "/dashboard/settings/ap-rules");
+  for (const code of [
+    "AP_APPROVAL_CONFIGURATION_MISSING",
+    "AP_APPROVAL_AUTHORITY_INSUFFICIENT",
+    "MFA_STEP_UP_REQUIRED",
+  ]) {
+    const href = decisionErrorGuidance(code, { canManage: true }).href;
+    assert.ok(href === "/dashboard/settings/ap-rules" || href === "/mfa?step_up=1", href ?? "null");
+  }
 });
 
 test("a caller without approval permission is told to contact an admin", () => {
@@ -167,6 +193,66 @@ test("payment setup needs the authoritative payments capability", () => {
   assert.deepEqual(apSetupSteps(missingPayment), []);
   assert.deepEqual(apSetupSteps(missingPayment, { paymentsEnabled: false }), []);
   assert.equal(apSetupSteps(missingPayment, { paymentsEnabled: true }).some((s) => s.key === "payment_authority"), true);
+});
+
+test("a readiness body that is not the published shape is not an answer", () => {
+  // The queue mock in the neighbouring spec answers `[]` for readiness. That is
+  // a read that did not answer — never "no rules configured" and never a crash.
+  assert.equal(readApprovalReadiness([]), null);
+  assert.equal(readApprovalReadiness(null), null);
+  assert.equal(readApprovalReadiness(undefined), null);
+  assert.equal(readApprovalReadiness({}), null);
+  assert.equal(readApprovalReadiness({ invoice: {} }), null);
+
+  // A half-answer: the authority list the limit label renders from is not a
+  // list of rows, or a gate the screen switches on is missing.
+  const broken = ready();
+  assert.equal(
+    readApprovalReadiness({ ...broken, invoice: { ...broken.invoice, caller_authorities: "USD" } }),
+    null,
+  );
+  assert.equal(
+    readApprovalReadiness({ ...broken, invoice: { ...broken.invoice, caller_authorities: [null] } }),
+    null,
+  );
+  assert.equal(readApprovalReadiness({ ...broken, can_approve: "yes" }), null);
+  assert.equal(readApprovalReadiness({ ...broken, mfa_step_up_required: undefined }), null);
+  assert.equal(readApprovalReadiness({ ...broken, payment: [] }), null);
+
+  // A valid body reads back as the typed record, with the authority rows
+  // normalised so every field the label touches is present.
+  const parsed = readApprovalReadiness(ready());
+  assert.ok(parsed);
+  assert.equal(parsed.can_approve, true);
+  assert.equal(parsed.invoice.caller_status, "ready");
+  assert.deepEqual(parsed.invoice.caller_authorities, [
+    {
+      currency: "USD",
+      limit_amount: "500.00",
+      can_self_approve: false,
+      effective_from: null,
+      effective_until: null,
+    },
+  ]);
+  // `rules_configured: null` is a real server answer, not a missing one.
+  assert.equal(readApprovalReadiness({ ...broken, rules_configured: null })?.rules_configured, null);
+});
+
+test("an unanswered readiness read never claims a permission refusal", () => {
+  const state = approvalDecisionState(null);
+  assert.equal(state.allowed, false);
+  assert.equal(state.block, "unknown");
+  assert.doesNotMatch(state.reason ?? "", /owner or admin/i);
+  assert.match(state.reason ?? "", /could not check/i);
+
+  const loading = approvalDecisionState(null, null, { loading: true });
+  assert.equal(loading.block, "unknown");
+  assert.match(loading.reason ?? "", /checking/i);
+
+  // The same for the secondary actions.
+  const secondary = secondaryDecisionState(null);
+  assert.equal(secondary.allowed, false);
+  assert.equal(secondary.block, "unknown");
 });
 
 test("a transport failure is never reported as a permission error", () => {

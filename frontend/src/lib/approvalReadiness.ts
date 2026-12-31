@@ -52,6 +52,76 @@ export interface SetupStep {
 const RULES_HREF = "/dashboard/settings/ap-rules";
 
 /**
+ * Read a readiness body defensively. Anything that is not the published shape —
+ * an array, `null`, a half-answer — is reported as "not known" rather than
+ * taken apart field by field. A read that did not answer must never be turned
+ * into "no rules are configured" and must never crash the decision screen.
+ */
+function readAuthorityLimit(value: unknown): AuthorityLimit | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const row = value as Record<string, unknown>;
+  const limit = row.limit_amount;
+  if (typeof row.currency !== "string") return null;
+  if (typeof limit !== "string" && typeof limit !== "number") return null;
+  return {
+    currency: row.currency,
+    limit_amount: String(limit),
+    can_self_approve: row.can_self_approve === true,
+    effective_from: typeof row.effective_from === "string" ? row.effective_from : null,
+    effective_until: typeof row.effective_until === "string" ? row.effective_until : null,
+  };
+}
+
+function readTypeReadiness(value: unknown): TypeReadiness | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const type = value as Record<string, unknown>;
+  if (typeof type.caller_status !== "string") return null;
+  if (typeof type.configuration_status !== "string") return null;
+  const authorities = type.caller_authorities;
+  // The authority rows are rendered straight into the limit label, so a
+  // non-list or a malformed row is a half-answer: not known, never a crash.
+  if (!Array.isArray(authorities)) return null;
+  const limits: AuthorityLimit[] = [];
+  for (const raw of authorities) {
+    const limit = readAuthorityLimit(raw);
+    if (!limit) return null;
+    limits.push(limit);
+  }
+  return {
+    configuration_status: type.configuration_status as ConfigurationStatus,
+    workspace_authority_count:
+      typeof type.workspace_authority_count === "number" ? type.workspace_authority_count : 0,
+    caller_status: type.caller_status as CallerStatus,
+    caller_authorities: limits,
+  };
+}
+
+export function readApprovalReadiness(value: unknown): ApprovalReadiness | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const candidate = value as Record<string, unknown>;
+  const invoice = readTypeReadiness(candidate.invoice);
+  const payment = readTypeReadiness(candidate.payment);
+  if (!invoice || !payment) return null;
+  // Every gate the screen switches on is checked here. A missing or wrongly
+  // typed flag is an unanswered read, not a silent `false` on the decision.
+  if (typeof candidate.can_approve !== "boolean") return null;
+  if (typeof candidate.can_manage_approval_setup !== "boolean") return null;
+  if (typeof candidate.mfa_step_up_required !== "boolean") return null;
+  const rules = candidate.rules_configured;
+  if (rules !== null && rules !== undefined && typeof rules !== "boolean") return null;
+  return {
+    currency: typeof candidate.currency === "string" ? candidate.currency : null,
+    can_approve: candidate.can_approve,
+    can_manage_approval_setup: candidate.can_manage_approval_setup,
+    approval_ready: candidate.approval_ready === true,
+    mfa_step_up_required: candidate.mfa_step_up_required,
+    rules_configured: typeof rules === "boolean" ? rules : null,
+    invoice,
+    payment,
+  };
+}
+
+/**
  * The setup checklist shown after a business workspace is created and on the
  * dashboard. Only states the server actually reported are listed, and the CTA
  * exists only for a caller who can manage approval setup — everyone else is
@@ -108,7 +178,7 @@ export function apSetupSteps(
   return steps;
 }
 
-export type DecisionBlock = "none" | "permission" | "no_authority" | "not_configured" | "mfa";
+export type DecisionBlock = "none" | "permission" | "no_authority" | "not_configured" | "mfa" | "unknown";
 
 export interface DecisionState {
   allowed: boolean;
@@ -127,6 +197,7 @@ export interface DecisionState {
 export function approvalDecisionState(
   readiness: ApprovalReadiness | null | undefined,
   clearance?: { canApprove?: boolean; isAdmin?: boolean } | null,
+  options: { loading?: boolean } = {},
 ): DecisionState {
   const target = readiness;
   const href = target?.can_manage_approval_setup ? RULES_HREF : null;
@@ -134,17 +205,20 @@ export function approvalDecisionState(
   const permissionAllowed = clearance?.canApprove ?? target?.can_approve ?? false;
 
   if (!target) {
-    return permissionAllowed
-      ? { allowed: true, block: "none", reason: null, href: null, actionLabel: null }
-      : {
-          allowed: false,
-          block: "permission",
-          reason: clearance?.isAdmin
-            ? "You do not have approval permission for this workspace."
-            : "Ask a workspace owner or admin to give you approval permission.",
-          href: null,
-          actionLabel: null,
-        };
+    if (permissionAllowed) {
+      return { allowed: true, block: "none", reason: null, href: null, actionLabel: null };
+    }
+    // A readiness read that has not answered is not a permission answer: the
+    // screen says it does not know yet instead of claiming access was refused.
+    return {
+      allowed: false,
+      block: "unknown",
+      reason: options.loading
+        ? "Checking your approval authority for this workspace…"
+        : "We could not check your approval authority for this workspace. Reload to try again — nothing has been decided.",
+      href: null,
+      actionLabel: null,
+    };
   }
 
   if (target.invoice.caller_status === "missing_configuration") {
@@ -175,7 +249,9 @@ export function approvalDecisionState(
       allowed: false,
       block: "mfa",
       reason: "Verify your authenticator again to approve an invoice. Your place in the queue is kept.",
-      href: "/dashboard/settings/security",
+      // The step-up challenge itself. The security settings page only reports
+      // whether a factor is enrolled; it cannot verify one.
+      href: "/mfa?step_up=1",
       actionLabel: "Verify authenticator",
     };
   }
@@ -201,18 +277,29 @@ export function approvalDecisionState(
  */
 export function secondaryDecisionState(
   readiness: ApprovalReadiness | null | undefined,
-): { allowed: boolean; reason: string | null } {
-  if (!readiness) return { allowed: false, reason: null };
+): { allowed: boolean; block: DecisionBlock; reason: string | null } {
+  if (!readiness) {
+    return {
+      allowed: false,
+      block: "unknown",
+      reason: "We could not check whether you may return or reject this invoice. Reload to try again — nothing has been decided.",
+    };
+  }
   if (readiness.mfa_step_up_required) {
     return {
       allowed: false,
+      block: "mfa",
       reason: "Verify your authenticator again to return or reject an invoice. Your place in the queue is kept.",
     };
   }
   if (!readiness.can_approve) {
-    return { allowed: false, reason: "You do not have permission to act on approvals in this workspace." };
+    return {
+      allowed: false,
+      block: "permission",
+      reason: "You do not have permission to act on approvals in this workspace.",
+    };
   }
-  return { allowed: true, reason: null };
+  return { allowed: true, block: "none", reason: null };
 }
 
 /** Guidance for a request that never reached the service. */
@@ -299,7 +386,7 @@ export function decisionErrorGuidance(
         title: "Verify your authenticator again",
         body: "Approving needs a fresh two-step verification. You will come back to this same invoice.",
         reload: false,
-        href: "/dashboard/settings/security",
+        href: "/mfa?step_up=1",
         actionLabel: "Verify authenticator",
       };
     default:
