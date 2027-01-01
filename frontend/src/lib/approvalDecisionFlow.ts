@@ -120,6 +120,12 @@ export async function runDispatch(input: {
    */
   live: () => { attempt: ApprovalAttempt | null; epoch: number; allowed: boolean };
   send: DispatchSend;
+  /**
+   * Told the moment the claim is held, before anything is sent. The record is
+   * on the shared storage already, so the screen can lock on it and read the
+   * approval record while the request is still on the wire.
+   */
+  onClaimed?: (claim: DispatchClaim) => void;
   now?: string;
 }): Promise<DispatchRunResult> {
   const claimed = await claimDispatch(input.storage, input.bound, { now: input.now });
@@ -139,6 +145,7 @@ export async function runDispatch(input: {
     await clearDispatch(input.storage, claim);
     return { kind: "refused-binding", problem: recheck.problem };
   }
+  input.onClaimed?.(claim);
   const sent = await sendClaimed({
     storage: input.storage,
     claim,

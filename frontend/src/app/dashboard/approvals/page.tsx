@@ -547,6 +547,9 @@ function ApprovalDecisionBoard() {
           };
         },
         send: (payload) => decide.mutateAsync(payload).then((answer) => answer.outcome ?? null),
+        // The claim is on the shared records now: lock the screen on it and read
+        // the approval record while the request is still on the wire.
+        onClaimed: () => setDispatchTick((tick) => tick + 1),
       });
     } finally {
       setDispatching(false);

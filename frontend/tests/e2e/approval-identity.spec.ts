@@ -83,7 +83,9 @@ async function signIn(page: Page) {
     localStorage.setItem("active_workspace_id", workspace);
     localStorage.setItem("invoiai-store", JSON.stringify({
       state: {
-        user: { id: "local-user", email: "local@example.test" },
+        // The same shape the sign-in flow writes: the attempt is keyed by the
+        // exact caller, so a fixture without a user id cannot record one.
+        user: { id: "local-user", user_id: "local-user", email: "local@example.test" },
         isAuthenticated: true,
         activeWorkspace: { id: workspace, name: "Approval workspace", type: "business" },
       },
