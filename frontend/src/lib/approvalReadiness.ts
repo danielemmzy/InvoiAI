@@ -444,30 +444,54 @@ export function decisionFailureKind(error: unknown): DecisionFailureKind {
   return "typed";
 }
 
-/** Statuses that are a client error but not a refusal of the decision itself. */
-const NOT_A_REFUSAL = new Set([408, 429]);
+/**
+ * The published decision codes that prove this exact attempt recorded nothing.
+ *
+ * Each one is a guard the backend returns *before* the decision is written —
+ * permission, authority, segregation of duties, a configuration gap, a version
+ * that has moved on and a step that was already decided — or the MFA step-up
+ * that gates the route. `AP_APPROVAL_SERVICE_UNAVAILABLE` is deliberately
+ * absent: a 503 says the store failed, and it may have committed first.
+ *
+ * This list is the published contract, not a guess: no code outside it may
+ * release the lock on an unresolved attempt, and no backend field is invented
+ * here.
+ */
+const DEFINITIVE_REFUSAL_CODES = new Set([
+  "AP_APPROVAL_CONFIGURATION_MISSING",
+  "AP_APPROVAL_AUTHORITY_INSUFFICIENT",
+  "AP_APPROVAL_SOD_DENIED",
+  "AP_APPROVAL_VERSION_CONFLICT",
+  "AP_APPROVAL_ALREADY_DECIDED",
+  "MFA_STEP_UP_REQUIRED",
+]);
 
 /**
  * Whether the server definitively refused this exact decision attempt.
  *
- * Only an answer the server really sent can be a refusal, and only a client
- * error can say the decision was not recorded:
+ * A status alone proves nothing about what was written: a 4xx may come from
+ * anything in front of the route, and the decision may already have been
+ * recorded by the time the response was produced. So the answer has to be the
+ * server's own typed statement that this attempt had no effect:
  *
  *   - no response at all (a timeout, an aborted request, a dropped connection)
  *     is not a refusal — the write may still have landed;
  *   - a 5xx is not a refusal — the service may have committed before it failed;
- *   - a 408 or 429 is a request that was not processed, not a decision refused.
+ *   - a 408 or 429 is a request that was not processed, not a decision refused;
+ *   - a 4xx with no published code — an unauthenticated 401, a bare 403 or 404,
+ *     a validation 422 — is not published as a no-effect answer, so it is not
+ *     treated as one. The outcome stays unknown and the step stays locked until
+ *     the record itself answers.
  *
- * A typed 4xx is the server saying, in its own words, that this attempt was
- * refused. That is the only client-visible answer that may release the lock on
- * an unresolved attempt, and it is a statement about this attempt only.
+ * This is a statement about this exact attempt only.
  */
 export function decisionRefusalIsDefinitive(error: unknown): boolean {
   const response = (error as { response?: { status?: number } } | undefined)?.response;
   const status = response?.status;
   if (typeof status !== "number") return false;
   if (status < 400 || status >= 500) return false;
-  return !NOT_A_REFUSAL.has(status);
+  const code = decisionErrorCode(error);
+  return typeof code === "string" && DEFINITIVE_REFUSAL_CODES.has(code);
 }
 
 /** `£500.00 · USD` style label for the caller's own authority rows. */

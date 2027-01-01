@@ -44,6 +44,7 @@ import {
   buildAttempt,
   claimDispatch,
   clearDispatch,
+  revalidateAfterClaim,
   decisionPayload,
   dispatchKey,
   dispatchKeysForStep,
@@ -182,6 +183,14 @@ function ApprovalDecisionBoard() {
   // Bumped whenever a dispatch record changes, so the lock re-renders.
   const [dispatchTick, setDispatchTick] = useState(0);
   const reconciledRef = useRef("");
+  // The context a confirmation is bound to, kept as it is *now*. Awaiting the
+  // claim is asynchronous, so the decision may only be sent while the screen
+  // that opened it is still showing the same tenant, user, step and authority.
+  const contextRef = useRef<{
+    step: ApprovalQueueItem | null;
+    approveAllowed: boolean;
+    secondaryAllowed: boolean;
+  }>({ step: null, approveAllowed: false, secondaryAllowed: false });
 
   const pendingRows = recordArray<ApprovalQueueItem>(pending.data);
   const overdueRows = recordArray<ApprovalQueueItem>(overdue.data);
@@ -309,6 +318,17 @@ function ApprovalDecisionBoard() {
     && !deciding
     && !lockActive
     && (confirmation?.action === "approved" || (confirmation?.comment.trim().length ?? 0) > 0);
+
+  // A ref, not state, so it holds the live context without re-rendering: a
+  // decision that was awaited mid-flight is compared with the screen that is
+  // on it now, not with the one that opened the confirmation.
+  useEffect(() => {
+    contextRef.current = {
+      step: selected,
+      approveAllowed: decisionState.allowed,
+      secondaryAllowed: secondary.allowed,
+    };
+  });
 
   // Keep the exact step through a settings or MFA round trip. The draft itself
   // lives per step; this record only says which step the operator was on.
@@ -438,7 +458,7 @@ function ApprovalDecisionBoard() {
         // server refusal is a statement about this exact attempt only.
         const target = verdict === "settled" ? null : record;
         const storedRecord = readDispatch(store, stored);
-        if (!target || sameDispatch(storedRecord, target)) clearDispatch(store, stored);
+        if (!target || sameDispatch(storedRecord, target)) await clearDispatch(store, stored);
       }
       reconciledRef.current = "";
       setDispatchTick((tick) => tick + 1);
@@ -491,11 +511,9 @@ function ApprovalDecisionBoard() {
       return;
     }
 
-    // One claim, on the shared record, inside one exclusive cross-tab lock:
-    // two clicks in the same task and two already-open tabs cannot both
-    // dispatch. The record is written before the request leaves the browser,
-    // and the write is read back — a tab that reads its own value back owns the
-    // claim, a tab that reads somebody else's stops here.
+    // One claim, on the shared record, inside one exclusive cross-tab lock on
+    // this step: two clicks in the same task and two already-open tabs cannot
+    // both dispatch — whatever action or version each of them was rendering.
     const store = approvalStorage();
     if (!store) {
       setConfirmation(null);
@@ -505,6 +523,10 @@ function ApprovalDecisionBoard() {
       });
       return;
     }
+    // The epoch is captured before the claim is awaited, the way every other
+    // submission boundary in this app does it: a workspace switch while the
+    // claim waits makes this decision somebody else's screen.
+    const claimEpoch = useAppStore.getState().workspaceEpoch;
     const claimed = await claimDispatch(store, bound);
     if (!claimed.ok) {
       setConfirmation(null);
@@ -512,18 +534,56 @@ function ApprovalDecisionBoard() {
         stepId: bound.stepId,
         text: claimed.reason === "already-claimed"
           ? "A decision for this step was already sent from this browser and has not been settled yet. Nothing more was sent — check the current state of the step."
-          : "This browser could not record the decision, so nothing was sent. Allow site storage or free some space, then confirm again.",
+          : claimed.reason === "no-coordination"
+            ? "This browser cannot coordinate a decision safely with your other open tabs, so nothing was sent. Use a browser that supports cross-tab locking, or close the other tabs and confirm again."
+            : "This browser could not record the decision, so nothing was sent. Allow site storage or free some space, then confirm again.",
       });
       return;
     }
     const key = claimed.claim.key;
+
+    // The claim was awaited: a cross-tab lock and a storage round trip ran, and
+    // the operator may have moved on in the meantime. The whole bound context —
+    // workspace, user, invoice, workflow, step, version and authority — is read
+    // again from the live screen and the live store, and any difference refuses
+    // the dispatch here rather than sending a decision for a record that is no
+    // longer the one the operator read.
+    const nowState = useAppStore.getState();
+    const liveNow = contextRef.current;
+    const liveAttempt = liveNow.step
+      ? buildAttempt({
+          workspaceId: nowState.activeWorkspace?.id ?? "",
+          userId: nowState.user?.user_id ?? "",
+          record: recordOf(liveNow.step),
+          action: bound.action,
+          comment: bound.comment,
+        })
+      : null;
+    const recheck = revalidateAfterClaim({
+      bound,
+      live: liveAttempt,
+      boundEpoch: claimEpoch,
+      liveEpoch: nowState.workspaceEpoch,
+      allowed: bound.action === "approved" ? liveNow.approveAllowed : liveNow.secondaryAllowed,
+    });
+    if (!recheck.ok) {
+      // Nothing was sent, so the claim is given back: it stands for a request
+      // that never left the browser and must not lock this step.
+      await clearDispatch(store, key);
+      reconciledRef.current = "";
+      setDispatchTick((tick) => tick + 1);
+      setConfirmation(null);
+      setBindingRefusal({ stepId: bound.stepId, text: attemptProblemText(recheck.problem) });
+      return;
+    }
+
     markDispatchInFlight(key);
     setDispatchTick((tick) => tick + 1);
 
-    const step = selected;
+    const step = liveNow.step ?? selected;
     try {
       await decide.mutateAsync(decisionPayload(bound));
-      updateDispatchState(store, key, "confirmed");
+      await updateDispatchState(store, key, "confirmed");
       setBindingRefusal(null);
       setDecisionFailure(null);
     } catch (error) {
@@ -534,9 +594,10 @@ function ApprovalDecisionBoard() {
       // the server itself refused this attempt, which ends it.
       const code = decisionErrorCode(error);
       const kind = decisionFailureKind(error);
-      // A timeout, a lost response, an abort and a 5xx all leave the outcome
-      // unknown: the write may still land, so the lock stands.
-      updateDispatchState(store, key, decisionRefusalIsDefinitive(error) ? "refused" : "unknown");
+      // A timeout, a lost response, an abort, a 5xx and any 4xx that is not a
+      // published no-effect code all leave the outcome unknown: the write may
+      // still land, so the lock stands.
+      await updateDispatchState(store, key, decisionRefusalIsDefinitive(error) ? "refused" : "unknown");
       setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
     } finally {
       // The request has settled: it can no longer land behind our back.
