@@ -177,3 +177,114 @@ fields are all covered by the journeys above and unchanged.
 - No approval-limit auto-grant, no permission expansion.
 - No main merge. No reset, reclone or discarded work.
 - Backend acceptance of the readiness and decision contract stays with Kevin.
+
+---
+
+# READY-03A / READY-03B — correction pass (1 Jan 2027, second entry)
+
+This entry continues the pass above after the session was interrupted at the
+focused unit run. Nothing was reset or re-implemented; the work in flight was
+recovered from the working tree and finished.
+
+| | |
+| --- | --- |
+| Branch | `rehearsal/v3-3-final` |
+| Correction commit | `83bf7cf` (parent `b7a2068`) |
+| Files | `frontend/src/lib/approvalAttempt.ts`, `frontend/src/lib/approvalReadiness.ts`, `frontend/src/lib/approvalAttempt.test.ts`, `frontend/src/app/dashboard/approvals/page.tsx` |
+| Published on | `origin/preview/v3-3-final` (fast-forward, **not main**) |
+
+## What the correction changed
+
+### READY-03B — one step-wide claim authority, and it fails closed
+
+- The cross-tab lock is the **step's**, not the attempt's:
+  `dispatchStepLockName({workspaceId,userId,documentId,workflowId,stepId})`.
+  Approve, Reject, Return and every record version of one step queue behind the
+  same lock, so two tabs that rendered different actions or different versions
+  of the same step cannot each take their own.
+- `claimDispatch` refuses with `no-coordination` when the browser has no
+  `navigator.locks` or the lock cannot be taken. The write-and-read-back
+  fallback is gone: it was never atomic, so it is not a substitute for a lock,
+  and the screen now says so instead of pretending to coordinate.
+- Ownership of a claim is proved by `claimOwnedBy` — the nonce **and** the whole
+  attempt identity (tenant, caller, invoice, workflow, step, version, action) at
+  the key that was written.
+- `updateDispatchState` and `clearDispatch` are async and run inside the same
+  step lock, re-reading the record they move: a stale snapshot never replaces
+  another tab's attempt, and a state change or a removal for an attempt that is
+  no longer in the slot does nothing (`sameDispatchIdentity`).
+- The claim record is still written before the request leaves the browser, and
+  unrelated records — another step, another invoice — are untouched.
+
+### READY-03A — only a contract-proven refusal releases the exact attempt
+
+`decisionRefusalIsDefinitive` (`frontend/src/lib/approvalReadiness.ts`) no
+longer treats "any 4xx that is not 408/429" as a refusal. It requires a status
+in 4xx **and** one of the published no-effect codes:
+
+`AP_APPROVAL_CONFIGURATION_MISSING`, `AP_APPROVAL_AUTHORITY_INSUFFICIENT`,
+`AP_APPROVAL_SOD_DENIED`, `AP_APPROVAL_VERSION_CONFLICT`,
+`AP_APPROVAL_ALREADY_DECIDED`, `MFA_STEP_UP_REQUIRED`.
+
+Everything else keeps the lock: an untyped 401/403/404/422, a 408, a 429, a
+5xx (including `AP_APPROVAL_SERVICE_UNAVAILABLE`), a timeout, an abort and a
+lost response. `MFA_STEP_UP_REQUIRED` still returns the operator to the same
+step with the same draft.
+
+### The claim is awaited, so the bound context is read again
+
+`revalidateAfterClaim` re-reads the whole bound context immediately before the
+dispatch: the attempt rebuilt from the live row, the workspace epoch captured
+before the claim, and whether the screen still offers this exact action. Any
+difference refuses and **gives the claim back** (nothing was sent, so the claim
+must not lock the step). New refusal text: `authority-changed`.
+
+## Gates on the correction commit
+
+| Gate | Result |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npm run lint` | 0 errors, 60 warnings (unchanged from `ee12da4`) |
+| `npm test` (whole unit suite) | **724/724** (720 + 4 new) |
+| Focused unit (readiness, attempt, readback, binding, apSelection, response-validation, recordStore, safeState) | **96/96** |
+| `npm run build` | exit 0, `BUILD_ID liQJJiRYyrTp3SVU7eGS2` |
+| Browser lane (approval-attempt 21, approvals-authority 4, approval-identity 5) | **not re-run to a pass — see below** |
+
+### Browser lane — why it is not claimed here
+
+The lane was launched against `:3157` in the middle of the preview recovery
+coordination (`/home/developer/invoiai-v3-handoff/contracts/PREVIEW_RECOVERY_COORDINATION_20270101.txt`).
+A production build had already replaced `.next` while the old server process
+was still the listener on that port, so the served HTML referenced chunks the
+running process did not have and every page in the lane rendered only the shell:
+29 of 30 failed with `element(s) not found` / click timeouts, not with a
+behavioural assertion. That is an artifact of rebuilding under a running server,
+not a result about this code.
+
+FreePi 1 has acknowledged the coordination note
+(`PREVIEW_RECOVERY_FREEPI1_ACK_20270101.txt`), holds `.next` unchanged and does
+not restart `:3157` itself. **The 30/30 browser evidence on `ee12da4` stands as
+the last valid browser evidence for this file; no browser pass is claimed for
+`83bf7cf` until the lane is re-run after the port is released.**
+
+## Finding handed back, not fixed here
+
+`src/app/dashboard/document/[id]/ap-processing/page.tsx` decides a step through
+`decideApproval.mutateAsync` with no claim, no cross-tab lock and no dispatch
+record — only the rendered `isPending` button and the invoice-binding verdict.
+That is a second decision surface that does not go through the READY-03B
+mechanism. It is outside the corrections requested on `b7a2068` and is reported
+rather than changed here, because changing it means moving that screen's
+decision path onto the shared claim-and-settle rule and re-baselining the
+`approval-identity` journeys. Recommended as the next unit of work.
+
+## Still blocked on the backend
+
+- The definitive decision-status contract in `FREEBUFF_BACKEND_DEPENDENCY.md`
+  is still unanswered: the six codes above are the published contract, and no
+  `decision_in_progress` / `recorded | not_recorded | in_progress` field is
+  invented.
+- The synthetic Tenant B pending fixture is still missing, so the one
+  authorized synthetic decision journey could not be run. Nothing was decided,
+  read or replayed on `SYN-INV-A-1002`, no production, no `:8812`, no provider,
+  no spending.
