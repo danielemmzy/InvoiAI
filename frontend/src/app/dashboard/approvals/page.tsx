@@ -33,7 +33,6 @@ import {
   decisionErrorCode,
   decisionErrorGuidance,
   decisionFailureKind,
-  decisionRefusalIsDefinitive,
   NETWORK_FAILURE_GUIDANCE,
   readApprovalReadiness,
   secondaryDecisionState,
@@ -41,31 +40,25 @@ import {
 import {
   attemptProblem,
   attemptProblemText,
+  approvalStorage,
+  attemptRecordOf,
   buildAttempt,
-  claimDispatch,
-  clearDispatch,
-  revalidateAfterClaim,
-  decisionPayload,
-  dispatchKey,
   dispatchKeysForStep,
   dispatchStoreReadable,
   isDispatchInFlight,
-  markDispatchInFlight,
+  newAttemptId,
   readAttempt,
-  readDispatch,
   readDraft,
-  readStepDispatches,
-  releaseDispatch,
-  sameDispatch,
+  readStepDispatchEntries,
+  retryableDispatch,
+  retryPayloadOf,
   saveAttempt,
   saveDraft,
-  settleDispatch,
-  updateDispatchState,
   type ApprovalAttempt,
   type ApprovalDispatch,
   type AttemptAction,
-  type AttemptRecord,
 } from "@/lib/approvalAttempt";
+import { retryDispatch, runDispatch, settleStepRecords } from "@/lib/approvalDecisionFlow";
 import {
   classifyStepReadback,
   readbackUnlocks,
@@ -92,36 +85,6 @@ import {
 
 function money(n: number | null | undefined, currency?: string | null) {
   return formatMoney(n, currency);
-}
-
-function approvalStorage() {
-  try {
-    if (typeof window === "undefined" || !window.localStorage) return null;
-    return window.localStorage;
-  } catch {
-    return null; // blocked by the browser or a policy: nothing can be remembered
-  }
-}
-
-function recordOf(item: ApprovalQueueItem): AttemptRecord {
-  return {
-    stepId: item.step_id,
-    documentId: item.document_id,
-    workflowId: item.workflow_id,
-    stepNumber: item.step_number,
-    totalAmount: item.total_amount,
-    currency: item.currency,
-    initiatedAt: item.initiated_at,
-    orgId: item.org_id,
-    documentNumber: item.document_number,
-    vendorName: item.vendor_name,
-    stepName: item.step_name,
-    dueDate: item.due_date,
-    documentType: item.document_type,
-    riskLevel: item.risk_level,
-    healthScore: item.health_score,
-    recommendation: item.recommendation,
-  };
 }
 
 
@@ -182,6 +145,8 @@ function ApprovalDecisionBoard() {
   const [noteState, setNoteState] = useState<{ stepId: string; text: string }>({ stepId: "", text: "" });
   // Bumped whenever a dispatch record changes, so the lock re-renders.
   const [dispatchTick, setDispatchTick] = useState(0);
+  // A dispatch in progress: the claim, the send and the settled state.
+  const [dispatching, setDispatching] = useState(false);
   const reconciledRef = useRef("");
   // The context a confirmation is bound to, kept as it is *now*. Awaiting the
   // claim is asynchronous, so the decision may only be sent while the screen
@@ -246,18 +211,21 @@ function ApprovalDecisionBoard() {
   // A decision that may already have been written stays locked until the
   // approval record says what happened to it — across a reload, a step switch,
   // an MFA round trip or a restart.
-  const dispatchRead = useMemo<{ readable: boolean; records: ApprovalDispatch[] }>(() => {
+  const dispatchRead = useMemo<{
+    readable: boolean;
+    entries: Array<{ key: string; record: ApprovalDispatch }>;
+  }>(() => {
     // `dispatchTick` is bumped after every dispatch record change, so the read
     // happens again; the guard keeps it a real read of the store.
-    if (dispatchTick < 0) return { readable: false, records: [] };
+    if (dispatchTick < 0) return { readable: false, entries: [] };
     const store = approvalStorage();
     // A storage that is blocked or whose blob cannot be parsed cannot prove that
     // nothing is outstanding: that is "not known", and the controls stay shut.
-    if (!store || !dispatchStoreReadable(store)) return { readable: false, records: [] };
-    if (!workspaceId || !userId || !selectedStepId || !selected) return { readable: true, records: [] };
+    if (!store || !dispatchStoreReadable(store)) return { readable: false, entries: [] };
+    if (!workspaceId || !userId || !selectedStepId || !selected) return { readable: true, entries: [] };
     return {
       readable: true,
-      records: readStepDispatches(store, {
+      entries: readStepDispatchEntries(store, {
         workspaceId,
         userId,
         documentId: selected.document_id,
@@ -266,7 +234,7 @@ function ApprovalDecisionBoard() {
       }),
     };
   }, [workspaceId, userId, selectedStepId, selected, dispatchTick]);
-  const unsettled = dispatchRead.records;
+  const unsettled = dispatchRead.entries;
   const dispatchUnreadable = !dispatchRead.readable;
   const unresolved = unsettled.length > 0 || dispatchUnreadable;
 
@@ -276,7 +244,7 @@ function ApprovalDecisionBoard() {
   const isGroupStep = Boolean(selected?.approver_group_id);
   const isClaimed = Boolean(isGroupStep && selected?.claimed_by);
   const claimingThis = claim.isPending && claim.variables === selected?.step_id;
-  const deciding = decide.isPending;
+  const deciding = decide.isPending || dispatching;
 
   // Readiness is advisory. It shapes what the screen may say and offer; the
   // decision route re-checks permission, authority and MFA freshness.
@@ -338,7 +306,7 @@ function ApprovalDecisionBoard() {
     saveAttempt(store, buildAttempt({
       workspaceId,
       userId,
-      record: recordOf(selected),
+      record: attemptRecordOf(selected),
       action: confirmation?.action ?? "approved",
       comment: note,
     }));
@@ -351,9 +319,13 @@ function ApprovalDecisionBoard() {
     const snapshot = buildAttempt({
       workspaceId,
       userId,
-      record: recordOf(selected),
+      record: attemptRecordOf(selected),
       action,
       comment: note,
+      // One exact-attempt id per confirmation: generated here, persisted with
+      // the dispatch record before the request leaves the browser, and repeated
+      // unchanged by every retry of this same confirmation.
+      attemptId: newAttemptId(),
     });
     setConfirmation(snapshot);
   }
@@ -407,13 +379,15 @@ function ApprovalDecisionBoard() {
   }
 
   /**
-   * Settle ONE exact recorded dispatch against the authoritative record.
+   * Settle the unresolved attempts of ONE exact step against the record.
    *
-   * The rule is `settleDispatch`, and it has exactly two ways out, both of them
-   * the server's answer and neither of them the client's own reasoning:
+   * The rule is `settleDispatch` (through `settleStepRecords`, the one
+   * implementation both decision screens call), and it has exactly two ways
+   * out, both of them the server's answer and neither of them the client's own
+   * reasoning:
    *
    *   - the record says the step is decided or missing — the question is over;
-   *   - the server answered this exact attempt with a typed client refusal.
+   *   - the server answered this exact attempt with a published no-effect refusal.
    *
    * A pending readback, a queue refetch, a changed row, a lost response, a
    * timeout, an aborted request, a reload, a 5xx and a request that is still on
@@ -422,10 +396,19 @@ function ApprovalDecisionBoard() {
    * *before* the reads, because a read taken while the POST was in flight is not
    * evidence whatever the promise does afterwards.
    */
-  async function reconcileRecord(step: ApprovalQueueItem, record: ApprovalDispatch): Promise<void> {
+  async function reconcileRecord(step: ApprovalQueueItem): Promise<void> {
     const store = approvalStorage();
-    const key = dispatchKey(record);
-    const requestInFlight = isDispatchInFlight(key);
+    if (!store) return;
+    const scope = {
+      workspaceId,
+      userId,
+      documentId: step.document_id,
+      workflowId: step.workflow_id,
+      stepId: step.step_id,
+    };
+    // Captured before anything is read: a read taken while this tab's request
+    // is still on the wire settles nothing.
+    const inFlight = new Set(dispatchKeysForStep(store, scope).filter(isDispatchInFlight));
     setReadbackPending(true);
     const scoped = await readbackStep(step.document_id, step.workflow_id, step.step_id);
     // The queue and readiness are re-read so the screen shows the current row
@@ -433,36 +416,14 @@ function ApprovalDecisionBoard() {
     await Promise.all([pending.refetch(), overdue.refetch()]);
     await readiness.refetch();
     setReadback(scoped);
-
-    // The record may have moved while the reads were running: a route that has
-    // since reported success is never settled by a read taken before it.
-    const live = (store ? readDispatch(store, key) : null) ?? record;
-    const verdict = settleDispatch({
+    const settled = await settleStepRecords({
+      storage: store,
+      scope,
       readback: scoped.state,
-      recordState: live.state,
-      requestInFlight,
+      inFlight: (key) => inFlight.has(key),
     });
-    if (store && verdict !== "locked") {
-      // Cleared by the key each record is actually stored under: a record
-      // written by an older build sits under a key this build would not
-      // compute, and it must still be releasable.
-      const scope = {
-        workspaceId: record.workspaceId,
-        userId: record.userId,
-        documentId: record.documentId,
-        workflowId: record.workflowId,
-        stepId: record.stepId,
-      };
-      for (const stored of dispatchKeysForStep(store, scope)) {
-        // Settled speaks for the whole step — every attempt on it is over. A
-        // server refusal is a statement about this exact attempt only.
-        const target = verdict === "settled" ? null : record;
-        const storedRecord = readDispatch(store, stored);
-        if (!target || sameDispatch(storedRecord, target)) await clearDispatch(store, stored);
-      }
-      reconciledRef.current = "";
-      setDispatchTick((tick) => tick + 1);
-    }
+    if (settled.cleared.length > 0) reconciledRef.current = "";
+    setDispatchTick((tick) => tick + 1);
     setReadbackPending(false);
   }
 
@@ -478,7 +439,7 @@ function ApprovalDecisionBoard() {
     reconciledRef.current = key;
     // The exact recorded key is reconciled; whether the rule above lets it go
     // is `settleDispatch`'s answer, never this read on its own.
-    void reconcileRecord(selected, unsettled[0]);
+    void reconcileRecord(selected);
     // The unresolved dispatch for this step is the only trigger: the readback
     // itself runs once per step and is not a render dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -486,10 +447,36 @@ function ApprovalDecisionBoard() {
 
   async function reloadQueue() {
     if (!selected) return;
-    const record = unsettled[0];
-    if (record) await reconcileRecord(selected, record);
+    if (unsettled.length > 0) await reconcileRecord(selected);
     setDecisionFailure(null);
     setBindingRefusal(null);
+  }
+
+  /**
+   * Repeat ONE unresolved attempt — the same step, decision, note and
+   * exact-attempt id — so the route answers a replay of the attempt that may
+   * already have been recorded, instead of deciding the invoice twice.
+   */
+  async function retryRecording(entry: { key: string; record: ApprovalDispatch }) {
+    const store = approvalStorage();
+    if (!store || !selected) return;
+    const result = await retryDispatch({
+      storage: store,
+      key: entry.key,
+      record: entry.record,
+      send: (payload) => decide.mutateAsync(payload).then((answer) => answer.outcome ?? null),
+    });
+    if (result.kind === "answered") {
+      setBindingRefusal(null);
+      setDecisionFailure(null);
+    } else if (result.kind === "unanswered") {
+      const code = decisionErrorCode(result.error);
+      const kind = decisionFailureKind(result.error);
+      setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
+    }
+    setDispatchTick((tick) => tick + 1);
+    // Only the record's own answer settles what is left of it.
+    await reconcileRecord(selected);
   }
 
   async function commit(bound: ApprovalAttempt) {
@@ -500,7 +487,7 @@ function ApprovalDecisionBoard() {
     const live = buildAttempt({
       workspaceId,
       userId,
-      record: recordOf(selected),
+      record: attemptRecordOf(selected),
       action: bound.action,
       comment: bound.comment,
     });
@@ -511,9 +498,12 @@ function ApprovalDecisionBoard() {
       return;
     }
 
-    // One claim, on the shared record, inside one exclusive cross-tab lock on
-    // this step: two clicks in the same task and two already-open tabs cannot
-    // both dispatch — whatever action or version each of them was rendering.
+    // One claim, on the shared record, inside the one lock every writer of
+    // those records takes: two clicks in the same task and two already-open
+    // tabs cannot both dispatch — whatever action or version each of them was
+    // rendering. The claim, the post-claim re-check, the send and the settled
+    // state are the shared implementation, so both decision screens behave
+    // identically.
     const store = approvalStorage();
     if (!store) {
       setConfirmation(null);
@@ -527,87 +517,81 @@ function ApprovalDecisionBoard() {
     // submission boundary in this app does it: a workspace switch while the
     // claim waits makes this decision somebody else's screen.
     const claimEpoch = useAppStore.getState().workspaceEpoch;
-    const claimed = await claimDispatch(store, bound);
-    if (!claimed.ok) {
+    setDispatching(true);
+    let result: Awaited<ReturnType<typeof runDispatch>>;
+    try {
+      result = await runDispatch({
+        storage: store,
+        bound,
+        boundEpoch: claimEpoch,
+        // Read *after* the claim was awaited: the whole bound context —
+        // workspace, user, invoice, workflow, step, version and authority — is
+        // compared with the screen that is on it now, and any difference refuses
+        // the dispatch rather than sending a decision for a record the operator
+        // is no longer reading.
+        live: () => {
+          const nowState = useAppStore.getState();
+          const liveNow = contextRef.current;
+          return {
+            attempt: liveNow.step
+              ? buildAttempt({
+                  workspaceId: nowState.activeWorkspace?.id ?? "",
+                  userId: nowState.user?.user_id ?? "",
+                  record: attemptRecordOf(liveNow.step),
+                  action: bound.action,
+                  comment: bound.comment,
+                })
+              : null,
+            epoch: nowState.workspaceEpoch,
+            allowed: bound.action === "approved" ? liveNow.approveAllowed : liveNow.secondaryAllowed,
+          };
+        },
+        send: (payload) => decide.mutateAsync(payload).then((answer) => answer.outcome ?? null),
+      });
+    } finally {
+      setDispatching(false);
+    }
+
+    if (result.kind === "refused-claim") {
       setConfirmation(null);
       setBindingRefusal({
         stepId: bound.stepId,
-        text: claimed.reason === "already-claimed"
+        text: result.reason === "already-claimed"
           ? "A decision for this step was already sent from this browser and has not been settled yet. Nothing more was sent — check the current state of the step."
-          : claimed.reason === "no-coordination"
+          : result.reason === "no-coordination"
             ? "This browser cannot coordinate a decision safely with your other open tabs, so nothing was sent. Use a browser that supports cross-tab locking, or close the other tabs and confirm again."
             : "This browser could not record the decision, so nothing was sent. Allow site storage or free some space, then confirm again.",
       });
       return;
     }
-    const key = claimed.claim.key;
-
-    // The claim was awaited: a cross-tab lock and a storage round trip ran, and
-    // the operator may have moved on in the meantime. The whole bound context —
-    // workspace, user, invoice, workflow, step, version and authority — is read
-    // again from the live screen and the live store, and any difference refuses
-    // the dispatch here rather than sending a decision for a record that is no
-    // longer the one the operator read.
-    const nowState = useAppStore.getState();
-    const liveNow = contextRef.current;
-    const liveAttempt = liveNow.step
-      ? buildAttempt({
-          workspaceId: nowState.activeWorkspace?.id ?? "",
-          userId: nowState.user?.user_id ?? "",
-          record: recordOf(liveNow.step),
-          action: bound.action,
-          comment: bound.comment,
-        })
-      : null;
-    const recheck = revalidateAfterClaim({
-      bound,
-      live: liveAttempt,
-      boundEpoch: claimEpoch,
-      liveEpoch: nowState.workspaceEpoch,
-      allowed: bound.action === "approved" ? liveNow.approveAllowed : liveNow.secondaryAllowed,
-    });
-    if (!recheck.ok) {
-      // Nothing was sent, so the claim is given back: it stands for a request
+    if (result.kind === "refused-binding") {
+      // Nothing was sent, so the claim was given back: it stood for a request
       // that never left the browser and must not lock this step.
-      await clearDispatch(store, key);
       reconciledRef.current = "";
       setDispatchTick((tick) => tick + 1);
       setConfirmation(null);
-      setBindingRefusal({ stepId: bound.stepId, text: attemptProblemText(recheck.problem) });
+      setBindingRefusal({ stepId: bound.stepId, text: attemptProblemText(result.problem) });
       return;
     }
 
-    markDispatchInFlight(key);
     setDispatchTick((tick) => tick + 1);
-
-    const step = liveNow.step ?? selected;
-    try {
-      await decide.mutateAsync(decisionPayload(bound));
-      await updateDispatchState(store, key, "confirmed");
+    if (result.kind === "answered") {
       setBindingRefusal(null);
       setDecisionFailure(null);
-    } catch (error) {
-      // The note stays so the same action can be retried, and the typed code (or
-      // a transport failure, which is never reported as a permission problem)
+    } else {
+      // The note stays so this same attempt can be repeated, and the typed code
+      // (or a transport failure, which is never reported as a permission problem)
       // decides the message. Actions stay locked until the approval record for
-      // this invoice has actually been read back for this exact step — unless
-      // the server itself refused this attempt, which ends it.
-      const code = decisionErrorCode(error);
-      const kind = decisionFailureKind(error);
-      // A timeout, a lost response, an abort, a 5xx and any 4xx that is not a
-      // published no-effect code all leave the outcome unknown: the write may
-      // still land, so the lock stands.
-      await updateDispatchState(store, key, decisionRefusalIsDefinitive(error) ? "refused" : "unknown");
+      // this invoice has been read back for this exact step — unless the route
+      // itself refused this attempt with a published no-effect pair.
+      const code = decisionErrorCode(result.error);
+      const kind = decisionFailureKind(result.error);
       setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
-    } finally {
-      // The request has settled: it can no longer land behind our back.
-      releaseDispatch(key);
     }
     setConfirmation(null);
-    // Only now may an authoritative readback settle this exact record. A read
-    // taken while the request was still in flight cannot clear it.
-    const recorded = readDispatch(store, key);
-    if (recorded) await reconcileRecord(step, recorded);
+    // Only now may the authoritative readback settle what is left of this
+    // attempt. A read taken while the request was still in flight cannot.
+    await reconcileRecord(selected);
   }
 
   const confirmLabel = confirmation?.action === "approved"
@@ -703,6 +687,22 @@ function ApprovalDecisionBoard() {
             {!readbackUnlocks(readbackForThisStep) || unsettled.length > 0 ? (
               <button type="button" className="ap-wiz-back" onClick={() => void reloadQueue()}>
                 Check again
+              </button>
+            ) : null}{" "}
+            {/* The one safe repetition: the same attempt, with the same
+                exact-attempt id, decision and note, so the route answers a
+                replay instead of recording a second decision. Offered only when
+                the exact payload can still be recovered from the record. */}
+            {unsettled.length > 0
+              && retryableDispatch(unsettled[0].record)
+              && retryPayloadOf(unsettled[0].record) ? (
+              <button
+                type="button"
+                className="ap-wiz-back"
+                disabled={deciding}
+                onClick={() => void retryRecording(unsettled[0])}
+              >
+                {deciding ? "Sending…" : "Send this attempt again"}
               </button>
             ) : null}
           </p>

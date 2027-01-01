@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ATTEMPT_OUTCOME_HEADER,
   decisionFailureKind,
+  decisionRefusalIsDefinitive,
+  readAttemptOutcome,
   secondaryDecisionState,
   apSetupSteps,
   approvalDecisionState,
@@ -167,6 +170,58 @@ test("conflict and unavailable codes demand a re-read before another action", ()
   assert.equal(decisionErrorGuidance("AP_APPROVAL_ALREADY_DECIDED").reload, true);
   assert.equal(decisionErrorGuidance("AP_APPROVAL_SERVICE_UNAVAILABLE").reload, true);
   assert.equal(decisionErrorGuidance("AP_APPROVAL_SOD_DENIED").reload, false);
+});
+
+test("only the published status and code pair is a refusal with no effect", () => {
+  const failed = (status: number, code: string) => ({
+    response: { status, data: { detail: { code } } },
+  });
+
+  // The six pairs the backend publishes as a refusal that recorded nothing.
+  for (const [status, code] of [
+    [409, "AP_APPROVAL_VERSION_CONFLICT"],
+    [409, "AP_APPROVAL_ALREADY_DECIDED"],
+    [409, "AP_APPROVAL_CONFIGURATION_MISSING"],
+    [403, "AP_APPROVAL_AUTHORITY_INSUFFICIENT"],
+    [403, "AP_APPROVAL_SOD_DENIED"],
+    [403, "MFA_STEP_UP_REQUIRED"],
+  ] as Array<[number, string]>) {
+    assert.equal(decisionRefusalIsDefinitive(failed(status, code)), true, `${status} ${code}`);
+  }
+
+  // The same code on a status the contract does not publish it with proves
+  // nothing about what was written.
+  assert.equal(decisionRefusalIsDefinitive(failed(422, "AP_APPROVAL_VERSION_CONFLICT")), false);
+  assert.equal(decisionRefusalIsDefinitive(failed(400, "AP_APPROVAL_ALREADY_DECIDED")), false);
+  assert.equal(decisionRefusalIsDefinitive(failed(500, "MFA_STEP_UP_REQUIRED")), false);
+
+  // A 408 or a 429 is a request that was not processed, not a decision refused,
+  // even when the body names a published code.
+  for (const status of [408, 429]) {
+    for (const code of ["AP_APPROVAL_ALREADY_DECIDED", "AP_APPROVAL_VERSION_CONFLICT", "MFA_STEP_UP_REQUIRED"]) {
+      assert.equal(decisionRefusalIsDefinitive(failed(status, code)), false, `${status} ${code}`);
+    }
+  }
+
+  // No response at all, an untyped 4xx and a 5xx are all silent about the write.
+  assert.equal(decisionRefusalIsDefinitive(Object.assign(new Error("Network"), { response: undefined })), false);
+  assert.equal(decisionRefusalIsDefinitive({ response: { status: 404, data: { detail: "Not Found" } } }), false);
+  assert.equal(decisionRefusalIsDefinitive(failed(503, "AP_APPROVAL_SERVICE_UNAVAILABLE")), false);
+  assert.equal(decisionRefusalIsDefinitive(failed(403, "FORBIDDEN")), false);
+});
+
+test("the route's own outcome header is read, and nothing else is an outcome", () => {
+  assert.equal(readAttemptOutcome({ [ATTEMPT_OUTCOME_HEADER]: "committed" }), "committed");
+  assert.equal(readAttemptOutcome({ "x-approval-attempt-outcome": "replayed" }), "replayed");
+  assert.equal(
+    readAttemptOutcome({ get: (name: string) => (name === ATTEMPT_OUTCOME_HEADER ? " Replayed " : null) }),
+    "replayed",
+  );
+  assert.equal(readAttemptOutcome({}), null);
+  assert.equal(readAttemptOutcome(null), null);
+  // Anything else the header could say is not an outcome.
+  assert.equal(readAttemptOutcome({ [ATTEMPT_OUTCOME_HEADER]: "pending" }), null);
+  assert.equal(readAttemptOutcome({ [ATTEMPT_OUTCOME_HEADER]: "failed" }), null);
 });
 
 test("a generic 403 is never reported as missing approval rules", () => {

@@ -1,5 +1,5 @@
 import { client } from "./client";
-import type { ApprovalReadiness } from "@/lib/approvalReadiness";
+import { readAttemptOutcome, type ApprovalReadiness, type AttemptOutcome } from "@/lib/approvalReadiness";
 
 export type { ApprovalReadiness } from "@/lib/approvalReadiness";
 
@@ -76,8 +76,23 @@ export const approvalsApi = {
   readiness: async () => (await client.get<ApprovalReadiness>("/approvals/readiness")).data,
   listPending: async () => (await client.get<ApprovalQueueItem[]>("/approvals")).data,
   listOverdue: async () => (await client.get<ApprovalQueueItem[]>("/approvals/overdue")).data,
-  decide: async (stepId: string, decision: "approved" | "rejected", comment?: string) =>
-    (await client.post(`/approvals/${stepId}/decide`, { decision, comment })).data,
+  /**
+   * One exact decision attempt. `attemptId` is this confirmation's UUID, sent
+   * unchanged so a retry of the same confirmation is answered as a replay of
+   * one attempt instead of deciding twice. The route's own outcome header is
+   * returned with the step: `committed` or `replayed` means recorded.
+   */
+  decide: async (stepId: string, decision: "approved" | "rejected", comment?: string, attemptId?: string) => {
+    const response = await client.post(`/approvals/${stepId}/decide`, {
+      decision,
+      comment,
+      ...(attemptId ? { attempt_id: attemptId } : {}),
+    });
+    return {
+      data: response.data,
+      outcome: readAttemptOutcome(response.headers) as AttemptOutcome | null,
+    };
+  },
   getHistory: async (documentId: string) =>
     (await client.get<DocumentApprovalTimeline[]>(`/approvals/document/${documentId}/history`)).data,
 };

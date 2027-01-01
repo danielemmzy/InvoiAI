@@ -28,6 +28,29 @@ import {
 } from "@/components/supplier-procurement/BoardKit";
 import { renderExact, subtractExact } from "@/lib/sriDecimal";
 import { useApprovalHistory, useOverdueApprovals, usePendingApprovals, useDecideApproval } from "@/hooks/useApprovalsInsightsPO";
+import { approvalsApi } from "@/api/approvals";
+import {
+  approvalStorage,
+  attemptProblemText,
+  attemptRecordOf,
+  buildAttempt,
+  dispatchKeysForStep,
+  dispatchStoreReadable,
+  isDispatchInFlight,
+  newAttemptId,
+  readDraft,
+  readStepDispatchEntries,
+  retryableDispatch,
+  retryPayloadOf,
+  saveDraft,
+  type ApprovalAttempt,
+  type ApprovalDispatch,
+  type AttemptAction,
+} from "@/lib/approvalAttempt";
+import { retryDispatch, runDispatch, settleStepRecords } from "@/lib/approvalDecisionFlow";
+import { classifyStepReadback, readbackUnlocks, type StepReadback } from "@/lib/approvalReadback";
+import { decisionErrorCode, decisionErrorGuidance, decisionFailureKind, NETWORK_FAILURE_GUIDANCE } from "@/lib/approvalReadiness";
+import { SAFE_STATE_IDLE_MS } from "@/lib/safeState";
 import { assessApprovalBinding, type ApprovalBindingVerdict } from "@/lib/approvalBinding";
 import { useAPActionAccess, useAPStatus, useAPWorkflowAction, useClaimApprovalStep } from "@/hooks/useAP";
 import { canRenderPdfInline, useDocumentPreview } from "@/hooks/useDocumentPreview";
@@ -159,6 +182,20 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
   const decideApproval = useDecideApproval();
   const claimApproval = useClaimApprovalStep();
   const currentUserId = useAppStore((state) => state.user?.user_id);
+
+  /* ── The approval decision lock (READY-03 / READY-05) ───────────────────
+     This screen is the second entry point to the same financial mutation, so
+     it runs the same mechanism the approvals queue runs: one persisted claim
+     on the step, one exact attempt identity, the same unknown-outcome lock and
+     the same authoritative settlement (`approvalDecisionFlow`). It does not
+     keep a second lock of its own. */
+  const [decidingStepId, setDecidingStepId] = useState("");
+  const [dispatchTick, setDispatchTick] = useState(0);
+  const [decisionRefusal, setDecisionRefusal] = useState<{ stepId: string; text: string } | null>(null);
+  const [decisionFailure, setDecisionFailure] = useState<string | null>(null);
+  const [readbackByStep, setReadbackByStep] = useState<Record<string, StepReadback>>({});
+  const [readbackPendingStep, setReadbackPendingStep] = useState("");
+  const reconciledStepRef = useRef("");
   const processingPath = `/dashboard/document/${invoiceId}/ap-processing${searchParams.size ? `?${searchParams.toString()}` : ""}`;
   const selectedApprovalStep = searchParams.get("approvalStep");
   const selectedExceptionId = searchParams.get("exceptionId");
@@ -258,6 +295,212 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
       },
     ),
   ]));
+
+  // The exact step each dispatch record belongs to. A record is only ever read
+  // for the tenant, caller, invoice, workflow and step it was written for.
+  const scopeOf = useCallback((item: ApprovalQueueItem) => ({
+    workspaceId,
+    userId: currentUserId ?? "",
+    documentId: item.document_id,
+    workflowId: item.workflow_id,
+    stepId: item.step_id,
+  }), [workspaceId, currentUserId]);
+
+  // Every unresolved attempt recorded for a step on this invoice. A storage
+  // that could not be read is "not known", so the controls stay closed.
+  const dispatchRead = useMemo<{
+    readable: boolean;
+    byStep: Map<string, Array<{ key: string; record: ApprovalDispatch }>>;
+  }>(() => {
+    const byStep = new Map<string, Array<{ key: string; record: ApprovalDispatch }>>();
+    if (dispatchTick < 0) return { readable: false, byStep };
+    const store = approvalStorage();
+    if (!store || !dispatchStoreReadable(store)) return { readable: false, byStep };
+    if (!workspaceId || !currentUserId) return { readable: true, byStep };
+    for (const item of approvalItems) {
+      byStep.set(item.step_id, readStepDispatchEntries(store, scopeOf(item)));
+    }
+    return { readable: true, byStep };
+  }, [approvalItems, scopeOf, workspaceId, currentUserId, dispatchTick]);
+
+  // The context a confirmation is bound to, kept as it is *now*: taking the
+  // claim is asynchronous, so the decision may only be sent while this screen
+  // is still showing the same tenant, invoice, step and authority.
+  const liveApprovalRef = useRef({
+    items: approvalItems,
+    identities: approvalIdentities,
+    authoritative: statusAuthoritative,
+    currentUserId,
+  });
+  useEffect(() => {
+    liveApprovalRef.current = {
+      items: approvalItems,
+      identities: approvalIdentities,
+      authoritative: statusAuthoritative,
+      currentUserId,
+    };
+  });
+
+  /**
+   * Settle the unresolved attempts of one exact step against the record.
+   *
+   * The rule is the shared one (`settleStepRecords`): the record carrying a
+   * decision for this step, or the route refusing this exact attempt with a
+   * published no-effect pair. A pending read, a queue refetch, elapsed time and
+   * a transport failure each settle nothing.
+   */
+  async function reconcileStep(item: ApprovalQueueItem) {
+    const store = approvalStorage();
+    if (!store) return;
+    const scope = scopeOf(item);
+    // Captured before anything is read: a read taken while this tab's request is
+    // still on the wire settles nothing whatever the promise does afterwards.
+    const inFlight = new Set(dispatchKeysForStep(store, scope).filter(isDispatchInFlight));
+    setReadbackPendingStep(item.step_id);
+    const context = { documentId: item.document_id, workflowId: item.workflow_id, stepId: item.step_id };
+    let readback: StepReadback;
+    try {
+      readback = classifyStepReadback(await approvalsApi.getHistory(item.document_id), context);
+    } catch {
+      readback = classifyStepReadback(null, context);
+    }
+    setReadbackByStep((current) => ({ ...current, [item.step_id]: readback }));
+    await settleStepRecords({
+      storage: store,
+      scope,
+      readback: readback.state,
+      inFlight: (key) => inFlight.has(key),
+    });
+    setDispatchTick((tick) => tick + 1);
+    // The invoice's own workflow state is the record this screen shows.
+    await refresh().catch(() => null);
+    void pendingApprovals.refetch();
+    void overdueApprovals.refetch();
+    void approvalHistory.refetch();
+    setReadbackPendingStep("");
+  }
+
+  /* Restore the lock. An unresolved attempt for a step on this invoice is
+     reconciled as soon as the step is on screen again — after a reload, a
+     navigation or an MFA round trip. Nothing about it is trusted from the
+     browser: it lifts only when the approval record answers. */
+  useEffect(() => {
+    const unsettled = approvalItems.find((item) => (dispatchRead.byStep.get(item.step_id) ?? []).length > 0);
+    if (!unsettled) return;
+    const key = `${workspaceId}:${currentUserId ?? ""}:${unsettled.step_id}`;
+    if (reconciledStepRef.current === key) return;
+    reconciledStepRef.current = key;
+    void reconcileStep(unsettled);
+    // The unresolved attempt on screen is the only trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [approvalItems, dispatchRead, workspaceId, currentUserId]);
+
+  /**
+   * Confirm one exact decision attempt — the same claim, identity, refusal rule
+   * and settlement the approvals queue uses.
+   */
+  async function decideStep(attempt: ApprovalAttempt) {
+    const store = approvalStorage();
+    const item = approvalItems.find((candidate) => candidate.step_id === attempt.stepId) ?? null;
+    if (!store || !item) return;
+    // The same guard as before: a step that is not bound to this invoice must
+    // never reach the workspace as a decision.
+    if (!statusAuthoritative || !isCurrentView() || !approvalIdentities.get(item.step_id)?.bound) {
+      setDecisionRefusal({
+        stepId: item.step_id,
+        text: "This approval step is not bound to the confirmed invoice on this page, so nothing was sent. Decide it from the invoice it belongs to.",
+      });
+      return;
+    }
+    const claimEpoch = useAppStore.getState().workspaceEpoch;
+    setDecidingStepId(item.step_id);
+    let result: Awaited<ReturnType<typeof runDispatch>>;
+    try {
+      result = await runDispatch({
+        storage: store,
+        bound: attempt,
+        boundEpoch: claimEpoch,
+        live: () => {
+          const now = useAppStore.getState();
+          const live = liveApprovalRef.current;
+          const liveItem = live.items.find((candidate) => candidate.step_id === attempt.stepId) ?? null;
+          const bound = Boolean(liveItem && live.identities.get(liveItem.step_id)?.bound);
+          return {
+            attempt: liveItem && bound
+              ? buildAttempt({
+                  workspaceId,
+                  userId: live.currentUserId ?? "",
+                  record: attemptRecordOf(liveItem),
+                  action: attempt.action,
+                  comment: attempt.comment,
+                })
+              : null,
+            epoch: now.workspaceEpoch,
+            allowed: live.authoritative && isCurrentView(),
+          };
+        },
+        send: (payload) => decideApproval.mutateAsync(payload).then((answer) => answer.outcome ?? null),
+      });
+    } finally {
+      setDecidingStepId("");
+    }
+    if (result.kind === "refused-claim") {
+      setDecisionRefusal({
+        stepId: item.step_id,
+        text: result.reason === "already-claimed"
+          ? "A decision for this step was already sent from this browser and has not been settled yet. Nothing more was sent — check the current state of the step."
+          : result.reason === "no-coordination"
+            ? "This browser cannot coordinate a decision safely with your other open tabs, so nothing was sent. Use a browser that supports cross-tab locking, or close the other tabs and confirm again."
+            : "This browser could not record the decision, so nothing was sent. Allow site storage or free some space, then confirm again.",
+      });
+      return;
+    }
+    if (result.kind === "refused-binding") {
+      reconciledStepRef.current = "";
+      setDispatchTick((tick) => tick + 1);
+      setDecisionRefusal({ stepId: item.step_id, text: attemptProblemText(result.problem) });
+      return;
+    }
+    setDispatchTick((tick) => tick + 1);
+    if (result.kind === "answered") {
+      setDecisionRefusal(null);
+      setDecisionFailure(null);
+    } else {
+      const code = decisionErrorCode(result.error);
+      const kind = decisionFailureKind(result.error);
+      setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
+    }
+    await reconcileStep(item);
+  }
+
+  /**
+   * Repeat one unresolved attempt — the same step, decision, note and
+   * exact-attempt id — so the route answers a replay instead of deciding twice.
+   * Only offered when the exact payload can still be recovered.
+   */
+  async function retryStep(entry: { key: string; record: ApprovalDispatch }) {
+    const store = approvalStorage();
+    const item = approvalItems.find((candidate) => candidate.step_id === entry.record.stepId) ?? null;
+    if (!store || !item) return;
+    setDecidingStepId(item.step_id);
+    const result = await retryDispatch({
+      storage: store,
+      key: entry.key,
+      record: entry.record,
+      send: (payload) => decideApproval.mutateAsync(payload).then((answer) => answer.outcome ?? null),
+    }).finally(() => setDecidingStepId(""));
+    if (result.kind === "answered") {
+      setDecisionRefusal(null);
+      setDecisionFailure(null);
+    } else if (result.kind === "unanswered") {
+      const code = decisionErrorCode(result.error);
+      const kind = decisionFailureKind(result.error);
+      setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
+    }
+    setDispatchTick((tick) => tick + 1);
+    await reconcileStep(item);
+  }
+
   const source = invoice?.source_document;
   // The same secure preview the invoice review and manual keying use: the signed link is read
   // once, the bytes decide what arrived, and only a real document reaches the viewer. The read
@@ -620,25 +863,29 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
               loading={!statusAuthoritative || pendingApprovals.isLoading || overdueApprovals.isLoading}
               failed={pendingApprovals.isError || overdueApprovals.isError}
               currentUserId={currentUserId}
-              deciding={decideApproval.isPending}
-              decidingStep={decideApproval.variables?.stepId}
+              workspaceId={workspaceId}
+              deciding={Boolean(decidingStepId) || decideApproval.isPending}
+              decidingStep={decidingStepId || decideApproval.variables?.stepId}
               claiming={claimApproval.isPending}
               claimingStep={claimApproval.variables}
               identities={approvalIdentities}
+              dispatchReadable={dispatchRead.readable}
+              dispatchFor={(stepId) => dispatchRead.byStep.get(stepId) ?? []}
+              readbackFor={(stepId) => readbackByStep[stepId] ?? null}
+              readbackPendingFor={readbackPendingStep}
+              refusalFor={(stepId) => (decisionRefusal?.stepId === stepId ? decisionRefusal.text : null)}
+              failure={!decisionFailure ? null : decisionFailure === "__network__"
+                ? NETWORK_FAILURE_GUIDANCE
+                : decisionErrorGuidance(decisionFailure)}
               onClaim={(stepId) => {
                 // Claiming is a workflow write on the same step, so it is bound too.
                 const verdict = approvalIdentities.get(stepId);
                 if (!statusAuthoritative || !isCurrentView() || !verdict?.bound) return;
                 claimApproval.mutate(stepId);
               }}
-              onDecide={async (item, decision, comment) => {
-                // Second guard at the mutation boundary: a step that is not bound to
-                // this invoice must never reach the workspace as a decision.
-                const verdict = approvalIdentities.get(item.step_id);
-                if (!statusAuthoritative || !isCurrentView() || !verdict?.bound) throw new Error("This approval step is not bound to the current confirmed invoice.");
-                await decideApproval.mutateAsync({ stepId: item.step_id, documentId: invoiceId, decision, comment });
-                await refresh();
-              }}
+              onDecide={decideStep}
+              onRetry={retryStep}
+              onRecheck={(item) => { void reconcileStep(item); }}
             />}
             {FINAL.has(apState) && <article className={styles.panel}><h2>Workflow status</h2><p>{status?.processing_message || `This invoice is ${apState.replaceAll("_", " ")}.`}</p><Link className={styles.textLink} href={`/dashboard/document/${invoiceId}?returnTo=${encodeURIComponent(processingPath)}&returnLabel=AP%20processing`}>Return to invoice review <ArrowRight size={15} aria-hidden="true" /></Link></article>}
           </section>
@@ -649,7 +896,8 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
 }
 
 function ApprovalDecisionPanel({
-  items, identities, selectedStep, loading, failed, currentUserId, deciding, decidingStep, claiming, claimingStep, onClaim, onDecide,
+  items, identities, selectedStep, loading, failed, currentUserId, workspaceId, deciding, decidingStep, claiming, claimingStep,
+  dispatchReadable, dispatchFor, readbackFor, readbackPendingFor, refusalFor, failure, onClaim, onDecide, onRetry, onRecheck,
 }: {
   items: ApprovalQueueItem[];
   identities: Map<string, ApprovalBindingVerdict>;
@@ -657,12 +905,21 @@ function ApprovalDecisionPanel({
   loading: boolean;
   failed: boolean;
   currentUserId?: string;
+  workspaceId: string;
   deciding: boolean;
   decidingStep?: string;
   claiming: boolean;
   claimingStep?: string;
+  dispatchReadable: boolean;
+  dispatchFor: (stepId: string) => Array<{ key: string; record: ApprovalDispatch }>;
+  readbackFor: (stepId: string) => StepReadback | null;
+  readbackPendingFor: string;
+  refusalFor: (stepId: string) => string | null;
+  failure: { title: string; body: string } | null;
   onClaim: (stepId: string) => void;
-  onDecide: (item: ApprovalQueueItem, decision: "approved" | "rejected", comment?: string) => Promise<void>;
+  onDecide: (attempt: ApprovalAttempt) => Promise<void>;
+  onRetry: (entry: { key: string; record: ApprovalDispatch }) => Promise<void>;
+  onRecheck: (item: ApprovalQueueItem) => void;
 }) {
   // A step whose identity could not be bound to this invoice is counted separately
   // so the header never implies more decidable work than the panel can offer.
@@ -670,34 +927,60 @@ function ApprovalDecisionPanel({
   const decidable = items.length - blocked;
   return <article className={styles.panel}>
     <div className={styles.panelHeader}><h2>Human approval</h2><span>{items.length ? (blocked ? `${decidable} of ${items.length} actionable` : `${items.length} approval step${items.length === 1 ? "" : "s"}`) : "Pending"}</span></div>
+    {!dispatchReadable && <p className={styles.approvalNotice} role="alert">This browser could not read its decision records, so approval controls stay closed. Allow site storage, then reload.</p>}
+    {failure && <p className={styles.approvalNotice} role="alert"><strong>{failure.title}.</strong> {failure.body}</p>}
     {items.length ? <div className={styles.approvalTasks}>{items.map((item) => <ApprovalDecisionCard
       key={item.step_id}
       item={item}
       identity={identities.get(item.step_id) ?? { bound: false, reason: "missing-identity", detail: "" }}
       currentUserId={currentUserId}
+      workspaceId={workspaceId}
       deciding={deciding}
       savingDecision={deciding && decidingStep === item.step_id}
       claiming={claiming}
       claimingThisStep={claiming && claimingStep === item.step_id}
+      dispatchReadable={dispatchReadable}
+      unresolved={dispatchFor(item.step_id)}
+      readback={readbackFor(item.step_id)}
+      readbackPending={readbackPendingFor === item.step_id}
+      refusal={refusalFor(item.step_id)}
       onClaim={onClaim}
       onDecide={onDecide}
+      onRetry={onRetry}
+      onRecheck={onRecheck}
     />)}</div> : loading ? <p className={styles.empty} role="status">Checking approval access…</p> : failed ? <p className={styles.empty} role="alert">Approval access could not be verified. Retry from the Approvals queue.</p> : <p className={styles.empty} role="status">{selectedStep ? "This approval step is no longer assigned to your current workspace account." : "No approval step for this invoice is currently assigned to your account."}</p>}
   </article>;
 }
 
-function ApprovalDecisionCard({ item, identity, currentUserId, deciding, savingDecision, claiming, claimingThisStep, onClaim, onDecide }: {
+function ApprovalDecisionCard({ item, identity, currentUserId, workspaceId, deciding, savingDecision, claiming, claimingThisStep, dispatchReadable, unresolved, readback, readbackPending, refusal, onClaim, onDecide, onRetry, onRecheck }: {
   item: ApprovalQueueItem;
   identity: ApprovalBindingVerdict;
   currentUserId?: string;
+  workspaceId: string;
   deciding: boolean;
   savingDecision: boolean;
   claiming: boolean;
   claimingThisStep: boolean;
+  dispatchReadable: boolean;
+  unresolved: Array<{ key: string; record: ApprovalDispatch }>;
+  readback: StepReadback | null;
+  readbackPending: boolean;
+  refusal: string | null;
   onClaim: (stepId: string) => void;
-  onDecide: (item: ApprovalQueueItem, decision: "approved" | "rejected", comment?: string) => Promise<void>;
+  onDecide: (attempt: ApprovalAttempt) => Promise<void>;
+  onRetry: (entry: { key: string; record: ApprovalDispatch }) => Promise<void>;
+  onRecheck: (item: ApprovalQueueItem) => void;
 }) {
-  const [comment, setComment] = useState("");
-  const [decision, setDecision] = useState<"approved" | "rejected" | null>(null);
+  // The note belongs to this exact step: it is restored for the same step after
+  // a settings or MFA round trip, and a different step never inherits it.
+  const [comment, setComment] = useState(() => {
+    const store = approvalStorage();
+    if (!store || !currentUserId) return "";
+    return readDraft(store, workspaceId, currentUserId, item.step_id, { maxAgeMs: SAFE_STATE_IDLE_MS });
+  });
+  // The open confirmation, captured once with its own exact-attempt id. Nothing
+  // is despatched without it, and every retry of it repeats the same id.
+  const [attempt, setAttempt] = useState<ApprovalAttempt | null>(null);
   const groupStep = Boolean(item.approver_group_id);
   const claimedByMe = groupStep && Boolean(currentUserId) && item.claimed_by === currentUserId;
   const unclaimed = groupStep && !item.claimed_by;
@@ -705,7 +988,30 @@ function ApprovalDecisionCard({ item, identity, currentUserId, deciding, savingD
   const claimIdentityUnknown = groupStep && Boolean(item.claimed_by) && !currentUserId;
   // A step that is not bound to the invoice on screen is never decidable here,
   // whatever the group-claim state says.
-  const canDecide = identity.bound && (!groupStep || claimedByMe);
+  const identityBound = identity.bound && (!groupStep || claimedByMe);
+  // The same lock the approvals queue keeps: an unresolved attempt on this exact
+  // step stays closed until the approval record answers, and a browser whose
+  // records could not be read claims nothing.
+  const lockActive = unresolved.length > 0 || !dispatchReadable || readbackPending;
+  const canDecide = identityBound && !deciding && !lockActive;
+  const note = (text: string) => {
+    setComment(text);
+    const store = approvalStorage();
+    if (store && currentUserId) saveDraft(store, { workspaceId, userId: currentUserId, stepId: item.step_id, text });
+  };
+  function openConfirmation(action: AttemptAction) {
+    if (!canDecide) return;
+    setAttempt(buildAttempt({
+      workspaceId,
+      userId: currentUserId ?? "",
+      record: attemptRecordOf(item),
+      action,
+      comment,
+      // One exact-attempt id per confirmation: persisted with the claim before
+      // the request leaves the browser and repeated unchanged on a retry.
+      attemptId: newAttemptId(),
+    }));
+  }
 
   return <section className={styles.approvalTask} aria-labelledby={`approval-step-${item.step_id}`} data-approval-bound={identity.bound ? "true" : "false"}>
     <div className={styles.approvalTaskHeader}>
@@ -717,18 +1023,33 @@ function ApprovalDecisionCard({ item, identity, currentUserId, deciding, savingD
     </p>}
     {identity.bound && groupStep && <p className={styles.approvalNotice} role="status">{claimedByMe ? "Claimed by you" : unclaimed ? "Claim this group step before deciding." : claimedByOther ? "This group step is claimed by another approver." : claimIdentityUnknown ? "Claim ownership could not be verified for this account." : "Claim ownership could not be verified for this group step."}</p>}
     {identity.bound && unclaimed && <button type="button" className={styles.secondaryButton} onClick={() => onClaim(item.step_id)} disabled={claiming}>{claimingThisStep ? <Loader2 size={15} /> : null}{claimingThisStep ? "Claiming…" : "Claim approval"}</button>}
-    <label className={styles.approvalComment}>Comment{decision === "rejected" ? " (required for rejection)" : " (optional)"}
-      <textarea value={comment} onChange={(event) => setComment(event.target.value)} rows={2} maxLength={2000} disabled={!canDecide || deciding} />
+    {readbackPending && <p className={styles.approvalNotice} role="status">Checking the current state of this step…</p>}
+    {unresolved.length > 0 && <p className={styles.approvalNotice} role="alert">
+      A decision for this step was sent and has not been settled yet. The controls stay locked until the approval record answers.{" "}
+      <button type="button" className={styles.secondaryButton} onClick={() => onRecheck(item)}>Check again</button>{" "}
+      {/* The one safe repetition: the same attempt, with the same
+          exact-attempt id, decision and note. Offered only when the exact
+          payload can still be recovered from the record. */}
+      {retryableDispatch(unresolved[0].record) && retryPayloadOf(unresolved[0].record) ? (
+        <button type="button" className={styles.secondaryButton} disabled={deciding} onClick={() => { void onRetry(unresolved[0]); }}>
+          {savingDecision ? "Sending…" : "Send this attempt again"}
+        </button>
+      ) : null}
+    </p>}
+    {readback && unresolved.length === 0 && <p className={styles.approvalNotice} role={readbackUnlocks(readback) ? "status" : "alert"}>{readback.detail}</p>}
+    {refusal && <p className={styles.approvalNotice} role="alert">{refusal}</p>}
+    <label className={styles.approvalComment}>Comment{attempt?.action === "rejected" ? " (required for rejection)" : " (optional)"}
+      <textarea value={comment} onChange={(event) => note(event.target.value)} rows={2} maxLength={2000} disabled={!canDecide || deciding} />
     </label>
     <div className={styles.approvalActions}>
-      <button type="button" className={styles.secondaryButton} onClick={() => setDecision("rejected")} disabled={!canDecide || deciding}><XCircle size={15} /> Reject</button>
-      <button type="button" className={styles.primaryButton} onClick={() => setDecision("approved")} disabled={!canDecide || deciding}><CheckCircle2 size={15} /> Approve</button>
+      <button type="button" className={styles.secondaryButton} onClick={() => openConfirmation("rejected")} disabled={!canDecide || deciding}><XCircle size={15} /> Reject</button>
+      <button type="button" className={styles.primaryButton} onClick={() => openConfirmation("approved")} disabled={!canDecide || deciding}><CheckCircle2 size={15} /> Approve</button>
     </div>
-    {decision && <div className={styles.approvalConfirm} role="group" aria-label="Confirm approval decision">
-      <p>Confirm {decision === "approved" ? "approval" : "rejection"} for this invoice?</p>
-      <button type="button" className={styles.secondaryButton} onClick={() => setDecision(null)} disabled={deciding}>Cancel</button>
-      <button type="button" className={decision === "approved" ? styles.primaryButton : styles.dangerButton} disabled={!canDecide || deciding || (decision === "rejected" && !comment.trim())} onClick={() => { void onDecide(item, decision, comment.trim() || undefined).then(() => setDecision(null)).catch(() => undefined); }}>
-        {savingDecision ? <Loader2 size={15} /> : null}{savingDecision ? "Saving…" : `Confirm ${decision === "approved" ? "approval" : "rejection"}`}
+    {attempt && <div className={styles.approvalConfirm} role="group" aria-label="Confirm approval decision">
+      <p>Confirm {attempt.action === "approved" ? "approval" : "rejection"} for this invoice?</p>
+      <button type="button" className={styles.secondaryButton} onClick={() => setAttempt(null)} disabled={deciding}>Cancel</button>
+      <button type="button" className={attempt.action === "approved" ? styles.primaryButton : styles.dangerButton} disabled={!canDecide || deciding || (attempt.action === "rejected" && !comment.trim())} onClick={() => { void onDecide(attempt).then(() => setAttempt(null)).catch(() => undefined); }}>
+        {savingDecision ? <Loader2 size={15} /> : null}{savingDecision ? "Saving…" : `Confirm ${attempt.action === "approved" ? "approval" : "rejection"}`}
       </button>
     </div>}
   </section>;

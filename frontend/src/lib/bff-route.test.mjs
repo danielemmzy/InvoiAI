@@ -262,6 +262,42 @@ test("authenticated workflow overrides upstream cache directives", async (t) => 
   assert.equal(response.headers.get("Cache-Control"), "no-store");
 });
 
+test("an exact decision attempt is relayed unchanged, and the route's outcome header reaches the browser", async (t) => {
+  const cookie = sessionCookie(t);
+  const attemptId = "9d2c4c1e-6a0b-4b6f-8e3c-1f0d2a7b5c44";
+  const calls = mockBackend(
+    t,
+    Response.json(
+      { id: "step-1", decision: "approved" },
+      { status: 200, headers: { "X-Approval-Attempt-Outcome": "replayed" } },
+    ),
+  );
+  const response = await POST(
+    new Request("http://localhost/api/bff/approvals/step-1/decide", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Request-ID": REQUEST_ID, Cookie: `${COOKIE}=${cookie}` },
+      body: JSON.stringify({ decision: "approved", comment: "looks right", attempt_id: attemptId }),
+    }),
+    { params: Promise.resolve({ path: ["approvals", "step-1", "decide"] }) },
+  );
+  assert.equal(response.status, 200);
+  // The exact attempt id the browser generated reaches the backend unchanged:
+  // a replay is only a replay while every field of it is identical.
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].path, "/api/v2/approvals/step-1/decide");
+  const forwarded = typeof calls[0].body === "string"
+    ? JSON.parse(calls[0].body)
+    : JSON.parse(new TextDecoder().decode(calls[0].body));
+  assert.deepEqual(forwarded, {
+    decision: "approved",
+    comment: "looks right",
+    attempt_id: attemptId,
+  });
+  // And the route's own statement about that attempt is not swallowed by the
+  // proxy: without it the browser would have no answer but the record.
+  assert.equal(response.headers.get("X-Approval-Attempt-Outcome"), "replayed");
+});
+
 test("automatic refresh clears the session if the rotated bearer still gets 401", async (t) => {
   const cookie = sessionCookie(t);
   mockBackend(t, upstreamError(401, "AUTHENTICATION_FAILED"), Response.json({

@@ -445,26 +445,32 @@ export function decisionFailureKind(error: unknown): DecisionFailureKind {
 }
 
 /**
- * The published decision codes that prove this exact attempt recorded nothing.
+ * The (status, code) pairs the backend publishes as a refusal with no effect.
  *
- * Each one is a guard the backend returns *before* the decision is written —
+ * Each one is a guard the route returns *before* the decision is written —
  * permission, authority, segregation of duties, a configuration gap, a version
  * that has moved on and a step that was already decided — or the MFA step-up
- * that gates the route. `AP_APPROVAL_SERVICE_UNAVAILABLE` is deliberately
- * absent: a 503 says the store failed, and it may have committed first.
+ * that gates the route. The status is part of the pair because the contract
+ * publishes both: `AP_APPROVAL_CONFIGURATION_MISSING` is a 409 conflict, the
+ * authority, segregation and MFA guards are 403.
  *
- * This list is the published contract, not a guess: no code outside it may
+ * `AP_APPROVAL_SERVICE_UNAVAILABLE` is deliberately absent: a 503 says the store
+ * failed, and it may have committed first. This list is the published contract
+ * (`ap-approval-decision-attempt.md`), not a guess: no pair outside it may
  * release the lock on an unresolved attempt, and no backend field is invented
  * here.
  */
-const DEFINITIVE_REFUSAL_CODES = new Set([
-  "AP_APPROVAL_CONFIGURATION_MISSING",
-  "AP_APPROVAL_AUTHORITY_INSUFFICIENT",
-  "AP_APPROVAL_SOD_DENIED",
-  "AP_APPROVAL_VERSION_CONFLICT",
-  "AP_APPROVAL_ALREADY_DECIDED",
-  "MFA_STEP_UP_REQUIRED",
-]);
+const DEFINITIVE_REFUSALS: ReadonlyArray<readonly [number, string]> = [
+  [409, "AP_APPROVAL_VERSION_CONFLICT"],
+  [409, "AP_APPROVAL_ALREADY_DECIDED"],
+  [409, "AP_APPROVAL_CONFIGURATION_MISSING"],
+  [403, "AP_APPROVAL_AUTHORITY_INSUFFICIENT"],
+  [403, "AP_APPROVAL_SOD_DENIED"],
+  [403, "MFA_STEP_UP_REQUIRED"],
+];
+
+/** The statuses that mean the request was never processed, whatever code it carries. */
+const NOT_PROCESSED_STATUS = new Set([408, 429]);
 
 /**
  * Whether the server definitively refused this exact decision attempt.
@@ -472,26 +478,69 @@ const DEFINITIVE_REFUSAL_CODES = new Set([
  * A status alone proves nothing about what was written: a 4xx may come from
  * anything in front of the route, and the decision may already have been
  * recorded by the time the response was produced. So the answer has to be the
- * server's own typed statement that this attempt had no effect:
+ * server's own typed statement that this attempt had no effect, and the status
+ * and the code have to be the pair the contract publishes:
  *
  *   - no response at all (a timeout, an aborted request, a dropped connection)
  *     is not a refusal — the write may still have landed;
  *   - a 5xx is not a refusal — the service may have committed before it failed;
- *   - a 408 or 429 is a request that was not processed, not a decision refused;
+ *   - a 408 or 429 is a request that was not processed, not a decision refused,
+ *     even when a published code is present in its body;
  *   - a 4xx with no published code — an unauthenticated 401, a bare 403 or 404,
  *     a validation 422 — is not published as a no-effect answer, so it is not
- *     treated as one. The outcome stays unknown and the step stays locked until
- *     the record itself answers.
+ *     treated as one;
+ *   - a published code on a status the contract does not publish it with is not
+ *     that refusal either: the pair is what the backend proves.
  *
- * This is a statement about this exact attempt only.
+ * The outcome stays unknown and the step stays locked until the record itself
+ * answers. This is a statement about this exact attempt only.
  */
 export function decisionRefusalIsDefinitive(error: unknown): boolean {
   const response = (error as { response?: { status?: number } } | undefined)?.response;
   const status = response?.status;
   if (typeof status !== "number") return false;
   if (status < 400 || status >= 500) return false;
+  if (NOT_PROCESSED_STATUS.has(status)) return false;
   const code = decisionErrorCode(error);
-  return typeof code === "string" && DEFINITIVE_REFUSAL_CODES.has(code);
+  if (typeof code !== "string") return false;
+  return DEFINITIVE_REFUSALS.some(([publishedStatus, publishedCode]) =>
+    publishedStatus === status && publishedCode === code,
+  );
+}
+
+/**
+ * What the decision route says about the exact attempt it was given.
+ *
+ * `committed` is this attempt's first success; `replayed` is the same attempt
+ * answered again after a lost response — the route calls no engine, writes no
+ * history and makes no second financial effect. Either is the server's own
+ * statement that the decision is recorded, and both settle the lock.
+ */
+export type AttemptOutcome = "committed" | "replayed";
+
+export const ATTEMPT_OUTCOME_HEADER = "X-Approval-Attempt-Outcome";
+
+/**
+ * Read the outcome the route reported, from the response headers the BFF relays
+ * unchanged. A header that is missing or names something else is not an
+ * outcome, and the record's own answer is then the only thing that settles.
+ */
+export function readAttemptOutcome(headers: unknown): AttemptOutcome | null {
+  let raw: unknown = null;
+  try {
+    if (headers && typeof (headers as { get?: unknown }).get === "function") {
+      raw = (headers as { get: (name: string) => unknown }).get(ATTEMPT_OUTCOME_HEADER);
+    }
+    if (raw == null && headers && typeof headers === "object") {
+      const bag = headers as Record<string, unknown>;
+      raw = bag[ATTEMPT_OUTCOME_HEADER] ?? bag[ATTEMPT_OUTCOME_HEADER.toLowerCase()];
+    }
+  } catch {
+    return null;
+  }
+  if (typeof raw !== "string") return null;
+  const value = raw.trim().toLowerCase();
+  return value === "committed" || value === "replayed" ? value : null;
 }
 
 /** `£500.00 · USD` style label for the caller's own authority rows. */

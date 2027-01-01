@@ -117,9 +117,52 @@ interface MockOptions {
   readiness?: Record<string, unknown>;
   /** Approval record for the invoice. */
   history?: () => { status: number; body: unknown };
-  /** The decision route. `abort` simulates a response that never arrives. */
-  decide?: () => { status: number; body: unknown; abort?: boolean };
+  /**
+   * The decision route. `abort` simulates a response that never arrives; the
+   * call number is 1-based so a test can lose one answer and answer the next.
+   * `headers` carries the route's own statement about the attempt.
+   */
+  decide?: (call: number) => { status: number; body: unknown; abort?: boolean; headers?: Record<string, string> };
 }
+
+/** The invoice's AP processing page, the second decision entry point. */
+const apStatus = (over: Record<string, unknown> = {}) => ({
+  id: DOC_ID,
+  ap_enabled: true,
+  ap_status: "awaiting_approval",
+  ap_match_mode: "non_po",
+  match_status: "not_required",
+  purchase_order_id: null,
+  goods_receipt_id: null,
+  gl_coding_status: "complete",
+  erp_bill_id: null,
+  payment_ready_at: null,
+  processing_step: "awaiting_approval",
+  processing_message: "Waiting for approver decision",
+  processing_progress: 90,
+  error_message: null,
+  updated_at: "2026-12-02T10:00:00.000Z",
+  ...over,
+});
+
+const documentIntelligence = {
+  document: {
+    id: DOC_ID,
+    document_type: "invoice",
+    file_name: "SYN-INV-B-7301.pdf",
+    status: "processed",
+    vendor_id: "syn-vendor-7301",
+    vendor_name: "Synthetic Supply Ltd",
+    total_amount: 1840,
+    currency: "USD",
+    ap_enabled: true,
+    human_review_status: "accepted",
+  },
+  analysis: { fields: { invoice_number: DOC_NUMBER } },
+  vendor: { name: "Synthetic Supply Ltd" },
+  ready: true,
+  line_items: [{ id: "syn-line-1", description: "Synthetic goods", quantity: 1, unit_price: 1840, line_total: 1840, gl_account_id: "syn-gl-1" }],
+};
 
 async function signIn(page: Page, workspace = WORKSPACE) {
   await page.context().addCookies([
@@ -165,6 +208,7 @@ function countDecisions(page: Page) {
 }
 
 async function mockApi(page: Page, options: MockOptions = {}) {
+  let decideCalls = 0;
   await page.route("**/api/bff/**", async (route) => {
     const url = new URL(route.request().url());
     const p = url.pathname;
@@ -182,12 +226,22 @@ async function mockApi(page: Page, options: MockOptions = {}) {
       return send(answer.body, answer.status);
     }
     if (/\/approvals\/[^/]+\/decide$/.test(p)) {
-      const answer = options.decide ? options.decide() : { status: 200, body: { ok: true } };
+      if (options.decide) decideCalls += 1;
+      const answer = options.decide ? options.decide(decideCalls) : { status: 200, body: { ok: true } };
       // A transport failure: the request never reaches the service.
       if (answer.abort) return route.abort("failed");
-      return send(answer.body, answer.status);
+      return route.fulfill({
+        status: answer.status,
+        contentType: "application/json",
+        headers: answer.headers,
+        body: JSON.stringify(answer.body),
+      });
     }
     if (p.endsWith("/ap/action-access")) return send({ permissions: ["finance:view", "approvals:view"] });
+    // The invoice's own AP processing page: the second decision entry point.
+    if (/\/ap\/documents\/[^/]+\/status$/.test(p)) return send(apStatus());
+    if (/\/ap\/exceptions\/[^/]+$/.test(p)) return send([]);
+    if (/\/documents\/[^/]+\/intelligence$/.test(p)) return send(documentIntelligence);
     if (p.endsWith("/auth/mfa/factors")) {
       return send({
         factors: [{ id: "syn-factor-1", friendly_name: "Synthetic authenticator", type: "totp", status: "verified" }],
@@ -1080,4 +1134,128 @@ test("a decision still waiting on the server is claimed once and never re-sent f
   expect(decisions.length).toBe(1);
   expect(otherDecisions.length).toBe(0);
   await otherTab.close();
+});
+
+/**
+ * READY-05 — the invoice's AP processing page is the second decision entry
+ * point. It runs the same claim, the same unknown-outcome lock and the same
+ * authoritative settlement, so a decision started on one screen cannot be sent
+ * again from the other.
+ */
+test("a lost response is not re-sent from the invoice's AP processing page, and only the exact attempt repeats", async ({ page }) => {
+  const decisions = countDecisions(page);
+  let decided = false;
+  await signIn(page);
+  await mockApi(page, {
+    // The first decision loses its answer; the exact retry is answered.
+    decide: (call) => {
+      if (call === 1) return { status: 0, body: null, abort: true };
+      decided = true;
+      return {
+        status: 200,
+        body: { id: STEP_ID, decision: "approved" },
+        headers: { "X-Approval-Attempt-Outcome": "replayed" },
+      };
+    },
+    history: () => ({
+      status: 200,
+      body: decided
+        ? timeline(
+            [historyStep({ decision: "approved", decided_at: "2026-12-02T10:05:00Z" })],
+            [{
+              id: "syn-event-1",
+              workflow_id: "syn-wf-7301",
+              step_id: STEP_ID,
+              org_id: WORKSPACE.id,
+              actor_id: "syn-user-syn-ws-7301",
+              action: "decision",
+              old_status: "pending",
+              new_status: "approved",
+              metadata: { decision: "approved", comment: "", attempt_id: "unknown" },
+              created_at: "2026-12-02T10:05:00Z",
+            }],
+          )
+        : timeline([historyStep()]),
+    }),
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("Approve after the bank details were confirmed.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  expect(decisions.length).toBe(1);
+
+  // The operator moves to the invoice itself: the same attempt is still open
+  // there, and no second decision leaves the browser.
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`);
+  const card = page.locator('[data-approval-bound="true"]').first();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card.getByText(/has not been settled yet/i)).toBeVisible();
+  await expect(card.getByRole("button", { name: /^Approve$/ })).toBeDisabled();
+  expect(decisions.length).toBe(1);
+
+  // The retry repeats that exact attempt — same id, same note — so the route
+  // answers it as a replay instead of recording a second decision.
+  await card.getByRole("button", { name: "Send this attempt again" }).click();
+  await expect.poll(() => decisions.length).toBe(2);
+  const first = decisions[0].body as { attempt_id?: string; decision?: string; comment?: string };
+  const second = decisions[1].body as { attempt_id?: string; decision?: string; comment?: string };
+  expect(first.attempt_id).toBeTruthy();
+  expect(second.attempt_id).toBe(first.attempt_id);
+  expect(second.decision).toBe(first.decision);
+  expect(second.comment).toBe(first.comment);
+
+  // The record carrying the decision is what lifts the lock.
+  await expect(card.getByRole("button", { name: /^Approve$/ })).toBeEnabled({ timeout: 15_000 });
+});
+
+test("the AP processing screen claims nothing in a browser that cannot coordinate", async ({ page }) => {
+  const decisions = countDecisions(page);
+  await signIn(page);
+  // A browser without the cross-tab lock primitive: no claim, so nothing sent.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "locks", { value: undefined, configurable: true });
+  });
+  await mockApi(page);
+
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`);
+  const card = page.locator('[data-approval-bound="true"]').first();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await card.getByRole("button", { name: /^Approve$/ }).click();
+  await card.getByRole("button", { name: /Confirm approval/i }).click();
+  await expect(card.getByText(/cannot coordinate a decision safely/i)).toBeVisible();
+  expect(decisions.length).toBe(0);
+  await expect(card.getByRole("button", { name: /^Approve$/ })).toBeEnabled();
+});
+
+test("a MFA step-up refusal returns the AP processing screen to the same invoice, step and note", async ({ page }) => {
+  const decisions = countDecisions(page);
+  await signIn(page);
+  await mockApi(page, {
+    decide: () => ({ status: 403, body: { detail: { code: "MFA_STEP_UP_REQUIRED", message: "Verify your authenticator." } } }),
+  });
+
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`);
+  const card = page.locator('[data-approval-bound="true"]').first();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  const note = card.locator("textarea").first();
+  await note.fill("Approve only after the second signature arrives.");
+  await card.getByRole("button", { name: /^Approve$/ }).click();
+  await card.getByRole("button", { name: /Confirm approval/i }).click();
+
+  // The route refused this exact attempt with the published step-up pair, so it
+  // is over — and the round trip keeps the operator on the same invoice.
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/mfa");
+  expect(decisions.length).toBe(1);
+  const returnTo = await page.evaluate(() => sessionStorage.getItem("invoiai:mfa-return-to"));
+  expect(returnTo ?? "").toContain(`/dashboard/document/${DOC_ID}/ap-processing`);
+
+  await page.goto(returnTo ?? `/dashboard/document/${DOC_ID}/ap-processing`);
+  const returned = page.locator('[data-approval-bound="true"]').first();
+  await expect(returned).toBeVisible({ timeout: 20_000 });
+  // The same note is still there, and the refusal released the attempt.
+  await expect(returned.locator("textarea").first()).toHaveValue("Approve only after the second signature arrives.");
+  await expect(returned.getByRole("button", { name: /^Approve$/ })).toBeEnabled();
+  expect(decisions.length).toBe(1);
 });

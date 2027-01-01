@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { containsForbiddenKey, SAFE_STATE_IDLE_MS, safeStateFresh } from "./safeState.ts";
-import { dispatchStoreReadable, readDispatch, recordDispatch, dispatchKey, buildAttempt, readAttempt, saveAttempt, readDraft, saveDraft } from "./approvalAttempt.ts";
+import { claimDispatch, dispatchStoreReadable, readDispatch, dispatchKey, buildAttempt, readAttempt, saveAttempt, readDraft, saveDraft, type DispatchLockManager } from "./approvalAttempt.ts";
 
 test("nothing that looks like a credential is ever persisted", () => {
   assert.equal(containsForbiddenKey({ workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: "note" }), false);
@@ -63,7 +63,7 @@ test("a stale step selection or draft is not restored, and a fresh one is", () =
   assert.equal(readDraft(storage, "ws-2", "user-1", "step-1", { now }), "");
 });
 
-test("an unresolved dispatch record is never aged out and never unlocks by itself", () => {
+test("an unresolved dispatch record is never aged out and never unlocks by itself", async () => {
   const storage = (() => {
     const map = new Map<string, string>();
     return {
@@ -79,7 +79,9 @@ test("an unresolved dispatch record is never aged out and never unlocks by itsel
     action: "approved",
     comment: "",
   });
-  recordDispatch(storage, attempt, "2020-01-01T00:00:00.000Z");
+  // Claimed, the way a dispatch is recorded before the request leaves the browser.
+  const locks: DispatchLockManager = { request: (_name, _options, callback) => callback() };
+  assert.equal((await claimDispatch(storage, attempt, { locks, nonce: "tab-1", now: "2020-01-01T00:00:00.000Z" })).ok, true);
   // Years later the record is still there, still unresolved, still locked.
   const record = readDispatch(storage, dispatchKey(attempt));
   assert.ok(record);

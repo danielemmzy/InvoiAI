@@ -61,8 +61,8 @@ export function useDecideApproval() {
   const qc = useQueryClient();
   const ws = useAppStore((s) => s.activeWorkspace?.id);
   return useMutation({
-    mutationFn: ({ stepId, decision, comment }: { stepId: string; documentId: string; decision: "approved" | "rejected"; comment?: string }) =>
-      approvalsApi.decide(stepId, decision, comment),
+    mutationFn: ({ stepId, decision, comment, attemptId }: { stepId: string; documentId: string; decision: "approved" | "rejected"; comment?: string; attemptId?: string }) =>
+      approvalsApi.decide(stepId, decision, comment, attemptId),
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ["approvals-pending", ws] });
       qc.invalidateQueries({ queryKey: ["approvals-overdue", ws] });

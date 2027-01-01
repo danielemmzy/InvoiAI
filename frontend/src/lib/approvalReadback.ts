@@ -40,6 +40,12 @@ export interface StepReadback {
   /** The recorded decision when the step is already decided. */
   decision: string | null;
   decidedAt: string | null;
+  /**
+   * The exact-attempt id stored in the committed decision history row, when the
+   * record names one. It is how a readback proves that this specific attempt —
+   * not some other one — was the decision that was recorded.
+   */
+  attemptId: string | null;
   /** Plain-language statement of what the record says. */
   detail: string;
 }
@@ -89,7 +95,20 @@ interface RawHistoryEvent {
   action?: unknown;
   new_status?: unknown;
   created_at?: unknown;
+  metadata?: unknown;
   [key: string]: unknown;
+}
+
+/**
+ * The exact-attempt id this decision event carries, when it carries one.
+ * The decision RPC stores it in the committed row's metadata together with the
+ * decision and the comment, so the readback can tell one attempt from another.
+ */
+function eventAttemptId(event: RawHistoryEvent): string | null {
+  const metadata = event.metadata;
+  if (!isPlainObject(metadata)) return null;
+  const value = metadata.attempt_id;
+  return typeof value === "string" && value ? value : null;
 }
 
 interface TimelineEntry {
@@ -128,23 +147,29 @@ function readTimeline(value: unknown): TimelineEntry[] | null {
 }
 
 function unavailable(): StepReadback {
-  return { state: "unavailable", decision: null, decidedAt: null, detail: DETAIL.unavailable };
+  return { state: "unavailable", decision: null, decidedAt: null, attemptId: null, detail: DETAIL.unavailable };
 }
 
 function missing(): StepReadback {
-  return { state: "missing", decision: null, decidedAt: null, detail: DETAIL.missing };
+  return { state: "missing", decision: null, decidedAt: null, attemptId: null, detail: DETAIL.missing };
 }
 
 function pending(): StepReadback {
-  return { state: "pending", decision: null, decidedAt: null, detail: DETAIL.pending };
+  return { state: "pending", decision: null, decidedAt: null, attemptId: null, detail: DETAIL.pending };
 }
 
-function decided(decision: string | null, decidedAt: string | null, named: string | null): StepReadback {
+function decided(
+  decision: string | null,
+  decidedAt: string | null,
+  named: string | null,
+  attemptId: string | null = null,
+): StepReadback {
   const label = (named ?? decision ?? "").toLowerCase();
   return {
     state: "decided",
     decision,
     decidedAt,
+    attemptId,
     detail:
       label === "approved"
         ? "This step was already approved. The decision was not repeated and the current state is shown."
@@ -244,7 +269,7 @@ export function classifyStepReadback(
   if (decidedEvent) {
     const newStatus = typeof decidedEvent.new_status === "string" ? decidedEvent.new_status : null;
     const at = typeof decidedEvent.created_at === "string" ? decidedEvent.created_at : null;
-    return decided(newStatus, at, newStatus);
+    return decided(newStatus, at, newStatus, eventAttemptId(decidedEvent));
   }
 
   // The workflow must still be active, and this step must be in the active
@@ -277,6 +302,19 @@ export function classifyStepReadback(
  */
 export function readbackUnlocks(readback: StepReadback | null | undefined): boolean {
   return readback?.state === "pending";
+}
+
+/**
+ * Whether this readback names the exact attempt of ours as the recorded
+ * decision. A decided step alone does not: another attempt may have decided it,
+ * in which case nothing of ours was recorded.
+ */
+export function readbackProvesAttempt(
+  readback: StepReadback | null | undefined,
+  attemptId: string,
+): boolean {
+  if (!attemptId) return false;
+  return readback?.state === "decided" && readback.attemptId === attemptId;
 }
 
 /** The same classifier, in the typed shape the approvals API returns. */

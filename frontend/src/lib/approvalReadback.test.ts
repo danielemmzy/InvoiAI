@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { classifyStepReadback, readbackUnlocks } from "./approvalReadback.ts";
+import { classifyStepReadback, readbackProvesAttempt, readbackUnlocks } from "./approvalReadback.ts";
 
 const step = (overrides: Record<string, unknown> = {}) => ({
   id: "step-1",
@@ -176,4 +176,40 @@ test("an incomplete or contradictory record stays locked", () => {
   const inReview = timeline([step()]);
   (inReview[0].workflow as Record<string, unknown>).status = "in_review";
   assert.equal(classifyStepReadback(inReview, context).state, "pending");
+});
+
+test("the committed history metadata names the exact attempt that was recorded", () => {
+  const attemptId = "8f9d0c62-5b1a-4f3a-9a1c-0e6c8a4b2d11";
+  const decidedEvent = {
+    id: "ev-1",
+    workflow_id: "wf-1",
+    step_id: "step-1",
+    org_id: "ws-1",
+    actor_id: "user-1",
+    action: "decision",
+    old_status: "pending",
+    new_status: "approved",
+    // Written by the decision RPC in the same transaction as the decision.
+    metadata: { decision: "approved", comment: "looks right", attempt_id: attemptId },
+    created_at: "2026-12-02T10:00:00Z",
+  };
+  const readback = classifyStepReadback(timeline([step()], [decidedEvent]), context);
+  assert.equal(readback.state, "decided");
+  assert.equal(readback.attemptId, attemptId);
+  // That metadata is what proves the decision recorded was this attempt of ours.
+  assert.equal(readbackProvesAttempt(readback, attemptId), true);
+  assert.equal(readbackProvesAttempt(readback, "11111111-2222-4333-8444-555555555555"), false);
+  assert.equal(readbackProvesAttempt(readback, ""), false);
+
+  // A decision recorded without any exact-attempt metadata proves no attempt.
+  const withoutMetadata = classifyStepReadback(
+    timeline([step()], [{ ...decidedEvent, metadata: {} }]),
+    context,
+  );
+  assert.equal(withoutMetadata.state, "decided");
+  assert.equal(withoutMetadata.attemptId, null);
+  assert.equal(readbackProvesAttempt(withoutMetadata, attemptId), false);
+
+  // A step that is still pending proves no attempt either.
+  assert.equal(readbackProvesAttempt(classifyStepReadback(timeline([step()]), context), attemptId), false);
 });
