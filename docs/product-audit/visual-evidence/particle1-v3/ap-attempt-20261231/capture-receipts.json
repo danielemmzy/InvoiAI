@@ -1,6 +1,6 @@
 {
-  "base": "http://127.0.0.1:3155",
-  "captured_at": "2027-01-01T10:13:10.737Z",
+  "base": "http://127.0.0.1:3157",
+  "captured_at": "2027-01-01T10:53:36.310Z",
   "receipts": [
     {
       "slug": "setup",
@@ -32,7 +32,7 @@
       "route": "/dashboard/approvals?approvalStep=syn-step-7301",
       "fixture": "SYN-INV-B-7301",
       "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-locked-1440.png",
-      "sha256": "800f50fa05a4dcc6949a5362f39415283a58792ac550917220538a0400619e0b",
+      "sha256": "72a75f4e892b3867cbafa8743f858d088d988f9dfea423a57255bd93191d8c5a",
       "heading": "Approval decision",
       "horizontal_overflow_px": 0,
       "document_height": 900,
@@ -56,7 +56,7 @@
       "route": "/dashboard/approvals?approvalStep=syn-step-7301",
       "fixture": "SYN-INV-B-7301",
       "file": "docs/product-audit/visual-evidence/particle1-v3/ap-attempt-20261231/approval-setup-390.png",
-      "sha256": "98cc4f7019e7877cc4b389e463ac14116804bcb85f67cdff5648281c608a499e",
+      "sha256": "a8f059e1d5219f6e2cbe98a17dde756d8f7913a6ea6fc46a7615b3781f794e94",
       "heading": "Approval decision",
       "horizontal_overflow_px": 0,
       "document_height": 986,
