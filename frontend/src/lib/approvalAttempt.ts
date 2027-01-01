@@ -16,6 +16,7 @@
 
 import { createRecordStore, type RecordStorage, type RecordStore } from "./recordStore.ts";
 import { containsForbiddenKey, safeStateFresh } from "./safeState.ts";
+import type { StepReadbackState } from "./approvalReadback.ts";
 
 export type AttemptAction = "approved" | "rejected" | "return";
 
@@ -206,7 +207,10 @@ export function saveAttempt(
   try {
     storage.setItem(
       attemptStorageKey(attempt.workspaceId, attempt.userId),
-      JSON.stringify({ ...attempt, at }),
+      // Which step the operator was on, and nothing they wrote: the note lives
+      // in the per-step draft, which is what the idle window governs. A copy
+      // here would outlive it.
+      JSON.stringify({ ...attempt, comment: "", at }),
     );
   } catch {
     /* a storage refusal must not break the decision screen */
@@ -331,7 +335,6 @@ export interface ApprovalDispatch {
   /** The record fingerprint the attempt was despatched against. */
   version: string;
   action: AttemptAction;
-  comment: string;
   state: DispatchState;
   /** ISO time the attempt was first recorded. Never rewritten. */
   dispatchedAt: string;
@@ -339,7 +342,13 @@ export interface ApprovalDispatch {
   updatedAt: string;
 }
 
-/** workspace / user / document / workflow / step / version. */
+/**
+ * workspace / user / document / workflow / step / version / action.
+ *
+ * The action is part of the identity, so an approval attempt and a return on
+ * the same invoice version are two records: the second never overwrites the
+ * first. Nothing outside this key is written into the record's slot.
+ */
 export function dispatchKey(parts: {
   workspaceId: string;
   userId: string;
@@ -347,6 +356,7 @@ export function dispatchKey(parts: {
   workflowId: string;
   stepId: string;
   version: string;
+  action: AttemptAction;
 }): string {
   return [
     parts.workspaceId,
@@ -355,6 +365,7 @@ export function dispatchKey(parts: {
     parts.workflowId,
     parts.stepId,
     encodeURIComponent(parts.version),
+    parts.action,
   ].join("/");
 }
 
@@ -371,7 +382,7 @@ export function dispatchStepPrefix(scope: {
 
 function validDispatch(value: unknown): ApprovalDispatch | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const record = value as Partial<ApprovalDispatch>;
+  const record = value as Partial<ApprovalDispatch> & { comment?: unknown };
   if (typeof record.workspaceId !== "string" || !record.workspaceId) return null;
   if (typeof record.userId !== "string" || !record.userId) return null;
   if (typeof record.documentId !== "string" || !record.documentId) return null;
@@ -379,10 +390,23 @@ function validDispatch(value: unknown): ApprovalDispatch | null {
   if (typeof record.stepId !== "string" || !record.stepId) return null;
   if (typeof record.version !== "string") return null;
   if (record.action !== "approved" && record.action !== "rejected" && record.action !== "return") return null;
-  if (typeof record.comment !== "string") return null;
   if (record.state !== "dispatched" && record.state !== "unknown" && record.state !== "confirmed") return null;
   if (typeof record.dispatchedAt !== "string" || typeof record.updatedAt !== "string") return null;
-  return record as ApprovalDispatch;
+  // Only the published fields are kept: a record written by an older build
+  // carried the operator's note, and it is dropped on the way in rather than
+  // carried forward.
+  return {
+    workspaceId: record.workspaceId,
+    userId: record.userId,
+    documentId: record.documentId,
+    workflowId: record.workflowId,
+    stepId: record.stepId,
+    version: record.version,
+    action: record.action,
+    state: record.state,
+    dispatchedAt: record.dispatchedAt,
+    updatedAt: record.updatedAt,
+  };
 }
 
 const DISPATCH_KEY = "invoiai.approval-dispatches.v1";
@@ -419,7 +443,6 @@ export function recordDispatch(storage: RecordStorage, attempt: ApprovalAttempt,
     stepId: attempt.stepId,
     version: attempt.version,
     action: attempt.action,
-    comment: attempt.comment,
     state: "dispatched",
     dispatchedAt: at,
     updatedAt: at,
@@ -473,9 +496,91 @@ export function readStepDispatches(
     .map(([, record]) => record);
 }
 
+/** Whether two records describe the same recorded attempt. */
+export function sameDispatch(a: ApprovalDispatch | null, b: ApprovalDispatch | null): boolean {
+  if (!a || !b) return false;
+  return (
+    a.workspaceId === b.workspaceId &&
+    a.userId === b.userId &&
+    a.documentId === b.documentId &&
+    a.workflowId === b.workflowId &&
+    a.stepId === b.stepId &&
+    a.version === b.version &&
+    a.action === b.action &&
+    a.dispatchedAt === b.dispatchedAt
+  );
+}
+
+/**
+ * The keys one exact step is actually stored under, whatever version or action
+ * each record was written with. A record written by an older build sits under a
+ * key this build would not compute, so a record is cleared by the key it is
+ * found at rather than by the key it would be given now.
+ */
+export function dispatchKeysForStep(
+  storage: RecordStorage,
+  scope: {
+    workspaceId: string;
+    userId: string;
+    documentId: string;
+    workflowId: string;
+    stepId: string;
+  },
+): string[] {
+  if (!scope.workspaceId || !scope.userId || !scope.stepId) return [];
+  const prefix = dispatchStepPrefix(scope);
+  return Object.keys(dispatchStore(storage).readAll()).filter((key) => key.startsWith(prefix));
+}
+
 /** Drop a dispatch record only after an authoritative reconciliation. */
 export function clearDispatch(storage: RecordStorage, key: string): void {
   dispatchStore(storage).remove(key);
+}
+
+/** What the freshly read queue says about the exact step that was despatched. */
+export type QueueVerdict = "same" | "changed" | "absent" | "unreadable";
+
+/** What, if anything, a reconciliation is allowed to do with the lock. */
+export type DispatchSettlement = "settled" | "not-admitted" | "locked";
+
+/**
+ * The one rule for releasing the lock on an unresolved attempt.
+ *
+ * Two answers, and only these two, end the lock:
+ *
+ *   settled       — the approval record itself carries a decision for this exact
+ *                   step, or the step is no longer part of the record at all.
+ *   not-admitted  — the record explicitly answers that this exact step is still
+ *                   awaiting a decision, the request can no longer land, the
+ *                   route never reported success, and the fresh queue still
+ *                   lists this exact step in the exact version that was sent.
+ *
+ * Everything else keeps the lock: a queue refetch, a changed row, a readback
+ * that did not come back whole, a request that is still on the wire, and a
+ * route that already reported success. None of those is evidence that the
+ * write did not land, so none of them may release anything.
+ */
+export function settleDispatch(input: {
+  /** What the authoritative readback said about this exact step. */
+  readback: StepReadbackState;
+  /** The recorded state of this exact attempt. */
+  recordState: DispatchState;
+  /** Whether the decision request was still on the wire when this read began. */
+  requestInFlight: boolean;
+  /** What the freshly read queue says about the exact row that was sent. */
+  queueVerdict: QueueVerdict;
+}): DispatchSettlement {
+  const { readback, recordState, requestInFlight, queueVerdict } = input;
+  if (readback === "decided" || readback === "missing") return "settled";
+  if (readback !== "pending") return "locked";
+  // The route reported success: a pending read is not an answer to that, only
+  // the record itself deciding the step is.
+  if (recordState === "confirmed") return "locked";
+  // The write may still land. A read taken while the request is on the wire is
+  // not evidence of anything.
+  if (requestInFlight) return "locked";
+  // Corroborated: the fresh queue still lists this exact step, unchanged.
+  return queueVerdict === "same" ? "not-admitted" : "locked";
 }
 
 /* ── The synchronous in-flight claim ───────────────────────────────────────

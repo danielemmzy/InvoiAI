@@ -6,13 +6,16 @@
  * two screens end up disagreeing about whether a write is still outstanding.
  * This module is the one mechanism:
  *
- *   - records live under one namespaced key, validated on read, so a damaged or
- *     half-written blob is treated as "not known" and never half-restored;
+ *   - records live under one namespaced key, validated on read. A damaged,
+ *     half-written or wrongly shaped blob is *not known*, never half-restored: an
+ *     invalid record makes the whole store unreadable, so a caller that must
+ *     fail closed cannot mistake it for "nothing is outstanding";
  *   - a write reports `true` only when it really landed. A blocked or full
  *     storage returns `false`, which the caller must treat as a refusal to
  *     dispatch — an unanswered write could not be remembered;
- *   - the in-memory cache is bound to the storage object it was read from, so a
- *     blocked, replaced or cleared storage can never serve a stale snapshot;
+ *   - every read and every write reads the storage afresh, so another tab's
+ *     change is seen and a write never overwrites it with a stale snapshot;
+ *   - an invalid record is refused by `write` — it is not persisted;
  *   - subscribers are notified only after a real change.
  *
  * It stores records, not credentials: nothing here is an authentication token or
@@ -62,66 +65,48 @@ function browserLocalStorage(): RecordStorage | null {
 export function createRecordStore<T>(options: RecordStoreOptions<T>): RecordStore<T> {
   const storageOf = options.storage ?? browserLocalStorage;
   const listeners = new Set<() => void>();
-  let cache: Record<string, T> | null = null;
-  /** Which storage object the cache was read from; a different object means stale. */
-  let cacheOwner: RecordStorage | null = null;
-  let cacheValid = false;
 
   function notify(): void {
     for (const listener of listeners) listener();
   }
 
-  function readAll(): Record<string, T> {
+  /**
+   * Read the store afresh. `ok` is false when the storage could not be read, the
+   * blob is not an object, or any record in it is not the published shape — in
+   * every one of those cases the answer is "not known", not "nothing is
+   * outstanding".
+   */
+  function load(): { ok: boolean; records: Record<string, T>; store: RecordStorage | null } {
     const store = storageOf();
-    if (cache && cacheValid && cacheOwner === store) return cache;
-    const out: Record<string, T> = {};
-    cacheOwner = store;
-    cacheValid = true;
-    if (!store) {
-      // No storage: the store is empty, and every write will report `false`.
-      cache = out;
-      return out;
-    }
+    const records: Record<string, T> = {};
+    if (!store) return { ok: false, records, store };
     try {
       const raw = store.getItem(options.key);
-      if (!raw) {
-        cache = out;
-        return out;
-      }
+      if (!raw) return { ok: true, records, store };
       const parsed: unknown = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        // A damaged store is "nothing readable", never a silent success.
-        cache = out;
-        return out;
+        return { ok: false, records, store };
       }
       for (const [id, value] of Object.entries(parsed as Record<string, unknown>)) {
         const record = options.validate(value);
-        if (record) out[id] = record;
+        // One invalid record makes the whole blob untrustworthy: silently
+        // dropping it would be a store that cannot prove what is outstanding.
+        if (!record) return { ok: false, records: {}, store };
+        records[id] = record;
       }
     } catch {
-      // Unparseable or unreadable: treat as no usable record.
+      return { ok: false, records: {}, store };
     }
-    cache = out;
-    return out;
+    return { ok: true, records, store };
   }
 
-  function writeAll(all: Record<string, T>): boolean {
-    const store = storageOf();
-    if (!store) {
-      // Nothing was written: drop the cache so no phantom record is served.
-      cacheValid = false;
-      return false;
-    }
+  function writeAll(store: RecordStorage, all: Record<string, T>): boolean {
     try {
       store.setItem(options.key, JSON.stringify(all));
     } catch {
       // Quota exceeded / private mode: the record did not land.
-      cacheValid = false;
       return false;
     }
-    cache = all;
-    cacheOwner = store;
-    cacheValid = true;
     notify();
     return true;
   }
@@ -129,21 +114,40 @@ export function createRecordStore<T>(options: RecordStoreOptions<T>): RecordStor
   return {
     read(id) {
       if (!id) return null;
-      return readAll()[id] ?? null;
+      const { ok, records } = load();
+      if (!ok) return null;
+      return records[id] ?? null;
     },
-    readAll,
+    readAll() {
+      const { records } = load();
+      return records;
+    },
     write(id, record) {
       if (!id) return false;
-      const all = { ...readAll() };
-      all[id] = record;
-      return writeAll(all);
+      // An invalid record is not persisted, whatever the caller meant.
+      if (!options.validate(record)) return false;
+      // Fresh read before the merge: another tab's record is kept, and a store
+      // that cannot be read is not overwritten with a stale snapshot.
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const { ok, records, store } = load();
+        if (!ok || !store) return false;
+        if (!writeAll(store, { ...records, [id]: record })) return false;
+        // Another tab may have written between the read and this write, taking
+        // the blob with it. Read it back before claiming the record landed, and
+        // merge once more onto whatever is there now instead of overwriting it.
+        const after = load();
+        if (after.ok && after.records[id]) return true;
+      }
+      return false;
     },
     remove(id) {
       if (!id) return false;
-      const all = { ...readAll() };
-      if (!(id in all)) return true; // nothing to remove
-      delete all[id];
-      return writeAll(all);
+      const { ok, records, store } = load();
+      if (!ok || !store) return false;
+      if (!(id in records)) return true; // nothing to remove
+      const next = { ...records };
+      delete next[id];
+      return writeAll(store, next);
     },
     subscribe(listener) {
       listeners.add(listener);
@@ -152,17 +156,7 @@ export function createRecordStore<T>(options: RecordStoreOptions<T>): RecordStor
       };
     },
     readable() {
-      const store = storageOf();
-      if (!store) return false;
-      try {
-        const raw = store.getItem(options.key);
-        if (!raw) return true;
-        const parsed: unknown = JSON.parse(raw);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
-        return true;
-      } catch {
-        return false;
-      }
+      return load().ok;
     },
   };
 }

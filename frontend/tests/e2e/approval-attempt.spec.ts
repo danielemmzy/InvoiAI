@@ -144,6 +144,15 @@ async function signIn(page: Page, workspace = WORKSPACE) {
   }, workspace);
 }
 
+/** Count every approval-record readback the screen has actually received. */
+function countHistoryReads(page: Page) {
+  let reads = 0;
+  page.on("response", (response) => {
+    if (/\/approvals\/document\/[^/]+\/history$/.test(new URL(response.url()).pathname)) reads += 1;
+  });
+  return () => reads;
+}
+
 /** Count every decision mutation that left the browser. */
 function countDecisions(page: Page) {
   const decisions: { url: string; body: unknown }[] = [];
@@ -189,6 +198,23 @@ async function mockApi(page: Page, options: MockOptions = {}) {
     if (p.endsWith("/ap/dashboard/summary")) return send({ currency: "USD" });
     return send([]);
   });
+}
+
+/**
+ * Switch the signed-in tenant, the way the workspace picker does: a new active
+ * workspace and a new user bound to it. The board remounts on both.
+ */
+async function switchWorkspace(page: Page, ws: typeof WORKSPACE) {
+  await page.evaluate((next) => {
+    localStorage.setItem("active_workspace_id", next.id);
+    const raw = localStorage.getItem("invoiai-store");
+    if (raw) {
+      const store = JSON.parse(raw);
+      store.state.activeWorkspace = next;
+      store.state.user = { id: `syn-user-${next.id}`, user_id: `syn-user-${next.id}`, email: "syn.approver@example.test" };
+      localStorage.setItem("invoiai-store", JSON.stringify(store));
+    }
+  }, ws);
 }
 
 const noteField = (page: Page) => page.getByLabel("Decision note");
@@ -305,16 +331,7 @@ test("a tenant switch drops the draft and the bound step", async ({ page }) => {
   await expect(noteField(page)).toHaveValue(/workspace one only/);
 
   // Switch tenant: a new active workspace and a fresh session for it.
-  await page.evaluate((ws) => {
-    localStorage.setItem("active_workspace_id", ws.id);
-    const raw = localStorage.getItem("invoiai-store");
-    if (raw) {
-      const store = JSON.parse(raw);
-      store.state.activeWorkspace = ws;
-      store.state.user = { id: `syn-user-${ws.id}`, user_id: `syn-user-${ws.id}`, email: "syn.approver@example.test" };
-      localStorage.setItem("invoiai-store", JSON.stringify(store));
-    }
-  }, OTHER_WORKSPACE);
+  await switchWorkspace(page, OTHER_WORKSPACE);
   await page.goto("/dashboard/approvals");
 
   // The other tenant's screen shows no draft and no bound step from the first.
@@ -485,6 +502,7 @@ test("a lost response stays locked across a reload until the record answers", as
 
 test("an unresolved attempt keeps its lock across another step and back (A to B to A)", async ({ page }) => {
   const decisions = countDecisions(page);
+  const historyReads = countHistoryReads(page);
   const OTHER_STEP = "syn-step-7302";
   const OTHER_DOC = "syn-doc-7302";
   await signIn(page);
@@ -494,13 +512,22 @@ test("an unresolved attempt keeps its lock across another step and back (A to B 
       stepRow({ step_id: OTHER_STEP, document_id: OTHER_DOC, document_number: "SYN-INV-B-7302" }),
     ],
     decide: () => ({ status: 0, body: null, abort: true }),
+    // The record cannot be read, so the aborted attempt is not settled at all —
+    // it stays unresolved across the step switch and back.
+    history: () => ({ status: 503, body: { detail: { code: "AP_APPROVAL_SERVICE_UNAVAILABLE" } } }),
   });
 
   await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
   await noteField(page).fill("Step A note.");
   await approveButton(page).click();
   await confirmButton(page).click();
+  // The aborted request is over; the reconciliation for it has come back and
+  // said it could not confirm the state of step A. That notice is the explicit
+  // signal that the readback finished — nothing here waits on a clock.
   await expect(page.getByText(/Could not reach the approval service/i)).toBeVisible();
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  const readsAfterA = historyReads();
+  expect(readsAfterA).toBeGreaterThan(0);
 
   // Move to the other step: its own note is its own, and it can be decided.
   await page.goto(`/dashboard/approvals?approvalStep=${OTHER_STEP}`);
@@ -508,11 +535,96 @@ test("an unresolved attempt keeps its lock across another step and back (A to B 
   await expect(noteField(page)).toHaveValue("");
   await expect(approveButton(page)).toBeEnabled();
 
-  // Back to A: the unresolved attempt still locks it until the record answers.
+  // Back to A. The lock is read back from the store, reconciled, and only then
+  // is the answer known: the notice below is written by that reconciliation, so
+  // waiting for it proves the read happened rather than guessing at a delay.
   await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
   await expect(noteField(page)).toHaveValue("Step A note.");
-  await expect(page.getByText(/still awaiting a decision/i)).toBeVisible();
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  await expect.poll(historyReads).toBeGreaterThan(readsAfterA);
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(rejectButton(page)).toBeDisabled();
+  await expect(returnButton(page)).toBeDisabled();
   await expect(page.getByRole("group", { name: "Confirm approval decision" })).toHaveCount(0);
+  expect(decisions.length).toBe(1);
+});
+
+test("an unresolved attempt keeps its lock across a workspace switch and back", async ({ page }) => {
+  const decisions = countDecisions(page);
+  const historyReads = countHistoryReads(page);
+  await signIn(page);
+  await mockApi(page, {
+    decide: () => ({ status: 0, body: null, abort: true }),
+    history: () => ({ status: 503, body: { detail: { code: "AP_APPROVAL_SERVICE_UNAVAILABLE" } } }),
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("Step A note.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  expect(decisions.length).toBe(1);
+
+  // Another tenant: the record is bound to the workspace and user that wrote
+  // it, so nothing of this attempt is honoured there.
+  await switchWorkspace(page, OTHER_WORKSPACE);
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(new RegExp(DOC_NUMBER));
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toHaveCount(0);
+  await expect(noteField(page)).toHaveValue("");
+
+  // Back in the first tenant the attempt is still unresolved and still locks.
+  await switchWorkspace(page, WORKSPACE);
+  const readsBefore = historyReads();
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  await expect.poll(historyReads).toBeGreaterThan(readsBefore);
+  await expect(noteField(page)).toHaveValue("Step A note.");
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(rejectButton(page)).toBeDisabled();
+  await expect(returnButton(page)).toBeDisabled();
+  expect(decisions.length).toBe(1);
+});
+
+test("a second tab cannot dispatch the step the first tab already sent", async ({ page }) => {
+  const decisions = countDecisions(page);
+  await signIn(page);
+  // Both tabs share one browser profile, so they share the decision records.
+  const otherTab = await page.context().newPage();
+  const otherDecisions = countDecisions(otherTab);
+  const options: MockOptions = {
+    decide: () => ({ status: 0, body: null, abort: true }),
+    history: () => ({ status: 503, body: { detail: { code: "AP_APPROVAL_SERVICE_UNAVAILABLE" } } }),
+  };
+  await mockApi(page, options);
+  await mockApi(otherTab, options);
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("First tab.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  expect(decisions.length).toBe(1);
+
+  // The second tab opens the very same step: the record written by the first
+  // tab is read across tabs, so the controls are closed there too and nothing
+  // can be sent from it.
+  await otherTab.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(otherTab.getByLabel("Invoice / workflow version")).toHaveValue(new RegExp(DOC_NUMBER));
+  await expect(otherTab.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  await expect(approveButton(otherTab)).toBeDisabled();
+  await expect(rejectButton(otherTab)).toBeDisabled();
+  await expect(returnButton(otherTab)).toBeDisabled();
+  await expect(otherTab.getByRole("group", { name: "Confirm approval decision" })).toHaveCount(0);
+  expect(otherDecisions.length).toBe(0);
+
+  // And the record is one record: the second tab never overwrote or duplicated it.
+  const stored = await otherTab.evaluate(() => {
+    const raw = localStorage.getItem("invoiai.approval-dispatches.v1");
+    return raw ? Object.keys(JSON.parse(raw)) : [];
+  });
+  expect(stored.length).toBe(1);
+  await otherTab.close();
   expect(decisions.length).toBe(1);
 });
 
@@ -625,8 +737,12 @@ test("a browser that cannot read its decision records stays closed", async ({ pa
 
 test("the 320px invoice identity is readable in full and the notices stay compact", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
+  // A long invoice number: the fixture's own is short enough to fit by luck, so
+  // the identity is measured on the longest number the queue can carry here.
+  const LONG_NUMBER = "INV-2026-000148-A";
   await signIn(page);
   await mockApi(page, {
+    queue: () => [stepRow({ document_number: LONG_NUMBER })],
     // A notice is on screen, so its own geometry is measured too.
     readiness: readiness({
       invoice: {
@@ -640,12 +756,25 @@ test("the 320px invoice identity is readable in full and the notices stay compac
   await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
 
   const identity = page.getByLabel("Invoice / workflow version");
-  await expect(identity).toHaveValue(new RegExp(DOC_NUMBER));
+  await expect(identity).toHaveValue(LONG_NUMBER);
 
-  // The invoice identity is shown on its own full-width line: nothing of it is
-  // clipped by the field, and it is not squeezed into a half column.
-  const clipped = await identity.evaluate((el) => (el as HTMLInputElement).scrollWidth - (el as HTMLInputElement).clientWidth);
-  expect(clipped).toBeLessThanOrEqual(1);
+  // The invoice identity is shown on its own full-width line, and the whole
+  // number fits inside the field: measured against the real text width, because
+  // an input reports scrollWidth === clientWidth even when its text is cut off.
+  const fits = await identity.evaluate((el) => {
+    const input = el as HTMLInputElement;
+    const style = getComputedStyle(input);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) return { text: 0, inner: 0 };
+    context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return {
+      text: context.measureText(input.value).width,
+      inner: input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+    };
+  });
+  expect(fits.text).toBeGreaterThan(0);
+  expect(fits.text).toBeLessThanOrEqual(fits.inner);
   const identityBox = await identity.boundingBox();
   const noteBox = await noteField(page).boundingBox();
   expect(identityBox && noteBox).toBeTruthy();
@@ -663,4 +792,126 @@ test("the 320px invoice identity is readable in full and the notices stay compac
   });
   expect(padding.top).toBeLessThanOrEqual(8);
   expect(padding.left).toBeLessThanOrEqual(10);
+});
+
+test("a slow decision response is never unlocked by a pending read while it is still in flight", async ({ page }) => {
+  const decisions = countDecisions(page);
+  const historyReads = countHistoryReads(page);
+  let releaseDecision: () => void = () => {};
+  let recordDecided = false;
+  await signIn(page);
+  await mockApi(page, {
+    decide: () => ({ status: 200, body: { ok: true } }),
+    history: () => recordDecided
+      ? { status: 200, body: timeline([historyStep({ decision: "approved", decided_at: "2026-12-31T10:00:00Z" })]) }
+      : { status: 200, body: timeline([historyStep()]) },
+  });
+  // A response that takes a while: the queue and the record still say "pending"
+  // while the request is on the wire.
+  await page.route("**/api/bff/approvals/*/decide", async (route) => {
+    await new Promise<void>((resolve) => { releaseDecision = resolve; });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("Delayed response.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+  await expect.poll(() => decisions.length).toBe(1);
+
+  // The readback for this step has been answered and says the step is still
+  // awaiting a decision. That notice is written when the read comes back, so it
+  // is the signal that the read ran — and the request is still on the wire, so
+  // the write may still land and the persisted record must stand.
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  await expect.poll(historyReads).toBeGreaterThan(0);
+  const persisted = await page.evaluate(() => {
+    const raw = localStorage.getItem("invoiai.approval-dispatches.v1");
+    return raw ? Object.keys(JSON.parse(raw)).length : 0;
+  });
+  expect(persisted).toBe(1);
+  await expect(approveButton(page)).toBeDisabled();
+  // The confirmation is still open, but its own button is disabled: there is no
+  // way to send a second decision from it.
+  await expect(page.getByRole("group", { name: "Confirm approval decision" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Saving/ })).toBeDisabled();
+  expect(decisions.length).toBe(1);
+
+  // The response lands and the route reports success. The reconciliation that
+  // follows it is the second record read; it still finds the step pending, and
+  // a reported success is never settled by a pending read.
+  const readsBeforeRelease = historyReads();
+  releaseDecision();
+  await expect.poll(historyReads).toBeGreaterThan(readsBeforeRelease);
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Check again$/ })).toBeVisible();
+  const persistedAfter = await page.evaluate(() => {
+    const raw = localStorage.getItem("invoiai.approval-dispatches.v1");
+    return raw ? Object.keys(JSON.parse(raw)).length : 0;
+  });
+  expect(persistedAfter).toBe(1);
+  expect(decisions.length).toBe(1);
+
+  // Only the record itself saying the step is decided settles it.
+  recordDecided = true;
+  await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.getByText(/already approved/i).first()).toBeVisible();
+  expect(decisions.length).toBe(1);
+});
+
+test("an unresolved dispatch survives a reload in the middle of the request", async ({ page }) => {
+  const decisions = countDecisions(page);
+  const historyReads = countHistoryReads(page);
+  let releaseDecision: () => void = () => {};
+  // While the abandoned request is unaccounted for, the record cannot be read —
+  // so the reloaded screen is proving that the lock is read back from storage,
+  // not that a delay happened to be long enough.
+  let recordReadable = false;
+  await signIn(page);
+  await mockApi(page, {
+    decide: () => ({ status: 200, body: { ok: true } }),
+    history: () => recordReadable
+      ? { status: 200, body: timeline([historyStep()]) }
+      : { status: 503, body: { detail: { code: "AP_APPROVAL_SERVICE_UNAVAILABLE" } } },
+  });
+  await page.route("**/api/bff/approvals/*/decide", async (route) => {
+    await new Promise<void>((resolve) => { releaseDecision = resolve; });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("Reload mid-flight.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+  await expect.poll(() => decisions.length).toBe(1);
+
+  // Reload while the request is still on the wire: the persisted record must
+  // come back with the step, and nothing may be despatched automatically.
+  await page.reload();
+  await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(new RegExp(DOC_NUMBER));
+  // The restored record is reconciled — the notice is written by that read.
+  await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
+  const readsAfterReload = historyReads();
+  expect(readsAfterReload).toBeGreaterThan(0);
+  const persisted = await page.evaluate(() => {
+    const raw = localStorage.getItem("invoiai.approval-dispatches.v1");
+    return raw ? Object.keys(JSON.parse(raw)).length : 0;
+  });
+  expect(persisted).toBe(1);
+  await expect(approveButton(page)).toBeDisabled();
+  // No second decision left the browser by itself while the record was
+  // unreadable — the only requests made were reads.
+  expect(decisions.length).toBe(1);
+
+  // The record answers that the step is still awaiting a decision in the exact
+  // row that was sent: only now is this attempt a definite non-admission, and
+  // only now does the lock lift.
+  recordReadable = true;
+  await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.getByText(/still awaiting a decision/i)).toBeVisible();
+  await expect.poll(historyReads).toBeGreaterThan(readsAfterReload);
+  await expect(approveButton(page)).toBeEnabled();
+  expect(decisions.length).toBe(1);
+  releaseDecision();
 });

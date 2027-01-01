@@ -45,20 +45,26 @@ import {
   clearDispatch,
   decisionPayload,
   dispatchKey,
+  dispatchKeysForStep,
   dispatchStoreReadable,
+  isDispatchInFlight,
   readAttempt,
+  readDispatch,
   readDraft,
   readStepDispatches,
   recordDispatch,
   recordVersion,
   releaseDispatch,
+  sameDispatch,
   saveAttempt,
   saveDraft,
+  settleDispatch,
   updateDispatchState,
   type ApprovalAttempt,
   type ApprovalDispatch,
   type AttemptAction,
   type AttemptRecord,
+  type QueueVerdict,
 } from "@/lib/approvalAttempt";
 import {
   classifyStepReadback,
@@ -118,8 +124,6 @@ function recordOf(item: ApprovalQueueItem): AttemptRecord {
   };
 }
 
-/** What the fresh queue says about the exact step that was despatched. */
-type QueueVerdict = "same" | "changed" | "absent" | "unreadable";
 
 /** The readback that resolved a decision, and the exact step it resolved. */
 interface ScopedReadback extends StepReadback {
@@ -405,41 +409,63 @@ function ApprovalDecisionBoard() {
   }
 
   /**
-   * Settle the recorded dispatch against the authoritative record, then against
-   * the fresh queue. A record is cleared only when the outcome is actually
-   * known: pending, missing or decided. An unreadable answer keeps it locked.
+   * Settle ONE exact recorded dispatch against the authoritative record and the
+   * fresh queue.
+   *
+   * The rule is `settleDispatch`, and it has exactly two ways out:
+   *
+   *   - the record says the step is decided or missing — the question is over;
+   *   - the record explicitly says the step is still awaiting a decision, the
+   *     request can no longer land, the route never reported success, and the
+   *     fresh queue still lists this exact step in the exact version that was
+   *     sent — a definite non-admission.
+   *
+   * A queue refetch, a changed row, an unreadable readback and a request that
+   * is still on the wire each release nothing. Whether the request was still on
+   * the wire is captured *before* the reads: a read taken while the POST was in
+   * flight is not evidence, whatever the promise does afterwards.
    */
-  async function reconcileDispatch(step: ApprovalQueueItem, bound: { version: string }): Promise<void> {
+  async function reconcileRecord(step: ApprovalQueueItem, record: ApprovalDispatch): Promise<void> {
     const store = approvalStorage();
-    const scope = {
-      workspaceId,
-      userId,
-      documentId: step.document_id,
-      workflowId: step.workflow_id,
-      stepId: step.step_id,
-    };
+    const key = dispatchKey(record);
+    const requestInFlight = isDispatchInFlight(key);
     setReadbackPending(true);
     const scoped = await readbackStep(step.document_id, step.workflow_id, step.step_id);
     // The fresh queue is inspected for this exact row; readiness is re-read for
     // the same reason (a limit, a step-up or a permission may have moved).
     const [freshPending, freshOverdue] = await Promise.all([pending.refetch(), overdue.refetch()]);
     await readiness.refetch();
-    const fresh = [freshPending, freshOverdue];
     setReadback(scoped);
 
-    const outcomeKnown = readbackUnlocks(scoped) || scoped.state === "decided" || scoped.state === "missing";
-    if (outcomeKnown) {
-      const verdict = inspectFreshQueue(step.step_id, bound.version, fresh);
-      // A pending step that the fresh queue no longer lists disagrees with the
-      // record: nothing is settled yet, and the lock stays.
-      const settled = scoped.state !== "pending" || verdict === "same" || verdict === "changed";
-      if (store && settled) {
-        for (const record of readStepDispatches(store, scope)) {
-          clearDispatch(store, dispatchKey(record));
-        }
-        reconciledRef.current = "";
-        setDispatchTick((tick) => tick + 1);
+    // The record may have moved while the reads were running: a route that has
+    // since reported success is never settled by a read taken before it.
+    const live = (store ? readDispatch(store, key) : null) ?? record;
+    const verdict = settleDispatch({
+      readback: scoped.state,
+      recordState: live.state,
+      requestInFlight,
+      queueVerdict: inspectFreshQueue(step.step_id, record.version, [freshPending, freshOverdue]),
+    });
+    if (store && verdict !== "locked") {
+      // Cleared by the key each record is actually stored under: a record
+      // written by an older build sits under a key this build would not
+      // compute, and it must still be releasable.
+      const scope = {
+        workspaceId: record.workspaceId,
+        userId: record.userId,
+        documentId: record.documentId,
+        workflowId: record.workflowId,
+        stepId: record.stepId,
+      };
+      for (const stored of dispatchKeysForStep(store, scope)) {
+        // Settled speaks for the whole step — every attempt on it is over. A
+        // non-admission is a statement about this exact attempt only.
+        const target = verdict === "settled" ? null : record;
+        const storedRecord = readDispatch(store, stored);
+        if (!target || sameDispatch(storedRecord, target)) clearDispatch(store, stored);
       }
+      reconciledRef.current = "";
+      setDispatchTick((tick) => tick + 1);
     }
     setReadbackPending(false);
   }
@@ -454,7 +480,9 @@ function ApprovalDecisionBoard() {
     const key = `${workspaceId}:${userId}:${selected.step_id}`;
     if (reconciledRef.current === key) return;
     reconciledRef.current = key;
-    void reconcileDispatch(selected, { version: unsettled[0].version });
+    // The exact recorded key is reconciled; whether the rule above lets it go
+    // is `settleDispatch`'s answer, never this read on its own.
+    void reconcileRecord(selected, unsettled[0]);
     // The unresolved dispatch for this step is the only trigger: the readback
     // itself runs once per step and is not a render dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -462,9 +490,8 @@ function ApprovalDecisionBoard() {
 
   async function reloadQueue() {
     if (!selected) return;
-    await reconcileDispatch(selected, {
-      version: recordVersion(recordOf(selected)),
-    });
+    const record = unsettled[0];
+    if (record) await reconcileRecord(selected, record);
     setDecisionFailure(null);
     setBindingRefusal(null);
   }
@@ -513,10 +540,6 @@ function ApprovalDecisionBoard() {
       updateDispatchState(store, key, "confirmed");
       setBindingRefusal(null);
       setDecisionFailure(null);
-      // The response alone does not unlock the step: the record has to confirm
-      // what happened to this exact step.
-      await reconcileDispatch(step, bound);
-      setConfirmation(null);
     } catch (error) {
       // The note stays so the same action can be retried, and the typed code (or
       // a transport failure, which is never reported as a permission problem)
@@ -526,11 +549,15 @@ function ApprovalDecisionBoard() {
       const kind = decisionFailureKind(error);
       updateDispatchState(store, key, "unknown");
       setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
-      setConfirmation(null);
-      await reconcileDispatch(step, bound);
     } finally {
+      // The request has settled: it can no longer land behind our back.
       releaseDispatch(key);
     }
+    setConfirmation(null);
+    // Only now may an authoritative readback settle this exact record. A read
+    // taken while the request was still in flight cannot clear it.
+    const recorded = readDispatch(store, key);
+    if (recorded) await reconcileRecord(step, recorded);
   }
 
   const confirmLabel = confirmation?.action === "approved"
@@ -615,11 +642,15 @@ function ApprovalDecisionBoard() {
         ) : null}
         {readbackForThisStep ? (
           <p
-            className={`ap-wiz-notice${readbackUnlocks(readbackForThisStep) ? "" : " ap-wiz-notice--error"}`}
-            role={readbackUnlocks(readbackForThisStep) ? "status" : "alert"}
+            className={`ap-wiz-notice${readbackUnlocks(readbackForThisStep) && unsettled.length === 0 ? "" : " ap-wiz-notice--error"}`}
+            role={readbackUnlocks(readbackForThisStep) && unsettled.length === 0 ? "status" : "alert"}
           >
-            {readbackForThisStep.detail}{" "}
-            {!readbackUnlocks(readbackForThisStep) ? (
+            {/* A record that is still open outranks the record's own words: the
+                step is not settled until the record confirms this attempt. */}
+            {unsettled.length > 0 && readbackUnlocks(readbackForThisStep)
+              ? "A decision for this step was sent and has not been settled yet. The controls stay locked until the approval record answers."
+              : readbackForThisStep.detail}{" "}
+            {!readbackUnlocks(readbackForThisStep) || unsettled.length > 0 ? (
               <button type="button" className="ap-wiz-back" onClick={() => void reloadQueue()}>
                 Check again
               </button>
@@ -678,11 +709,16 @@ function ApprovalDecisionBoard() {
           <div className="ap-wiz-col">
             <div className="ap-wiz-grid-2">
               <ApField label="Invoice / workflow version" htmlFor="ap-decision-invoice">
+                {/* The invoice the decision binds to, and nothing else: the
+                    field shows the whole identity at 320px whatever its length,
+                    so the number is never clipped on a phone. "Server version"
+                    stays as the field's own description. */}
                 <input
                   id="ap-decision-invoice"
                   className="v3-input"
-                  value={selected ? `${selected.document_number || "No invoice #"} • server version` : ""}
-                  placeholder="INV-1001 • server version"
+                  value={selected ? selected.document_number || "No invoice #" : ""}
+                  placeholder="INV-1001"
+                  title="Invoice / workflow version — this is the server's record of the invoice"
                   readOnly
                 />
               </ApField>
@@ -700,13 +736,16 @@ function ApprovalDecisionBoard() {
             </div>
             <div className="ap-wiz-grid-2">
               <ApField label="Amount" htmlFor="ap-decision-amount">
+                {/* The figure alone, so it is never clipped at 320px; what it
+                    means stays as the field's own description. */}
                 <input
                   id="ap-decision-amount"
                   className="v3-input"
                   value={selected && selected.total_amount != null
-                    ? `${money(selected.total_amount, selected.currency)} proposed if approved allocation`
+                    ? money(selected.total_amount, selected.currency)
                     : ""}
-                  placeholder="GBP 9,000 proposed if approved allocation"
+                  placeholder="GBP 9,000"
+                  title="The amount proposed if this invoice is approved"
                   readOnly
                 />
               </ApField>

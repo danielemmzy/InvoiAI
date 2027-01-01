@@ -7,6 +7,7 @@ import {
   clearDispatch,
   clearDraftsForUser,
   dispatchKey,
+  dispatchKeysForStep,
   isDispatchInFlight,
   readDispatch,
   readDraft,
@@ -14,6 +15,7 @@ import {
   recordDispatch,
   releaseDispatch,
   saveDraft,
+  settleDispatch,
   updateDispatchState,
   attemptProblemText,
   attemptStorageKey,
@@ -127,10 +129,13 @@ test("the stored attempt survives an MFA round trip and is dropped for another t
   const attempt = bound({ action: "return", comment: "missing PO number" });
   saveAttempt(storage, attempt);
 
-  // Same workspace and user: the exact step and draft come back.
+  // Same workspace and user: the exact step comes back.
   const restored = readAttempt(storage, "ws-1", "user-1");
-  assert.deepEqual(restored, attempt);
-  assert.equal(restored?.comment, "missing PO number");
+  assert.deepEqual(restored, { ...attempt, comment: "" });
+  // The note is not kept in the selection record: what the operator wrote lives
+  // in the per-step draft store, which is the record with an expiry policy.
+  assert.equal(restored?.comment, "");
+  assert.equal(readDraft(storage, "ws-1", "user-1", "step-1"), "");
 
   // Another tenant or another user reads nothing, and the blob is never honoured.
   assert.equal(readAttempt(storage, "ws-2", "user-1"), null);
@@ -248,6 +253,97 @@ test("a storage that refuses the write fails closed: no record, and the caller i
   assert.equal(recordDispatch(storage, bound()), false);
   // Nothing phantom is served back from a memory cache after a refused write.
   assert.equal(readDispatch(storage, dispatchKey(bound())), null);
+});
+
+test("an attempt is never overwritten by another action or another version", () => {
+  const storage = recordingStorage();
+  // Two actions on the same invoice version are two attempts, not one slot.
+  assert.equal(recordDispatch(storage, bound({ action: "approved" })), true);
+  assert.equal(recordDispatch(storage, bound({ action: "reject" })), false);
+  assert.equal(readDispatch(storage, dispatchKey(bound({ action: "approved" })))?.state, "dispatched");
+
+  // The key carries the action, so the two do not collide.
+  assert.notEqual(dispatchKey(bound({ action: "rejected" })), dispatchKey(bound({ action: "return" })));
+  assert.equal(recordDispatch(storage, bound({ action: "return" })), true);
+  assert.equal(recordDispatch(storage, bound({ action: "rejected" })), true);
+
+  // A different version is a different record and leaves the first alone.
+  const other = bound({ record: record({ totalAmount: 9999 }) });
+  assert.equal(recordDispatch(storage, other), true);
+  assert.equal(readDispatch(storage, dispatchKey(bound()))?.state, "dispatched");
+  assert.equal(readDispatch(storage, dispatchKey(other))?.state, "dispatched");
+});
+
+test("a record written by an older build is still found, locked and releasable", () => {
+  const storage = memoryStorage();
+  // The previous build keyed the record without the action, and stored the
+  // operator's note in it.
+  const key = ["ws-1", "user-1", "doc-1", "wf-1", "step-1", encodeURIComponent(bound().version)].join("/");
+  storage.setItem(
+    "invoiai.approval-dispatches.v1",
+    JSON.stringify({
+      [key]: {
+        workspaceId: "ws-1",
+        userId: "user-1",
+        documentId: "doc-1",
+        workflowId: "wf-1",
+        stepId: "step-1",
+        version: bound().version,
+        action: "approved",
+        comment: "a note that must not survive",
+        state: "dispatched",
+        dispatchedAt: "2026-12-31T09:00:00Z",
+        updatedAt: "2026-12-31T09:00:00Z",
+      },
+    }),
+  );
+  const scope = {
+    workspaceId: "ws-1",
+    userId: "user-1",
+    documentId: "doc-1",
+    workflowId: "wf-1",
+    stepId: "step-1",
+  };
+  // It still locks the step, and the note it carried is gone.
+  const found = readStepDispatches(storage, scope);
+  assert.equal(found.length, 1);
+  assert.equal("comment" in found[0], false);
+
+  // And it is cleared at the key it is actually stored under, not at the key
+  // this build would have given it.
+  const keys = dispatchKeysForStep(storage, scope);
+  assert.deepEqual(keys, [key]);
+  assert.notEqual(dispatchKey(found[0]), key);
+  clearDispatch(storage, keys[0]);
+  assert.equal(readStepDispatches(storage, scope).length, 0);
+});
+
+test("only settlement or a definite non-admission releases the lock", () => {
+  const locked = {
+    readback: "pending",
+    recordState: "unknown",
+    requestInFlight: false,
+    queueVerdict: "same",
+  } as const;
+  // The record says the step is over: settled.
+  assert.equal(settleDispatch({ ...locked, readback: "decided" }), "settled");
+  assert.equal(settleDispatch({ ...locked, readback: "missing" }), "settled");
+  // The step is explicitly still awaiting a decision, the request is over and
+  // the fresh queue still lists the exact row that was sent: definite refusal.
+  assert.equal(settleDispatch(locked), "not-admitted");
+
+  // A request that was still on the wire when the read began settles nothing.
+  assert.equal(settleDispatch({ ...locked, requestInFlight: true }), "locked");
+  // A route that reported success is never settled by a pending read.
+  assert.equal(settleDispatch({ ...locked, recordState: "confirmed" }), "locked");
+  // A changed, absent or unreadable queue row settles nothing either.
+  assert.equal(settleDispatch({ ...locked, queueVerdict: "changed" }), "locked");
+  assert.equal(settleDispatch({ ...locked, queueVerdict: "absent" }), "locked");
+  assert.equal(settleDispatch({ ...locked, queueVerdict: "unreadable" }), "locked");
+  // A readback that did not come back whole settles nothing, whatever the queue
+  // says and whatever the record says about itself.
+  assert.equal(settleDispatch({ ...locked, readback: "unavailable", queueVerdict: "same" }), "locked");
+  assert.equal(settleDispatch({ ...locked, readback: "unavailable", recordState: "confirmed" }), "locked");
 });
 
 test("a rapid second dispatch for the same attempt is refused synchronously", () => {

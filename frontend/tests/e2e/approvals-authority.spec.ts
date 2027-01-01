@@ -159,7 +159,7 @@ test("a healthy read reports real counts with duplicate steps collapsed", async 
   // a unit guard (`pendingApprovalSummary`, src/lib/apDashboardData.test.ts).
   await expect(stepButtons(page)).toHaveCount(3);
   // The decision record for the selected step comes from that same queue read.
-  await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(/server version/);
+  await expect(page.getByLabel("Invoice / workflow version")).toHaveValue("INV-1041");
 });
 
 

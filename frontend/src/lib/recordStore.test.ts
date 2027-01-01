@@ -70,13 +70,74 @@ test("a damaged blob is treated as no records, never as a silent success", () =>
   assert.deepEqual(store.readAll(), {});
   assert.equal(store.read("a"), null);
 
-  // A half-shaped row is dropped, the valid one is kept.
+  // One wrongly shaped record makes the whole blob untrustworthy: it is refused,
+  // not silently dropped, and the store reports that it could not be read.
   storage.raw.set(
     "test.records.v3",
     JSON.stringify({ good: { id: "good", note: "ok" }, bad: { id: 7 } }),
   );
   const fresh = createRecordStore<Row>({ key: "test.records.v3", validate, storage: () => storage });
-  assert.deepEqual(Object.keys(fresh.readAll()), ["good"]);
+  assert.deepEqual(fresh.readAll(), {});
+  assert.equal(fresh.readable(), false);
+  assert.equal(fresh.read("good"), null);
+  // And nothing is written over a blob that cannot be read.
+  assert.equal(fresh.write("other", { id: "other", note: "x" }), false);
+  assert.equal(storage.raw.get("test.records.v3"), JSON.stringify({ good: { id: "good", note: "ok" }, bad: { id: 7 } }));
+});
+
+test("an invalid record is refused by write and never persisted", () => {
+  const storage = memoryStorage();
+  const store = createRecordStore<Row>({ key: "test.records.v6", validate, storage: () => storage });
+  assert.equal(store.write("a", { id: "a", note: "first" }), true);
+
+  // Not the published shape: refused, and the store is left exactly as it was.
+  assert.equal(store.write("bad", { id: 7 } as unknown as Row), false);
+  assert.equal(store.write("", { id: "a", note: "first" }), false);
+  assert.deepEqual(Object.keys(store.readAll()), ["a"]);
+});
+
+test("a write reads the storage afresh, so another tab's record is never overwritten", () => {
+  const shared = memoryStorage();
+  const tabA = createRecordStore<Row>({ key: "test.records.v7", validate, storage: () => shared });
+  const tabB = createRecordStore<Row>({ key: "test.records.v7", validate, storage: () => shared });
+
+  assert.equal(tabA.write("a", { id: "a", note: "from A" }), true);
+  // The other tab reads before its own write, so it sees A's record.
+  assert.equal(tabB.read("a")?.note, "from A");
+  assert.equal(tabB.write("b", { id: "b", note: "from B" }), true);
+  // Neither record was lost to a stale cached snapshot.
+  assert.equal(tabA.read("a")?.note, "from A");
+  assert.equal(tabA.read("b")?.note, "from B");
+
+  // A remove in one tab also leaves the other tab's record alone.
+  assert.equal(tabA.remove("a"), true);
+  assert.deepEqual(Object.keys(tabB.readAll()), ["b"]);
+});
+
+test("a write another tab overwrote is merged again, and never reported as landed", () => {
+  // The storage loses one race: another tab's blob replaces the store between
+  // the read and the write, taking this record with it.
+  const map = new Map<string, string>();
+  let clobbered = false;
+  const storage = {
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (!clobbered) {
+        clobbered = true;
+        map.set(key, JSON.stringify({ other: { id: "other", note: "from another tab" } }));
+        return;
+      }
+      map.set(key, value);
+    },
+    removeItem: (key: string) => { map.delete(key); },
+  };
+  const store = createRecordStore<Row>({ key: "test.records.v8", validate, storage: () => storage });
+
+  assert.equal(store.write("mine", { id: "mine", note: "from here" }), true);
+  // Neither record was lost: ours is there and so is the other tab's.
+  assert.deepEqual(Object.keys(store.readAll()).sort(), ["mine", "other"]);
+  assert.equal(store.read("other")?.note, "from another tab");
+  assert.equal(store.read("mine")?.note, "from here");
 });
 
 test("subscribers are notified only on a real change", () => {
