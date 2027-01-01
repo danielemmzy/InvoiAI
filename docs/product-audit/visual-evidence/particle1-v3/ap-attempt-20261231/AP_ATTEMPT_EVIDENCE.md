@@ -224,3 +224,105 @@ The exact ask is in
 - No production, no shared `:8812`, no live provider, no spending.
 - The read-only "Amount" input still clips its long placeholder text at 320px
   (page overflow is 0). It is not the invoice identity and was not restyled.
+
+---
+
+## Pass 3 — READY-03 lock closure (1 Jan 2027, continued)
+
+Continues pass 2 on `rehearsal/v3-3-final`. Nothing was reset, recloned or merged
+to main; the interrupted working tree was inspected and kept.
+
+### 1. One rule for releasing the lock
+
+`settleDispatch` in `src/lib/approvalAttempt.ts` is now the single rule, and it
+has exactly two ways out:
+
+| Answer | Meaning |
+| --- | --- |
+| `settled` | the approval record itself carries a decision for this exact step, or the step is no longer part of the record |
+| `not-admitted` | the record explicitly answers that this exact step is still awaiting a decision, the request can no longer land, the route never reported success, and the fresh queue still lists **this exact step in the exact version that was sent** |
+
+Everything else keeps the lock: a queue refetch, a **changed row**, an unreadable
+or malformed readback, and a request that is still on the wire. Whether the
+request was still in flight is captured **before** the reads begin, so a read
+taken while the POST was on the wire can never settle it afterwards — the
+previous pass reconciled on `verdict === "same" || verdict === "changed"`, which
+let a changed version, or a read taken mid-flight, release the lock.
+
+Unit `only settlement or a definite non-admission releases the lock` enumerates
+every one of those answers.
+
+### 2. Attempt identity and the record store
+
+- `dispatchKey` is workspace / user / document / workflow / step / version /
+  **action**. Two actions on one invoice version are two records, so a return
+  never overwrites an unresolved approval attempt.
+- `recordDispatch` no longer stores the operator's note. The dispatch record
+  lives until an authoritative answer settles it — which may be days — and a
+  financial comment may not live that long. `saveAttempt` likewise stores an
+  empty comment: the note lives only in the per-step draft store, which the
+  30-minute idle window governs. `validDispatch` rebuilds the record from its
+  published fields, so a note written by an older build is dropped on the way in.
+- `recordStore` reads the storage afresh on every read **and** every write,
+  refuses a record that is not the published shape, treats one invalid record as
+  an unreadable store (fail closed), and after a write reads it back — a write
+  another tab clobbered is merged onto the newer blob again instead of being
+  reported as landed.
+- Unit: `an attempt is never overwritten by another action or another version`,
+  `a write another tab overwrote is merged again, and never reported as landed`,
+  `an invalid record is refused by write and never persisted`.
+
+### 3. Deterministic browser coverage — `approval-attempt` **19/19**
+
+The A→B→A journey and the delayed-POST journey no longer rest on a clock. Each
+one waits for the request it is actually about: the notice written when the
+readback answers, and the count of answered approval-record reads. No assertion
+was weakened and no `waitForTimeout` remains in the lane.
+
+| # | Journey | Proves |
+| --- | --- | --- |
+| A→B→A | an unresolved attempt keeps its lock across another step and back | the record is read back for the exact step, reconciled, and the lock survives the round trip |
+| switch | an unresolved attempt keeps its lock across a workspace switch and back | the record is bound to the workspace and user that wrote it; returning keeps the lock |
+| tabs | a second tab cannot dispatch the step the first tab already sent | the record is shared, one record exists, and no decision leaves the second tab |
+| delayed POST | a slow decision response is never unlocked by a pending read while it is still in flight | a pending read mid-flight settles nothing; a reported success is settled only by the record |
+| refresh | an unresolved dispatch survives a reload in the middle of the request | the record comes back with the step, nothing is despatched automatically, and only the record's answer lifts the lock |
+| corrupt | a browser that cannot read its decision records stays closed | fail closed, no decision from an unreadable store |
+| readback | a failed / malformed readback keeps the decision locked | no unlock without a whole answer |
+| refusal | stale version (409) and already-decided (409) are reported once, never replayed | |
+| settled | the record saying "decided" settles it and lifts the lock | |
+
+Duplicate requests cannot occur: the synchronous `claimDispatch` fence refuses a
+second dispatch in the same tick, the record is written before the POST, the
+cross-tab record is read before anything is sent, and each journey above asserts
+`decisions.length` explicitly.
+
+### 4. 320px
+
+The read-only identity fields no longer append prose to the value: "Invoice /
+workflow version" shows the invoice number alone and "Amount" shows the figure
+alone, with the wording kept as the field's own description. The full identity
+now fits the field at 320px for any invoice number — measured against the real
+text width, because an `<input>` reports `scrollWidth === clientWidth` even when
+its text is cut off. The 320px test now uses `INV-2026-000148-A`, which the
+fixture's own `SYN-INV-B-7301` had been too short to prove.
+
+### 5. Gates (this pass, on `BUILD_ID SxtLwVCHQ5MxbSf1c1IOk`)
+
+| Gate | Result |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npm run lint` | 0 errors, 60 pre-existing warnings |
+| Focused unit (readiness, attempt, readback, binding, apSelection, response-validation, recordStore, safeState) | **89/89** |
+| Focused browser: `approval-attempt` (19), `approvals-authority` (4), `approval-identity` (5) | **28/28** |
+| `approval-attempt` repeat-each 2 (flake check) | **38/38** |
+| `npm run build` | exit 0 |
+| Captures (1440 / 390 / 320) | 12 frames, 0 horizontal overflow, 0 page errors |
+
+### 6. Not done
+
+- The owner's `SYN-INV-A-1002` pending invoice was not read, decided or replayed.
+- No production, no shared `:8812`, no live provider, no spending, no migration.
+- The contained journey's decision stage is still blocked on the backend fixture:
+  `:8897` is not running and `GET /api/v2/approvals` for tenant B has no
+  synthetic pending step. No live acceptance is claimed. The ask is in
+  `/home/developer/invoiai-v3-handoff/contracts/ap-lock-closure-20270101/FREEBUFF_BACKEND_DEPENDENCY.md`.
