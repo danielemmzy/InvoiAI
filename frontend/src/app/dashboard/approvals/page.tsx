@@ -33,6 +33,7 @@ import {
   decisionErrorCode,
   decisionErrorGuidance,
   decisionFailureKind,
+  decisionRefusalIsDefinitive,
   NETWORK_FAILURE_GUIDANCE,
   readApprovalReadiness,
   secondaryDecisionState,
@@ -48,12 +49,11 @@ import {
   dispatchKeysForStep,
   dispatchStoreReadable,
   isDispatchInFlight,
+  markDispatchInFlight,
   readAttempt,
   readDispatch,
   readDraft,
   readStepDispatches,
-  recordDispatch,
-  recordVersion,
   releaseDispatch,
   sameDispatch,
   saveAttempt,
@@ -64,7 +64,6 @@ import {
   type ApprovalDispatch,
   type AttemptAction,
   type AttemptRecord,
-  type QueueVerdict,
 } from "@/lib/approvalAttempt";
 import {
   classifyStepReadback,
@@ -387,43 +386,21 @@ function ApprovalDecisionBoard() {
     }
   }
 
-  /** What the freshly read queue says about the exact step that was despatched. */
-  function inspectFreshQueue(
-    stepId: string,
-    expectedVersion: string,
-    results: unknown[],
-  ): QueueVerdict {
-    if (results.some((result) => (result as { isError?: boolean }).isError === true)) return "unreadable";
-    const rows: unknown[] = [];
-    for (const result of results) {
-      const data = (result as { data?: unknown }).data;
-      const parsed = recordArray<ApprovalQueueItem>(data);
-      if (parsed === null) return "unreadable";
-      rows.push(...parsed);
-    }
-    const live = rows.find(
-      (candidate) => (candidate as ApprovalQueueItem).step_id === stepId,
-    ) as ApprovalQueueItem | undefined;
-    if (!live) return "absent";
-    return recordVersion(recordOf(live)) === expectedVersion ? "same" : "changed";
-  }
-
   /**
-   * Settle ONE exact recorded dispatch against the authoritative record and the
-   * fresh queue.
+   * Settle ONE exact recorded dispatch against the authoritative record.
    *
-   * The rule is `settleDispatch`, and it has exactly two ways out:
+   * The rule is `settleDispatch`, and it has exactly two ways out, both of them
+   * the server's answer and neither of them the client's own reasoning:
    *
    *   - the record says the step is decided or missing — the question is over;
-   *   - the record explicitly says the step is still awaiting a decision, the
-   *     request can no longer land, the route never reported success, and the
-   *     fresh queue still lists this exact step in the exact version that was
-   *     sent — a definite non-admission.
+   *   - the server answered this exact attempt with a typed client refusal.
    *
-   * A queue refetch, a changed row, an unreadable readback and a request that
-   * is still on the wire each release nothing. Whether the request was still on
-   * the wire is captured *before* the reads: a read taken while the POST was in
-   * flight is not evidence, whatever the promise does afterwards.
+   * A pending readback, a queue refetch, a changed row, a lost response, a
+   * timeout, an aborted request, a reload, a 5xx and a request that is still on
+   * the wire each release nothing: every one of them is silent about whether
+   * the write landed. Whether the request was still on the wire is captured
+   * *before* the reads, because a read taken while the POST was in flight is not
+   * evidence whatever the promise does afterwards.
    */
   async function reconcileRecord(step: ApprovalQueueItem, record: ApprovalDispatch): Promise<void> {
     const store = approvalStorage();
@@ -431,9 +408,9 @@ function ApprovalDecisionBoard() {
     const requestInFlight = isDispatchInFlight(key);
     setReadbackPending(true);
     const scoped = await readbackStep(step.document_id, step.workflow_id, step.step_id);
-    // The fresh queue is inspected for this exact row; readiness is re-read for
-    // the same reason (a limit, a step-up or a permission may have moved).
-    const [freshPending, freshOverdue] = await Promise.all([pending.refetch(), overdue.refetch()]);
+    // The queue and readiness are re-read so the screen shows the current row
+    // and the current limit; neither of them is evidence about this attempt.
+    await Promise.all([pending.refetch(), overdue.refetch()]);
     await readiness.refetch();
     setReadback(scoped);
 
@@ -444,7 +421,6 @@ function ApprovalDecisionBoard() {
       readback: scoped.state,
       recordState: live.state,
       requestInFlight,
-      queueVerdict: inspectFreshQueue(step.step_id, record.version, [freshPending, freshOverdue]),
     });
     if (store && verdict !== "locked") {
       // Cleared by the key each record is actually stored under: a record
@@ -459,7 +435,7 @@ function ApprovalDecisionBoard() {
       };
       for (const stored of dispatchKeysForStep(store, scope)) {
         // Settled speaks for the whole step — every attempt on it is over. A
-        // non-admission is a statement about this exact attempt only.
+        // server refusal is a statement about this exact attempt only.
         const target = verdict === "settled" ? null : record;
         const storedRecord = readDispatch(store, stored);
         if (!target || sameDispatch(storedRecord, target)) clearDispatch(store, stored);
@@ -515,16 +491,13 @@ function ApprovalDecisionBoard() {
       return;
     }
 
-    // One synchronous claim: two clicks in the same tick cannot both dispatch.
-    const key = dispatchKey(bound);
-    if (!claimDispatch(key)) return;
-
-    // The attempt is recorded before the request leaves the browser. If it
-    // cannot be recorded it is not sent: an attempt the browser could not
-    // remember is exactly the one that could be duplicated.
+    // One claim, on the shared record, inside one exclusive cross-tab lock:
+    // two clicks in the same task and two already-open tabs cannot both
+    // dispatch. The record is written before the request leaves the browser,
+    // and the write is read back — a tab that reads its own value back owns the
+    // claim, a tab that reads somebody else's stops here.
     const store = approvalStorage();
-    if (!store || !recordDispatch(store, bound)) {
-      releaseDispatch(key);
+    if (!store) {
       setConfirmation(null);
       setBindingRefusal({
         stepId: bound.stepId,
@@ -532,6 +505,19 @@ function ApprovalDecisionBoard() {
       });
       return;
     }
+    const claimed = await claimDispatch(store, bound);
+    if (!claimed.ok) {
+      setConfirmation(null);
+      setBindingRefusal({
+        stepId: bound.stepId,
+        text: claimed.reason === "already-claimed"
+          ? "A decision for this step was already sent from this browser and has not been settled yet. Nothing more was sent — check the current state of the step."
+          : "This browser could not record the decision, so nothing was sent. Allow site storage or free some space, then confirm again.",
+      });
+      return;
+    }
+    const key = claimed.claim.key;
+    markDispatchInFlight(key);
     setDispatchTick((tick) => tick + 1);
 
     const step = selected;
@@ -544,10 +530,13 @@ function ApprovalDecisionBoard() {
       // The note stays so the same action can be retried, and the typed code (or
       // a transport failure, which is never reported as a permission problem)
       // decides the message. Actions stay locked until the approval record for
-      // this invoice has actually been read back for this exact step.
+      // this invoice has actually been read back for this exact step — unless
+      // the server itself refused this attempt, which ends it.
       const code = decisionErrorCode(error);
       const kind = decisionFailureKind(error);
-      updateDispatchState(store, key, "unknown");
+      // A timeout, a lost response, an abort and a 5xx all leave the outcome
+      // unknown: the write may still land, so the lock stands.
+      updateDispatchState(store, key, decisionRefusalIsDefinitive(error) ? "refused" : "unknown");
       setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
     } finally {
       // The request has settled: it can no longer land behind our back.

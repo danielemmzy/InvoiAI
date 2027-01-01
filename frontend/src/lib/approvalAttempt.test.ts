@@ -9,6 +9,7 @@ import {
   dispatchKey,
   dispatchKeysForStep,
   isDispatchInFlight,
+  markDispatchInFlight,
   readDispatch,
   readDraft,
   readStepDispatches,
@@ -27,6 +28,7 @@ import {
   sameAttempt,
   saveAttempt,
   type AttemptStorage,
+  type DispatchLockManager,
 } from "./approvalAttempt.ts";
 
 function memoryStorage(): AttemptStorage {
@@ -318,44 +320,140 @@ test("a record written by an older build is still found, locked and releasable",
   assert.equal(readStepDispatches(storage, scope).length, 0);
 });
 
-test("only settlement or a definite non-admission releases the lock", () => {
+test("only settlement or a typed server refusal releases the lock", () => {
   const locked = {
     readback: "pending",
     recordState: "unknown",
     requestInFlight: false,
-    queueVerdict: "same",
   } as const;
   // The record says the step is over: settled.
   assert.equal(settleDispatch({ ...locked, readback: "decided" }), "settled");
   assert.equal(settleDispatch({ ...locked, readback: "missing" }), "settled");
-  // The step is explicitly still awaiting a decision, the request is over and
-  // the fresh queue still lists the exact row that was sent: definite refusal.
-  assert.equal(settleDispatch(locked), "not-admitted");
+
+  // A pending readback is never a non-admission, however often it is read: the
+  // record saying the step is still awaiting a decision says nothing about
+  // whether the attempt of ours was recorded or refused.
+  assert.equal(settleDispatch(locked), "locked");
+  assert.equal(settleDispatch({ ...locked, recordState: "dispatched" }), "locked");
 
   // A request that was still on the wire when the read began settles nothing.
   assert.equal(settleDispatch({ ...locked, requestInFlight: true }), "locked");
   // A route that reported success is never settled by a pending read.
   assert.equal(settleDispatch({ ...locked, recordState: "confirmed" }), "locked");
-  // A changed, absent or unreadable queue row settles nothing either.
-  assert.equal(settleDispatch({ ...locked, queueVerdict: "changed" }), "locked");
-  assert.equal(settleDispatch({ ...locked, queueVerdict: "absent" }), "locked");
-  assert.equal(settleDispatch({ ...locked, queueVerdict: "unreadable" }), "locked");
-  // A readback that did not come back whole settles nothing, whatever the queue
-  // says and whatever the record says about itself.
-  assert.equal(settleDispatch({ ...locked, readback: "unavailable", queueVerdict: "same" }), "locked");
+  // A readback that did not come back whole settles nothing.
+  assert.equal(settleDispatch({ ...locked, readback: "unavailable" }), "locked");
   assert.equal(settleDispatch({ ...locked, readback: "unavailable", recordState: "confirmed" }), "locked");
+
+  // Only the server refusing this exact attempt ends it.
+  assert.equal(settleDispatch({ ...locked, recordState: "refused" }), "refused");
+  assert.equal(settleDispatch({ ...locked, readback: "unavailable", recordState: "refused" }), "refused");
+  // And a refusal read while the request was still on the wire is not one.
+  assert.equal(settleDispatch({ ...locked, recordState: "refused", requestInFlight: true }), "locked");
 });
 
-test("a rapid second dispatch for the same attempt is refused synchronously", () => {
+test("a second claim on the same attempt is refused, and the record proves who won", async () => {
+  const storage = recordingStorage();
+  const attempt = bound();
+  const first = await claimDispatch(storage, attempt, { locks: null, nonce: "tab-one" });
+  assert.equal(first.ok, true);
+  assert.equal(first.ok && first.claim.record.claim, "tab-one");
+  assert.equal(first.ok && first.claim.key, dispatchKey(attempt));
+
+  // The same attempt from a tab that rendered the same enabled button: there is
+  // no shared rendered state, only the record, and the record says taken.
+  const second = await claimDispatch(storage, attempt, { locks: null, nonce: "tab-two" });
+  assert.equal(second.ok, false);
+  assert.equal(second.ok === false && second.reason, "already-claimed");
+  // The first tab's record is untouched — no overwrite of the attempt identity.
+  const stored = readDispatch(storage, dispatchKey(attempt));
+  assert.equal(stored?.claim, "tab-one");
+  assert.equal(stored?.state, "dispatched");
+
+  // A different action on the same step is a different record, but the step is
+  // already claimed, so it is refused too until the first one is settled.
+  const returned = await claimDispatch(
+    storage,
+    bound({ action: "return" }),
+    { locks: null, nonce: "tab-two" },
+  );
+  assert.equal(returned.ok, false);
+  assert.equal(readStepDispatches(storage, {
+    workspaceId: "ws-1",
+    userId: "user-1",
+    documentId: "doc-1",
+    workflowId: "wf-1",
+    stepId: "step-1",
+  }).length, 1);
+
+  // An unrelated attempt — another step, another invoice — is untouched by it.
+  const other = buildAttempt({
+    workspaceId: "ws-1",
+    userId: "user-1",
+    record: record({ stepId: "step-2", documentId: "doc-2" }),
+    action: "approved",
+    comment: "",
+  });
+  const otherClaim = await claimDispatch(storage, other, { locks: null, nonce: "tab-two" });
+  assert.equal(otherClaim.ok, true);
+  assert.equal(readStepDispatches(storage, {
+    workspaceId: "ws-1",
+    userId: "user-1",
+    documentId: "doc-1",
+    workflowId: "wf-1",
+    stepId: "step-1",
+  }).length, 1);
+});
+
+test("a tab that loses the write race reads the winner's value and does not dispatch", async () => {
+  // A storage another tab writes into between this tab's read and its write:
+  // the read-back is the only thing that says who owns the claim.
+  const inner = recordingStorage();
+  let writeCount = 0;
+  const contended: AttemptStorage = {
+    getItem: (key) => inner.getItem(key),
+    setItem: (key, value) => {
+      writeCount += 1;
+      inner.setItem(key, value);
+      // The other tab overwrote it immediately after this tab's write.
+      if (writeCount === 1) {
+        const blob = JSON.parse(value) as Record<string, unknown>;
+        for (const id of Object.keys(blob)) {
+          blob[id] = { ...(blob[id] as Record<string, unknown>), claim: "the-other-tab" };
+        }
+        inner.setItem(key, JSON.stringify(blob));
+      }
+    },
+    removeItem: (key) => inner.removeItem(key),
+  };
+  const lost = await claimDispatch(contended, bound(), { locks: null, nonce: "this-tab" });
+  assert.equal(lost.ok, false);
+  assert.equal(lost.ok === false && lost.reason, "already-claimed");
+  // Nothing was dispatched and nothing was recorded as this tab's own.
+  assert.equal(isDispatchInFlight(dispatchKey(bound())), false);
+});
+
+test("a claim is taken inside one exclusive cross-tab lock", async () => {
+  const storage = recordingStorage();
+  const asked: string[] = [];
+  const locks: DispatchLockManager = {
+    request: async (name, _options, callback) => {
+      asked.push(name);
+      return callback();
+    },
+  };
+  const result = await claimDispatch(storage, bound(), { locks, nonce: "tab-one" });
+  assert.equal(result.ok, true);
+  assert.deepEqual(asked, [`invoiai.approval-dispatch.claim:${dispatchKey(bound())}`]);
+});
+
+test("this tab's own in-flight request is tracked, and it is not a claim", async () => {
   const attempt = bound();
   const key = dispatchKey(attempt);
   assert.equal(isDispatchInFlight(key), false);
-  assert.equal(claimDispatch(key), true);
-  assert.equal(claimDispatch(key), false);
+  markDispatchInFlight(key);
   assert.equal(isDispatchInFlight(key), true);
   releaseDispatch(key);
-  assert.equal(claimDispatch(key), true);
-  releaseDispatch(key);
+  assert.equal(isDispatchInFlight(key), false);
 });
 
 test("a note belongs to one exact step and is never inherited by another", () => {

@@ -444,6 +444,32 @@ export function decisionFailureKind(error: unknown): DecisionFailureKind {
   return "typed";
 }
 
+/** Statuses that are a client error but not a refusal of the decision itself. */
+const NOT_A_REFUSAL = new Set([408, 429]);
+
+/**
+ * Whether the server definitively refused this exact decision attempt.
+ *
+ * Only an answer the server really sent can be a refusal, and only a client
+ * error can say the decision was not recorded:
+ *
+ *   - no response at all (a timeout, an aborted request, a dropped connection)
+ *     is not a refusal — the write may still have landed;
+ *   - a 5xx is not a refusal — the service may have committed before it failed;
+ *   - a 408 or 429 is a request that was not processed, not a decision refused.
+ *
+ * A typed 4xx is the server saying, in its own words, that this attempt was
+ * refused. That is the only client-visible answer that may release the lock on
+ * an unresolved attempt, and it is a statement about this attempt only.
+ */
+export function decisionRefusalIsDefinitive(error: unknown): boolean {
+  const response = (error as { response?: { status?: number } } | undefined)?.response;
+  const status = response?.status;
+  if (typeof status !== "number") return false;
+  if (status < 400 || status >= 500) return false;
+  return !NOT_A_REFUSAL.has(status);
+}
+
 /** `£500.00 · USD` style label for the caller's own authority rows. */
 export function authorityLabel(limits: AuthorityLimit[] | undefined): string {
   if (!limits || limits.length === 0) return "";

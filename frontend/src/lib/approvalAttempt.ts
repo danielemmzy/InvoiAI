@@ -319,12 +319,17 @@ export function decisionPayload(attempt: ApprovalAttempt): {
    have made.
 
      dispatched — the request is (or is about to be) on the wire
-     unknown    — the response was lost or could not be classified
+     unknown    — the outcome is not known: the response was lost, the request
+                  was aborted, the tab was reloaded, the server could not be
+                  reached or it answered with a 5xx. None of those says the
+                  decision was not recorded.
      confirmed  — the route reported success; the lock lifts only once the
                   authoritative readback of the same step has come back
+     refused    — the server answered this exact attempt with a typed client
+                  refusal, so it is over. Only the server can say this.
    ────────────────────────────────────────────────────────────────────────── */
 
-export type DispatchState = "dispatched" | "unknown" | "confirmed";
+export type DispatchState = "dispatched" | "unknown" | "confirmed" | "refused";
 
 export interface ApprovalDispatch {
   workspaceId: string;
@@ -340,6 +345,13 @@ export interface ApprovalDispatch {
   dispatchedAt: string;
   /** ISO time the state last changed. */
   updatedAt: string;
+  /**
+   * The value the tab that won the claim wrote into this record. A claim is only
+   * owned when the value read back is the value written, so a tab that lost the
+   * race reads the winner's value instead of its own. Absent on a record written
+   * by an older build, which is still a valid record.
+   */
+  claim?: string;
 }
 
 /**
@@ -390,8 +402,16 @@ function validDispatch(value: unknown): ApprovalDispatch | null {
   if (typeof record.stepId !== "string" || !record.stepId) return null;
   if (typeof record.version !== "string") return null;
   if (record.action !== "approved" && record.action !== "rejected" && record.action !== "return") return null;
-  if (record.state !== "dispatched" && record.state !== "unknown" && record.state !== "confirmed") return null;
+  if (
+    record.state !== "dispatched" &&
+    record.state !== "unknown" &&
+    record.state !== "confirmed" &&
+    record.state !== "refused"
+  ) {
+    return null;
+  }
   if (typeof record.dispatchedAt !== "string" || typeof record.updatedAt !== "string") return null;
+  if (record.claim !== undefined && typeof record.claim !== "string") return null;
   // Only the published fields are kept: a record written by an older build
   // carried the operator's note, and it is dropped on the way in rather than
   // carried forward.
@@ -406,6 +426,7 @@ function validDispatch(value: unknown): ApprovalDispatch | null {
     state: record.state,
     dispatchedAt: record.dispatchedAt,
     updatedAt: record.updatedAt,
+    ...(typeof record.claim === "string" ? { claim: record.claim } : {}),
   };
 }
 
@@ -537,28 +558,26 @@ export function clearDispatch(storage: RecordStorage, key: string): void {
   dispatchStore(storage).remove(key);
 }
 
-/** What the freshly read queue says about the exact step that was despatched. */
-export type QueueVerdict = "same" | "changed" | "absent" | "unreadable";
-
 /** What, if anything, a reconciliation is allowed to do with the lock. */
-export type DispatchSettlement = "settled" | "not-admitted" | "locked";
+export type DispatchSettlement = "settled" | "refused" | "locked";
 
 /**
  * The one rule for releasing the lock on an unresolved attempt.
  *
- * Two answers, and only these two, end the lock:
+ * Two answers, and only these two, end the lock — and both come from the
+ * server, never from the client's own reasoning:
  *
- *   settled       — the approval record itself carries a decision for this exact
- *                   step, or the step is no longer part of the record at all.
- *   not-admitted  — the record explicitly answers that this exact step is still
- *                   awaiting a decision, the request can no longer land, the
- *                   route never reported success, and the fresh queue still
- *                   lists this exact step in the exact version that was sent.
+ *   settled  — the approval record itself carries a decision for this exact
+ *              step, or the step is no longer part of the record at all.
+ *   refused  — the server answered this exact attempt with a typed client
+ *              refusal, so the decision was not recorded by it.
  *
- * Everything else keeps the lock: a queue refetch, a changed row, a readback
- * that did not come back whole, a request that is still on the wire, and a
- * route that already reported success. None of those is evidence that the
- * write did not land, so none of them may release anything.
+ * Everything else keeps the lock. A client timeout, a lost response, an aborted
+ * request, a reload, a 5xx, a queue refetch and a pending readback are all
+ * silent about whether the write landed, so none of them is a non-admission and
+ * none of them may release anything. That is the whole point: the queue saying
+ * "still awaiting a decision" is the client inferring the server's answer, and
+ * an inference is not evidence.
  */
 export function settleDispatch(input: {
   /** What the authoritative readback said about this exact step. */
@@ -567,35 +586,140 @@ export function settleDispatch(input: {
   recordState: DispatchState;
   /** Whether the decision request was still on the wire when this read began. */
   requestInFlight: boolean;
-  /** What the freshly read queue says about the exact row that was sent. */
-  queueVerdict: QueueVerdict;
 }): DispatchSettlement {
-  const { readback, recordState, requestInFlight, queueVerdict } = input;
+  const { readback, recordState, requestInFlight } = input;
   if (readback === "decided" || readback === "missing") return "settled";
-  if (readback !== "pending") return "locked";
-  // The route reported success: a pending read is not an answer to that, only
-  // the record itself deciding the step is.
+  // A route that reported success is never settled by anything but the record.
   if (recordState === "confirmed") return "locked";
-  // The write may still land. A read taken while the request is on the wire is
-  // not evidence of anything.
+  // A read taken while the request is still on the wire is not evidence of
+  // anything, and an in-flight request is not a refused one.
   if (requestInFlight) return "locked";
-  // Corroborated: the fresh queue still lists this exact step, unchanged.
-  return queueVerdict === "same" ? "not-admitted" : "locked";
+  // The server itself refused this exact attempt: it is over.
+  if (recordState === "refused") return "refused";
+  return "locked";
 }
 
-/* ── The synchronous in-flight claim ───────────────────────────────────────
-   React state is asynchronous: two clicks in the same tick both render the
-   same "not yet deciding" button. This one module-level set is checked and
-   written synchronously, so a rapid second dispatch for the same attempt key
-   is refused before any request can leave the browser. */
+/* ── The claim on one exact attempt ─────────────────────────────────────────
+   React state is asynchronous, so two clicks in the same task both render the
+   same "not yet deciding" button — and two already-open tabs share one
+   localStorage with no rendered state in common at all. Neither the rendered
+   button nor a module-local Set can decide who sends the request.
+
+   The claim is therefore taken on the shared record itself, inside one
+   exclusive cross-tab lock where the browser has one. The record is written
+   before the request leaves the browser, and the write is verified by reading
+   it back: the tab that reads its own value back owns the claim, and a tab that
+   reads somebody else's value stops. A record that is already there for the
+   exact attempt — or for the same step — is a claim somebody else holds. */
+
+/** One claim on an exact decision attempt, held by the tab that wrote it. */
+export interface DispatchClaim {
+  key: string;
+  /** The record as it was read back, carrying this tab's own value. */
+  record: ApprovalDispatch;
+  /** The value this tab wrote. Read back, it proves the claim is ours. */
+  nonce: string;
+}
+
+export type DispatchClaimResult =
+  | { ok: true; claim: DispatchClaim }
+  | { ok: false; reason: "storage" | "already-claimed" };
+
+/** The shape of `navigator.locks`, injected in tests. */
+export interface DispatchLockManager {
+  request(
+    name: string,
+    options: { mode: "exclusive" },
+    callback: () => Promise<DispatchClaimResult>,
+  ): Promise<DispatchClaimResult>;
+}
+
+function browserLocks(): DispatchLockManager | null {
+  try {
+    const locks = (globalThis as { navigator?: { locks?: DispatchLockManager } }).navigator?.locks;
+    return locks && typeof locks.request === "function" ? locks : null;
+  } catch {
+    return null;
+  }
+}
+
+function claimNonce(): string {
+  const random = Math.random().toString(36).slice(2, 10);
+  return `${Date.now().toString(36)}-${random}`;
+}
+
+/**
+ * Take the claim, and prove it: write the record, read it back, and require the
+ * value this tab wrote. Nothing else here can decide who won.
+ */
+function takeClaim(
+  storage: RecordStorage,
+  attempt: ApprovalAttempt,
+  at: string,
+  nonce: string,
+): DispatchClaimResult {
+  const store = dispatchStore(storage);
+  // A store that cannot be read cannot prove that nothing is outstanding, so no
+  // claim is taken on it.
+  if (!store.readable()) return { ok: false, reason: "storage" };
+  const key = dispatchKey(attempt);
+  if (!key) return { ok: false, reason: "storage" };
+  const all = store.readAll();
+  // The exact attempt is already claimed, or the step already carries an
+  // unresolved attempt of another action or version. Either way somebody else
+  // is holding it.
+  const prefix = dispatchStepPrefix(attempt);
+  if (all[key] || Object.keys(all).some((stored) => stored.startsWith(prefix))) {
+    return { ok: false, reason: "already-claimed" };
+  }
+  const record: ApprovalDispatch = {
+    workspaceId: attempt.workspaceId,
+    userId: attempt.userId,
+    documentId: attempt.documentId,
+    workflowId: attempt.workflowId,
+    stepId: attempt.stepId,
+    version: attempt.version,
+    action: attempt.action,
+    state: "dispatched",
+    dispatchedAt: at,
+    updatedAt: at,
+    claim: nonce,
+  };
+  if (!store.write(key, record)) return { ok: false, reason: "storage" };
+  const back = store.read(key);
+  if (!back || back.claim !== nonce) return { ok: false, reason: "already-claimed" };
+  return { ok: true, claim: { key, record: back, nonce } };
+}
+
+/**
+ * Claim one exact decision attempt before anything is sent, atomically across
+ * every open tab.
+ */
+export async function claimDispatch(
+  storage: RecordStorage,
+  attempt: ApprovalAttempt,
+  options: { now?: string; nonce?: string; locks?: DispatchLockManager | null } = {},
+): Promise<DispatchClaimResult> {
+  const at = options.now ?? new Date().toISOString();
+  const nonce = options.nonce ?? claimNonce();
+  const locks = options.locks === undefined ? browserLocks() : options.locks;
+  if (!locks) return takeClaim(storage, attempt, at, nonce);
+  const key = dispatchKey(attempt);
+  if (!key) return { ok: false, reason: "storage" };
+  return locks.request(`invoiai.approval-dispatch.claim:${key}`, { mode: "exclusive" }, () =>
+    Promise.resolve(takeClaim(storage, attempt, at, nonce)),
+  );
+}
+
+/* ── This tab's in-flight requests ────────────────────────────────────────
+   Which decision requests this tab is waiting on right now. It is not a fence
+   and it is not a claim: it only answers, for the reconciliation of one exact
+   record, whether a request of ours is still on the wire. */
 
 const inFlightKeys = new Set<string>();
 
-export function claimDispatch(key: string): boolean {
-  if (!key) return false;
-  if (inFlightKeys.has(key)) return false;
+export function markDispatchInFlight(key: string): void {
   inFlightKeys.add(key);
-  return true;
 }
 
 export function releaseDispatch(key: string): void {

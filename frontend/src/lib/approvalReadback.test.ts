@@ -41,7 +41,12 @@ test("a step still awaiting a decision is the only state that unlocks the contro
   const readback = classifyStepReadback(timeline([step()]), context);
   assert.equal(readback.state, "pending");
   assert.equal(readbackUnlocks(readback), true);
-  assert.match(readback.detail, /not recorded/);
+  // The record answers about the step, not about an attempt of ours: the notice
+  // may not tell the operator the decision was not recorded, because the record
+  // did not say that and the write may still land.
+  assert.match(readback.detail, /still awaiting a decision/);
+  assert.doesNotMatch(readback.detail, /not recorded/);
+  assert.doesNotMatch(readback.detail, /make it again/i);
 });
 
 test("an already decided step is reported as decided and never unlocks", () => {

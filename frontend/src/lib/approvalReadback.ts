@@ -11,8 +11,10 @@
  * The four outcomes are kept apart on purpose, because they mean different
  * things to the operator:
  *
- *   pending      — the step is still awaiting a decision; the attempt may be
- *                  made again
+ *   pending      — the step is still awaiting a decision. That is what the
+ *                  record says about the step, not about the attempt: it does
+ *                  not say that an earlier attempt was recorded or refused, so
+ *                  it does not release that attempt's lock
  *   decided      — the step already carries a decision; never replayed
  *   missing      — the step is not part of the record at all; nothing to retry
  *   unavailable  — the record could not be read, or what came back does not
@@ -51,7 +53,7 @@ export interface StepReadbackContext {
 
 const DETAIL: Record<Exclude<StepReadbackState, "decided">, string> = {
   pending:
-    "Your decision was not recorded. This step is still awaiting a decision — you can make it again.",
+    "This step is still awaiting a decision. That does not say whether the last attempt was recorded, so the controls stay locked until the server answers.",
   missing:
     "This step is not part of this invoice's approval record any more, so there is nothing to decide here.",
   unavailable:
@@ -267,8 +269,11 @@ export function classifyStepReadback(
 }
 
 /**
- * Whether the readback settles the question well enough to decide again. Only a
- * record that still lists this exact step as awaiting a decision does.
+ * Whether the record itself says this step can still be decided: it lists this
+ * exact step as awaiting a decision. This is what the record says about the
+ * step, and never a statement that an earlier attempt of ours was not recorded
+ * — releasing an unresolved attempt is `settleDispatch`'s answer, on settlement
+ * or a typed server refusal only.
  */
 export function readbackUnlocks(readback: StepReadback | null | undefined): boolean {
   return readback?.state === "pending";

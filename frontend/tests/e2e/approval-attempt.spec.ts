@@ -373,10 +373,19 @@ test("a lost response does not unlock the controls", async ({ page }) => {
   const alert = page.getByRole("alert").filter({ hasText: "Could not reach the approval service" });
   await expect(alert).toBeVisible();
   await expect(alert).not.toContainText(/permission/i);
-  await expect(page.getByText(/still awaiting a decision/i)).toBeVisible();
-  await expect(approveButton(page)).toBeEnabled();
-  await expect(rejectButton(page)).toBeEnabled();
+
+  // A lost response is not a non-admission. The record answers that the step is
+  // still awaiting a decision, and that says nothing about whether this attempt
+  // was recorded — so the lock stays and every action stays closed.
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  await expect(page.getByText(/you can make it again/i)).toHaveCount(0);
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(rejectButton(page)).toBeDisabled();
+  await expect(returnButton(page)).toBeDisabled();
   expect(decisions.length).toBe(1);
+
+  // The record itself deciding the step is what settles it.
+  await expect(page.getByRole("button", { name: "Check again" })).toBeVisible();
 });
 
 test("a stale version is refused once and never replayed", async ({ page }) => {
@@ -404,8 +413,9 @@ test("a stale version is refused once and never replayed", async ({ page }) => {
   await expect(alert).toContainText("was not recorded");
   expect(decisions.length).toBe(1);
 
-  // The approval record still lists the step as awaiting a decision, so the
-  // operator may decide again — explicitly, after re-reading the invoice.
+  // The server answered this exact attempt with a typed refusal, so it is over
+  // and the operator may decide again — explicitly, after re-reading the
+  // invoice. That release is the server's statement, not the record's.
   await expect(page.getByText(/still awaiting a decision/i)).toBeVisible();
   await expect(page.getByRole("group", { name: "Confirm approval decision" })).toHaveCount(0);
   await expect(approveButton(page)).toBeEnabled();
@@ -463,13 +473,24 @@ test("an already-decided refusal is reported as decided and never replayed", asy
 test("a lost response stays locked across a reload until the record answers", async ({ page }) => {
   const decisions = countDecisions(page);
   let recordReadable = false;
+  let recordDecided = false;
   await signIn(page);
   await mockApi(page, {
     decide: () => ({ status: 0, body: null, abort: true }),
     // While the record cannot be read, the unresolved attempt stays locked.
-    history: () => recordReadable
-      ? { status: 200, body: timeline([historyStep()]) }
-      : { status: 503, body: { detail: { code: "AP_APPROVAL_SERVICE_UNAVAILABLE" } } },
+    history: () => {
+      if (!recordReadable) {
+        return { status: 503, body: { detail: { code: "AP_APPROVAL_SERVICE_UNAVAILABLE" } } };
+      }
+      return {
+        status: 200,
+        body: timeline([
+          recordDecided
+            ? historyStep({ decision: "approved", decided_at: "2026-12-31T10:00:00Z" })
+            : historyStep(),
+        ]),
+      };
+    },
   });
 
   await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
@@ -491,12 +512,20 @@ test("a lost response stays locked across a reload until the record answers", as
   await expect(noteField(page)).toHaveValue("Approve after the bank details were confirmed.");
   expect(decisions.length).toBe(1);
 
-  // The record answers and the operator checks again: only then is it decided
-  // again, and never replayed.
+  // The record answers that the step is still awaiting a decision. That is not a
+  // non-admission: the record speaks about the step, not about the attempt that
+  // was lost, so the lock stays and nothing is replayed.
   recordReadable = true;
   await page.getByRole("button", { name: "Check again" }).click();
-  await expect(page.getByText(/still awaiting a decision/i)).toBeVisible();
-  await expect(approveButton(page)).toBeEnabled();
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(rejectButton(page)).toBeDisabled();
+  expect(decisions.length).toBe(1);
+
+  // Only the record carrying a decision for this exact step settles it.
+  recordDecided = true;
+  await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.getByText(/already approved/i).first()).toBeVisible();
   expect(decisions.length).toBe(1);
 });
 
@@ -904,14 +933,151 @@ test("an unresolved dispatch survives a reload in the middle of the request", as
   // unreadable — the only requests made were reads.
   expect(decisions.length).toBe(1);
 
-  // The record answers that the step is still awaiting a decision in the exact
-  // row that was sent: only now is this attempt a definite non-admission, and
-  // only now does the lock lift.
+  // The record answers that the step is still awaiting a decision. The original
+  // request was never answered, so it may still land: a pending readback is not
+  // a non-admission and the lock stays exactly where it was.
   recordReadable = true;
   await page.getByRole("button", { name: "Check again" }).click();
-  await expect(page.getByText(/still awaiting a decision/i)).toBeVisible();
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
   await expect.poll(historyReads).toBeGreaterThan(readsAfterReload);
-  await expect(approveButton(page)).toBeEnabled();
+  await expect(approveButton(page)).toBeDisabled();
+  await expect(rejectButton(page)).toBeDisabled();
   expect(decisions.length).toBe(1);
+
+  // The abandoned request finally lands and the route reports success. A
+  // reported success is settled by the record and by nothing else, so the lock
+  // still stands.
   releaseDecision();
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  await expect(approveButton(page)).toBeDisabled();
+  expect(decisions.length).toBe(1);
+});
+
+/**
+ * Hold the decision route open until the returned function is called, so a
+ * request that has been sent and not yet answered stays exactly that way for as
+ * long as the journey needs — no clock, no guess.
+ */
+async function holdDecide(target: Page): Promise<() => void> {
+  let release: () => void = () => {};
+  await target.route("**/api/bff/approvals/*/decide", async (route) => {
+    await new Promise<void>((resolve) => { release = resolve; });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+  });
+  return () => release();
+}
+
+test("two tabs that both rendered an enabled Approve send exactly one decision", async ({ page, context }) => {
+  await signIn(page);
+  const otherTab = await context.newPage();
+  await signIn(otherTab);
+  const decisions = countDecisions(page);
+  const otherDecisions = countDecisions(otherTab);
+  const options: MockOptions = {
+    // The record answers that the step is still awaiting a decision, which says
+    // nothing about either attempt: only the claim decides who sent it.
+    history: () => ({ status: 200, body: timeline([historyStep()]) }),
+  };
+  await mockApi(page, options);
+  await mockApi(otherTab, options);
+  const releaseFirst = await holdDecide(page);
+  const releaseSecond = await holdDecide(otherTab);
+
+  // Both tabs render the same step with the same enabled button. There is no
+  // rendered state in common between them and no record yet, so nothing on
+  // screen can decide this.
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await otherTab.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(approveButton(page)).toBeEnabled();
+  await expect(approveButton(otherTab)).toBeEnabled();
+
+  // Both open the confirmation, then both confirm in the same moment. Each click
+  // runs in its own tab's process: neither can see the other's React state.
+  await approveButton(page).click();
+  await approveButton(otherTab).click();
+  await expect(confirmButton(page)).toBeEnabled();
+  await expect(confirmButton(otherTab)).toBeEnabled();
+  await Promise.all([confirmButton(page).click(), confirmButton(otherTab).click()]);
+
+  // One claim, on the shared record, and one decision on the wire.
+  await expect.poll(() => decisions.length + otherDecisions.length).toBe(1);
+  const stored = await page.evaluate(() => {
+    const raw = localStorage.getItem("invoiai.approval-dispatches.v1");
+    return raw ? Object.keys(JSON.parse(raw)) : [];
+  });
+  expect(stored.length).toBe(1);
+  // Exactly one tab lost: it reads the winner's value back and says so, and it
+  // sends nothing. Which tab that is depends on the claim, so it is counted.
+  const shows = (target: Page, text: RegExp) =>
+    target.evaluate((pattern) => new RegExp(pattern).test(document.body.innerText), text.source);
+  await expect
+    .poll(async () =>
+      Number(await shows(page, /already sent from this browser/i)) +
+      Number(await shows(otherTab, /already sent from this browser/i)))
+    .toBe(1);
+  expect(decisions.length + otherDecisions.length).toBe(1);
+
+  // The held request is finally answered. It reports success, which is never
+  // settled by a readback that says the step is still awaiting a decision.
+  releaseFirst();
+  releaseSecond();
+  await expect.poll(() => decisions.length + otherDecisions.length).toBe(1);
+  await expect
+    .poll(async () =>
+      Number(await shows(page, /has not been settled yet/i)) +
+      Number(await shows(otherTab, /has not been settled yet/i)))
+    .toBeGreaterThan(0);
+  await otherTab.close();
+  // One decision in total, whichever tab sent it, and none afterwards.
+  expect(decisions.length + otherDecisions.length).toBe(1);
+});
+
+test("a decision still waiting on the server is claimed once and never re-sent from another tab", async ({ page, context }) => {
+  await signIn(page);
+  const otherTab = await context.newPage();
+  await signIn(otherTab);
+  const decisions = countDecisions(page);
+  const otherDecisions = countDecisions(otherTab);
+  const options: MockOptions = {
+    history: () => ({ status: 200, body: timeline([historyStep()]) }),
+  };
+  await mockApi(page, options);
+  await mockApi(otherTab, options);
+  const release = await holdDecide(page);
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await otherTab.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  // The second tab is open on the same step with an enabled button before any
+  // record exists — the stale rendered state READY-03B names.
+  await otherTab.getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(confirmButton(otherTab)).toBeEnabled();
+
+  // The first tab claims the step and its request is held on the server.
+  await noteField(page).fill("Held on the server.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+  await expect.poll(() => decisions.length).toBe(1);
+
+  // The second tab confirms with nothing but its stale button to go on. The
+  // claim is on the shared record, so it is refused and nothing is sent.
+  await confirmButton(otherTab).click();
+  await expect(otherTab.getByText(/already sent from this browser/i)).toBeVisible();
+  await expect(otherTab.getByText(/has not been settled yet/i)).toBeVisible();
+  await expect(approveButton(otherTab)).toBeDisabled();
+  expect(otherDecisions.length).toBe(0);
+  expect(decisions.length).toBe(1);
+
+  const stored = await otherTab.evaluate(() => {
+    const raw = localStorage.getItem("invoiai.approval-dispatches.v1");
+    return raw ? Object.keys(JSON.parse(raw)) : [];
+  });
+  expect(stored.length).toBe(1);
+
+  // The server answers late: the request is over, and neither tab sends again.
+  release();
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  await expect(approveButton(page)).toBeDisabled();
+  expect(decisions.length).toBe(1);
+  expect(otherDecisions.length).toBe(0);
+  await otherTab.close();
 });
