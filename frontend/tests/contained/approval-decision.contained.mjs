@@ -254,7 +254,8 @@ try {
     step("duplicate-check", report.duplicate_check);
 
     const accepted = Boolean(
-      decisionRequests.length === 1 &&
+      // Counted before the duplicate-check replay below (which is also a POST).
+      report.decision.requests === 1 &&
       report.decision.readback.step_decision === "approved" &&
       report.decision.readback.workflow_status === "approved" &&
       report.decision.readback.decision_events === 1 &&
