@@ -36,8 +36,10 @@ import {
   buildAttempt,
   dispatchKeysForStep,
   dispatchStoreReadable,
+  draftStorage,
   isDispatchInFlight,
   newAttemptId,
+  purgeInactiveSensitiveData,
   readDraft,
   readStepDispatchEntries,
   saveDraft,
@@ -315,6 +317,14 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
     if (!store) return;
     void scrubSensitiveDispatches(store).then(() => setDispatchTick((tick) => tick + 1));
   }, []);
+
+  // Drop what this build must not keep: the draft blob an earlier build left in
+  // local storage, and the notes and selections bound to another identity or
+  // past the idle window. The opaque unresolved locks are not touched.
+  useEffect(() => {
+    if (!workspaceId || !currentUserId) return;
+    purgeInactiveSensitiveData({ workspaceId, userId: currentUserId, maxAgeMs: SAFE_STATE_IDLE_MS });
+  }, [workspaceId, currentUserId]);
 
   const dispatchRead = useMemo<{
     readable: boolean;
@@ -953,7 +963,7 @@ function ApprovalDecisionCard({ item, identity, currentUserId, workspaceId, deci
   // The note belongs to this exact step: it is restored for the same step after
   // a settings or MFA round trip, and a different step never inherits it.
   const [comment, setComment] = useState(() => {
-    const store = approvalStorage();
+    const store = draftStorage();
     if (!store || !currentUserId) return "";
     return readDraft(store, workspaceId, currentUserId, item.step_id, { maxAgeMs: SAFE_STATE_IDLE_MS });
   });
@@ -975,7 +985,7 @@ function ApprovalDecisionCard({ item, identity, currentUserId, workspaceId, deci
   const canDecide = identityBound && !deciding && !lockActive;
   const note = (text: string) => {
     setComment(text);
-    const store = approvalStorage();
+    const store = draftStorage();
     if (store && currentUserId) saveDraft(store, { workspaceId, userId: currentUserId, stepId: item.step_id, text });
   };
   function openConfirmation(action: AttemptAction) {

@@ -3,7 +3,7 @@ import axios, {
   AxiosInstance,
   InternalAxiosRequestConfig,
 } from "axios";
-import { mfaRedirectFor } from "@/lib/mfa-redirect";
+import { MFA_RETURN_KEY, mfaRedirectFor, mfaReturnTarget } from "@/lib/mfa-redirect";
 import { awaitPendingDecisionWrites } from "@/lib/approvalAttempt";
 import {
   advanceSessionEpoch,
@@ -251,22 +251,33 @@ client.interceptors.response.use(
       const redirect = mfaRedirectFor(
         (error.response.data as { detail?: unknown } | undefined)?.detail,
       );
+      const context = (original as ContextAxiosConfig)._requestContext;
+      const origin = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (redirect && window.location.pathname !== "/mfa") {
-        try {
-          sessionStorage.setItem(
-            "invoiai:mfa-return-to",
-            `${window.location.pathname}${window.location.search}${window.location.hash}`,
-          );
-        } catch { /* session storage may be unavailable */ }
         // Leave only after the decision request this refusal just settled has
         // recorded its outcome locally: navigating during that write aborts it
         // and brings the operator back to a step that looks unresolved, for a
         // request the server refused. The rejection still reaches the caller
         // immediately; only the navigation waits.
+        //
+        // The wait is bounded but not instant, so the return path and the
+        // redirect are both taken only if the screen that was refused is still
+        // the one on screen: the same session, the same workspace and the same
+        // route. A return path written after the operator has been signed out,
+        // switched workspace or navigated away would send them somewhere they
+        // no longer are.
         void awaitPendingDecisionWrites().then(() => {
-          if (window.location.pathname !== "/mfa") {
-            window.location.replace(redirect);
-          }
+          const target = mfaReturnTarget({
+            redirect,
+            contextCurrent: isCurrentRequestContext(context),
+            origin,
+            current: `${window.location.pathname}${window.location.search}${window.location.hash}`,
+          });
+          if (!target) return;
+          try {
+            sessionStorage.setItem(MFA_RETURN_KEY, target.returnTo);
+          } catch { /* session storage may be unavailable */ }
+          window.location.replace(target.redirect);
         });
       }
       return Promise.reject(error);

@@ -14,6 +14,10 @@ import {
   isDispatchInFlight,
   markDispatchInFlight,
   newAttemptId,
+  purgeInactiveSelections,
+  purgeInactiveSensitiveData,
+  purgeLegacyDraftStorage,
+  purgeStaleDrafts,
   readDispatch,
   readDraft,
   readStepDispatchEntries,
@@ -41,6 +45,18 @@ import {
 function memoryStorage(): AttemptStorage {
   const map = new Map<string, string>();
   return {
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => { map.set(key, value); },
+    removeItem: (key) => { map.delete(key); },
+  };
+}
+
+/** A browser store can be walked; the selection purge needs that. */
+function enumerableStorage(): AttemptStorage {
+  const map = new Map<string, string>();
+  return {
+    get length() { return map.size; },
+    key: (index) => Array.from(map.keys())[index] ?? null,
     getItem: (key) => map.get(key) ?? null,
     setItem: (key, value) => { map.set(key, value); },
     removeItem: (key) => { map.delete(key); },
@@ -927,6 +943,95 @@ test("a note belongs to one exact step and is never inherited by another", () =>
   assert.equal(readDraft(storage, "ws-1", "user-1", "step-1"), "");
   assert.equal(readDraft(storage, "ws-1", "user-1", "step-2"), "");
   assert.equal(readDraft(storage, "ws-1", "user-2", "step-1"), "their note");
+});
+
+test("a note lives in session storage and nothing of it lands in local storage", () => {
+  const local = enumerableStorage();
+  const session = enumerableStorage();
+  const note = "Missing PO number — return to the supplier";
+
+  saveDraft(session, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: note });
+
+  // The raw local storage carries no note at all, under any key.
+  const localKeys: string[] = [];
+  for (let index = 0; index < (local.length ?? 0); index += 1) {
+    const key = local.key?.(index);
+    if (key) localKeys.push(key);
+  }
+  assert.deepEqual(localKeys, []);
+  assert.equal(local.getItem("invoiai.approval-drafts.v1"), null);
+  // It is in the session store instead, so it dies with the tab.
+  const raw = session.getItem("invoiai.approval-drafts.v1") ?? "";
+  assert.match(raw, /Missing PO number/);
+  assert.equal(readDraft(session, "ws-1", "user-1", "step-1"), note);
+  // The MFA round trip is the same tab, so the note comes back to the same step.
+  assert.equal(readDraft(session, "ws-1", "user-1", "step-2"), "");
+});
+
+test("the note an older build left in local storage is deleted, raw bytes verified", () => {
+  const local = enumerableStorage();
+  local.setItem(
+    "invoiai.approval-drafts.v1",
+    JSON.stringify({ "ws-1/user-1/step-1": { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: "stale note", updatedAt: "2026-12-31T09:00:00.000Z" } }),
+  );
+  assert.equal(purgeLegacyDraftStorage(local), true);
+  assert.equal(local.getItem("invoiai.approval-drafts.v1"), null);
+});
+
+test("an expired note is removed from the raw store, not only withheld", () => {
+  const session = enumerableStorage();
+  const start = Date.parse("2026-12-31T09:00:00.000Z");
+  saveDraft(session, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: "old note" }, { now: start });
+  assert.match(session.getItem("invoiai.approval-drafts.v1") ?? "", /old note/);
+
+  const later = start + 60 * 60 * 1000;
+  assert.equal(readDraft(session, "ws-1", "user-1", "step-1", { now: later, maxAgeMs: 30 * 60 * 1000 }), "");
+  assert.equal(session.getItem("invoiai.approval-drafts.v1")?.includes("old note"), false);
+});
+
+test("inactive identities and expired records are purged, and the opaque locks stay", async () => {
+  const local = enumerableStorage();
+  const session = enumerableStorage();
+  const now = Date.parse("2026-12-31T10:00:00.000Z");
+  const idle = 30 * 60 * 1000;
+
+  // Another workspace's notes and selection, plus this identity's own fresh note.
+  saveDraft(session, { workspaceId: "ws-other", userId: "user-1", stepId: "step-1", text: "other tenant note" }, { now });
+  saveDraft(session, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: "my note" }, { now });
+  saveSelection(local, { workspaceId: "ws-other", userId: "user-1", stepId: "step-1" }, { now });
+  saveSelection(local, { workspaceId: "ws-1", userId: "user-2", stepId: "step-1" }, { now });
+  saveSelection(local, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1" }, { now });
+
+  // An unresolved attempt, still holding its step.
+  const attempt = bound();
+  const key = dispatchKey(attempt);
+  assert.equal((await claimDispatch(local, attempt, { locks: serialLocks(), nonce: "tab-1", now: "2026-12-31T09:30:00.000Z" })).ok, true);
+
+  purgeInactiveSensitiveData({ workspaceId: "ws-1", userId: "user-1", now, maxAgeMs: idle, local, session });
+
+  // The other identity's note and selection are gone.
+  assert.equal(readDraft(session, "ws-other", "user-1", "step-1", { now }), "");
+  assert.equal(local.getItem(attemptStorageKey("ws-other", "user-1")), null);
+  assert.equal(local.getItem(attemptStorageKey("ws-1", "user-2")), null);
+  // This identity's own fresh record is kept, so the screen still restores it.
+  assert.equal(readDraft(session, "ws-1", "user-1", "step-1", { now, maxAgeMs: idle }), "my note");
+  assert.equal(readSelection(local, "ws-1", "user-1", { now, maxAgeMs: idle })?.stepId, "step-1");
+  // The opaque lock is untouched: only the record's own readback settles it.
+  assert.equal(readDispatch(local, key)?.state, "dispatched");
+  assert.equal(readDispatch(local, key)?.attemptId, attempt.attemptId);
+
+  // Nothing left to purge while the records are fresh...
+  assert.equal(purgeStaleDrafts(session, { workspaceId: "ws-1", userId: "user-1", now, maxAgeMs: idle }), 0);
+  assert.equal(purgeInactiveSelections(local, { workspaceId: "ws-1", userId: "user-1", now, maxAgeMs: idle }), 0);
+
+  // ...and the same identity's own record goes once it is past the idle window.
+  const expired = now + idle + 1;
+  assert.equal(purgeInactiveSelections(local, { workspaceId: "ws-1", userId: "user-1", now: expired, maxAgeMs: idle }), 1);
+  assert.equal(local.getItem(attemptStorageKey("ws-1", "user-1")), null);
+  assert.equal(purgeStaleDrafts(session, { workspaceId: "ws-1", userId: "user-1", now: expired, maxAgeMs: idle }), 1);
+  assert.equal(session.getItem("invoiai.approval-drafts.v1")?.includes("my note"), false);
+  // The lock is still there after every purge: it expires on the record's answer.
+  assert.equal(readDispatch(local, key)?.state, "dispatched");
 });
 
 test("the record version carries every displayed decision-relevant field", () => {

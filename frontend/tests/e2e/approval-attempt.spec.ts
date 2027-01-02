@@ -393,22 +393,18 @@ test("a tenant switch drops the draft and the bound step", async ({ page }) => {
   await expect(noteField(page)).toHaveValue("");
   await expect(page.getByLabel("Invoice / workflow version")).toHaveValue(/SYN-INV-B-7301|^$/);
   const stored = await page.evaluate(() => ({
-    drafts: JSON.parse(localStorage.getItem("invoiai.approval-drafts.v1") ?? "{}"),
+    // Notes are kept for the tab, never for the browser: nothing is in local storage.
+    local: localStorage.getItem("invoiai.approval-drafts.v1"),
+    drafts: JSON.parse(sessionStorage.getItem("invoiai.approval-drafts.v1") ?? "{}"),
   }));
-  // Each tenant keeps its own draft: the second workspace never inherits the
-  // first one's, and the first one's draft is not overwritten by it.
-  for (const key of Object.keys(stored.drafts)) {
+  expect(stored.local, "no note in local storage").toBeNull();
+  // The note of the workspace that is no longer active is gone, and no record
+  // of the second workspace carries it either.
+  for (const [key, draft] of Object.entries(stored.drafts as Record<string, { text: string; workspaceId: string }>)) {
     expect(key).toMatch(/^[^/]+\/[^/]+\/[^/]+$/);
-  }
-  const secondDrafts = Object.entries(stored.drafts as Record<string, { text: string }>)
-    .filter(([key]) => key.includes(OTHER_WORKSPACE.id));
-  for (const [, draft] of secondDrafts) {
+    expect(draft.workspaceId).toBe(OTHER_WORKSPACE.id);
     expect(draft.text).not.toMatch(/workspace one only/);
   }
-  const firstDraft = (stored.drafts as Record<string, { text: string }>)[
-    `${WORKSPACE.id}/syn-user-${WORKSPACE.id}/${STEP_ID}`
-  ];
-  expect(firstDraft?.text, "the first workspace kept its own draft").toBe("Draft that belongs to workspace one only.");
 });
 
 test("a lost response does not unlock the controls", async ({ page }) => {

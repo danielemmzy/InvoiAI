@@ -45,8 +45,10 @@ import {
   buildAttempt,
   dispatchKeysForStep,
   dispatchStoreReadable,
+  draftStorage,
   isDispatchInFlight,
   newAttemptId,
+  purgeInactiveSensitiveData,
   readSelection,
   readDraft,
   readStepDispatchEntries,
@@ -193,7 +195,7 @@ function ApprovalDecisionBoard() {
   // a different step: the draft is read for this step only.
   const selectedStepId = selected?.step_id ?? "";
   const storedDraft = useMemo(() => {
-    const store = approvalStorage();
+    const store = draftStorage();
     if (!store || !workspaceId || !userId || !selectedStepId) return "";
     return readDraft(store, workspaceId, userId, selectedStepId, { maxAgeMs: SAFE_STATE_IDLE_MS });
   }, [workspaceId, userId, selectedStepId]);
@@ -201,7 +203,7 @@ function ApprovalDecisionBoard() {
   function setNote(text: string) {
     if (!selectedStepId) return;
     setNoteState({ stepId: selectedStepId, text });
-    const store = approvalStorage();
+    const store = draftStorage();
     if (store && workspaceId && userId) {
       saveDraft(store, { workspaceId, userId, stepId: selectedStepId, text });
     }
@@ -316,6 +318,14 @@ function ApprovalDecisionBoard() {
     if (!store) return;
     void scrubSensitiveDispatches(store).then(() => setDispatchTick((tick) => tick + 1));
   }, []);
+
+  // Drop what this build must not keep: the draft blob an earlier build left in
+  // local storage, and the notes and selections bound to another identity or
+  // past the idle window. The opaque unresolved locks are not touched.
+  useEffect(() => {
+    if (!workspaceId || !userId) return;
+    purgeInactiveSensitiveData({ workspaceId, userId, maxAgeMs: SAFE_STATE_IDLE_MS });
+  }, [workspaceId, userId]);
 
   function openDecision(action: AttemptAction) {
     if (!selected) return;

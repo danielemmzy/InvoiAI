@@ -145,10 +145,15 @@ export interface AttemptStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
+  /** A browser store can be walked; a test double may not be. */
+  readonly length?: number;
+  key?(index: number): string | null;
 }
 
+const SELECTION_KEY_PREFIX = "invoiai:approval-attempt:";
+
 export function attemptStorageKey(workspaceId: string, userId: string): string {
-  return `invoiai:approval-attempt:${workspaceId}:${userId}`;
+  return `${SELECTION_KEY_PREFIX}${workspaceId}:${userId}`;
 }
 
 /** The browser's local storage, or `null` when it is blocked or not there. */
@@ -158,6 +163,24 @@ export function approvalStorage(): AttemptStorage | null {
     return window.localStorage;
   } catch {
     return null; // blocked by the browser or a policy: nothing can be remembered
+  }
+}
+
+/**
+ * The browser's session storage, or `null` when it is blocked or not there.
+ *
+ * No operator note is written to local storage: a comment typed for one invoice
+ * must not outlive the tab it was typed in, and it must not be readable a month
+ * later by whoever opens the browser next. Session storage keeps the note
+ * through a same-tab round trip — which is what an MFA challenge is — and drops
+ * it when the tab is closed.
+ */
+export function draftStorage(): RecordStorage | null {
+  try {
+    if (typeof window === "undefined" || !window.sessionStorage) return null;
+    return window.sessionStorage;
+  } catch {
+    return null;
   }
 }
 
@@ -404,6 +427,8 @@ export function readSelection(
         now,
         idleMs: options.maxAgeMs,
       })) {
+        // Past the idle window: the record is dropped, not only withheld.
+        clearSelection(storage, workspaceId, userId);
         return null;
       }
     }
@@ -1238,7 +1263,15 @@ export async function awaitPendingDecisionWrites(timeoutMs = 3000): Promise<void
 
 /* ── Per-step drafts ───────────────────────────────────────────────────────
    A note belongs to the exact step it was written for. A different step — from
-   a URL, a queue click or a refetch — must never inherit it. */
+   a URL, a queue click or a refetch — must never inherit it.
+
+   The note is kept in *session* storage, under the same key an older build used
+   in local storage. That key name is the one thing that did not move; the store
+   it lives in did. A comment is sensitive and it used to outlive the tab, so
+   this build writes it where it dies with the tab, drops it once the idle
+   window has passed, and deletes the blob the earlier build left behind.
+   The unresolved-attempt locks stay in local storage: they are opaque and only
+   the record's own readback settles them (scrubSensitiveDispatches). */
 
 export interface ApprovalDraft {
   workspaceId: string;
@@ -1324,6 +1357,8 @@ export function readDraft(
       now,
       idleMs: options.maxAgeMs,
     })) {
+      // Expired: the note is dropped from storage, not only withheld.
+      draftStore(storage).remove(draftKey(workspaceId, userId, stepId));
       return "";
     }
   }
@@ -1342,4 +1377,121 @@ export function clearDraftsForUser(storage: RecordStorage, workspaceId: string, 
   for (const key of Object.keys(store.readAll())) {
     if (key.startsWith(prefix)) store.remove(key);
   }
+}
+
+/* ── What this build must not keep ─────────────────────────────────────────
+   Three pieces of state were found surviving longer than they may. Each one is
+   removed here, and the opaque lock is not one of them. */
+
+/**
+ * Delete the draft blob an earlier build kept in local storage. The note is
+ * sensitive and that store outlived the tab. `true` only when the raw bytes are
+ * really gone.
+ */
+export function purgeLegacyDraftStorage(local: AttemptStorage | null): boolean {
+  if (!local) return true;
+  try {
+    local.removeItem(DRAFT_KEY);
+    return local.getItem(DRAFT_KEY) === null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Drop notes written for an identity that is no longer the active one, and any
+ * note past the idle window. Bound to the tenant and the caller, like the read.
+ */
+export function purgeStaleDrafts(
+  storage: RecordStorage | null,
+  context: { workspaceId: string; userId: string; now?: number; maxAgeMs?: number },
+): number {
+  if (!storage) return 0;
+  const store = draftStore(storage);
+  let removed = 0;
+  for (const [key, draft] of Object.entries(store.readAll())) {
+    const active = draft.workspaceId === context.workspaceId && draft.userId === context.userId;
+    if (active) {
+      const at = Date.parse(draft.updatedAt);
+      if (safeStateFresh({
+        at: Number.isFinite(at) ? at : undefined,
+        now: typeof context.now === "number" ? context.now : Date.now(),
+        idleMs: context.maxAgeMs,
+      })) {
+        continue;
+      }
+    }
+    if (store.remove(key)) removed += 1;
+  }
+  return removed;
+}
+
+/**
+ * Drop selections left behind for an identity that is no longer the active one,
+ * and any selection past the idle window. The unresolved dispatch locks sit
+ * under their own key and are never touched here: only the record's own
+ * readback settles a lock.
+ */
+export function purgeInactiveSelections(
+  storage: AttemptStorage | null,
+  context: { workspaceId: string; userId: string; now?: number; maxAgeMs?: number },
+): number {
+  if (!storage || typeof storage.key !== "function") return 0;
+  const keys: string[] = [];
+  try {
+    const length = typeof storage.length === "number" ? storage.length : 0;
+    for (let index = 0; index < length; index += 1) {
+      const key = storage.key(index);
+      if (typeof key === "string" && key.startsWith(SELECTION_KEY_PREFIX)) keys.push(key);
+    }
+  } catch {
+    return 0;
+  }
+  let removed = 0;
+  for (const key of keys) {
+    const [workspaceId, userId] = key.slice(SELECTION_KEY_PREFIX.length).split(":");
+    const active = workspaceId === context.workspaceId && userId === context.userId;
+    if (active) {
+      let stale = false;
+      try {
+        const parsed = JSON.parse(storage.getItem(key) ?? "null") as { at?: unknown } | null;
+        stale = !safeStateFresh({
+          at: typeof parsed?.at === "number" ? parsed.at : undefined,
+          now: typeof context.now === "number" ? context.now : Date.now(),
+          idleMs: context.maxAgeMs,
+        });
+      } catch {
+        stale = true; // a blob that cannot be read is not kept either
+      }
+      if (!stale) continue;
+    }
+    try {
+      storage.removeItem(key);
+      removed += 1;
+    } catch {
+      /* a storage refusal must not break the decision screen */
+    }
+  }
+  return removed;
+}
+
+/**
+ * One call for a decision screen: drop the note state an earlier build left in
+ * local storage, then the notes and selections bound to another identity or
+ * past the idle window. The opaque unresolved locks keep their own key and stay
+ * exactly as they are.
+ */
+export function purgeInactiveSensitiveData(context: {
+  workspaceId: string;
+  userId: string;
+  now?: number;
+  maxAgeMs?: number;
+  local?: AttemptStorage | null;
+  session?: RecordStorage | null;
+}): void {
+  const local = context.local === undefined ? approvalStorage() : context.local;
+  const session = context.session === undefined ? draftStorage() : context.session;
+  purgeLegacyDraftStorage(local);
+  purgeStaleDrafts(session, context);
+  purgeInactiveSelections(local, context);
 }
