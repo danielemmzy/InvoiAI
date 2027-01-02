@@ -8,14 +8,14 @@ import {
   newAttemptId,
   readDispatch,
   readStepDispatches,
-  retryPayloadOf,
   updateDispatchState,
   buildAttempt,
   type ApprovalAttempt,
   type AttemptStorage,
   type DispatchLockManager,
 } from "./approvalAttempt.ts";
-import { retryDispatch, runDispatch, settleStepRecords } from "./approvalDecisionFlow.ts";
+import * as decisionFlow from "./approvalDecisionFlow.ts";
+import { runDispatch, settleStepRecords } from "./approvalDecisionFlow.ts";
 import type { DecisionPayload } from "./approvalAttempt.ts";
 
 /**
@@ -163,7 +163,7 @@ test("a claim whose screen moved while it was awaited sends nothing and gives th
   assert.equal(readStepDispatches(storage, stepScope).length, 0);
 });
 
-test("a lost response keeps the lock, and an explicit retry repeats the same attempt", async () => {
+test("a lost response keeps the lock, the note leaves durable state, and nothing is sent again", async () => {
   const storage = memoryStorage();
   const locks = serialLocks();
   const attempt = bound({ comment: "bank details confirmed" });
@@ -184,54 +184,28 @@ test("a lost response keeps the lock, and an explicit retry repeats the same att
   assert.equal(record?.state, "unknown");
   assert.equal(record?.attemptId, attempt.attemptId);
   assert.ok(record);
+  // READY-06/07: the lock is opaque. The note was sent once and is not kept in
+  // durable attempt state, and there is no API here that could send it again.
+  const raw = storage.getItem("invoiai.approval-dispatches.v1") ?? "";
+  assert.equal(raw.includes("bank details confirmed"), false);
+  assert.equal("payloadComment" in record, false);
+  assert.equal("retryDispatch" in decisionFlow, false);
+  assert.equal(sent.length, 1);
 
-  // The retry is the same attempt — the same id, decision and note — so the
-  // route answers it as a replay instead of recording a second decision.
-  const retried = await withLocks(locks, () => retryDispatch({
+  // Reconciling against a record that still says "awaiting a decision" settles
+  // nothing, however often it runs: the attempt stays locked and nothing is
+  // despatched by the reconciliation.
+  const settled = await withLocks(locks, () => settleStepRecords({
     storage,
-    key: dispatchKey(attempt),
-    record,
-    send: async (payload) => {
-      sent.push(payload);
-      return "replayed";
-    },
+    scope: stepScope,
+    readback: "pending",
+    inFlight: () => false,
   }));
-  assert.equal(retried.kind, "answered");
-  assert.equal(sent.length, 2);
-  assert.deepEqual(sent[0], sent[1]);
-  assert.equal(readDispatch(storage, dispatchKey(attempt))?.state, "confirmed");
-});
-
-test("a retry with no recoverable exact payload sends nothing and keeps the lock", async () => {
-  const storage = memoryStorage();
-  const locks = serialLocks();
-  const attempt = bound();
-  await withLocks(locks, () => runDispatch({
-    storage,
-    bound: attempt,
-    boundEpoch: 1,
-    live: () => ({ attempt: bound(), epoch: 1, allowed: true }),
-    send: async () => { throw networkError; },
-  }));
-  const record = readDispatch(storage, dispatchKey(attempt));
-  assert.ok(record);
-  // A record whose exact-attempt id is missing cannot be repeated as one
-  // attempt, so it is not repeated at all: the record itself must answer.
-  storage.setItem(
-    "invoiai.approval-dispatches.v1",
-    JSON.stringify({ [dispatchKey(attempt)]: { ...record, attemptId: "" } }),
-  );
-  let sends = 0;
-  const result = await withLocks(locks, () => retryDispatch({
-    storage,
-    key: dispatchKey(attempt),
-    record: { ...record, attemptId: "" },
-    send: async () => { sends += 1; return "committed"; },
-  }));
-  assert.equal(result.kind, "no-retry");
-  assert.equal(result.kind === "no-retry" && result.reason, "unrecoverable");
-  assert.equal(sends, 0);
+  assert.equal(settled.verdict, "locked");
+  assert.deepEqual(settled.cleared, []);
+  assert.equal(sent.length, 1);
   assert.equal(readStepDispatches(storage, stepScope).length, 1);
+  assert.equal(readDispatch(storage, dispatchKey(attempt))?.state, "unknown");
 });
 
 test("a 408 or 429 keeps the lock even when the body names a published code", async () => {
@@ -474,10 +448,8 @@ test("a refusal releases that exact attempt and leaves another attempt's record 
         documentId: "doc-1",
         workflowId: "wf-1",
         stepId: "step-1",
-        version: other.version,
         action: "approved",
         attemptId: other.attemptId,
-        payloadComment: other.comment,
         state: "dispatched",
         dispatchedAt: "2026-12-31T09:00:00Z",
         updatedAt: "2026-12-31T09:00:00Z",
@@ -514,72 +486,46 @@ test("a 2xx without the attempt-outcome header does not confirm the attempt", as
   assert.equal(result.kind, "unanswered");
   const record = readDispatch(storage, dispatchKey(attempt));
   assert.equal(record?.state, "unknown");
-  // Still retryable as the exact attempt, and still locking the step.
-  assert.equal(readStepDispatches(storage, stepScope).length, 1);
+  // Still locking the step, and still carrying its own opaque identity.
+  const entries = readStepDispatches(storage, stepScope);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].attemptId, attempt.attemptId);
 });
 
-test("two tabs retrying the same unresolved attempt at once send it once", async () => {
+test("an unresolved attempt is never despatched again from a second tab or a second render", async () => {
   const storage = memoryStorage();
   const locks = serialLocks();
   const attempt = bound();
+  const sent: DecisionPayload[] = [];
   await withLocks(locks, () => runDispatch({
     storage,
     bound: attempt,
     boundEpoch: 1,
     live: () => ({ attempt: bound(), epoch: 1, allowed: true }),
-    send: async () => { throw networkError; },
+    send: async (payload) => { sent.push(payload); throw networkError; },
   }));
-  const record = readDispatch(storage, dispatchKey(attempt));
-  assert.ok(record);
-  let sends = 0;
-  const send = async () => {
-    sends += 1;
-    await new Promise<void>((resolve) => setTimeout(resolve, 5));
-    return "replayed" as const;
-  };
-  const results = await withLocks(locks, () => Promise.all([
-    retryDispatch({ storage, key: dispatchKey(attempt), record, send }),
-    retryDispatch({ storage, key: dispatchKey(attempt), record, send }),
-  ]));
-  // The retry lock serialises them and the second tab reads the moved record.
-  assert.equal(sends, 1);
-  assert.equal(results.filter((result) => result.kind === "answered").length, 1);
-  assert.equal(results.filter((result) => result.kind === "no-retry").length, 1);
-  assert.equal(readDispatch(storage, dispatchKey(attempt))?.state, "confirmed");
-});
+  assert.equal(sent.length, 1);
 
-test("a retry is refused when the original bound version no longer matches the live screen", async () => {
-  const storage = memoryStorage();
-  const locks = serialLocks();
-  const attempt = bound();
-  await withLocks(locks, () => runDispatch({
+  // The second tab holds the same unresolved step. Its own dispatch is refused
+  // by the claim, and there is no other route out of the browser: an unknown
+  // attempt is settled by the record and by nothing else.
+  const second = await withLocks(locks, () => runDispatch({
     storage,
     bound: attempt,
     boundEpoch: 1,
     live: () => ({ attempt: bound(), epoch: 1, allowed: true }),
-    send: async () => { throw networkError; },
+    send: async (payload) => { sent.push(payload); return "replayed"; },
   }));
-  const record = readDispatch(storage, dispatchKey(attempt));
-  assert.ok(record);
-  let sends = 0;
-  // The invoice amount moved while the attempt was unresolved: the retry no
-  // longer proves the original bound financial version.
-  const moved = row({ totalAmount: 9999 });
-  const result = await withLocks(locks, () => retryDispatch({
-    storage,
-    key: dispatchKey(attempt),
-    record,
-    live: () => ({ attempt: bound({ record: moved }), allowed: true }),
-    send: async () => { sends += 1; return "replayed"; },
-  }));
-  assert.equal(result.kind, "no-retry");
-  assert.equal(result.kind === "no-retry" && result.reason, "binding");
-  assert.equal(sends, 0);
+  assert.equal(second.kind, "refused-claim");
+  assert.equal(sent.length, 1);
   assert.equal(readDispatch(storage, dispatchKey(attempt))?.state, "unknown");
   assert.equal(readStepDispatches(storage, stepScope).length, 1);
+
+  // The shared flow module exposes no retry entry point at all.
+  assert.deepEqual(Object.keys(decisionFlow).filter((name) => /retry/i.test(name)), []);
 });
 
-test("the kept payload expires while the attempt identity and lock stay", async () => {
+test("an attempt past its window is not repeated either: the identity and the lock stay, the note is not kept", async () => {
   const storage = memoryStorage();
   const locks = serialLocks();
   const attempt = bound({ comment: "sensitive financial note" });
@@ -590,34 +536,13 @@ test("the kept payload expires while the attempt identity and lock stay", async 
     live: () => ({ attempt: bound(), epoch: 1, allowed: true }),
     send: async () => { throw networkError; },
   }));
-  const before = readDispatch(storage, dispatchKey(attempt));
-  assert.ok(before);
-  assert.equal(retryPayloadOf(before)?.comment, "sensitive financial note");
-
-  // Age the record past its retention window.
-  const blob = JSON.parse(storage.getItem("invoiai.approval-dispatches.v1")!) as Record<string, Record<string, unknown>>;
   const key = dispatchKey(attempt);
-  blob[key].payloadExpiresAt = new Date(Date.now() - 1000).toISOString();
-  storage.setItem("invoiai.approval-dispatches.v1", JSON.stringify(blob));
+  // The note never reached durable state in the first place: the stored record
+  // is the opaque lock, so there is nothing to expire and nothing to repeat.
+  const raw = storage.getItem("invoiai.approval-dispatches.v1") ?? "";
+  assert.equal(raw.includes("sensitive financial note"), false);
 
-  const expired = readDispatch(storage, key);
-  assert.ok(expired);
-  // The note is no longer kept, so the exact attempt cannot be repeated.
-  assert.equal(expired.payloadComment, "");
-  assert.equal(retryPayloadOf(expired), null);
-  let sends = 0;
-  const retried = await withLocks(locks, () => retryDispatch({
-    storage,
-    key,
-    record: expired,
-    send: async () => { sends += 1; return "replayed"; },
-  }));
-  assert.equal(retried.kind, "no-retry");
-  assert.equal(retried.kind === "no-retry" && retried.reason, "unrecoverable");
-  assert.equal(sends, 0);
-
-  // Reconciling scrubs the sensitive note from storage, and the attempt's
-  // identity (the lock) is kept.
+  // Reconcile long after the attempt: no time-based release and no new request.
   const settled = await withLocks(locks, () => settleStepRecords({
     storage,
     scope: stepScope,
@@ -627,7 +552,71 @@ test("the kept payload expires while the attempt identity and lock stay", async 
   assert.equal(settled.verdict, "locked");
   assert.deepEqual(settled.kept, [key]);
   const stored = (JSON.parse(storage.getItem("invoiai.approval-dispatches.v1")!) as Record<string, Record<string, unknown>>)[key];
-  assert.equal(stored.payloadComment, "");
   assert.equal(stored.attemptId, attempt.attemptId);
   assert.equal(stored.state, "unknown");
+  assert.equal("payloadComment" in stored, false);
+  assert.equal("version" in stored, false);
+});
+
+test("a legacy record carrying the record fingerprint and the note is scrubbed under coordination, and its lock stays", async () => {
+  const storage = memoryStorage();
+  const locks = serialLocks();
+  const attempt = bound({ comment: "a note from an older build" });
+  // What a previous build left behind: a key with the record fingerprint in it
+  // and a record carrying the fingerprint and the note.
+  const legacyKey = ["ws-1", "user-1", "doc-1", "wf-1", "step-1", encodeURIComponent(attempt.version), "approved"].join("/");
+  storage.setItem("invoiai.approval-dispatches.v1", JSON.stringify({
+    [legacyKey]: {
+      workspaceId: "ws-1",
+      userId: "user-1",
+      documentId: "doc-1",
+      workflowId: "wf-1",
+      stepId: "step-1",
+      version: attempt.version,
+      action: "approved",
+      attemptId: attempt.attemptId,
+      payloadComment: "a note from an older build",
+      payloadExpiresAt: "2026-12-31T09:30:00Z",
+      state: "unknown",
+      dispatchedAt: "2026-12-31T09:00:00Z",
+      updatedAt: "2026-12-31T09:00:00Z",
+      claim: "tab-old",
+    },
+  }));
+
+  // With no way to coordinate, nothing is rewritten — the record and its lock
+  // are left exactly as they were rather than scrubbed uncoordinated.
+  const blocked = await settleStepRecords({
+    storage,
+    scope: stepScope,
+    readback: "pending",
+    inFlight: () => false,
+  });
+  assert.equal(blocked.verdict, "locked");
+  assert.equal((storage.getItem("invoiai.approval-dispatches.v1") ?? "").includes("a note from an older build"), true);
+
+  // With coordination the raw bytes are scrubbed, and the lock is kept.
+  const settled = await withLocks(locks, () => settleStepRecords({
+    storage,
+    scope: stepScope,
+    readback: "pending",
+    inFlight: () => false,
+  }));
+  assert.equal(settled.verdict, "locked");
+  const canonicalKey = ["ws-1", "user-1", "doc-1", "wf-1", "step-1", "approved"].join("/");
+  assert.deepEqual(settled.kept, [canonicalKey]);
+  const raw = storage.getItem("invoiai.approval-dispatches.v1") ?? "";
+  assert.equal(raw.includes("a note from an older build"), false);
+  assert.equal(raw.includes("payloadComment"), false);
+  assert.equal(raw.includes("payloadExpiresAt"), false);
+  assert.equal(raw.includes("2460"), false);
+  assert.equal(raw.includes("Apex"), false);
+  assert.equal(raw.includes("version"), false);
+  // The legacy key embedded the record fingerprint, so it is gone too.
+  assert.equal(raw.includes(legacyKey), false);
+  const stored = (JSON.parse(raw) as Record<string, Record<string, unknown>>)[canonicalKey];
+  assert.equal(stored.stepId, "step-1");
+  assert.equal(stored.state, "unknown");
+  assert.equal(stored.attemptId, attempt.attemptId);
+  assert.equal(stored.claim, "tab-old");
 });

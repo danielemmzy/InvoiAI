@@ -712,6 +712,84 @@ test("a second tab cannot dispatch the step the first tab already sent", async (
   expect(decisions.length).toBe(1);
 });
 
+test("a legacy record is scrubbed in raw storage on mount, and its lock survives without sending anything", async ({ page }) => {
+  const decisions = countDecisions(page);
+  await signIn(page);
+  await mockApi(page, {
+    history: () => ({ status: 200, body: timeline([historyStep()]) }),
+  });
+  // What a previous build left in the browser: the record fingerprint (invoice
+  // number, supplier, amount, currency, risk, recommendation) beside the note,
+  // in the dispatch record, in its storage key, and in the step selection.
+  await page.addInitScript(({ fingerprint }) => {
+    if (localStorage.getItem("synthetic-legacy-seeded")) return;
+    localStorage.setItem("synthetic-legacy-seeded", "1");
+    localStorage.setItem("invoiai.approval-dispatches.v1", JSON.stringify({
+      [`syn-ws-7301/syn-user-syn-ws-7301/syn-doc-7301/syn-wf-7301/syn-step-7301/${encodeURIComponent(fingerprint)}/approved`]: {
+        workspaceId: "syn-ws-7301",
+        userId: "syn-user-syn-ws-7301",
+        documentId: "syn-doc-7301",
+        workflowId: "syn-wf-7301",
+        stepId: "syn-step-7301",
+        version: fingerprint,
+        action: "approved",
+        attemptId: "aaaaaaaa-1111-4222-8333-444444444444",
+        payloadComment: "legacy private note about the supplier",
+        payloadExpiresAt: "2026-12-31T09:30:00Z",
+        state: "unknown",
+        dispatchedAt: "2026-12-31T09:00:00Z",
+        updatedAt: "2026-12-31T09:00:00Z",
+        claim: "legacy-tab",
+      },
+    }));
+    localStorage.setItem("invoiai:approval-attempt:syn-ws-7301:syn-user-syn-ws-7301", JSON.stringify({
+      workspaceId: "syn-ws-7301",
+      userId: "syn-user-syn-ws-7301",
+      stepId: "syn-step-7301",
+      documentId: "syn-doc-7301",
+      workflowId: "syn-wf-7301",
+      version: fingerprint,
+      action: "approved",
+      comment: "legacy private note about the supplier",
+      at: Date.now(),
+    }));
+  }, {
+    fingerprint: "syn-ws-7301|syn-doc-7301|SYN-INV-B-7301|Synthetic Supply Ltd|syn-wf-7301|1|Finance manager approval|1840.00|USD|2026-12-02T09:00:00Z||invoice|low|91|review",
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  // The legacy record is still a lock: the decision cannot be taken here.
+  await expect(approveButton(page)).toBeDisabled();
+  // Scrubbing and reconciling sent nothing.
+  await expect(page.getByRole("button", { name: /send this attempt again/i })).toHaveCount(0);
+  await page.getByRole("button", { name: "Check again" }).click();
+  await page.waitForTimeout(1500);
+  expect(decisions.length).toBe(0);
+
+  // The raw storage — not merely what the reader returns — carries no note, no
+  // supplier, no amount and no record fingerprint.
+  const raw = await page.evaluate(() => ({
+    dispatches: localStorage.getItem("invoiai.approval-dispatches.v1") ?? "",
+    selection: localStorage.getItem("invoiai:approval-attempt:syn-ws-7301:syn-user-syn-ws-7301") ?? "",
+  }));
+  for (const secret of ["legacy private note", "Synthetic Supply Ltd", "1840", "SYN-INV-B-7301", "review", "payloadComment", "version", "risk_level"]) {
+    expect(raw.dispatches, secret).not.toContain(secret);
+    expect(raw.selection, secret).not.toContain(secret);
+  }
+  const records = Object.values(JSON.parse(raw.dispatches) as Record<string, Record<string, unknown>>);
+  expect(records.length).toBe(1);
+  // The identity and the lock are kept, at the key this build gives it.
+  expect(Object.keys(JSON.parse(raw.dispatches) as object)).toEqual([
+    "syn-ws-7301/syn-user-syn-ws-7301/syn-doc-7301/syn-wf-7301/syn-step-7301/approved",
+  ]);
+  expect(records[0].stepId).toBe("syn-step-7301");
+  expect(records[0].state).toBe("unknown");
+  expect(records[0].attemptId).toBe("aaaaaaaa-1111-4222-8333-444444444444");
+  // The permitted selection is the opaque step alone.
+  expect(Object.keys(JSON.parse(raw.selection) as object).sort()).toEqual(["at", "stepId", "userId", "workspaceId"]);
+});
+
 test("a malformed approval record keeps the step locked", async ({ page }) => {
   const decisions = countDecisions(page);
   await signIn(page);
@@ -1143,24 +1221,16 @@ test("a decision still waiting on the server is claimed once and never re-sent f
  * authoritative settlement, so a decision started on one screen cannot be sent
  * again from the other.
  */
-test("a lost response is not re-sent from the invoice's AP processing page, and only the exact attempt repeats", async ({ page }) => {
+test("a lost response is never re-sent from the invoice's AP processing page either, and leaves nothing sensitive in storage", async ({ page }) => {
   const decisions = countDecisions(page);
-  let decided = false;
+  let recordDecided = false;
   await signIn(page);
   await mockApi(page, {
-    // The first decision loses its answer; the exact retry is answered.
-    decide: (call) => {
-      if (call === 1) return { status: 0, body: null, abort: true };
-      decided = true;
-      return {
-        status: 200,
-        body: { id: STEP_ID, decision: "approved" },
-        headers: { "X-Approval-Attempt-Outcome": "replayed" },
-      };
-    },
+    // The only decision this browser will make loses its answer in transit.
+    decide: () => ({ status: 0, body: null, abort: true }),
     history: () => ({
       status: 200,
-      body: decided
+      body: recordDecided
         ? timeline(
             [historyStep({ decision: "approved", decided_at: "2026-12-02T10:05:00Z" })],
             [{
@@ -1190,29 +1260,34 @@ test("a lost response is not re-sent from the invoice's AP processing page, and 
   await confirmButton(page).click();
   await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
   expect(decisions.length).toBe(1);
+  // The attempt lock is opaque: no note and no record fingerprint in storage.
+  const stored = await page.evaluate(() => localStorage.getItem("invoiai.approval-dispatches.v1") ?? "");
+  expect(stored).not.toContain("bank details were confirmed");
+  expect(stored).not.toContain("Synthetic Supply Ltd");
+  expect(stored).not.toContain("1840");
+  expect(stored).not.toContain("recommendation");
 
   // The operator moves to the invoice itself: the same attempt is still open
-  // there, and no second decision leaves the browser.
+  // there, and no second decision leaves the browser — on this surface too.
   await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`);
   const card = page.locator('[data-approval-bound="true"]').first();
   await expect(card).toBeVisible({ timeout: 20_000 });
   await expect(card.getByText(/has not been settled yet/i)).toBeVisible();
   await expect(card.getByRole("button", { name: /^Approve$/ })).toBeDisabled();
+  // READY-06: no retry control is offered here, whatever the record's state.
+  await expect(card.getByRole("button", { name: /send this attempt again/i })).toHaveCount(0);
+  const settledBefore = countDecisions(page);
+  await card.getByRole("button", { name: /^Check again$/ }).click();
+  await page.waitForTimeout(1500);
   expect(decisions.length).toBe(1);
+  expect(settledBefore.length).toBe(0);
 
-  // The retry repeats that exact attempt — same id, same note — so the route
-  // answers it as a replay instead of recording a second decision.
-  await card.getByRole("button", { name: "Send this attempt again" }).click();
-  await expect.poll(() => decisions.length).toBe(2);
-  const first = decisions[0].body as { attempt_id?: string; decision?: string; comment?: string };
-  const second = decisions[1].body as { attempt_id?: string; decision?: string; comment?: string };
-  expect(first.attempt_id).toBeTruthy();
-  expect(second.attempt_id).toBe(first.attempt_id);
-  expect(second.decision).toBe(first.decision);
-  expect(second.comment).toBe(first.comment);
-
-  // The record carrying the decision is what lifts the lock.
+  // Only the record's own answer — the committed decision event naming this
+  // exact attempt — lifts the lock. Nothing was sent to make that happen.
+  recordDecided = true;
+  await card.getByRole("button", { name: /^Check again$/ }).click();
   await expect(card.getByRole("button", { name: /^Approve$/ })).toBeEnabled({ timeout: 15_000 });
+  expect(decisions.length).toBe(1);
 });
 
 test("the AP processing screen claims nothing in a browser that cannot coordinate", async ({ page }) => {
@@ -1318,24 +1393,15 @@ test("a 2xx without the attempt-outcome header keeps the lock until the record p
   expect(decisions.length).toBe(1);
 });
 
-test("two tabs retrying the same unresolved attempt at once send one retry", async ({ page, context }) => {
+test("two tabs on the same unresolved attempt both refuse to send anything more", async ({ page, context }) => {
   await signIn(page);
   const otherTab = await context.newPage();
   await signIn(otherTab);
   const decisions = countDecisions(page);
   const otherDecisions = countDecisions(otherTab);
-  let calls = 0;
-  const decide = () => {
-    calls += 1;
-    if (calls === 1) return { status: 0, body: null, abort: true };
-    return {
-      status: 200,
-      body: { id: STEP_ID, decision: "approved" },
-      headers: { "X-Approval-Attempt-Outcome": "replayed" },
-    };
-  };
   const options: MockOptions = {
-    decide,
+    // The one request this browser makes loses its answer.
+    decide: () => ({ status: 0, body: null, abort: true }),
     history: () => ({ status: 200, body: timeline([historyStep()]) }),
   };
   await mockApi(page, options);
@@ -1349,21 +1415,32 @@ test("two tabs retrying the same unresolved attempt at once send one retry", asy
   expect(decisions.length).toBe(1);
 
   // The second tab opens the same unresolved step: shared storage shows the
-  // attempt and offers the exact retry, and nothing is sent automatically.
+  // attempt, and nothing is sent automatically — there is no control that
+  // could send it, on either tab.
   await otherTab.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
   await expect(otherTab.getByText(/has not been settled yet/i)).toBeVisible();
-  await expect(otherTab.getByRole("button", { name: "Send this attempt again" })).toBeVisible();
+  for (const target of [page, otherTab]) {
+    await expect(target.getByRole("button", { name: /send this attempt again/i })).toHaveCount(0);
+    await expect(target.getByRole("button", { name: /^Approve$/ })).toBeDisabled();
+  }
   expect(otherDecisions.length).toBe(0);
 
-  await Promise.all([
-    page.getByRole("button", { name: "Send this attempt again" }).click(),
-    otherTab.getByRole("button", { name: "Send this attempt again" }).click(),
-  ]);
+  // Even a second confirm attempt from the stale confirmation of the first tab
+  // cannot get past the claim, and the shared record carries no note.
+  await expect(page.getByRole("button", { name: /^Confirm approval$/ })).toHaveCount(0);
+  await otherTab.getByRole("button", { name: /^Check again$/ }).click();
+  await page.getByRole("button", { name: /^Check again$/ }).click();
+  await page.waitForTimeout(1500);
+  expect(decisions.length).toBe(1);
+  expect(otherDecisions.length).toBe(0);
 
-  await expect.poll(() => decisions.length + otherDecisions.length).toBe(2);
-  // Still exactly one retry in total: the second tab reads the moved record and
-  // sends nothing.
-  await page.waitForTimeout(500);
-  expect(decisions.length + otherDecisions.length).toBe(2);
+  const stored = await page.evaluate(() => localStorage.getItem("invoiai.approval-dispatches.v1") ?? "");
+  expect(stored).not.toContain("Retry once across tabs");
+  const records = Object.values(JSON.parse(stored) as Record<string, Record<string, unknown>>);
+  expect(records.length).toBe(1);
+  expect(records[0].state).toBe("unknown");
+  expect(Object.keys(records[0]).sort()).toEqual([
+    "action", "attemptId", "claim", "dispatchedAt", "documentId", "state", "stepId", "updatedAt", "userId", "workflowId", "workspaceId",
+  ]);
   await otherTab.close();
 });

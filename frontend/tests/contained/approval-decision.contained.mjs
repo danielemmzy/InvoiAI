@@ -18,6 +18,14 @@
  *   5. no duplicate effects: replaying the same exact attempt is answered as a
  *      replay, and the history still carries exactly one decision row.
  *
+ * What is verified here is the approval record: the single committed decision
+ * history row for this exact step, actor and attempt. Ledger, audit-log and
+ * bridge effects are named by the backend owner's own report and are NOT
+ * verified by this journey — the receipt distinguishes the two.
+ *
+ * The verdict is the exit code: anything other than the accepted outcome below
+ * exits nonzero.
+ *
  * Usage:
  *   node tests/contained/approval-decision.contained.mjs [baseUrl] [outFile]
  */
@@ -282,4 +290,7 @@ fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(outFile, `${JSON.stringify(report, null, 2)}\n`);
 await browser.close();
 console.log(JSON.stringify({ outcome: report.outcome, outFile }));
-if (failed) process.exitCode = 1;
+// The harness is a gate: any verdict that is not the accepted one — a thrown
+// error, a blocked or already-decided fixture, a criterion that was not met —
+// exits nonzero instead of passing on a printed outcome alone.
+process.exitCode = report.outcome === "ONE_DECISION_NO_DUPLICATE_EFFECTS" ? 0 : 1;

@@ -47,18 +47,17 @@ import {
   dispatchStoreReadable,
   isDispatchInFlight,
   newAttemptId,
-  readAttempt,
+  readSelection,
   readDraft,
   readStepDispatchEntries,
-  retryableDispatch,
-  retryPayloadOf,
-  saveAttempt,
+  saveSelection,
   saveDraft,
+  scrubSensitiveDispatches,
   type ApprovalAttempt,
   type ApprovalDispatch,
   type AttemptAction,
 } from "@/lib/approvalAttempt";
-import { retryDispatch, runDispatch, settleStepRecords } from "@/lib/approvalDecisionFlow";
+import { runDispatch, settleStepRecords } from "@/lib/approvalDecisionFlow";
 import {
   classifyStepReadback,
   readbackUnlocks,
@@ -121,12 +120,13 @@ function ApprovalDecisionBoard() {
   const urlStep = searchParams.get("approvalStep") ?? "";
   // The step this workspace and user were last on, before a settings or MFA
   // round trip. The draft itself is kept per step, separately.
-  const restored = useMemo<ApprovalAttempt | null>(() => {
+  const restored = useMemo<{ stepId: string } | null>(() => {
     const store = approvalStorage();
     if (!store) return null;
     // Restored for this exact workspace and user, and only while it is fresh:
-    // an untouched selection past the idle window does not reopen by itself.
-    return readAttempt(store, workspaceId, userId, { maxAgeMs: SAFE_STATE_IDLE_MS });
+    // an untouched selection past the idle window does not reopen by itself. It
+    // is the step alone — no invoice detail and no note is read back from it.
+    return readSelection(store, workspaceId, userId, { maxAgeMs: SAFE_STATE_IDLE_MS });
   }, [workspaceId, userId]);
 
   // An explicit request in the URL outranks the stored selection, and the stored
@@ -299,18 +299,23 @@ function ApprovalDecisionBoard() {
   });
 
   // Keep the exact step through a settings or MFA round trip. The draft itself
-  // lives per step; this record only says which step the operator was on.
+  // lives per step; this record only says which step the operator was on — an
+  // opaque id, with nothing about the invoice in it.
   useEffect(() => {
     const store = approvalStorage();
     if (!store || !workspaceId || !userId || !selected) return;
-    saveAttempt(store, buildAttempt({
-      workspaceId,
-      userId,
-      record: attemptRecordOf(selected),
-      action: confirmation?.action ?? "approved",
-      comment: note,
-    }));
-  }, [workspaceId, userId, selected, confirmation, note]);
+    saveSelection(store, { workspaceId, userId, stepId: selected.step_id });
+  }, [workspaceId, userId, selected]);
+
+  // Rewrite any stored attempt record — including one an older build left
+  // carrying the record fingerprint and the operator's note — down to the
+  // opaque lock, under the one lock every writer of that blob takes. It runs
+  // once when the screen opens, and again on every reconciliation.
+  useEffect(() => {
+    const store = approvalStorage();
+    if (!store) return;
+    void scrubSensitiveDispatches(store).then(() => setDispatchTick((tick) => tick + 1));
+  }, []);
 
   function openDecision(action: AttemptAction) {
     if (!selected) return;
@@ -323,8 +328,8 @@ function ApprovalDecisionBoard() {
       action,
       comment: note,
       // One exact-attempt id per confirmation: generated here, persisted with
-      // the dispatch record before the request leaves the browser, and repeated
-      // unchanged by every retry of this same confirmation.
+      // the attempt lock before the request leaves the browser, and carried by
+      // the one request this confirmation makes.
       attemptId: newAttemptId(),
     });
     setConfirmation(snapshot);
@@ -452,59 +457,6 @@ function ApprovalDecisionBoard() {
     setBindingRefusal(null);
   }
 
-  /**
-   * Repeat ONE unresolved attempt — the same step, decision, note and
-   * exact-attempt id — so the route answers a replay of the attempt that may
-   * already have been recorded, instead of deciding the invoice twice.
-   */
-  async function retryRecording(entry: { key: string; record: ApprovalDispatch }) {
-    const store = approvalStorage();
-    if (!store || !selected) return;
-    const result = await retryDispatch({
-      storage: store,
-      key: entry.key,
-      record: entry.record,
-      send: (payload) => decide.mutateAsync(payload).then((answer) => answer.outcome ?? null),
-      // A retry repeats the original bound financial version and payload only
-      // while the screen still shows the same tenant, invoice, step, version
-      // and action. Anything else keeps the lock and sends nothing.
-      live: () => {
-        const nowState = useAppStore.getState();
-        const liveNow = contextRef.current;
-        return {
-          attempt: liveNow.step
-            ? buildAttempt({
-                workspaceId: nowState.activeWorkspace?.id ?? "",
-                userId: nowState.user?.user_id ?? "",
-                record: attemptRecordOf(liveNow.step),
-                action: entry.record.action,
-                comment: entry.record.payloadComment,
-              })
-            : null,
-          allowed: entry.record.action === "approved" ? liveNow.approveAllowed : liveNow.secondaryAllowed,
-        };
-      },
-    });
-    if (result.kind === "answered") {
-      setBindingRefusal(null);
-      setDecisionFailure(null);
-    } else if (result.kind === "unanswered") {
-      const code = decisionErrorCode(result.error);
-      const kind = decisionFailureKind(result.error);
-      setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
-    } else if (result.kind === "no-retry" && result.reason === "binding") {
-      setBindingRefusal({ stepId: entry.record.stepId, text: attemptProblemText(result.problem ?? "record-missing") });
-    } else if (result.kind === "no-retry" && result.reason === "no-coordination") {
-      setBindingRefusal({
-        stepId: entry.record.stepId,
-        text: "This browser cannot coordinate a retry safely with your other open tabs, so nothing was sent. The step stays locked until its record answers.",
-      });
-    }
-    setDispatchTick((tick) => tick + 1);
-    // Only the record's own answer settles what is left of it.
-    await reconcileRecord(selected);
-  }
-
   async function commit(bound: ApprovalAttempt) {
     if (!selected || !canConfirm) return;
     // Prove the capture still describes the record on screen before anything is
@@ -608,11 +560,12 @@ function ApprovalDecisionBoard() {
       setBindingRefusal(null);
       setDecisionFailure(null);
     } else {
-      // The note stays so this same attempt can be repeated, and the typed code
-      // (or a transport failure, which is never reported as a permission problem)
-      // decides the message. Actions stay locked until the approval record for
-      // this invoice has been read back for this exact step — unless the route
-      // itself refused this attempt with a published no-effect pair.
+      // The note stays in the per-step draft, and the typed code (or a transport
+      // failure, which is never reported as a permission problem) decides the
+      // message. Actions stay locked until the approval record for this invoice
+      // has been read back for this exact step — unless the route itself refused
+      // this attempt with a published no-effect pair. Nothing is sent again
+      // either way.
       const code = decisionErrorCode(result.error);
       const kind = decisionFailureKind(result.error);
       setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
@@ -718,22 +671,10 @@ function ApprovalDecisionBoard() {
                 Check again
               </button>
             ) : null}{" "}
-            {/* The one safe repetition: the same attempt, with the same
-                exact-attempt id, decision and note, so the route answers a
-                replay instead of recording a second decision. Offered only when
-                the exact payload can still be recovered from the record. */}
-            {unsettled.length > 0
-              && retryableDispatch(unsettled[0].record)
-              && retryPayloadOf(unsettled[0].record) ? (
-              <button
-                type="button"
-                className="ap-wiz-back"
-                disabled={deciding}
-                onClick={() => void retryRecording(unsettled[0])}
-              >
-                {deciding ? "Sending…" : "Send this attempt again"}
-              </button>
-            ) : null}
+            {/* There is no “send it again” here. An unresolved attempt is not
+                repeated by this browser — the backend does not bind a repeat to
+                the version that was confirmed — so the only thing offered is
+                the record's own authoritative answer. */}
           </p>
         ) : null}
         {refusalForThisStep ? (

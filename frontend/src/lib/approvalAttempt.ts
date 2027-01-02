@@ -14,11 +14,17 @@
  * button the operator pressed and the invoice they read are the same one.
  *
  * One confirmation also carries the backend's exact-attempt id: one UUID
- * generated when the confirmation opens, persisted before the request leaves
- * the browser and repeated unchanged on every retry of that same confirmation.
- * The decision route stores it in the committed history row, so a retry of the
- * same attempt is answered by the server (`committed` / `replayed`) instead of
- * being guessed at, and it cannot make a second financial effect.
+ * generated when the confirmation opens and persisted with the attempt lock
+ * before the request leaves the browser. The decision route stores it in the
+ * committed history row, which is how the readback proves that THIS attempt —
+ * not some other one — was the decision that was recorded.
+ *
+ * This browser sends a decision at most once. An attempt that is unknown,
+ * dispatched, in flight or expired is never despatched again: the backend does
+ * not atomically bind a repeat to the financial version that was originally
+ * confirmed, so a second POST could land on a version the operator never read.
+ * The lock is settled by the approval record's own readback and by nothing
+ * else.
  */
 
 import { createRecordStore, type RecordStorage, type RecordStore } from "./recordStore.ts";
@@ -43,15 +49,15 @@ export interface ApprovalAttempt {
   comment: string;
   /**
    * The exact-attempt id sent with this confirmation. Generated once, when the
-   * confirmation opens, and repeated unchanged for every retry of it.
+   * confirmation opens, and carried by the one request this attempt makes.
    */
   attemptId: string;
 }
 
 /**
  * A fresh exact-attempt id. One per operator confirmation — never one per
- * request: a new id on a retry would be a second decision attempt instead of a
- * replay of the first.
+ * request: a new id on a repeated request would be a second decision attempt
+ * instead of the same one.
  */
 export function newAttemptId(): string {
   try {
@@ -315,26 +321,44 @@ export function revalidateAfterClaim(input: {
 }
 
 /**
- * Persist the attempt so an MFA round trip returns to the same step and draft.
+ * The screen selection kept across an MFA round trip: which step the operator
+ * was on, for this tenant and this caller, and nothing else.
+ *
+ * It names the step by its opaque ids and says nothing about the invoice — no
+ * number, supplier, amount, risk, recommendation or note — so it can outlive
+ * the draft and the attempt without keeping a copy of the record the operator
+ * read. The note lives in the per-step draft, which is what the idle window
+ * governs; the decision itself is never reconstructed from here.
+ */
+export interface ApprovalSelection {
+  workspaceId: string;
+  userId: string;
+  stepId: string;
+}
+
+/**
+ * Persist the step selection so an MFA round trip returns to the same step.
  *
  * The record is bound to the workspace and the user that wrote it, carries the
  * moment it was last written, and holds nothing that looks like a credential.
  */
-export function saveAttempt(
+export function saveSelection(
   storage: AttemptStorage,
-  attempt: ApprovalAttempt,
+  selection: ApprovalSelection,
   options: { now?: number } = {},
 ): void {
-  if (!attempt.workspaceId || !attempt.userId || !attempt.stepId) return;
-  if (containsForbiddenKey(attempt)) return;
+  if (!selection.workspaceId || !selection.userId || !selection.stepId) return;
+  if (containsForbiddenKey(selection)) return;
   const at = typeof options.now === "number" ? options.now : Date.now();
   try {
     storage.setItem(
-      attemptStorageKey(attempt.workspaceId, attempt.userId),
-      // Which step the operator was on, and nothing they wrote: the note lives
-      // in the per-step draft, which is what the idle window governs. A copy
-      // here would outlive it.
-      JSON.stringify({ ...attempt, comment: "", at }),
+      attemptStorageKey(selection.workspaceId, selection.userId),
+      JSON.stringify({
+        workspaceId: selection.workspaceId,
+        userId: selection.userId,
+        stepId: selection.stepId,
+        at,
+      }),
     );
   } catch {
     /* a storage refusal must not break the decision screen */
@@ -342,16 +366,21 @@ export function saveAttempt(
 }
 
 /**
- * Read back the stored attempt. A blob written for another workspace or another
- * user is dropped rather than honoured: the attempt is bound to the tenant and
- * the caller it was started under.
+ * Read back the stored selection. A blob written for another workspace or
+ * another user is dropped rather than honoured: the selection is bound to the
+ * tenant and the caller it was made under.
+ *
+ * A record written by an older build carried the whole attempt — the record
+ * fingerprint with the supplier, amount, risk and recommendation, and the
+ * action — so it is rewritten down to the selection as it is read: nothing
+ * else is carried forward and nothing else is returned.
  */
-export function readAttempt(
+export function readSelection(
   storage: AttemptStorage,
   workspaceId: string,
   userId: string,
   options: { now?: number; maxAgeMs?: number } = {},
-): ApprovalAttempt | null {
+): ApprovalSelection | null {
   if (!workspaceId || !userId) return null;
   let raw: string | null = null;
   try {
@@ -361,7 +390,7 @@ export function readAttempt(
   }
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as Partial<ApprovalAttempt> & { at?: unknown };
+    const parsed = JSON.parse(raw) as Partial<ApprovalSelection> & Record<string, unknown>;
     if (!parsed || typeof parsed !== "object") return null;
     if (parsed.workspaceId !== workspaceId || parsed.userId !== userId) return null;
     // Restored while it is fresh: an untouched record past the idle window is
@@ -379,27 +408,19 @@ export function readAttempt(
       }
     }
     if (typeof parsed.stepId !== "string" || !parsed.stepId) return null;
-    if (typeof parsed.documentId !== "string" || !parsed.documentId) return null;
-    const action = parsed.action;
-    if (action !== "approved" && action !== "rejected" && action !== "return") return null;
-    return {
-      workspaceId,
-      userId,
-      stepId: parsed.stepId,
-      documentId: parsed.documentId,
-      workflowId: typeof parsed.workflowId === "string" ? parsed.workflowId : "",
-      stepNumber: typeof parsed.stepNumber === "number" ? parsed.stepNumber : null,
-      version: typeof parsed.version === "string" ? parsed.version : "",
-      action,
-      comment: typeof parsed.comment === "string" ? parsed.comment : "",
-      attemptId: typeof parsed.attemptId === "string" ? parsed.attemptId : "",
-    };
+    if (parsed.stepId !== parsed.stepId.trim()) return null;
+    // A legacy record is scrubbed in place: the selection is kept, everything
+    // the old build wrote beside it is not.
+    if (Object.keys(parsed).some((key) => !["workspaceId", "userId", "stepId", "at"].includes(key))) {
+      saveSelection(storage, { workspaceId, userId, stepId: parsed.stepId }, { now: typeof parsed.at === "number" ? parsed.at : Date.now() });
+    }
+    return { workspaceId, userId, stepId: parsed.stepId };
   } catch {
     return null;
   }
 }
 
-export function clearAttempt(
+export function clearSelection(
   storage: AttemptStorage,
   workspaceId: string,
   userId: string,
@@ -417,7 +438,7 @@ export function clearAttempt(
  * The route publishes one decision action for both directions — `approved` and
  * `rejected` — and no separate "return" action, so a return is a rejection that
  * says what it is in its note. `attemptId` is the exact-attempt id of this
- * confirmation and is repeated unchanged by every retry of it.
+ * confirmation, and this browser sends this payload once and once only.
  */
 export interface DecisionPayload {
   stepId: string;
@@ -466,55 +487,45 @@ export function decisionPayload(attempt: ApprovalAttempt): DecisionPayload {
                   refusal, so it is over. Only the server can say this.
    ────────────────────────────────────────────────────────────────────────── */
 
-/**
- * How long the exact payload of an unresolved attempt may be kept so it can be
- * repeated verbatim. The attempt's identity is kept indefinitely — it is the
- * lock — but its sensitive content (the operator's note) is not: past this
- * window the comment is dropped and the attempt is no longer retryable, while
- * the record keeps locking the step until the record itself answers.
- */
-export const DISPATCH_PAYLOAD_RETENTION_MS = 30 * 60 * 1000;
-
 export type DispatchState = "dispatched" | "unknown" | "confirmed" | "refused";
 
+/**
+ * An opaque unresolved-attempt lock, and nothing else.
+ *
+ * The record answers one question — may this exact step be decided right now —
+ * and it is settled only by the server's own answer. It is deliberately
+ * minimal: the tenant, the caller, the opaque ids of the invoice, its workflow
+ * and the step, the action, the exact-attempt id this browser sent, the state,
+ * two timestamps and the claim nonce. It carries no invoice detail at all — no
+ * invoice number, supplier, amount, currency, risk, health score or
+ * recommendation, no record fingerprint and no operator note — because a record
+ * that outlives the screen (a reload, a logout, an expiry, a month) must not be
+ * able to hand any of them back. The note is kept only in the per-step draft,
+ * which is what the idle window governs.
+ *
+ * There is no retry field and no retry path: an unresolved attempt is never
+ * sent again by this browser. The backend does not atomically bind a repeat to
+ * the financial version that was originally confirmed, so a second POST could
+ * land on a version the operator never read. Only the record's own readback
+ * settles the lock.
+ */
 export interface ApprovalDispatch {
   workspaceId: string;
   userId: string;
   documentId: string;
   workflowId: string;
   stepId: string;
-  /** The record fingerprint the attempt was despatched against. */
-  version: string;
   action: AttemptAction;
   /**
    * The exact-attempt id this dispatch sent. Absent on a record written by an
-   * older build, which is still a valid record — but one that cannot be retried
-   * as an exact attempt, so it is settled by the record and by nothing else.
+   * older build, which is still a valid record — and still a lock.
    */
   attemptId: string;
-  /**
-   * The exact note this dispatch sent, kept only so the same attempt can be
-   * repeated verbatim. The per-step draft is still what the operator's screen
-   * restores; this copy belongs to the unresolved attempt and goes with it.
-   */
-  payloadComment: string;
-  /**
-   * ISO time the kept payload stops being usable. Past it the note is dropped
-   * on read and the attempt cannot be retried as an exact attempt any more.
-   * A record written by an older build has none, so it is already expired.
-   */
-  payloadExpiresAt?: string;
   state: DispatchState;
   /** ISO time the attempt was first recorded. Never rewritten. */
   dispatchedAt: string;
   /** ISO time the state last changed. */
   updatedAt: string;
-  /**
-   * How many explicit retries of this record have begun. It moves before each
-   * retry leaves the browser, so a second tab waiting on the retry lock can
-   * prove that another tab already acted on the snapshot it was holding.
-   */
-  retryTick?: number;
   /**
    * The value the tab that won the claim wrote into this record. A claim is only
    * owned when the value read back is the value written, so a tab that lost the
@@ -525,11 +536,13 @@ export interface ApprovalDispatch {
 }
 
 /**
- * workspace / user / document / workflow / step / version / action.
+ * workspace / user / document / workflow / step / action.
  *
  * The action is part of the identity, so an approval attempt and a return on
- * the same invoice version are two records: the second never overwrites the
- * first. Nothing outside this key is written into the record's slot.
+ * the same step are two records: the second never overwrites the first. The
+ * record fingerprint is not part of the key or of the record — a claim is the
+ * step's, whatever version a tab was rendering, because a step has one claim
+ * authority (`takeClaim` refuses any record under the step's prefix).
  */
 export function dispatchKey(parts: {
   workspaceId: string;
@@ -537,7 +550,6 @@ export function dispatchKey(parts: {
   documentId: string;
   workflowId: string;
   stepId: string;
-  version: string;
   action: AttemptAction;
 }): string {
   return [
@@ -546,7 +558,6 @@ export function dispatchKey(parts: {
     parts.documentId,
     parts.workflowId,
     parts.stepId,
-    encodeURIComponent(parts.version),
     parts.action,
   ].join("/");
 }
@@ -562,17 +573,30 @@ export function dispatchStepPrefix(scope: {
   return [scope.workspaceId, scope.userId, scope.documentId, scope.workflowId, scope.stepId].join("/") + "/";
 }
 
+/** The published fields of a lock record, and nothing beside them. */
+const DISPATCH_FIELDS = [
+  "workspaceId",
+  "userId",
+  "documentId",
+  "workflowId",
+  "stepId",
+  "action",
+  "attemptId",
+  "state",
+  "dispatchedAt",
+  "updatedAt",
+  "claim",
+];
+
 function validDispatch(value: unknown): ApprovalDispatch | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const record = value as Partial<ApprovalDispatch> & { comment?: unknown };
+  const record = value as Partial<ApprovalDispatch> & Record<string, unknown>;
   if (typeof record.workspaceId !== "string" || !record.workspaceId) return null;
   if (typeof record.userId !== "string" || !record.userId) return null;
   if (typeof record.documentId !== "string" || !record.documentId) return null;
   if (typeof record.workflowId !== "string") return null;
   if (typeof record.stepId !== "string" || !record.stepId) return null;
-  if (typeof record.version !== "string") return null;
   if (record.attemptId !== undefined && typeof record.attemptId !== "string") return null;
-  if (record.payloadComment !== undefined && typeof record.payloadComment !== "string") return null;
   if (record.action !== "approved" && record.action !== "rejected" && record.action !== "return") return null;
   if (
     record.state !== "dispatched" &&
@@ -584,58 +608,30 @@ function validDispatch(value: unknown): ApprovalDispatch | null {
   }
   if (typeof record.dispatchedAt !== "string" || typeof record.updatedAt !== "string") return null;
   if (record.claim !== undefined && typeof record.claim !== "string") return null;
-  if (record.payloadExpiresAt !== undefined && typeof record.payloadExpiresAt !== "string") return null;
-  if (record.retryTick !== undefined && (typeof record.retryTick !== "number" || !Number.isInteger(record.retryTick) || record.retryTick < 0)) {
-    return null;
-  }
-  const expiresAt = typeof record.payloadExpiresAt === "string" ? record.payloadExpiresAt : "";
   // Only the published fields are kept: a record written by an older build
-  // carried the operator's note and no retention stamp, and it is dropped on
-  // the way in rather than carried forward.
-  return {
+  // carried the record fingerprint (supplier, amount, risk, recommendation) and
+  // the operator's note, and every one of them is dropped on the way in rather
+  // than carried forward. The identity and the lock are kept.
+  const minimal: ApprovalDispatch = {
     workspaceId: record.workspaceId,
     userId: record.userId,
     documentId: record.documentId,
     workflowId: record.workflowId,
     stepId: record.stepId,
-    version: record.version,
     action: record.action,
     attemptId: typeof record.attemptId === "string" ? record.attemptId : "",
-    payloadComment: expiresAt && typeof record.payloadComment === "string" ? record.payloadComment : "",
-    ...(expiresAt ? { payloadExpiresAt: expiresAt } : {}),
     state: record.state,
     dispatchedAt: record.dispatchedAt,
     updatedAt: record.updatedAt,
     ...(typeof record.claim === "string" ? { claim: record.claim } : {}),
-    ...(typeof record.retryTick === "number" ? { retryTick: record.retryTick } : {}),
   };
+  return minimal;
 }
 
-/** Whether a payload retention stamp is already past (or unusable). */
-function payloadExpiredAt(expiresAt: string, now = Date.now()): boolean {
-  if (!expiresAt) return true;
-  const at = Date.parse(expiresAt);
-  if (!Number.isFinite(at)) return true;
-  return now >= at;
-}
-
-/**
- * Whether the kept payload of this record has expired. A record without a
- * readable retention stamp is expired: it cannot prove the note is still
- * inside its window.
- */
-export function dispatchPayloadExpired(
-  record: ApprovalDispatch | null | undefined,
-  now = Date.now(),
-): boolean {
-  if (!record) return true;
-  return payloadExpiredAt(record.payloadExpiresAt ?? "", now);
-}
-
-/** The record with its expired payload removed, and its identity untouched. */
-function scrubbedDispatch(record: ApprovalDispatch, now = Date.now()): ApprovalDispatch {
-  if (!record.payloadComment || !dispatchPayloadExpired(record, now)) return record;
-  return { ...record, payloadComment: "" };
+/** Whether a stored value carries anything outside the published lock fields. */
+function carriesSensitiveField(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  return Object.keys(value as Record<string, unknown>).some((key) => !DISPATCH_FIELDS.includes(key));
 }
 
 const DISPATCH_KEY = "invoiai.approval-dispatches.v1";
@@ -699,14 +695,32 @@ export function claimStillHeld(storage: RecordStorage, claim: DispatchClaim): bo
 }
 
 /**
+ * The states a record may still move to. An answer the server already gave is
+ * final: a later, weaker statement about the same attempt must never downgrade
+ * it, or an attempt that was recorded would look unresolved — and an attempt
+ * that was refused would look uncertain — after the fact.
+ *
+ *   dispatched -> unknown | confirmed | refused
+ *   unknown    -> confirmed | refused
+ *   confirmed  -> confirmed only
+ *   refused    -> refused only
+ */
+function mayMoveTo(from: DispatchState, to: DispatchState): boolean {
+  if (from === to) return true;
+  if (from === "confirmed" || from === "refused") return false;
+  if (from === "dispatched") return true;
+  return to === "confirmed" || to === "refused";
+}
+
+/**
  * Move an existing record to a new state, keeping the original dispatch time.
  *
  * Every change to the shared blob is a read-modify-write of the whole blob, so
  * it runs inside the namespace lock every other writer of that blob takes and
  * re-reads the record it is changing: a stale snapshot never replaces another
  * tab's newer state, a record that no longer describes this exact attempt is
- * left alone, and a change that cannot be coordinated is refused rather than
- * applied uncoordinated.
+ * left alone, a state may only move forward (see `mayMoveTo`), and a change
+ * that cannot be coordinated is refused rather than applied uncoordinated.
  */
 export async function updateDispatchState(
   storage: RecordStorage,
@@ -720,10 +734,9 @@ export async function updateDispatchState(
     const live = store.read(claim.key);
     // Only this exact attempt is moved: another tab's record is not ours.
     if (!live || !claimHeldBy(live, claim.record, claim.nonce)) return false;
-    // A state change rewrites the shared record anyway: an expired note is not
-    // carried forward into the new value.
-    const next = scrubbedDispatch(live);
-    return store.write(claim.key, { ...next, state, updatedAt: at });
+    // A settled answer is never downgraded by a later one.
+    if (!mayMoveTo(live.state, state)) return false;
+    return store.write(claim.key, { ...live, state, updatedAt: at });
   });
   return applied === true;
 }
@@ -731,10 +744,8 @@ export async function updateDispatchState(
 export function readDispatch(
   storage: RecordStorage,
   key: string,
-  options: { now?: number } = {},
 ): ApprovalDispatch | null {
-  const record = dispatchStore(storage).read(key);
-  return record ? scrubbedDispatch(record, options.now ?? Date.now()) : null;
+  return dispatchStore(storage).read(key);
 }
 
 /**
@@ -747,7 +758,7 @@ export function dispatchStoreReadable(storage: RecordStorage): boolean {
   return dispatchStore(storage).readable();
 }
 
-/** Every recorded dispatch for one step, whatever version it was bound to. */
+/** Every recorded lock for one step. */
 export function readStepDispatches(
   storage: RecordStorage,
   scope: DispatchScope,
@@ -776,37 +787,130 @@ export function readStepDispatchEntries(
   if (!scope.workspaceId || !scope.userId || !scope.stepId) return [];
   const prefix = dispatchStepPrefix(scope);
   const all = dispatchStore(storage).readAll();
-  const now = Date.now();
   return Object.entries(all)
     .filter(([key]) => key.startsWith(prefix))
-    .map(([key, record]) => ({ key, record: scrubbedDispatch(record, now) }));
+    .map(([key, record]) => ({ key, record }));
 }
 
 /**
- * Remove the expired payload from the stored record, keeping the attempt's
- * identity and its lock. Runs inside the namespace lock and only for the exact
- * record read: an uncoordinated write is refused, so the lock stands.
+ * Rewrite every stored lock record as the published, minimal shape, under the
+ * key this build would give it: the opaque attempt identity and its lock, and
+ * nothing else.
+ *
+ * A record written by an earlier build carried the record fingerprint (invoice
+ * number, supplier, amount, currency, risk, health score, recommendation) in
+ * the record *and* in its storage key, plus the operator's note. All of it is
+ * sensitive, none of it is needed to hold the lock, and none of it may sit in
+ * browser storage after this build has run. The scrub:
+ *
+ *   - runs inside the namespace lock every writer of that blob takes, so it
+ *     cannot race a claim, a state change or a removal into resurrecting a
+ *     record;
+ *   - leaves an unreadable blob alone (fail closed) rather than overwriting a
+ *     store it could not read;
+ *   - re-keys a record stored under a legacy key that embedded the fingerprint,
+ *     keeping its identity, state, timestamps and claim — if two records would
+ *     land on one key, the one that keeps the lock strongest wins;
+ *   - writes nothing when the blob already carries only the published fields
+ *     under the published keys;
+ *   - verifies the raw storage it just wrote, not only what the reader would
+ *     return, so the check is about the bytes on disk.
  */
-export async function expireDispatchPayload(
+export async function scrubSensitiveDispatches(
   storage: RecordStorage,
-  claim: DispatchClaim,
-  options: { now?: number; locks?: DispatchLockManager | null } = {},
+  options: { locks?: DispatchLockManager | null } = {},
 ): Promise<boolean> {
-  const now = options.now ?? Date.now();
+  const store = dispatchStore(storage);
+  if (!store.readable()) return false;
   const applied = await withDispatchLock(options.locks, () => {
-    const store = dispatchStore(storage);
-    const live = store.read(claim.key);
-    if (!live || !claimHeldBy(live, claim.record, claim.nonce)) return false;
-    if (!live.payloadComment || !dispatchPayloadExpired(live, now)) return false;
-    return store.write(claim.key, { ...live, payloadComment: "" });
+    let raw: string | null = null;
+    try {
+      raw = storage.getItem(DISPATCH_KEY);
+    } catch {
+      return false;
+    }
+    if (!raw) return true; // nothing stored: nothing to scrub
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return false; // unreadable: leave it alone, the store still fails closed
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+    const blob = parsed as Record<string, unknown>;
+    const records = store.readAll();
+    // Every stored key must still name a record this build understands; if one
+    // does not, the blob is not ours to rewrite.
+    for (const key of Object.keys(blob)) {
+      if (!(key in records)) return false;
+    }
+    // The minimal blob, re-keyed canonically. A collision can only come from
+    // records an older build keyed by version; the strongest lock is kept.
+    const next: Record<string, ApprovalDispatch> = {};
+    let changed = false;
+    for (const [key, record] of Object.entries(records)) {
+      const canonical = dispatchKey(record);
+      if (canonical !== key) changed = true;
+      const held = next[canonical];
+      if (!held) {
+        next[canonical] = record;
+        continue;
+      }
+      changed = true;
+      if (lockStrength(record) > lockStrength(held)) next[canonical] = record;
+    }
+    if (!changed) {
+      const sensitive = Object.values(blob).some((value) => carriesSensitiveField(value))
+        || Object.keys(blob).length !== Object.keys(next).length;
+      if (!sensitive) return true;
+    }
+    try {
+      storage.setItem(DISPATCH_KEY, JSON.stringify(next));
+    } catch {
+      return false;
+    }
+    // Read the raw storage back: the bytes on disk are what this claims about.
+    let after: string | null = null;
+    try {
+      after = storage.getItem(DISPATCH_KEY);
+    } catch {
+      return false;
+    }
+    if (!after) return false;
+    try {
+      const checked = JSON.parse(after) as Record<string, unknown>;
+      if (!checked || typeof checked !== "object" || Array.isArray(checked)) return false;
+      if (Object.values(checked).some((value) => carriesSensitiveField(value))) return false;
+      if (Object.keys(checked).length !== Object.keys(next).length) return false;
+    } catch {
+      return false;
+    }
+    return true;
   });
   return applied === true;
 }
 
 /**
+ * How strongly one record holds its step, for the one tie a re-key can produce.
+ * A record whose answer is already final holds its step less than one that is
+ * still unresolved — and an unresolved record always holds it most.
+ */
+function lockStrength(record: ApprovalDispatch): number {
+  switch (record.state) {
+    case "dispatched":
+    case "unknown":
+      return 3;
+    case "confirmed":
+      return 2;
+    case "refused":
+      return 1;
+  }
+}
+
+/**
  * Whether two records describe the same attempt — the tenant, caller, invoice,
- * workflow, step, version and action the record was written for. State and
- * timestamps are not identity: the state changes, the attempt does not.
+ * workflow, step and action the record was written for. State and timestamps
+ * are not identity: the state changes, the attempt does not.
  */
 export function sameDispatchIdentity(a: ApprovalDispatch | null, b: ApprovalDispatch | null): boolean {
   if (!a || !b) return false;
@@ -816,7 +920,6 @@ export function sameDispatchIdentity(a: ApprovalDispatch | null, b: ApprovalDisp
     a.documentId === b.documentId &&
     a.workflowId === b.workflowId &&
     a.stepId === b.stepId &&
-    a.version === b.version &&
     a.action === b.action &&
     a.attemptId === b.attemptId
   );
@@ -829,10 +932,10 @@ export function sameDispatch(a: ApprovalDispatch | null, b: ApprovalDispatch | n
 }
 
 /**
- * The keys one exact step is actually stored under, whatever version or action
- * each record was written with. A record written by an older build sits under a
- * key this build would not compute, so a record is cleared by the key it is
- * found at rather than by the key it would be given now.
+ * The keys one exact step is actually stored under, whatever action or record
+ * shape each record was written with. A record written by an older build sits
+ * under a key this build would not compute, so a record is cleared by the key
+ * it is found at rather than by the key it would be given now.
  */
 export function dispatchKeysForStep(
   storage: RecordStorage,
@@ -911,74 +1014,6 @@ export function settleDispatch(input: {
   return "locked";
 }
 
-/**
- * The exact request to repeat for an unresolved attempt, or `null` when this
- * record cannot prove one.
- *
- * The retry is the settlement the backend publishes: the same step, decision,
- * note and exact-attempt id answered again is a replay of one attempt — the
- * route calls no engine, writes no history and makes no second financial
- * effect — and it is only a replay while every one of them is identical. A
- * record with no exact-attempt id, the only kind an older build left, is not
- * retried here at all: the lock stands and the record's own answer is what
- * settles it.
- */
-export function retryPayloadOf(
-  record: ApprovalDispatch | null | undefined,
-  options: { now?: number } = {},
-): DecisionPayload | null {
-  if (!record || !record.attemptId) return null;
-  // The note is kept only inside its retention window. Past it the attempt is
-  // no longer repeatable verbatim — and an inexact retry is a second attempt —
-  // so nothing is sent and the record's own answer settles the lock.
-  if (dispatchPayloadExpired(record, options.now ?? Date.now())) return null;
-  return decisionPayload({
-    workspaceId: record.workspaceId,
-    userId: record.userId,
-    stepId: record.stepId,
-    documentId: record.documentId,
-    workflowId: record.workflowId,
-    stepNumber: null,
-    version: record.version,
-    action: record.action,
-    comment: record.payloadComment,
-    attemptId: record.attemptId,
-  });
-}
-
-/**
- * The original bound attempt a record stands for, when its exact payload can
- * still be recovered. A retry is revalidated against the live screen with this
- * bound identity, so it never despatches a version, step or action the operator
- * is no longer looking at.
- */
-export function attemptFromDispatch(record: ApprovalDispatch): ApprovalAttempt | null {
-  if (!record.attemptId || dispatchPayloadExpired(record)) return null;
-  if (!record.version) return null;
-  return {
-    workspaceId: record.workspaceId,
-    userId: record.userId,
-    stepId: record.stepId,
-    documentId: record.documentId,
-    workflowId: record.workflowId,
-    stepNumber: null,
-    version: record.version,
-    action: record.action,
-    comment: record.payloadComment,
-    attemptId: record.attemptId,
-  };
-}
-
-/**
- * Whether a record may still be retried at all: only an attempt whose outcome
- * was never settled. A record the route already answered is settled by the
- * record and must not be sent again.
- */
-export function retryableDispatch(record: ApprovalDispatch | null | undefined): boolean {
-  if (!record) return false;
-  return record.state === "dispatched" || record.state === "unknown";
-}
-
 /* ── The claim on one exact attempt ─────────────────────────────────────────
    React state is asynchronous, so two clicks in the same task both render the
    same "not yet deciding" button — and two already-open tabs share one
@@ -1024,11 +1059,11 @@ function claimNonce(): string {
  *
  * Every step's unresolved attempt lives in the same storage blob, so a claim on
  * one step and a state change on another are two writers of one value. The lock
- * is therefore the records', not the attempt's: claims, state changes and
- * removals all queue behind it, so a write for one invoice can never land on —
- * or delete — the record of another. The claim itself stays the step's (see
- * `takeClaim`): one step has one claim authority whatever action or version each
- * tab rendered.
+ * is therefore the records', not the attempt's: claims, state changes,
+ * removals and scrubs all queue behind it, so a write for one invoice can never
+ * land on — or delete — the record of another. The claim itself stays the
+ * step's (see `takeClaim`): one step has one claim authority whatever action
+ * each tab rendered.
  */
 export const DISPATCH_LOCK_NAME = "invoiai.approval-dispatch.records";
 
@@ -1068,7 +1103,6 @@ function claimOwnedBy(
     record.documentId === attempt.documentId &&
     record.workflowId === attempt.workflowId &&
     record.stepId === attempt.stepId &&
-    record.version === attempt.version &&
     record.action === attempt.action &&
     record.attemptId === attempt.attemptId
   );
@@ -1093,27 +1127,23 @@ function takeClaim(
   if (!key) return { ok: false, reason: "storage" };
   const all = store.readAll();
   // The exact attempt is already claimed, or the step already carries an
-  // unresolved attempt of another action or version. Either way somebody else
-  // is holding it, and one step has one claim authority however the record is
-  // keyed.
+  // unresolved attempt of another action. Either way somebody else is holding
+  // it, and one step has one claim authority however the record is keyed.
   const prefix = dispatchStepPrefix(attempt);
   if (all[key] || Object.keys(all).some((stored) => stored.startsWith(prefix))) {
     return { ok: false, reason: "already-claimed" };
   }
+  // The lock record is the attempt's opaque identity and nothing beside it: no
+  // invoice detail, no record fingerprint and no note. There is nothing here
+  // that could be sent again, because nothing here is sent again.
   const record: ApprovalDispatch = {
     workspaceId: attempt.workspaceId,
     userId: attempt.userId,
     documentId: attempt.documentId,
     workflowId: attempt.workflowId,
     stepId: attempt.stepId,
-    version: attempt.version,
     action: attempt.action,
     attemptId: attempt.attemptId,
-    // Kept so the exact same decision and note can be repeated verbatim if the
-    // response is lost, and only for the retention window: the record outlives
-    // the note. The record is removed as soon as the attempt settles.
-    payloadComment: attempt.comment,
-    payloadExpiresAt: new Date(Date.parse(at) + DISPATCH_PAYLOAD_RETENTION_MS).toISOString(),
     state: "dispatched",
     dispatchedAt: at,
     updatedAt: at,
@@ -1203,51 +1233,6 @@ export async function awaitPendingDecisionWrites(timeoutMs = 3000): Promise<void
     ]);
   } finally {
     if (timer) clearTimeout(timer);
-  }
-}
-
-/**
- * Mark one explicit retry of this exact attempt as on the wire, inside the
- * namespace lock: state, time and retry counter move together, so any other
- * tab holding the earlier snapshot reads a changed record and sends nothing.
- */
-export async function markRetryInFlight(
-  storage: RecordStorage,
-  claim: DispatchClaim,
-  options: { at?: string; locks?: DispatchLockManager | null } = {},
-): Promise<boolean> {
-  const at = options.at ?? new Date().toISOString();
-  const applied = await withDispatchLock(options.locks, () => {
-    const store = dispatchStore(storage);
-    const live = store.read(claim.key);
-    if (!live || !claimHeldBy(live, claim.record, claim.nonce)) return false;
-    const next = scrubbedDispatch(live);
-    return store.write(claim.key, {
-      ...next,
-      state: "dispatched",
-      updatedAt: at,
-      retryTick: (live.retryTick ?? 0) + 1,
-    });
-  });
-  return applied === true;
-}
-
-/**
- * Run one explicit retry of an exact attempt inside its own cross-tab lock, so
- * two tabs clicking retry at the same moment cannot both put it on the wire.
- * Returns `null` when this browser cannot coordinate at all.
- */
-export async function withRetryLock<T>(
-  key: string,
-  task: () => Promise<T>,
-  locks?: DispatchLockManager | null,
-): Promise<T | null> {
-  const manager = locks === undefined ? browserLocks() : locks;
-  if (!manager) return null;
-  try {
-    return await manager.request(`${DISPATCH_LOCK_NAME}.retry.${key}`, { mode: "exclusive" }, () => task());
-  } catch {
-    return null;
   }
 }
 

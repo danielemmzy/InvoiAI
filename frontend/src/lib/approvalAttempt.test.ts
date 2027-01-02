@@ -18,22 +18,21 @@ import {
   readDraft,
   readStepDispatchEntries,
   readStepDispatches,
+  readSelection,
   releaseDispatch,
-  retryPayloadOf,
-  retryableDispatch,
   revalidateAfterClaim,
   saveDraft,
+  scrubSensitiveDispatches,
   settleDispatch,
   updateDispatchState,
   attemptProblemText,
   attemptStorageKey,
   buildAttempt,
-  clearAttempt,
+  clearSelection,
   decisionPayload,
-  readAttempt,
   recordVersion,
   sameAttempt,
-  saveAttempt,
+  saveSelection,
   type ApprovalDispatch,
   type AttemptStorage,
   type DispatchLockManager,
@@ -134,39 +133,60 @@ test("another invoice, workflow, step, tenant or user is never decided in its pl
   assert.match(attemptProblemText("invoice-changed"), /different invoice/);
 });
 
-test("the stored attempt survives an MFA round trip and is dropped for another tenant or user", () => {
+test("the stored selection is the step alone and survives an MFA round trip", () => {
   const storage = memoryStorage();
-  const attempt = bound({ action: "return", comment: "missing PO number" });
-  saveAttempt(storage, attempt);
+  saveSelection(storage, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1" });
 
-  // Same workspace and user: the exact step comes back.
-  const restored = readAttempt(storage, "ws-1", "user-1");
-  assert.deepEqual(restored, { ...attempt, comment: "" });
+  // Same workspace and user: the exact step comes back, and nothing else.
+  assert.deepEqual(readSelection(storage, "ws-1", "user-1"), {
+    workspaceId: "ws-1",
+    userId: "user-1",
+    stepId: "step-1",
+  });
   // The note is not kept in the selection record: what the operator wrote lives
   // in the per-step draft store, which is the record with an expiry policy.
-  assert.equal(restored?.comment, "");
   assert.equal(readDraft(storage, "ws-1", "user-1", "step-1"), "");
+  // And no invoice detail is in it either — the selection names the step by id.
+  const raw = storage.getItem(attemptStorageKey("ws-1", "user-1")) ?? "";
+  assert.deepEqual(Object.keys(JSON.parse(raw) as object).sort(), ["at", "stepId", "userId", "workspaceId"]);
 
   // Another tenant or another user reads nothing, and the blob is never honoured.
-  assert.equal(readAttempt(storage, "ws-2", "user-1"), null);
-  assert.equal(readAttempt(storage, "ws-1", "user-2"), null);
+  assert.equal(readSelection(storage, "ws-2", "user-1"), null);
+  assert.equal(readSelection(storage, "ws-1", "user-2"), null);
   // A blob that names a different tenant inside its own body is refused too.
-  storage.setItem(attemptStorageKey("ws-1", "user-1"), JSON.stringify({ ...attempt, workspaceId: "ws-9" }));
-  assert.equal(readAttempt(storage, "ws-1", "user-1"), null);
+  storage.setItem(attemptStorageKey("ws-1", "user-1"), JSON.stringify({ workspaceId: "ws-9", userId: "user-1", stepId: "step-1" }));
+  assert.equal(readSelection(storage, "ws-1", "user-1"), null);
 
-  // Clearing removes the draft with it.
-  saveAttempt(storage, attempt);
-  clearAttempt(storage, "ws-1", "user-1");
-  assert.equal(readAttempt(storage, "ws-1", "user-1"), null);
+  // Clearing removes the selection with it.
+  saveSelection(storage, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1" });
+  clearSelection(storage, "ws-1", "user-1");
+  assert.equal(readSelection(storage, "ws-1", "user-1"), null);
 });
 
-test("a malformed stored attempt is refused rather than half-restored", () => {
+test("a selection written by an older build is scrubbed to the step and nothing else", () => {
+  const storage = memoryStorage();
+  const key = attemptStorageKey("ws-1", "user-1");
+  // The previous build kept the whole attempt here — the record fingerprint with
+  // the supplier, amount, risk and recommendation, the action and the note.
+  storage.setItem(key, JSON.stringify({
+    ...bound({ action: "return", comment: "sensitive financial note" }),
+    at: Date.now(),
+  }));
+  assert.equal(readSelection(storage, "ws-1", "user-1")?.stepId, "step-1");
+  const raw = storage.getItem(key) ?? "";
+  for (const stale of ["sensitive financial note", "totalAmount", "vendorName", "riskLevel", "recommendation", "2460", "version"]) {
+    assert.equal(raw.includes(stale), false, stale);
+  }
+  assert.deepEqual(Object.keys(JSON.parse(raw) as object).sort(), ["at", "stepId", "userId", "workspaceId"]);
+});
+
+test("a malformed stored selection is refused rather than half-restored", () => {
   const storage = memoryStorage();
   const key = attemptStorageKey("ws-1", "user-1");
   storage.setItem(key, "not json");
-  assert.equal(readAttempt(storage, "ws-1", "user-1"), null);
-  storage.setItem(key, JSON.stringify({ workspaceId: "ws-1", userId: "user-1", stepId: "step-1", documentId: "doc-1", action: "deleted" }));
-  assert.equal(readAttempt(storage, "ws-1", "user-1"), null);
+  assert.equal(readSelection(storage, "ws-1", "user-1"), null);
+  storage.setItem(key, JSON.stringify({ workspaceId: "ws-1", userId: "user-1", stepId: "" }));
+  assert.equal(readSelection(storage, "ws-1", "user-1"), null);
 });
 
 test("return keeps the draft comment verbatim; an approval sends the plain note", () => {
@@ -214,10 +234,8 @@ function seedDispatch(storage: AttemptStorage, attempt: ReturnType<typeof bound>
     documentId: attempt.documentId,
     workflowId: attempt.workflowId,
     stepId: attempt.stepId,
-    version: attempt.version,
     action: attempt.action,
     attemptId: attempt.attemptId,
-    payloadComment: attempt.comment,
     state: "dispatched",
     dispatchedAt: at,
     updatedAt: at,
@@ -262,7 +280,7 @@ function serialLocks(): DispatchLockManager & { names: string[] } {
   };
 }
 
-test("the attempt is recorded as dispatched before the request and survives the record keyed by tenant, user, invoice, workflow, step and version", async () => {
+test("the attempt is recorded as dispatched before the request, keyed by tenant, user, invoice, workflow, step and action, and the lock carries no invoice detail", async () => {
   const storage = recordingStorage();
   const attempt = bound({ attemptId: "11111111-2222-4333-8444-555555555555" });
   const at = new Date().toISOString();
@@ -277,10 +295,18 @@ test("the attempt is recorded as dispatched before the request and survives the 
   assert.equal(record.state, "dispatched");
   assert.equal(record.dispatchedAt, at);
   assert.equal(record.stepId, "step-1");
-  assert.equal(record.version, attempt.version);
-  // The exact attempt this confirmation will repeat, and the exact note it sent.
+  // The exact attempt this confirmation sent, and nothing that was sent with it.
   assert.equal(record.attemptId, "11111111-2222-4333-8444-555555555555");
-  assert.equal(record.payloadComment, attempt.comment);
+  // The raw record carries the opaque lock only: no record fingerprint, no note,
+  // no invoice detail. What is on disk is what the check is about.
+  const raw = storage.getItem("invoiai.approval-dispatches.v1") ?? "";
+  for (const sensitive of ["looks right", "2460", "totalAmount", "vendorName", "recommendation", "riskLevel", "version"]) {
+    assert.equal(raw.includes(sensitive), false, sensitive);
+  }
+  assert.deepEqual(
+    Object.keys((JSON.parse(raw) as Record<string, Record<string, unknown>>)[key]).sort(),
+    ["action", "attemptId", "claim", "dispatchedAt", "documentId", "state", "stepId", "updatedAt", "userId", "workflowId", "workspaceId"],
+  );
 
   // Found by step, whatever version the record was bound to.
   const forStep = readStepDispatches(storage, {
@@ -342,16 +368,24 @@ test("an attempt is never overwritten by another action or another version", asy
   assert.equal(second.ok === false && second.reason, "already-claimed");
   assert.equal(readDispatch(storage, dispatchKey(bound({ action: "approved" })))?.state, "dispatched");
 
-  // The key still carries the action, so the two records can never collide.
+  // The key still carries the action, so the two actions can never collide.
   assert.notEqual(dispatchKey(bound({ action: "rejected" })), dispatchKey(bound({ action: "return" })));
 
-  // A different version of the same step is still the same step, so it queues
-  // behind the same claim instead of overwriting the record.
+  // A different version of the same step is still the same step: the record
+  // fingerprint is not part of the lock at all, so the second tab queues behind
+  // the same claim instead of writing a second record beside it.
   const otherVersion = bound({ record: record({ totalAmount: 9999 }) });
+  assert.equal(dispatchKey(otherVersion), dispatchKey(bound()));
   const refused = await claimDispatch(storage, otherVersion, { locks, nonce: "tab-3" });
   assert.equal(refused.ok, false);
   assert.equal(readDispatch(storage, dispatchKey(bound()))?.state, "dispatched");
-  assert.equal(readDispatch(storage, dispatchKey(otherVersion)), null);
+  assert.equal(readStepDispatches(storage, {
+    workspaceId: "ws-1",
+    userId: "user-1",
+    documentId: "doc-1",
+    workflowId: "wf-1",
+    stepId: "step-1",
+  }).length, 1);
 });
 
 test("a record written by an older build is still found, locked and releasable", async () => {
@@ -384,17 +418,46 @@ test("a record written by an older build is still found, locked and releasable",
     workflowId: "wf-1",
     stepId: "step-1",
   };
-  // It still locks the step, and the note it carried is gone.
+  // It still locks the step, and the note and the record fingerprint it carried
+  // are gone — from what the reader returns and from the stored bytes.
   const found = readStepDispatches(storage, scope);
   assert.equal(found.length, 1);
   assert.equal("comment" in found[0], false);
+  assert.equal("version" in found[0], false);
+  const rawBefore = storage.getItem("invoiai.approval-dispatches.v1") ?? "";
+  assert.equal(rawBefore.includes("a note that must not survive"), true);
+  assert.equal(rawBefore.includes(bound().version), true);
 
-  // And it is cleared at the key it is actually stored under, not at the key
-  // this build would have given it. A record from an older build carries no
-  // claim value, so the claim identity of it is the empty one.
+  // Scrubbing rewrites the stored blob down to the opaque lock, keeping the
+  // identity, the state and the lock itself.
+  assert.equal(await scrubSensitiveDispatches(storage, { locks: serialLocks() }), true);
+  const rawAfter = storage.getItem("invoiai.approval-dispatches.v1") ?? "";
+  assert.equal(rawAfter.includes("a note that must not survive"), false);
+  assert.equal(rawAfter.includes("Apex"), false);
+  assert.equal(rawAfter.includes("2460"), false);
+  assert.equal(rawAfter.includes("version"), false);
+  assert.equal(rawAfter.includes("comment"), false);
+  const scrubbed = readStepDispatches(storage, scope);
+  assert.equal(scrubbed.length, 1);
+  assert.equal(scrubbed[0].stepId, "step-1");
+  assert.equal(scrubbed[0].state, "dispatched");
+  assert.equal(scrubbed[0].dispatchedAt, "2026-12-31T09:00:00Z");
+  assert.deepEqual(dispatchKeysForStep(storage, scope), [dispatchKey(found[0])]);
+  assert.equal(rawAfter.includes(encodeURIComponent(bound().version)), false);
+
+  // A second scrub has nothing left to do and leaves the blob untouched.
+  assert.equal(await scrubSensitiveDispatches(storage, { locks: serialLocks() }), true);
+  assert.equal(storage.getItem("invoiai.approval-dispatches.v1"), rawAfter);
+
+  // Scrubbing also re-keys it out of the legacy key, which itself embedded the
+  // record fingerprint: after the scrub nothing in storage carries it.
   const keys = dispatchKeysForStep(storage, scope);
-  assert.deepEqual(keys, [key]);
+  assert.equal(keys.length, 1);
   assert.notEqual(dispatchKey(found[0]), key);
+  assert.deepEqual(keys, [dispatchKey(found[0])]);
+  // And it is released by the key it is actually stored under, not by the key
+  // the legacy build used. A record an older build left carries no claim value,
+  // so the claim identity of it is the empty one.
   assert.equal(await clearDispatch(storage, claimOf(keys[0], found[0]), { locks: serialLocks() }), true);
   assert.equal(readStepDispatches(storage, scope).length, 0);
 });
@@ -770,7 +833,7 @@ test("the bound decision is re-checked after the claim and refused if anything m
   );
 });
 
-test("an unresolved attempt keeps the exact payload it can be repeated with, and nothing else may be", async () => {
+test("an unresolved attempt keeps its identity and its lock, and nothing that could be sent again", async () => {
   const storage = recordingStorage();
   const locks = serialLocks();
   const attempt = bound({ action: "return", comment: "  missing PO number  ", attemptId: newAttemptId() });
@@ -786,21 +849,50 @@ test("an unresolved attempt keeps the exact payload it can be repeated with, and
   });
   assert.equal(entries.length, 1);
   assert.equal(entries[0].key, dispatchKey(attempt));
-  assert.equal(retryableDispatch(entries[0].record), true);
-  // The retry is the same request: the same decision, the same note, the same
-  // exact-attempt id the first one carried.
-  assert.deepEqual(retryPayloadOf(entries[0].record), decisionPayload(attempt));
+  // READY-06: the lock is not a stored request. There is no note, no record
+  // fingerprint and no payload here — nothing this browser could send again.
+  assert.equal("payloadComment" in entries[0].record, false);
+  assert.equal("version" in entries[0].record, false);
+  assert.equal(entries[0].record.attemptId, attempt.attemptId);
+  assert.equal(entries[0].record.state, "dispatched");
+  const raw = storage.getItem("invoiai.approval-dispatches.v1") ?? "";
+  assert.equal(raw.includes("missing PO number"), false);
 
-  // An answered attempt is settled by the record and is not repeated.
+  // An answered attempt is settled by the record and holds nothing further.
   const claim = claimed.ok ? claimed.claim : null;
   assert.ok(claim);
   assert.equal(await updateDispatchState(storage, claim, "confirmed", { locks }), true);
-  assert.equal(retryableDispatch(readDispatch(storage, claim.key)), false);
+  assert.equal(readDispatch(storage, claim.key)?.state, "confirmed");
+});
 
-  // A record written by an older build carries no exact-attempt id, so it cannot
-  // be repeated as one attempt at all.
-  assert.equal(retryPayloadOf({ ...entries[0].record, attemptId: "" }), null);
-  assert.equal(retryPayloadOf(null), null);
+test("a settled answer is never downgraded by a later, weaker state change", async () => {
+  const storage = recordingStorage();
+  const locks = serialLocks();
+  const attempt = bound({ attemptId: newAttemptId() });
+  const claimed = await claimDispatch(storage, attempt, { locks, nonce: "tab-one" });
+  const claim = claimed.ok ? claimed.claim : null;
+  assert.ok(claim);
+
+  // dispatched -> unknown -> confirmed is the one forward path.
+  assert.equal(await updateDispatchState(storage, claim, "unknown", { locks }), true);
+  assert.equal(await updateDispatchState(storage, claim, "confirmed", { locks }), true);
+  // A confirmed attempt is never turned back into an uncertain or refused one:
+  // a response that arrived late cannot un-record what the route reported.
+  assert.equal(await updateDispatchState(storage, claim, "unknown", { locks }), false);
+  assert.equal(await updateDispatchState(storage, claim, "dispatched", { locks }), false);
+  assert.equal(await updateDispatchState(storage, claim, "refused", { locks }), false);
+  assert.equal(readDispatch(storage, claim.key)?.state, "confirmed");
+  assert.equal(readDispatch(storage, claim.key)?.dispatchedAt, claim.record.dispatchedAt);
+
+  // And a refusal is final too: another tab's weaker statement cannot reopen it.
+  const other = bound({ record: record({ stepId: "step-2" }), attemptId: newAttemptId() });
+  const otherClaimed = await claimDispatch(storage, other, { locks, nonce: "tab-two" });
+  const otherClaim = otherClaimed.ok ? otherClaimed.claim : null;
+  assert.ok(otherClaim);
+  assert.equal(await updateDispatchState(storage, otherClaim, "refused", { locks }), true);
+  assert.equal(await updateDispatchState(storage, otherClaim, "unknown", { locks }), false);
+  assert.equal(await updateDispatchState(storage, otherClaim, "dispatched", { locks }), false);
+  assert.equal(readDispatch(storage, otherClaim.key)?.state, "refused");
 });
 
 test("this tab's own in-flight request is tracked, and it is not a claim", async () => {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { containsForbiddenKey, SAFE_STATE_IDLE_MS, safeStateFresh } from "./safeState.ts";
-import { claimDispatch, dispatchStoreReadable, readDispatch, dispatchKey, buildAttempt, readAttempt, saveAttempt, readDraft, saveDraft, type DispatchLockManager } from "./approvalAttempt.ts";
+import { claimDispatch, dispatchStoreReadable, readDispatch, dispatchKey, buildAttempt, readSelection, saveSelection, readDraft, saveDraft, type DispatchLockManager } from "./approvalAttempt.ts";
 
 test("nothing that looks like a credential is ever persisted", () => {
   assert.equal(containsForbiddenKey({ workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: "note" }), false);
@@ -37,29 +37,20 @@ test("a stale step selection or draft is not restored, and a fresh one is", () =
     };
   })();
   const now = 1_800_000_000_000;
-  const record = {
-    stepId: "step-1",
-    documentId: "doc-1",
-    workflowId: "wf-1",
-    stepNumber: 1,
-    totalAmount: 100,
-    currency: "USD",
-  };
-  const attempt = buildAttempt({ workspaceId: "ws-1", userId: "user-1", record, action: "approved", comment: "" });
-  saveAttempt(storage, attempt, { now });
+  saveSelection(storage, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1" }, { now });
   saveDraft(storage, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: "note" }, { now });
 
-  assert.ok(readAttempt(storage, "ws-1", "user-1", { now: now + 1000 }));
+  assert.deepEqual(readSelection(storage, "ws-1", "user-1", { now: now + 1000 }), { workspaceId: "ws-1", userId: "user-1", stepId: "step-1" });
   assert.equal(readDraft(storage, "ws-1", "user-1", "step-1", { now: now + 1000 }), "note");
 
   // Past the idle window the selection does not reopen and the note is not resumed.
   const stale = now + SAFE_STATE_IDLE_MS + 1;
-  assert.equal(readAttempt(storage, "ws-1", "user-1", { now: stale }), null);
+  assert.equal(readSelection(storage, "ws-1", "user-1", { now: stale }), null);
   assert.equal(readDraft(storage, "ws-1", "user-1", "step-1", { now: stale }), "");
 
   // Another workspace or user never reads it, at any age.
-  assert.equal(readAttempt(storage, "ws-2", "user-1", { now }), null);
-  assert.equal(readAttempt(storage, "ws-1", "user-2", { now }), null);
+  assert.equal(readSelection(storage, "ws-2", "user-1", { now }), null);
+  assert.equal(readSelection(storage, "ws-1", "user-2", { now }), null);
   assert.equal(readDraft(storage, "ws-2", "user-1", "step-1", { now }), "");
 });
 
