@@ -659,7 +659,13 @@ test("an unresolved attempt keeps its lock across a workspace switch and back", 
   await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
   await expect(page.getByText(/could not confirm the current state of this step/i)).toBeVisible();
   await expect.poll(historyReads).toBeGreaterThan(readsBefore);
-  await expect(noteField(page)).toHaveValue("Step A note.");
+  // The note belonged to an identity that is no longer the active one, so it was
+  // dropped when the other workspace's screen opened. The lock — the record that
+  // may not be forgotten — is what survives, and it is still closed.
+  await expect(noteField(page)).toHaveValue("");
+  await expect
+    .poll(async () => page.evaluate(() => sessionStorage.getItem("invoiai.approval-drafts.v1") ?? ""))
+    .not.toContain("Step A note.");
   await expect(approveButton(page)).toBeDisabled();
   await expect(rejectButton(page)).toBeDisabled();
   await expect(returnButton(page)).toBeDisabled();
