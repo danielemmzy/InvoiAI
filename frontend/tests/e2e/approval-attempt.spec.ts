@@ -118,6 +118,8 @@ interface MockOptions {
   readiness?: Record<string, unknown>;
   /** Approval record for the invoice. */
   history?: () => { status: number; body: unknown };
+  /** True when the session has expired: the queue answers 401 like the BFF does. */
+  unauthorized?: () => boolean;
   /**
    * The decision route. `abort` simulates a response that never arrives; the
    * call number is 1-based so a test can lose one answer and answer the next.
@@ -220,6 +222,11 @@ async function mockApi(page: Page, options: MockOptions = {}) {
     if (p.endsWith("/approvals/readiness")) return send(options.readiness ?? readiness());
     if (p.endsWith("/approvals/overdue")) return send([]);
     if (p.endsWith("/approvals") && route.request().method() === "GET") {
+      if (options.unauthorized?.()) {
+        // A real expiry clears the BFF session cookie with the 401.
+        await page.context().clearCookies();
+        return send({ detail: "Session expired" }, 401);
+      }
       return send(options.queue ? options.queue() : [stepRow()]);
     }
     if (/\/approvals\/document\/[^/]+\/history$/.test(p)) {
@@ -354,6 +361,76 @@ test("setup → exact draft → MFA refusal → same draft → explicit decision
 
   await expect.poll(() => decisions.length).toBe(2);
   expect(decisions[1].body).toMatchObject({ decision: "approved" });
+});
+
+test("a note does not survive sign-out, even when the same user signs back in and arrives from another route", async ({ page }) => {
+  const decisions = countDecisions(page);
+  await signIn(page);
+  await mockApi(page);
+
+  // The BFF owns the session cookie: its logout response is what ends the
+  // session, so the local mock ends it too (a real server clears the cookie).
+  await page.route("**/api/bff/auth/logout", async (route) => {
+    await page.context().clearCookies();
+    await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  const note = "Hold until the supplier resends a corrected invoice.";
+  await noteField(page).fill(note);
+  await expect(noteField(page)).toHaveValue(note);
+
+  // The real sign-out control in the shell, not a synthetic storage reset.
+  await page.getByRole("button", { name: /My account/ }).click();
+  await page.getByRole("menuitem", { name: /Sign out/ }).click();
+  await expect(page).toHaveURL(/\/login/);
+
+  // The tab's note is gone from raw storage the moment the session ends.
+  const afterSignOut = await page.evaluate(() => sessionStorage.getItem("invoiai.approval-drafts.v1") ?? "");
+  expect(afterSignOut).not.toContain("corrected invoice");
+
+  // The same user signs back in: same identity, a fresh session cookie, and the
+  // same workspace. Another decision route is opened first so the note is not
+  // merely hidden by the approvals board's own mount.
+  await page.context().addCookies([
+    { name: "invoiai_bff_session", value: "local-only", url: "http://127.0.0.1:3100" },
+  ]);
+  await page.goto(`/dashboard/document/${DOC_ID}/ap-processing`);
+  const card = page.locator('[data-approval-bound="true"]').first();
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card.locator("textarea").first()).toHaveValue("");
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(noteField(page)).toHaveValue("");
+  const raw = await page.evaluate(() => sessionStorage.getItem("invoiai.approval-drafts.v1") ?? "");
+  expect(raw).not.toContain("corrected invoice");
+  // Nothing was despatched by any of this.
+  expect(decisions.length).toBe(0);
+});
+
+test("a 401 session expiry scrubs the tab's note and remembers where the operator was", async ({ page }) => {
+  const decisions = countDecisions(page);
+  await signIn(page);
+  let expired = false;
+  await mockApi(page, { unauthorized: () => expired });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  const note = "Hold for the corrected invoice.";
+  await noteField(page).fill(note);
+  await expect(noteField(page)).toHaveValue(note);
+
+  // The session expires while the note is on screen: the next read answers 401.
+  expired = true;
+  await page.reload();
+  await expect(page).toHaveURL(/\/login\?reason=session-expired/);
+
+  // The note is scrubbed from the tab's raw storage...
+  const after = await page.evaluate(() => sessionStorage.getItem("invoiai.approval-drafts.v1") ?? "");
+  expect(after).not.toContain("corrected invoice");
+  // ...and the same-tab return path is kept for the next sign-in.
+  const returnTo = await page.evaluate(() => sessionStorage.getItem("invoiai:return-after-login"));
+  expect(returnTo ?? "").toContain("/dashboard/approvals?approvalStep=");
+  expect(decisions.length).toBe(0);
 });
 
 test("a requested step that has left the queue is reported, never swapped for another invoice", async ({ page }) => {

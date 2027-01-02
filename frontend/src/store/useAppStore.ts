@@ -15,7 +15,7 @@ import { persist } from "zustand/middleware";
 import { User } from "@/types";
 import type { WorkspaceSummary } from "@/types/workspace";
 import { advanceSessionEpoch } from "@/lib/request-context";
-import { clearDraftsForUser } from "@/lib/approvalAttempt";
+import { approvalStorage, draftStorage, scrubSensitiveStateOnSignOut } from "@/lib/approvalAttempt";
 
 interface AppState {
   user: User | null;
@@ -45,7 +45,7 @@ interface AppState {
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       user: null,
       isAuthenticated: false,
       sidebarOpen: true,
@@ -82,17 +82,21 @@ export const useAppStore = create<AppState>()(
 
       logout: () => {
         if (typeof window !== "undefined") {
-          // A draft note belongs to the user who typed it: signing out drops it.
-          // An unresolved decision record is kept — it is the record of a write
-          // that may already have happened, and it must stay locked until the
-          // approval record is read back.
-          const { activeWorkspace, user } = get();
-          if (activeWorkspace?.id && user?.user_id) {
-            try {
-              clearDraftsForUser(window.localStorage, activeWorkspace.id, user.user_id);
-            } catch {
-              /* a blocked storage keeps its own copy; nothing here is a credential */
-            }
+          // A draft note belongs to the session that typed it: signing out drops
+          // every note in this tab (in session storage, where this build keeps
+          // it) plus the blob an older build left in local storage, so the same
+          // person signing back in cannot restore a note written before the
+          // sign-out. An unresolved decision record is kept — it is the record
+          // of a write that may already have happened, and it must stay locked
+          // until the approval record is read back. The same-tab MFA return path
+          // is a separate key and is preserved.
+          try {
+            scrubSensitiveStateOnSignOut({
+              local: approvalStorage(),
+              session: draftStorage(),
+            });
+          } catch {
+            /* a blocked storage keeps its own copy; nothing here is a credential */
           }
           advanceSessionEpoch(localStorage);
           localStorage.removeItem("invoiai-store");

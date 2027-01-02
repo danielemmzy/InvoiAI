@@ -4,7 +4,7 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 import { MFA_RETURN_KEY, mfaRedirectFor, mfaReturnTarget } from "@/lib/mfa-redirect";
-import { awaitPendingDecisionWrites } from "@/lib/approvalAttempt";
+import { awaitPendingDecisionWrites, scrubSensitiveStateOnSignOut } from "@/lib/approvalAttempt";
 import {
   advanceSessionEpoch,
   isRequestContextCurrent,
@@ -334,6 +334,16 @@ export function clearAuthStorage(): void {
   }
 
   removeLegacyBrowserTokens();
+
+  // The session this tab belonged to has ended (401 / session expiry), so the
+  // notes typed in it go with it, and the legacy local-storage blob is scrubbed
+  // too. The opaque unresolved locks keep their own key and stay locked; the
+  // return path this same tab may still need is a separate key.
+  try {
+    scrubSensitiveStateOnSignOut();
+  } catch {
+    /* a blocked storage keeps its own copy; nothing here is a credential */
+  }
 
   advanceSessionEpoch(localStorage);
 

@@ -14,9 +14,12 @@ import {
   isDispatchInFlight,
   markDispatchInFlight,
   newAttemptId,
+  purgeDraftStorage,
   purgeInactiveSelections,
   purgeInactiveSensitiveData,
   purgeLegacyDraftStorage,
+  scrubSensitiveStateOnSignOut,
+  sweepSensitiveState,
   purgeStaleDrafts,
   readDispatch,
   readDraft,
@@ -1032,6 +1035,80 @@ test("inactive identities and expired records are purged, and the opaque locks s
   assert.equal(session.getItem("invoiai.approval-drafts.v1")?.includes("my note"), false);
   // The lock is still there after every purge: it expires on the record's answer.
   assert.equal(readDispatch(local, key)?.state, "dispatched");
+});
+
+test("sign-out drops every note in the tab, and keeps the lock and the MFA return", async () => {
+  const local = enumerableStorage();
+  const session = enumerableStorage();
+  const note = "Missing PO number — return to the supplier";
+
+  saveDraft(session, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: note });
+  // The same-tab return paths a valid MFA step-up and a re-login still need.
+  session.setItem("invoiai:mfa-return-to", "/dashboard/approvals?approvalStep=step-1");
+  session.setItem("invoiai:return-after-login", "/dashboard/approvals?approvalStep=step-1");
+  // A blob the previous build left in local storage, and an unresolved lock.
+  local.setItem(
+    "invoiai.approval-drafts.v1",
+    JSON.stringify({ "ws-1/user-1/step-1": { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: note, updatedAt: "2026-12-31T09:00:00.000Z" } }),
+  );
+  const attempt = bound();
+  const key = dispatchKey(attempt);
+  assert.equal((await claimDispatch(local, attempt, { locks: serialLocks(), nonce: "tab-1", now: "2026-12-31T09:30:00.000Z" })).ok, true);
+
+  scrubSensitiveStateOnSignOut({ local, session });
+
+  // The note is gone from raw storage, not merely unreadable through the reader.
+  assert.equal(session.getItem("invoiai.approval-drafts.v1"), null);
+  assert.equal((session.getItem("invoiai.approval-drafts.v1") ?? "").includes(note), false);
+  assert.equal(local.getItem("invoiai.approval-drafts.v1"), null);
+  // The same-tab return paths are other keys and are preserved.
+  assert.equal(session.getItem("invoiai:mfa-return-to"), "/dashboard/approvals?approvalStep=step-1");
+  assert.equal(session.getItem("invoiai:return-after-login"), "/dashboard/approvals?approvalStep=step-1");
+  // The opaque unresolved lock is untouched: only its record settles it.
+  assert.equal(readDispatch(local, key)?.state, "dispatched");
+  assert.equal(readDispatch(local, key)?.attemptId, attempt.attemptId);
+});
+
+test("the same user signing back in cannot restore a note typed before the sign-out", () => {
+  const local = enumerableStorage();
+  const session = enumerableStorage();
+  const note = "Wrong supplier — hold until corrected";
+  saveDraft(session, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: note });
+
+  scrubSensitiveStateOnSignOut({ local, session });
+
+  // Same identity, same step, after the session ended: nothing comes back...
+  assert.equal(readDraft(session, "ws-1", "user-1", "step-1"), "");
+  assert.equal(readDraft(session, "ws-1", "user-1", "step-1", { now: Date.parse("2026-12-31T09:05:00.000Z"), maxAgeMs: 30 * 60 * 1000 }), "");
+  // ...and the app-level sweep on another route finds nothing to restore either.
+  sweepSensitiveState({ workspaceId: "ws-1", userId: "user-1", now: Date.parse("2026-12-31T09:05:00.000Z"), maxAgeMs: 30 * 60 * 1000, local, session });
+  assert.equal((session.getItem("invoiai.approval-drafts.v1") ?? "").includes(note), false);
+  assert.equal(readDraft(session, "ws-1", "user-1", "step-1"), "");
+});
+
+test("the app-level sweep keeps a fresh note for a valid same-session MFA return and clears notes without an identity", () => {
+  const local = enumerableStorage();
+  const session = enumerableStorage();
+  const now = Date.parse("2026-12-31T10:00:00.000Z");
+  const idle = 30 * 60 * 1000;
+  saveDraft(session, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: "my fresh note" }, { now });
+  session.setItem("invoiai:mfa-return-to", "/dashboard/document/syn-doc-7301/ap-processing");
+
+  // Visible again inside the idle window: the note and the return path stay.
+  sweepSensitiveState({ workspaceId: "ws-1", userId: "user-1", now: now + 1000, maxAgeMs: idle, local, session });
+  assert.equal(readDraft(session, "ws-1", "user-1", "step-1", { now: now + 1000, maxAgeMs: idle }), "my fresh note");
+  assert.equal(session.getItem("invoiai:mfa-return-to"), "/dashboard/document/syn-doc-7301/ap-processing");
+
+  // Hidden past the idle window: the note is gone, the return path is not a note.
+  sweepSensitiveState({ workspaceId: "ws-1", userId: "user-1", now: now + idle + 1, maxAgeMs: idle, local, session });
+  assert.equal((session.getItem("invoiai.approval-drafts.v1") ?? "").includes("my fresh note"), false);
+  assert.equal(session.getItem("invoiai:mfa-return-to"), "/dashboard/document/syn-doc-7301/ap-processing");
+
+  // No active identity at all (signed out / session expired): every note goes.
+  saveDraft(session, { workspaceId: "ws-1", userId: "user-1", stepId: "step-1", text: "leftover note" }, { now });
+  sweepSensitiveState({ workspaceId: null, userId: null, now, maxAgeMs: idle, local, session });
+  assert.equal(purgeDraftStorage(session), true);
+  assert.equal((session.getItem("invoiai.approval-drafts.v1") ?? "").includes("leftover note"), false);
 });
 
 test("the record version carries every displayed decision-relevant field", () => {

@@ -1399,6 +1399,43 @@ export function purgeLegacyDraftStorage(local: AttemptStorage | null): boolean {
 }
 
 /**
+ * Delete every note in this tab. Used when the session the notes belong to ends
+ * — sign-out and an expired/401 session — where keeping the active identity's
+ * fresh note would mean the same person signing back in finds a note typed
+ * before the sign-out.
+ *
+ * Only the note blob is removed. The opaque unresolved locks live under their
+ * own key and are never touched, and the same-tab return paths
+ * (`invoiai:mfa-return-to`, `invoiai:return-after-login`) are separate keys, so
+ * a valid same-session MFA return still lands on the screen that was refused.
+ */
+export function purgeDraftStorage(session: RecordStorage | null): boolean {
+  if (!session) return true;
+  try {
+    session.removeItem(DRAFT_KEY);
+    return session.getItem(DRAFT_KEY) === null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Everything a note may not outlive: the per-tab draft blob, and the blob an
+ * older build left in local storage. Called on sign-out and on session expiry
+ * (the API client's 401 path), not only when a decision screen happens to
+ * mount.
+ */
+export function scrubSensitiveStateOnSignOut(options: {
+  local?: AttemptStorage | null;
+  session?: RecordStorage | null;
+} = {}): void {
+  const local = options.local === undefined ? approvalStorage() : options.local;
+  const session = options.session === undefined ? draftStorage() : options.session;
+  purgeLegacyDraftStorage(local);
+  purgeDraftStorage(session);
+}
+
+/**
  * Drop notes written for an identity that is no longer the active one, and any
  * note past the idle window. Bound to the tenant and the caller, like the read.
  */
@@ -1489,9 +1526,38 @@ export function purgeInactiveSensitiveData(context: {
   local?: AttemptStorage | null;
   session?: RecordStorage | null;
 }): void {
+  sweepSensitiveState(context);
+}
+
+/**
+ * The one sweep every lifecycle runs: a decision screen opening, the app
+ * becoming visible again, the idle window closing while the tab is open, and
+ * the app with no active identity (signed out or session expired).
+ *
+ * With an active identity it drops the legacy local-storage blob, the notes and
+ * selections bound to another identity or past the idle window, and keeps this
+ * identity's fresh note — which is what the same-tab MFA return needs. With no
+ * active identity there is a session's worth of notes to drop plainly. The
+ * opaque unresolved locks keep their own key either way.
+ */
+export function sweepSensitiveState(context: {
+  workspaceId?: string | null;
+  userId?: string | null;
+  now?: number;
+  maxAgeMs?: number;
+  local?: AttemptStorage | null;
+  session?: RecordStorage | null;
+}): void {
   const local = context.local === undefined ? approvalStorage() : context.local;
   const session = context.session === undefined ? draftStorage() : context.session;
   purgeLegacyDraftStorage(local);
-  purgeStaleDrafts(session, context);
-  purgeInactiveSelections(local, context);
+  if (context.workspaceId && context.userId) {
+    const identity = { workspaceId: context.workspaceId, userId: context.userId, now: context.now, maxAgeMs: context.maxAgeMs };
+    purgeStaleDrafts(session, identity);
+    purgeInactiveSelections(local, identity);
+    return;
+  }
+  // No active identity: the session is over, so no note in this tab survives it.
+  purgeDraftStorage(session);
+  purgeInactiveSelections(local, { workspaceId: "", userId: "", now: context.now, maxAgeMs: context.maxAgeMs });
 }
