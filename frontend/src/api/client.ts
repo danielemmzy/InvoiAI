@@ -4,6 +4,7 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 import { mfaRedirectFor } from "@/lib/mfa-redirect";
+import { awaitPendingDecisionWrites } from "@/lib/approvalAttempt";
 import {
   advanceSessionEpoch,
   isRequestContextCurrent,
@@ -257,7 +258,16 @@ client.interceptors.response.use(
             `${window.location.pathname}${window.location.search}${window.location.hash}`,
           );
         } catch { /* session storage may be unavailable */ }
-        window.location.replace(redirect);
+        // Leave only after the decision request this refusal just settled has
+        // recorded its outcome locally: navigating during that write aborts it
+        // and brings the operator back to a step that looks unresolved, for a
+        // request the server refused. The rejection still reaches the caller
+        // immediately; only the navigation waits.
+        void awaitPendingDecisionWrites().then(() => {
+          if (window.location.pathname !== "/mfa") {
+            window.location.replace(redirect);
+          }
+        });
       }
       return Promise.reject(error);
     }

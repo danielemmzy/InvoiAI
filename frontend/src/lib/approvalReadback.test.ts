@@ -73,7 +73,7 @@ test("a decided history event settles the step even when the row was not refresh
         step_id: "step-1",
         org_id: "ws-1",
         actor_id: "user-2",
-        action: "decision",
+        action: "document.approved",
         old_status: "pending",
         new_status: "approved",
         metadata: {},
@@ -164,7 +164,7 @@ test("an incomplete or contradictory record stays locked", () => {
     step_id: "step-1",
     org_id: "ws-1",
     actor_id: "user-2",
-    action: "decision",
+    action: "document.approved",
     old_status: "pending",
     new_status: "approved",
     metadata: {},
@@ -186,7 +186,7 @@ test("the committed history metadata names the exact attempt that was recorded",
     step_id: "step-1",
     org_id: "ws-1",
     actor_id: "user-1",
-    action: "decision",
+    action: "document.approved",
     old_status: "pending",
     new_status: "approved",
     // Written by the decision RPC in the same transaction as the decision.
@@ -212,4 +212,82 @@ test("the committed history metadata names the exact attempt that was recorded",
 
   // A step that is still pending proves no attempt either.
   assert.equal(readbackProvesAttempt(classifyStepReadback(timeline([step()]), context), attemptId), false);
+});
+
+test("the backend's pending serialization is pending, not a decision", () => {
+  // `ApprovalStepResponse.decision` is the enum, so an undecided step comes
+  // back as the string "pending" — never mistaken for a recorded decision.
+  const readback = classifyStepReadback(
+    timeline([step({ decision: "pending" })]),
+    context,
+  );
+  assert.equal(readback.state, "pending");
+  assert.equal(readbackUnlocks(readback), true);
+  // A terminal decision the readback cannot settle from stays unavailable.
+  assert.equal(
+    classifyStepReadback(timeline([step({ decision: "escalated" })]), context).state,
+    "unavailable",
+  );
+});
+
+test("only the backend's own decision actions attribute a decision, to the exact attempt, actor and step", () => {
+  const attemptId = "8f9d0c62-5b1a-4f3a-9a1c-0e6c8a4b2d11";
+  const event = (over: Record<string, unknown> = {}) => ({
+    id: "ev-1",
+    workflow_id: "wf-1",
+    step_id: "step-1",
+    org_id: "ws-1",
+    actor_id: "user-1",
+    action: "document.rejected",
+    old_status: "pending",
+    new_status: "rejected",
+    metadata: { decision: "rejected", comment: "Returned for correction: no PO", attempt_id: attemptId },
+    created_at: "2026-12-02T10:00:00Z",
+    ...over,
+  });
+
+  // Return for correction is recorded as document.rejected, a terminal rejection.
+  const rejected = classifyStepReadback(timeline([step()], [event()]), context);
+  assert.equal(rejected.state, "decided");
+  assert.equal(rejected.decision, "rejected");
+  assert.equal(rejected.actionDecision, "rejected");
+  assert.equal(rejected.actorId, "user-1");
+  assert.match(rejected.detail, /already rejected/i);
+  assert.doesNotMatch(rejected.detail, /resubmit|submit again/i);
+  assert.equal(readbackProvesAttempt(rejected, attemptId, "user-1"), true);
+  // The same attempt id under another actor does not attribute the decision.
+  assert.equal(readbackProvesAttempt(rejected, attemptId, "user-2"), false);
+  assert.equal(readbackProvesAttempt(rejected, attemptId), true);
+
+  // The step row and its committed history must agree; a step row that says
+  // approved while history says rejected is contradictory and stays locked.
+  assert.equal(
+    classifyStepReadback(
+      timeline([step({ decision: "approved" })], [event()]),
+      context,
+    ).state,
+    "unavailable",
+  );
+
+  // A decision recorded by another step's event never settles this step, and a
+  // legacy/unknown action is not a published decision action.
+  const otherStep = classifyStepReadback(timeline([step()], [event({ step_id: "step-2" })]), context);
+  assert.equal(otherStep.state, "pending");
+  assert.equal(readbackProvesAttempt(otherStep, attemptId), false);
+  const legacy = classifyStepReadback(timeline([step()], [event({ action: "decision" })]), context);
+  assert.equal(legacy.state, "pending");
+  assert.equal(legacy.attemptId, null);
+
+  // A decided step row (approved) also picks up the exact attempt from its
+  // history row, so a step already updated still attributes the attempt.
+  const rowAndHistory = classifyStepReadback(
+    timeline([step({ decision: "approved", decided_at: "2026-12-02T10:00:00Z" })], [
+      event({ action: "document.approved", new_status: "approved", metadata: { attempt_id: attemptId } }),
+    ]),
+    context,
+  );
+  assert.equal(rowAndHistory.state, "decided");
+  assert.equal(rowAndHistory.attemptId, attemptId);
+  assert.equal(rowAndHistory.actorId, "user-1");
+  assert.equal(readbackProvesAttempt(rowAndHistory, attemptId, "user-1"), true);
 });

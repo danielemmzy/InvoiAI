@@ -21,23 +21,32 @@
  */
 
 import {
+  attemptFromDispatch,
   claimOf,
   claimStillHeld,
   claimDispatch,
   clearDispatch,
   decisionPayload,
+  dispatchPayloadExpired,
+  expireDispatchPayload,
   markDispatchInFlight,
+  markRetryInFlight,
+  readDispatch,
   readStepDispatchEntries,
   releaseDispatch,
   retryPayloadOf,
   retryableDispatch,
   revalidateAfterClaim,
+  sameDispatch,
   settleDispatch,
+  trackDecisionWrite,
   updateDispatchState,
+  withRetryLock,
   type ApprovalAttempt,
   type AttemptProblem,
   type DecisionPayload,
   type DispatchClaim,
+  type DispatchLockManager,
   type DispatchScope,
   type DispatchSettlement,
   type DispatchState,
@@ -73,29 +82,43 @@ export async function sendClaimed(input: {
   claim: DispatchClaim;
   payload: DecisionPayload;
   send: DispatchSend;
-}): Promise<
-  | { state: "confirmed"; outcome: AttemptOutcome | null }
-  | { state: "refused" | "unknown"; error: unknown }
-> {
-  markDispatchInFlight(input.claim.key);
-  try {
-    const outcome = await input.send(input.payload);
-    // The route answered this exact attempt: it is recorded. The record's own
-    // readback is still what the screen waits for before it unlocks.
-    await updateDispatchState(input.storage, input.claim, "confirmed");
-    return { state: "confirmed", outcome };
-  } catch (error) {
-    // Only a contract-proven refusal ends the attempt. A timeout, a lost
-    // response, an abort, a 5xx, a 408, a 429 and any 4xx that is not a
-    // published no-effect pair all leave the outcome unknown, and the lock with
-    // it until the record itself answers.
-    const state: DispatchState = decisionRefusalIsDefinitive(error) ? "refused" : "unknown";
-    await updateDispatchState(input.storage, input.claim, state);
-    return { state, error };
-  } finally {
-    // The request has settled: it can no longer land behind our back.
-    releaseDispatch(input.claim.key);
-  }
+}): Promise<{
+  state: "confirmed" | "refused" | "unknown";
+  outcome: AttemptOutcome | null;
+  error: unknown;
+}> {
+  const run = (async () => {
+    markDispatchInFlight(input.claim.key);
+    try {
+      const outcome = await input.send(input.payload);
+      if (outcome === "committed" || outcome === "replayed") {
+        // The route's own outcome header named this exact attempt: it is
+        // recorded. The record's own readback is still what the screen waits
+        // for before it unlocks.
+        await updateDispatchState(input.storage, input.claim, "confirmed");
+        return { state: "confirmed" as const, outcome, error: null };
+      }
+      // A 2xx whose outcome header did not arrive proves nothing about which
+      // attempt landed: it is not a confirmation, so the lock stays and the
+      // record's readback (matched by attempt id, actor and step) is the only
+      // thing that may confirm it.
+      await updateDispatchState(input.storage, input.claim, "unknown");
+      return { state: "unknown" as const, outcome: null, error: null };
+    } catch (error) {
+      // Only a contract-proven refusal ends the attempt. A timeout, a lost
+      // response, an abort, a 5xx, a 408, a 429 and any 4xx that is not a
+      // published no-effect pair all leave the outcome unknown, and the lock
+      // with it until the record itself answers.
+      const state: DispatchState = decisionRefusalIsDefinitive(error) ? "refused" : "unknown";
+      await updateDispatchState(input.storage, input.claim, state);
+      return { state, outcome: null, error };
+    } finally {
+      // The request has settled: it can no longer land behind our back.
+      releaseDispatch(input.claim.key);
+    }
+  })();
+  // The settlement write is what an MFA redirect has to wait for.
+  return trackDecisionWrite(run);
 }
 
 /**
@@ -159,7 +182,11 @@ export async function runDispatch(input: {
 }
 
 export type DispatchRetryResult =
-  | { kind: "no-retry"; reason: "missing" | "replaced" | "settled" | "unrecoverable" }
+  | {
+      kind: "no-retry";
+      reason: "missing" | "replaced" | "settled" | "unrecoverable" | "no-coordination" | "binding";
+      problem?: AttemptProblem;
+    }
   | { kind: "answered"; claim: DispatchClaim; state: DispatchState; outcome: AttemptOutcome | null }
   | { kind: "unanswered"; claim: DispatchClaim; state: DispatchState; error: unknown };
 
@@ -167,35 +194,98 @@ export type DispatchRetryResult =
  * Repeat one unresolved attempt — the same step, decision, note and
  * exact-attempt id, so the route answers a replay instead of deciding twice.
  *
- * The lock is kept, and nothing is sent, when the exact payload cannot be
- * recovered or when the record is no longer the one this screen was holding:
- * an inexact retry is a second decision attempt, which is exactly what this is
- * here to prevent.
+ * The retry takes its own cross-tab lock and re-reads the record inside it: a
+ * second tab clicking retry at the same moment waits, sees that the attempt
+ * has already moved, and sends nothing. It also revalidates the original bound
+ * financial version and payload against the live screen — through `live`, the
+ * same check the first dispatch uses — and refuses to send an inexact attempt:
+ * an inexact retry is a second decision attempt. The lock is kept on every
+ * refusal.
  */
 export async function retryDispatch(input: {
   storage: RecordStorage;
   key: string;
   record: ApprovalDispatch;
   send: DispatchSend;
+  /** Re-checks the original bound version/action against the live screen. */
+  live?: () => { attempt: ApprovalAttempt | null; allowed: boolean };
+  now?: string;
+  locks?: DispatchLockManager | null;
 }): Promise<DispatchRetryResult> {
-  const claim = claimOf(input.key, input.record);
-  const live = readStepDispatchEntries(input.storage, {
-    workspaceId: input.record.workspaceId,
-    userId: input.record.userId,
-    documentId: input.record.documentId,
-    workflowId: input.record.workflowId,
-    stepId: input.record.stepId,
-  }).find((entry) => entry.key === input.key)?.record ?? null;
-  if (!live) return { kind: "no-retry", reason: "missing" };
-  if (!claimStillHeld(input.storage, claim)) return { kind: "no-retry", reason: "replaced" };
-  if (!retryableDispatch(live)) return { kind: "no-retry", reason: "settled" };
-  const payload = retryPayloadOf(live);
-  if (!payload) return { kind: "no-retry", reason: "unrecoverable" };
-  const sent = await sendClaimed({ storage: input.storage, claim, payload, send: input.send });
-  if (sent.state === "confirmed") {
-    return { kind: "answered", claim, state: sent.state, outcome: sent.outcome };
-  }
-  return { kind: "unanswered", claim, state: sent.state, error: sent.error };
+  let result: DispatchRetryResult = { kind: "no-retry", reason: "missing" };
+  const coordinated = await withRetryLock(
+    input.key,
+    async () => {
+      const live = readDispatch(input.storage, input.key);
+      if (!live) {
+        result = { kind: "no-retry", reason: "missing" };
+        return;
+      }
+      const claim = claimOf(input.key, input.record);
+      // Another tab claimed, changed or settled the record while this retry was
+      // queued: the snapshot on screen no longer describes what is stored.
+      if (!claimStillHeld(input.storage, claim)) {
+        result = { kind: "no-retry", reason: "replaced" };
+        return;
+      }
+      if (
+        !sameDispatch(live, input.record) ||
+        live.state !== input.record.state ||
+        (live.retryTick ?? 0) !== (input.record.retryTick ?? 0)
+      ) {
+        result = { kind: "no-retry", reason: "replaced" };
+        return;
+      }
+      if (!retryableDispatch(live)) {
+        result = { kind: "no-retry", reason: "settled" };
+        return;
+      }
+      // The exact payload must be recoverable (attempt id, note inside its
+      // retention window) before anything may leave the browser.
+      const payload = retryPayloadOf(live);
+      const bound = attemptFromDispatch(live);
+      if (!payload || !bound) {
+        result = { kind: "no-retry", reason: "unrecoverable" };
+        return;
+      }
+      if (input.live) {
+        const liveCheck = input.live();
+        const recheck = revalidateAfterClaim({
+          bound,
+          live: liveCheck.attempt,
+          boundEpoch: 0,
+          liveEpoch: 0,
+          allowed: liveCheck.allowed,
+        });
+        if (!recheck.ok) {
+          result = { kind: "no-retry", reason: "binding", problem: recheck.problem };
+          return;
+        }
+      }
+      // Mark this exact attempt as on the wire again before it is sent: any
+      // other tab that was waiting on the retry lock reads a changed record and
+      // sends nothing.
+      const marked = await markRetryInFlight(input.storage, claim, { at: input.now, locks: input.locks });
+      if (!marked) {
+        result = { kind: "no-retry", reason: "replaced" };
+        return;
+      }
+      const sent = await sendClaimed({
+        storage: input.storage,
+        claim,
+        payload,
+        send: input.send,
+      });
+      if (sent.state === "confirmed") {
+        result = { kind: "answered", claim, state: sent.state, outcome: sent.outcome };
+      } else {
+        result = { kind: "unanswered", claim, state: sent.state, error: sent.error };
+      }
+    },
+    input.locks,
+  );
+  if (coordinated === null) return { kind: "no-retry", reason: "no-coordination" };
+  return result;
 }
 
 /**
@@ -215,8 +305,17 @@ export async function settleStepRecords(input: {
   readback: StepReadbackState;
   /** Whether this tab had a request on the wire for a record *before* the read began. */
   inFlight: (key: string) => boolean;
+  now?: number;
 }): Promise<{ verdict: DispatchSettlement; cleared: string[]; kept: string[] }> {
   const entries = readStepDispatchEntries(input.storage, input.scope);
+  // An expired note is removed from the stored record while its identity and
+  // lock stay: the attempt outlives its sensitive payload. Best effort — a
+  // scrub that cannot be coordinated leaves the record (and its lock) as is.
+  for (const entry of entries) {
+    if (entry.record.payloadExpiresAt && dispatchPayloadExpired(entry.record, input.now)) {
+      await expireDispatchPayload(input.storage, claimOf(entry.key, entry.record), { now: input.now });
+    }
+  }
   const decided = entries.map((entry) => ({
     key: entry.key,
     record: entry.record,

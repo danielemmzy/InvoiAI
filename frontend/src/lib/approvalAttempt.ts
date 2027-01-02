@@ -466,6 +466,15 @@ export function decisionPayload(attempt: ApprovalAttempt): DecisionPayload {
                   refusal, so it is over. Only the server can say this.
    ────────────────────────────────────────────────────────────────────────── */
 
+/**
+ * How long the exact payload of an unresolved attempt may be kept so it can be
+ * repeated verbatim. The attempt's identity is kept indefinitely — it is the
+ * lock — but its sensitive content (the operator's note) is not: past this
+ * window the comment is dropped and the attempt is no longer retryable, while
+ * the record keeps locking the step until the record itself answers.
+ */
+export const DISPATCH_PAYLOAD_RETENTION_MS = 30 * 60 * 1000;
+
 export type DispatchState = "dispatched" | "unknown" | "confirmed" | "refused";
 
 export interface ApprovalDispatch {
@@ -489,11 +498,23 @@ export interface ApprovalDispatch {
    * restores; this copy belongs to the unresolved attempt and goes with it.
    */
   payloadComment: string;
+  /**
+   * ISO time the kept payload stops being usable. Past it the note is dropped
+   * on read and the attempt cannot be retried as an exact attempt any more.
+   * A record written by an older build has none, so it is already expired.
+   */
+  payloadExpiresAt?: string;
   state: DispatchState;
   /** ISO time the attempt was first recorded. Never rewritten. */
   dispatchedAt: string;
   /** ISO time the state last changed. */
   updatedAt: string;
+  /**
+   * How many explicit retries of this record have begun. It moves before each
+   * retry leaves the browser, so a second tab waiting on the retry lock can
+   * prove that another tab already acted on the snapshot it was holding.
+   */
+  retryTick?: number;
   /**
    * The value the tab that won the claim wrote into this record. A claim is only
    * owned when the value read back is the value written, so a tab that lost the
@@ -563,9 +584,14 @@ function validDispatch(value: unknown): ApprovalDispatch | null {
   }
   if (typeof record.dispatchedAt !== "string" || typeof record.updatedAt !== "string") return null;
   if (record.claim !== undefined && typeof record.claim !== "string") return null;
+  if (record.payloadExpiresAt !== undefined && typeof record.payloadExpiresAt !== "string") return null;
+  if (record.retryTick !== undefined && (typeof record.retryTick !== "number" || !Number.isInteger(record.retryTick) || record.retryTick < 0)) {
+    return null;
+  }
+  const expiresAt = typeof record.payloadExpiresAt === "string" ? record.payloadExpiresAt : "";
   // Only the published fields are kept: a record written by an older build
-  // carried the operator's note, and it is dropped on the way in rather than
-  // carried forward.
+  // carried the operator's note and no retention stamp, and it is dropped on
+  // the way in rather than carried forward.
   return {
     workspaceId: record.workspaceId,
     userId: record.userId,
@@ -575,12 +601,41 @@ function validDispatch(value: unknown): ApprovalDispatch | null {
     version: record.version,
     action: record.action,
     attemptId: typeof record.attemptId === "string" ? record.attemptId : "",
-    payloadComment: typeof record.payloadComment === "string" ? record.payloadComment : "",
+    payloadComment: expiresAt && typeof record.payloadComment === "string" ? record.payloadComment : "",
+    ...(expiresAt ? { payloadExpiresAt: expiresAt } : {}),
     state: record.state,
     dispatchedAt: record.dispatchedAt,
     updatedAt: record.updatedAt,
     ...(typeof record.claim === "string" ? { claim: record.claim } : {}),
+    ...(typeof record.retryTick === "number" ? { retryTick: record.retryTick } : {}),
   };
+}
+
+/** Whether a payload retention stamp is already past (or unusable). */
+function payloadExpiredAt(expiresAt: string, now = Date.now()): boolean {
+  if (!expiresAt) return true;
+  const at = Date.parse(expiresAt);
+  if (!Number.isFinite(at)) return true;
+  return now >= at;
+}
+
+/**
+ * Whether the kept payload of this record has expired. A record without a
+ * readable retention stamp is expired: it cannot prove the note is still
+ * inside its window.
+ */
+export function dispatchPayloadExpired(
+  record: ApprovalDispatch | null | undefined,
+  now = Date.now(),
+): boolean {
+  if (!record) return true;
+  return payloadExpiredAt(record.payloadExpiresAt ?? "", now);
+}
+
+/** The record with its expired payload removed, and its identity untouched. */
+function scrubbedDispatch(record: ApprovalDispatch, now = Date.now()): ApprovalDispatch {
+  if (!record.payloadComment || !dispatchPayloadExpired(record, now)) return record;
+  return { ...record, payloadComment: "" };
 }
 
 const DISPATCH_KEY = "invoiai.approval-dispatches.v1";
@@ -665,13 +720,21 @@ export async function updateDispatchState(
     const live = store.read(claim.key);
     // Only this exact attempt is moved: another tab's record is not ours.
     if (!live || !claimHeldBy(live, claim.record, claim.nonce)) return false;
-    return store.write(claim.key, { ...live, state, updatedAt: at });
+    // A state change rewrites the shared record anyway: an expired note is not
+    // carried forward into the new value.
+    const next = scrubbedDispatch(live);
+    return store.write(claim.key, { ...next, state, updatedAt: at });
   });
   return applied === true;
 }
 
-export function readDispatch(storage: RecordStorage, key: string): ApprovalDispatch | null {
-  return dispatchStore(storage).read(key);
+export function readDispatch(
+  storage: RecordStorage,
+  key: string,
+  options: { now?: number } = {},
+): ApprovalDispatch | null {
+  const record = dispatchStore(storage).read(key);
+  return record ? scrubbedDispatch(record, options.now ?? Date.now()) : null;
 }
 
 /**
@@ -713,9 +776,31 @@ export function readStepDispatchEntries(
   if (!scope.workspaceId || !scope.userId || !scope.stepId) return [];
   const prefix = dispatchStepPrefix(scope);
   const all = dispatchStore(storage).readAll();
+  const now = Date.now();
   return Object.entries(all)
     .filter(([key]) => key.startsWith(prefix))
-    .map(([key, record]) => ({ key, record }));
+    .map(([key, record]) => ({ key, record: scrubbedDispatch(record, now) }));
+}
+
+/**
+ * Remove the expired payload from the stored record, keeping the attempt's
+ * identity and its lock. Runs inside the namespace lock and only for the exact
+ * record read: an uncoordinated write is refused, so the lock stands.
+ */
+export async function expireDispatchPayload(
+  storage: RecordStorage,
+  claim: DispatchClaim,
+  options: { now?: number; locks?: DispatchLockManager | null } = {},
+): Promise<boolean> {
+  const now = options.now ?? Date.now();
+  const applied = await withDispatchLock(options.locks, () => {
+    const store = dispatchStore(storage);
+    const live = store.read(claim.key);
+    if (!live || !claimHeldBy(live, claim.record, claim.nonce)) return false;
+    if (!live.payloadComment || !dispatchPayloadExpired(live, now)) return false;
+    return store.write(claim.key, { ...live, payloadComment: "" });
+  });
+  return applied === true;
 }
 
 /**
@@ -838,8 +923,15 @@ export function settleDispatch(input: {
  * retried here at all: the lock stands and the record's own answer is what
  * settles it.
  */
-export function retryPayloadOf(record: ApprovalDispatch | null | undefined): DecisionPayload | null {
+export function retryPayloadOf(
+  record: ApprovalDispatch | null | undefined,
+  options: { now?: number } = {},
+): DecisionPayload | null {
   if (!record || !record.attemptId) return null;
+  // The note is kept only inside its retention window. Past it the attempt is
+  // no longer repeatable verbatim — and an inexact retry is a second attempt —
+  // so nothing is sent and the record's own answer settles the lock.
+  if (dispatchPayloadExpired(record, options.now ?? Date.now())) return null;
   return decisionPayload({
     workspaceId: record.workspaceId,
     userId: record.userId,
@@ -852,6 +944,29 @@ export function retryPayloadOf(record: ApprovalDispatch | null | undefined): Dec
     comment: record.payloadComment,
     attemptId: record.attemptId,
   });
+}
+
+/**
+ * The original bound attempt a record stands for, when its exact payload can
+ * still be recovered. A retry is revalidated against the live screen with this
+ * bound identity, so it never despatches a version, step or action the operator
+ * is no longer looking at.
+ */
+export function attemptFromDispatch(record: ApprovalDispatch): ApprovalAttempt | null {
+  if (!record.attemptId || dispatchPayloadExpired(record)) return null;
+  if (!record.version) return null;
+  return {
+    workspaceId: record.workspaceId,
+    userId: record.userId,
+    stepId: record.stepId,
+    documentId: record.documentId,
+    workflowId: record.workflowId,
+    stepNumber: null,
+    version: record.version,
+    action: record.action,
+    comment: record.payloadComment,
+    attemptId: record.attemptId,
+  };
 }
 
 /**
@@ -995,8 +1110,10 @@ function takeClaim(
     action: attempt.action,
     attemptId: attempt.attemptId,
     // Kept so the exact same decision and note can be repeated verbatim if the
-    // response is lost. The record is removed as soon as the attempt settles.
+    // response is lost, and only for the retention window: the record outlives
+    // the note. The record is removed as soon as the attempt settles.
     payloadComment: attempt.comment,
+    payloadExpiresAt: new Date(Date.parse(at) + DISPATCH_PAYLOAD_RETENTION_MS).toISOString(),
     state: "dispatched",
     dispatchedAt: at,
     updatedAt: at,
@@ -1053,6 +1170,85 @@ export function releaseDispatch(key: string): void {
 
 export function isDispatchInFlight(key: string): boolean {
   return inFlightKeys.has(key);
+}
+
+/* ── Settlement writes this page is still recording ───────────────────────
+   A route refusal that happens to be a MFA step-up navigates away from the
+   screen. The navigation must not race the write that records that refusal:
+   a tab that unloads mid-write leaves the attempt looking unresolved, and the
+   operator comes back to a locked screen for a request the server refused. So
+   every decision send registers its settlement here, and the MFA redirect
+   waits for those writes before it leaves the page. */
+
+const pendingDecisionWrites = new Set<Promise<unknown>>();
+
+export function trackDecisionWrite<T>(promise: Promise<T>): Promise<T> {
+  pendingDecisionWrites.add(promise);
+  const done = () => { pendingDecisionWrites.delete(promise); };
+  promise.then(done, done);
+  return promise;
+}
+
+/**
+ * Wait until every decision request this page sent has finished recording its
+ * outcome. Bounded, so a hung request can never hold the MFA challenge closed.
+ */
+export async function awaitPendingDecisionWrites(timeoutMs = 3000): Promise<void> {
+  if (pendingDecisionWrites.size === 0) return;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  try {
+    await Promise.race([
+      Promise.allSettled([...pendingDecisionWrites]),
+      new Promise<void>((resolve) => { timer = setTimeout(resolve, timeoutMs); }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * Mark one explicit retry of this exact attempt as on the wire, inside the
+ * namespace lock: state, time and retry counter move together, so any other
+ * tab holding the earlier snapshot reads a changed record and sends nothing.
+ */
+export async function markRetryInFlight(
+  storage: RecordStorage,
+  claim: DispatchClaim,
+  options: { at?: string; locks?: DispatchLockManager | null } = {},
+): Promise<boolean> {
+  const at = options.at ?? new Date().toISOString();
+  const applied = await withDispatchLock(options.locks, () => {
+    const store = dispatchStore(storage);
+    const live = store.read(claim.key);
+    if (!live || !claimHeldBy(live, claim.record, claim.nonce)) return false;
+    const next = scrubbedDispatch(live);
+    return store.write(claim.key, {
+      ...next,
+      state: "dispatched",
+      updatedAt: at,
+      retryTick: (live.retryTick ?? 0) + 1,
+    });
+  });
+  return applied === true;
+}
+
+/**
+ * Run one explicit retry of an exact attempt inside its own cross-tab lock, so
+ * two tabs clicking retry at the same moment cannot both put it on the wire.
+ * Returns `null` when this browser cannot coordinate at all.
+ */
+export async function withRetryLock<T>(
+  key: string,
+  task: () => Promise<T>,
+  locks?: DispatchLockManager | null,
+): Promise<T | null> {
+  const manager = locks === undefined ? browserLocks() : locks;
+  if (!manager) return null;
+  try {
+    return await manager.request(`${DISPATCH_LOCK_NAME}.retry.${key}`, { mode: "exclusive" }, () => task());
+  } catch {
+    return null;
+  }
 }
 
 /* ── Per-step drafts ───────────────────────────────────────────────────────

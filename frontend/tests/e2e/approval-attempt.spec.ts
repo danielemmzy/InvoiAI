@@ -86,7 +86,8 @@ const historyStep = (over: Record<string, unknown> = {}) => ({
   stage_number: 1,
   step_name: "Finance manager approval",
   approver_role: "approver",
-  decision: null,
+  // The backend serialises an undecided step's decision as the enum "pending".
+  decision: "pending",
   decided_at: null,
   auto_escalated: false,
   ...over,
@@ -1168,10 +1169,14 @@ test("a lost response is not re-sent from the invoice's AP processing page, and 
               step_id: STEP_ID,
               org_id: WORKSPACE.id,
               actor_id: "syn-user-syn-ws-7301",
-              action: "decision",
+              action: "document.approved",
               old_status: "pending",
               new_status: "approved",
-              metadata: { decision: "approved", comment: "", attempt_id: "unknown" },
+              metadata: {
+                decision: "approved",
+                comment: "",
+                attempt_id: (decisions[0]?.body as { attempt_id?: string } | undefined)?.attempt_id ?? "",
+              },
               created_at: "2026-12-02T10:05:00Z",
             }],
           )
@@ -1258,4 +1263,107 @@ test("a MFA step-up refusal returns the AP processing screen to the same invoice
   await expect(returned.locator("textarea").first()).toHaveValue("Approve only after the second signature arrives.");
   await expect(returned.getByRole("button", { name: /^Approve$/ })).toBeEnabled();
   expect(decisions.length).toBe(1);
+});
+
+test("a 2xx without the attempt-outcome header keeps the lock until the record proves this exact attempt", async ({ page }) => {
+  const decisions = countDecisions(page);
+  let recordDecided = false;
+  await signIn(page);
+  await mockApi(page, {
+    // 2xx but no X-Approval-Attempt-Outcome header: that settles nothing by itself.
+    decide: () => ({ status: 200, body: { id: STEP_ID, decision: "approved" } }),
+    history: () => {
+      if (!recordDecided) return { status: 200, body: timeline([historyStep()]) };
+      const attemptId = (decisions[0]?.body as { attempt_id?: string } | undefined)?.attempt_id ?? "";
+      return {
+        status: 200,
+        body: timeline(
+          [historyStep({ decision: "approved", decided_at: "2026-12-31T11:00:00Z" })],
+          [{
+            id: "syn-event-header",
+            workflow_id: "syn-wf-7301",
+            step_id: STEP_ID,
+            org_id: WORKSPACE.id,
+            actor_id: "syn-user-syn-ws-7301",
+            action: "document.approved",
+            old_status: "pending",
+            new_status: "approved",
+            metadata: { decision: "approved", comment: "", attempt_id: attemptId },
+            created_at: "2026-12-31T11:00:00Z",
+          }],
+        ),
+      };
+    },
+  });
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("Approved with no outcome header.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  expect(decisions.length).toBe(1);
+  const states = await page.evaluate(() => {
+    const raw = localStorage.getItem("invoiai.approval-dispatches.v1");
+    const blob = raw ? (JSON.parse(raw) as Record<string, { state?: string }>) : {};
+    return Object.values(blob).map((record) => record.state);
+  });
+  expect(states).toEqual(["unknown"]);
+  await expect(approveButton(page)).toBeDisabled();
+
+  // Only the record itself, matching the exact attempt id, actor, step and
+  // backend action, confirms the attempt and settles the lock.
+  recordDecided = true;
+  await page.getByRole("button", { name: "Check again" }).click();
+  await expect(page.getByText(/already approved/i).first()).toBeVisible();
+  expect(decisions.length).toBe(1);
+});
+
+test("two tabs retrying the same unresolved attempt at once send one retry", async ({ page, context }) => {
+  await signIn(page);
+  const otherTab = await context.newPage();
+  await signIn(otherTab);
+  const decisions = countDecisions(page);
+  const otherDecisions = countDecisions(otherTab);
+  let calls = 0;
+  const decide = () => {
+    calls += 1;
+    if (calls === 1) return { status: 0, body: null, abort: true };
+    return {
+      status: 200,
+      body: { id: STEP_ID, decision: "approved" },
+      headers: { "X-Approval-Attempt-Outcome": "replayed" },
+    };
+  };
+  const options: MockOptions = {
+    decide,
+    history: () => ({ status: 200, body: timeline([historyStep()]) }),
+  };
+  await mockApi(page, options);
+  await mockApi(otherTab, options);
+
+  await page.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await noteField(page).fill("Retry once across tabs.");
+  await approveButton(page).click();
+  await confirmButton(page).click();
+  await expect(page.getByText(/has not been settled yet/i)).toBeVisible();
+  expect(decisions.length).toBe(1);
+
+  // The second tab opens the same unresolved step: shared storage shows the
+  // attempt and offers the exact retry, and nothing is sent automatically.
+  await otherTab.goto(`/dashboard/approvals?approvalStep=${STEP_ID}`);
+  await expect(otherTab.getByText(/has not been settled yet/i)).toBeVisible();
+  await expect(otherTab.getByRole("button", { name: "Send this attempt again" })).toBeVisible();
+  expect(otherDecisions.length).toBe(0);
+
+  await Promise.all([
+    page.getByRole("button", { name: "Send this attempt again" }).click(),
+    otherTab.getByRole("button", { name: "Send this attempt again" }).click(),
+  ]);
+
+  await expect.poll(() => decisions.length + otherDecisions.length).toBe(2);
+  // Still exactly one retry in total: the second tab reads the moved record and
+  // sends nothing.
+  await page.waitForTimeout(500);
+  expect(decisions.length + otherDecisions.length).toBe(2);
+  await otherTab.close();
 });

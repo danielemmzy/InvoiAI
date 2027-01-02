@@ -46,6 +46,14 @@ export interface StepReadback {
    * not some other one — was the decision that was recorded.
    */
   attemptId: string | null;
+  /** The actor recorded on the committed decision history row, when present. */
+  actorId: string | null;
+  /**
+   * The decision the backend history action names (`approved` or `rejected`),
+   * when the step's decision came from history. `return` is recorded by the
+   * backend as a rejection; there is no separate returned state.
+   */
+  actionDecision: "approved" | "rejected" | null;
   /** Plain-language statement of what the record says. */
   detail: string;
 }
@@ -66,7 +74,18 @@ const DETAIL: Record<Exclude<StepReadbackState, "decided">, string> = {
     "We could not confirm the current state of this step. Its controls stay locked until the approval record can be read.",
 };
 
-const DECISION_ACTIONS = new Set(["decision", "decision_recorded", "decided"]);
+/**
+ * The only actions the decision RPC writes for a committed decision, and the
+ * decision each one proves. `document.rejected` is also what FreePi 1's Return
+ * for correction records: the backend has no `return` action.
+ */
+const DECISION_ACTION_DECISION: Record<string, "approved" | "rejected"> = {
+  "document.approved": "approved",
+  "document.rejected": "rejected",
+};
+
+/** Step decision values that mean the step is still awaiting a decision. */
+const PENDING_STEP_DECISIONS = new Set([null, undefined, "pending"]);
 
 /** The workflow statuses in which a step can still be decided. */
 const ACTIVE_WORKFLOW_STATUS = new Set(["pending", "in_review", "escalated"]);
@@ -111,6 +130,12 @@ function eventAttemptId(event: RawHistoryEvent): string | null {
   return typeof value === "string" && value ? value : null;
 }
 
+/** The committed actor of a decision history row. */
+function eventActorId(event: RawHistoryEvent): string | null {
+  const value = event.actor_id;
+  return typeof value === "string" && value ? value : null;
+}
+
 interface TimelineEntry {
   workflow: RawWorkflow;
   steps: RawStep[];
@@ -147,15 +172,39 @@ function readTimeline(value: unknown): TimelineEntry[] | null {
 }
 
 function unavailable(): StepReadback {
-  return { state: "unavailable", decision: null, decidedAt: null, attemptId: null, detail: DETAIL.unavailable };
+  return {
+    state: "unavailable",
+    decision: null,
+    decidedAt: null,
+    attemptId: null,
+    actorId: null,
+    actionDecision: null,
+    detail: DETAIL.unavailable,
+  };
 }
 
 function missing(): StepReadback {
-  return { state: "missing", decision: null, decidedAt: null, attemptId: null, detail: DETAIL.missing };
+  return {
+    state: "missing",
+    decision: null,
+    decidedAt: null,
+    attemptId: null,
+    actorId: null,
+    actionDecision: null,
+    detail: DETAIL.missing,
+  };
 }
 
 function pending(): StepReadback {
-  return { state: "pending", decision: null, decidedAt: null, attemptId: null, detail: DETAIL.pending };
+  return {
+    state: "pending",
+    decision: null,
+    decidedAt: null,
+    attemptId: null,
+    actorId: null,
+    actionDecision: null,
+    detail: DETAIL.pending,
+  };
 }
 
 function decided(
@@ -163,6 +212,8 @@ function decided(
   decidedAt: string | null,
   named: string | null,
   attemptId: string | null = null,
+  actorId: string | null = null,
+  actionDecision: "approved" | "rejected" | null = null,
 ): StepReadback {
   const label = (named ?? decision ?? "").toLowerCase();
   return {
@@ -170,10 +221,14 @@ function decided(
     decision,
     decidedAt,
     attemptId,
+    actorId,
+    actionDecision,
     detail:
       label === "approved"
         ? "This step was already approved. The decision was not repeated and the current state is shown."
-        : "This step was already decided. The decision was not repeated and the current state is shown.",
+        : label === "rejected"
+          ? "This step was already rejected. That decision is final and was not repeated; the current state is shown."
+          : "This step was already decided. The decision was not repeated and the current state is shown.",
   };
 }
 
@@ -242,38 +297,65 @@ export function classifyStepReadback(
   }
   if (!("decision" in step)) return unavailable();
 
+  // The step row either still awaits a decision — the backend serialises that
+  // as `pending`, an older fixture as null — or carries a terminal decision.
+  // Anything else is a record this screen cannot act on or settle from.
   const decisionValue = step.decision;
-  if (decisionValue !== null && decisionValue !== undefined && typeof decisionValue === "string") {
-    const at = typeof step.decided_at === "string" ? step.decided_at : null;
-    return decided(decisionValue, at, decisionValue);
-  }
-  if (decisionValue !== null) {
-    // Absent or of the wrong type: the record did not say, so it is not pending.
+  let stepDecision: "approved" | "rejected" | null = null;
+  if (typeof decisionValue === "string") {
+    const lowered = decisionValue.toLowerCase();
+    if (lowered === "approved" || lowered === "rejected") {
+      stepDecision = lowered;
+    } else if (!PENDING_STEP_DECISIONS.has(lowered)) {
+      return unavailable();
+    }
+  } else if (!PENDING_STEP_DECISIONS.has(decisionValue as null | undefined)) {
+    // Wrong type: the record did not say, so it is not pending.
     return unavailable();
   }
 
-  // An explicit pending decision. A complete history must agree with it: a
-  // decision event for this step settles it, whatever the step row says.
+  // A complete history must agree with the step row. The committed decision
+  // action is `document.approved` or `document.rejected` (the latter is what a
+  // Return for correction records) and its row carries the exact attempt id,
+  // actor and step those back the decision. Two decision events for one step
+  // are contradictory, and so is a step row that disagrees with its history.
   let decidedEvent: RawHistoryEvent | null = null;
+  let eventDecision: "approved" | "rejected" | null = null;
   for (const event of entry.history) {
     if (!isPlainObject(event)) return unavailable();
     if (event.step_id !== stepId) continue;
     if (typeof event.action !== "string") return unavailable();
-    if (!DECISION_ACTIONS.has(event.action.toLowerCase())) continue;
+    const mapped = DECISION_ACTION_DECISION[event.action.toLowerCase()];
+    if (!mapped) continue;
     if (decidedEvent) {
-      // Two decision events for one pending step: contradictory.
+      // Two decision events for one step: contradictory.
       return unavailable();
     }
     decidedEvent = event;
+    eventDecision = mapped;
   }
-  if (decidedEvent) {
-    const newStatus = typeof decidedEvent.new_status === "string" ? decidedEvent.new_status : null;
-    const at = typeof decidedEvent.created_at === "string" ? decidedEvent.created_at : null;
-    return decided(newStatus, at, newStatus, eventAttemptId(decidedEvent));
+  if (decidedEvent && eventDecision) {
+    if (stepDecision && stepDecision !== eventDecision) return unavailable();
+    const at =
+      (typeof decidedEvent.created_at === "string" ? decidedEvent.created_at : null) ??
+      (typeof step.decided_at === "string" ? step.decided_at : null);
+    return decided(
+      eventDecision,
+      at,
+      eventDecision,
+      eventAttemptId(decidedEvent),
+      eventActorId(decidedEvent),
+      eventDecision,
+    );
+  }
+  if (stepDecision) {
+    const at = typeof step.decided_at === "string" ? step.decided_at : null;
+    return decided(stepDecision, at, stepDecision);
   }
 
-  // The workflow must still be active, and this step must be in the active
-  // stage — exactly what the decision route requires before it accepts a vote.
+  // An explicit pending decision. The workflow must still be active, and this
+  // step must be in the active stage — exactly what the decision route requires
+  // before it accepts a vote.
   const status = typeof entry.workflow.status === "string" ? entry.workflow.status.toLowerCase() : "";
   if (CLOSED_WORKFLOW_STATUS.has(status)) {
     // The workflow is over while this step claims to be pending: the record
@@ -312,9 +394,15 @@ export function readbackUnlocks(readback: StepReadback | null | undefined): bool
 export function readbackProvesAttempt(
   readback: StepReadback | null | undefined,
   attemptId: string,
+  actorId?: string,
 ): boolean {
   if (!attemptId) return false;
-  return readback?.state === "decided" && readback.attemptId === attemptId;
+  if (!readback || readback.state !== "decided") return false;
+  if (readback.attemptId !== attemptId) return false;
+  // When the caller identifies the actor, the committed row must name them too:
+  // an attempt id alone does not attribute the decision to this caller.
+  if (actorId !== undefined && readback.actorId !== actorId) return false;
+  return true;
 }
 
 /** The same classifier, in the typed shape the approvals API returns. */

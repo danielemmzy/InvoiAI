@@ -465,6 +465,25 @@ function ApprovalDecisionBoard() {
       key: entry.key,
       record: entry.record,
       send: (payload) => decide.mutateAsync(payload).then((answer) => answer.outcome ?? null),
+      // A retry repeats the original bound financial version and payload only
+      // while the screen still shows the same tenant, invoice, step, version
+      // and action. Anything else keeps the lock and sends nothing.
+      live: () => {
+        const nowState = useAppStore.getState();
+        const liveNow = contextRef.current;
+        return {
+          attempt: liveNow.step
+            ? buildAttempt({
+                workspaceId: nowState.activeWorkspace?.id ?? "",
+                userId: nowState.user?.user_id ?? "",
+                record: attemptRecordOf(liveNow.step),
+                action: entry.record.action,
+                comment: entry.record.payloadComment,
+              })
+            : null,
+          allowed: entry.record.action === "approved" ? liveNow.approveAllowed : liveNow.secondaryAllowed,
+        };
+      },
     });
     if (result.kind === "answered") {
       setBindingRefusal(null);
@@ -473,6 +492,13 @@ function ApprovalDecisionBoard() {
       const code = decisionErrorCode(result.error);
       const kind = decisionFailureKind(result.error);
       setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
+    } else if (result.kind === "no-retry" && result.reason === "binding") {
+      setBindingRefusal({ stepId: entry.record.stepId, text: attemptProblemText(result.problem ?? "record-missing") });
+    } else if (result.kind === "no-retry" && result.reason === "no-coordination") {
+      setBindingRefusal({
+        stepId: entry.record.stepId,
+        text: "This browser cannot coordinate a retry safely with your other open tabs, so nothing was sent. The step stays locked until its record answers.",
+      });
     }
     setDispatchTick((tick) => tick + 1);
     // Only the record's own answer settles what is left of it.

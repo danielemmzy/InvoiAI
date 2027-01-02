@@ -265,7 +265,8 @@ function serialLocks(): DispatchLockManager & { names: string[] } {
 test("the attempt is recorded as dispatched before the request and survives the record keyed by tenant, user, invoice, workflow, step and version", async () => {
   const storage = recordingStorage();
   const attempt = bound({ attemptId: "11111111-2222-4333-8444-555555555555" });
-  const claimed = await claimDispatch(storage, attempt, { locks: serialLocks(), nonce: "tab-1", now: "2026-12-31T09:00:00Z" });
+  const at = new Date().toISOString();
+  const claimed = await claimDispatch(storage, attempt, { locks: serialLocks(), nonce: "tab-1", now: at });
   assert.equal(claimed.ok, true);
   const claim = claimed.ok ? claimed.claim : null;
   assert.ok(claim);
@@ -274,7 +275,7 @@ test("the attempt is recorded as dispatched before the request and survives the 
   const record = readDispatch(storage, key);
   assert.ok(record);
   assert.equal(record.state, "dispatched");
-  assert.equal(record.dispatchedAt, "2026-12-31T09:00:00Z");
+  assert.equal(record.dispatchedAt, at);
   assert.equal(record.stepId, "step-1");
   assert.equal(record.version, attempt.version);
   // The exact attempt this confirmation will repeat, and the exact note it sent.
@@ -310,7 +311,7 @@ test("the attempt is recorded as dispatched before the request and survives the 
   // The state moves, the dispatch time does not.
   assert.equal(await updateDispatchState(storage, claim, "unknown", { at: "2026-12-31T09:00:05Z", locks: serialLocks() }), true);
   assert.equal(readDispatch(storage, key)?.state, "unknown");
-  assert.equal(readDispatch(storage, key)?.dispatchedAt, "2026-12-31T09:00:00Z");
+  assert.equal(readDispatch(storage, key)?.dispatchedAt, at);
   assert.equal(await updateDispatchState(storage, claim, "confirmed", { at: "2026-12-31T09:00:06Z", locks: serialLocks() }), true);
   assert.equal(readDispatch(storage, key)?.state, "confirmed");
 

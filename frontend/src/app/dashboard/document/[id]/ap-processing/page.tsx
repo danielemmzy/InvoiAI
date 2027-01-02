@@ -491,6 +491,26 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
       key: entry.key,
       record: entry.record,
       send: (payload) => decideApproval.mutateAsync(payload).then((answer) => answer.outcome ?? null),
+      // A retry repeats the original bound financial version and payload only
+      // while the screen still shows the same tenant, invoice, step, version
+      // and action. Anything else keeps the lock and sends nothing.
+      live: () => {
+        const live = liveApprovalRef.current;
+        const liveItem = live.items.find((candidate) => candidate.step_id === entry.record.stepId) ?? null;
+        const bound = Boolean(liveItem && live.identities.get(liveItem.step_id)?.bound);
+        return {
+          attempt: liveItem && bound
+            ? buildAttempt({
+                workspaceId,
+                userId: live.currentUserId ?? "",
+                record: attemptRecordOf(liveItem),
+                action: entry.record.action,
+                comment: entry.record.payloadComment,
+              })
+            : null,
+          allowed: live.authoritative && isCurrentView(),
+        };
+      },
     }).finally(() => setDecidingStepId(""));
     if (result.kind === "answered") {
       setDecisionRefusal(null);
@@ -499,6 +519,13 @@ function APProcessingView({ invoiceId, workspaceId }: { invoiceId: string; works
       const code = decisionErrorCode(result.error);
       const kind = decisionFailureKind(result.error);
       setDecisionFailure(kind === "network" ? "__network__" : code ?? "UNKNOWN");
+    } else if (result.kind === "no-retry" && result.reason === "binding") {
+      setDecisionRefusal({ stepId: item.step_id, text: attemptProblemText(result.problem ?? "record-missing") });
+    } else if (result.kind === "no-retry" && result.reason === "no-coordination") {
+      setDecisionRefusal({
+        stepId: item.step_id,
+        text: "This browser cannot coordinate a retry safely with your other open tabs, so nothing was sent. The step stays locked until its record answers.",
+      });
     }
     setDispatchTick((tick) => tick + 1);
     await reconcileStep(item);
